@@ -35,3 +35,9 @@ Branch `ws/W9K-docker-kit`. Kit: `deploy/docker/` (Dockerfile, compose.yaml, Cad
 2. Host size: 4 vCPU / 8 GB recommended for one worker. Two workers would need a per-worker lock decision (the kit assumes one). No GPU needed.
 3. Firewall: a university network may need IT to open 80/443 before Caddy can obtain certificates. Which host and domain?
 4. Should the SIGTERM stale-`running` behaviour be fixed in W3 (finalise the item as crash on graceful stop)? Cost: a small src change plus tests; benefit: accurate status during planned worker downtime.
+
+## Gate status (added at close)
+`suite2.sh C:/t/ws-w9k w9k` was queued on the clean tree (head `322ac1bc`) at 05:16 and never started: free RAM stayed at 1-2 GB (floor 4 GB)
+for about 3 hours. The queued chain was stopped by its own PIDs at 08:18; no lock was held. src, tests (existing) and deploy/local are
+unchanged by this branch, so the suite result is expected to equal the base, but that is NOT proven. The reviewer/orchestrator must run
+`suite2.sh` on the merge result before merging (merge gate 4).
