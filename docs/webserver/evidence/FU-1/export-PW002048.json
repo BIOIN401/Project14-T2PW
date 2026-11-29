@@ -1,0 +1,127 @@
+{
+  "label": "fu1-export",
+  "command": [
+    "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\.venv\\Scripts\\python.exe",
+    "-I",
+    "C:/t/ws-fu1/scripts/webserver/export_pathbank_pwml.py",
+    "--pathwhiz",
+    "C:/t/pwpr/w10b",
+    "--out",
+    "C:/t/ws-fu1-work/out",
+    "--pw",
+    "PW002048",
+    "--env-file",
+    "C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.env"
+  ],
+  "cwd": "C:\\t\\ws-fu1",
+  "started_at": "2026-11-29T04:27:15+00:00",
+  "finished_at": "2026-11-29T04:27:16+00:00",
+  "duration_seconds": 0.1862399999954505,
+  "timeout_seconds": 1500.0,
+  "root_pid": 49444,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "nonzero",
+  "exit_code": 1,
+  "returned_code": 1,
+  "descendants_observed": [
+    {
+      "pid": 49016,
+      "name": "python.exe",
+      "ppid": 49444
+    }
+  ],
+  "descendants_terminated": [
+    49016
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 45100,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45536,
+      "name": "python.exe"
+    },
+    {
+      "pid": 83632,
+      "name": "python.exe"
+    },
+    {
+      "pid": 139292,
+      "name": "python.exe"
+    },
+    {
+      "pid": 139464,
+      "name": "python.exe"
+    },
+    {
+      "pid": 140768,
+      "name": "python.exe"
+    },
+    {
+      "pid": 140772,
+      "name": "python.exe"
+    },
+    {
+      "pid": 140792,
+      "name": "python.exe"
+    },
+    {
+      "pid": 140800,
+      "name": "python.exe"
+    },
+    {
+      "pid": 157412,
+      "name": "python.exe"
+    },
+    {
+      "pid": 157480,
+      "name": "python.exe"
+    },
+    {
+      "pid": 158520,
+      "name": "python.exe"
+    },
+    {
+      "pid": 158632,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/ws-fu1-work/logs/export.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "595acbd44b80a0e7a595a4b6b30589139010a4f3",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "FU-1",
+    "token": "FU-1:158520:252e10f86238ee81",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}

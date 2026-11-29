@@ -1,0 +1,35 @@
+T2PW: C:\t\ws-fu1\src\t2pw\__init__.py
+........................................................................ [ 23%]
+........................................................................ [ 46%]
+........................................................................ [ 70%]
+........................................................................ [ 93%]
+....................                                                     [100%]
+308 passed in 53.28s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 595acbd44b80a0e7a595a4b6b30589139010a4f3  [git, worktree dirty=True]
+label                   : fu1-focused
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe C:/t/ws-fu1/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/ws-fu1 -q --basetemp=C:/t/vis-runs/bt/fu1/focused2 tests/test_fu1_pathbank_marker_lifecycle.py tests/test_service_result_render.py tests/test_web_app.py tests/test_web_browser_fixes.py tests/test_web_curator_queue.py tests/test_web_design_system.py tests/test_web_jobs.py tests/test_web_limits.py tests/test_web_notify.py tests/test_web_postrun.py tests/test_web_retry.py tests/test_web_review_reasons.py tests/test_web_smart_search.py tests/test_web_worker.py
+cwd                     : C:\t\ws-fu1
+root PID / process group: 160300 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 55.20 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 112  160312:python.exe, 159772:python.exe, 159784:python.exe, 160208:python.exe, 160224:python.exe, 159960:python.exe, 160240:python.exe, 52736:python.exe, 159776:python.exe, 151860:python.exe, 160052:python.exe, 160100:python.exe, 160144:python.exe, 160008:python.exe, 160016:python.exe, 145604:python.exe, 160336:python.exe, 134784:python.exe, 160460:python.exe, 143244:python.exe, 152240:python.exe, 53432:python.exe, 160628:python.exe, 160664:python.exe, 160732:python.exe, 160676:python.exe, 160752:python.exe, 55088:python.exe, 159768:python.exe, 151048:python.exe, 159940:python.exe, 159748:python.exe, 160464:python.exe, 45428:python.exe, 159948:python.exe, 160028:python.exe, 160068:python.exe, 160092:python.exe, 160000:python.exe, 159964:python.exe, 159992:python.exe, 146284:python.exe, 160424:python.exe, 132748:python.exe, 156996:python.exe, 133404:python.exe, 160580:python.exe, 109364:python.exe, 160536:python.exe, 159324:python.exe, 159840:python.exe, 159236:python.exe, 160712:python.exe, 159048:python.exe, 160116:python.exe, 159924:python.exe, 160232:python.exe, 159664:python.exe, 160352:python.exe, 10508:python.exe, 145276:python.exe, 156084:python.exe, 160736:python.exe, 160164:tasklist.exe, 152064:python.exe, 160556:python.exe, 159144:python.exe, 130576:python.exe, 144856:python.exe, 158880:python.exe, 158192:python.exe, 160088:python.exe, 158284:python.exe, 159080:python.exe, 147476:python.exe, 156488:python.exe, 145816:python.exe, 160228:python.exe, 6316:python.exe, 159880:python.exe, 142628:python.exe, 158540:python.exe, 55216:python.exe, 156844:python.exe, 146672:python.exe, 159232:python.exe, 133600:python.exe, 140560:python.exe, 146652:python.exe, 159436:python.exe, 34584:python.exe, 155816:python.exe, 135368:python.exe, 158884:python.exe, 158072:python.exe, 160344:python.exe, 146004:python.exe, 158300:python.exe, 27796:python.exe, 159492:python.exe, 145064:python.exe, 156100:python.exe, 89472:python.exe, 153808:python.exe, 126984:python.exe, 160364:python.exe, 146088:python.exe, 159064:python.exe, 157472:python.exe, 158756:python.exe, 160824:python.exe, 160836:python.exe
+descendants terminated  : 112  6316, 10508, 27796, 34584, 45428, 52736, 53432, 55088, 55216, 89472, 109364, 126984, 130576, 132748, 133404, 133600, 134784, 135368, 140560, 142628, 143244, 144856, 145064, 145276, 145604, 145816, 146004, 146088, 146284, 146652, 146672, 147476, 151048, 151860, 152064, 152240, 153808, 155816, 156084, 156100, 156488, 156844, 156996, 157472, 158072, 158192, 158284, 158300, 158540, 158756, 158880, 158884, 159048, 159064, 159080, 159144, 159232, 159236, 159324, 159436, 159492, 159664, 159748, 159768, 159772, 159776, 159784, 159840, 159880, 159924, 159940, 159948, 159960, 159964, 159992, 160000, 160008, 160016, 160028, 160052, 160068, 160088, 160092, 160100, 160116, 160144, 160164, 160208, 160224, 160228, 160232, 160240, 160312, 160336, 160344, 160352, 160364, 160424, 160460, 160464, 160536, 160556, 160580, 160628, 160664, 160676, 160712, 160732, 160736, 160752, 160824, 160836
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-fu1-work/logs/focused.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=FU-1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
