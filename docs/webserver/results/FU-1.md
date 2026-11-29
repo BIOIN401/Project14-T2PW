@@ -28,3 +28,18 @@ Options: (a) leave it (a failure of `touch` right after a successful write of th
 Focused (new test + test_service_result_render + tests/test_web_*.py): 308 passed, 0 survivors, BW_EXIT=0 (`evidence/FU-1/focused-tests.log`). The first run had 4 failures, the CRLF import miss above.
 
 suite2 on clean tree, HEAD 5e70d4b6: SMOKE 511 passed, golden 2/8/4/24, equivalence 8/14/6, vision 370 passed 1 skipped, web 85 passed; 0 survivors, BW_EXIT=0 (`evidence/FU-1/suite2.log`).
+
+## Review verdict and merge (orchestrator, 2026-11-28)
+
+- Independent ws-reviewer on `1045bcad`: **APPROVE WITH NOTES**. The Ruby change only wraps the export loop in
+  `ActiveRecord::Base.cache`; READ ONLY and the aws.yml stub are unchanged. `PATHBANK_MARKER` is the same string as
+  the old literal. The 4 tests drive the real `run_pathway` marker code. Notes: "byte-identical" for the cached export
+  rests on equal size plus a recorded SHA-256 (no earlier hash existed); the committed blobs of `views.py` and the
+  `.rb` file have LF endings, so the "CRLF file" remark above is a working-tree (autocrlf) effect.
+- Q-FU1-1 (a failed marker `touch()` drops the image): orchestrator decision under PO delegation, option (b), set
+  `image_path` right after the PNG write and guard only the marker; a small `service/` reliability fix, dispatched as
+  a separate task.
+- Merged as `4d209d54` = webserver/refactor `595acbd4` + `ws/FU1-small-followups` `1045bcad`, no conflicts, in
+  `C:/t/merge-fu1`. Gates (`evidence/FU-1/logs/merge-fu1-gates.log`, tree clean): SMOKE **511**; golden **2 / 8 / 4 /
+  24**, unedited; equivalence **8 / 14 / 6**; vision **370 + 1 skipped**; web **85**; pwml **360**; render **49**;
+  service + web + the new marker tests **415**. `BW_EXIT=0`, **FINAL SURVIVING COUNT 0**. Pushed `4d209d54`.

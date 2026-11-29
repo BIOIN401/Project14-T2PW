@@ -1,0 +1,99 @@
+HEAD 4d209d5455cb2ef8c3df39087de29ee83b402c6f
+STATUS_BEGIN
+STATUS_END
+== tree C:/t/merge-fu1
+HEAD 4d209d5455cb2ef8c3df39087de29ee83b402c6f
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 57.64s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.44s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 55.06s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.35s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 44.27s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.41s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 59.22s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 31.29s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 17.90s
+EXIT_vision=0
+== web
+T2PW: C:\t\merge-fu1\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.17s
+EXIT_web=0
+SUITE_DONE
+== pwml
+360 passed in 12.72s
+EXIT_pwml=0
+== render
+49 passed in 7.95s
+EXIT_render=0
+== service
+415 passed in 52.92s
+EXIT_service=0
+MERGE_FU1_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 595acbd44b80a0e7a595a4b6b30589139010a4f3  [git, worktree dirty=True]
+label                   : merge-fu1-gates
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/merge_fu1_inner.sh
+cwd                     : c:\t\merge-fu1
+root PID / process group: 166528 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 429.98 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 85  161348:bash.exe, 165188:bash.exe, 54760:git.exe, 166656:bash.exe, 157756:git.exe, 161184:bash.exe, 164644:bash.exe, 166124:bash.exe, 166372:bash.exe, 157988:bash.exe, 162356:tail.exe, 162808:python.exe, 164356:python.exe, 167168:bash.exe, 163876:python.exe, 166964:python.exe, 146724:python.exe, 167420:python.exe, 166004:python.exe, 160388:python.exe, 160604:python.exe, 166800:python.exe, 162320:bash.exe, 165452:python.exe, 165920:python.exe, 161176:python.exe, 166132:bash.exe, 166416:python.exe, 160544:git.exe, 168796:git.exe, 163644:python.exe, 165124:python.exe, 161620:python.exe, 168180:python.exe, 164108:git.exe, 165236:python.exe, 167988:python.exe, 165840:python.exe, 168492:python.exe, 160428:python.exe, 167792:python.exe, 166184:python.exe, 167688:python.exe, 161552:python.exe, 167496:python.exe, 168460:python.exe, 168588:python.exe, 133928:tail.exe, 135268:bash.exe, 163200:bash.exe, 164560:python.exe, 168364:python.exe, 160036:bash.exe, 162544:python.exe, 165320:python.exe, 167616:python.exe, 167932:python.exe, 168340:bash.exe, 169684:python.exe, 169748:python.exe, 166660:bash.exe, 169016:python.exe, 169036:python.exe, 54152:python.exe, 165484:bash.exe, 169340:python.exe, 170180:python.exe, 170216:bash.exe, 170296:python.exe, 169628:git.exe, 169700:python.exe, 170936:python.exe, 169188:python.exe, 169456:python.exe, 169504:bash.exe, 166516:python.exe, 170032:python.exe, 164576:python.exe, 170748:python.exe, 168488:python.exe, 169820:python.exe, 170568:python.exe, 170768:python.exe, 154952:bash.exe, 168304:bash.exe
+descendants terminated  : 85  54152, 54760, 133928, 135268, 146724, 154952, 157756, 157988, 160036, 160388, 160428, 160544, 160604, 161176, 161184, 161348, 161552, 161620, 162320, 162356, 162544, 162808, 163200, 163644, 163876, 164108, 164356, 164560, 164576, 164644, 165124, 165188, 165236, 165320, 165452, 165484, 165840, 165920, 166004, 166124, 166132, 166184, 166372, 166416, 166516, 166656, 166660, 166800, 166964, 167168, 167420, 167496, 167616, 167688, 167792, 167932, 167988, 168180, 168304, 168340, 168364, 168460, 168488, 168492, 168588, 168796, 169016, 169036, 169188, 169340, 169456, 169504, 169628, 169684, 169700, 169748, 169820, 170032, 170180, 170216, 170296, 170568, 170748, 170768, 170936
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/merge-fu1-gates.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=MERGE-FU1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
