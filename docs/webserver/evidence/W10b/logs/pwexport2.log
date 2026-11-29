@@ -1,0 +1,28 @@
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 0e2ecf7a67ae8e972f4cf530eda9e2f419703ec0  [git, worktree dirty=True]
+label                   : pwexport2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/ws-search2-work/pw/job1.sh
+cwd                     : C:\t\ws-search2-work
+root PID / process group: 261728 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 1806.04 s
+exit reason             : timeout
+exit code (real)        : None
+returned code           : 124
+descendants observed    : 5  263040:bash.exe, 265076:bash.exe, 258768:python.exe, 262936:python.exe, 264680:docker.exe
+descendants terminated  : 5  258768, 262936, 263040, 264680, 265076
+graceful attempted      : True
+forced                  : True
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-search2-work/logs/pwexport2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W10b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=124

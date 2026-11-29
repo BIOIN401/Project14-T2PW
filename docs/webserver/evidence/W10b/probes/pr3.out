@@ -1,0 +1,90 @@
+## SELECT s.rank, COUNT(*) n, MIN(s.pw_id) FROM super_pathway_visualizations s JOIN pathways p ON p.id=s.named_for_id WHERE s.named_for_type='Pathway' AND s.private_pathway=0 AND s.export=1 AND s.pw_id I
+   {'rank': None, 'n': 412593, 'MIN(s.pw_id)': 'PW002706'}
+   {'rank': 1, 'n': 506, 'MIN(s.pw_id)': 'PW000001'}
+   {'rank': 2, 'n': 638, 'MIN(s.pw_id)': 'PW000125'}
+   {'rank': 3, 'n': 698, 'MIN(s.pw_id)': 'PW000778'}
+   {'rank': 4, 'n': 106313, 'MIN(s.pw_id)': 'PW000923'}
+## SELECT (s.parent_id=0) par0, COUNT(*) n FROM super_pathway_visualizations s JOIN pathways p ON p.id=s.named_for_id WHERE s.named_for_type='Pathway' AND s.private_pathway=0 AND s.export=1 AND s.pw_id I
+   {'par0': 0, 'n': 107444}
+   {'par0': 1, 'n': 413304}
+## SELECT s.pw_id, s.cached_name, s.cached_species_id sp, p.user_id u, p.status st, p.locked lk, s.rank, s.parent_id par, s.image_status ims, s.updated_at upd, s.created_at cr, s.pwml_markup_file_size pz
+   {'pw_id': 'PW696612', 'cached_name': 'TCA cycle with mistakes', 'sp': 23, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 6, 3, 9, 48, 25), 'cr': datetime.datetime(2025, 6, 3, 9, 43, 7), 'pz': None}
+   {'pw_id': 'PW696614', 'cached_name': 'TCA cycle Replica', 'sp': 23, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 6, 3, 9, 58, 57), 'cr': datetime.datetime(2025, 6, 3, 9, 54, 2), 'pz': None}
+   {'pw_id': 'PW696616', 'cached_name': 'TCA cycle - E coli - Replica', 'sp': 23, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 6, 3, 10, 9, 28), 'cr': datetime.datetime(2025, 6, 3, 10, 4, 37), 'pz': None}
+   {'pw_id': 'PW704696', 'cached_name': 'TCA Cycle - Practice', 'sp': 23, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 6, 19, 2, 58, 26), 'cr': datetime.datetime(2025, 6, 19, 2, 56, 56), 'pz': None}
+   {'pw_id': 'PW728991', 'cached_name': 'TCA cycle Replica', 'sp': 92, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 7, 9, 19, 1, 33), 'cr': datetime.datetime(2025, 7, 9, 18, 57, 1), 'pz': None}
+   {'pw_id': 'PW729009', 'cached_name': 'TCA cycle - E coli - Replica', 'sp': 92, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 7, 9, 19, 14, 39), 'cr': datetime.datetime(2025, 7, 9, 19, 8, 34), 'pz': None}
+## SELECT COUNT(*) n FROM super_pathway_visualizations s JOIN pathways p ON p.id=s.named_for_id WHERE s.named_for_type='Pathway' AND s.private_pathway=0 AND s.export=1 AND s.pw_id IS NOT NULL AND s.cache
+   {'n': 26}
+## SELECT p.user_id, COUNT(*) n FROM super_pathway_visualizations s JOIN pathways p ON p.id=s.named_for_id WHERE s.named_for_type='Pathway' AND s.private_pathway=0 AND s.export=1 AND s.pw_id IS NOT NULL 
+   {'user_id': 1429, 'n': 6}
+   {'user_id': 585, 'n': 2}
+   {'user_id': 11, 'n': 1}
+   {'user_id': 20, 'n': 1}
+   {'user_id': 103, 'n': 1}
+   {'user_id': 1008, 'n': 1}
+## SELECT s.pw_id, s.cached_name, s.cached_species_id sp, p.user_id u, p.status st, p.locked lk, s.rank, s.parent_id par, s.image_status ims, s.updated_at upd, s.created_at cr, s.pwml_markup_file_size pz
+   {'pw_id': 'PW002048', 'cached_name': 'Enterobactin Biosynthesis', 'sp': 3, 'u': 30, 'st': None, 'lk': 0, 'rank': 1, 'par': 0, 'ims': 'Error', 'upd': datetime.datetime(2026, 11, 25, 10, 38, 33), 'cr': datetime.datetime(2015, 10, 8, 15, 43, 54), 'pz': 474899}
+   {'pw_id': 'PW696610', 'cached_name': 'Enterobactin Biosynthesis', 'sp': 23, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 6, 3, 9, 40, 30), 'cr': datetime.datetime(2025, 6, 3, 9, 38, 33), 'pz': None}
+   {'pw_id': 'PW728654', 'cached_name': 'Enterobactin Biosynthesis', 'sp': 92, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': None, 'upd': datetime.datetime(2025, 7, 9, 14, 28, 18), 'cr': datetime.datetime(2025, 7, 9, 14, 24, 48), 'pz': None}
+## SELECT s.pw_id, s.cached_name, s.cached_species_id sp, p.user_id u, p.status st, p.locked lk, s.rank, s.parent_id par, s.image_status ims, s.updated_at upd, s.created_at cr, s.pwml_markup_file_size pz
+   {'pw_id': 'PW000146', 'cached_name': 'Glycolysis', 'sp': 1, 'u': 11, 'st': None, 'lk': 0, 'rank': 1, 'par': 0, 'ims': 'Complete', 'upd': datetime.datetime(2026, 11, 25, 8, 46, 54), 'cr': datetime.datetime(2013, 8, 19, 18, 4, 16), 'pz': 729853}
+   {'pw_id': 'PW000785', 'cached_name': 'Glycolysis and Pyruvate Dehydrogenase', 'sp': 3, 'u': 20, 'st': None, 'lk': 0, 'rank': 1, 'par': 0, 'ims': 'Complete', 'upd': datetime.datetime(2026, 11, 25, 9, 40, 37), 'cr': datetime.datetime(2015, 3, 1, 22, 44, 17), 'pz': 1148123}
+   {'pw_id': 'PW002386', 'cached_name': 'Glycolysis I', 'sp': 18, 'u': 20, 'st': 'Complete', 'lk': 0, 'rank': 1, 'par': 0, 'ims': 'Complete', 'upd': datetime.datetime(2026, 11, 25, 10, 46, 2), 'cr': datetime.datetime(2015, 12, 16, 18, 31, 40), 'pz': 691339}
+   {'pw_id': 'PW522550', 'cached_name': 'Glycolysis', 'sp': 3, 'u': 1429, 'st': 'Complete', 'lk': 0, 'rank': None, 'par': 0, 'ims': 'Error', 'upd': datetime.datetime(2025, 8, 1, 10, 20, 49), 'cr': datetime.datetime(2025, 2, 16, 4, 57, 54), 'pz': 693964}
+## SHOW COLUMNS FROM species
+   {'Field': 'id', 'Type': 'int(11)', 'Null': 'NO', 'Key': 'PRI', 'Default': None, 'Extra': 'auto_increment'}
+   {'Field': 'name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'taxonomy_id', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'created_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'user_id', 'Type': 'int(11)', 'Null': 'NO', 'Key': '', 'Default': '11', 'Extra': ''}
+   {'Field': 'classification', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'common_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'gram_stain', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+## SELECT * FROM species WHERE id IN (1,3,18) 
+   {'id': 1, 'name': 'Homo sapiens', 'taxonomy_id': '9606', 'created_at': datetime.datetime(2013, 6, 2, 20, 0, 45), 'updated_at': datetime.datetime(2015, 3, 18, 20, 17, 24), 'user_id': 11, 'classification': 'Eukaryote', 'common_name': 'Human', 'gram_stain': None}
+   {'id': 3, 'name': 'Escherichia coli', 'taxonomy_id': '562', 'created_at': datetime.datetime(2015, 1, 21, 17, 13, 55), 'updated_at': datetime.datetime(2025, 6, 24, 1, 56, 36), 'user_id': 12, 'classification': 'Prokaryote', 'common_name': '', 'gram_stain': 'negative'}
+   {'id': 18, 'name': 'Saccharomyces cerevisiae', 'taxonomy_id': '4932', 'created_at': datetime.datetime(2015, 2, 14, 0, 42, 12), 'updated_at': datetime.datetime(2025, 6, 24, 1, 56, 41), 'user_id': 11, 'classification': 'Eukaryote', 'common_name': 'Yeast', 'gram_stain': 'negative'}
+## SELECT p.user_id, MIN(s.rank) mr, COUNT(*) n, MIN(s.created_at), MAX(s.updated_at) FROM super_pathway_visualizations s JOIN pathways p ON p.id=s.named_for_id WHERE s.named_for_type='Pathway' AND s.pri
+   {'user_id': 103, 'mr': 1, 'n': 208403, 'MIN(s.created_at)': datetime.datetime(2017, 1, 23, 9, 47, 4), 'MAX(s.updated_at)': datetime.datetime(2026, 11, 19, 20, 27, 4)}
+   {'user_id': 1008, 'mr': None, 'n': 167331, 'MIN(s.created_at)': datetime.datetime(2022, 1, 27, 16, 48, 51), 'MAX(s.updated_at)': datetime.datetime(2026, 11, 24, 19, 45, 50)}
+   {'user_id': 30, 'mr': 1, 'n': 85973, 'MIN(s.created_at)': datetime.datetime(2015, 8, 12, 19, 29, 43), 'MAX(s.updated_at)': datetime.datetime(2026, 11, 25, 10, 41, 54)}
+   {'user_id': 1429, 'mr': None, 'n': 42924, 'MIN(s.created_at)': datetime.datetime(2024, 6, 26, 18, 37, 17), 'MAX(s.updated_at)': datetime.datetime(2026, 3, 23, 17, 57, 9)}
+   {'user_id': 11, 'mr': 1, 'n': 9946, 'MIN(s.created_at)': datetime.datetime(2013, 8, 1, 19, 54, 49), 'MAX(s.updated_at)': datetime.datetime(2026, 11, 25, 22, 5, 17)}
+   {'user_id': 585, 'mr': None, 'n': 2878, 'MIN(s.created_at)': datetime.datetime(2020, 11, 10, 2, 2), 'MAX(s.updated_at)': datetime.datetime(2026, 7, 11, 2, 54, 15)}
+   {'user_id': 570, 'mr': None, 'n': 1127, 'MIN(s.created_at)': datetime.datetime(2020, 8, 20, 17, 9, 21), 'MAX(s.updated_at)': datetime.datetime(2026, 7, 7, 0, 35, 40)}
+   {'user_id': 20, 'mr': 1, 'n': 586, 'MIN(s.created_at)': datetime.datetime(2015, 1, 13, 22, 49, 5), 'MAX(s.updated_at)': datetime.datetime(2026, 11, 25, 10, 54, 26)}
+   {'user_id': 1261, 'mr': None, 'n': 523, 'MIN(s.created_at)': datetime.datetime(2023, 6, 26, 20, 16, 50), 'MAX(s.updated_at)': datetime.datetime(2026, 7, 7, 0, 57, 42)}
+   {'user_id': 1248, 'mr': None, 'n': 283, 'MIN(s.created_at)': datetime.datetime(2023, 5, 10, 16, 29, 54), 'MAX(s.updated_at)': datetime.datetime(2026, 7, 7, 0, 59, 1)}
+   {'user_id': 517, 'mr': None, 'n': 265, 'MIN(s.created_at)': datetime.datetime(2020, 6, 9, 21, 1, 30), 'MAX(s.updated_at)': datetime.datetime(2026, 7, 7, 0, 48, 33)}
+   {'user_id': 1250, 'mr': None, 'n': 184, 'MIN(s.created_at)': datetime.datetime(2023, 5, 11, 16, 51, 44), 'MAX(s.updated_at)': datetime.datetime(2025, 6, 1, 3, 31, 35)}
+Traceback (most recent call last):
+  File "C:\t\ws-search2-work\pr3.py", line 25, in <module>
+    q("SELECT id, login, name FROM users WHERE id IN (11,20,30,103,1008,1429,585,570)")
+    ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t\ws-search2-work\pr3.py", line 9, in q
+    cur.execute(s); print("##", s[:200])
+    ~~~~~~~~~~~^^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\cursors.py", line 159, in execute
+    result = self._query(query)
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\cursors.py", line 330, in _query
+    conn.query(q)
+    ~~~~~~~~~~^^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\connections.py", line 582, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\connections.py", line 847, in _read_query_result
+    result.read()
+    ~~~~~~~~~~~^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\connections.py", line 1245, in read
+    first_packet = self.connection._read_packet()
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\connections.py", line 803, in _read_packet
+    packet.raise_for_error()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1054, "Unknown column 'login' in 'SELECT'")

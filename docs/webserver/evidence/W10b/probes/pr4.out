@@ -1,0 +1,10 @@
+## SELECT element_type, COUNT(*) FROM names GROUP BY 1
+   {'element_type': 'Compound', 'COUNT(*)': 803981}
+   {'element_type': 'Protein', 'COUNT(*)': 17448}
+## SELECT n.text, n.element_id FROM names n WHERE n.element_type IN ('Pathway','SuperPathwayVisualization') LIMIT 10
+## SELECT COUNT(*) FROM pathway_propagations
+   {'COUNT(*)': 0}
+## SELECT pp.species_id, pp.super_pathway_visualization_id, s.pw_id, s.cached_name FROM pathway_propagations pp JOIN super_pathway_visualizations s ON s.id=pp.super_pathway_visualization_id LIMIT 5
+## SELECT LEFT(cached_description,200) d FROM super_pathway_visualizations WHERE pw_id IN ('PW000779','PW000005')
+   {'d': 'The citric acid cycle, which is also known as the tricarboxylic acid cycle (TCA cycle) or the Krebs cycle, is a connected series of enzyme-catalyzed chemical reactions of central importance to all aer'}
+   {'d': 'The citric acid cycle (also named tricarboxylic acid (TCA) cycle or the Krebs cycle), is a collection of 9 enzyme-catalyzed chemical reactions that occur in all living cells undergoing aerobic respira'}

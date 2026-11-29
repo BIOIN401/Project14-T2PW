@@ -1,0 +1,185 @@
+## SHOW COLUMNS FROM super_pathway_visualizations
+   {'Field': 'id', 'Type': 'int(11)', 'Null': 'NO', 'Key': 'PRI', 'Default': None, 'Extra': 'auto_increment'}
+   {'Field': 'smpdb_id', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': 'MUL', 'Default': None, 'Extra': ''}
+   {'Field': 'named_for_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'named_for_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': 'MUL', 'Default': None, 'Extra': ''}
+   {'Field': 'created_at', 'Type': 'datetime', 'Null': 'NO', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'updated_at', 'Type': 'datetime', 'Null': 'NO', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'rank', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'kegg_id', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'export', 'Type': 'tinyint(1)', 'Null': 'YES', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'cached_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'cached_description', 'Type': 'text', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'cached_subject', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'drug_metabolism', 'Type': 'tinyint(1)', 'Null': 'YES', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'user_id', 'Type': 'int(11)', 'Null': 'NO', 'Key': '', 'Default': '11', 'Extra': ''}
+   {'Field': 'pw_id', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': 'MUL', 'Default': None, 'Extra': ''}
+   {'Field': 'private_pathway', 'Type': 'tinyint(1)', 'Null': 'NO', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'last_images', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'image_status', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'greyscale_vector_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'greyscale_vector_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'greyscale_vector_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'greyscale_vector_image_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_vector_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_vector_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_vector_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_vector_image_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_vector_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_vector_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_vector_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_vector_image_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_raster_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_raster_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_raster_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'full_raster_image_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'pwml_markup_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'pwml_markup_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'pwml_markup_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'pwml_markup_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbml_markup_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbml_markup_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbml_markup_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbml_markup_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbgn_markup_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbgn_markup_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbgn_markup_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'sbgn_markup_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'owl_markup_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'owl_markup_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'owl_markup_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'owl_markup_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'cached_species_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': 'MUL', 'Default': None, 'Extra': ''}
+   {'Field': 'parent_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'model_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'large_font_vector_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'large_font_vector_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'large_font_vector_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'large_font_vector_image_updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_large_font_vector_image_file_name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_large_font_vector_image_content_type', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'simple_large_font_vector_image_file_size', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+## SHOW COLUMNS FROM pathways
+   {'Field': 'id', 'Type': 'int(11)', 'Null': 'NO', 'Key': 'PRI', 'Default': None, 'Extra': 'auto_increment'}
+   {'Field': 'name', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'description', 'Type': 'text', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'created_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'updated_at', 'Type': 'datetime', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'subject', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'user_id', 'Type': 'int(11)', 'Null': 'NO', 'Key': '', 'Default': '11', 'Extra': ''}
+   {'Field': 'primary_spv', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'private_pathway', 'Type': 'tinyint(1)', 'Null': 'NO', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'example_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'guest_identifier', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+   {'Field': 'species_id', 'Type': 'int(11)', 'Null': 'YES', 'Key': '', 'Default': '1', 'Extra': ''}
+   {'Field': 'locked', 'Type': 'tinyint(1)', 'Null': 'YES', 'Key': '', 'Default': '0', 'Extra': ''}
+   {'Field': 'status', 'Type': 'varchar(255)', 'Null': 'YES', 'Key': '', 'Default': None, 'Extra': ''}
+## SHOW TABLES
+   {'Tables_in_pathbank': 'accession_numbers'}
+   {'Tables_in_pathbank': 'biological_states'}
+   {'Tables_in_pathbank': 'bound_compound_visualizations'}
+   {'Tables_in_pathbank': 'bound_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'bound_elements'}
+   {'Tables_in_pathbank': 'bound_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'bound_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'bound_visualizations'}
+   {'Tables_in_pathbank': 'bounds'}
+   {'Tables_in_pathbank': 'cell_types'}
+   {'Tables_in_pathbank': 'compound_locations'}
+   {'Tables_in_pathbank': 'compounds'}
+   {'Tables_in_pathbank': 'context_elements'}
+   {'Tables_in_pathbank': 'contexts'}
+   {'Tables_in_pathbank': 'downloads'}
+   {'Tables_in_pathbank': 'drawable_element_locations'}
+   {'Tables_in_pathbank': 'drawable_images'}
+   {'Tables_in_pathbank': 'edges'}
+   {'Tables_in_pathbank': 'element_collection_locations'}
+   {'Tables_in_pathbank': 'element_collections'}
+   {'Tables_in_pathbank': 'element_states'}
+   {'Tables_in_pathbank': 'interaction_bound_visualizations'}
+   {'Tables_in_pathbank': 'interaction_compound_visualizations'}
+   {'Tables_in_pathbank': 'interaction_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'interaction_elements'}
+   {'Tables_in_pathbank': 'interaction_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'interaction_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'interaction_visualizations'}
+   {'Tables_in_pathbank': 'interactions'}
+   {'Tables_in_pathbank': 'label_locations'}
+   {'Tables_in_pathbank': 'membrane_visualizations'}
+   {'Tables_in_pathbank': 'micro_array_probes'}
+   {'Tables_in_pathbank': 'names'}
+   {'Tables_in_pathbank': 'nucleic_acid_locations'}
+   {'Tables_in_pathbank': 'nucleic_acids'}
+   {'Tables_in_pathbank': 'pathway_elements'}
+   {'Tables_in_pathbank': 'pathway_propagations'}
+   {'Tables_in_pathbank': 'pathway_sub_categories'}
+   {'Tables_in_pathbank': 'pathway_visualization_contexts'}
+   {'Tables_in_pathbank': 'pathway_visualizations'}
+   {'Tables_in_pathbank': 'pathways'}
+   {'Tables_in_pathbank': 'protein_complex_cofactors'}
+   {'Tables_in_pathbank': 'protein_complex_compound_visualizations'}
+   {'Tables_in_pathbank': 'protein_complex_protein_modifications'}
+   {'Tables_in_pathbank': 'protein_complex_protein_visualizations'}
+   {'Tables_in_pathbank': 'protein_complex_proteins'}
+   {'Tables_in_pathbank': 'protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'protein_complexes'}
+   {'Tables_in_pathbank': 'protein_locations'}
+   {'Tables_in_pathbank': 'protein_mappings'}
+   {'Tables_in_pathbank': 'proteins'}
+   {'Tables_in_pathbank': 'reaction_bound_visualizations'}
+   {'Tables_in_pathbank': 'reaction_compound_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_bound_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_compound_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_elements'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_enzyme_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_enzymes'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transport_visualizations'}
+   {'Tables_in_pathbank': 'reaction_coupled_transports'}
+   {'Tables_in_pathbank': 'reaction_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'reaction_elements'}
+   {'Tables_in_pathbank': 'reaction_enzyme_visualizations'}
+   {'Tables_in_pathbank': 'reaction_enzymes'}
+   {'Tables_in_pathbank': 'reaction_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'reaction_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'reaction_visualizations'}
+   {'Tables_in_pathbank': 'reactions'}
+   {'Tables_in_pathbank': 'references'}
+   {'Tables_in_pathbank': 'schema_migrations'}
+   {'Tables_in_pathbank': 'sequences'}
+   {'Tables_in_pathbank': 'sessions'}
+   {'Tables_in_pathbank': 'species'}
+   {'Tables_in_pathbank': 'species_mappings'}
+   {'Tables_in_pathbank': 'sub_pathway_bound_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathway_compound_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathway_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathway_elements'}
+   {'Tables_in_pathbank': 'sub_pathway_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathway_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathway_visualizations'}
+   {'Tables_in_pathbank': 'sub_pathways'}
+   {'Tables_in_pathbank': 'subcellular_locations'}
+   {'Tables_in_pathbank': 'super_pathway_visualization_links'}
+   {'Tables_in_pathbank': 'super_pathway_visualizations'}
+   {'Tables_in_pathbank': 'tissues'}
+   {'Tables_in_pathbank': 'transport_bound_visualizations'}
+   {'Tables_in_pathbank': 'transport_compound_visualizations'}
+   {'Tables_in_pathbank': 'transport_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'transport_elements'}
+   {'Tables_in_pathbank': 'transport_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'transport_protein_complex_visualizations'}
+   {'Tables_in_pathbank': 'transport_transporter_visualizations'}
+   {'Tables_in_pathbank': 'transport_transporters'}
+   {'Tables_in_pathbank': 'transport_visualizations'}
+   {'Tables_in_pathbank': 'transports'}
+   {'Tables_in_pathbank': 'users'}
+   {'Tables_in_pathbank': 'vacuous_compound_visualizations'}
+   {'Tables_in_pathbank': 'vacuous_edge_visualizations'}
+   {'Tables_in_pathbank': 'vacuous_element_collection_visualizations'}
+   {'Tables_in_pathbank': 'vacuous_nucleic_acid_visualizations'}
+   {'Tables_in_pathbank': 'vacuous_protein_visualizations'}
+   {'Tables_in_pathbank': 'visualization_templates'}
+   {'Tables_in_pathbank': 'wishart_notices'}
+   {'Tables_in_pathbank': 'zoom_visualizations'}

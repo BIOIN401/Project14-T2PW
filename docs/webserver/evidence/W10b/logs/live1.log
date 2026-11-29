@@ -1,0 +1,55 @@
+server winpid 50448
+diagram PW000779 200 752654B 4.630992s
+pwml    PW000779 200 826002B
+diagram PW000146 200 1008935B 4.614512s
+pwml    PW000146 200 729853B
+diagram PW002048 200 506617B 1.169232s
+pwml    PW002048 200 474899B
+diagram PW000005 200 747591B 1.316910s
+pwml    PW000005 200 985982B
+diagram PW000162 200 1053427B 3.146114s
+pwml    PW000162 200 828091B
+diagram PW000055 404 1639B 0.010268s
+pwml    PW000055 404 1639B
+01-tca-cycle 218810 http://127.0.0.1:8822/search?q=TCA+cycle
+02-krebs-alias 337989 http://127.0.0.1:8822/search?q=krebs+cycle
+03-glycolysis 277416 http://127.0.0.1:8822/search?q=glycolysis
+04-enterobactin 198723 http://127.0.0.1:8822/search?q=enterobactin+biosynthesis+E.+coli
+05-citric-acid-human 337968 http://127.0.0.1:8822/search?q=citric+acid+cycle
+06-urea-cycle 305626 http://127.0.0.1:8822/search?q=urea+cycle
+07-pentose-phosphate 56375 http://127.0.0.1:8822/search?q=pentose+phosphate+pathway
+08-tca-mistakes-junk-filtered 219203 http://127.0.0.1:8822/search?q=TCA+cycle+with+mistakes
+09-yeast-glycolysis 53022 http://127.0.0.1:8822/search?q=glycolysis+in+Saccharomyces+cerevisiae
+10-not-exported-yet 51564 http://127.0.0.1:8822/search?q=heme+biosynthesis
+SUCCESS: The process with PID 38140 (child process of PID 50448) has been terminated.
+SUCCESS: The process with PID 50448 (child process of PID 50272) has been terminated.
+survivors: 0
+LIVE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 7730605a919389c4a7bece5e2c82472de9342d54  [git, worktree dirty=True]
+label                   : w10b-live
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/ws-search2-work/live.sh
+cwd                     : C:\t\ws-search2-work
+root PID / process group: 20280 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1200 s
+duration                : 28.91 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 30  40304:bash.exe, 50888:bash.exe, 38140:python.exe, 45520:bash.exe, 45892:curl.exe, 50272:bash.exe, 50448:python.exe, 44452:bash.exe, 47100:curl.exe, 47740:bash.exe, 49520:curl.exe, 25780:curl.exe, 44948:bash.exe, 34768:bash.exe, 39240:curl.exe, 41968:curl.exe, 49896:bash.exe, 30784:curl.exe, 41256:bash.exe, 51672:bash.exe, 34128:bash.exe, 50752:bash.exe, 51520:stat.exe, 51572:bash.exe, 51900:bash.exe, 33812:taskkill.exe, 41208:bash.exe, 28524:bash.exe, 39996:powershell.exe, 51248:bash.exe
+descendants terminated  : 30  25780, 28524, 30784, 33812, 34128, 34768, 38140, 39240, 39996, 40304, 41208, 41256, 41968, 44452, 44948, 45520, 45892, 47100, 47740, 49520, 49896, 50272, 50448, 50752, 50888, 51248, 51520, 51572, 51672, 51900
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-search2-work/logs/live1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W10b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
