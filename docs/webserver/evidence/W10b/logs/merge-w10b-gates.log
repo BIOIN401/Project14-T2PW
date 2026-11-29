@@ -1,0 +1,99 @@
+HEAD 0c4ed09761bbab080f71e12463d137e5adcf4c19
+STATUS_BEGIN
+STATUS_END
+== tree C:/t/merge-w10b
+HEAD 0c4ed09761bbab080f71e12463d137e5adcf4c19
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 61.37s (0:01:01)
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.55s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 63.76s (0:01:03)
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.51s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 55.30s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 65.37s (0:01:05)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 61.09s (0:01:01)
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 32.15s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 20.60s
+EXIT_vision=0
+== web
+T2PW: C:\t\merge-w10b\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 8.24s
+EXIT_web=0
+SUITE_DONE
+== pwml
+360 passed in 14.02s
+EXIT_pwml=0
+== render
+49 passed in 9.03s
+EXIT_render=0
+== service
+411 passed in 61.93s (0:01:01)
+EXIT_service=0
+MERGE_W10B_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 7730605a919389c4a7bece5e2c82472de9342d54  [git, worktree dirty=True]
+label                   : merge-w10b-gates
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/merge_w10b_inner.sh
+cwd                     : c:\t\merge-w10b
+root PID / process group: 129700 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 484.21 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 92  129764:bash.exe, 129624:bash.exe, 129684:git.exe, 127804:bash.exe, 128408:bash.exe, 128616:bash.exe, 129048:bash.exe, 129544:git.exe, 129004:bash.exe, 129264:python.exe, 129564:bash.exe, 129948:python.exe, 130424:python.exe, 130444:python.exe, 130468:python.exe, 130488:python.exe, 130956:python.exe, 130976:python.exe, 122016:python.exe, 129676:python.exe, 89696:git.exe, 129108:git.exe, 128648:python.exe, 129552:bash.exe, 129616:python.exe, 128448:bash.exe, 115856:python.exe, 126456:python.exe, 130968:git.exe, 131984:git.exe, 132020:git.exe, 132092:git.exe, 122512:python.exe, 132000:python.exe, 130472:python.exe, 131340:python.exe, 130624:git.exe, 128384:git.exe, 129612:python.exe, 130836:python.exe, 125112:python.exe, 130856:python.exe, 131692:python.exe, 131844:python.exe, 115520:python.exe, 115932:python.exe, 120588:python.exe, 123600:python.exe, 130764:python.exe, 131720:python.exe, 129364:python.exe, 131408:bash.exe, 131620:python.exe, 131296:bash.exe, 122600:python.exe, 129884:python.exe, 129940:bash.exe, 130080:python.exe, 131016:python.exe, 132964:python.exe, 132980:python.exe, 134968:bash.exe, 134972:bash.exe, 134992:python.exe, 132772:python.exe, 124620:bash.exe, 132832:python.exe, 133020:bash.exe, 135596:python.exe, 135632:tail.exe, 136736:python.exe, 136764:python.exe, 136772:bash.exe, 130660:git.exe, 133400:python.exe, 134468:python.exe, 132752:python.exe, 136260:python.exe, 135468:bash.exe, 136496:python.exe, 137160:python.exe, 132580:python.exe, 136228:python.exe, 135096:python.exe, 136392:python.exe, 127660:python.exe, 135220:python.exe, 134296:python.exe, 136804:python.exe, 127956:bash.exe, 129956:bash.exe, 135444:bash.exe
+descendants terminated  : 92  89696, 115520, 115856, 115932, 120588, 122016, 122512, 122600, 123600, 124620, 125112, 126456, 127660, 127804, 127956, 128384, 128408, 128448, 128616, 128648, 129004, 129048, 129108, 129264, 129364, 129544, 129552, 129564, 129612, 129616, 129624, 129676, 129684, 129764, 129884, 129940, 129948, 129956, 130080, 130424, 130444, 130468, 130472, 130488, 130624, 130660, 130764, 130836, 130856, 130956, 130968, 130976, 131016, 131296, 131340, 131408, 131620, 131692, 131720, 131844, 131984, 132000, 132020, 132092, 132580, 132752, 132772, 132832, 132964, 132980, 133020, 133400, 134296, 134468, 134968, 134972, 134992, 135096, 135220, 135444, 135468, 135596, 135632, 136228, 136260, 136392, 136496, 136736, 136764, 136772, 136804, 137160
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/merge-w10b-gates.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=MERGE-W10B  acquired=True  released=True
+pre-existing (reported, NEVER killed): 14
+================================================
+BW_EXIT=0
