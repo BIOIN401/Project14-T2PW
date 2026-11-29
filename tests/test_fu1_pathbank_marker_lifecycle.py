@@ -44,9 +44,10 @@ def test_stale_marker_removed_when_draft_image_replaces_it(run):
     assert not (d / PATHBANK_MARKER).exists()
 
 
-def test_touch_oserror_drops_image_today(run):
-    """Documents current behaviour (open question in FU-1.md): the PNG is on disk but the result has no image."""
+def test_touch_oserror_keeps_image_without_marker(run):
+    """FU-2 (Q-FU1-1): a failed marker write keeps the PNG and image_path, adds no warning, leaves no marker."""
     go, d = run
     res = go(b"PBPNG", touch_raises=True)
-    assert (d / "pathway.png").is_file() and res.image_path is None
-    assert "the pathway diagram could not be written" in res.warnings
+    assert (d / "pathway.png").read_bytes() == b"PBPNG" and res.image_path == d / "pathway.png"
+    assert not (d / PATHBANK_MARKER).exists()
+    assert "the pathway diagram could not be written" not in res.warnings
