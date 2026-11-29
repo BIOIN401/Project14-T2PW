@@ -1,0 +1,99 @@
+HEAD 3b4312732bd2132b51ab398aa64fbffc8377256a
+STATUS_BEGIN
+STATUS_END
+== tree C:/t/merge-fu2
+HEAD 3b4312732bd2132b51ab398aa64fbffc8377256a
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 59.15s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.45s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 55.06s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.36s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 43.42s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.01s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 59.17s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 32.94s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 18.48s
+EXIT_vision=0
+== web
+T2PW: C:\t\merge-fu2\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.32s
+EXIT_web=0
+SUITE_DONE
+== pwml
+360 passed in 12.76s
+EXIT_pwml=0
+== render
+49 passed in 7.95s
+EXIT_render=0
+== service
+415 passed in 54.73s
+EXIT_service=0
+MERGE_FU2_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ d8bfcee7670a7e55bd98d9d6871d147b24da7ca2  [git, worktree dirty=True]
+label                   : merge-fu2-gates
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/merge_fu2_inner.sh
+cwd                     : c:\t\merge-fu2
+root PID / process group: 181860 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 434.91 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 93  181880:bash.exe, 181996:bash.exe, 182020:git.exe, 182172:bash.exe, 182196:bash.exe, 182216:bash.exe, 182240:bash.exe, 182268:mkdir.exe, 181144:bash.exe, 181280:git.exe, 181472:bash.exe, 181516:python.exe, 181540:python.exe, 181716:python.exe, 181728:python.exe, 172652:python.exe, 176760:python.exe, 181960:python.exe, 182108:python.exe, 181512:python.exe, 181532:python.exe, 175948:git.exe, 177828:python.exe, 180912:bash.exe, 181696:python.exe, 177632:bash.exe, 180512:bash.exe, 181216:python.exe, 180932:python.exe, 178288:git.exe, 182856:git.exe, 183148:python.exe, 183192:python.exe, 179624:python.exe, 180860:python.exe, 183228:git.exe, 179836:python.exe, 181084:python.exe, 171332:python.exe, 180356:python.exe, 182848:python.exe, 182756:python.exe, 182668:python.exe, 183012:python.exe, 182724:python.exe, 182796:python.exe, 183052:python.exe, 183092:python.exe, 181576:bash.exe, 183156:python.exe, 183208:python.exe, 172932:python.exe, 181808:python.exe, 181844:bash.exe, 180016:python.exe, 180176:python.exe, 183388:bash.exe, 169948:python.exe, 183496:python.exe, 25548:bash.exe, 179960:python.exe, 180680:bash.exe, 182276:tail.exe, 183824:python.exe, 8400:python.exe, 183800:bash.exe, 184844:bash.exe, 183444:python.exe, 186532:bash.exe, 186580:python.exe, 186620:python.exe, 22456:git.exe, 187896:python.exe, 187920:python.exe, 187940:python.exe, 187976:python.exe, 184008:bash.exe, 184296:python.exe, 187944:bash.exe, 188052:python.exe, 188064:tail.exe, 188060:python.exe, 188216:python.exe, 178484:python.exe, 187408:python.exe, 175700:python.exe, 187916:python.exe, 188204:python.exe, 188224:python.exe, 184848:ls.exe, 188200:bash.exe, 183880:bash.exe, 184712:grep.exe
+descendants terminated  : 93  8400, 22456, 25548, 169948, 171332, 172652, 172932, 175700, 175948, 176760, 177632, 177828, 178288, 178484, 179624, 179836, 179960, 180016, 180176, 180356, 180512, 180680, 180860, 180912, 180932, 181084, 181144, 181216, 181280, 181472, 181512, 181516, 181532, 181540, 181576, 181696, 181716, 181728, 181808, 181844, 181880, 181960, 181996, 182020, 182108, 182172, 182196, 182216, 182240, 182268, 182276, 182668, 182724, 182756, 182796, 182848, 182856, 183012, 183052, 183092, 183148, 183156, 183192, 183208, 183228, 183388, 183444, 183496, 183800, 183824, 183880, 184008, 184296, 184712, 184844, 184848, 186532, 186580, 186620, 187408, 187896, 187916, 187920, 187940, 187944, 187976, 188052, 188060, 188064, 188200, 188204, 188216, 188224
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/merge-fu2-gates.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=MERGE-FU2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

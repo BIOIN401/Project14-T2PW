@@ -21,3 +21,14 @@ pointed to Q-FU1-1. It is replaced by `test_touch_oserror_keeps_image_without_ma
 ## Open questions
 None. Note: if `unlink` of an old marker fails but the new render is PathBank, a stale marker from a draft-image run could
 survive; the same applies in the reverse direction. Only reachable on a failing filesystem; not handled (smallest change).
+
+## Review verdict and merge (orchestrator, 2026-11-28)
+
+- Independent ws-reviewer on `7579fcb5`: **APPROVE WITH NOTES**. Every path checked: success unchanged; a failed PNG
+  write still warns with no image; a failed marker touch keeps the image, no marker, log only; flag off unchanged.
+  Notes: a failed unlink of a stale marker could leave the PathBank credit on a draft image (very unlikely; noted
+  above); an inline `import logging`; focused log has no HEAD stamp.
+- Merged as `3b431273` (`--no-ff`) = webserver/refactor `d8bfcee7` + `ws/FU2-marker-keeps-image` `7579fcb5`, in
+  `C:/t/merge-fu2`. Gates (`evidence/FU-2/logs/merge-fu2-gates.log`, tree clean): SMOKE **511**; golden **2 / 8 / 4 /
+  24**, unedited; equivalence **8 / 14 / 6**; vision **370 + 1 skipped**; web **85**; pwml **360**; render **49**;
+  service + web + marker tests **415**. `BW_EXIT=0`, **FINAL SURVIVING COUNT 0**. Pushed `3b431273`.
