@@ -1,0 +1,8 @@
+# Test-only override: worker runs the sleeper run-fn; the container stays alive after the worker exits.
+services:
+  worker:
+    volumes:
+      - ../../docs/webserver/evidence/W9K/sleeper_runfn.py:/app/deploy/docker/sleeper_runfn.py:ro
+    command: >
+      sh -c "python -m t2pw.web.worker --db /data/jobs.sqlite --work-root /data/work
+      --run-fn sleeper_runfn:run_pathway --poll 1 & wait; echo WORKER_EXITED; sleep 900"

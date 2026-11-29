@@ -1,0 +1,72 @@
+ Container t2pw-w9k-worker-1 Created 
+ Container t2pw-w9k-caddy-1 Created 
+ Container t2pw-w9k-worker-1 Starting 
+ Container t2pw-w9k-web-1 Starting 
+ Container t2pw-w9k-worker-1 Started 
+ Container t2pw-w9k-web-1 Started 
+ Container t2pw-w9k-caddy-1 Starting 
+ Container t2pw-w9k-caddy-1 Started 
+NAME                IMAGE             COMMAND                  SERVICE   CREATED         STATUS        PORTS
+t2pw-w9k-caddy-1    caddy:2           "caddy run --config …"   caddy     2 seconds ago   Up 1 second   0.0.0.0:8890->80/tcp, [::]:8890->80/tcp, 0.0.0.0:8453->443/tcp, [::]:8453->443/tcp
+t2pw-w9k-web-1      t2pw-web:latest   "python -m uvicorn -…"   web       2 seconds ago   Up 1 second   8000/tcp
+t2pw-w9k-worker-1   t2pw-web:latest   "python -m t2pw.web.…"   worker    2 seconds ago   Up 1 second   8000/tcp
+/ -> 200
+/help -> 200
+/about -> 200
+/examples -> 200
+--- smart search (GET /search?q=TCA cycle)
+HTTP/1.1 200 OK
+Content-Length: 3366
+Content-Security-Policy: default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+Content-Type: text/html; charset=utf-8
+Date: Sun, 29 Nov 2026 10:46:49 GMT
+Referrer-Policy: no-referrer
+--- pathbank page
+200 2911
+diagram 200 image/svg+xml 558977
+<?xml version="1.0"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+--- submit without consent
+
+HTTP 303
+--- logs
+web-1  | INFO:     Started server process [1]
+web-1  | INFO:     Waiting for application startup.
+web-1  | INFO:     Application startup complete.
+web-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+web-1  | INFO:     172.24.0.1:0 - "GET / HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /help HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /about HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /examples HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /search?q=TCA+cycle HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /pathbank/PW000779 HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "GET /pathbank/PW000779/diagram HTTP/1.1" 200 OK
+web-1  | INFO:     172.24.0.1:0 - "POST /search/run HTTP/1.1" 303 See Other
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ e1636dc7f68694327a7f345d99fba004f5c5427a  [git, worktree dirty=True]
+label                   : w9k-live
+command                 : C:\Program Files\Git\bin\bash.exe docs/webserver/evidence/W9K/live_check.sh
+cwd                     : C:\t\ws-w9k
+root PID / process group: 543352 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 5.69 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 17  543428:bash.exe, 543452:bash.exe, 543064:bash.exe, 539732:bash.exe, 541088:curl.exe, 541348:bash.exe, 532468:bash.exe, 543704:curl.exe, 543568:curl.exe, 543572:bash.exe, 543268:bash.exe, 543400:curl.exe, 542980:bash.exe, 543392:curl.exe, 541008:curl.exe, 542688:bash.exe, 543404:bash.exe
+descendants terminated  : 17  532468, 539732, 541008, 541088, 541348, 542688, 542980, 543064, 543268, 543392, 543400, 543404, 543428, 543452, 543568, 543572, 543704
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/w9k-data/ev/live.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W9K-impl  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
