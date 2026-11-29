@@ -580,12 +580,17 @@ def run_pathway(request: PathwayRequest) -> PathwayResult:
     if isinstance(png, (bytes, bytearray)) and png:
         try:
             (out_dir / IMAGE_NAME).write_bytes(bytes(png))
-            (out_dir / PATHBANK_MARKER).unlink(missing_ok=True)
-            if pb_png:
-                (out_dir / PATHBANK_MARKER).touch()
             result.image_path = out_dir / IMAGE_NAME
         except OSError:
             result.warnings.append("the pathway diagram could not be written")
+        else:
+            try:  # the credit marker is optional: a failure keeps the image and only drops the credit
+                (out_dir / PATHBANK_MARKER).unlink(missing_ok=True)
+                if pb_png:
+                    (out_dir / PATHBANK_MARKER).touch()
+            except OSError:
+                import logging
+                logging.getLogger(__name__).warning("PathBank marker not written; the image is kept without the credit")
     return result
 
 
