@@ -1,11 +1,9 @@
-# VIS-10: hide long enzyme-to-enzyme Binding/Unspecified interaction lines (PARTIAL)
+# VIS-10: hide long enzyme-to-enzyme Binding/Unspecified interaction lines
 
 Branch `vis/long-binding-edges` (from webserver/refactor `1b1fe69f`), worktree `C:/t/vis-pw10`. Code commit `149b4bd3`:
 `src/t2pw/pwml/layout.py` and `tests/test_pwml_vis10_hide_binding.py` (new). Decision: VIS-8 option (c), orchestrator under PO delegation.
 
-**Status: PARTIAL.** Code, showcase measurements and 8 of 10 PathWhiz A/B imports done. The corpus replay, focused tests and suite2 never got the
-heavy lock: free RAM stayed at 1-2 GB (floor 4 GB) and another session's research-platform backend container ran for hours. After about 3 h my
-queue chains were stopped by PID (nothing running, no lock held). Still to run: section 5.
+**Status: DONE** (head code `0bfddadd`, docs after it). All gates green; open questions in section 6.
 
 ## 1. Change
 `_hide_long_binding(items)`, called at the end of `relayout` (also on the chooser-off and edge-count-skip paths). After the layout, so no
@@ -33,13 +31,21 @@ own p90 gap (598; median 165, VIS-8 section 1). Corpus distribution: PENDING.
 | total edge length | 15093 | 8640 |
 Other 8 pathways: unchanged on every metric (only enterobactin has Binding interactions among the showcases).
 
-## 5. Pending (needs the heavy lock and 4 GB free)
-97-corpus strict content check, hidden counts and threshold distribution (`vis10_corp.sh`, replays base and head); PathWhiz A/B for
-menaquinone and sour-taste and a head enterobactin screenshot; focused tests (`focused10.sh`) including the byte-pinned replay tests
-(any fixture change must be only the hidden flag lines); `suite2.sh C:/t/vis-pw10 vis10` on a clean tree with BW_EXIT and survivors.
-Scripts are in `C:/t/vis-runs/` (`vis10_gates.sh`, `vis10_corp.sh`, `vis10_pw2.sh`).
+## 5. Final runs (code head `0bfddadd`, tree clean, HEAD `8989a0a5`, queue, 0 survivors each)
+- Focused (`logs/foc10.log`): pwml 333, render 49, final-payload writer 22, corpus tests 9 (includes the byte-pinned replay tests), all passed,
+  no fixture edited, BW_EXIT=0.
+- 97-corpus replay base vs head (`logs/corp10.log`, `metrics/corp10_result.json`, BW_EXIT=0): **all 97 PWMLs byte-identical** (raw line diff: 0
+  differing lines, so the strict content check is 0 differences and no position, path or non-195 edge changed). 7 Binding/Unspecified interactions
+  in the whole corpus, chords 160 (x4) and 203 (x3), none over 600, so 0 edges hidden; no pathway has all interactions hidden (no blank layer).
+  The threshold distribution on the corpus therefore agrees: real Binding edges there are short; only enterobactin (hub enzymes along a chain) has long ones.
+- PathWhiz A/B: base 10 of 10; head 10 of 10 (8 in the first run, menaquinone, sour taste and enterobactin in `logs/pw10c.log`, BW_EXIT=0, stack down),
+  success flag, error set and created counts identical to the base for all 10, 0 new errors (`pathwhiz/ab_before_after*.txt`). Enterobactin
+  PathWhiz screenshots `pathwhiz/enterobactin_{before,after}.png`: the long black lines are gone; reaction edges and the red Fur inhibition are unchanged.
+  Ceramide before/after identical (no interaction).
+- suite2 (`logs/suite10.log`): SMOKE **511 passed**; golden seams **2 / 8 / 4 / 24**; equivalence **8 / 14 / 6**; vision **370 passed, 1 skipped**; web **85**;
+  BW_EXIT=0, FINAL SURVIVING COUNT 0.
 
-## 6. Open questions
+## 6. Open questions (see items 1 and 2)
 1. **A hidden enzyme-binding interaction leaves no visible trace in the picture** (PathBank does the same, VIS-8 section 1: it never draws
    enzyme-to-enzyme binding). The record stays in the PWML and in the interaction list. OK? Alternatives: (a) keep as is; (b) draw a short
    stub or a "binds" marker at each end (cost: a new visual element, outside this task); (c) VIS-8 option (b), one protein complex (content
@@ -57,7 +63,7 @@ chlorophyll, coenzyme A, ent-item6, enterobactin, furochromone, lipid A): succes
 base, 0 new errors (`evidence/VIS-10/pathwhiz/ab_before_after.txt`). Menaquinone and sour taste were not imported in the head run.
 Screenshots: ceramide before and after in `evidence/VIS-10/pathwhiz/` (same SVG size, 54056 bytes, as expected: ceramide has no interaction).
 Enterobactin: the head PathWhiz screenshot failed (sign-in click timeout), so only the base one exists; our renderer's before/after
-(`evidence/VIS-10/renders/enterobactin_{before,after}.png`) shows the 4 long lines gone. Metrics: `evidence/VIS-10/metrics/`.
+(`evidence/VIS-10/renders/enterobactin_{before,after}.png`) shows the 4 long lines gone; the later head PathWhiz screenshot is in section 5. Metrics: `evidence/VIS-10/metrics/`.
 
 ## 8. Dead ends and slips
 - The head PathWhiz import timed out twice at the wrapper limit (BW_EXIT=124, 3600 s then 2400 s, 0 survivors each): first 3 of 10, then 8 of 10
