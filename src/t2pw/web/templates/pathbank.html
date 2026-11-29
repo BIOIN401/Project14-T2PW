@@ -10,6 +10,7 @@
   <dt>Organism</dt><dd>{{ hit.organism or "not recorded" }}</dd>
   {% if hit.subject %}<dt>Category</dt><dd>{{ hit.subject }}</dd>{% endif %}
   <dt>PathBank ID</dt><dd>{{ c.chip(hit.pw_id, kind="accession") }}{% if hit.smp_id %} {{ c.chip(hit.smp_id, kind="accession") }}{% endif %}</dd>
+  <dt>Record</dt><dd>{{ "Curated PathBank pathway" if hit.curated else "PathBank pathway" }}{% if hit.updated %}, last updated {{ hit.updated }}{% endif %}</dd>
   {% if hit.organisms > 1 %}<dt>Also drawn for</dt><dd>{{ hit.organisms - 1 }} other organism{{ "s" if hit.organisms > 2 else "" }} in PathBank</dd>{% endif %}
 </dl>
 <div class="btn-row">
@@ -22,7 +23,7 @@
 {{ c.figure(diagram, "PathBank diagram of " ~ hit.name,
      caption=("Drawn by T2PW from PathBank's PWML. " if diagram_is_render else "PathBank's own diagram. ") ~ "Click to open full size.", link=true) }}
 {% else %}
-{% call c.alert("info") %}<p>This server has no local copy of PathBank's diagram for this pathway. Open it in PathBank to see the diagram and download its files.</p>{% endcall %}
+{% call c.alert("info") %}<p>This server has not drawn this pathway yet. Open it in PathBank to see the diagram and download its files.</p>{% endcall %}
 {% endif %}
 {% if pwml %}
 <h2>Download</h2>

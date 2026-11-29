@@ -27,12 +27,31 @@ SVG = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect wid
 
 ROWS = [  # species: 1 Homo sapiens, 3 Escherichia coli, 12 Mus musculus, 18 Saccharomyces cerevisiae
     dict(pw_id="PW000001", smp_id="SMP0000055", name="Alanine Metabolism", species_id=1, subject="Metabolic"),
-    dict(pw_id="PW000005", smp_id="SMP0000057", name="Citric Acid Cycle", species_id=1, subject="Metabolic"),
+    dict(pw_id="PW000005", smp_id="SMP0000057", name="Citric Acid Cycle", species_id=1, subject="Metabolic",
+         rank=1, has_pwml=1, has_svg=1, updated_at="2026-11-24 21:38:03",
+         description="The citric acid cycle (also named tricarboxylic acid cycle (TCA cycle) or the Krebs cycle), is a "
+                     "collection of 9 enzyme-catalyzed chemical reactions."),
     dict(pw_id="PW000146", smp_id="SMP0000040", name="Glycolysis", species_id=1, subject="Metabolic"),
-    dict(pw_id="PW000779", smp_id="SMP0000802", name="TCA Cycle", species_id=3, subject="Metabolic"),
+    dict(pw_id="PW000779", smp_id="SMP0000802", name="TCA Cycle", species_id=3, subject="Metabolic",
+         rank=1, has_pwml=1, has_svg=1, status="Complete", updated_at="2026-11-25 09:40:11",
+         description="The citric acid cycle, which is also known as the tricarboxylic acid cycle (TCA cycle) "
+                     "or the Krebs cycle, is a connected series of reactions."),
+    # curator practice copies and unfinished bulk copies (PW696612 is the real "with mistakes" copy)
+    dict(pw_id="PW696612", smp_id="SMP0600001", name="TCA cycle with mistakes", species_id=23, subject="Metabolic"),
+    dict(pw_id="PW704696", smp_id="SMP0600002", name="TCA Cycle - Practice", species_id=23, subject="Metabolic"),
+    dict(pw_id="PW696610", smp_id="SMP0600003", name="Enterobactin Biosynthesis", species_id=3, subject="Metabolic",
+         status="Complete", updated_at="2026-12-31 00:00:00"),  # newer, but no files and not curated
     dict(pw_id="PW000785", smp_id="SMP0000999", name="Glycolysis and Pyruvate Dehydrogenase", species_id=1,
          subject="Metabolic"),
-    dict(pw_id="PW002048", smp_id="SMP0002062", name="Enterobactin Biosynthesis", species_id=3, subject="Metabolic"),
+    dict(pw_id="PW002048", smp_id="SMP0002062", name="Enterobactin Biosynthesis", species_id=3, subject="Metabolic",
+         rank=1, has_pwml=1, has_svg=1, updated_at="2026-11-25 10:38:33"),
+    # two bulk copies of one name for one species: the newer finished one with files wins
+    dict(pw_id="PW510001", smp_id="SMP0510001", name="Heme Biosynthesis", species_id=12, subject="Metabolic",
+         has_pwml=1, status="Complete", updated_at="2025-02-01 00:00:00"),
+    dict(pw_id="PW510002", smp_id="SMP0510002", name="Heme Biosynthesis", species_id=12, subject="Metabolic",
+         has_pwml=1, status="Complete", updated_at="2025-08-01 00:00:00"),
+    dict(pw_id="PW510003", smp_id="SMP0510003", name="Heme Biosynthesis", species_id=12, subject="Metabolic",
+         has_pwml=1, status="Error", updated_at="2026-01-01 00:00:00"),
     dict(pw_id="PW002386", smp_id="SMP0002312", name="Glycolysis I", species_id=18, subject="Metabolic"),
     dict(pw_id="PW100001", smp_id="SMP0100001", name="Alanine metabolism", species_id=12, subject="Metabolic"),
     dict(pw_id="bad", smp_id="", name="skipped: not a PW id", species_id=1, subject=""),
@@ -42,7 +61,7 @@ ROWS = [  # species: 1 Homo sapiens, 3 Escherichia coli, 12 Mus musculus, 18 Sac
 @pytest.fixture()
 def index(tmp_path) -> pathbank.PathBankIndex:
     path = tmp_path / "pb.sqlite"
-    assert pathbank.build_index(ROWS, path) == 8
+    assert pathbank.build_index(ROWS, path) == 12
     return pathbank.PathBankIndex(path)
 
 
@@ -76,8 +95,8 @@ def test_long_passage_is_text_even_with_a_citation():
     ("enterobactin biosynthesis E. coli", "enterobactin biosynthesis", "Escherichia coli"),
     ("alanine metabolism (human)", "alanine metabolism", "Homo sapiens"),
     ("ergosterol biosynthesis in yeast", "ergosterol biosynthesis", "Saccharomyces cerevisiae"),
-    ("metabolism of serine", "metabolism of serine", None),
-    ("biosynthesis of enterobactin in E. coli", "biosynthesis of enterobactin", "Escherichia coli"),  # review N4  # "serine" is no organism: the phrase stays whole
+    ("metabolism of serine", "metabolism of serine", None),  # "serine" is no organism: the phrase stays whole
+    ("biosynthesis of enterobactin in E. coli", "biosynthesis of enterobactin", "Escherichia coli"),  # review N4
 ])
 def test_pathway_phrase_and_organism(text, name, organism):
     r = ss.classify(text, ORGS)
@@ -174,6 +193,104 @@ def test_exact_name_is_strong(index):
 def test_synonym_finds_both_names(index):
     hits = index.search("Krebs cycle")
     assert {h.pw_id for h in hits} == {"PW000005", "PW000779"} and pathbank.is_strong(hits)
+
+
+def test_best_copy_rule(index):
+    # curated original with files, not the newer file-less bulk copy
+    assert index.search("enterobactin biosynthesis")[0].pw_id == "PW002048"
+    assert index.search("enterobactin biosynthesis", species_ids=[3])[0].pw_id == "PW002048"
+    # same species, same class: the most recently updated record that did not fail
+    assert index.search("heme biosynthesis", species_ids=[12])[0].pw_id == "PW510002"
+    # no organism: the lowest PW id of the best class (the original)
+    assert index.search("heme biosynthesis")[0].pw_id == "PW510001"
+    hit = index.search("tca cycle")[0]
+    assert (hit.rank, hit.updated, hit.has_pwml, hit.has_svg) == (1, "2026-11-25", True, True)
+
+
+def test_practice_and_mistake_copies_are_left_out(index):
+    assert pathbank.is_junk("TCA cycle with mistakes") and pathbank.is_junk("TCA cycle - E coli - Replica")
+    assert not pathbank.is_junk("Testosterone Biosynthesis") and not pathbank.is_junk("Copper Transport")
+    assert index.get("PW696612") is None and index.get("PW704696") is None
+    assert all("practice" not in h.name.lower() and "mistakes" not in h.name.lower()
+               for h in index.search("tca cycle practice mistakes", limit=10))
+    assert index.search("tca cycle with mistakes")[0].name == "TCA Cycle"
+
+
+def test_aliases_come_from_the_descriptions():
+    assert pathbank.aliases_from("The citric acid cycle, which is also known as the tricarboxylic acid cycle "
+                                 "(TCA cycle) or the Krebs cycle, is a series.") == [
+        "tricarboxylic acid cycle", "tca cycle", "krebs cycle"]
+    assert pathbank.aliases_from("Also called Revia.") == ["revia"]
+    assert pathbank.aliases_from("") == [] and pathbank.aliases_from("nothing stated here") == []
+
+
+ALIAS_ROWS = [  # review N3: description aliases must not hijack a search
+    dict(pw_id="PW000005", name="Citric Acid Cycle", species_id=1, rank=1, has_pwml=1,
+         description="The citric acid cycle (also named the TCA cycle or the Krebs cycle) is a series."),
+    dict(pw_id="PW000779", name="TCA Cycle", species_id=3, rank=1, has_pwml=1,
+         description="Also known as the Krebs cycle or the tricarboxylic acid cycle (TCA cycle)."),
+    dict(pw_id="PW084312", name="Succinate Signalling", species_id=1, rank=2, has_pwml=1,
+         description="Succinate, also known as the TCA cycle, signals."),
+    dict(pw_id="PW000301", name="Lafutidine Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Lafutidine is also known as INN, or CAC, or ban."),
+    dict(pw_id="PW000302", name="Acetylsalicylic Acid Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as NSAIDs."),
+    dict(pw_id="PW000303", name="Alprenolol Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as non selective beta blockers."),
+    dict(pw_id="PW000304", name="Epinephrine Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as epinephrine can activate beta receptors."),
+    dict(pw_id="PW000305", name="Fatty Acid Oxidation with Carnitine", species_id=1, rank=2, has_pwml=1),
+]
+
+
+@pytest.fixture()
+def alias_index(tmp_path):
+    pathbank.build_index(ALIAS_ROWS, tmp_path / "al.sqlite")
+    return pathbank.PathBankIndex(tmp_path / "al.sqlite")
+
+
+def test_description_aliases_do_not_hijack(alias_index):
+    ix = alias_index
+    # Krebs cycle: ends in "cycle", and both names end in "cycle": strong, both offered
+    k = ix.search("krebs cycle")
+    assert {h.pw_id for h in k[:2]} == {"PW000005", "PW000779"} and k[0].score == pathbank.STRONG
+    assert pathbank.is_strong(k)
+    # "tca cycle": the exact name wins; the Succinate alias is only a choice
+    t = ix.search("tca cycle")
+    assert t[0].pw_id == "PW000779" and t[0].score == 1.0
+    assert [h.score for h in t if h.pw_id == "PW084312"] == [pathbank.WEAK_ALIAS]
+    # too short, or a sentence fragment: no alias at all
+    for q in ("cac", "inn", "ban", "epinephrine can activate beta", "epinephrine can activate beta receptors"):
+        assert ix.search(q) == [], q
+    # a clean alias that is not a pathway name stays a choice, never a direct hit
+    for q, pw in (("nsaids", "PW000302"), ("non selective beta blockers", "PW000303")):
+        got = ix.search(q)
+        assert got[0].pw_id == pw and got[0].score == pathbank.WEAK_ALIAS and not pathbank.is_strong(got), q
+
+
+def test_junk_words_are_stripped_only_when_present(alias_index, index):
+    # an exact name containing "with" keeps its 1.0 score (no junk word, nothing is stripped)
+    got = alias_index.search("fatty acid oxidation with carnitine")
+    assert got[0].pw_id == "PW000305" and got[0].score == 1.0
+    # a junk word and "with" are removed together; the pathway is still found
+    assert index.search("TCA cycle with mistakes")[0].pw_id == "PW000779"
+    assert index.search("TCA cycle copy")[0].pw_id == "PW000779"
+    # nothing but a junk word: no crash, no hit
+    assert index.search("practice") == [] and index.search("with") == []
+
+
+def test_available_is_cached_by_mtime(index, tmp_path):
+    import os
+    assert index.available
+    opened = []
+    real = pathbank.PathBankIndex._probe
+    pathbank.PathBankIndex._probe = lambda self: opened.append(1) or real(self)
+    try:
+        assert index.available and index.available and opened == []  # same file: no new query
+        os.utime(index.path, ns=(1, 1))  # replaced file: probed again
+        assert index.available and opened == [1]
+    finally:
+        pathbank.PathBankIndex._probe = real
 
 
 def test_organism_filter(index):

@@ -1,0 +1,158 @@
+{
+  "label": "pwprof3",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "C:/t/ws-search2-work/pw/job3.sh"
+  ],
+  "cwd": "C:\\t\\ws-search2-work",
+  "started_at": "2026-11-29T03:24:24+00:00",
+  "finished_at": "2026-11-29T03:26:04+00:00",
+  "duration_seconds": 99.66596939999727,
+  "timeout_seconds": 1200.0,
+  "root_pid": 84912,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 84960,
+      "name": "bash.exe",
+      "ppid": 84912
+    },
+    {
+      "pid": 83540,
+      "name": "python.exe",
+      "ppid": 84604
+    },
+    {
+      "pid": 84356,
+      "name": "python.exe",
+      "ppid": 83540
+    },
+    {
+      "pid": 84604,
+      "name": "bash.exe",
+      "ppid": 84960
+    },
+    {
+      "pid": 84628,
+      "name": "docker.exe",
+      "ppid": 84356
+    },
+    {
+      "pid": 81800,
+      "name": "docker.exe",
+      "ppid": 84356
+    },
+    {
+      "pid": 86216,
+      "name": "docker.exe",
+      "ppid": 84356
+    }
+  ],
+  "descendants_terminated": [
+    81800,
+    83540,
+    84356,
+    84604,
+    84628,
+    84960,
+    86216
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 38248,
+      "name": "python.exe"
+    },
+    {
+      "pid": 38304,
+      "name": "python.exe"
+    },
+    {
+      "pid": 42136,
+      "name": "python.exe"
+    },
+    {
+      "pid": 43124,
+      "name": "python.exe"
+    },
+    {
+      "pid": 44232,
+      "name": "python.exe"
+    },
+    {
+      "pid": 44604,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45240,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45500,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45652,
+      "name": "python.exe"
+    },
+    {
+      "pid": 46036,
+      "name": "python.exe"
+    },
+    {
+      "pid": 56476,
+      "name": "python.exe"
+    },
+    {
+      "pid": 76560,
+      "name": "python.exe"
+    },
+    {
+      "pid": 83632,
+      "name": "python.exe"
+    },
+    {
+      "pid": 83988,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/ws-search2-work/logs/pwprof3.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "7730605a919389c4a7bece5e2c82472de9342d54",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "W10b",
+    "token": "W10b:76560:59b5c1401fc87733",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}

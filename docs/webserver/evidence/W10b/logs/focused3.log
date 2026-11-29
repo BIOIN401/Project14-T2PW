@@ -1,0 +1,91 @@
+HEAD 790ba019fafdc1f6f50b5d6663aee26b32d807f1
+== search
+T2PW: C:\t\ws-search2\src\t2pw\__init__.py
+..............................F..............................            [100%]
+================================== FAILURES ===================================
+___________________ test_description_aliases_do_not_hijack ____________________
+
+alias_index = <t2pw.web.pathbank.PathBankIndex object at 0x000001A7682D50F0>
+
+    def test_description_aliases_do_not_hijack(alias_index):
+        ix = alias_index
+        # Krebs cycle: ends in "cycle", and both names end in "cycle": strong, both offered
+        k = ix.search("krebs cycle")
+        assert {h.pw_id for h in k[:2]} == {"PW000005", "PW000779"} and k[0].score == pathbank.STRONG
+        assert pathbank.is_strong(k)
+        # "tca cycle": the exact name wins; the Succinate alias is only a choice
+        t = ix.search("tca cycle")
+        assert t[0].pw_id == "PW000779" and t[0].score == 1.0
+>       assert [h.score for h in t if h.pw_id == "PW084312"] == [pathbank.WEAK_ALIAS]
+E       assert [0.99] == [0.9]
+E         
+E         At index 0 diff: 0.99 != 0.9
+E         Use -v to get more diff
+
+tests\test_web_smart_search.py:261: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_web_smart_search.py::test_description_aliases_do_not_hijack
+1 failed, 60 passed in 3.25s
+EXIT_search=1
+== web
+T2PW: C:\t\ws-search2\src\t2pw\__init__.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+......................................F................................. [ 78%]
+........................................................................ [ 98%]
+......s                                                                  [100%]
+================================== FAILURES ===================================
+___________________ test_description_aliases_do_not_hijack ____________________
+
+alias_index = <t2pw.web.pathbank.PathBankIndex object at 0x0000029D124E6D70>
+
+    def test_description_aliases_do_not_hijack(alias_index):
+        ix = alias_index
+        # Krebs cycle: ends in "cycle", and both names end in "cycle": strong, both offered
+        k = ix.search("krebs cycle")
+        assert {h.pw_id for h in k[:2]} == {"PW000005", "PW000779"} and k[0].score == pathbank.STRONG
+        assert pathbank.is_strong(k)
+        # "tca cycle": the exact name wins; the Succinate alias is only a choice
+        t = ix.search("tca cycle")
+        assert t[0].pw_id == "PW000779" and t[0].score == 1.0
+>       assert [h.score for h in t if h.pw_id == "PW084312"] == [pathbank.WEAK_ALIAS]
+E       assert [0.99] == [0.9]
+E         
+E         At index 0 diff: 0.99 != 0.9
+E         Use -v to get more diff
+
+tests\test_web_smart_search.py:261: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_web_smart_search.py::test_description_aliases_do_not_hijack
+1 failed, 365 passed, 1 skipped in 55.90s
+EXIT_web=1
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 7730605a919389c4a7bece5e2c82472de9342d54  [git, worktree dirty=True]
+label                   : w10b-focused3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/ws-search2-work/focused.sh
+cwd                     : C:\t\ws-search2-work
+root PID / process group: 50788 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 63.05 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 118  61712:bash.exe, 18252:python.exe, 72084:bash.exe, 75276:python.exe, 70860:python.exe, 75176:python.exe, 76316:bash.exe, 76608:python.exe, 77328:python.exe, 76340:python.exe, 76812:python.exe, 72740:python.exe, 73264:python.exe, 77956:python.exe, 77976:python.exe, 78252:python.exe, 78272:python.exe, 78292:python.exe, 78312:python.exe, 78416:python.exe, 78436:python.exe, 78464:python.exe, 78484:python.exe, 78504:python.exe, 78524:python.exe, 78544:python.exe, 78564:python.exe, 78584:python.exe, 78604:python.exe, 78628:python.exe, 78648:python.exe, 78668:python.exe, 78692:python.exe, 78716:python.exe, 78752:python.exe, 77852:python.exe, 77900:python.exe, 77924:python.exe, 77888:python.exe, 78056:python.exe, 78088:python.exe, 74576:python.exe, 78040:python.exe, 78104:python.exe, 78136:python.exe, 78144:python.exe, 78192:python.exe, 78220:python.exe, 78240:python.exe, 78200:python.exe, 78276:python.exe, 78348:python.exe, 78380:python.exe, 78476:python.exe, 78528:python.exe, 78548:python.exe, 78608:python.exe, 78792:python.exe, 78824:python.exe, 71932:python.exe, 78772:python.exe, 77840:python.exe, 77860:python.exe, 78736:python.exe, 78780:python.exe, 77904:python.exe, 77964:python.exe, 78004:python.exe, 78052:python.exe, 78288:tasklist.exe, 78344:python.exe, 78376:python.exe, 78660:python.exe, 78760:python.exe, 78600:python.exe, 78804:python.exe, 77980:python.exe, 78776:python.exe, 73540:python.exe, 78680:python.exe, 75912:python.exe, 78512:python.exe, 78084:python.exe, 78108:python.exe, 76996:python.exe, 77068:python.exe, 78320:python.exe, 78392:python.exe, 69300:python.exe, 76968:python.exe, 74644:python.exe, 75668:python.exe, 77640:python.exe, 78176:python.exe, 71948:python.exe, 78228:python.exe, 71360:python.exe, 78236:python.exe, 71504:python.exe, 77256:python.exe, 78256:python.exe, 78572:python.exe, 76320:python.exe, 78744:python.exe, 68792:python.exe, 78756:python.exe, 71900:python.exe, 77836:python.exe, 73840:python.exe, 76276:python.exe, 78096:python.exe, 78556:python.exe, 75756:python.exe, 76116:python.exe, 71152:python.exe, 76268:python.exe, 14628:python.exe, 77736:python.exe
+descendants terminated  : 118  14628, 18252, 61712, 68792, 69300, 70860, 71152, 71360, 71504, 71900, 71932, 71948, 72084, 72740, 73264, 73540, 73840, 74576, 74644, 75176, 75276, 75668, 75756, 75912, 76116, 76268, 76276, 76316, 76320, 76340, 76608, 76812, 76968, 76996, 77068, 77256, 77328, 77640, 77736, 77836, 77840, 77852, 77860, 77888, 77900, 77904, 77924, 77956, 77964, 77976, 77980, 78004, 78040, 78052, 78056, 78084, 78088, 78096, 78104, 78108, 78136, 78144, 78176, 78192, 78200, 78220, 78228, 78236, 78240, 78252, 78256, 78272, 78276, 78288, 78292, 78312, 78320, 78344, 78348, 78376, 78380, 78392, 78416, 78436, 78464, 78476, 78484, 78504, 78512, 78524, 78528, 78544, 78548, 78556, 78564, 78572, 78584, 78600, 78604, 78608, 78628, 78648, 78660, 78668, 78680, 78692, 78716, 78736, 78744, 78752, 78756, 78760, 78772, 78776, 78780, 78792, 78804, 78824
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-search2-work/logs/focused3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W10b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

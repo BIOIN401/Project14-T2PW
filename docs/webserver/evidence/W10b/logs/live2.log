@@ -1,0 +1,36 @@
+server winpid 108244
+11-krebs-cycle-r2 337989 http://127.0.0.1:8822/search?q=krebs+cycle
+12-cac-r2 58979 http://127.0.0.1:8822/search?q=cac
+13-tca-cycle-r2 218810 http://127.0.0.1:8822/search?q=TCA+cycle
+SUCCESS: The process with PID 108296 (child process of PID 108244) has been terminated.
+SUCCESS: The process with PID 108244 (child process of PID 108196) has been terminated.
+survivors: 3
+LIVE2_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 7730605a919389c4a7bece5e2c82472de9342d54  [git, worktree dirty=True]
+label                   : w10b-live2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/ws-search2-work/live2.sh
+cwd                     : C:\t\ws-search2-work
+root PID / process group: 108052 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 7.09 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 15  108072:bash.exe, 108196:bash.exe, 108244:python.exe, 108296:python.exe, 108424:bash.exe, 108448:curl.exe, 108776:bash.exe, 109056:bash.exe, 109088:stat.exe, 106060:bash.exe, 104460:taskkill.exe, 107664:bash.exe, 109068:bash.exe, 109084:bash.exe, 109540:powershell.exe
+descendants terminated  : 15  104460, 106060, 107664, 108072, 108196, 108244, 108296, 108424, 108448, 108776, 109056, 109068, 109084, 109088, 109540
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-search2-work/logs/live2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W10b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 14
+================================================
+BW_EXIT=0

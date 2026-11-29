@@ -1,0 +1,64 @@
+HEAD b9534f688011c154bdbb8b7c79e37b4551e66d9e
+== search
+        site = Site(tmp_path, index)
+        r = site.client.post("/search", data={"q": "TCA cycle"})
+        assert r.status_code == 200 and "<h1>TCA Cycle</h1>" in r.text
+        assert "https://pathbank.org/view/SMP0000802" in r.text and "PathBank (Wishart Lab" in r.text
+        assert 'src="/pathbank/PW000779/diagram"' in r.text and "PathBank&#39;s own diagram" in r.text
+>       assert "Citric Acid Cycle" in r.text  # the synonym hit is offered as another pathway
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 'Citric Acid Cycle' in '<!DOCTYPE html><html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-widt...redit placeholder.]</p>\n    </div>\n  </footer><script src="/static/js/htmx.min.js" defer></script>\n</body>\n</html>'
+E        +  where '<!DOCTYPE html><html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-widt...redit placeholder.]</p>\n    </div>\n  </footer><script src="/static/js/htmx.min.js" defer></script>\n</body>\n</html>' = <Response [200 OK]>.text
+
+tests\test_web_smart_search.py:310: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_web_smart_search.py::test_practice_and_mistake_copies_are_left_out
+FAILED tests/test_web_smart_search.py::test_known_pathway_shows_pathbank_without_a_job
+2 failed, 57 passed in 4.58s
+EXIT_search=1
+== web
+        site = Site(tmp_path, index)
+        r = site.client.post("/search", data={"q": "TCA cycle"})
+        assert r.status_code == 200 and "<h1>TCA Cycle</h1>" in r.text
+        assert "https://pathbank.org/view/SMP0000802" in r.text and "PathBank (Wishart Lab" in r.text
+        assert 'src="/pathbank/PW000779/diagram"' in r.text and "PathBank&#39;s own diagram" in r.text
+>       assert "Citric Acid Cycle" in r.text  # the synonym hit is offered as another pathway
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 'Citric Acid Cycle' in '<!DOCTYPE html><html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-widt...redit placeholder.]</p>\n    </div>\n  </footer><script src="/static/js/htmx.min.js" defer></script>\n</body>\n</html>'
+E        +  where '<!DOCTYPE html><html lang="en">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-widt...redit placeholder.]</p>\n    </div>\n  </footer><script src="/static/js/htmx.min.js" defer></script>\n</body>\n</html>' = <Response [200 OK]>.text
+
+tests\test_web_smart_search.py:310: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_web_smart_search.py::test_practice_and_mistake_copies_are_left_out
+FAILED tests/test_web_smart_search.py::test_known_pathway_shows_pathbank_without_a_job
+2 failed, 362 passed, 1 skipped in 58.26s
+EXIT_web=1
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ d6014d1528dbc644ca7a311ca9b13f1ae93a4e97  [git, worktree dirty=True]
+label                   : w10b-focused
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/ws-search2-work/focused.sh
+cwd                     : C:\t\ws-search2-work
+root PID / process group: 621912 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 67.08 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 123  624460:mkdir.exe, 626096:bash.exe, 627708:bash.exe, 621916:bash.exe, 626760:python.exe, 627292:bash.exe, 626852:python.exe, 581644:bash.exe, 626740:python.exe, 627056:python.exe, 627360:bash.exe, 627636:tail.exe, 503812:python.exe, 627232:python.exe, 626788:python.exe, 627696:python.exe, 627556:python.exe, 624928:python.exe, 627504:python.exe, 623788:python.exe, 625092:python.exe, 622932:python.exe, 623420:python.exe, 621808:python.exe, 626076:python.exe, 622696:python.exe, 627464:python.exe, 624976:python.exe, 627488:python.exe, 608768:python.exe, 625048:python.exe, 618052:python.exe, 625400:python.exe, 622732:python.exe, 627452:python.exe, 625012:python.exe, 627612:python.exe, 625236:python.exe, 626556:python.exe, 625036:python.exe, 626488:python.exe, 624048:python.exe, 626936:python.exe, 625472:python.exe, 627212:python.exe, 622368:python.exe, 625052:python.exe, 624884:python.exe, 627576:python.exe, 623404:python.exe, 627216:python.exe, 624808:python.exe, 621936:python.exe, 625032:python.exe, 627484:python.exe, 624932:python.exe, 625060:python.exe, 567120:python.exe, 623992:python.exe, 623388:python.exe, 624372:python.exe, 627864:python.exe, 627952:python.exe, 628080:python.exe, 628100:python.exe, 628132:python.exe, 628152:python.exe, 628208:python.exe, 628288:python.exe, 628312:python.exe, 628332:python.exe, 628356:python.exe, 628376:python.exe, 628108:tasklist.exe, 628136:python.exe, 628248:python.exe, 628280:python.exe, 628456:python.exe, 628536:python.exe, 628556:python.exe, 628576:python.exe, 628696:python.exe, 627404:python.exe, 625020:python.exe, 627908:python.exe, 628564:python.exe, 628580:python.exe, 628520:python.exe, 628420:python.exe, 626628:python.exe, 628620:python.exe, 626700:python.exe, 628492:python.exe, 624732:python.exe, 622120:python.exe, 392576:python.exe, 583588:python.exe, 626536:python.exe, 625988:python.exe, 626648:python.exe, 626596:python.exe, 624140:python.exe, 628236:python.exe, 627004:python.exe, 627020:python.exe, 624744:python.exe, 626988:python.exe, 628880:python.exe, 628896:python.exe, 628964:python.exe, 628976:python.exe, 629100:python.exe, 629112:python.exe, 629136:python.exe, 629148:python.exe, 629180:python.exe, 629196:python.exe, 629288:python.exe, 629300:python.exe, 629408:python.exe, 629420:python.exe, 629464:python.exe, 629500:python.exe
+descendants terminated  : 123  392576, 503812, 567120, 581644, 583588, 608768, 618052, 621808, 621916, 621936, 622120, 622368, 622696, 622732, 622932, 623388, 623404, 623420, 623788, 623992, 624048, 624140, 624372, 624460, 624732, 624744, 624808, 624884, 624928, 624932, 624976, 625012, 625020, 625032, 625036, 625048, 625052, 625060, 625092, 625236, 625400, 625472, 625988, 626076, 626096, 626488, 626536, 626556, 626596, 626628, 626648, 626700, 626740, 626760, 626788, 626852, 626936, 626988, 627004, 627020, 627056, 627212, 627216, 627232, 627292, 627360, 627404, 627452, 627464, 627484, 627488, 627504, 627556, 627576, 627612, 627636, 627696, 627708, 627864, 627908, 627952, 628080, 628100, 628108, 628132, 628136, 628152, 628208, 628236, 628248, 628280, 628288, 628312, 628332, 628356, 628376, 628420, 628456, 628492, 628520, 628536, 628556, 628564, 628576, 628580, 628620, 628696, 628880, 628896, 628964, 628976, 629100, 629112, 629136, 629148, 629180, 629196, 629288, 629300, 629408, 629420, 629464, 629500
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-search2-work/logs/focused1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W10b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
