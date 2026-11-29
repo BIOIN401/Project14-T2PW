@@ -141,7 +141,7 @@ pathways have layouts byte-identical to run 1 and I judged them from their previ
 |---|---|---|
 | ceramide | **same or slightly better** | same canvas and the same clean left-to-right ER pipeline as VIS-7; the two product edges that began in empty space now run from sphingomyelin and sphinganine into ceramide (two long swoops under the chain, still 0 crossings as in VIS-7) |
 | enterobactin | **same** | VIS-7 shape; interaction arches unchanged in kind (total 7673 -> 7780, longest 2281, crossings 12 -> 11) |
-| coenzyme A | **better** | compact serpentine (the third row runs right to left, so the reading direction is mixed), canvas 5365 -> 3061 wide, boxes larger in the viewer; crossings 3 -> 6 |
+| coenzyme A | **mixed** (larger boxes, more crossings) | compact serpentine (the third row runs right to left, so the reading direction is mixed), canvas 5365 -> 3061 wide, boxes larger in the viewer; crossings 3 -> 6 |
 | furochromone | **better** | a 4430 x 1133 strip becomes 2420 x 1795; 3 -> 2 crossings |
 | menaquinone | same or marginally tidier | 3160 -> 2615 wide, 5 -> 4 crossings |
 | sour taste | same or marginally tidier | 14 -> 6 crossings, canvas 1196 wide (single-transporter lines remain) |

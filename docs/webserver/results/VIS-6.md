@@ -6,7 +6,7 @@ Branch `vis/result-switch` (from `vis/render-structures` 95d05949). Code commit 
 - `service/pathway.py` `_pathbank_png`: passes `structure_budget_s` to `render_pwml`: `None` (renderer default) with no deadline,
   else `max(0, min(structures.default_budget(), deadline - now - 5))`; 0 = cache only. No change in `render/`.
 - Credits marker: when the PathBank render drew the image, an empty file `pathway.png.pathbank` is written beside
-  `pathway.png`; `views.item_view` sets `downloads.image.pathbank` from it. Flag off: no marker, page byte-identical.
+  `pathway.png`; `views.item_view` sets `downloads.image.pathbank` from it. Flag off: no marker, page visually unchanged (two extra newlines; see the review section).
 - `result.html` + `figure(..., link=false)` macro option: PathBank image is wrapped in a link to itself (`target=_blank`);
   caption: "Rendered from the PWML above. Click to open full size. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem."
 - SVG download: skipped (needs a second stored artifact and a new route in `views.py`; not small).
