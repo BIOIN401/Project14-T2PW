@@ -1,0 +1,206 @@
+{
+  "label": "w10b-live2",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "C:/t/ws-search2-work/live2.sh"
+  ],
+  "cwd": "C:\\t\\ws-search2-work",
+  "started_at": "2026-11-29T03:44:57+00:00",
+  "finished_at": "2026-11-29T03:45:04+00:00",
+  "duration_seconds": 7.094883400000981,
+  "timeout_seconds": 900.0,
+  "root_pid": 108052,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 108072,
+      "name": "bash.exe",
+      "ppid": 108052
+    },
+    {
+      "pid": 108196,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 108244,
+      "name": "python.exe",
+      "ppid": 108196
+    },
+    {
+      "pid": 108296,
+      "name": "python.exe",
+      "ppid": 108244
+    },
+    {
+      "pid": 108424,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 108448,
+      "name": "curl.exe",
+      "ppid": 108424
+    },
+    {
+      "pid": 108776,
+      "name": "bash.exe",
+      "ppid": 109056
+    },
+    {
+      "pid": 109056,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 109088,
+      "name": "stat.exe",
+      "ppid": 108776
+    },
+    {
+      "pid": 106060,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 104460,
+      "name": "taskkill.exe",
+      "ppid": 107664
+    },
+    {
+      "pid": 107664,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 109068,
+      "name": "bash.exe",
+      "ppid": 108072
+    },
+    {
+      "pid": 109084,
+      "name": "bash.exe",
+      "ppid": 109068
+    },
+    {
+      "pid": 109540,
+      "name": "powershell.exe",
+      "ppid": 109084
+    }
+  ],
+  "descendants_terminated": [
+    104460,
+    106060,
+    107664,
+    108072,
+    108196,
+    108244,
+    108296,
+    108424,
+    108448,
+    108776,
+    109056,
+    109068,
+    109084,
+    109088,
+    109540
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 38248,
+      "name": "python.exe"
+    },
+    {
+      "pid": 38304,
+      "name": "python.exe"
+    },
+    {
+      "pid": 42136,
+      "name": "python.exe"
+    },
+    {
+      "pid": 43124,
+      "name": "python.exe"
+    },
+    {
+      "pid": 44232,
+      "name": "python.exe"
+    },
+    {
+      "pid": 44604,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45240,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45500,
+      "name": "python.exe"
+    },
+    {
+      "pid": 45652,
+      "name": "python.exe"
+    },
+    {
+      "pid": 46036,
+      "name": "python.exe"
+    },
+    {
+      "pid": 56476,
+      "name": "python.exe"
+    },
+    {
+      "pid": 83632,
+      "name": "python.exe"
+    },
+    {
+      "pid": 107616,
+      "name": "python.exe"
+    },
+    {
+      "pid": 107632,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/ws-search2-work/logs/live2.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "7730605a919389c4a7bece5e2c82472de9342d54",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "W10b",
+    "token": "W10b:107632:ab6949ab4d3a2769",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}
