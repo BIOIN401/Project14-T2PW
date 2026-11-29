@@ -74,3 +74,23 @@ Enterobactin: the head PathWhiz screenshot failed (sign-in click timeout), so on
 - First version of the test compared a "near" pair laid out in a chain: adjacent enzymes are 675 units apart there, so it was not near. Replaced by
   a hand-built pair (review F2).
 - Scratch worktree `C:/t/vis-pw10-base` (detached at `1b1fe69f`, for the base replay): `git worktree remove` was denied, still registered.
+
+## 9. Review verdicts and merge (orchestrator, 2026-11-29)
+
+- Independent ws-reviewer (sonnet, read-only) on `da9b9975`: **APPROVE WITH NOTES**. Template 195 is Binding and
+  Unspecified only (`interaction_types.py:113-121`); both edges handled on chooser-on and chooser-off paths; second
+  call is a no-op; `hidden` is a real PWML edge attribute that PathWhiz itself sets for template 195; our renderer and
+  the layout metrics skip hidden edges; no biology change. Notes: F1 chooser scores before hiding (kept as a follow-up
+  option, section 6), F2 weak near-pair test, F4 missing dead ends, F5 evidence incomplete.
+- Fix round `0bfddadd` (tests only) and docs `afd954f1`. Re-review of the delta: **APPROVE WITH NOTES**. `src/`
+  unchanged in the delta; F2, F4, F5 resolved. F6: sections 2, 3 and 7 above still carry PENDING lines and "8 of 10"
+  from the partial stage; **section 5 and this section supersede them** (corpus 97/97 byte-identical, PathWhiz 10/10
+  identical to base, focused and suite2 green). F7: scratch worktree `C:/t/vis-pw10-base` needs removal by the PO.
+- Merged into `webserver/refactor` as `d67e6825` (`--no-ff`, branch head `afd954f1`). The base moved only by docs
+  commits (LEDGER rows 71-72) since `1b1fe69f`, and `git diff afd954f1 d67e6825 -- . ':!docs'` is empty, so the merge
+  tree's code equals the tested tree; no separate post-merge run (precedent: R5).
+- Gates (on the branch, clean tree, BW_EXIT 0, 0 survivors): focused pwml 333, render 49, final-payload writer 22,
+  corpus tests 9 (byte-pinned replays unchanged, no fixture edited); SMOKE 511, golden 2/8/4/24, equivalence 8/14/6,
+  vision 370 + 1 skip, web 85; 97-corpus 97/97 byte-identical; PathWhiz A/B 10/10 identical to base.
+- Open question for the PO (section 6): a hidden enzyme-binding interaction leaves no trace in the picture (it stays
+  in the PWML). PathBank draws them the same way.
