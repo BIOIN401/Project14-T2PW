@@ -9,6 +9,11 @@ Source: ``super_pathway_visualizations`` (one row per public pathway drawing), f
 PW accession), ``smpdb_id``, ``cached_name``, ``cached_species_id`` and ``cached_subject``.
 PW accessions are never looked up in ``pathways.id`` (that returns other pathways).
 
+Best-copy signals (W10b): ``rank`` (1-3 curated SMPDB originals and variants, 4 derived, NULL bulk
+copies), which files exist (PWML, SVG), ``pathways.status`` and ``updated_at``; practice/test/replica
+names are dropped by ``t2pw.web.pathbank.build_index``; alternate names come from the descriptions
+of the curated (rank 1-3) pathways ("also known as ...").
+
 Run (read-only, SELECT only)::
 
     PYTHONPATH=src python scripts/webserver/export_pathbank_index.py \
@@ -23,10 +28,14 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-SQL = ("SELECT pw_id, smpdb_id AS smp_id, cached_name AS name, cached_species_id AS species_id, "
-       "cached_subject AS subject FROM super_pathway_visualizations "
-       "WHERE named_for_type='Pathway' AND private_pathway=0 AND export=1 AND pw_id IS NOT NULL "
-       "ORDER BY pw_id")
+SQL = ("SELECT s.pw_id, s.smpdb_id AS smp_id, s.cached_name AS name, s.cached_species_id AS species_id, "
+       "s.cached_subject AS subject, s.`rank` AS `rank`, s.updated_at, p.status, "
+       "(s.pwml_markup_file_name IS NOT NULL) AS has_pwml, "
+       "(s.full_vector_image_file_name IS NOT NULL OR s.simple_vector_image_file_name IS NOT NULL) AS has_svg, "
+       "CASE WHEN s.`rank` <= 3 THEN LEFT(s.cached_description, 600) END AS description "
+       "FROM super_pathway_visualizations s LEFT JOIN pathways p ON p.id = s.named_for_id "
+       "WHERE s.named_for_type='Pathway' AND s.private_pathway=0 AND s.export=1 AND s.pw_id IS NOT NULL "
+       "ORDER BY s.pw_id")
 
 
 def rows(cursor: Any, batch: int = 20_000) -> Iterator[Dict[str, Any]]:

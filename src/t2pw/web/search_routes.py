@@ -59,7 +59,8 @@ def _org_label(species_id) -> str:
 
 def _hit_view(h: pathbank.Hit, query: str = "") -> Dict[str, Any]:
     return dict(pw_id=h.pw_id, smp_id=h.smp_id or "", name=h.name, organism=_org_label(h.species_id),
-                subject=h.subject or "", organisms=h.organisms, url=h.url or "",
+                subject=h.subject or "", organisms=h.organisms, url=h.url or "", updated=h.updated or "",
+                curated=h.rank is not None and h.rank <= 3,
                 href=f"/pathbank/{h.pw_id}" + (("?" + urlencode({"q": query[:200]})) if query else ""))
 
 
