@@ -25,6 +25,7 @@ from t2pw.service.pathway import (
     KIND_NETWORK,
     KIND_NO_REACTIONS,
     KIND_TIMEOUT,
+    PATHBANK_MARKER,
     STATUS_ERROR,
     STATUS_FAIL,
     STATUS_PASS,
