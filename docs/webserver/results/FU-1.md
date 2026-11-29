@@ -26,3 +26,5 @@ Options: (a) leave it (a failure of `touch` right after a successful write of th
 
 ## Gates
 Focused (new test + test_service_result_render + tests/test_web_*.py): 308 passed, 0 survivors, BW_EXIT=0 (`evidence/FU-1/focused-tests.log`). The first run had 4 failures, the CRLF import miss above.
+
+suite2 on clean tree, HEAD 5e70d4b6: SMOKE 511 passed, golden 2/8/4/24, equivalence 8/14/6, vision 370 passed 1 skipped, web 85 passed; 0 survivors, BW_EXIT=0 (`evidence/FU-1/suite2.log`).
