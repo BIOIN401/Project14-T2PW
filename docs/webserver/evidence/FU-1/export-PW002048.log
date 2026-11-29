@@ -1,0 +1,78 @@
+Traceback (most recent call last):
+  File "C:\t\ws-fu1\scripts\webserver\export_pathbank_pwml.py", line 133, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "C:\t\ws-fu1\scripts\webserver\export_pathbank_pwml.py", line 91, in main
+    from t2pw.config import resolution_db_config
+ModuleNotFoundError: No module named 't2pw'
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 595acbd44b80a0e7a595a4b6b30589139010a4f3  [git, worktree dirty=True]
+label                   : fu1-export
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/ws-fu1/scripts/webserver/export_pathbank_pwml.py --pathwhiz C:/t/pwpr/w10b --out C:/t/ws-fu1-work/out --pw PW002048 --env-file C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.env
+cwd                     : C:\t\ws-fu1
+root PID / process group: 49444 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 0.19 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  49016:python.exe
+descendants terminated  : 1  49016
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-fu1-work/logs/export.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=FU-1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=1
+tion, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+Skipping index creation, cannot connect to Elasticsearch
+(The original exception was: #<Errno::ECONNREFUSED: Connection refused - connect(2) for "localhost" port 9200>)
+PWRES {"pw":"PW002048","ok":true,"bytes":474899,"secs":67.2}
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 595acbd44b80a0e7a595a4b6b30589139010a4f3  [git, worktree dirty=True]
+label                   : fu1-export
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe C:/t/ws-fu1/scripts/webserver/export_pathbank_pwml.py --pathwhiz C:/t/pwpr/w10b --out C:/t/ws-fu1-work/out --pw PW002048 --env-file C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.env
+cwd                     : C:\t\ws-fu1
+root PID / process group: 155764 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 84.14 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 3  157304:python.exe, 157432:docker.exe, 34720:docker.exe
+descendants terminated  : 3  34720, 157304, 157432
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/ws-fu1-work/logs/export.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=FU-1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 14
+================================================
+BW_EXIT=0

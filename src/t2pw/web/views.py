@@ -25,6 +25,7 @@ from t2pw.service.pathway import (
     KIND_NETWORK,
     KIND_NO_REACTIONS,
     KIND_TIMEOUT,
+    PATHBANK_MARKER,
     STATUS_ERROR,
     STATUS_FAIL,
     STATUS_PASS,
@@ -340,7 +341,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
                 "so it is not offered for download.")
         if res.get("image_path"):
             d["image"] = {"href": f"{base}/file/image",
-                          "pathbank": Path(str(res["image_path"])).with_name("pathway.png.pathbank").is_file()}
+                          "pathbank": Path(str(res["image_path"])).with_name(PATHBANK_MARKER).is_file()}
         d["reports"] = [{"name": k, "href": f"{base}/file/report/{k}"}
                         for k in sorted(res.get("report_paths", {})) if _SAFE_KEY.match(k)]
         if res.get("status") == STATUS_PASS and not d["pwml"]:
