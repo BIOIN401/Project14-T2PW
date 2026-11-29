@@ -1,0 +1,56 @@
+HEAD 8989a0a5b1fe6994b2a8f0fe647cd9277182845e
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis-pw10\src\t2pw\__init__.py
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+.............................................                            [100%]
+333 passed in 9.67s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis-pw10\src\t2pw\__init__.py
+.................................................                        [100%]
+49 passed in 8.77s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis-pw10\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.78s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis-pw10\src\t2pw\__init__.py
+.........                                                                [100%]
+9 passed in 3.45s
+EXIT_corpus=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ e1636dc7f68694327a7f345d99fba004f5c5427a  [git, worktree dirty=True]
+label                   : foc10
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused10.sh f1
+cwd                     : C:\t\vis-pw10
+root PID / process group: 534568 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 27.26 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 18  533928:bash.exe, 539712:bash.exe, 535812:git.exe, 537424:bash.exe, 535892:python.exe, 539836:python.exe, 540528:bash.exe, 533808:python.exe, 534200:python.exe, 537780:bash.exe, 528564:python.exe, 539688:python.exe, 540116:bash.exe, 538908:bash.exe, 536212:python.exe, 539048:python.exe, 536060:bash.exe, 538684:git.exe
+descendants terminated  : 18  528564, 533808, 533928, 534200, 535812, 535892, 536060, 536212, 537424, 537780, 538684, 538908, 539048, 539688, 539712, 539836, 540116, 540528
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw10-work/foc10.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis10  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

@@ -1,0 +1,47 @@
+[pwi] starting rails server in the container
+[pwi] OK      102.8s  ref_PW000779.pwml  errors=3
+[pwi] OK       65.7s  v5_enterobactin.pwml  errors=0
+[pwi] OK       55.6s  v5_menaquinone.pwml  errors=0
+[pwi] OK       26.4s  v5_sour-taste.pwml  errors=7
+[pwi] summary: {"files": 4, "success_true": 4, "success_true_no_errors": 2, "success_false": 0, "total_seconds": 250.5}
+EXIT_import=0
+ Container t2pw-pwdraw-app-1 Stopping 
+ Container t2pw-pwdraw-app-1 Stopped 
+ Container t2pw-pwdraw-app-1 Removing 
+ Container t2pw-pwdraw-app-1 Removed 
+ Container t2pw-pwdraw-db-1 Stopping 
+ Container t2pw-pwdraw-db-1 Stopped 
+ Container t2pw-pwdraw-db-1 Removing 
+ Container t2pw-pwdraw-db-1 Removed 
+ Network t2pw-pwdraw_default Removing 
+ Network t2pw-pwdraw_default Removed 
+STACK_DOWN rc=0
+PWAB_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ e1636dc7f68694327a7f345d99fba004f5c5427a  [git, worktree dirty=True]
+label                   : pw10c
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw8-work/scripts/pwab8.sh v10a pa10b menaquinone sour-taste enterobactin
+cwd                     : C:\t\vis-pw10
+root PID / process group: 544484 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 880.15 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 65  546208:bash.exe, 549748:bash.exe, 551944:rm.exe, 551208:bash.exe, 552060:cp.exe, 551024:bash.exe, 547724:bash.exe, 543756:bash.exe, 553688:bash.exe, 553720:python.exe, 553732:python.exe, 553752:docker.exe, 553884:docker.exe, 552256:docker-compose.exe, 553952:docker.exe, 552420:docker-compose.exe, 553508:docker-compose.exe, 553568:docker.exe, 553548:docker-compose.exe, 552024:docker.exe, 552932:docker-compose.exe, 551788:docker-compose.exe, 553772:docker-compose.exe, 553800:docker.exe, 553844:docker-compose.exe, 546048:docker-compose.exe, 551544:docker.exe, 554404:docker-compose.exe, 555160:python.exe, 555124:python.exe, 549668:node.exe, 555256:chrome-headless-shell.exe, 550344:chrome-headless-shell.exe, 551552:chrome-headless-shell.exe, 554408:chrome-headless-shell.exe, 552976:docker-compose.exe, 557320:docker.exe, 557348:docker-compose.exe, 512600:python.exe, 557072:python.exe, 554008:node.exe, 556240:chrome-headless-shell.exe, 534356:chrome-headless-shell.exe, 545672:chrome-headless-shell.exe, 556936:chrome-headless-shell.exe, 559784:docker.exe, 559884:docker-compose.exe, 558820:docker-compose.exe, 558136:python.exe, 560012:python.exe, 557464:node.exe, 556096:chrome-headless-shell.exe, 555932:chrome-headless-shell.exe, 557656:chrome-headless-shell.exe, 558824:chrome-headless-shell.exe, 561504:docker.exe, 561568:docker-compose.exe, 561668:docker-compose.exe, 559804:python.exe, 556756:python.exe, 562140:node.exe, 534388:chrome-headless-shell.exe, 559292:chrome-headless-shell.exe, 560072:chrome-headless-shell.exe, 561324:chrome-headless-shell.exe
+descendants terminated  : 65  512600, 534356, 534388, 543756, 545672, 546048, 546208, 547724, 549668, 549748, 550344, 551024, 551208, 551544, 551552, 551788, 551944, 552024, 552060, 552256, 552420, 552932, 552976, 553508, 553548, 553568, 553688, 553720, 553732, 553752, 553772, 553800, 553844, 553884, 553952, 554008, 554404, 554408, 555124, 555160, 555256, 555932, 556096, 556240, 556756, 556936, 557072, 557320, 557348, 557464, 557656, 558136, 558820, 558824, 559292, 559784, 559804, 559884, 560012, 560072, 561324, 561504, 561568, 561668, 562140
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw10-work/pw10c.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis10  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
