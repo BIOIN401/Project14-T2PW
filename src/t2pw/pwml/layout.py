@@ -42,6 +42,8 @@ SNAKE_MIN, SNAKE_OVER = 1800, 1.8  # VIS-5: a group folds into rows when wider t
 # VIS-8: relayout lays the picture out once per (fold width, aspect) pair and keeps the best (_layout_cost); the first is VIS-7's
 LAYOUT_CANDIDATES = ((1.8, 1.5), (1.5, 1.5), (1.2, 1.5), (1.8, 1.2), (1.5, 1.2), (1.2, 1.2))
 CHOOSER_MAX_EDGES = 120  # VIS-8: a picture with more edges is laid out once (each layout of lipid A, 133 edges, takes 2 s; no candidate beat VIS-7 there)
+LONG_BINDING = 600  # VIS-10: a Binding/Unspecified interaction whose two ends are farther apart than this is not drawn
+BINDING_EDGE_TEMPLATE = 195  # PWML_INTERACTION_EDGE_TEMPLATES: Binding and Unspecified only (no other interaction type uses it)
 VIEW_W, VIEW_H = 1100, 700  # VIS-8: the viewing box a picture is fitted into when its legibility is scored (1100 px wide; PO)
 ASPECT = 1.5  # target width:height of the packed picture (PathBank content: median 1.4)
 MEMBRANE_TEMPLATE = 220  # PathWhiz "Simple Membrane"
@@ -1952,7 +1954,9 @@ def relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], 
     it makes the picture easier to read. A picture with one shape only is laid out once."""
     first = LAYOUT_CANDIDATES[0]
     if os.environ.get("T2PW_LAYOUT_CHOOSER", "1") == "0" or len(items.get("edges", [])) > CHOOSER_MAX_EDGES:  # off, or too slow: VIS-7's canvas shape
-        return _relayout(items, new_id, ir, key_ids, *first)
+        out = _relayout(items, new_id, ir, key_ids, *first)
+        _hide_long_binding(items)
+        return out
     unique: Dict[Any, Tuple[float, float]] = {}  # layout signature -> first candidate with it
     for cand in LAYOUT_CANDIDATES:
         try:
@@ -1972,7 +1976,27 @@ def relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], 
             continue
         if best is None or cost < best - 1e-9:
             best, pick = cost, cand
-    return _relayout(items, new_id, ir, key_ids, *pick)
+    out = _relayout(items, new_id, ir, key_ids, *pick)
+    _hide_long_binding(items)
+    return out
+
+
+def _hide_long_binding(items: Dict[str, List[Dict[str, Any]]]) -> None:
+    """VIS-10: PathBank never draws enzyme-to-enzyme binding as a line (VIS-8 section 1). A Binding or Unspecified interaction
+    whose visible edge runs farther than LONG_BINDING between its ends gets both its edges ``hidden``; the interaction and
+    its visualization stay in the PWML. Picture only, after the layout, so no position or path moves."""
+    edges = {int(e["id"]): e for e in items.get("edges", [])}
+    for iv in items.get("interaction-visualizations", []):
+        mine = [edges.get(int(m["edge-id"])) for val in iv.values() for m in (val if isinstance(val, list) else [])
+                if isinstance(m, dict) and m.get("edge-id") is not None]
+        if not mine or any(e is None or int(e.get("visualization-template-id") or 0) != BINDING_EDGE_TEMPLATE for e in mine):
+            continue  # Activation, Inhibition and the other types are never hidden
+        for e in mine:
+            pts = _path_points(str(e.get("path") or ""))
+            if len(pts) >= 4 and not e.get("hidden") and math.dist(pts[0], pts[-1]) > LONG_BINDING:
+                for x in mine:
+                    x["hidden"] = True
+                break
 
 
 def _shorten_long_paths(items: Dict[str, List[Dict[str, Any]]]) -> None:
