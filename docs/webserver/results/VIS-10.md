@@ -40,7 +40,15 @@ menaquinone and sour-taste and a head enterobactin screenshot; focused tests (`f
 Scripts are in `C:/t/vis-runs/` (`vis10_gates.sh`, `vis10_corp.sh`, `vis10_pw2.sh`).
 
 ## 6. Open questions
-None yet. Scratch worktree `C:/t/vis-pw10-base` (detached at `1b1fe69f`) is still registered; remove it.
+1. **A hidden enzyme-binding interaction leaves no visible trace in the picture** (PathBank does the same, VIS-8 section 1: it never draws
+   enzyme-to-enzyme binding). The record stays in the PWML and in the interaction list. OK? Alternatives: (a) keep as is; (b) draw a short
+   stub or a "binds" marker at each end (cost: a new visual element, outside this task); (c) VIS-8 option (b), one protein complex (content
+   change, large).
+2. Follow-up option (review F1, not changed): the layout chooser scores a candidate with the long Binding lines still counted, because hiding
+   runs after the layout. Scoring after hiding would let the chooser favour layouts that were only bad because of lines that are now hidden
+   (cost: a second pass over each candidate, and VIS-8's chosen shapes could change).
+
+Scratch worktree `C:/t/vis-pw10-base` (detached at `1b1fe69f`) is still registered; remove it.
 
 ## 7. PathWhiz A/B so far (queue, project `t2pw-pwdraw`, stack taken down by hand afterwards)
 Base (`1b1fe69f`) run: 10 of 10 imported (779 s). Head run timed out twice at the wrapper limit (BW_EXIT=124, 0 survivors each; the machine was
@@ -50,3 +58,13 @@ base, 0 new errors (`evidence/VIS-10/pathwhiz/ab_before_after.txt`). Menaquinone
 Screenshots: ceramide before and after in `evidence/VIS-10/pathwhiz/` (same SVG size, 54056 bytes, as expected: ceramide has no interaction).
 Enterobactin: the head PathWhiz screenshot failed (sign-in click timeout), so only the base one exists; our renderer's before/after
 (`evidence/VIS-10/renders/enterobactin_{before,after}.png`) shows the 4 long lines gone. Metrics: `evidence/VIS-10/metrics/`.
+
+## 8. Dead ends and slips
+- The head PathWhiz import timed out twice at the wrapper limit (BW_EXIT=124, 3600 s then 2400 s, 0 survivors each): first 3 of 10, then 8 of 10
+  imported; the machine had 1-2 GB free. Each timeout left my `t2pw-pwdraw` containers running (the wrapper kills processes, not the compose
+  stack); I took the stack down by hand each time.
+- The corpus replay, focused tests and suite2 waited hours on the heavy lock and the 4 GB RAM gate; the chains were stopped by PID after about 3 h
+  (partial report), then re-queued on the orchestrator's instruction.
+- First version of the test compared a "near" pair laid out in a chain: adjacent enzymes are 675 units apart there, so it was not near. Replaced by
+  a hand-built pair (review F2).
+- Scratch worktree `C:/t/vis-pw10-base` (detached at `1b1fe69f`, for the base replay): `git worktree remove` was denied, still registered.
