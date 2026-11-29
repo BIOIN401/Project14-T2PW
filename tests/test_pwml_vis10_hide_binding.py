@@ -20,13 +20,35 @@ def _chord(edge):
     return math.dist(pts[0], pts[-1])
 
 
-def test_a_long_binding_interaction_has_both_edges_hidden_and_a_short_one_stays(monkeypatch):
-    far = _by_id(_interacting_chain(8, 0, 6, public=True))
-    near = _by_id(_interacting_chain(8, 0, 1, public=True))
-    assert _chord(far[901]) > lay.LONG_BINDING and far[900]["hidden"] and far[901]["hidden"]
+def _pair(chord, tpl=195):
+    """Hand-built interaction with edges 1 (Left, hidden) and 2 (Right) whose visible curve runs `chord` units."""
+    edges = [{"id": 1, "hidden": True, "visualization-template-id": tpl, "path": f"M{chord} 0 C0 0 0 0 0 0"},
+             {"id": 2, "hidden": False, "visualization-template-id": tpl, "path": f"M0 0 C0 0 0 0 {chord} 0"}]
+    ivs = [{"id": 9, "interaction_compound_visualizations": [{"edge-id": 1, "side": "Left"}, {"edge-id": 2, "side": "Right"}]}]
+    return {"edges": edges, "interaction-visualizations": ivs}
+
+
+def test_a_near_binding_pair_stays_drawn_and_a_far_one_is_hidden():
+    near, far = _pair(lay.LONG_BINDING - 1), _pair(lay.LONG_BINDING + 1)
+    lay._hide_long_binding(near)
+    lay._hide_long_binding(far)
+    assert not _by_id(near)[2]["hidden"]
+    assert _by_id(far)[1]["hidden"] and _by_id(far)[2]["hidden"]
+
+
+def test_a_long_binding_interaction_in_a_laid_out_picture_has_both_edges_hidden_and_the_records_stay(monkeypatch):
+    items = _interacting_chain(8, 0, 6, public=True)
+    e = _by_id(items)
+    assert _chord(e[901]) > lay.LONG_BINDING and e[900]["hidden"] and e[901]["hidden"]
+    assert items["interaction-visualizations"] and len(items["edges"]) == len(_interacting_chain(8, 0, 6)["edges"])
     monkeypatch.setattr(lay, "LONG_BINDING", 10000)  # nothing is long: the same pair stays drawn
     assert not _by_id(_interacting_chain(8, 0, 6, public=True))[901]["hidden"]
-    assert _chord(near[901]) < _chord(far[901])
+
+
+def test_the_chooser_off_path_hides_too(monkeypatch):
+    monkeypatch.setenv("T2PW_LAYOUT_CHOOSER", "0")
+    e = _by_id(_interacting_chain(8, 0, 6, public=True))
+    assert e[900]["hidden"] and e[901]["hidden"]
 
 
 def test_activation_and_inhibition_edges_are_never_hidden():
