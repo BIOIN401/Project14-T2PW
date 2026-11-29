@@ -35,6 +35,7 @@ PW_RE = re.compile(r"PW\d{6,7}")
 VIEW_URL = "https://pathbank.org/view/{smp}"  # PathBank's own page for one pathway
 
 STRONG = 0.99  # an exact name match (1.0), or an exact match through a synonym (0.99)
+WEAK_ALIAS = 0.9  # a description alias that is ambiguous or not clearly a pathway name: a choice, never a direct hit
 MIN_SCORE = 0.5  # below this a token match is noise
 
 #: PathBank has no synonym table. Alternate names are read from the curated pathways' own
@@ -50,6 +51,11 @@ _ALIASES: Dict[str, Tuple[str, ...]] = {n: g for g in SYNONYMS for n in g}
 #: Curator practice, test and replica copies are exported with ``export=1`` but are not pathways
 #: to show ("TCA cycle with mistakes" PW696612, "TCA Cycle - Practice"). Matched on whole words.
 JUNK_RE = re.compile(r"\b(mistakes?|practice|replicas?|sandbox|tutorial|exercise|homework|test|demo|draft|copy)\b")
+#: a description alias is strong only if it ends in one of these (it names a pathway, not a drug or a fragment)
+PATHWAY_WORD_RE = re.compile(r"\b(cycle|pathway|shunt|biosynthesis|degradation|metabolism|oxidation|signall?ing)$")
+#: words that make an "alias" a sentence fragment ("epinephrine can activate beta")
+_FRAGMENT_WORDS = frozenset("can is are was were be been has have contains contain may will used use that which as by "
+                            "to from with for".split())
 _AKA_RE = re.compile(r"\balso (?:known as|named|called)\s+(?:the\s+)?([^.;]{3,160})", re.I)
 
 SCHEMA = """
@@ -58,7 +64,7 @@ CREATE TABLE pathways (pw_id TEXT PRIMARY KEY, smp_id TEXT, name_id INTEGER NOT 
                        species_id INTEGER, subject TEXT, rank INTEGER, has_pwml INTEGER NOT NULL DEFAULT 0,
                        has_svg INTEGER NOT NULL DEFAULT 0, complete INTEGER NOT NULL DEFAULT 0, updated TEXT);
 CREATE INDEX pathways_name ON pathways (name_id, species_id);
-CREATE TABLE aliases (norm TEXT NOT NULL, name_id INTEGER NOT NULL);
+CREATE TABLE aliases (norm TEXT NOT NULL, name_id INTEGER NOT NULL, strong INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX aliases_norm ON aliases (norm);
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 """
@@ -83,7 +89,8 @@ def aliases_from(description: str) -> List[str]:
         for part in re.split(r",|\bor\b|\band\b", seg):
             for t in [re.sub(r"\([^()]*\)", " ", part)] + re.findall(r"\(([^()]*)\)", part):
                 n = normalize(re.sub(r"^\s*the\s+", "", t.strip(), flags=re.I))
-                if 3 <= len(n) <= 60 and len(n.split()) <= 6 and n not in out:
+                words = n.split()
+                if len(n) >= 4 and len(words) <= 5 and not _FRAGMENT_WORDS.intersection(words) and n not in out:
                     out.append(n)
     return out
 
@@ -140,8 +147,19 @@ def build_index(rows: Iterable[Mapping], path: Path | str, meta: Optional[Mappin
             for al in aliases_from(r.get("description") or ""):
                 if al != norm and (al, name_ids[norm]) not in seen_alias:
                     seen_alias.add((al, name_ids[norm]))
-                    db.execute("INSERT INTO aliases VALUES (?, ?)", (al, name_ids[norm]))
+                    db.execute("INSERT INTO aliases (norm, name_id) VALUES (?, ?)", (al, name_ids[norm]))
             n += 1
+        # An alias is strong for a pathway only if it ends in a pathway word AND either names that one pathway
+        # or the pathway's own name ends in the same word ("krebs cycle" -> Citric Acid Cycle, TCA Cycle, but
+        # not Succinate Signalling). Everything else is a choice (WEAK_ALIAS), never a direct hit.
+        per_alias: Dict[str, int] = {}
+        for (al,) in db.execute("SELECT norm FROM aliases").fetchall():
+            per_alias[al] = per_alias.get(al, 0) + 1
+        for al, name_id, nm in db.execute("SELECT a.norm, a.name_id, n.norm FROM aliases a "
+                                          "JOIN names n ON n.id = a.name_id").fetchall():
+            end = PATHWAY_WORD_RE.search(al)
+            if end and (per_alias[al] == 1 or nm.endswith(end.group(1))):
+                db.execute("UPDATE aliases SET strong = 1 WHERE norm = ? AND name_id = ?", (al, name_id))
         db.execute("INSERT INTO meta VALUES ('skipped_junk', ?)", (str(junk),))
         db.executemany("INSERT INTO meta VALUES (?, ?)", sorted((meta or {}).items()))
         db.commit()
@@ -255,12 +273,16 @@ class PathBankIndex:
         ``species_ids`` only pathways drawn for those species count. Among copies of one name the
         best is chosen by ``best_key``; ties between names: lower PW id first."""
         q = normalize(query)
-        # practice/test words never match a kept pathway (they are not indexed): "TCA cycle with mistakes" -> TCA cycle
-        q = " ".join(w for w in q.split() if not JUNK_RE.fullmatch(w) and w != "with") or q
         if not q or not self.path.is_file():
             return []
         db = self._db()
         try:
+            # Practice/test words are not indexed, so "TCA cycle with mistakes" means TCA cycle. Strip them (and
+            # "with") only when a junk word is really there and no pathway has the whole text as its name.
+            words_in = q.split()
+            if any(JUNK_RE.fullmatch(w) for w in words_in) and not db.execute(
+                    "SELECT 1 FROM names WHERE norm = ?", (q,)).fetchone():
+                q = " ".join(w for w in words_in if not JUNK_RE.fullmatch(w) and w != "with") or q
             found: Dict[int, Tuple[float, str]] = {}  # name id -> (score, name)
 
             def take(rows, score_fn):
@@ -270,8 +292,9 @@ class PathBankIndex:
                         found[r["id"]] = (s, r["name"])
 
             take(db.execute("SELECT id, name, norm FROM names WHERE norm = ?", (q,)), lambda _: 1.0)
-            take(db.execute("SELECT n.id, n.name, n.norm FROM aliases a JOIN names n ON n.id = a.name_id "
-                            "WHERE a.norm = ?", (q,)), lambda _: STRONG)
+            for r in db.execute("SELECT n.id, n.name, n.norm, a.strong FROM aliases a JOIN names n ON n.id = a.name_id "
+                                "WHERE a.norm = ?", (q,)).fetchall():
+                take([r], lambda _, st=r["strong"]: STRONG if st else WEAK_ALIAS)
             for alias in _ALIASES.get(q, ()):
                 if alias != q:
                     take(db.execute("SELECT id, name, norm FROM names WHERE norm = ?", (alias,)), lambda _: STRONG)

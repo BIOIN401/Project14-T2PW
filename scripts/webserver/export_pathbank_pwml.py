@@ -41,7 +41,10 @@ DATABASE_YML = """development:
   password: <%= ENV['PB_PASSWORD'].to_s.inspect %>
   host: <%= ENV['PB_HOST'] %>
   port: <%= ENV['PB_PORT'] %>
+  variables:
+    tx_read_only: 1  # read-only from the first statement (MySQL 5.6.5-5.7; MySQL 8 renamed it transaction_read_only)
 """
+AWS_STUB = "development:\n  access_key: disabled\n  secret: disabled\n  bucket: disabled\n"  # no S3 credentials in the container
 STUB = "# stub: lib/tasks/copy_leaks.rake requires the copyleaks_api gem, which is not in the bundle\n"
 
 
@@ -106,6 +109,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         w = Path(work)
         (w / "ids.txt").write_text("\n".join(ids) + "\n", encoding="utf-8")
         shutil.copy(args.script, w / "job.rb")
+        (w / "aws.yml").write_text(AWS_STUB, encoding="utf-8")
         (w / "stubs").mkdir()
         (w / "stubs" / "copyleaks_api.rb").write_text(STUB, encoding="utf-8")
         subprocess.run(["docker", "rm", "-f", "t2pw-pb-pwml"], capture_output=True)  # a killed earlier run
@@ -116,6 +120,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                 "-e", "JAVA_HOME=/usr/lib/jvm/java-7-openjdk-amd64",
                 "-v", f"{args.pathwhiz.resolve().as_posix()}:/app",
                 "-v", f"{args.bundle_volume}:/opt/ruby-2.2.0/lib/ruby/gems/2.2.0",
+                "-v", f"{(w / 'aws.yml').resolve().as_posix()}:/app/config/aws.yml:ro",  # hide the clone's S3 keys
                 "-v", f"{w.resolve().as_posix()}:/work:ro", "-v", f"{(w / 'stubs').resolve().as_posix()}:/stubs:ro",
                 "-v", f"{out.as_posix()}:/out", "-w", "/app", args.image,
                 "bash", "-c", "cd /app && bundle exec rails runner /work/job.rb 2>&1 | grep -v '^DEPRECATION' | tail -n 500"]

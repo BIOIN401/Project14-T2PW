@@ -224,6 +224,61 @@ def test_aliases_come_from_the_descriptions():
     assert pathbank.aliases_from("") == [] and pathbank.aliases_from("nothing stated here") == []
 
 
+ALIAS_ROWS = [  # review N3: description aliases must not hijack a search
+    dict(pw_id="PW000005", name="Citric Acid Cycle", species_id=1, rank=1, has_pwml=1,
+         description="The citric acid cycle (also named the TCA cycle or the Krebs cycle) is a series."),
+    dict(pw_id="PW000779", name="TCA Cycle", species_id=3, rank=1, has_pwml=1,
+         description="Also known as the Krebs cycle or the tricarboxylic acid cycle (TCA cycle)."),
+    dict(pw_id="PW084312", name="Succinate Signalling", species_id=1, rank=2, has_pwml=1,
+         description="Succinate, also known as the TCA cycle, signals."),
+    dict(pw_id="PW000301", name="Lafutidine Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Lafutidine is also known as INN, or CAC, or ban."),
+    dict(pw_id="PW000302", name="Acetylsalicylic Acid Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as NSAIDs."),
+    dict(pw_id="PW000303", name="Alprenolol Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as non selective beta blockers."),
+    dict(pw_id="PW000304", name="Epinephrine Action Pathway", species_id=1, rank=2, has_pwml=1,
+         description="Also known as epinephrine can activate beta receptors."),
+    dict(pw_id="PW000305", name="Fatty Acid Oxidation with Carnitine", species_id=1, rank=2, has_pwml=1),
+]
+
+
+@pytest.fixture()
+def alias_index(tmp_path):
+    pathbank.build_index(ALIAS_ROWS, tmp_path / "al.sqlite")
+    return pathbank.PathBankIndex(tmp_path / "al.sqlite")
+
+
+def test_description_aliases_do_not_hijack(alias_index):
+    ix = alias_index
+    # Krebs cycle: ends in "cycle", and both names end in "cycle": strong, both offered
+    k = ix.search("krebs cycle")
+    assert {h.pw_id for h in k[:2]} == {"PW000005", "PW000779"} and k[0].score == pathbank.STRONG
+    assert pathbank.is_strong(k)
+    # "tca cycle": the exact name wins; the Succinate alias is only a choice
+    t = ix.search("tca cycle")
+    assert t[0].pw_id == "PW000779" and t[0].score == 1.0
+    assert [h.score for h in t if h.pw_id == "PW084312"] == [pathbank.WEAK_ALIAS]
+    # too short, or a sentence fragment: no alias at all
+    for q in ("cac", "inn", "ban", "epinephrine can activate beta", "epinephrine can activate beta receptors"):
+        assert ix.search(q) == [], q
+    # a clean alias that is not a pathway name stays a choice, never a direct hit
+    for q, pw in (("nsaids", "PW000302"), ("non selective beta blockers", "PW000303")):
+        got = ix.search(q)
+        assert got[0].pw_id == pw and got[0].score == pathbank.WEAK_ALIAS and not pathbank.is_strong(got), q
+
+
+def test_junk_words_are_stripped_only_when_present(alias_index, index):
+    # an exact name containing "with" keeps its 1.0 score (no junk word, nothing is stripped)
+    got = alias_index.search("fatty acid oxidation with carnitine")
+    assert got[0].pw_id == "PW000305" and got[0].score == 1.0
+    # a junk word and "with" are removed together; the pathway is still found
+    assert index.search("TCA cycle with mistakes")[0].pw_id == "PW000779"
+    assert index.search("TCA cycle copy")[0].pw_id == "PW000779"
+    # nothing but a junk word: no crash, no hit
+    assert index.search("practice") == [] and index.search("with") == []
+
+
 def test_available_is_cached_by_mtime(index, tmp_path):
     import os
     assert index.available
