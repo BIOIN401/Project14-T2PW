@@ -7,6 +7,8 @@ require 'json'
 
 ActiveRecord::Base.connection.execute("SET SESSION TRANSACTION READ ONLY")
 ids = File.read("/work/ids.txt").split.select { |i| i =~ /\APW\d{6,7}\z/ }
+# FU-1: query cache on (N+1 lookups, same output, ~4x faster; W10b profile)
+ActiveRecord::Base.cache do
 ids.each do |pw|
   out = "/out/#{pw}.pwml"
   next if File.exist?(out) && File.size(out) > 0 && ENV["FORCE"].nil?
@@ -25,4 +27,5 @@ ids.each do |pw|
     puts "PWRES " + { pw: pw, ok: false, err: e.class.to_s + ": " + e.message[0, 160].gsub(/[\r\n]+/, " ") }.to_json
   end
   STDOUT.flush
+end
 end
