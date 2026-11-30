@@ -2,6 +2,7 @@
 because PathWhiz's importer overwrites a UniProt protein's name with UniProt's long name. The name and ids stay. A UniProt
 protein is switched only when the payload holds a gene symbol for it (else PathWhiz would print "Unknown"); words
 (Insulin, Fur) are not symbols; an existing gene-name is never overwritten."""
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -61,9 +62,42 @@ def test_existing_gene_name_is_never_overwritten():  # F4
     assert prots[0]["gene-name"] == "entC" and locs[0]["label-type"] == "subunit"
 
 
-def test_known_gene_symbol_sources():
-    assert _known_gene_symbol({"gene_name": "entC"}, {}, "P1")
-    assert _known_gene_symbol({}, {"gene_name": "entC"}, "P1")
-    assert _known_gene_symbol({"mapping_meta": {"candidates": [{"uniprot": "P1", "gene_name": "entC"}]}}, {}, "P1")
+def test_every_location_of_a_protein_is_switched():  # round 2 F1: the guard is taken before the loop
+    prots, locs = _run_on([_p(1, "OTOP1"), _p(2, "TcyJ", uniprot=None)], [_l(10, 1), _l(11, 1), _l(12, 1), _l(13, 2), _l(14, 2)],
+                          known={1})
+    assert [l["label-type"] for l in locs] == ["gene"] * 5
+
+
+def test_mixed_labels_never_occur_with_an_existing_gene_name():
+    prots, locs = _run_on([_p(1, "EntC", uniprot=None, **{"gene-name": "entC"})], [_l(10, 1), _l(11, 1)])
+    assert [l["label-type"] for l in locs] == ["subunit", "subunit"]
+
+
+def test_known_gene_symbol_is_tied_to_the_accession():
+    enr = {"uniprot_gene_names": ["entC"], "uniprot_gene_acc": "P0AEJ2"}
+    assert _known_gene_symbol(enr, {}, "P0AEJ2")
+    assert not _known_gene_symbol(enr, {}, "P0AEJ2-2")  # isoform suffix fails closed
+    assert not _known_gene_symbol(enr, {}, "p0aej2")  # case-sensitive
+    assert not _known_gene_symbol({"uniprot_gene_names": ["x"], "uniprot_gene_acc": "P1"}, {}, "P2")
+    assert _known_gene_symbol({}, {"gene_name": "entC", "uniprot": "P1"}, "P1")
+    assert not _known_gene_symbol({}, {"gene_name": "entC", "uniprot": "P2"}, "P1")
+    assert not _known_gene_symbol({"gene_name": "entC"}, {}, "P1")  # a bare record gene_name is not enough
+    cand = {"candidates": [{"uniprot": "P1", "gene_name": "entC"}]}
+    assert _known_gene_symbol({"mapping_meta": cand}, {}, "P1")
+    assert _known_gene_symbol({"mapping_meta": json.dumps(cand)}, {}, "P1")  # a JSON string in some payloads
+    assert not _known_gene_symbol({"mapping_meta": "{not json"}, {}, "P1")
     assert not _known_gene_symbol({"mapping_meta": {"candidates": [{"uniprot": "P2", "gene_name": "x"}]}}, {}, "P1")
-    assert not _known_gene_symbol({"gene_name": " "}, {}, "P1")
+    assert not _known_gene_symbol({}, {"gene_name": " ", "uniprot": "P1"}, "P1")
+
+
+def test_ir_copies_uniprot_gene_names_only_from_an_ok_enrichment():
+    from t2pw.pwml.ir import _copy_common_entity_fields
+
+    ok = {"enrichment": {"protein": {"uniprot": {"status": "ok", "gene_names": ["entC"], "uniprot_id": "P0AEJ2"}}}}
+    rec = {}
+    _copy_common_entity_fields(rec, ok)
+    assert rec == {"uniprot_gene_names": ["entC"], "uniprot_gene_acc": "P0AEJ2"}
+    for bad in ({"status": "not_found", "gene_names": ["a"], "uniprot_id": "P1"}, {"status": "ok", "gene_names": [], "uniprot_id": "P1"}):
+        rec = {}
+        _copy_common_entity_fields(rec, {"enrichment": {"protein": {"uniprot": bad}}})
+        assert rec == {}

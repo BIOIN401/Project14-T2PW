@@ -647,10 +647,21 @@ def _is_symbol(name: str) -> bool:
 
 
 def _known_gene_symbol(record: Dict[str, Any], mapped_ids: Dict[str, Any], uniprot: str) -> bool:
-    """VIS-14: the payload holds a non-empty gene symbol for this UniProt protein (enrichment's or the mapping's)."""
-    if _nonempty_text(record.get("gene_name")) or _nonempty_text(mapped_ids.get("gene_name")):
+    """VIS-14: the payload holds a gene symbol that is provably UniProt's for this exact accession (compare exact and
+    case-sensitive, so an isoform suffix fails closed): UniProt's own ``gene_names`` from the enrichment of the same
+    accession (``ir.py`` copies them as ``uniprot_gene_names`` / ``uniprot_gene_acc``), or a mapping row or candidate
+    with the same accession and a gene name. A bare ``record['gene_name']`` is not tied to an accession: not enough."""
+    if record.get("uniprot_gene_names") and str(record.get("uniprot_gene_acc") or "") == uniprot:
         return True
-    meta = record.get("mapping_meta") if isinstance(record.get("mapping_meta"), dict) else {}
+    if _nonempty_text(mapped_ids.get("gene_name")) and str(mapped_ids.get("uniprot") or "") == uniprot:
+        return True
+    meta = record.get("mapping_meta")
+    if isinstance(meta, str):
+        try:
+            meta = json.loads(meta)
+        except ValueError:
+            meta = None
+    meta = meta if isinstance(meta, dict) else {}
     return any(isinstance(c, dict) and str(c.get("uniprot") or "") == uniprot and _nonempty_text(c.get("gene_name"))
                for c in meta.get("candidates") or [])
 
@@ -3341,9 +3352,10 @@ class DeterministicPwmlBuilder:
         The protein ``name`` and every id stay as they were. Complex-name labels ("protein") are not touched."""
         prot = {p.get("id"): p for p in self.section_items.get("proteins", [])}
         known = getattr(self, "_gene_symbol_known", set())
+        had_gene = {pid for pid, p in prot.items() if p.get("gene-name")}  # F4, taken before any location is switched
         for loc in self.section_items.get("protein-locations", []):
             p = prot.get(loc.get("protein-id"))
-            if p is None or loc.get("label-type") != "subunit" or p.get("gene-name"):
+            if p is None or loc.get("label-type") != "subunit" or p.get("id") in had_gene:
                 continue
             if _is_symbol(str(p.get("name") or "")) and (not p.get("uniprot-id") or p.get("id") in known):
                 p["gene-name"] = str(p["name"]).strip()

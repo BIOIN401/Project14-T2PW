@@ -926,6 +926,14 @@ def _copy_common_entity_fields(record: Dict[str, Any], raw: Dict[str, Any]) -> N
     ]:
         if key in raw:
             record[key] = raw[key]
+    # VIS-14: UniProt's own gene names and the accession they were fetched for (the writer draws a short protein label
+    # only when PathWhiz's UniProt lookup of that accession will find a gene name too).
+    enrichment = raw.get("enrichment") if isinstance(raw.get("enrichment"), dict) else {}
+    uni = _safe_dict(_safe_dict(enrichment.get("protein")).get("uniprot"))
+    names = [n for n in _safe_list(uni.get("gene_names")) if isinstance(n, str) and n.strip()]
+    if uni.get("status") == "ok" and names and uni.get("uniprot_id"):
+        record["uniprot_gene_names"] = names
+        record["uniprot_gene_acc"] = str(uni["uniprot_id"])
 
 
 def _component_record(raw: Dict[str, Any], key: str, db_keys: Sequence[str]) -> Dict[str, Any]:
