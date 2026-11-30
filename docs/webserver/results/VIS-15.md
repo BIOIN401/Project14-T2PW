@@ -159,3 +159,22 @@ tests passed without it). No test assertion was edited.
 suite2 at `5a497731` (code `d65ba269`, fixtures `ca8225eb`), `git status` empty (`logs/suite15.log`): SMOKE **511**;
 golden seams **2 / 8 / 4 / 24** (unedited); equivalence run / app-vs-service / default path **8 / 14 / 6**; vision
 **370 + 1 skipped**; web **85**; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
+
+## Review verdict and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (opus) on `b049afe1`: **APPROVE WITH NOTES**, one round.
+  - Confirmed that KEGG's DBLINKS PubChem value is a substance id (it follows KEGG's own SID series; Kdo-lipid A 384585059 is above the CID range).
+  - Spot-checked 12 removed values against the compounds' real CIDs. Examples: heme 3334 is fenbendazole's CID, lactate 4615 is oxatomide's, protoporphyrin IX 5261 has real CID 4971.
+  - Fixture structural diff: only SID leaves changed. No test edited; golden seams unedited.
+- Merged as `1c888bde` = webserver/refactor `357f73c5` + `vis/kegg-sid` `b049afe1`, no conflicts, in the detached worktree `C:/t/merge-vis15`.
+  - `git diff 5a497731 1c888bde -- . ':!docs'` is empty, so the merge tree's code equals the tree suite2 passed on: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 370 + 1 skipped, web 85, BW_EXIT 0, 0 survivors.
+  - No separate post-merge run.
+
+### Notes added at merge (reviewer)
+
+- **F1, not measured.** On new live runs the KEGG SID no longer feeds the `pubchem_cid_exact` PathBank match or the corroborating-id count. This removes wrong matches such as SID 3334 -> fenbendazole. It could also drop an accidentally right PathBank match where the row itself holds the SID (e.g. isochorismate 4141), but only when `kegg_id_exact` also misses. The A/B replays stored payloads and cannot show this. The two fixture replays are unchanged.
+- **F2, open question.** 23 of the 70 removals override a PathBank row's own `pubchem_cid`: isochorismate 4141 x17, SEPHCHC 51090848 x3, phytyl pyrophosphate 7791 x2, farnesyl phosphate 135626581 x1. The SID-series evidence makes a real-CID coincidence very unlikely, but it has not been checked against PubChem.
+  - Option: a one-time PubChem lookup of these 4 values (open question 3(b)), about 10 minutes.
+  - These are also PathBank data errors worth reporting upstream.
+- **F3, open question.** ChEBI "PubChem" database links are still taken as CIDs (`enrich_entities.py:700-701`, `clean_model/fill/sources.py:102`). It is unchecked whether ChEBI gives SIDs there. The cached ChEBI records carry none today.
+- **F4.** The farnesol re-record ran without `-I` (PYTHONHASHSEED); this is disclosed and accepted.
