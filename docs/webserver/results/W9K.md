@@ -55,3 +55,6 @@ PO answers: the PO picks host and size; the PathBank bundle stays bind-mounted (
 - F8: Dockerfile copies an allow-list: `enrichment_cache.json`, `id_mapping_cache.json`, `pathwhiz_id_db.json`, `pwc_id_skip.json`, `webserver/organisms.json`. Secrets split not done (web and worker share one env file).
 - Oddity: one live run printed `diagram 200 image/svg+xml 0`; a re-check right after returned 558,977 bytes (`diagram_recheck.txt`) and two later curls matched. Not reproduced; cause unknown (suspect the first request after startup).
 - Process slips: a stray stdin `python3 -` in one of my commands hung until I stopped it (no work lost); one `git commit -a` swept two docs files into a code commit, undone locally before pushing.
+
+## Gate: suite2 at final head
+`suite2.sh C:/t/ws-w9k w9k` through the queue on a clean tree at `ef7b0098`: SMOKE 511 passed; other chunks 2, 8, 4, 24, 8, 14, 6 passed, 370 passed / 1 skipped, 85 passed; no failures; BW_EXIT=0, 0 survivors (`evidence/W9K/suite2.log`). The earlier "not run" note is superseded.
