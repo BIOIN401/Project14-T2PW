@@ -6,4 +6,4 @@ from t2pw.mapping.map_ids import PathBankDbResolver
 spec = importlib.util.spec_from_file_location("rsn", "C:/t/vis13/src/t2pw/mapping/refresh_short_names.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 d = m.refresh(Path("C:/t/vis13/data/pathbank_short_names.json"), db=PathBankDbResolver.from_env())
-print(len(d["not_synonym"]), d["rows_with_short_name"])
+print({n: len(d[n]) for n in ("not_synonym", "owned", "shared", "curated")})

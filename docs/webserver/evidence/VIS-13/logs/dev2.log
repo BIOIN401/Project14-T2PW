@@ -1,0 +1,41 @@
+HEAD f2120ca3b31c5ebbf76648612e800a9de1f604d4
+== new
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 98%]
+.                                                                        [100%]
+73 passed in 0.74s
+EXIT_new=0
+== enrich
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+.....................................................                    [100%]
+53 passed in 25.92s
+EXIT_enrich=0
+DEV_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 694d474658f6d0b18d98e3ce9a43af0da8535846  [git, worktree dirty=True]
+label                   : dev2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis13-work/scripts/dev13.sh d2
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 154112 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 27.99 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 7  154132:bash.exe, 154256:bash.exe, 154304:python.exe, 154356:python.exe, 154524:bash.exe, 154556:python.exe, 154580:python.exe
+descendants terminated  : 7  154132, 154256, 154304, 154356, 154524, 154556, 154580
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis13-work/logs/dev2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis13  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

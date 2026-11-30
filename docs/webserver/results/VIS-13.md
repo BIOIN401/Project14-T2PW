@@ -5,7 +5,7 @@ cut from webserver/refactor `694d4746`. Code `dbf183fa` + `1603aa21` (net: `pwml
 `mapping/refresh_short_names.py`, new `data/pathbank_short_names.json`, new test). Working files `C:/t/vis13-work/`.
 Evidence `docs/webserver/evidence/VIS-13/`.
 
-**Summary.** Audit of every compound id we write (corpus + showcases): PathBank ids 548 right / 13 doubtful / 30 wrong;
+**Summary** (round 0; review round 1 in section 9). Audit of every compound id we write (corpus + showcases): PathBank ids 548 right / 13 doubtful / 30 wrong;
 plus 70 PubChem CIDs that are really KEGG Substance ids. Fixed: the 10 short-name-only PathBank matches (`MK`,
 `Mg2`, `UMP`, `SAM`, `Pi`, `α-KG`, `CDG`) and the wrong row's ids that came with them: 30 ids removed, 0 added,
 0 changed, 0 right ids lost. Not fixed, with options for the PO: fuzzy / ambiguous matches (17 wrong, cannot be
@@ -101,7 +101,7 @@ Code commits `dbf183fa` and `1603aa21` (net, against `694d4746`): `src/t2pw/pwml
 only), new `src/t2pw/mapping/refresh_short_names.py`, new `data/pathbank_short_names.json`, new
 `tests/test_pwml_vis13_mapping_ids.py` (20 tests).
 
-**A. Short-name-only PathBank ids are not written (writer, the point every route ends at).** Where the written id is
+**A. Short-name-only PathBank ids are not written (writer, where the written id is decided).** *(Superseded in part by the review round 1 fix, section 9: the third condition below refused correct rows.)* Where the written id is
 decided (`DeterministicPwmlBuilder`, compound records), `_short_name_only_pathbank_match` refuses the PathBank id P a
 record carries when all three hold:
 - our name equals P's short name as the record holds it (mapping / db-match candidate or db row with id P), ignoring
@@ -134,8 +134,11 @@ kept as `evidence/VIS-13/kegg_sid_patch_backed_out.diff` (section 7, question 2)
 replays do not run enrichment (the head replays at `1603aa21` are byte-identical to those at `dbf183fa`, section 6).
 
 Not changed: `pwml/ir.py`'s candidate fallback and the fuzzy class (section 7, question 1), the mapping's
-short-name SQL match (the writer guard covers every route to the PWML; changing mapping would change live runs in
-ways the stored corpus cannot measure), pipeline/, rag/, curation/, llm/prompts/, layout.
+short-name SQL match (changing mapping would change live runs in ways the stored corpus cannot measure), pipeline/,
+rag/, curation/, llm/prompts/, layout. The guard covers the routes that reach the writer with a legacy / mapped id;
+it cannot fire on the rename route (`pwml/db_resolver.py:463`, `apply_compound_db_resolution`), where an admitted DB
+match renames the record to the row's own name, so our name and the row agree by construction; that route relies on
+the D-028 admission rules instead.
 
 ## 4. No-regression proof: A/B over the corpus and the showcases
 
@@ -268,7 +271,14 @@ Logs: `logs/dev1.log`, `logs/chain13.log`, `logs/chain13b.log`.
    committed): those compounds then show no picture instead of a wrong one; harness file is outside this repo's
    track; (b) leave: production numbers new compounds after its last row, so this never happens there.
    Recommendation: (a), so the PO's screenshots show what production would.
-4. **`MK`'s other ids are MK 571 (verlukast)** (KEGG C11239, ChEBI 6619, CAS): gap resolution's KEGG name search
+4. **SBML exports still carry a refused row's ids.** The writer drops them from the PWML only. The SBML
+   exporters (`src/t2pw/clean_model/export/sbml.py`, `src/t2pw/sbml/json_to_sbml.py`) read the payload / IR and still
+   annotate a refused record with the wrong row's ids: the lipid A showcase's `UMP` keeps `CHEBI:17277` and PubChem
+   `440448` in `ours.sbml` at base and head (4 occurrences each). Options: (a) apply the same decision in both exporters
+   (export the predicate from the writer, ~10 lines each, PWML-output track); (b) apply it once, upstream, so every
+   exporter sees the cleaned record (needs `pwml/ir.py` or mapping; outside this boundary); (c) leave. Recommendation:
+   (a) in the PWML-output track.
+5. **`MK`'s other ids are MK 571 (verlukast)** (KEGG C11239, ChEBI 6619, CAS): gap resolution's KEGG name search
    (`curation/`, outside the boundary) accepted "MK 571" for "MK". The `<id>` is gone; these three stay. Same class
    as cause 4 (`hordatine C`, `L-phenyllactic acid`, `DHB` -> treosulfan). Options: a name gate on gap-resolution
    KEGG hits (curation change, needs its own ruling) or leave.
@@ -291,3 +301,83 @@ Logs: `logs/dev1.log`, `logs/chain13.log`, `logs/chain13b.log`.
   promoted with the `CHEBI:` prefix); fixed in the test before the code commit.
 - DB measurements (`dbrows.py`, `shortsyn.py`, `dbsize.py`, `run_refresh.py`) ran outside the queue: single read-only
   SELECTs, seconds each, no test or replay.
+
+
+## 9. Review round 1 fixes (review verdict CHANGES_REQUESTED; code commit `27df85ec`)
+
+**F1 [blocking]: "short name not among PathBank synonyms" refused correct rows.** PathBank's synonyms column often
+omits a real abbreviation: `Gln` L-glutamine 500, `Pro` 106, `Man` 111, `S1P` 188, `aKG` 134, `ACP` 104621 and
+duplicate rows (`Arg` 281137, `Orn` 108676, `cAMP` 284410, `CoA` 112813 / 112818, `PRPP` 108758) were all in the
+list, and the reviewer's probe (abbreviation as the record name, full name only on the candidate) refused all of
+them. The corpus A/B never met them, so section 4's "0 right lost" held only for the corpus.
+
+New rule (`writer._short_name_only_pathbank_match`): a short-name-only match is **kept** when the short name is one
+of the row's own names (as before) or the row is drawn in PathBank's curated pathways (rank <= 3, 3,031 compounds);
+otherwise it is **refused only on a sign that the short name means another compound**:
+- the short name is a different compound's name or synonym (`owned`: `UMP` -> uridine 5'-monophosphate, `SAM` ->
+  S-adenosylmethionine, `PI` -> phosphate, `MG2` -> Mg2+). "Different" needs evidence: an HMDB / KEGG / ChEBI id or
+  InChIKey both rows carry that differs, or only one of them carrying any, and no name / synonym in common (so the
+  id-less duplicates "Arginine", "ORNITHINE", "CoenzymeA" are not different). A short name with a charge sign is
+  compared with it (`H+` is not histidine's `H`), one without, without (`Mg2` = `Mg2+`);
+- our name matches only after dropping a Greek letter (`α-KG` -> "KG", ketoprofen glucuronide);
+- the short name is shared by different rows (`shared`) **and** the record holds that tie (`MK`: Melleolide K,
+  Momordicoside K, Melongoside K, Moracin K as candidates; `CDG`).
+`data/pathbank_short_names.json` (441 KB) now holds `not_synonym` 35,450, `owned` 13,807, `shared` 22,784,
+`curated` 3,031, built by `refresh_short_names.build()` from two read-only SELECTs (compounds; compound locations of
+rank <= 3 pathways); the offline rebuild from the saved SELECTs gives the same counts. A missing or malformed file
+(any of the reviewer's shapes) still refuses every unconfirmed short-name-only match, one warning.
+
+**Mechanisms measured** (`scripts/evalmech.py` -> `review1/evalmech3.json`, `evalmech3_summary.txt`; the chosen one
+re-run through the real writer: `scripts/writerprobe.py` -> `review1/writerprobe.json`). Sets: the 10 audit-wrong
+corpus / showcase records in their real record shape; the reviewer's 12 correct rows; a systematic probe of 141
+abbreviations (20 amino-acid codes, sugars Glc Gal Fru Man Rib Xyl Ara Fuc Rha GlcNAc GalNAc ManNAc Neu5Ac GlcA GalA
+Kdo Hep, nucleotides / cofactors AMP..UTP, dNTPs, NAD(H), NADP(H), FAD, FADH2, FMN, CoA, AcCoA, SAM, SAH, THF, PLP,
+TPP, ThDP, ions, lipids, the reviewer's list) against every PathBank row with that short name (1,854 row cases in the
+list); and every curated compound whose short name is not its synonym (2,459 cases, its own short name as our name).
+Two record shapes: "single" (the reviewer's: only that row as candidate) and "tie" (all rows sharing the short name
+as candidates, as an ambiguous exact-name match leaves them).
+
+| mechanism | audit-wrong refused | reviewer's correct lost (single / tie) | probe right lost (single / tie) | probe wrong refused (single) | curated lost (single / tie) |
+|---|---:|---:|---:|---:|---:|
+| round 0: every `not_synonym` row | 10 / 10 | 12 / 12 | 24 / 24 | 1,828 | 2,459 / 2,459 |
+| (b) curated exemption only | 10 / 10 | 7 / 7 | 8 / 8 | 1,828 | 0 / 0 |
+| (c) owned or shared (no curated exemption) | 10 / 10 | 2 / 2 | 9 / 9 | 1,825 | 260 / 260 |
+| (c) + record tie, no exemption | 10 / 10 | 2 / 8 | 9 / 17 | 1,825 | 260 / 295 |
+| (b)+(c): owned or shared, curated exempt | 10 / 10 | 1 / 1 (ACP) | 1 / 1 | 1,825 | 0 / 0 |
+| **chosen: (b)+(c) owned, Greek, shared only with a record tie, curated exempt** | **10 / 10** | **0 / 1 (ACP)** | **0 / 1** | **1,560** | **0 / 0** |
+
+(a) a hand keep-list was not chosen: it fixes only the names someone thought of. `SAM` (S-adenosylmethionine) is in
+the probe but PathBank's only `SAM` row is (S)-2-methylbutanoic acid, so refusing it is right (it is also `owned`:
+"SAM" is S-adenosylmethionine's synonym). UMP's wrong row 41234 is not drawn in a curated pathway, so the curated
+exemption keeps nothing wrong from the audit. In the probe, curated rows count as "right" whatever their short name
+(e.g. `Glu` -> beta-D-glucose is curated); the exemption keeps those as before, it never adds an id.
+
+**Trade-off left (tie shape only): `ACP`.** `ACP` is the generated short name of two different rows (acyl-carrier
+protein 104621, adenosyl cobinamide phosphate 7738), neither curated, exactly like `MK`. When the record holds both
+as tied candidates, the rule refuses it, as it must for `MK`; with one candidate (the reviewer's shape) it is kept.
+No data the writer holds separates the two cases; base wrote whichever candidate came first. No corpus or showcase
+record has this tie.
+
+**F2:** `test_refresh_short_names_builds_fails_closed_and_guards_shrinking` (fake DB: `build`, refusal on a query
+error without repeating its message, on no rows, the shrink guard and `--allow-shrink`).
+**F3:** section 3 now says the guard cannot fire on the rename route (`pwml/db_resolver.py:463`), which relies on the
+D-028 admission rules; "covers every route" removed.
+**F4:** open question 4 (SBML exporters still carry a refused row's ids, e.g. UMP `CHEBI:17277` / CID `440448`).
+
+Tests (`tests/test_pwml_vis13_mapping_ids.py`, now 40): `KEPT` gains Gln, L-Gln, Pro, Man, S1P, aKG, ACP and the
+duplicates Arg, Orn, cAMP, CoA, PRPP; `REFUSED` cases carry their corpus shape (MK and CDG with their tie); MK
+without a tie is kept (pinned); the malformed-list shapes of the reviewer's probe fail closed.
+
+**A/B re-run** (`chain13c`, head `27df85ec`): the 106 head replays are byte-identical to round 0's head
+(`review1/head_vs_head3.txt`), so the A/B is unchanged (`review1/ab13_r1.json`: 97 identical, 9 differ, 30 ids
+removed, 0 added, 0 changed, 0 unexplained lines; the same 30 as `review1/expected_removals_r1.json`) and the
+PathWhiz A/B of section 5 stands (same PWML bytes; not re-run).
+
+Gates at `27df85ec` (`chain13c`, queue, `logs/chain13c.log`; the tree had only this record's uncommitted docs edits):
+focused pwml **383** (VIS-13 tests 40), render **54**, final-payload writer **22**, corpus tests **56**, enrichment +
+map_ids **123**, equivalence second fixture + canonical **37** passed; SMOKE **511**; golden seams **2 / 8 / 4 / 24**
+(unedited); equivalence **8 / 14 / 6**; vision **370 + 1 skipped**; web **85**; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
+No fixture re-recorded, no existing test edited. suite2 re-run on the clean tree after the docs commit: below.
+
+Slip (round 1): while reading a file I typed one `python -I -` with stdin from `/dev/null` (the FIRST RULE pattern);
+it waited and was stopped by its task id within two minutes; no python process left (checked by command line).

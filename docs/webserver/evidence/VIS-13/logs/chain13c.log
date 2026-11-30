@@ -1,0 +1,159 @@
+== ab13 head3
+HEAD 27df85ec5a7b5c6e105950a35f4e98dc8a60a3a2 dirty=
+EXIT_show_head3=0
+EXIT_item6_head3=0
+EXIT_corpus_head3=0
+AB13_DONE
+== focused13
+HEAD 27df85ec5a7b5c6e105950a35f4e98dc8a60a3a2
+STATUS_BEGIN
+ M docs/webserver/evidence/VIS-13/scripts/run_refresh.py
+ M docs/webserver/results/VIS-13.md
+?? docs/webserver/evidence/VIS-13/review1/
+?? docs/webserver/evidence/VIS-13/scripts/build_data.py
+?? docs/webserver/evidence/VIS-13/scripts/chain13c.sh
+?? docs/webserver/evidence/VIS-13/scripts/curated.py
+?? docs/webserver/evidence/VIS-13/scripts/evalmech.py
+?? docs/webserver/evidence/VIS-13/scripts/explore.py
+?? docs/webserver/evidence/VIS-13/scripts/fetch.py
+?? docs/webserver/evidence/VIS-13/scripts/schema.py
+?? docs/webserver/evidence/VIS-13/scripts/why.py
+?? docs/webserver/evidence/VIS-13/scripts/writerprobe.py
+STATUS_END
+== pwml
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 93%]
+.......................                                                  [100%]
+383 passed in 12.82s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.19s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.97s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................                 [100%]
+56 passed in 5.52s
+EXIT_corpus=0
+== enrich
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 28.38s
+EXIT_enrich=0
+== eqfix
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+.....................................                                    [100%]
+37 passed in 45.76s
+EXIT_eqfix=0
+FOCUSED_DONE
+== suite2
+== tree C:/t/vis13
+HEAD 27df85ec5a7b5c6e105950a35f4e98dc8a60a3a2
+STATUS_BEGIN
+ M docs/webserver/evidence/VIS-13/scripts/run_refresh.py
+ M docs/webserver/results/VIS-13.md
+?? docs/webserver/evidence/VIS-13/review1/
+?? docs/webserver/evidence/VIS-13/scripts/build_data.py
+?? docs/webserver/evidence/VIS-13/scripts/chain13c.sh
+?? docs/webserver/evidence/VIS-13/scripts/curated.py
+?? docs/webserver/evidence/VIS-13/scripts/evalmech.py
+?? docs/webserver/evidence/VIS-13/scripts/explore.py
+?? docs/webserver/evidence/VIS-13/scripts/fetch.py
+?? docs/webserver/evidence/VIS-13/scripts/schema.py
+?? docs/webserver/evidence/VIS-13/scripts/why.py
+?? docs/webserver/evidence/VIS-13/scripts/writerprobe.py
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 46.03s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.15s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 42.78s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.34s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 37.79s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 60.40s (0:01:00)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.24s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.13s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.60s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 5.78s
+EXIT_web=0
+SUITE_DONE
+CHAIN13C_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 694d474658f6d0b18d98e3ce9a43af0da8535846  [git, worktree dirty=True]
+label                   : chain13c
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis13-work/scripts/chain13c.sh c3
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 155024 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 7200 s
+duration                : 468.38 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 118  155044:bash.exe, 155068:bash.exe, 155096:bash.exe, 155116:bash.exe, 155188:bash.exe, 155212:bash.exe, 155500:bash.exe, 155524:python.exe, 155536:python.exe, 153300:python.exe, 154932:bash.exe, 155388:python.exe, 151780:python.exe, 154032:python.exe, 154180:bash.exe, 153524:bash.exe, 154448:bash.exe, 154572:bash.exe, 154792:bash.exe, 153156:python.exe, 153480:bash.exe, 153508:bash.exe, 155492:tail.exe, 155640:python.exe, 152584:bash.exe, 157396:python.exe, 157464:python.exe, 158468:bash.exe, 158500:python.exe, 158536:python.exe, 158652:bash.exe, 158684:python.exe, 158708:python.exe, 157420:python.exe, 157500:python.exe, 158548:python.exe, 158560:python.exe, 158584:bash.exe, 151616:python.exe, 153712:python.exe, 158160:bash.exe, 154644:python.exe, 157968:python.exe, 157772:bash.exe, 26004:bash.exe, 35308:bash.exe, 147660:git.exe, 154984:bash.exe, 114060:python.exe, 155616:bash.exe, 157056:python.exe, 153528:python.exe, 157784:python.exe, 153532:python.exe, 154648:python.exe, 157836:python.exe, 158060:python.exe, 153472:python.exe, 154620:python.exe, 158480:git.exe, 154420:python.exe, 155680:python.exe, 157988:bash.exe, 159284:bash.exe, 159316:python.exe, 159340:python.exe, 159532:git.exe, 159564:git.exe, 159616:python.exe, 159648:python.exe, 151688:python.exe, 159680:python.exe, 153384:git.exe, 154720:python.exe, 158224:python.exe, 150480:python.exe, 159472:python.exe, 156696:python.exe, 158124:python.exe, 153960:python.exe, 158880:python.exe, 147028:python.exe, 157048:python.exe, 149300:python.exe, 158928:python.exe, 152052:python.exe, 154628:bash.exe, 158644:python.exe, 35376:bash.exe, 154208:python.exe, 155004:tail.exe, 157780:bash.exe, 158828:python.exe, 159944:bash.exe, 160280:python.exe, 160404:python.exe, 159684:python.exe, 160140:python.exe, 160840:bash.exe, 160636:python.exe, 160856:python.exe, 153252:python.exe, 160528:python.exe, 160712:bash.exe, 162580:python.exe, 162596:bash.exe, 162600:python.exe, 160484:python.exe, 162120:python.exe, 161440:bash.exe, 162036:python.exe, 162184:python.exe, 160292:python.exe, 162752:python.exe, 162208:python.exe, 162280:python.exe, 161040:python.exe, 162260:python.exe
+descendants terminated  : 118  26004, 35308, 35376, 114060, 147028, 147660, 149300, 150480, 151616, 151688, 151780, 152052, 152584, 153156, 153252, 153300, 153384, 153472, 153480, 153508, 153524, 153528, 153532, 153712, 153960, 154032, 154180, 154208, 154420, 154448, 154572, 154620, 154628, 154644, 154648, 154720, 154792, 154932, 154984, 155004, 155044, 155068, 155096, 155116, 155188, 155212, 155388, 155492, 155500, 155524, 155536, 155616, 155640, 155680, 156696, 157048, 157056, 157396, 157420, 157464, 157500, 157772, 157780, 157784, 157836, 157968, 157988, 158060, 158124, 158160, 158224, 158468, 158480, 158500, 158536, 158548, 158560, 158584, 158644, 158652, 158684, 158708, 158828, 158880, 158928, 159284, 159316, 159340, 159472, 159532, 159564, 159616, 159648, 159680, 159684, 159944, 160140, 160280, 160292, 160404, 160484, 160528, 160636, 160712, 160840, 160856, 161040, 161440, 162036, 162120, 162184, 162208, 162260, 162280, 162580, 162596, 162600, 162752
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis13-work/logs/chain13c.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis13  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
