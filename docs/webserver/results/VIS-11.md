@@ -80,4 +80,8 @@ sour taste, ceramide (unchanged) and enterobactin.
 4. PathBank also draws every transported cargo once per transport; I split only currency cargo (H+), since other cargo already has per-state locations.
 
 ## 8. Final gates
-(filled in the docs commit after the runs)
+Code head `0141bc3a`; gates ran at docs head `d78e734e` (code identical), clean tree, queue, 0 survivors each, BW_EXIT=0:
+- Focused (`logs/foc11b.log`): pwml **338**, render 49, final-payload writer 22, corpus tests 9 (byte-pinned replays; no fixture edited), all passed.
+- suite2 (`logs/suite11.log`): SMOKE **511 passed**; golden seams 2 / 8 / 4 / 24; equivalence 8 / 14 / 6; vision 370 passed + 1 skipped; web 85.
+- Lipid A base PathWhiz re-import (`pw11c`): imported, error set and created counts equal the earlier base run (so equal to head except the new records);
+  its screenshot is `pathwhiz/lipid-a_before.png`.

@@ -1,0 +1,57 @@
+HEAD d78e734eda491b11dc04be1994d9b7f46e696ded
+STATUS_BEGIN
+?? docs/webserver/evidence/VIS-11/pathwhiz/lipid-a_before.png
+STATUS_END
+== pwml
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+..................................................                       [100%]
+338 passed in 8.99s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+.................................................                        [100%]
+49 passed in 7.85s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.78s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+.........                                                                [100%]
+9 passed in 3.28s
+EXIT_corpus=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : foc11b
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw11-work/focused11.sh f2
+cwd                     : C:\t\vis-pw11-work
+root PID / process group: 240432 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 25.12 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 20  254944:bash.exe, 256236:bash.exe, 256136:git.exe, 256248:bash.exe, 245780:bash.exe, 254980:bash.exe, 255756:python.exe, 253168:python.exe, 248056:bash.exe, 256232:python.exe, 256800:python.exe, 256864:tail.exe, 256904:bash.exe, 257120:bash.exe, 257144:bash.exe, 257152:python.exe, 257164:python.exe, 257376:bash.exe, 257408:python.exe, 257432:python.exe
+descendants terminated  : 20  245780, 248056, 253168, 254944, 254980, 255756, 256136, 256232, 256236, 256248, 256800, 256864, 256904, 257120, 257144, 257152, 257164, 257376, 257408, 257432
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw11-work/foc11b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis11  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
