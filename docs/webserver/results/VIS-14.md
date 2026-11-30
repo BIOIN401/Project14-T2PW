@@ -149,3 +149,26 @@ replays, at a small unproven risk that UniProt has no gene name for the entry an
 
 **Round 2 gates** (tree a34ea19b, clean, HEAD stamped, 0 survivors, BW_EXIT=0; `evidence/VIS-14/logs/s2_final3.log`): focused 153 passed;
 SMOKE 511, golden-seam 2/8/4/24, eq-run 8, eq-app 14, eq-default 6, vision 370 (1 skipped), web 85, orch768 23.
+
+## Review verdicts and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (opus), three rounds.
+- **Round 1 on `c2f4c580`: CHANGES_REQUESTED.**
+  - F1: ovals could read "Unknown" when UniProt has no gene symbol. `check_uniprot` copies a nil gene_name over ours.
+  - F2: PathWhiz shows UniProt's symbol, not ours.
+  - F3: no symbol-shape guard.
+  - F4: existing gene-name could be overwritten.
+  - F5: record gaps.
+- **Round 2 on `4c0a5bd6`: CHANGES_REQUESTED.** The F4 guard sat inside the location loop, which left 43 proteins with mixed labels.
+  - Orchestrator decision under the PO's no-loss rule: STRICT symbol rule. A protein switches only on UniProt's own gene_names for the exact accession, or a same-accession mapping row.
+- **Round 3 on `2f28d0bd`: APPROVE WITH NOTES.**
+  - `uniprot_gene_names` is filled only from UniProt's `genes[].geneName`/synonyms (`enrich_entities.py:376-384`). That is the element PathWhiz reads (`uniprot_blast.rb:88`), so a switched oval gets a non-nil name. An entry with only ORF or locus names fails closed.
+  - Residual risk is time drift only.
+  - 335 proteins / 397 locations switch, 0 mixed.
+- **Orchestrator decision (round 3 F3): accepted** the `pwml/ir.py:929-936` change. It is inside `pwml/` and additive: across 291 IR files the only change is two added keys on 325 protein records, and the PWML A/B shows only gene-name and label-type changes.
+- **Merged** as `7cbef8ec` = webserver/refactor `864ee73f` + `vis/short-labels` `2f28d0bd`, no conflicts, in the detached worktree `C:/t/merge-vis14`.
+  - `git diff a34ea19b 7cbef8ec -- . ':!docs'` is empty, so the merged code equals the tree suite2 passed on (`logs/s2_final3.log`):
+    - SMOKE 511; golden 2/8/4/24, unedited.
+    - Equivalence 8/14/6; vision 370 + 1 skipped; web 85; orch768 23.
+    - BW_EXIT 0, 0 survivors.
+  - No separate post-merge run.
