@@ -638,44 +638,68 @@ _SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
 
 
 @lru_cache(maxsize=1)
-def _generated_short_names() -> Optional[frozenset]:
-    """PathBank compound ids whose short name is not one of their own names or synonyms (``data/pathbank_short_names.json``,
-    built by ``python -m t2pw.mapping.refresh_short_names``). ``None`` when missing, unreadable or empty: then every
-    short-name-only match counts as unconfirmed (fail closed), with one warning."""
+def _short_name_lists() -> Optional[Dict[str, frozenset]]:
+    """``data/pathbank_short_names.json`` (built by ``python -m t2pw.mapping.refresh_short_names``): PathBank compound ids
+    whose short name is not one of their own names (``not_synonym``), is a different compound's name or synonym
+    (``owned``), is also a different row's short name (``shared``), and the ids PathBank's curated pathways draw
+    (``curated``). ``None`` when missing, unreadable, malformed or empty: then every short-name-only match counts as
+    unconfirmed (fail closed), with one warning."""
     try:
-        ids = frozenset(int(i) for i in json.loads(_SHORT_NAMES_PATH.read_text(encoding="utf-8"))["not_synonym"])
-        if ids:
-            return ids
+        data = json.loads(_SHORT_NAMES_PATH.read_text(encoding="utf-8"))
+        lists = {name: frozenset(int(i) for i in data[name]) for name in ("not_synonym", "owned", "shared", "curated")}
+        if lists["not_synonym"] and lists["curated"]:
+            return lists
     except Exception:  # noqa: BLE001 - a missing list must never let a wrong id through
         pass
     logging.getLogger(__name__).warning("VIS-13: %s missing, unreadable or empty: no short-name-only PathBank id is written", _SHORT_NAMES_PATH.name)
     return None
 
 
+_STEREO_OR_LOCANT = re.compile(r"^(?:(?:[ld]|\d+'*|\([^)]*\))-)+")
+
+
 def _short_name_only_pathbank_match(record: Dict[str, Any], db_row: Dict[str, Any], pid: Optional[int]) -> Optional[List[Dict[str, Any]]]:
-    """VIS-13: the PathBank compound ``pid`` the record carries was matched on PathBank's SHORT name only, and that short
-    name is a label PathBank generated, not one of the compound's names (``MK`` -> Melleolide K, ``Mg2`` ->
-    MG2(16:0/0:0/0:0), ``UMP`` -> a muramoyl pentapeptide, ``SAM`` -> (S)-2-methylbutanoic acid, ``α-KG`` -> "KG",
-    ketoprofen glucuronide). Precisely: our name equals the row's short name (ignoring case, punctuation and a leading
-    locant / stereo / Greek descriptor on our side), neither our name nor one of our synonyms agrees with a full name the
-    record holds for that id, and PathBank does not list the short name among the row's synonyms (``GTP``, ``PRPP``,
-    ``Neu5Ac`` stay). Returns the held rows (their ids are the wrong compound's), else None."""
+    """VIS-13: refuse the PathBank compound ``pid`` a record carries when it was matched on PathBank's SHORT name only
+    and there is a sign the short name means another compound. Returns the held rows (their ids are the wrong
+    compound's), else None.
+
+    A short-name-only match: our name equals the row's short name (ignoring case and punctuation, and a leading stereo /
+    locant / Greek descriptor on our side), and neither our name nor one of our synonyms agrees with a full name the
+    record holds for that id. It is KEPT when PathBank lists the short name among the row's own names (``GTP``) or the
+    row is drawn in PathBank's curated pathways (``Gln`` L-glutamine, ``S1P``, ``Man``, ``aKG``: PathBank's synonyms
+    often omit real abbreviations). It is REFUSED when
+    - the short name is a different compound's name or synonym (``UMP`` -> a muramoyl pentapeptide, but UMP is
+      uridine monophosphate; ``SAM``, ``Pi``, ``Mg2``), or
+    - our name matches only after dropping a Greek letter (``α-KG`` -> "KG", ketoprofen glucuronide), or
+    - the short name is shared by different rows AND the record itself holds that tie (``MK``: four candidates,
+      Melleolide K / Momordicoside K / ...; ``CDG``).
+    Otherwise (``ACP`` -> acyl-carrier protein, duplicate rows such as "ORNITHINE") it is kept."""
     if pid is None:
         return None
     rows = _held_pathbank_rows(record, db_row, pid)
     shorts = {_plain_key(r["short_name"]) for r in rows if _plain_key(r["short_name"])}
     ours = [v for n in [db_row.get("name") or record.get("name")] for v in _name_variants(n)]
-    keys = {_plain_key(v) for v in ours} | {_plain_key(_LEADING_DESCRIPTORS.sub("", _greek_spelled(v))) for v in ours}
-    if not shorts & keys:
+    direct = {_plain_key(v) for v in ours} | {_plain_key(_STEREO_OR_LOCANT.sub("", v.casefold().strip())) for v in ours}
+    greek = {_plain_key(_LEADING_DESCRIPTORS.sub("", _greek_spelled(v))) for v in ours}
+    if not shorts & (direct | greek):
         return None
     full = [r["name"] for r in rows if r.get("name")]
     mine = ours + [s for s in record.get("synonyms") or [] if isinstance(s, str)]
     if any(_same_compound_name(o, f) for o in mine for f in full):
         return None
-    generated = _generated_short_names()
-    if generated is not None and pid not in generated:
+    lists = _short_name_lists()
+    if lists is None:
+        return rows
+    if pid not in lists["not_synonym"] or pid in lists["curated"]:
         return None
-    return rows
+    if pid in lists["owned"] or not shorts & direct:
+        return rows
+    meta = record.get("mapping_meta") if isinstance(record.get("mapping_meta"), dict) else {}
+    match = record.get("db_match") if isinstance(record.get("db_match"), dict) else {}
+    tie = any(isinstance(c, dict) and _plain_key(c.get("short_name")) in shorts
+              and (_to_positive_int(c.get("pathbank_compound_id") or c.get("id")) or pid) != pid
+              for c in list(meta.get("candidates") or []) + list(match.get("candidates") or []))
+    return rows if pid in lists["shared"] and tie else None
 
 
 def _greek_spelled(value: Any) -> str:
