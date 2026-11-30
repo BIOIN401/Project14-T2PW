@@ -62,6 +62,6 @@ services:
 networks:
   default:
     name: t2pw
-    ipam: {config: [{subnet: 172.29.88.0/24}]}
+    ipam: {config: [{subnet: 172.29.88.0/24, ip_range: 172.29.88.128/25}]}  # dynamic addresses come from .128+, so caddy keeps .2
 volumes:
   caddy_data:
