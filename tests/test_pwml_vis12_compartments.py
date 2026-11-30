@@ -72,3 +72,35 @@ def test_arranged_boxes_keep_every_record_and_id():
 def test_the_best_arrangement_is_not_farther_from_its_cargo_than_the_plain_order():
     plain = _cargo_distance(_run(0))
     assert min(_cargo_distance(_run(n)) for n in (1, 2, 3)) < plain
+
+
+def _canvas(items, **kw):
+    ids = _ids()
+    w, h = lay.relayout(items, ids, None, None)
+    return w, h
+
+
+def test_relayout_is_deterministic():
+    import json
+    a, b = _items(), _items()
+    wa, wb = _canvas(a), _canvas(b)
+    assert wa == wb and json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+
+
+def test_the_chooser_never_returns_a_costlier_layout_than_the_plain_one():
+    plain = _items()
+    w, h = lay._relayout(plain, _ids(), None, None)
+    chosen = _items()
+    cw, ch = lay.relayout(chosen, _ids(), None, None)
+    assert lay._layout_cost(chosen, cw, ch) <= lay._layout_cost(plain, w, h) + 1e-6
+
+
+def test_a_variant_whose_edges_grow_too_much_is_not_taken(monkeypatch):
+    monkeypatch.setattr(lay, "COMP_LEN_GROWTH", -0.99)  # no variant can be that much shorter
+    capped, plain = _items(), _items()
+    lay.relayout(capped, _ids(), None, None)
+    first = lay.LAYOUT_CANDIDATES[0]
+    monkeypatch.setattr(lay, "LAYOUT_CANDIDATES", (first,))
+    lay._relayout(plain, _ids(), None, None, *first)
+    pos = lambda it: [(l["x"], l["y"]) for l in it["compound-locations"]]  # noqa: E731
+    assert pos(capped) == pos(plain) or lay._edge_total(capped) <= lay._edge_total(plain) * 1.0001

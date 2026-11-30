@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import copy
 import heapq
+import logging
 import itertools
 import json
 import math
@@ -31,6 +32,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from t2pw.pwml import cell_art
 from t2pw.pwml.compound_templates import COMPOUND_ID_TO_TEMPLATE, TEMPLATE_DIMS
 
+_LOG = logging.getLogger(__name__)
 LOC_SECTIONS = ("compound-locations", "protein-locations", "nucleic-acid-locations", "element-collection-locations")
 MARGIN, BAND_GAP, BAND_PAD_X, BAND_PAD_BOT = 40, 80, 40, 40
 HGAP, VGAP, MEMBER_GAP, MEMBERS_PER_ROW = 160, 60, 10, 3  # PathBank substrate-to-product step: median 667
@@ -42,7 +44,7 @@ SNAKE_MIN, SNAKE_OVER = 1800, 1.8  # VIS-5: a group folds into rows when wider t
 # VIS-8: relayout lays the picture out once per (fold width, aspect) pair and keeps the best (_layout_cost); the first is VIS-7's
 LAYOUT_CANDIDATES = ((1.8, 1.5), (1.5, 1.5), (1.2, 1.5), (1.8, 1.2), (1.5, 1.2), (1.2, 1.2))
 CHOOSER_MAX_EDGES = 120  # VIS-8: a picture with more edges is laid out once (each layout of lipid A, 133 edges, takes 2 s; no candidate beat VIS-7 there)
-COMP_AREA_W, COMP_PERM_MAX, COMP_TRIES = 1.5, 6, 3  # VIS-12: weight of the picture size against the link length when boxes are ordered; exact search up to 6 boxes
+COMP_AREA_W, COMP_PERM_MAX, COMP_TRIES, COMP_LEN_GROWTH = 1.5, 6, 3, 0.2  # VIS-12: weight of the picture size against the link length when boxes are ordered; exact search up to 6 boxes
 LONG_BINDING = 600  # VIS-10: a Binding/Unspecified interaction whose two ends are farther apart than this is not drawn
 BINDING_EDGE_TEMPLATE = 195  # PWML_INTERACTION_EDGE_TEMPLATES: Binding and Unspecified only (no other interaction type uses it)
 VIEW_W, VIEW_H = 1100, 700  # VIS-8: the viewing box a picture is fitted into when its legibility is scored (1100 px wide; PO)
@@ -1248,7 +1250,7 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
 
     sizes: Dict[Any, Tuple[int, int]] = {}
     layouts: Dict[Any, Any] = {}
-    # VIS-12 (nest): a box's groups and child boxes that link to compartments earlier in the picture's order
+    # VIS-12 (nest; ordered by the PLAIN root order, not the arranged one: review F3 note): a box's groups and child boxes that link to compartments earlier in the picture's order
     # (outside, above) stand at the top of the box, and child boxes that do so move above the box's own groups
     order_ix: Dict[Any, int] = {}
 
@@ -2022,6 +2024,20 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
 CROSS_W, THROUGH_W, LEN_W, INT_LEN_W = 0.15, 1.0, 0.00002, 0.00012  # VIS-8: _layout_cost weights (see there)
 
 
+def _edge_total(items: Dict[str, List[Dict[str, Any]]]) -> float:
+    """VIS-12: total length of the visible edges."""
+    total = 0.0
+    for e in items.get("edges", []):
+        pts = _path_points(str(e.get("path") or ""))
+        if e.get("hidden") or len(pts) < 4:
+            continue
+        samp = [pts[0]]
+        for i in range(0, len(pts) - 3, 3):
+            samp += _bezier_points(pts[i], pts[i + 1], pts[i + 2], pts[i + 3], 12)[1:]
+        total += _plen(samp)
+    return total
+
+
 def _layout_cost(items: Dict[str, List[Dict[str, Any]]], width: int, height: int) -> float:
     """VIS-8: how hard a laid-out picture is to read; lower is better. Legibility counts as -ln(scale), the scale a
     picture is shrunk by to fit a VIEW_W x VIEW_H box (text and boxes shrink with it); each crossing of two visible
@@ -2097,26 +2113,36 @@ def _relayout_chosen(items, new_id, ir, key_ids) -> Tuple[int, int]:
         if best is None or cost < best - 1e-9:
             best, pick = cost, cand
     # VIS-12: a picture with several compartments is also tried with its boxes ordered by the links between them
-    # (COMP_TRIES best orders by the model); one is kept only when _layout_cost says it reads better
+    # (COMP_TRIES best orders by the model); one is kept only when _layout_cost says it reads better AND its visible
+    # edges are not more than COMP_LEN_GROWTH longer in total than the plain layout's (review F1: _layout_cost does not
+    # charge a single huge line). A picture above CHOOSER_MAX_EDGES gets one variant at most (review F2).
     arr = (0, False)
+    variants = ((0, True),) if big else ((0, True),) + tuple((i, False) for i in range(1, COMP_TRIES + 1)) + ((1, True),)
     try:
         seen = {_relayout(copy.deepcopy(items), lambda: 0, ir, key_ids, *pick, signature_only=True)}
-        for n, nest in ((0, True),) + tuple((i, False) for i in range(1, COMP_TRIES + 1)) + ((1, True),):
+        plain_len = None
+        for n, nest in variants:
             sig = _relayout(copy.deepcopy(items), lambda: 0, ir, key_ids, *pick, signature_only=True, arrange=n, nest=nest)
             if sig in seen:
                 continue
             seen.add(sig)
-            if best is None:  # no shape comparison was needed above: price the plain order now
+            if plain_len is None:  # price the plain order now (its cost is known only when shapes were compared)
                 trial, ids = copy.deepcopy(items), itertools.count(1 << 40)
                 w, h = _relayout(trial, lambda: next(ids), ir, key_ids, *pick)
-                best = _layout_cost(trial, w, h)
+                plain_cost = _layout_cost(trial, w, h)
+                best = plain_cost if best is None else best
+                plain_len = _edge_total(trial)
             trial, ids = copy.deepcopy(items), itertools.count(1 << 40)
-            w, h = _relayout(trial, lambda: next(ids), ir, key_ids, *pick, arrange=n, nest=nest)
-            cost = _layout_cost(trial, w, h)
-            if cost < best - 1e-9:
+            try:
+                w, h = _relayout(trial, lambda: next(ids), ir, key_ids, *pick, arrange=n, nest=nest)
+                cost = _layout_cost(trial, w, h)
+            except Exception:  # a variant that cannot be laid out is not a candidate
+                _LOG.debug("layout variant arrange=%s nest=%s failed", n, nest, exc_info=True)
+                continue
+            if cost < best - 1e-9 and _edge_total(trial) <= plain_len * (1 + COMP_LEN_GROWTH):
                 best, arr = cost, (n, nest)
-    except Exception:  # an arrangement that cannot be laid out is not a candidate
-        pass
+    except Exception:
+        _LOG.debug("layout variants skipped", exc_info=True)
     out = _relayout(items, new_id, ir, key_ids, *pick, arrange=arr[0], nest=arr[1])
     _hide_long_binding(items)
     return out
