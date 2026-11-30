@@ -72,9 +72,12 @@
 .viewer__hint { font-size: var(--text-sm); margin-left: auto; }
 .viewer__port { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .viewer__port:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.viewer__port:focus { border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); } /* armed: scroll now zooms (a click does not trigger :focus-visible) */
 .viewer__img { border: 0; border-radius: 0; }
-.viewer--on .viewer__port { display: flex; height: 75vh; min-height: 22rem; overflow: auto; touch-action: none; cursor: grab; overscroll-behavior: contain; }
+.viewer--on .viewer__port { display: flex; height: 75vh; min-height: 22rem; overflow: auto; touch-action: pan-x pan-y pinch-zoom; cursor: grab; }
 .viewer--on .viewer__port.is-dragging { cursor: grabbing; user-select: none; }
 .viewer--on .viewer__img { flex: none; max-width: none; margin: auto; -webkit-user-drag: none; user-select: none; }
 .viewer:fullscreen { display: flex; flex-direction: column; margin: 0; padding: var(--space-3); background: var(--color-bg); }
 .viewer:fullscreen .viewer__port { flex: 1; height: auto; }
+/* phones: leave room to scroll the page past the box */
+@media (max-width: 40rem) { .viewer--on .viewer__port { height: 60vh; min-height: 16rem; } }

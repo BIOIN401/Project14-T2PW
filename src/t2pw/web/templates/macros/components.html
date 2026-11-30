@@ -259,7 +259,7 @@
     <button class="btn btn--secondary btn--sm" type="button" data-act="fit" title="Show the whole diagram (0)">Whole</button>
     <button class="btn btn--secondary btn--sm" type="button" data-act="one" title="Actual size (1)">100%</button>
     <button class="btn btn--secondary btn--sm" type="button" data-act="full" aria-pressed="false" title="Full screen">Full screen</button>
-    <span class="viewer__zoom muted" data-zoom aria-hidden="true"></span>
+    <span class="viewer__zoom muted" data-zoom role="status" aria-live="polite"></span>
     <span class="viewer__hint muted">Click the diagram, then scroll to zoom; drag to move.</span>
   </div>
   <div class="viewer__port" tabindex="0" role="group" aria-label="Diagram: {{ alt }}. Keys: plus and minus zoom, 0 shows the whole diagram, 1 actual size, arrows move.">

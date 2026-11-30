@@ -21,7 +21,7 @@
 {% if diagram %}
 <h2>Pathway diagram</h2>
 {{ c.viewer(diagram, "PathBank diagram of " ~ hit.name,
-     caption=("Drawn by T2PW from PathBank's PWML. " if diagram_is_render else "PathBank's own diagram. ") ~ "") }}
+     caption=("Drawn by T2PW from PathBank's PWML." if diagram_is_render else "PathBank's own diagram.")) }}
 {% else %}
 {% call c.alert("info") %}<p>This server has not drawn this pathway yet. Open it in PathBank to see the diagram and download its files.</p>{% endcall %}
 {% endif %}

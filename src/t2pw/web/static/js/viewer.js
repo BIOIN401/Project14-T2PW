@@ -9,7 +9,7 @@
     var port = root.querySelector(".viewer__port"), img = root.querySelector(".viewer__img"), bar = root.querySelector(".viewer__bar");
     if (!port || !img || !bar) return;
     var label = root.querySelector("[data-zoom]"), fullBtn = root.querySelector('[data-act="full"]');
-    var scale = 1, fitted = true, natW = 0, natH = 0, ptrs = new Map(), pinch = 0;
+    var scale = 1, fitted = true, natW = 0, natH = 0, ptrs = new Map();
 
     function fitScale() {
       return Math.min(port.clientWidth / natW, port.clientHeight / natH, 1) || 1;
@@ -51,12 +51,11 @@
       if (a === "in") by(STEP); else if (a === "out") by(1 / STEP); else if (a === "fit") fit(); else if (a === "one") zoomAt(1, mid()[0], mid()[1]);
       else if (a === "full") { if (document.fullscreenElement) document.exitFullscreen(); else { var q = root.requestFullscreen(); if (q && q.catch) q.catch(function () {}); } }
     });
-    document.addEventListener("fullscreenchange", function () {
+    root._sync = function () {  // called by the one document-level handler below, for live viewers only
       var on = document.fullscreenElement === root;
       if (fullBtn) { fullBtn.setAttribute("aria-pressed", on ? "true" : "false"); fullBtn.textContent = on ? "Exit full screen" : "Full screen"; }
       if (natW && fitted) fit();
-    });
-    window.addEventListener("resize", function () { if (natW && fitted) fit(); });
+    };
 
     port.addEventListener("wheel", function (e) {
       // plain wheel zooms only once the viewer has focus, so the page never gets stuck under the pointer
@@ -76,26 +75,17 @@
       if (h) e.preventDefault();
     });
 
-    function span() { var a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); }
     port.addEventListener("pointerdown", function (e) {
-      if (!natW || (e.pointerType === "mouse" && e.button !== 0)) return;
+      if (!natW || e.pointerType === "touch" || e.button !== 0) return;  // touch: native pan and pinch (touch-action in CSS)
       ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       port.setPointerCapture(e.pointerId); port.classList.add("is-dragging");
-      if (ptrs.size === 2) pinch = span();
     });
     port.addEventListener("pointermove", function (e) {
       var p = ptrs.get(e.pointerId); if (!p) return;
-      if (ptrs.size === 2) {
-        p.x = e.clientX; p.y = e.clientY;
-        var s = span(), a = Array.from(ptrs.values()), r = port.getBoundingClientRect();
-        if (pinch) zoomAt(scale * s / pinch, (a[0].x + a[1].x) / 2 - r.left, (a[0].y + a[1].y) / 2 - r.top);
-        pinch = s;
-      } else {
-        port.scrollLeft -= e.clientX - p.x; port.scrollTop -= e.clientY - p.y;
-        p.x = e.clientX; p.y = e.clientY;
-      }
+      port.scrollLeft -= e.clientX - p.x; port.scrollTop -= e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
     });
-    function up(e) { ptrs.delete(e.pointerId); pinch = 0; if (!ptrs.size) port.classList.remove("is-dragging"); }
+    function up(e) { ptrs.delete(e.pointerId); if (!ptrs.size) port.classList.remove("is-dragging"); }
     port.addEventListener("pointerup", up); port.addEventListener("pointercancel", up);
   }
 
@@ -104,6 +94,9 @@
       el.setAttribute("data-ready", ""); setup(el);
     });
   }
+  function syncAll() { document.querySelectorAll("[data-viewer][data-ready]").forEach(function (el) { if (el._sync) el._sync(); }); }
+  document.addEventListener("fullscreenchange", syncAll);
+  window.addEventListener("resize", syncAll);
   init();
   document.addEventListener("htmx:load", function (e) { init(e.target); });  // the scoped-view panel arrives by HTMX
 })();
