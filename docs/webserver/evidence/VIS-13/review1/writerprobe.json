@@ -1,0 +1,51 @@
+{
+ "single": {
+  "probe": {
+   "doubtful/kept": 2,
+   "own-synonym/kept": 32,
+   "right/kept": 101,
+   "wrong/kept": 268,
+   "wrong/refused": 1560
+  },
+  "right_or_doubtful_lost": [],
+  "reviewer_lost": [],
+  "curated_lost": 0
+ },
+ "tie": {
+  "probe": {
+   "doubtful/refused": 2,
+   "own-synonym/kept": 32,
+   "right/kept": 100,
+   "right/refused": 1,
+   "wrong/kept": 3,
+   "wrong/refused": 1825
+  },
+  "right_or_doubtful_lost": [
+   [
+    "ACP",
+    104621,
+    "Acyl-carrier protein",
+    "right"
+   ],
+   [
+    "S1P",
+    40443,
+    "Sphingosine 1-phosphate (d16:1",
+    "doubtful"
+   ],
+   [
+    "S1P",
+    40444,
+    "Sphingosine 1-phosphate (d19:1",
+    "doubtful"
+   ]
+  ],
+  "reviewer_lost": [
+   [
+    "ACP",
+    104621
+   ]
+  ],
+  "curated_lost": 0
+ }
+}

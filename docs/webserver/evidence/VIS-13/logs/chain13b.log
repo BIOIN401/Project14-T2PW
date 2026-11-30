@@ -1,0 +1,135 @@
+== ab13 head2
+HEAD 1603aa21f503e1e169d5dde9fa039862bcae308a dirty=
+EXIT_show_head2=0
+EXIT_item6_head2=0
+EXIT_corpus_head2=0
+AB13_DONE
+== focused13
+HEAD 1603aa21f503e1e169d5dde9fa039862bcae308a
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+363 passed in 13.24s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 7.87s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.95s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................                 [100%]
+56 passed in 5.08s
+EXIT_corpus=0
+== enrich
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 28.18s
+EXIT_enrich=0
+== eqfix
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+.....................................                                    [100%]
+37 passed in 45.32s
+EXIT_eqfix=0
+FOCUSED_DONE
+== suite2
+== tree C:/t/vis13
+HEAD 1603aa21f503e1e169d5dde9fa039862bcae308a
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 43.13s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.01s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 40.45s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.33s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 33.54s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 59.24s
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 56.06s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 29.59s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 13.46s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 5.25s
+EXIT_web=0
+SUITE_DONE
+CHAIN13B_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 694d474658f6d0b18d98e3ce9a43af0da8535846  [git, worktree dirty=True]
+label                   : chain13b
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis13-work/scripts/chain13b.sh c2
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 131068 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 7200 s
+duration                : 445.13 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 126  129896:bash.exe, 130084:bash.exe, 130112:git.exe, 130144:bash.exe, 130164:bash.exe, 130236:bash.exe, 130284:bash.exe, 130460:bash.exe, 130524:tr.exe, 130396:bash.exe, 130508:python.exe, 130512:python.exe, 130092:bash.exe, 126748:python.exe, 130400:python.exe, 127804:python.exe, 130848:bash.exe, 130948:python.exe, 29520:bash.exe, 125028:bash.exe, 125488:bash.exe, 129860:bash.exe, 130928:git.exe, 11108:python.exe, 95668:bash.exe, 130196:python.exe, 40044:bash.exe, 18196:python.exe, 35632:bash.exe, 128116:python.exe, 11204:python.exe, 38248:python.exe, 130652:bash.exe, 38280:python.exe, 39464:python.exe, 128132:bash.exe, 14244:python.exe, 130992:python.exe, 116912:bash.exe, 130344:python.exe, 130844:python.exe, 124988:python.exe, 130140:bash.exe, 130224:python.exe, 127004:python.exe, 130808:python.exe, 130536:bash.exe, 131812:git.exe, 127000:bash.exe, 131128:git.exe, 131992:bash.exe, 132004:bash.exe, 132008:bash.exe, 130996:python.exe, 131220:bash.exe, 131428:python.exe, 38276:python.exe, 131568:python.exe, 9164:python.exe, 125716:python.exe, 8780:python.exe, 131212:python.exe, 129816:python.exe, 131748:python.exe, 4528:git.exe, 127076:python.exe, 131776:python.exe, 132044:bash.exe, 128672:bash.exe, 130136:python.exe, 130600:python.exe, 132236:git.exe, 134404:python.exe, 134540:python.exe, 134684:python.exe, 134756:python.exe, 134892:git.exe, 128276:python.exe, 134920:python.exe, 133752:python.exe, 134488:python.exe, 37716:python.exe, 134600:python.exe, 133160:python.exe, 134904:python.exe, 124356:python.exe, 135100:python.exe, 129452:python.exe, 131144:python.exe, 131856:bash.exe, 132060:bash.exe, 134156:tail.exe, 134176:python.exe, 134244:python.exe, 124084:python.exe, 133716:bash.exe, 134344:python.exe, 135080:python.exe, 135260:python.exe, 135940:bash.exe, 120872:python.exe, 136064:python.exe, 35320:python.exe, 125344:python.exe, 134288:bash.exe, 134456:bash.exe, 136552:bash.exe, 136576:bash.exe, 136584:python.exe, 136608:python.exe, 134444:python.exe, 136408:python.exe, 137092:bash.exe, 135188:python.exe, 136208:python.exe, 131988:python.exe, 132928:python.exe, 101592:bash.exe, 103348:python.exe, 107668:python.exe, 133204:python.exe, 137024:python.exe, 129884:python.exe, 136652:python.exe, 136436:python.exe, 136352:python.exe
+descendants terminated  : 126  4528, 8780, 9164, 11108, 11204, 14244, 18196, 29520, 35320, 35632, 37716, 38248, 38276, 38280, 39464, 40044, 95668, 101592, 103348, 107668, 116912, 120872, 124084, 124356, 124988, 125028, 125344, 125488, 125716, 126748, 127000, 127004, 127076, 127804, 128116, 128132, 128276, 128672, 129452, 129816, 129860, 129884, 129896, 130084, 130092, 130112, 130136, 130140, 130144, 130164, 130196, 130224, 130236, 130284, 130344, 130396, 130400, 130460, 130508, 130512, 130524, 130536, 130600, 130652, 130808, 130844, 130848, 130928, 130948, 130992, 130996, 131128, 131144, 131212, 131220, 131428, 131568, 131748, 131776, 131812, 131856, 131988, 131992, 132004, 132008, 132044, 132060, 132236, 132928, 133160, 133204, 133716, 133752, 134156, 134176, 134244, 134288, 134344, 134404, 134444, 134456, 134488, 134540, 134600, 134684, 134756, 134892, 134904, 134920, 135080, 135100, 135188, 135260, 135940, 136064, 136208, 136352, 136408, 136436, 136552, 136576, 136584, 136608, 136652, 137024, 137092
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis13-work/logs/chain13b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis13  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

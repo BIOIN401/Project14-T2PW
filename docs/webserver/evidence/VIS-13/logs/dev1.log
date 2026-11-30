@@ -1,0 +1,61 @@
+HEAD 694d474658f6d0b18d98e3ce9a43af0da8535846
+== new
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+.....................F.................................                  [100%]
+================================== FAILURES ===================================
+______ test_cached_kegg_record_with_pubchem_id_is_not_promoted_as_a_cid _______
+
+    def test_cached_kegg_record_with_pubchem_id_is_not_promoted_as_a_cid() -> None:
+        cached = {"status": "ok", "source": "KEGG", "id": "C01432", "primary_name": "Lactate", "synonyms": ["Lactate"],
+                  "cross_references": {"kegg_id": "C01432", "pubchem_id": "4615", "chebi_id": "24996"}}
+        target = enrich_entities._init_compound_enrichment({"kegg": "C01432"})
+        enrich_entities._merge_compound_source(target, cached)
+        assert target["cross_references"].get("pubchem_sid") == "4615" and "pubchem_id" not in target["cross_references"]
+        assert "pubchem_id" not in target["kegg"]["cross_references"]
+        compound = {"name": "lactate", "enrichment": {"compound": target}}
+        enrich_entities._promote_compound_fields(compound, {})
+>       assert "pubchem_cid" not in compound and compound.get("chebi_id") == "24996"
+E       assert ('pubchem_cid' not in {'chebi_id': 'CHEBI:24996', 'compound_type': 'Compound', 'enrichment': {'compound': {'biofluid_locations': [], 'cellul... 'SYNONYMS': ['LACTATE'], 'CROSS_REFERENCES': {'KEGG_ID': 'C01432', 'CHEBI_ID': '24996', 'PUBCHEM_SID': '4615'}}", ...} and 'CHEBI:24996' == '24996'
+E         
+E         - 24996
+E         + CHEBI:24996)
+
+tests\test_pwml_vis13_mapping_ids.py:121: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pwml_vis13_mapping_ids.py::test_cached_kegg_record_with_pubchem_id_is_not_promoted_as_a_cid
+1 failed, 54 passed in 0.86s
+EXIT_new=1
+== enrich
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+.....................................................                    [100%]
+53 passed in 27.60s
+EXIT_enrich=0
+DEV_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 694d474658f6d0b18d98e3ce9a43af0da8535846  [git, worktree dirty=True]
+label                   : dev1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis13-work/scripts/dev13.sh d1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 59492 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 30.08 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 10  83692:bash.exe, 84420:bash.exe, 86100:python.exe, 86376:python.exe, 83448:bash.exe, 86172:python.exe, 86276:python.exe, 86388:bash.exe, 66980:bash.exe, 87788:git.exe
+descendants terminated  : 10  66980, 83448, 83692, 84420, 86100, 86172, 86276, 86376, 86388, 87788
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis13-work/logs/dev1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis13  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
