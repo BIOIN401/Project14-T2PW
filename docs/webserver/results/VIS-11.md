@@ -85,3 +85,20 @@ Code head `0141bc3a`; gates ran at docs head `d78e734e` (code identical), clean 
 - suite2 (`logs/suite11.log`): SMOKE **511 passed**; golden seams 2 / 8 / 4 / 24; equivalence 8 / 14 / 6; vision 370 passed + 1 skipped; web 85.
 - Lipid A base PathWhiz re-import (`pw11c`): imported, error set and created counts equal the earlier base run (so equal to head except the new records);
   its screenshot is `pathwhiz/lipid-a_before.png`.
+
+## 9. Review verdict and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (opus, read-only) on `d78e734e`: **APPROVE WITH NOTES**, merge after the final gates are in
+  section 8 (F1; done in `94894041`). The reviewer's own checks: a mutation test of `content_check11.py` on sour taste
+  detected 6 of 6 real entity/reaction changes (F2: the "strict" mode is not a raw diff, but cannot hide an entity or
+  reaction change); on all 9 showcases and 97 corpus files no duplicate or dangling id, no base id moved, no placeholder
+  id leaked (F3); the copies mirror PathBank's own encoding in all 16 reference PWMLs (F4); the edited VIS-10 test keeps
+  its assertion (F7); PathWhiz created-count differences equal the added records (F9). Notes: F5 a complex with compound
+  tags is not split (none today), F6 `_hide_long_binding` runs twice (idempotent), F8 trade-offs judged from the
+  pictures: lipid A not visibly worse, sour taste clearer, enterobactin readable with one more binding line hidden.
+- Orchestrator decisions on section 7: keep the transporter split for lipid A (crossings 90 -> 99, edge length -14%);
+  keep the currency rule; the layout-dependent hiding threshold goes to the PO with the pictures.
+- Merged into `webserver/refactor` as `5a092ee6` (`--no-ff`, branch head `94894041`) on top of W11 + W9K
+  (`7891bda4`), then the docs-only `f5df228f`. Gates on `5a092ee6`, clean tree (`logs/merge-vis11.log`, script
+  `logs/merge_vis11_inner.sh`): SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 370 + 1 skip, web 85, pwml
+  369, render 49, service + all web 419; BW_EXIT 0, 0 survivors.
