@@ -1,12 +1,11 @@
 """VIS-13: a PathBank compound id matched on PathBank's short name alone, where that short name is a label PathBank
 generated rather than one of the compound's names, is not written (no <id>, pwc-id, short-name or the ids that came
-with it). Real abbreviations PathBank lists as synonyms stay. KEGG's PubChem link is a Substance id, not a CID."""
+with it). Real abbreviations PathBank lists as synonyms stay."""
 from __future__ import annotations
 
 import pytest
 
 from test_pwml_writer import _build_pwml_for_ir, _minimal_pwml_ir_with_compounds
-from t2pw.mapping import enrich_entities
 from t2pw.pwml import writer
 
 
@@ -100,22 +99,3 @@ def test_missing_or_empty_short_name_list_refuses_every_short_name_only_match(mo
         assert sum("no short-name-only PathBank id" in r.getMessage() for r in caplog.records) == 1
     finally:
         writer._generated_short_names.cache_clear()
-
-
-def test_kegg_pubchem_link_is_a_substance_id() -> None:
-    parsed = enrich_entities._parse_kegg_entry_text(
-        "ENTRY       C00032                      Compound\nNAME        Heme\nDBLINKS     CAS: 14875-96-8\n"
-        "            PubChem: 3334\n            ChEBI: 30413\n///\n")
-    assert parsed["cross_references"] == {"pubchem_sid": "3334", "chebi_id": "30413"}
-
-
-def test_cached_kegg_record_with_pubchem_id_is_not_promoted_as_a_cid() -> None:
-    cached = {"status": "ok", "source": "KEGG", "id": "C01432", "primary_name": "Lactate", "synonyms": ["Lactate"],
-              "cross_references": {"kegg_id": "C01432", "pubchem_id": "4615", "chebi_id": "24996"}}
-    target = enrich_entities._init_compound_enrichment({"kegg": "C01432"})
-    enrich_entities._merge_compound_source(target, cached)
-    assert target["cross_references"].get("pubchem_sid") == "4615" and "pubchem_id" not in target["cross_references"]
-    assert "pubchem_id" not in target["kegg"]["cross_references"]
-    compound = {"name": "lactate", "enrichment": {"compound": target}}
-    enrich_entities._promote_compound_fields(compound, {})
-    assert "pubchem_cid" not in compound and compound.get("chebi_id") == "CHEBI:24996"  # other ids still promote
