@@ -42,6 +42,7 @@ SNAKE_MIN, SNAKE_OVER = 1800, 1.8  # VIS-5: a group folds into rows when wider t
 # VIS-8: relayout lays the picture out once per (fold width, aspect) pair and keeps the best (_layout_cost); the first is VIS-7's
 LAYOUT_CANDIDATES = ((1.8, 1.5), (1.5, 1.5), (1.2, 1.5), (1.8, 1.2), (1.5, 1.2), (1.2, 1.2))
 CHOOSER_MAX_EDGES = 120  # VIS-8: a picture with more edges is laid out once (each layout of lipid A, 133 edges, takes 2 s; no candidate beat VIS-7 there)
+COMP_AREA_W, COMP_PERM_MAX, COMP_TRIES = 1.5, 6, 3  # VIS-12: weight of the picture size against the link length when boxes are ordered; exact search up to 6 boxes
 LONG_BINDING = 600  # VIS-10: a Binding/Unspecified interaction whose two ends are farther apart than this is not drawn
 BINDING_EDGE_TEMPLATE = 195  # PWML_INTERACTION_EDGE_TEMPLATES: Binding and Unspecified only (no other interaction type uses it)
 VIEW_W, VIEW_H = 1100, 700  # VIS-8: the viewing box a picture is fitted into when its legibility is scored (1100 px wide; PO)
@@ -799,7 +800,7 @@ def _snake(blocks: Dict[Any, "_Block"], keys: List[Any], limit: int, hubs: set,
 
 def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], ir: Optional[Dict[str, Any]] = None,
               key_ids: Optional[Dict[str, Dict[str, int]]] = None, snake_over: float = SNAKE_OVER,
-              aspect: float = ASPECT, signature_only: bool = False) -> Any:
+              aspect: float = ASPECT, signature_only: bool = False, arrange: int = 0, nest: bool = False) -> Any:
     """Re-place every visual element of ``items`` in place; returns the new canvas (width, height).
 
     ``ir`` and ``key_ids`` (the writer's IR and its IR-key -> PWML-id map) only serve to place edges that no
@@ -1247,11 +1248,43 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
 
     sizes: Dict[Any, Tuple[int, int]] = {}
     layouts: Dict[Any, Any] = {}
+    # VIS-12 (nest): a box's groups and child boxes that link to compartments earlier in the picture's order
+    # (outside, above) stand at the top of the box, and child boxes that do so move above the box's own groups
+    order_ix: Dict[Any, int] = {}
+
+    def preorder(st):
+        order_ix[st] = len(order_ix)
+        for c in children.get(st, []):
+            preorder(c)
+
+    ext_states: Dict[Any, set] = defaultdict(set)  # block -> states of its flow partners in another state
+    for u, v in flow:
+        if blocks[u].state != blocks[v].state:
+            ext_states[u].add(blocks[v].state)
+            ext_states[v].add(blocks[u].state)
+
+    def up_weight(keys, st, inside=()):
+        """(links to compartments earlier in the order, links to later ones) of ``keys`` (blocks) in box ``st``."""
+        up = down = 0
+        for k in keys:
+            for o in ext_states.get(k, ()):
+                if o in order_ix and o not in inside and o != st:
+                    if order_ix[o] < order_ix[st]:
+                        up += 1
+                    else:
+                        down += 1
+        return up, down
+
+    def subtree(st):
+        return {st}.union(*(subtree(c) for c in children.get(st, [])))
 
     def measure(st):
         placed, cx, cy, shelf_h, own_w = [], 0, 0, 0, 0
         free: List[List[int]] = []  # VIS-5: empty corners of snaked groups already placed in this box
-        for comp, w, h in comps_by_state.get(st, []):
+        own = comps_by_state.get(st, [])
+        if nest and st in order_ix:
+            own = sorted(own, key=lambda c: (not any(k in attached for k in c[0]), not (lambda uw: uw[0] > uw[1])(up_weight(c[0], st))))
+        for comp, w, h in own:
             spot = next((f for f in free if f[2] - f[0] >= w and f[3] - f[1] >= h), None)
             if spot is not None:  # into the empty end of a snake's last row
                 placed.append((comp, spot[0], spot[1]))
@@ -1277,6 +1310,12 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
         if any(line_label(c) for c in kids):  # room for a child's label drawn on its top line
             inner_h += LINE_LABEL_ROOM
             kid_top += LINE_LABEL_ROOM
+        if nest and placed and kids and kh:  # child boxes that mostly link upward go above the box's own groups
+            uw = [sum(x) for x in zip(*(up_weight([k for k, bl in blocks.items() if bl.state in subtree(c)], st, subtree(c)) for c in kids))]
+            if uw[0] > uw[1]:
+                shift = kh + 2 * VGAP
+                placed = [(comp, x, y + shift) for comp, x, y in placed]
+                kid_top = LINE_LABEL_ROOM if any(line_label(c) for c in kids) else 0
         layouts[st] = (placed, [(c, dx, kid_top + dy) for c, (dx, dy) in zip(kids, offs)])
         sizes[st] = (inner_w + 2 * pad_x(st), pad_top(st) + inner_h + pad_bot(st))
 
@@ -1299,41 +1338,112 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
 
     roots = list(children.get(None, [])) + ([loose_key] if loose_key in comps_by_state else [])
     for st in roots:
+        preorder(st)
+    for st in roots:
         measure(st)
     row_limit = max([target + 2 * BAND_PAD_X] + [sizes[st][0] for st in roots])
-    rows: List[List[Any]] = []
-    x = row_w = 0
-    for st in roots:
-        if not rows or (x > 0 and x + sizes[st][0] > row_limit):
-            rows.append([])
-            x = 0
-        rows[-1].append((x, st))
-        x += sizes[st][0] + BAND_GAP
-    spots: List[Tuple[int, int, Any, int]] = []  # (x, y, state, height) of each root box, relative to the first
-    y = 0
-    for row in rows:
-        row_h = max(sizes[st][1] for _, st in row)
-        spots += [(bx, y, st, row_h) for bx, st in row]
-        y += row_h + BAND_GAP
-    # VIS-5: when the first box is tall and the other boxes are outlined compartments, stacking them in columns
-    # beside it (PathBank places organelle boxes around the main one) can give a squarer picture than rows under it
-    if len(roots) > 1 and all(style(st)[0] is not None for st in roots[1:]):
-        w0, h0 = sizes[roots[0]]
-        cols = [(0, 0, roots[0], h0)]
+    def root_of(st):
+        while parent.get(st) is not None:
+            st = parent[st]
+        return st
+
+    def row_spots(order):
+        rows: List[List[Any]] = []
+        x = 0
+        for st in order:
+            if not rows or (x > 0 and x + sizes[st][0] > row_limit):
+                rows.append([])
+                x = 0
+            rows[-1].append((x, st))
+            x += sizes[st][0] + BAND_GAP
+        out: List[Tuple[int, int, Any, int]] = []  # (x, y, state, height) of each root box, relative to the first
+        y = 0
+        for row in rows:
+            row_h = max(sizes[st][1] for _, st in row)
+            out += [(bx, y, st, row_h) for bx, st in row]
+            y += row_h + BAND_GAP
+        return out
+
+    def col_spots(order):
+        """VIS-5: boxes stacked in columns beside the first (PathBank places organelle boxes around the main one)."""
+        w0, h0 = sizes[order[0]]
+        out = [(0, 0, order[0], h0)]
         cx, cy, cw = w0 + BAND_GAP, 0, 0
-        for st in roots[1:]:
+        for st in order[1:]:
             w, h = sizes[st]
             if cy > 0 and cy + h > h0:
                 cx, cy, cw = cx + cw + BAND_GAP, 0, 0
-            cols.append((cx, cy, st, h))
+            out.append((cx, cy, st, h))
             cy, cw = cy + h + BAND_GAP, max(cw, w)
+        return out
 
-        def badness(sp):
-            bw = max(x0 + sizes[st][0] for x0, _, st, _ in sp)
-            bh = max(y0 + h for _, y0, _, h in sp)
-            return bw * bh * (1 + abs(math.log(bw / bh / aspect)))
+    def cols_k(order, k):
+        """VIS-12: ``order`` cut into ``k`` consecutive columns of about equal height."""
+        goal, out, cx, cy, cw, col = sum(sizes[st][1] + BAND_GAP for st in order) / k, [], 0, 0, 0, 1
+        for st in order:
+            w, h = sizes[st]
+            if cy > 0 and cy + h / 2 > goal and col < k:
+                cx, cy, cw, col = cx + cw + BAND_GAP, 0, 0, col + 1
+            out.append((cx, cy, st, h))
+            cy, cw = cy + h + BAND_GAP, max(cw, w)
+        return out
+
+    def badness(sp):
+        bw = max(x0 + sizes[st][0] for x0, _, st, _ in sp)
+        bh = max(y0 + h for _, y0, _, h in sp)
+        return bw * bh * (1 + abs(math.log(bw / bh / aspect)))
+
+    spots = row_spots(roots)
+    # VIS-5: when the first box is tall and the other boxes are outlined compartments, stacking them in columns
+    # beside it can give a squarer picture than rows under it
+    if len(roots) > 1 and all(style(st)[0] is not None for st in roots[1:]):
+        cols = col_spots(roots)
         if badness(cols) < badness(spots):
             spots = cols
+    # VIS-12: compartments sit next to the compartments their transports and reactions cross into (PathBank puts the
+    # outside along the cell membrane and an organelle beside the membrane it exchanges through): the order of the
+    # root boxes (rows or columns) is chosen to shorten the links between them; a candidate must also keep the
+    # picture's size (badness) from growing much (COMP_AREA_W)
+    rlink: Dict[Tuple[Any, Any], int] = defaultdict(int)
+    for (su, sv), n in link.items():
+        ru, rv = root_of(su), root_of(sv)
+        if ru != rv:
+            rlink[(ru, rv)] += n
+    for _, cargo in transports:
+        sts = [blocks[k].state for k, _ in cargo if blocks[k].state in kinds]
+        for i, sa in enumerate(sts):
+            for sb in sts[i + 1:]:
+                if root_of(sa) != root_of(sb):
+                    rlink[(root_of(sa), root_of(sb))] += 2
+                    rlink[(root_of(sb), root_of(sa))] += 2
+
+    def link_len(sp):
+        ctr = {st: (x0 + sizes[st][0] / 2, y0 + sizes[st][1] / 2) for x0, y0, st, _ in sp}
+        return sum(n * math.dist(ctr[a], ctr[b]) for (a, b), n in rlink.items() if a in ctr and b in ctr) / 2
+
+    movable = [st for st in roots if st != loose_key]
+    d0 = link_len(spots) if len(movable) > 1 and arrange else 0
+    if d0 > 0:
+        b0 = badness(spots)
+        tail = [loose_key] if loose_key in roots else []
+        if len(movable) <= COMP_PERM_MAX:
+            orders = [list(o) + tail for o in itertools.permutations(movable)]
+        else:  # ponytail: greedy chain by link weight above COMP_PERM_MAX boxes, exact search below
+            rest, chain = list(movable), [movable[0]]
+            rest.remove(movable[0])
+            while rest:
+                nxt = max(rest, key=lambda s: (rlink[(chain[-1], s)], -rest.index(s)))
+                rest.remove(nxt)
+                chain.append(nxt)
+            orders = [chain + tail]
+        scored = []
+        for order in orders:
+            for sp in (row_spots(order), col_spots(order), cols_k(order, 2), cols_k(order, 3)):
+                scored.append((COMP_AREA_W * badness(sp) / b0 + link_len(sp) / d0, len(scored), sp))
+        scored = [t for t in sorted(scored, key=lambda t: t[:2]) if t[0] < COMP_AREA_W + 1.0 - 1e-6]
+        if len(scored) >= arrange:  # the arrange-th best arrangement; the chooser compares it with the plain one
+            spots = scored[arrange - 1][2]
+    row_w = 0
     top = MARGIN + (LINE_LABEL_ROOM if spots else 0)  # VIS-5: room above the first row for labels on its top line
     for bx, by, st, h in spots:
         place(st, MARGIN + bx, top + by, sizes[st][0], h)
@@ -1371,7 +1481,7 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
             r = (extra_x, extra_y, extra_x + 200, extra_y + 80)
             extra_x += 240
         bv["x"], bv["y"], bv["width"], bv["height"] = r[0], r[1], str(r[2] - r[0]), str(r[3] - r[1])
-    height = (extra_y + 80 + MARGIN) if extra_x > MARGIN else ((top - BAND_GAP if rows else top) + MARGIN)
+    height = (extra_y + 80 + MARGIN) if extra_x > MARGIN else ((top - BAND_GAP if spots else top) + MARGIN)
     width = max(width, extra_x + MARGIN)
     label_items: Dict[Any, List[Dict[str, Any]]] = defaultdict(list)
     line_labels: List[Tuple[Dict[str, Any], int, int, int]] = []  # VIS-5: (label on a membrane line, box x0, x1, y1)
@@ -1962,12 +2072,13 @@ def relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], 
 
 def _relayout_chosen(items, new_id, ir, key_ids) -> Tuple[int, int]:
     first = LAYOUT_CANDIDATES[0]
-    if os.environ.get("T2PW_LAYOUT_CHOOSER", "1") == "0" or len(items.get("edges", [])) > CHOOSER_MAX_EDGES:  # off, or too slow: VIS-7's canvas shape
+    if os.environ.get("T2PW_LAYOUT_CHOOSER", "1") == "0":
         out = _relayout(items, new_id, ir, key_ids, *first)
         _hide_long_binding(items)
         return out
+    big = len(items.get("edges", [])) > CHOOSER_MAX_EDGES  # too slow to try every shape: VIS-7's canvas shape
     unique: Dict[Any, Tuple[float, float]] = {}  # layout signature -> first candidate with it
-    for cand in LAYOUT_CANDIDATES:
+    for cand in [first] if big else LAYOUT_CANDIDATES:
         try:
             unique.setdefault(_relayout(copy.deepcopy(items), lambda: 0, ir, key_ids, *cand, signature_only=True), cand)
         except Exception:  # a shape that cannot be laid out is not a candidate
@@ -1985,9 +2096,31 @@ def _relayout_chosen(items, new_id, ir, key_ids) -> Tuple[int, int]:
             continue
         if best is None or cost < best - 1e-9:
             best, pick = cost, cand
-    out = _relayout(items, new_id, ir, key_ids, *pick)
+    # VIS-12: a picture with several compartments is also tried with its boxes ordered by the links between them
+    # (COMP_TRIES best orders by the model); one is kept only when _layout_cost says it reads better
+    arr = (0, False)
+    try:
+        seen = {_relayout(copy.deepcopy(items), lambda: 0, ir, key_ids, *pick, signature_only=True)}
+        for n, nest in ((0, True),) + tuple((i, False) for i in range(1, COMP_TRIES + 1)) + ((1, True),):
+            sig = _relayout(copy.deepcopy(items), lambda: 0, ir, key_ids, *pick, signature_only=True, arrange=n, nest=nest)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            if best is None:  # no shape comparison was needed above: price the plain order now
+                trial, ids = copy.deepcopy(items), itertools.count(1 << 40)
+                w, h = _relayout(trial, lambda: next(ids), ir, key_ids, *pick)
+                best = _layout_cost(trial, w, h)
+            trial, ids = copy.deepcopy(items), itertools.count(1 << 40)
+            w, h = _relayout(trial, lambda: next(ids), ir, key_ids, *pick, arrange=n, nest=nest)
+            cost = _layout_cost(trial, w, h)
+            if cost < best - 1e-9:
+                best, arr = cost, (n, nest)
+    except Exception:  # an arrangement that cannot be laid out is not a candidate
+        pass
+    out = _relayout(items, new_id, ir, key_ids, *pick, arrange=arr[0], nest=arr[1])
     _hide_long_binding(items)
     return out
+
 
 SPLIT_BASE = 1 << 42  # VIS-11: ids of the copies made by _split_shared until _renumber gives them real ones
 
