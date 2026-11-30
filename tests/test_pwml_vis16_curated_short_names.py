@@ -47,6 +47,8 @@ KEPT = [
     ("AKG", 134, "Oxoglutaric acid", "AKG", ()),
     ("Man", 111, "D-Mannose", "Man", ()),
     ("GlcA", 82, "D-Glucuronic acid", "GlcA", ()),
+    # review round 1: alpha-ribazole 5'-phosphate's own label (the only row carrying it); was wrongly listed
+    ("αR5P", 1987, "N1-(5-Phospho-a-D-ribosyl)-5,6-dimethylbenzimidazole", "αR5P", ()),
 ]
 
 
@@ -74,7 +76,7 @@ def test_glucose_6_phosphate_by_its_full_name_is_not_touched() -> None:
 def test_the_data_file_carries_the_reviewed_list() -> None:
     data = json.loads(writer._SHORT_NAMES_PATH.read_text(encoding="utf-8"))
     assert data["wrong_short_name"] == sorted(refresh_short_names.WRONG_SHORT_NAME)
-    assert not set(data["wrong_short_name"]) & {188, 382, 505, 135, 1849, 813, 1221, 500, 164, 134, 111, 82}
+    assert not set(data["wrong_short_name"]) & {188, 382, 505, 135, 1849, 813, 1221, 500, 164, 134, 111, 82, 1987}
 
 
 def test_a_list_without_the_reviewed_key_fails_closed(monkeypatch, tmp_path) -> None:
