@@ -52,9 +52,10 @@ def test_the_chooser_off_path_hides_too(monkeypatch):
 
 
 def test_activation_and_inhibition_edges_are_never_hidden():
-    items = _interacting_chain(8, 0, 6)  # laid out, not yet hidden
+    items = _interacting_chain(8, 0, 6)  # VIS-11: _relayout hides by itself now; undo that, then retag the pair as Activation
     for e in items["edges"]:
         if e["id"] in (900, 901):
             e["visualization-template-id"] = 149
+            e["hidden"] = e["id"] == 900
     lay._hide_long_binding(items)
     assert not _by_id(items)[901]["hidden"]

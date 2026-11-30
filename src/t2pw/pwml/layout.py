@@ -1901,6 +1901,7 @@ def _relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int],
     # VIS-5: the canvas ends a margin below what is drawn (PathBank: canvas = drawing + margin); an outside row moved up
     # to its transporter left an empty strip at the bottom
     _shorten_long_paths(items)
+    _hide_long_binding(items)  # VIS-11 (VIS-10 review F1): before the canvas is sized and before the chooser scores
     bottom = _drawn_bottom(items)
     height = min(height, int(bottom) + MARGIN) if bottom else height
     for loc in hidden_locs:  # not drawn; kept inside the (possibly shorter) canvas
@@ -1952,6 +1953,14 @@ def relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], 
     drawn); each distinct shape is laid out on a copy of the items (ids from a throw-away counter) and scored with
     _layout_cost; the best is laid out for real (a tie keeps the first, VIS-7's), so a different shape is only taken when
     it makes the picture easier to read. A picture with one shape only is laid out once."""
+    placeholders = _split_shared(items)
+    try:
+        return _relayout_chosen(items, new_id, ir, key_ids)
+    finally:
+        _renumber(items, placeholders, new_id)
+
+
+def _relayout_chosen(items, new_id, ir, key_ids) -> Tuple[int, int]:
     first = LAYOUT_CANDIDATES[0]
     if os.environ.get("T2PW_LAYOUT_CHOOSER", "1") == "0" or len(items.get("edges", [])) > CHOOSER_MAX_EDGES:  # off, or too slow: VIS-7's canvas shape
         out = _relayout(items, new_id, ir, key_ids, *first)
@@ -1979,6 +1988,98 @@ def relayout(items: Dict[str, List[Dict[str, Any]]], new_id: Callable[[], int], 
     out = _relayout(items, new_id, ir, key_ids, *pick)
     _hide_long_binding(items)
     return out
+
+SPLIT_BASE = 1 << 42  # VIS-11: ids of the copies made by _split_shared until _renumber gives them real ones
+
+
+def _split_shared(items: Dict[str, List[Dict[str, Any]]]) -> Dict[int, bool]:
+    """VIS-11: draw a shared location once per use, as PathBank does. Visualization records only (no entity, reaction,
+    transport or interaction changes).
+
+    1. A currency compound (the writer's exact-name/KEGG/ChEBI list, ``_is_chain_hub_compound_record``) whose location is
+       used by more than one reaction or transport gets its own copy of the location for each use after the first.
+    2. A transporter (complex visualization, or a bare protein location) used by more than one transport gets its own
+       copy (complex visualization, subunit members and protein locations) for each transport after the first.
+    The copies carry placeholder ids (``SPLIT_BASE`` and up); ``_renumber`` swaps in real ids after the layout so no id
+    the base layout allocates moves. Returns the set of placeholder ids."""
+    from t2pw.pwml.writer import _is_chain_hub_compound_record
+    ids = itertools.count(SPLIT_BASE)
+    made: Dict[int, bool] = {}
+
+    def fresh() -> int:
+        n = next(ids)
+        made[n] = True
+        return n
+
+    compounds = {c.get("id"): c for c in items.get("compounds", [])}
+    cloc = {it["id"]: it for it in items.get("compound-locations", []) if not it.get("hidden")}
+    seen: Dict[Any, Any] = {}  # location id -> first process visualization (kind, id) that uses it
+    for sec, mem in (("reaction-visualizations", "reaction_compound_visualizations"),
+                     ("transport-visualizations", "transport_compound_visualizations")):
+        for viz in items.get(sec, []):
+            mine: Dict[Any, Dict[str, Any]] = {}  # this visualization's copy of each shared location
+            for m in viz.get(mem, []):
+                lid = m.get("compound-location-id")
+                loc = cloc.get(lid)
+                if loc is None or not _is_chain_hub_compound_record(compounds.get(loc.get("compound-id")) or {}):
+                    continue
+                first = seen.setdefault(lid, (sec, viz["id"]))
+                if first == (sec, viz["id"]):
+                    continue
+                if lid not in mine:
+                    mine[lid] = dict(copy.deepcopy(loc), id=fresh())
+                    items["compound-locations"].append(mine[lid])
+                m["compound-location-id"] = mine[lid]["id"]
+
+    pcvs = {p["id"]: p for p in items.get("protein-complex-visualizations", [])}
+    ploc = {it["id"]: it for it in items.get("protein-locations", [])}
+    used: Dict[Any, Any] = {}  # complex visualization / protein location -> first transport using it
+    for tv in items.get("transport-visualizations", []):
+        copies: Dict[Any, Any] = {}
+        for tt in tv.get("transport_transporter_visualizations", []):
+            for fld, table in (("protein-complex-visualization-id", pcvs), ("protein-location-id", ploc)):
+                k = tt.get(fld)
+                if k is None or k not in table:
+                    continue
+                if used.setdefault((fld, k), tv["id"]) == tv["id"]:
+                    continue
+                if k not in copies:
+                    src = table[k]
+                    if fld == "protein-location-id":
+                        copies[k] = dict(copy.deepcopy(src), id=fresh())
+                        items["protein-locations"].append(copies[k])
+                    elif not src.get("protein_complex_compound_visualizations"):  # tags would share a compound location
+                        new = copy.deepcopy(src)
+                        new["id"] = fresh()
+                        for sub in new.get("protein_complex_protein_visualizations", []):
+                            old = ploc.get(sub.get("protein-location-id"))
+                            sub["id"] = fresh()
+                            if old is not None:
+                                loc = dict(copy.deepcopy(old), id=fresh())
+                                items["protein-locations"].append(loc)
+                                sub["protein-location-id"] = loc["id"]
+                        items["protein-complex-visualizations"].append(new)
+                        copies[k] = new
+                    else:
+                        copies[k] = src
+                tt[fld] = copies[k]["id"]
+    return made
+
+
+def _renumber(items: Dict[str, List[Dict[str, Any]]], made: Dict[int, bool], new_id: Callable[[], int]) -> None:
+    """VIS-11: replace the placeholder ids of _split_shared by real ones, everywhere they are used, in order of first use."""
+    if not made:
+        return
+    real = {v: new_id() for v in sorted(made)}
+
+    def walk(o: Any) -> None:
+        for k, v in (o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ()):
+            if isinstance(v, int) and not isinstance(v, bool) and v in made:
+                o[k] = real[v]
+            elif isinstance(v, (dict, list)):
+                walk(v)
+    for sec in items:
+        walk(items[sec])
 
 
 def _hide_long_binding(items: Dict[str, List[Dict[str, Any]]]) -> None:
@@ -2020,7 +2121,8 @@ def _drawn_bottom(items: Dict[str, List[Dict[str, Any]]]) -> float:
     ys += [float(lb["y"]) + 56 * float(lb.get("scale-y") or 1) for lb in items.get("label-locations", [])]
     for sec in ("membrane-visualizations", "edges"):
         for it in items.get(sec, []):
-            ys += [py for _, py in _path_points(str(it.get("path") or ""))]
+            if not it.get("hidden"):  # VIS-11: a hidden edge is not drawn, so it does not size the canvas
+                ys += [py for _, py in _path_points(str(it.get("path") or ""))]
     ys += [float(d["y"]) + float(d["height"]) * float(d.get("scale-y") or 1) for d in items.get("drawable-element-locations", [])]
     ys += [float(z["p3y"]) for z in items.get("zoom-visualizations", [])] + [float(z["p1y"]) + 20 for z in items.get("zoom-visualizations", [])]
     return max(ys, default=0.0)

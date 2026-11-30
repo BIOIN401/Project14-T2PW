@@ -1,0 +1,71 @@
+HEAD 7f8b18eddfec7441e61f7fd1d23ebf8f5245a2fc
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 63%]
+............................F........................................... [ 85%]
+..................................................                       [100%]
+================================== FAILURES ===================================
+____________ test_activation_and_inhibition_edges_are_never_hidden ____________
+
+    def test_activation_and_inhibition_edges_are_never_hidden():
+        items = _interacting_chain(8, 0, 6)  # laid out, not yet hidden
+        for e in items["edges"]:
+            if e["id"] in (900, 901):
+                e["visualization-template-id"] = 149
+        lay._hide_long_binding(items)
+>       assert not _by_id(items)[901]["hidden"]
+E       assert not True
+
+tests\test_pwml_vis10_hide_binding.py:60: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_pwml_vis10_hide_binding.py::test_activation_and_inhibition_edges_are_never_hidden
+1 failed, 337 passed in 10.17s
+EXIT_pwml=1
+== render
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+.................................................                        [100%]
+49 passed in 9.33s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 1.03s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis-pw11\src\t2pw\__init__.py
+.........                                                                [100%]
+9 passed in 4.27s
+EXIT_corpus=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : foc11
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw11-work/focused11.sh f1
+cwd                     : C:\t\vis-pw11-work
+root PID / process group: 143980 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 30.15 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 20  144000:bash.exe, 144132:bash.exe, 144160:git.exe, 143364:bash.exe, 144368:bash.exe, 142440:python.exe, 143424:python.exe, 136976:python.exe, 141272:bash.exe, 143380:bash.exe, 143500:python.exe, 141972:bash.exe, 142848:python.exe, 144084:bash.exe, 144372:python.exe, 143712:bash.exe, 143788:python.exe, 143932:python.exe, 144536:bash.exe, 144544:git.exe
+descendants terminated  : 20  136976, 141272, 141972, 142440, 142848, 143364, 143380, 143424, 143500, 143712, 143788, 143932, 144000, 144084, 144132, 144160, 144368, 144372, 144536, 144544
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw11-work/foc11.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis11  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
