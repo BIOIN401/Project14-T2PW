@@ -1,0 +1,30 @@
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Mus musculus']
+RESULT 0d0d7db07739bae3fdc74787662b8723af59b0c795e2bfb1953b23142726677f 46008 -> 4ac63225e85d36e3ce1eb67b65c1cba93fa3545d03e85a54e4174b07b1aaa054 46025 matches_leg False
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 864ee73f47202ec43cb8da831d50f1abc3be4f74  [git, worktree dirty=True]
+label                   : rr2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis14-work/rr2.sh
+cwd                     : C:\t\vis14-work
+root PID / process group: 197156 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 2.20 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  197172:bash.exe, 203028:bash.exe, 197268:python.exe, 203712:python.exe
+descendants terminated  : 4  197172, 197268, 203028, 203712
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis14-work/rr2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis14  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

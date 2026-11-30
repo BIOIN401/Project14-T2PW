@@ -1,0 +1,46 @@
+[pwi] starting rails server in the container
+[pwi] OK      182.0s  v14_chlorophyll.pwml  errors=15
+[pwi] OK       65.1s  v14_enterobactin.pwml  errors=0
+[pwi] OK       56.5s  v14_menaquinone.pwml  errors=0
+[pwi] summary: {"files": 3, "success_true": 3, "success_true_no_errors": 2, "success_false": 0, "total_seconds": 303.7}
+EXIT_import_head=0
+ Container t2pw-pwdraw-app-1 Stopping 
+ Container t2pw-pwdraw-app-1 Stopped 
+ Container t2pw-pwdraw-app-1 Removing 
+ Container t2pw-pwdraw-app-1 Removed 
+ Container t2pw-pwdraw-db-1 Stopping 
+ Container t2pw-pwdraw-db-1 Stopped 
+ Container t2pw-pwdraw-db-1 Removing 
+ Container t2pw-pwdraw-db-1 Removed 
+ Network t2pw-pwdraw_default Removing 
+ Network t2pw-pwdraw_default Removed 
+STACK_DOWN rc=0
+PW14_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 864ee73f47202ec43cb8da831d50f1abc3be4f74  [git, worktree dirty=True]
+label                   : pw14b
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis14-work/scripts/pw14b.sh
+cwd                     : C:\t\vis14-work
+root PID / process group: 216736 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 775.84 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 48  216756:bash.exe, 216372:bash.exe, 216532:rm.exe, 216536:bash.exe, 216900:cp.exe, 216388:bash.exe, 216392:python.exe, 216400:python.exe, 216920:docker.exe, 217016:docker.exe, 216068:docker-compose.exe, 216116:docker-compose.exe, 216128:docker.exe, 216468:docker-compose.exe, 216168:docker.exe, 216360:docker-compose.exe, 216100:docker.exe, 217056:docker-compose.exe, 198860:docker.exe, 208220:docker-compose.exe, 220016:python.exe, 220036:python.exe, 220068:node.exe, 220156:chrome-headless-shell.exe, 219264:chrome-headless-shell.exe, 219280:chrome-headless-shell.exe, 219288:chrome-headless-shell.exe, 220672:docker.exe, 217036:docker-compose.exe, 220072:python.exe, 221492:python.exe, 221016:node.exe, 218004:chrome-headless-shell.exe, 221244:chrome-headless-shell.exe, 221248:chrome-headless-shell.exe, 221264:chrome-headless-shell.exe, 221296:docker.exe, 221972:docker-compose.exe, 221288:docker-compose.exe, 220196:python.exe, 221748:python.exe, 219680:node.exe, 131692:chrome-headless-shell.exe, 218724:chrome-headless-shell.exe, 221416:chrome-headless-shell.exe, 223060:chrome-headless-shell.exe, 220168:bash.exe, 221460:env.exe
+descendants terminated  : 48  131692, 198860, 208220, 216068, 216100, 216116, 216128, 216168, 216360, 216372, 216388, 216392, 216400, 216468, 216532, 216536, 216756, 216900, 216920, 217016, 217036, 217056, 218004, 218724, 219264, 219280, 219288, 219680, 220016, 220036, 220068, 220072, 220156, 220168, 220196, 220672, 221016, 221244, 221248, 221264, 221288, 221296, 221416, 221460, 221492, 221748, 221972, 223060
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis14-work/pw14b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis14  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

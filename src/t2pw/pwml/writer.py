@@ -634,6 +634,37 @@ def _held_pathbank_rows(record: Dict[str, Any], db_row: Dict[str, Any], pid: int
     return rows
 
 
+SHORT_LABEL_MAX = 12  # VIS-14: longest protein name drawn by gene-name
+
+
+def _is_symbol(name: str) -> bool:
+    """VIS-14: a gene / protein symbol (EntC, TonB, NDM-1, GluTR1, CERT), not a word (Insulin, Catalase, Fur): one word
+    up to SHORT_LABEL_MAX characters with a digit, a hyphen, an internal capital (lower then upper) or all capitals."""
+    name = name.strip()
+    if not name or len(name) > SHORT_LABEL_MAX or any(c.isspace() for c in name):
+        return False
+    return any(c.isdigit() for c in name) or "-" in name or bool(re.search(r"[a-z][A-Z]", name)) or (len(name) >= 2 and name.isupper())
+
+
+def _known_gene_symbol(record: Dict[str, Any], mapped_ids: Dict[str, Any], uniprot: str) -> bool:
+    """VIS-14: the payload holds a gene symbol that is provably UniProt's for this exact accession (compare exact and
+    case-sensitive, so an isoform suffix fails closed): UniProt's own ``gene_names`` from the enrichment of the same
+    accession (``ir.py`` copies them as ``uniprot_gene_names`` / ``uniprot_gene_acc``), or a mapping row or candidate
+    with the same accession and a gene name. A bare ``record['gene_name']`` is not tied to an accession: not enough."""
+    if record.get("uniprot_gene_names") and str(record.get("uniprot_gene_acc") or "") == uniprot:
+        return True
+    if _nonempty_text(mapped_ids.get("gene_name")) and str(mapped_ids.get("uniprot") or "") == uniprot:
+        return True
+    meta = record.get("mapping_meta")
+    if isinstance(meta, str):
+        try:
+            meta = json.loads(meta)
+        except ValueError:
+            meta = None
+    meta = meta if isinstance(meta, dict) else {}
+    return any(isinstance(c, dict) and str(c.get("uniprot") or "") == uniprot and _nonempty_text(c.get("gene_name"))
+               for c in meta.get("candidates") or [])
+
 _SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
 
 
@@ -1677,6 +1708,7 @@ class DeterministicPwmlBuilder:
         protein_id_by_name: Dict[str, int] = {}
         protein_id_by_db_id: Dict[int, int] = {}
         protein_id_by_uniprot: Dict[str, int] = {}
+        self._gene_symbol_known = set()  # VIS-14: ids of UniProt proteins whose gene symbol the payload holds
         for record in entities.get("proteins", []) if isinstance(entities.get("proteins"), list) else []:
             if not isinstance(record, dict):
                 continue
@@ -1709,6 +1741,8 @@ class DeterministicPwmlBuilder:
             )
             if uniprot_id:
                 protein_id_by_uniprot[str(uniprot_id).strip().casefold()] = rid
+                if _known_gene_symbol(record, mapped_ids, str(uniprot_id)):
+                    self._gene_symbol_known.add(rid)
             drugbank_id = (
                 mapped_ids.get("drugbank")
                 or record.get("drugbank")
@@ -3308,12 +3342,33 @@ class DeterministicPwmlBuilder:
             else:
                 node.text = str(value)
 
+    def _short_protein_labels(self) -> None:
+        """VIS-14: PathWhiz's importer overwrites a UniProt-id protein's ``name`` with UniProt's long recommended name
+        (``Isochorismate synthase EntC``) and its ``gene-name`` with UniProt's first gene name, and draws a
+        ``label-type`` "gene" location from ``gene-name``. A protein whose name is a short symbol (``_is_symbol``: up to
+        SHORT_LABEL_MAX characters, one word) with no gene-name of its own is drawn that way: its name is written as
+        ``gene-name`` and its "subunit" locations become "gene". Only when PathWhiz cannot print "Unknown" (it does when
+        UniProt has no gene name): the protein has no uniprot-id, or the payload already holds a gene symbol for it.
+        The protein ``name`` and every id stay as they were. Complex-name labels ("protein") are not touched."""
+        prot = {p.get("id"): p for p in self.section_items.get("proteins", [])}
+        known = getattr(self, "_gene_symbol_known", set())
+        had_gene = {pid for pid, p in prot.items() if p.get("gene-name")}  # F4, taken before any location is switched
+        for loc in self.section_items.get("protein-locations", []):
+            p = prot.get(loc.get("protein-id"))
+            if p is None or loc.get("label-type") != "subunit" or p.get("id") in had_gene:
+                continue
+            if _is_symbol(str(p.get("name") or "")) and (not p.get("uniprot-id") or p.get("id") in known):
+                p["gene-name"] = str(p["name"]).strip()
+                loc["label-type"] = "gene"
+
     def build(self) -> BuildResult:
         self._make_compound_identity_fields_optional()
         self._make_biological_state_identity_fields_optional()
         counts = self._populate_sections_from_ir()
         if layout_version() == "v2":  # layout v2 is the default; T2PW_PWML_LAYOUT=v1 skips it: geometry only (pwml/layout.py)
             self.args.width, self.args.height = relayout(self.section_items, self.ids.next, self.extraction, self._ir_key_ids)
+
+        self._short_protein_labels()
 
         root = etree.Element(self.signature.root_tag, nsmap={"option": OPTION_TAG_NS})
         for tag in self.signature.root_children:
