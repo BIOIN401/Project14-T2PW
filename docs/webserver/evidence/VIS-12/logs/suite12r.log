@@ -1,0 +1,86 @@
+== tree C:/t/vis-pw12
+HEAD bbbca583dae1ebd338bdc208b5637f84f51c4ff3
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 49.89s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.26s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 47.07s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.37s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 40.41s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 60.90s (0:01:00)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.96s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.31s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.28s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 5.86s
+EXIT_web=0
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2d695f571a51e0194577b864693e0b7497c73d33  [git, worktree dirty=True]
+label                   : suite12r
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/suite2.sh C:/t/vis-pw12 vis12
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 465568 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 326.09 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 77  463832:bash.exe, 465560:bash.exe, 465096:bash.exe, 465692:bash.exe, 349752:python.exe, 465684:python.exe, 463504:python.exe, 465540:python.exe, 465224:python.exe, 465412:python.exe, 463984:python.exe, 465320:python.exe, 463048:python.exe, 465256:python.exe, 463728:git.exe, 464208:git.exe, 461900:bash.exe, 465132:python.exe, 465888:python.exe, 464152:bash.exe, 461320:python.exe, 464720:python.exe, 464616:git.exe, 446816:git.exe, 465932:python.exe, 465952:python.exe, 465980:python.exe, 466000:python.exe, 466048:git.exe, 466744:python.exe, 466752:python.exe, 466848:python.exe, 462348:python.exe, 447456:python.exe, 466032:python.exe, 465948:python.exe, 466056:python.exe, 461704:python.exe, 463676:python.exe, 462588:python.exe, 466160:python.exe, 459400:python.exe, 461988:python.exe, 466164:bash.exe, 466764:bash.exe, 466820:python.exe, 466852:python.exe, 465104:python.exe, 466780:bash.exe, 466788:python.exe, 460324:python.exe, 462472:python.exe, 464960:python.exe, 466256:bash.exe, 467528:python.exe, 447260:bash.exe, 452900:python.exe, 463624:bash.exe, 467632:python.exe, 468292:bash.exe, 463928:python.exe, 468272:python.exe, 467160:git.exe, 462468:python.exe, 468616:python.exe, 462548:python.exe, 468648:python.exe, 467020:python.exe, 467832:bash.exe, 467940:python.exe, 467352:python.exe, 468040:python.exe, 466336:python.exe, 466668:python.exe, 445676:python.exe, 465848:python.exe, 466952:python.exe
+descendants terminated  : 77  349752, 445676, 446816, 447260, 447456, 452900, 459400, 460324, 461320, 461704, 461900, 461988, 462348, 462468, 462472, 462548, 462588, 463048, 463504, 463624, 463676, 463728, 463832, 463928, 463984, 464152, 464208, 464616, 464720, 464960, 465096, 465104, 465132, 465224, 465256, 465320, 465412, 465540, 465560, 465684, 465692, 465848, 465888, 465932, 465948, 465952, 465980, 466000, 466032, 466048, 466056, 466160, 466164, 466256, 466336, 466668, 466744, 466752, 466764, 466780, 466788, 466820, 466848, 466852, 466952, 467020, 467160, 467352, 467528, 467632, 467832, 467940, 468040, 468272, 468292, 468616, 468648
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw12-work/suite12r.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis12  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
