@@ -934,6 +934,12 @@ def _copy_common_entity_fields(record: Dict[str, Any], raw: Dict[str, Any]) -> N
     if uni.get("status") == "ok" and names and uni.get("uniprot_id"):
         record["uniprot_gene_names"] = names
         record["uniprot_gene_acc"] = str(uni["uniprot_id"])
+    # VIS-15: KEGG's DBLINKS "PubChem" value is a Substance id (SID), stored as ``pubchem_sid`` (``pubchem_id`` in
+    # payloads enriched before VIS-15). The writer never writes one of these as the compound's PubChem CID.
+    kegg_refs = _safe_dict(_safe_dict(_safe_dict(enrichment.get("compound")).get("kegg")).get("cross_references"))
+    sids = [str(kegg_refs[k]).strip() for k in ("pubchem_sid", "pubchem_id") if str(kegg_refs.get(k) or "").strip()]
+    if sids:
+        record["kegg_pubchem_sids"] = sids
 
 
 def _component_record(raw: Dict[str, Any], key: str, db_keys: Sequence[str]) -> Dict[str, Any]:

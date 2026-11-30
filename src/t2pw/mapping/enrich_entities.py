@@ -770,7 +770,7 @@ def _parse_kegg_entry_text(text: str) -> Dict[str, Any]:
         if "drugbank" in db:
             cross_refs.setdefault("drugbank_id", vid)
         elif "pubchem" in db:
-            cross_refs.setdefault("pubchem_id", vid)
+            cross_refs.setdefault("pubchem_sid", vid)  # VIS-15: KEGG DBLINKS "PubChem" is a Substance id, never a CID
         elif "chebi" in db:
             cross_refs.setdefault("chebi_id", vid)
         elif "hmdb" in db:
@@ -1154,7 +1154,20 @@ def _is_generic_class_compound(name: str) -> bool:
     return any(marker in norm for marker in generic_markers)
 
 
+def _kegg_pubchem_is_a_sid(source: Dict[str, Any]) -> Dict[str, Any]:
+    """VIS-15: KEGG's DBLINKS "PubChem" value is a PubChem SUBSTANCE id (SID). Records parsed before the fix (and the
+    enrichment cache) still call it ``pubchem_id``, which was promoted as the compound's ``pubchem_cid``: heme was
+    written as CID 3334 (fenbendazole), lactate as CID 4615 (oxatomide). Rename it to ``pubchem_sid``."""
+    refs = _safe_dict(source.get("cross_references"))
+    if "pubchem_id" not in refs or (_canonical(source.get("source")) or _canonical(_safe_dict(source.get("provenance")).get("source"))).upper() != "KEGG":
+        return source
+    refs = dict(refs)
+    refs.setdefault("pubchem_sid", refs.pop("pubchem_id"))
+    return {**source, "cross_references": refs}
+
+
 def _merge_compound_source(target: Dict[str, Any], source: Dict[str, Any]) -> None:
+    source = _kegg_pubchem_is_a_sid(source)
     status = _canonical(source.get("status")).lower() or "error"
     if status not in {"ok", "not_found", "error"}:
         status = "error"

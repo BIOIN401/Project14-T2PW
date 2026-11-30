@@ -596,6 +596,19 @@ def _mapped_compound_pwc_id(record: Dict[str, Any], db_row: Dict[str, Any], rid:
     return f"PW_C{pid:06d}"
 
 
+def _pubchem_cid_not_a_kegg_sid(record: Dict[str, Any], db_row: Dict[str, Any], mapped_ids: Dict[str, Any]) -> Any:
+    """VIS-15: the compound's PubChem CID, never a value that is the compound's KEGG PubChem SUBSTANCE id (SID).
+
+    Payloads enriched before VIS-15 promoted KEGG's DBLINKS "PubChem" SID as ``pubchem_cid`` (heme 3334 = fenbendazole's
+    CID, lactate 4615 = oxatomide's), and some PathBank rows carry the same SID (isochorismate 4141). No SID -> CID
+    map exists offline, so a SID is skipped and no CID is written unless another source gives a different value."""
+    sids = {str(s).strip() for s in record.get("kegg_pubchem_sids") or [] if str(s).strip()}
+    for value in (db_row.get("pubchem_cid"), record.get("pubchem_cid"), mapped_ids.get("pubchem")):
+        if value and str(value).strip() not in sids:
+            return value
+    return None
+
+
 _ID_KEYS_OF_HELD_ROW = {"hmdb": "hmdb_id", "kegg": "kegg_id", "chebi": "chebi_id", "pubchem": "pubchem_cid", "cas": "cas",
                         "biocyc": "biocyc_id", "chemspider": "chemspider_id", "drugbank": "drugbank_id"}
 _LEADING_DESCRIPTORS = re.compile(r"^(?:(?:alpha|beta|gamma|delta|omega|[lds]|\d+'*|\([^)]*\))-)+")
@@ -1581,7 +1594,7 @@ class DeterministicPwmlBuilder:
                     "hmdb-id": db_row.get("hmdb_id") or record.get("hmdb_id") or mapped_ids.get("hmdb") or None,
                     "kegg-id": db_row.get("kegg_id") or record.get("kegg_id") or mapped_ids.get("kegg") or None,
                     "chebi-id": chebi_id or None,
-                    "pubchem-cid": db_row.get("pubchem_cid") or record.get("pubchem_cid") or mapped_ids.get("pubchem") or None,
+                    "pubchem-cid": _pubchem_cid_not_a_kegg_sid(record, db_row, mapped_ids),
                     "biocyc-id": db_row.get("biocyc_id") or record.get("biocyc_id") or mapped_ids.get("biocyc") or None,
                     "chemspider-id": (
                         db_row.get("chemspider_id") or record.get("chemspider_id") or mapped_ids.get("chemspider") or None
