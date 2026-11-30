@@ -63,3 +63,18 @@
 .defs { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-3) var(--space-5); align-items: center; }
 .defs dt, .defs dd { margin: 0; }
 @media (max-width: 30rem) { .defs { grid-template-columns: 1fr; } }
+
+/* W11: diagram viewer. Plain figure without JS; viewer.js adds .viewer--on. */
+.viewer { margin-inline: calc(50% - 50vw + var(--space-4)); max-width: none; } /* break out of the text column */
+.viewer__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+.viewer__bar[hidden] { display: none; }
+.viewer__zoom { min-width: 4ch; font-variant-numeric: tabular-nums; }
+.viewer__hint { font-size: var(--text-sm); margin-left: auto; }
+.viewer__port { background: #ffffff; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.viewer__port:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: 2px; }
+.viewer__img { border: 0; border-radius: 0; }
+.viewer--on .viewer__port { display: flex; height: 75vh; min-height: 22rem; overflow: auto; touch-action: none; cursor: grab; overscroll-behavior: contain; }
+.viewer--on .viewer__port.is-dragging { cursor: grabbing; user-select: none; }
+.viewer--on .viewer__img { flex: none; max-width: none; margin: auto; -webkit-user-drag: none; user-select: none; }
+.viewer:fullscreen { display: flex; flex-direction: column; margin: 0; padding: var(--space-3); background: var(--color-bg); }
+.viewer:fullscreen .viewer__port { flex: 1; height: auto; }
