@@ -1,6 +1,6 @@
 # PathWhiz import summary
 
-files 3 | imported (success=true) 3 | imported with no error messages 2 | failed 0 | total 304s
+files 3 | imported (success=true) 3 | imported with no error messages 2 | failed 0 | total 299s
 
 | count | files | cause |
 |---:|---:|---|

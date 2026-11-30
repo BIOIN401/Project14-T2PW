@@ -97,3 +97,52 @@ Focused (new test file + writer, layout, vis5, vis13): 111 passed, 0 survivors. 
 3. **"Unknown" residue.** A protein is switched only when the payload holds a gene symbol for it; if that symbol came from our
    extraction or PathBank rather than UniProt, UniProt may still lack one and PathWhiz prints "Unknown". Not seen in the three
    pathways imported; the corpus was not imported (about 30 min per 3 pathways). A wider import sweep would measure it.
+
+## Round 2 (review verdict CHANGES_REQUESTED) - supersedes sections 2, 4, 5, 6 and 7 where they differ
+
+**F1 (blocking, fixed).** The "no gene-name yet" guard was read inside the per-location loop, so once a protein's first location was
+switched its other `subunit` locations were skipped (43 proteins mixed, 62 locations left). The set of proteins that already had a
+gene-name is now taken before the loop; every `subunit` location of a switched protein becomes `gene`. Tests:
+`test_every_location_of_a_protein_is_switched` (one protein, three locations), `test_mixed_labels_never_occur_with_an_existing_gene_name`.
+Check added to the A/B (`scripts/mixed14.py`, `round2/mixed.json`): per protein, its locations by label-type. Result: **0 proteins with
+gene + subunit**. 51 proteins have `gene` + `protein` locations; that is by design (a `protein` location is the complex name and is
+never touched).
+
+**Strict symbol rule (orchestrator decision, done).** A UniProt protein switches only when the symbol is provably UniProt's for that exact
+accession: (a) UniProt's own `gene_names` from the enrichment whose `uniprot_id` equals the accession, status ok (`ir.py`
+`_copy_common_entity_fields` now copies them as `uniprot_gene_names` / `uniprot_gene_acc`; the IR had no enrichment before), or (b) a
+mapping row (`mapped_ids.gene_name` with `mapped_ids.uniprot` equal to the accession) or candidate with the same accession and a gene
+name. A bare `record.gene_name` no longer counts. The accession compare is exact and case-sensitive (an isoform suffix fails closed,
+tested). `mapping_meta` given as a JSON string is parsed (tested; bad JSON fails closed). Why (a) is safe: enrichment `gene_names`
+are UniProt's `geneName` plus synonyms; PathWhiz takes the first `<gene><name>` of the XML, so a non-empty list means PathWhiz finds
+a gene name too (an entry with only ORF names fails closed).
+
+**Measured (97 corpus + 9 showcases, `round2/`).**
+- By evidence, symbol-shaped UniProt proteins (`round2/evidence_paths.txt`): corpus 313 = 225 enrichment and mapping + 81 enrichment
+  only + 7 no evidence; showcases 94 = 41 enrichment and mapping + 53 enrichment only. **Showcases carry the live enrichment: all 94
+  qualify, 53 of them only through the new enrichment route.** No protein was found with a bare `gene_name` and nothing else.
+- Kept vs reverted against the first version (349 proteins, 413 locations): kept **335 proteins, 397 locations** (corpus 255
+  proteins / 296 locations, showcases 80 / 101). Reverted 14 proteins: shape 7 (Fur x2, Prickle, Inturned, SPTssa x2, BBLa), no
+  evidence 7 (corpus). Against round 1 (335 proteins) the strict rule reverts none; locations rise 335 -> 397 because of F1.
+- **Discrepancy with the review's measure (please check).** The review expected about 115 corpus proteins with only a bare `gene_name`,
+  among them HvLAC1, HvLAC2, CYP79D71, CYP83E46, CYP83E47, UGT85K31. In the replays these six DO carry the recorded UniProt enrichment
+  for the exact accession with `gene_names` = their symbol (`status` ok, e.g. A0AA48KRD2 -> ["HvLAC1"], A0A6H2TX00 -> ["CYP79D71"];
+  `scripts/why14e.py`), so they qualify under rule (a) and stay `gene`. The review probably read `data/enrichment_cache.json` in the
+  worktree, which holds only 474 proteins and none of these accessions; the replays read the enrichment stored in each run's
+  `final_mapped.json`. If the PO wants the stricter reading (cache-confirmed only), the six revert to `subunit` (no loss against
+  base).
+
+**Unchanged by design:** names stay; ids stay; only `protein/gene-name` and `protein-location/label-type` differ from base.
+
+**A/B (head d82eef27, base 864ee73f):** corpus 97 files, 30 identical, `gene-name` 255, `label-type` 296; showcases 9 files, 1 identical,
+`gene-name` 80, `label-type` 101; 0 unexplained, element counts equal (`round2/ab_corpus.json`, `ab_show.json`).
+
+**Pins** (fixture-only commit `round-2 re-record`): the two sour-taste pins return to the first version's values because the same two
+locations switch again: equivalence fixture sha 101e1eb9...af8a, 53589 bytes; orch768 leg sha 4ac63225...a054, 46025 bytes.
+
+**PathWhiz** (queued, containers stopped, 0 survivors): enterobactin and chlorophyll outputs changed, so the head arm was re-run;
+all three: success, error dicts and created counts identical to base (`pathwhiz/pwcmp14.txt`). Enterobactin ovals: entC, entB, entE, entF.
+
+**Residual question for the PO.** Should the strict rule be loosened later, for example by also switching a protein whose accession is
+Swiss-Prot-shaped (six characters, not the 10-character TrEMBL form) when only a bare `gene_name` is held? About 6 labels in the
+replays, at a small unproven risk that UniProt has no gene name for the entry and PathWhiz prints "Unknown". Default: not loosened.
