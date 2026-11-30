@@ -596,6 +596,95 @@ def _mapped_compound_pwc_id(record: Dict[str, Any], db_row: Dict[str, Any], rid:
     return f"PW_C{pid:06d}"
 
 
+_ID_KEYS_OF_HELD_ROW = {"hmdb": "hmdb_id", "kegg": "kegg_id", "chebi": "chebi_id", "pubchem": "pubchem_cid", "cas": "cas",
+                        "biocyc": "biocyc_id", "chemspider": "chemspider_id", "drugbank": "drugbank_id"}
+_LEADING_DESCRIPTORS = re.compile(r"^(?:(?:alpha|beta|gamma|delta|omega|[lds]|\d+'*|\([^)]*\))-)+")
+
+
+def _plain_key(value: Any) -> str:
+    return re.sub(r"[\W_]+", "", str(value or "").casefold())
+
+
+def _name_variants(value: Any) -> List[str]:
+    """The name, and for "long name (ABBR)" both parts."""
+    text = str(value or "").strip()
+    match = re.match(r"^(.*?)\s*\(([^()]*)\)$", text)
+    return [v for v in ([text] + ([match.group(1), match.group(2)] if match else [])) if v.strip()]
+
+
+def _held_pathbank_rows(record: Dict[str, Any], db_row: Dict[str, Any], pid: int) -> List[Dict[str, Any]]:
+    """What the record itself holds about PathBank compound ``pid``: (full) name, short name and ids, from the db row,
+    the mapping's resolved name and the mapping / db-match candidates carrying that id."""
+    meta = record.get("mapping_meta") if isinstance(record.get("mapping_meta"), dict) else {}
+    match = record.get("db_match") if isinstance(record.get("db_match"), dict) else {}
+    rows: List[Dict[str, Any]] = []
+    if _to_positive_int(db_row.get("id")) == pid:
+        rows.append({"name": db_row.get("name"), "short_name": db_row.get("short_name"),
+                     "ids": {k: db_row.get(col) for k, col in _ID_KEYS_OF_HELD_ROW.items()}})
+    if _to_positive_int(meta.get("pathbank_compound_id")) == pid:
+        rows.append({"name": meta.get("resolved_name"), "short_name": None, "ids": {}})
+    for cand in meta.get("candidates") or []:
+        if isinstance(cand, dict) and _to_positive_int(cand.get("pathbank_compound_id")) == pid:
+            ids = cand.get("mapped_ids") if isinstance(cand.get("mapped_ids"), dict) else {}
+            rows.append({"name": cand.get("name"), "short_name": cand.get("short_name"), "ids": ids})
+    for cand in match.get("candidates") or []:
+        if isinstance(cand, dict) and _to_positive_int(cand.get("id")) == pid:
+            rows.append({"name": cand.get("name"), "short_name": cand.get("short_name"),
+                         "ids": {k: cand.get(col) for k, col in _ID_KEYS_OF_HELD_ROW.items()}})
+    return rows
+
+
+_SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
+
+
+@lru_cache(maxsize=1)
+def _generated_short_names() -> Optional[frozenset]:
+    """PathBank compound ids whose short name is not one of their own names or synonyms (``data/pathbank_short_names.json``,
+    built by ``python -m t2pw.mapping.refresh_short_names``). ``None`` when missing, unreadable or empty: then every
+    short-name-only match counts as unconfirmed (fail closed), with one warning."""
+    try:
+        ids = frozenset(int(i) for i in json.loads(_SHORT_NAMES_PATH.read_text(encoding="utf-8"))["not_synonym"])
+        if ids:
+            return ids
+    except Exception:  # noqa: BLE001 - a missing list must never let a wrong id through
+        pass
+    logging.getLogger(__name__).warning("VIS-13: %s missing, unreadable or empty: no short-name-only PathBank id is written", _SHORT_NAMES_PATH.name)
+    return None
+
+
+def _short_name_only_pathbank_match(record: Dict[str, Any], db_row: Dict[str, Any], pid: Optional[int]) -> Optional[List[Dict[str, Any]]]:
+    """VIS-13: the PathBank compound ``pid`` the record carries was matched on PathBank's SHORT name only, and that short
+    name is a label PathBank generated, not one of the compound's names (``MK`` -> Melleolide K, ``Mg2`` ->
+    MG2(16:0/0:0/0:0), ``UMP`` -> a muramoyl pentapeptide, ``SAM`` -> (S)-2-methylbutanoic acid, ``α-KG`` -> "KG",
+    ketoprofen glucuronide). Precisely: our name equals the row's short name (ignoring case, punctuation and a leading
+    locant / stereo / Greek descriptor on our side), neither our name nor one of our synonyms agrees with a full name the
+    record holds for that id, and PathBank does not list the short name among the row's synonyms (``GTP``, ``PRPP``,
+    ``Neu5Ac`` stay). Returns the held rows (their ids are the wrong compound's), else None."""
+    if pid is None:
+        return None
+    rows = _held_pathbank_rows(record, db_row, pid)
+    shorts = {_plain_key(r["short_name"]) for r in rows if _plain_key(r["short_name"])}
+    ours = [v for n in [db_row.get("name") or record.get("name")] for v in _name_variants(n)]
+    keys = {_plain_key(v) for v in ours} | {_plain_key(_LEADING_DESCRIPTORS.sub("", _greek_spelled(v))) for v in ours}
+    if not shorts & keys:
+        return None
+    full = [r["name"] for r in rows if r.get("name")]
+    mine = ours + [s for s in record.get("synonyms") or [] if isinstance(s, str)]
+    if any(_same_compound_name(o, f) for o in mine for f in full):
+        return None
+    generated = _generated_short_names()
+    if generated is not None and pid not in generated:
+        return None
+    return rows
+
+
+def _greek_spelled(value: Any) -> str:
+    text = str(value or "").casefold().strip()
+    for letter, word in _GREEK_LETTERS.items():
+        text = text.replace(letter, word)
+    return text
+
+
 def _trusted_compound_short_name(record: Dict[str, Any], db_row: Dict[str, Any]) -> Optional[str]:
     if not _is_trusted_compound_record(record, db_row):
         return None
@@ -1376,16 +1465,27 @@ class DeterministicPwmlBuilder:
                 held = _trusted_compound_pwc_id(record, held_row, held_ids)
                 if held is not None:
                     written_pwc_ids.add(held)
-        for record in entities.get("compounds", []) if isinstance(entities.get("compounds"), list) else []:
-            if not isinstance(record, dict):
-                continue
+        # VIS-13: a PathBank id matched on its short name only is not written (nor the ids that came with it). Its
+        # record takes a local id AFTER every other compound's, so no other compound's id moves.
+        compound_records = [r for r in (entities.get("compounds") if isinstance(entities.get("compounds"), list) else []) if isinstance(r, dict)]
+        unconfirmed: Dict[int, List[Dict[str, Any]]] = {}
+        for index, record in enumerate(compound_records):
+            held_row = record.get("db_row") if isinstance(record.get("db_row"), dict) else {}
+            db_id = first_int(record, ["pw_compound_id", "pathbank_compound_id"]) or first_int(record, ["pathwhiz_id"])
+            rows = _short_name_only_pathbank_match(record, held_row, db_id)
+            if rows is not None:
+                unconfirmed[index] = rows
+        compound_rids = {
+            index: document_id_for(record, pw_keys=["pw_compound_id", "pathbank_compound_id"], pathbank_keys=[], fallback=self.compound_ids)
+            for index, record in enumerate(compound_records) if index not in unconfirmed
+        }
+        compound_rids.update({index: self.compound_ids.next() for index in unconfirmed})
+        for index, record in enumerate(compound_records):
+            rejected_rows = unconfirmed.get(index)
+            if rejected_rows is not None:
+                record = {k: v for k, v in record.items() if k not in ("pw_compound_id", "pathbank_compound_id", "pathwhiz_id", "db_id")}
             db_row = record.get("db_row") if isinstance(record.get("db_row"), dict) else {}
-            rid = document_id_for(
-                record,
-                pw_keys=["pw_compound_id", "pathbank_compound_id"],
-                pathbank_keys=[],
-                fallback=self.compound_ids,
-            )
+            rid = compound_rids[index]
             remember("entities", record.get("key"), rid)
             self._ir_entity_info[str(record.get("key"))] = {
                 "id": rid,
@@ -1434,6 +1534,14 @@ class DeterministicPwmlBuilder:
                     "drugbank-id": db_row.get("drugbank_id") or record.get("drugbank_id") or mapped_ids.get("drugbank") or None,
                 }
             )
+            if rejected_rows is not None:
+                compound_item.pop("pwc-id", None)
+                compound_item.pop("short-name", None)
+                for key, tag in (("hmdb", "hmdb-id"), ("kegg", "kegg-id"), ("chebi", "chebi-id"), ("pubchem", "pubchem-cid"), ("cas", "cas"),
+                                 ("biocyc", "biocyc-id"), ("chemspider", "chemspider-id"), ("drugbank", "drugbank-id")):
+                    wrong = {_plain_key(str(r["ids"].get(key) or "").replace("CHEBI:", "")) for r in rejected_rows} - {""}
+                    if _plain_key(str(compound_item.get(tag) or "").replace("CHEBI:", "")) in wrong:
+                        compound_item[tag] = None
             self.section_items["compounds"].append(compound_item)
 
         self.section_items["element-collections"] = []
