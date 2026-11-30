@@ -112,7 +112,7 @@ tests passed without it). No test assertion was edited.
 |---|---|---|
 | `chain15a` (focused + 3 equivalence files + A/B) | dirty: code of `d65ba269` uncommitted | vis15 7/8 (my test expected `isochorismate`; the writer names the compound from the db_row, `Isochorismate`; test fixed), pwml 419+1, render 54, fpw 22, corpus 56, enrich 123; eq2 1 failed / eqapp 1 failed / eqdef 1 failed (the SID leaves, section 4); A/B section 3; BW_EXIT 0, 0 survivors |
 | `chain15b` (re-record + focused) | `d65ba269` + re-recorded fixtures | vis15 **8**, pwml **420**, render **54**, fpw **22**, corpus **56**, enrich **123**, second fixture + canonical **37**, app-vs-service **14**, default path **6**, all passed; BW_EXIT 0, 0 survivors |
-| suite2 | clean tree | see section 9 |
+| suite2 | `5a497731`, clean | SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 370+1 skip, web 85; BW_EXIT 0, 0 survivors |
 
 ## 7. Open questions (product owner)
 
@@ -156,4 +156,6 @@ tests passed without it). No test assertion was edited.
 
 ## 9. suite2 (clean tree)
 
-(appended after the run)
+suite2 at `5a497731` (code `d65ba269`, fixtures `ca8225eb`), `git status` empty (`logs/suite15.log`): SMOKE **511**;
+golden seams **2 / 8 / 4 / 24** (unedited); equivalence run / app-vs-service / default path **8 / 14 / 6**; vision
+**370 + 1 skipped**; web **85**; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
