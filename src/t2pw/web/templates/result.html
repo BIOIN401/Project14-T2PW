@@ -46,9 +46,9 @@
 {% if it.downloads.image %}
 <h2>Pathway diagram</h2>
 {% if it.downloads.image.pathbank %}
-{{ c.figure(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Click to open full size. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem.", link=true) }}
+{{ c.viewer(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem.") }}
 {% else %}
-{{ c.figure(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above.") }}
+{{ c.viewer(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above.") }}
 {% endif %}
 {% endif %}
 {% if it.downloads.reports %}

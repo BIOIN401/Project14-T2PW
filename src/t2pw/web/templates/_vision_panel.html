@@ -14,7 +14,7 @@
   {% if vp.message %}
   {% call c.alert("error", title="No file for this view") %}<p>{{ vp.message | scrub }}</p>{% endcall %}
   {% else %}
-  {% if vp.preview %}{{ c.figure(vp.preview, "Diagram of " ~ it.title ~ ", " ~ vp.label, caption="The view as drawn from its PWML.") }}
+  {% if vp.preview %}{{ c.viewer(vp.preview, "Diagram of " ~ it.title ~ ", " ~ vp.label, caption="The view as drawn from its PWML.") }}
   {% else %}<p><a href="{{ vp.view_href }}">Show the diagram of this view</a></p>{% endif %}
   <ul class="plain">
     {% for f in vp.files %}<li>{{ c.download_link(f.href, "Download " ~ f.label, filename=f.name) }}</li>{% endfor %}

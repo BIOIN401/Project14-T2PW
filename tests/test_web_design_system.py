@@ -307,8 +307,8 @@ def test_no_script_no_external_urls():
     texts["rendered base"] = _render("base.html", theme="dark")
     for name, text in texts.items():
         if name == "layout.html":
-            # W6 carve-out: the page layout carries exactly one script, the vendored htmx tag.
-            assert text.count("<script") == 1 and text.count(HTMX_TAG) == 1, name
+            # W6 carve-out: the page layout carries exactly two scripts, the vendored htmx tag and the W11 viewer.
+            assert text.count("<script") == 2 and text.count(HTMX_TAG) == 1 and text.count('<script src="/static/js/viewer.js" defer></script>') == 1, name
         else:
             assert not re.search(r"<script", text, re.I), name
         assert not re.search(r"https?:", text, re.I), name

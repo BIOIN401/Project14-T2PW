@@ -119,7 +119,7 @@ def test_submit_form_controls(site):
     assert 'hx-get="/organisms"' in html
     assert html.count('name="pdfs_') == 5 and 'enctype="multipart/form-data"' in html
     assert "20 to 60 minutes" in html
-    assert html.count('<script') == 1 and 'src="/static/js/htmx.min.js"' in html
+    assert html.count('<script') == 2 and 'src="/static/js/htmx.min.js"' in html and 'src="/static/js/viewer.js"' in html  # W11
     assert "<datalist" in html and len(html) < 40_000, "the organism list must not be inlined"
 
 
@@ -432,14 +432,14 @@ def test_hostile_input_is_escaped_everywhere(site):
         html = site.client.get(url).text
         assert "&lt;script&gt;alert(1)" in html, url
         assert "<script>alert" not in html and "<img src=x" not in html, url
-        assert html.count("<script") == (1 if "<html" in html else 0)
+        assert html.count("<script") == (2 if "<html" in html else 0)  # htmx + W11 viewer
     redisplayed = site.submit(site.form(name_1=HOSTILE, organism_1=HOSTILE)).text
     assert "<script>alert" not in redisplayed and "<img src=x" not in redisplayed
-    assert redisplayed.count("<script") == 1
+    assert redisplayed.count("<script") == 2
     assert '"><img' not in redisplayed
     site.run_to(sid, dict(status="error", failure_kind="llm", message=HOSTILE, warnings=[HOSTILE]))
     result = site.client.get(f"/job/{sid}/0").text
-    assert "<img src=x" not in result and result.count("<script") == 1
+    assert "<img src=x" not in result and result.count("<script") == 2
 
 
 def test_job_urls_are_unguessable_tokens(site):
@@ -483,7 +483,7 @@ def test_create_app_has_no_side_effects(tmp_path):
 
 def test_vendored_htmx_is_the_only_script(site):
     js = Path(__file__).resolve().parents[1] / "src" / "t2pw" / "web" / "static" / "js"
-    assert [p.name for p in js.iterdir()] == ["htmx.min.js"]
+    assert sorted(p.name for p in js.iterdir()) == ["htmx.min.js", "viewer.js"]  # W11: hand-written, no dependency
     head = (js / "htmx.min.js").read_text(encoding="utf-8")[:600]
     assert "htmx 2.0.4" in head and "Zero-Clause BSD" in head
     r = site.client.get("/static/js/htmx.min.js")
@@ -561,8 +561,7 @@ def test_result_page_pathbank_image_links_full_size_and_credits(site, pathbank):
     st.finish(item["id"], 1, d, 0)
     html = site.client.get(f"/job/{sid}/0").text
     href = f"/job/{sid}/0/file/image"
-    assert (f'<a href="{href}" target="_blank"' in html) is pathbank
-    assert ("Click to open full size" in html) is pathbank
+    assert f'<a href="{href}" target="_blank"' in html and "Open original" in html  # W11: the viewer always links the original
     assert ("Organelle and cell art: PathBank / PathWhiz. Structures: PubChem." in html) is pathbank
     assert "Rendered from the PWML above." in html
     st.close()

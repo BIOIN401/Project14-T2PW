@@ -250,6 +250,25 @@
 
 {#- Figure (W6): an image with a caption. `src` must be a server-built URL and
     `alt` is required text (escaped). -#}
+{#- W11: a zoomable diagram viewer (static/js/viewer.js). Without JS it is the plain figure: the image and an "open original" link. -#}
+{% macro viewer(src, alt, caption=None) -%}
+<figure class="figure viewer" data-viewer>
+  <div class="viewer__bar" role="toolbar" aria-label="Diagram zoom controls" hidden>
+    <button class="btn btn--secondary btn--sm" type="button" data-act="out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-act="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-act="fit" title="Show the whole diagram (0)">Whole</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-act="one" title="Actual size (1)">100%</button>
+    <button class="btn btn--secondary btn--sm" type="button" data-act="full" aria-pressed="false" title="Full screen">Full screen</button>
+    <span class="viewer__zoom muted" data-zoom role="status" aria-live="polite"></span>
+    <span class="viewer__hint muted">Click the diagram, then scroll to zoom; drag to move.</span>
+  </div>
+  <div class="viewer__port" tabindex="0" role="group" aria-label="Diagram: {{ alt }}. Keys: plus and minus zoom, 0 shows the whole diagram, 1 actual size, arrows move.">
+    <img class="figure__img viewer__img" src="{{ src }}" alt="{{ alt }}">
+  </div>
+  <figcaption class="figure__caption">{% if caption %}{{ caption }} {% endif %}<a href="{{ src }}" target="_blank" rel="noopener">Open original</a></figcaption>
+</figure>
+{%- endmacro %}
+
 {% macro figure(src, alt, caption=None, link=false) -%}
 <figure class="figure">
   {%- if link %}<a href="{{ src }}" target="_blank" rel="noopener"><img class="figure__img" src="{{ src }}" alt="{{ alt }}"></a>
