@@ -1,0 +1,75 @@
+diff --git a/src/t2pw/mapping/enrich_entities.py b/src/t2pw/mapping/enrich_entities.py
+index 073e165b..f6bb3a7e 100644
+--- a/src/t2pw/mapping/enrich_entities.py
++++ b/src/t2pw/mapping/enrich_entities.py
+@@ -770,7 +770,7 @@ def _parse_kegg_entry_text(text: str) -> Dict[str, Any]:
+         if "drugbank" in db:
+             cross_refs.setdefault("drugbank_id", vid)
+         elif "pubchem" in db:
+-            cross_refs.setdefault("pubchem_id", vid)
++            cross_refs.setdefault("pubchem_sid", vid)  # VIS-13: KEGG DBLINKS "PubChem" is a Substance id, never a CID
+         elif "chebi" in db:
+             cross_refs.setdefault("chebi_id", vid)
+         elif "hmdb" in db:
+@@ -1154,7 +1154,20 @@ def _is_generic_class_compound(name: str) -> bool:
+     return any(marker in norm for marker in generic_markers)
+ 
+ 
++def _kegg_pubchem_is_a_sid(source: Dict[str, Any]) -> Dict[str, Any]:
++    """VIS-13: KEGG's DBLINKS "PubChem" value is a PubChem SUBSTANCE id (SID). Records parsed before the fix (and the
++    enrichment cache) still call it ``pubchem_id``, which was promoted as the compound's ``pubchem_cid``: heme was
++    written as CID 3334 (fenbendazole), lactate as CID 4615 (oxatomide). Rename it to ``pubchem_sid``."""
++    refs = _safe_dict(source.get("cross_references"))
++    if "pubchem_id" not in refs or (_canonical(source.get("source")) or _canonical(_safe_dict(source.get("provenance")).get("source"))).upper() != "KEGG":
++        return source
++    refs = dict(refs)
++    refs.setdefault("pubchem_sid", refs.pop("pubchem_id"))
++    return {**source, "cross_references": refs}
++
++
+ def _merge_compound_source(target: Dict[str, Any], source: Dict[str, Any]) -> None:
++    source = _kegg_pubchem_is_a_sid(source)
+     status = _canonical(source.get("status")).lower() or "error"
+     if status not in {"ok", "not_found", "error"}:
+         status = "error"
+diff --git a/tests/test_pwml_vis13_mapping_ids.py b/tests/test_pwml_vis13_mapping_ids.py
+index 9afcf5c7..4da0b368 100644
+--- a/tests/test_pwml_vis13_mapping_ids.py
++++ b/tests/test_pwml_vis13_mapping_ids.py
+@@ -1,12 +1,11 @@
+ """VIS-13: a PathBank compound id matched on PathBank's short name alone, where that short name is a label PathBank
+ generated rather than one of the compound's names, is not written (no <id>, pwc-id, short-name or the ids that came
+-with it). Real abbreviations PathBank lists as synonyms stay. KEGG's PubChem link is a Substance id, not a CID."""
++with it). Real abbreviations PathBank lists as synonyms stay."""
+ from __future__ import annotations
+ 
+ import pytest
+ 
+ from test_pwml_writer import _build_pwml_for_ir, _minimal_pwml_ir_with_compounds
+-from t2pw.mapping import enrich_entities
+ from t2pw.pwml import writer
+ 
+ 
+@@ -100,22 +99,3 @@ def test_missing_or_empty_short_name_list_refuses_every_short_name_only_match(mo
+         assert sum("no short-name-only PathBank id" in r.getMessage() for r in caplog.records) == 1
+     finally:
+         writer._generated_short_names.cache_clear()
+-
+-
+-def test_kegg_pubchem_link_is_a_substance_id() -> None:
+-    parsed = enrich_entities._parse_kegg_entry_text(
+-        "ENTRY       C00032                      Compound\nNAME        Heme\nDBLINKS     CAS: 14875-96-8\n"
+-        "            PubChem: 3334\n            ChEBI: 30413\n///\n")
+-    assert parsed["cross_references"] == {"pubchem_sid": "3334", "chebi_id": "30413"}
+-
+-
+-def test_cached_kegg_record_with_pubchem_id_is_not_promoted_as_a_cid() -> None:
+-    cached = {"status": "ok", "source": "KEGG", "id": "C01432", "primary_name": "Lactate", "synonyms": ["Lactate"],
+-              "cross_references": {"kegg_id": "C01432", "pubchem_id": "4615", "chebi_id": "24996"}}
+-    target = enrich_entities._init_compound_enrichment({"kegg": "C01432"})
+-    enrich_entities._merge_compound_source(target, cached)
+-    assert target["cross_references"].get("pubchem_sid") == "4615" and "pubchem_id" not in target["cross_references"]
+-    assert "pubchem_id" not in target["kegg"]["cross_references"]
+-    compound = {"name": "lactate", "enrichment": {"compound": target}}
+-    enrich_entities._promote_compound_fields(compound, {})
+-    assert "pubchem_cid" not in compound and compound.get("chebi_id") == "CHEBI:24996"  # other ids still promote

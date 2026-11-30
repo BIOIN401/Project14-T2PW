@@ -1,0 +1,4 @@
+34a35,37
+>     # VIS-13 experiment only: start this dev DB's compound ids above PathBank's (~290k), so a compound created
+>     # without a pwc-id gets an unused PW_C number (as on production) instead of production compound N's picture.
+>     c.execute('ALTER TABLE compounds AUTO_INCREMENT = 900000')

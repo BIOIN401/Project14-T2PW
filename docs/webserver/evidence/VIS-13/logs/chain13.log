@@ -1,0 +1,197 @@
+== ab13
+HEAD dbf183fad27a6403c30ff0472120543ffcdbbbd2 dirty=
+EXIT_show_base=0
+EXIT_item6_base=0
+EXIT_corpus_base=0
+EXIT_show_head=0
+EXIT_item6_head=0
+EXIT_corpus_head=0
+AB13_DONE
+== pw13
+[pwi] starting rails server in the container
+[pwi] OK      208.7s  v13_chlorophyll.pwml  errors=15
+[pwi] OK       73.9s  v13_enterobactin.pwml  errors=0
+[pwi] OK       84.7s  v13_lipid-a.pwml  errors=22
+[pwi] OK       54.1s  v13_menaquinone.pwml  errors=0
+[pwi] summary: {"files": 4, "success_true": 4, "success_true_no_errors": 2, "success_false": 0, "total_seconds": 421.4}
+EXIT_import_base=0
+[pwi] starting rails server in the container
+[pwi] OK      220.4s  v13_chlorophyll.pwml  errors=15
+[pwi] OK       66.5s  v13_enterobactin.pwml  errors=0
+[pwi] OK       81.5s  v13_lipid-a.pwml  errors=22
+[pwi] OK       64.5s  v13_menaquinone.pwml  errors=0
+[pwi] summary: {"files": 4, "success_true": 4, "success_true_no_errors": 2, "success_false": 0, "total_seconds": 432.9}
+EXIT_import_head=0
+[pwi] starting rails server in the container
+[pwi] OK      194.4s  v13_chlorophyll.pwml  errors=15
+[pwi] OK       60.7s  v13_enterobactin.pwml  errors=0
+[pwi] OK       77.0s  v13_lipid-a.pwml  errors=22
+[pwi] OK       53.0s  v13_menaquinone.pwml  errors=0
+[pwi] summary: {"files": 4, "success_true": 4, "success_true_no_errors": 2, "success_false": 0, "total_seconds": 385.0}
+EXIT_import_off=0
+ Container t2pw-pwdraw-app-1 Stopping 
+ Container t2pw-pwdraw-app-1 Stopped 
+ Container t2pw-pwdraw-app-1 Removing 
+ Container t2pw-pwdraw-app-1 Removed 
+ Container t2pw-pwdraw-db-1 Stopping 
+ Container t2pw-pwdraw-db-1 Stopped 
+ Container t2pw-pwdraw-db-1 Removing 
+ Container t2pw-pwdraw-db-1 Removed 
+ Network t2pw-pwdraw_default Removing 
+ Network t2pw-pwdraw_default Removed 
+STACK_DOWN rc=0
+RAKE_RESTORED rc=0
+PW13_DONE
+== focused13
+HEAD dbf183fad27a6403c30ff0472120543ffcdbbbd2
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+.....                                                                    [100%]
+365 passed in 12.34s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.71s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 1.02s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................                 [100%]
+56 passed in 6.26s
+EXIT_corpus=0
+== enrich
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 28.29s
+EXIT_enrich=0
+== eqfix
+arms = {'after': {'data/enrichment_cache.json': (35407855, 1796063297758149000), 'data/id_mapping_cache.json': (4230034, 1796...t/enrichment_dump.json': (33986, 1796063304993378600), 'outputs/pathway.pwml': (23487, 1796063304999378600), ...}, ...}
+
+    def test_b_replay_reproduces_the_recorded_live_run(arms):
+        from t2pw.pipeline.gate_reports import payload_sha256
+    
+        recorded = arms["fixture"]["recorded"]
+        live_payload = recorded["canonical_payload"]
+        assert payload_sha256(live_payload) == recorded["canonical_payload_sha256"]
+        live, replay = harness.leaves(live_payload), harness.leaves(arms["app1"]["canonical_payload"])
+>       assert set(live) == set(replay)
+E       AssertionError: assert {'/biological.../1/name', ...} == {'/biological.../1/name', ...}
+E         
+E         Extra items in the left set:
+E         '/entities/compounds/1/enrichment/compound/kegg/cross_references/pubchem_id'
+E         '/entities/compounds/5/enrichment/compound/kegg/cross_references/pubchem_id'
+E         '/entities/compounds/2/enrichment/compound/kegg/cross_references/pubchem_id'
+E         '/entities/compounds/0/enrichment/compound/kegg/cross_references/pubchem_id'
+E         Extra items in the right set:...
+E         
+E         ...Full output truncated (9 lines hidden), use '-vv' to show
+
+tests\test_equivalence_second_fixture.py:110: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_second_fixture.py::test_b_replay_reproduces_the_recorded_live_run
+1 failed, 36 passed in 46.55s
+EXIT_eqfix=1
+FOCUSED_DONE
+== suite2
+== tree C:/t/vis13
+HEAD dbf183fad27a6403c30ff0472120543ffcdbbbd2
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 45.02s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.05s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 39.64s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.34s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 34.14s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 59.55s
+EXIT_eq-run=0
+== eq-app
+tests\test_equivalence_app_vs_service.py:172: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_app_vs_service.py::test_b_replay_reproduces_the_recorded_live_run
+1 failed, 13 passed in 56.06s
+EXIT_eq-app=1
+== eq-default
+tests\test_equivalence_default_path.py:117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+1 failed, 5 passed in 29.47s
+EXIT_eq-default=1
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.51s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis13\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 5.68s
+EXIT_web=0
+SUITE_DONE
+CHAIN13_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 694d474658f6d0b18d98e3ce9a43af0da8535846  [git, worktree dirty=True]
+label                   : chain13
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis13-work/scripts/chain13.sh c1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 89060 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 10800 s
+duration                : 3366.90 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 296  89080:bash.exe, 40088:bash.exe, 88080:bash.exe, 88188:bash.exe, 88236:bash.exe, 88248:git.exe, 88260:bash.exe, 88296:bash.exe, 88376:python.exe, 88408:bash.exe, 88452:python.exe, 73220:python.exe, 87188:python.exe, 87756:bash.exe, 75724:bash.exe, 88576:python.exe, 88600:python.exe, 43808:python.exe, 90000:bash.exe, 90060:python.exe, 72208:bash.exe, 86632:python.exe, 89932:python.exe, 89588:bash.exe, 89940:python.exe, 90076:python.exe, 84084:bash.exe, 87064:bash.exe, 87104:bash.exe, 90796:bash.exe, 90820:rm.exe, 91108:bash.exe, 90284:bash.exe, 90384:python.exe, 90676:python.exe, 90404:docker-compose.exe, 90644:docker.exe, 90376:docker.exe, 90792:docker-compose.exe, 90256:docker-compose.exe, 90772:docker.exe, 83456:docker-compose.exe, 70936:docker.exe, 89516:docker-compose.exe, 83632:docker-compose.exe, 95068:docker.exe, 95120:docker-compose.exe, 95164:docker-compose.exe, 94704:python.exe, 94884:python.exe, 95316:node.exe, 95492:chrome-headless-shell.exe, 95636:chrome-headless-shell.exe, 95672:chrome-headless-shell.exe, 95680:chrome-headless-shell.exe, 96952:docker.exe, 96996:docker-compose.exe, 92176:docker-compose.exe, 92468:python.exe, 95600:python.exe, 98184:node.exe, 80976:chrome-headless-shell.exe, 95604:chrome-headless-shell.exe, 97516:chrome-headless-shell.exe, 97740:chrome-headless-shell.exe, 91624:docker-compose.exe, 97888:docker.exe, 85400:docker-compose.exe, 95092:python.exe, 98088:python.exe, 97956:node.exe, 97312:chrome-headless-shell.exe, 99220:chrome-headless-shell.exe, 99344:chrome-headless-shell.exe, 99376:chrome-headless-shell.exe, 101168:docker.exe, 101256:docker-compose.exe, 101260:python.exe, 101292:python.exe, 101180:node.exe, 19028:chrome-headless-shell.exe, 100148:chrome-headless-shell.exe, 101384:chrome-headless-shell.exe, 101424:chrome-headless-shell.exe, 101132:bash.exe, 96220:ls.exe, 101428:bash.exe, 100764:bash.exe, 101444:python.exe, 101544:python.exe, 101636:docker.exe, 87924:docker.exe, 100544:docker-compose.exe, 94060:docker-compose.exe, 101052:docker.exe, 92184:docker.exe, 100548:docker-compose.exe, 101620:docker.exe, 102020:docker-compose.exe, 90816:docker-compose.exe, 103152:docker.exe, 103816:docker-compose.exe, 83676:python.exe, 97912:python.exe, 93196:node.exe, 104144:chrome-headless-shell.exe, 105556:chrome-headless-shell.exe, 105576:chrome-headless-shell.exe, 105608:chrome-headless-shell.exe, 104288:docker-compose.exe, 106348:docker.exe, 101096:docker-compose.exe, 107852:python.exe, 107888:python.exe, 107904:node.exe, 108116:chrome-headless-shell.exe, 106920:chrome-headless-shell.exe, 108220:chrome-headless-shell.exe, 108240:chrome-headless-shell.exe, 105624:docker-compose.exe, 108872:docker.exe, 108624:docker-compose.exe, 107580:python.exe, 110448:python.exe, 110512:node.exe, 106504:chrome-headless-shell.exe, 107568:chrome-headless-shell.exe, 109884:chrome-headless-shell.exe, 109892:chrome-headless-shell.exe, 97952:docker.exe, 111944:docker-compose.exe, 104312:python.exe, 108300:python.exe, 108312:node.exe, 111532:chrome-headless-shell.exe, 111676:chrome-headless-shell.exe, 111848:chrome-headless-shell.exe, 112480:chrome-headless-shell.exe, 90228:bash.exe, 112288:python.exe, 112332:bash.exe, 113600:python.exe, 111640:docker.exe, 88772:docker-compose.exe, 111448:docker.exe, 82612:docker.exe, 113248:docker-compose.exe, 97488:docker.exe, 112932:docker-compose.exe, 108044:docker.exe, 111416:docker-compose.exe, 111148:docker-compose.exe, 114436:docker.exe, 115052:docker-compose.exe, 112028:python.exe, 114616:python.exe, 110212:node.exe, 115244:chrome-headless-shell.exe, 115808:chrome-headless-shell.exe, 115844:chrome-headless-shell.exe, 115884:chrome-headless-shell.exe, 117596:docker.exe, 117612:docker-compose.exe, 113740:python.exe, 117216:python.exe, 114040:node.exe, 118420:chrome-headless-shell.exe, 115340:chrome-headless-shell.exe, 115668:chrome-headless-shell.exe, 115896:chrome-headless-shell.exe, 115780:docker-compose.exe, 119472:docker.exe, 119756:docker-compose.exe, 118344:python.exe, 120348:python.exe, 119244:node.exe, 111080:chrome-headless-shell.exe, 117040:chrome-headless-shell.exe, 118944:chrome-headless-shell.exe, 118552:chrome-headless-shell.exe, 121228:docker.exe, 122408:docker-compose.exe, 48704:python.exe, 120976:python.exe, 121784:node.exe, 107744:chrome-headless-shell.exe, 115508:chrome-headless-shell.exe, 120780:chrome-headless-shell.exe, 122412:chrome-headless-shell.exe, 117280:bash.exe, 120412:bash.exe, 120716:bash.exe, 122796:bash.exe, 116076:bash.exe, 122068:git.exe, 118672:bash.exe, 120732:python.exe, 121960:python.exe, 113632:bash.exe, 115944:ls.exe, 116088:bash.exe, 123292:python.exe, 124672:python.exe, 117272:bash.exe, 118444:python.exe, 122584:python.exe, 97436:python.exe, 120588:python.exe, 123784:bash.exe, 123736:python.exe, 123916:python.exe, 116876:python.exe, 120880:python.exe, 124804:bash.exe, 118340:bash.exe, 123908:bash.exe, 125260:python.exe, 124128:python.exe, 126084:python.exe, 126104:python.exe, 126144:bash.exe, 126648:bash.exe, 126788:bash.exe, 116920:bash.exe, 126516:git.exe, 110328:bash.exe, 125236:python.exe, 125660:python.exe, 123808:python.exe, 120144:python.exe, 124692:python.exe, 124048:python.exe, 125212:python.exe, 123496:python.exe, 126488:python.exe, 126208:git.exe, 122548:bash.exe, 125276:python.exe, 125292:python.exe, 119920:python.exe, 125416:bash.exe, 125928:python.exe, 124336:git.exe, 114080:git.exe, 125384:python.exe, 125784:python.exe, 124936:python.exe, 125400:python.exe, 124948:git.exe, 125328:python.exe, 125720:python.exe, 125436:python.exe, 126348:python.exe, 120548:python.exe, 125388:python.exe, 7124:python.exe, 125968:python.exe, 124312:python.exe, 124624:python.exe, 122232:python.exe, 126220:python.exe, 22712:python.exe, 22820:python.exe, 125976:bash.exe, 116988:python.exe, 124856:python.exe, 124944:bash.exe, 127392:bash.exe, 127420:python.exe, 127492:python.exe, 128324:python.exe, 128344:python.exe, 124700:bash.exe, 127080:python.exe, 128068:python.exe, 118884:python.exe, 125980:python.exe, 127616:bash.exe, 122260:python.exe, 125040:bash.exe, 128564:python.exe, 129772:git.exe, 129056:python.exe, 129052:python.exe, 129112:python.exe, 129304:python.exe, 129528:python.exe, 129600:bash.exe, 129124:python.exe, 130008:python.exe, 123460:python.exe, 124472:python.exe, 123896:python.exe, 128884:python.exe, 116340:python.exe, 128472:python.exe
+descendants terminated  : 296  7124, 19028, 22712, 22820, 40088, 43808, 48704, 70936, 72208, 73220, 75724, 80976, 82612, 83456, 83632, 83676, 84084, 85400, 86632, 87064, 87104, 87188, 87756, 87924, 88080, 88188, 88236, 88248, 88260, 88296, 88376, 88408, 88452, 88576, 88600, 88772, 89080, 89516, 89588, 89932, 89940, 90000, 90060, 90076, 90228, 90256, 90284, 90376, 90384, 90404, 90644, 90676, 90772, 90792, 90796, 90816, 90820, 91108, 91624, 92176, 92184, 92468, 93196, 94060, 94704, 94884, 95068, 95092, 95120, 95164, 95316, 95492, 95600, 95604, 95636, 95672, 95680, 96220, 96952, 96996, 97312, 97436, 97488, 97516, 97740, 97888, 97912, 97952, 97956, 98088, 98184, 99220, 99344, 99376, 100148, 100544, 100548, 100764, 101052, 101096, 101132, 101168, 101180, 101256, 101260, 101292, 101384, 101424, 101428, 101444, 101544, 101620, 101636, 102020, 103152, 103816, 104144, 104288, 104312, 105556, 105576, 105608, 105624, 106348, 106504, 106920, 107568, 107580, 107744, 107852, 107888, 107904, 108044, 108116, 108220, 108240, 108300, 108312, 108624, 108872, 109884, 109892, 110212, 110328, 110448, 110512, 111080, 111148, 111416, 111448, 111532, 111640, 111676, 111848, 111944, 112028, 112288, 112332, 112480, 112932, 113248, 113600, 113632, 113740, 114040, 114080, 114436, 114616, 115052, 115244, 115340, 115508, 115668, 115780, 115808, 115844, 115884, 115896, 115944, 116076, 116088, 116340, 116876, 116920, 116988, 117040, 117216, 117272, 117280, 117596, 117612, 118340, 118344, 118420, 118444, 118552, 118672, 118884, 118944, 119244, 119472, 119756, 119920, 120144, 120348, 120412, 120548, 120588, 120716, 120732, 120780, 120880, 120976, 121228, 121784, 121960, 122068, 122232, 122260, 122408, 122412, 122548, 122584, 122796, 123292, 123460, 123496, 123736, 123784, 123808, 123896, 123908, 123916, 124048, 124128, 124312, 124336, 124472, 124624, 124672, 124692, 124700, 124804, 124856, 124936, 124944, 124948, 125040, 125212, 125236, 125260, 125276, 125292, 125328, 125384, 125388, 125400, 125416, 125436, 125660, 125720, 125784, 125928, 125968, 125976, 125980, 126084, 126104, 126144, 126208, 126220, 126348, 126488, 126516, 126648, 126788, 127080, 127392, 127420, 127492, 127616, 128068, 128324, 128344, 128472, 128564, 128884, 129052, 129056, 129112, 129124, 129304, 129528, 129600, 129772, 130008
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis13-work/logs/chain13.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis13  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
