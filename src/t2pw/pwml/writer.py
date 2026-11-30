@@ -634,6 +634,7 @@ def _held_pathbank_rows(record: Dict[str, Any], db_row: Dict[str, Any], pid: int
     return rows
 
 
+SHORT_LABEL_MAX = 12  # VIS-14: longest protein name drawn by gene-name
 _SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
 
 
@@ -3308,12 +3309,28 @@ class DeterministicPwmlBuilder:
             else:
                 node.text = str(value)
 
+    def _short_protein_labels(self) -> None:
+        """VIS-14: PathWhiz's importer overwrites a UniProt-id protein's ``name`` with UniProt's long recommended name
+        (``Isochorismate synthase EntC``) but draws a ``label-type`` "gene" location from ``gene-name``. A protein
+        whose name is a short label (one word, up to SHORT_LABEL_MAX characters: EntC, TonB, holo-EntB) is therefore
+        drawn by gene-name: its own name is written there and its locations are switched from "subunit" to "gene".
+        The protein ``name`` and every id stay as they were. Complex-name labels ("protein") are not touched."""
+        prot = {p.get("id"): p for p in self.section_items.get("proteins", [])}
+        for loc in self.section_items.get("protein-locations", []):
+            p = prot.get(loc.get("protein-id"))
+            name = str(p.get("name") or "").strip() if p else ""
+            if loc.get("label-type") == "subunit" and name and len(name) <= SHORT_LABEL_MAX and not any(c.isspace() for c in name):
+                p["gene-name"] = name
+                loc["label-type"] = "gene"
+
     def build(self) -> BuildResult:
         self._make_compound_identity_fields_optional()
         self._make_biological_state_identity_fields_optional()
         counts = self._populate_sections_from_ir()
         if layout_version() == "v2":  # layout v2 is the default; T2PW_PWML_LAYOUT=v1 skips it: geometry only (pwml/layout.py)
             self.args.width, self.args.height = relayout(self.section_items, self.ids.next, self.extraction, self._ir_key_ids)
+
+        self._short_protein_labels()
 
         root = etree.Element(self.signature.root_tag, nsmap={"option": OPTION_TAG_NS})
         for tag in self.signature.root_children:
