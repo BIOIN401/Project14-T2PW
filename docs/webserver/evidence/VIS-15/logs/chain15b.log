@@ -1,0 +1,99 @@
+HEAD d65ba2697619afa3dae067bf940f84adeaa38bec
+EXIT_sour_old=0
+EXIT_sour_new=0
+EXIT_far_old=0
+EXIT_far_new=0
+RESULT farnesol new misses 0 refused 0 pwml None 0 matches_pin True payload_leaves_differing 12
+canonical_payload_sha256 c4eb0d9f280ef335bb6ef87546132ed3f6bcaafd739ec418b53712b7053dc5ff -> fb0b066b389c7bb42d906ae5f83cc8d432a0b38584b9f54f60cd3ad52c4da9fa
+WROTE C:\t\vis15\tests\fixtures\equivalence\farnesol_research.json.gz
+RESULT farnesol old misses 0 refused 0 pwml None 0 matches_pin True payload_leaves_differing 0
+RESULT sour new misses 0 refused 0 pwml 101e1eb9024829d5e81f6c074135ccf6dc839a2746e8c904a2f0161d3d25af8a 53589 matches_pin True payload_leaves_differing 6
+canonical_payload_sha256 846d8fb0bd31ba9707e754b583b57db6d78ca2593daae58c73bc4e3a852e7550 -> 95f9275f73d686b39c31d24c0d9bd16ff9651ede3e9bead4971f5f19823b79bb
+WROTE C:\t\vis15\tests\fixtures\equivalence\sour_taste_v2_strict.json.gz
+RESULT sour old misses 0 refused 0 pwml 101e1eb9024829d5e81f6c074135ccf6dc839a2746e8c904a2f0161d3d25af8a 53589 matches_pin True payload_leaves_differing 0
+HEAD d65ba2697619afa3dae067bf940f84adeaa38bec
+STATUS_BEGIN
+ M tests/fixtures/equivalence/farnesol_research.json.gz
+ M tests/fixtures/equivalence/sour_taste_v2_strict.json.gz
+STATUS_END
+== vis15
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 0.26s
+EXIT_vis15=0
+== pwml
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+........................................................................ [ 68%]
+........................................................................ [ 85%]
+............................................................             [100%]
+420 passed in 12.94s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.04s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.99s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+........................................................                 [100%]
+56 passed in 5.56s
+EXIT_corpus=0
+== enrich
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 28.70s
+EXIT_enrich=0
+== eq2
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+.....................................                                    [100%]
+37 passed in 45.93s
+EXIT_eq2=0
+== eqapp
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.04s
+EXIT_eqapp=0
+== eqdef
+T2PW: C:\t\vis15\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.09s
+EXIT_eqdef=0
+FOCUSED_DONE
+CHAIN15B_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 357f73c5787263ef48e1555bb4170e8a00cb15c9  [git, worktree dirty=True]
+label                   : chain15b
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis15-work/scripts/chain15b.sh
+cwd                     : C:\t\vis15-work
+root PID / process group: 248764 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 7200 s
+duration                : 266.06 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 58  259312:bash.exe, 265708:bash.exe, 259456:git.exe, 266784:bash.exe, 258880:python.exe, 261660:bash.exe, 264544:python.exe, 261676:bash.exe, 262748:python.exe, 263364:python.exe, 269044:bash.exe, 269056:python.exe, 269084:python.exe, 264000:python.exe, 267344:bash.exe, 267648:python.exe, 266348:bash.exe, 262080:bash.exe, 265464:bash.exe, 267340:mkdir.exe, 267812:bash.exe, 269104:bash.exe, 261736:python.exe, 263076:bash.exe, 269012:bash.exe, 265316:python.exe, 269500:bash.exe, 269524:ls.exe, 269548:bash.exe, 269580:python.exe, 269604:python.exe, 263540:bash.exe, 263636:tail.exe, 264676:python.exe, 264760:bash.exe, 268048:python.exe, 265324:python.exe, 266632:bash.exe, 269840:python.exe, 244368:python.exe, 247384:bash.exe, 270104:python.exe, 270096:python.exe, 270124:python.exe, 269624:bash.exe, 265268:python.exe, 269584:python.exe, 262528:bash.exe, 266116:python.exe, 269564:python.exe, 268252:python.exe, 269656:python.exe, 260728:python.exe, 267392:python.exe, 267536:bash.exe, 267268:bash.exe, 268916:python.exe, 269844:python.exe
+descendants terminated  : 58  244368, 247384, 258880, 259312, 259456, 260728, 261660, 261676, 261736, 262080, 262528, 262748, 263076, 263364, 263540, 263636, 264000, 264544, 264676, 264760, 265268, 265316, 265324, 265464, 265708, 266116, 266348, 266632, 266784, 267268, 267340, 267344, 267392, 267536, 267648, 267812, 268048, 268252, 268916, 269012, 269044, 269056, 269084, 269104, 269500, 269524, 269548, 269564, 269580, 269584, 269604, 269624, 269656, 269840, 269844, 270096, 270104, 270124
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis15-work/logs/chain15b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis15  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

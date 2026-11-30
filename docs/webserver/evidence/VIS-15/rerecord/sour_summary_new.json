@@ -1,0 +1,48 @@
+{
+ "case": "sour",
+ "mode": "new",
+ "misses": 0,
+ "refused": 0,
+ "outcome": {
+  "status": "pass",
+  "stage": "pwml_export",
+  "message": "strict run completed; pathway.review_required.pwml is 53589 bytes"
+ },
+ "pwml_sha256": "101e1eb9024829d5e81f6c074135ccf6dc839a2746e8c904a2f0161d3d25af8a",
+ "pwml_bytes": 53589,
+ "pin_pwml_sha256": "101e1eb9024829d5e81f6c074135ccf6dc839a2746e8c904a2f0161d3d25af8a",
+ "pin_pwml_bytes": 53589,
+ "pwml_matches_pin": true,
+ "payload_leaves_differing_from_live_except_stamps": [
+  [
+   "/entities/compounds/0/enrichment/compound/cross_references/pubchem_sid",
+   "<absent>",
+   "3380"
+  ],
+  [
+   "/entities/compounds/0/enrichment/compound/kegg/cross_references/pubchem_id",
+   "3380",
+   "<absent>"
+  ],
+  [
+   "/entities/compounds/0/enrichment/compound/kegg/cross_references/pubchem_sid",
+   "<absent>",
+   "3380"
+  ],
+  [
+   "/entities/compounds/1/enrichment/compound/cross_references/pubchem_sid",
+   "<absent>",
+   "4041"
+  ],
+  [
+   "/entities/compounds/1/enrichment/compound/kegg/cross_references/pubchem_id",
+   "4041",
+   "<absent>"
+  ],
+  [
+   "/entities/compounds/1/enrichment/compound/kegg/cross_references/pubchem_sid",
+   "<absent>",
+   "4041"
+  ]
+ ]
+}
