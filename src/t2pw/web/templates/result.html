@@ -45,11 +45,14 @@
 {% if it.finished and it.downloads.pwml %}{% include "_vision_panel.html" %}{% endif %}
 {% if it.downloads.image %}
 <h2>Pathway diagram</h2>
+{% set shown = it.downloads.image.svg or it.downloads.image.href %}
 {% if it.downloads.image.pathbank %}
-{{ c.viewer(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem.") }}
+{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem.") }}
 {% else %}
-{{ c.viewer(it.downloads.image.href, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above.") }}
+{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above.") }}
 {% endif %}
+<p>{% if it.downloads.image.svg %}{{ c.download_link(it.downloads.image.svg, "Download diagram (SVG)", filename="pathway.svg", meta="vector, sharp at any zoom") }}
+{% endif %}{{ c.download_link(it.downloads.image.href, "Download diagram (PNG)", filename="pathway.png", meta="picture") }}</p>
 {% endif %}
 {% if it.downloads.reports %}
 <details class="disclosure">

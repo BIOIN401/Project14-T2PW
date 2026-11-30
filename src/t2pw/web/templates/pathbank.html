@@ -22,6 +22,10 @@
 <h2>Pathway diagram</h2>
 {{ c.viewer(diagram, "PathBank diagram of " ~ hit.name,
      caption=("Drawn by T2PW from PathBank's PWML." if diagram_is_render else "PathBank's own diagram.")) }}
+{% if diagram_png %}
+<p>{{ c.download_link(diagram, "Download diagram (SVG)", filename=hit.pw_id ~ ".svg", meta="vector, sharp at any zoom") }}
+{{ c.download_link(diagram_png, "Download diagram (PNG)", filename=hit.pw_id ~ ".png", meta="picture") }}</p>
+{% endif %}
 {% else %}
 {% call c.alert("info") %}<p>This server has not drawn this pathway yet. Open it in PathBank to see the diagram and download its files.</p>{% endcall %}
 {% endif %}

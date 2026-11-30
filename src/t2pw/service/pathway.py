@@ -59,6 +59,7 @@ KIND_UNKNOWN = "unknown"
 
 #: The diagram the review step renders, saved beside the reports (Q-R5-1).
 IMAGE_NAME = "pathway.png"
+IMAGE_SVG_NAME = "pathway.svg"  # W12: the same PathBank-style drawing as vector, beside the PNG, when the PathBank-style render drew it
 PATHBANK_MARKER = "pathway.png.pathbank"  # VIS-6: empty file beside the image when the PathBank-style render drew it (credits)
 STRUCTURE_SAFETY_S = 5.0  # VIS-6: deadline seconds kept free after the structure fetch
 
@@ -584,6 +585,7 @@ def run_pathway(request: PathwayRequest) -> PathwayResult:
         except OSError:
             result.warnings.append("the pathway diagram could not be written")
         else:
+            _write_svg(out_dir / IMAGE_SVG_NAME, _pathbank_svg(result.pwml_path, deadline) if pb_png else None)
             try:  # the credit marker is optional: a failure keeps the image and only drops the credit
                 (out_dir / PATHBANK_MARKER).unlink(missing_ok=True)
                 if pb_png:
@@ -592,6 +594,37 @@ def run_pathway(request: PathwayRequest) -> PathwayResult:
                 import logging
                 logging.getLogger(__name__).warning("PathBank marker not written; the image is kept without the credit")
     return result
+
+
+def _write_svg(path: Path, svg: Optional[bytes]) -> None:
+    """W12: the SVG is an extra; it never fails the job and a stale one from an earlier attempt is removed."""
+    try:
+        path.unlink(missing_ok=True)
+        if svg:
+            path.write_bytes(svg)
+    except OSError:
+        import logging
+        logging.getLogger(__name__).warning("SVG diagram not written; the PNG is kept")
+
+
+def _pathbank_svg(pwml_path: Optional[Path], deadline: Optional[float] = None) -> Optional[bytes]:
+    """W12: the vector twin of ``_pathbank_png`` (called right after it, so the structure pictures are in the cache:
+    ``structure_budget_s=0``). ``None`` when the render fails, the deadline has passed, or the SVG is over
+    ``SVG_MAX_BYTES`` (logged); the page then shows the PNG."""
+    if not pwml_path or (deadline is not None and time.time() >= deadline):
+        return None
+    import logging
+    try:
+        from t2pw.render import pathbank
+        svg = pathbank.render_svg(pwml_path, structure_budget_s=0)
+    except Exception:  # noqa: BLE001 - the picture never fails a job
+        logging.getLogger(__name__).warning("SVG render of %s failed; keeping the PNG", Path(pwml_path).name, exc_info=True)
+        return None
+    if len(svg) > pathbank.SVG_MAX_BYTES:
+        logging.getLogger(__name__).warning("SVG of %s is %d bytes (cap %d); keeping the PNG only",
+                                            Path(pwml_path).name, len(svg), pathbank.SVG_MAX_BYTES)
+        return None
+    return svg
 
 
 def _pathbank_png(pwml_path: Optional[Path], deadline: Optional[float] = None) -> Optional[bytes]:

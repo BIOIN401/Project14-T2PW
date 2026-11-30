@@ -7,6 +7,7 @@ once from ``t2pw.web.app._routes`` with that module's helpers.
     POST     /search/run              queue ONE pipeline job (same rate limit and store as /submit)
     GET      /pathbank/{PW}           one PathBank pathway; no pipeline job
     GET      /pathbank/{PW}/diagram   PathBank's own SVG, else a render of PathBank's PWML (local mirror)
+    GET      /pathbank/{PW}/diagram.svg   W12: that render as SVG (redirects to the PNG when it cannot be drawn or is too big)
     GET      /pathbank/{PW}/pwml      PathBank's PWML (local mirror)
 
 A PathBank answer never creates a job. The LLM is called only for a sentence-like query that
@@ -165,7 +166,8 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
         has_pwml = pathbank.local_file(root, "pwml", hit.pw_id) is not None
         view = _hit_view(hit)
         return page(request, "pathbank.html", hit=view, query=query, others=[_hit_view(h, query) for h in others],
-                    diagram=f"/pathbank/{hit.pw_id}/diagram" if (has_svg or has_pwml) else "",
+                    diagram=f"/pathbank/{hit.pw_id}/diagram" + (".svg" if has_pwml and not has_svg else "") if (has_svg or has_pwml) else "",
+                    diagram_png=f"/pathbank/{hit.pw_id}/diagram" if has_pwml and not has_svg else "",
                     diagram_is_render=not has_svg, pwml=f"/pathbank/{hit.pw_id}/pwml" if has_pwml else "",
                     # the visitor's own words: their pathway name, and an organism only if they typed one
                     generate_href=_run_href("name", (route.pathway_name if route else "") or hit.name,
@@ -316,6 +318,34 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
                 tmp.unlink(missing_ok=True)
                 raise HTTPError(404)
         return FileResponse(out, media_type="image/png", headers={"Content-Security-Policy": FILE_CSP})
+
+    @app.get("/pathbank/{pw_id}/diagram.svg")
+    def pathbank_diagram_svg(pw_id: str):
+        """W12: the fallback render as a vector image (text as outlines, art embedded). Anything but a good SVG
+        (no PWML, render failure, over the size cap) sends the visitor to the PNG route, which keeps its old behaviour."""
+        from t2pw.render import pathbank as render_mod
+
+        pwml = pathbank.local_file(s.pathbank_files, "pwml", pw_id) if index().get(pw_id) else None
+        if pwml is None or pathbank.local_file(s.pathbank_files, "svg", pw_id) is not None:
+            raise HTTPError(404)
+        out = Path(s.work_root) / "pathbank_render" / f"{pw_id}.svg"
+        if not out.is_file():  # an EMPTY file means "tried: use the PNG"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            tmp = out.with_name(f"{pw_id}.{uuid.uuid4().hex}.tmp")
+            try:
+                svg = render_mod.render_pwml(pwml, "svg")
+                if len(svg) > render_mod.SVG_MAX_BYTES:
+                    log.warning("PathBank SVG of %s is %d bytes (cap %d); serving the PNG", pw_id, len(svg), render_mod.SVG_MAX_BYTES)
+                    svg = b""
+                tmp.write_bytes(svg)
+                tmp.replace(out)
+            except Exception as exc:  # noqa: BLE001 - not drawable as SVG is "use the PNG", not a 500
+                log.warning("PathBank SVG render failed for %s (%s)", pw_id, type(exc).__name__)
+                tmp.unlink(missing_ok=True)
+                return RedirectResponse(f"/pathbank/{pw_id}/diagram", status_code=302)
+        if out.stat().st_size == 0:
+            return RedirectResponse(f"/pathbank/{pw_id}/diagram", status_code=302)
+        return FileResponse(out, media_type="image/svg+xml", headers={"Content-Security-Policy": FILE_CSP})
 
     @app.get("/pathbank/{pw_id}/pwml")
     def pathbank_pwml(pw_id: str):

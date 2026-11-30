@@ -59,6 +59,7 @@ MAX_BODY_BYTES = limits.MAX_TOTAL_PDF_BYTES + 1024 * 1024
 CSP = ("default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; "
        "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
 FILE_CSP = "sandbox; default-src 'none'"  # a served download can never run script or load anything
+SVG_FILE_CSP = "sandbox; default-src 'none'; img-src data:; style-src 'unsafe-inline'"  # W12: our SVG embeds data: art and styles its shapes inline; still no script, no network
 
 
 # -- ASGI: request body cap ------------------------------------------------------------
@@ -512,7 +513,7 @@ def _routes(app: FastAPI) -> None:
         path, filename, media, inline = found
         return FileResponse(path, media_type=media, filename=filename,
                             content_disposition_type="inline" if inline else "attachment",
-                            headers={"Content-Security-Policy": FILE_CSP})
+                            headers={"Content-Security-Policy": SVG_FILE_CSP if kind == "svg" else FILE_CSP})
 
     from t2pw.vision.web_routes import register as register_vision  # scoped views and formats (V10)
     register_vision(app, _item, _page, _cross_site)
