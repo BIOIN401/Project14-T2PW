@@ -42,3 +42,7 @@ Open questions:
 1. **Lipid A is only improved a little** (crossings 99 -> 82). The cause is that leaflet states (core-lipid A at the inner membrane's bottom edge) link to MsbA copies and to the outer membrane across the whole inner box. Options: (a) accept (chosen); (b) put each leaflet sub-box and its MsbA at the membrane edge nearest the compartment it links to (about 60 lines in `measure`/`place`, would touch the VIS-5 leaflet convention); (c) skip the nested variant for pictures above 120 edges (saves 5 s, loses the 17%).
 2. **Four corpus files get longer total lines** (138, 9, 35, one small) because `_layout_cost` prefers legibility (-ln scale) over length. Options: accept (chosen, same cost VIS-8 set); raise `LEN_W`; or require length not to grow more than 20%. Cost: VIS-8 tuning repeated.
 3. **`COMP_AREA_W` 1.5 and `COMP_PERM_MAX` 6** are untuned constants (the chooser, not the model, decides).
+
+## 8. Final gates
+Code head `a4b7ae4f`; gates ran at docs head `f52c39d4` (code identical), clean tree, queue, 0 survivors, BW_EXIT=0 (`logs/suite12.log`, `logs/foc12.log`):
+SMOKE **511 passed**; golden seams 2 / 8 / 4 / 24; equivalence 8 / 14 / 6; vision 370 passed + 1 skipped; web 85. Focused: pwml 340, render 49, final-payload writer 22, corpus tests 9.
