@@ -1,0 +1,56 @@
+HEAD a2e0e8607958c6ea73ba3e5b57cce21b1aee7370
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+.......................................................                  [100%]
+343 passed in 14.69s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.24s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 1.00s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis-pw12\src\t2pw\__init__.py
+.........                                                                [100%]
+9 passed in 3.19s
+EXIT_corpus=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2d695f571a51e0194577b864693e0b7497c73d33  [git, worktree dirty=True]
+label                   : foc12r
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw12-work/focused12.sh f2
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 460632 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 31.55 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 19  459896:bash.exe, 461008:bash.exe, 463824:bash.exe, 451200:bash.exe, 461540:ls.exe, 463400:bash.exe, 430636:python.exe, 460668:python.exe, 460628:bash.exe, 462496:python.exe, 463780:python.exe, 461936:bash.exe, 450808:python.exe, 462576:python.exe, 455876:bash.exe, 460748:python.exe, 461796:python.exe, 462388:git.exe, 463312:bash.exe
+descendants terminated  : 19  430636, 450808, 451200, 455876, 459896, 460628, 460668, 460748, 461008, 461540, 461796, 461936, 462388, 462496, 462576, 463312, 463400, 463780, 463824
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw12-work/foc12r.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis12  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
