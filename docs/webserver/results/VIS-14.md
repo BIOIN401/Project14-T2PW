@@ -146,3 +146,6 @@ all three: success, error dicts and created counts identical to base (`pathwhiz/
 **Residual question for the PO.** Should the strict rule be loosened later, for example by also switching a protein whose accession is
 Swiss-Prot-shaped (six characters, not the 10-character TrEMBL form) when only a bare `gene_name` is held? About 6 labels in the
 replays, at a small unproven risk that UniProt has no gene name for the entry and PathWhiz prints "Unknown". Default: not loosened.
+
+**Round 2 gates** (tree a34ea19b, clean, HEAD stamped, 0 survivors, BW_EXIT=0; `evidence/VIS-14/logs/s2_final3.log`): focused 153 passed;
+SMOKE 511, golden-seam 2/8/4/24, eq-run 8, eq-app 14, eq-default 6, vision 370 (1 skipped), web 85, orch768 23.
