@@ -1,0 +1,44 @@
+# VIS-12: place compartments next to the membranes their transports cross; PathBank-sized compound boxes (experiment)
+
+Branch `vis/compartment-placement` (from webserver/refactor `582a27dc`), worktree `C:/t/vis-pw12`. Code commit `a4b7ae4f`:
+`src/t2pw/pwml/layout.py`, `tests/test_pwml_vis12_compartments.py` (new, 2 tests). Visualization records only; no entity, reaction, transport or id changes.
+
+## 1. Part A: what changed
+`_relayout` takes two new parameters, `arrange` (0 = plain) and `nest` (False = plain). The chooser (`_relayout_chosen`) prices the plain layout and the variants below with `_layout_cost` on the real edges and keeps a variant only when its cost is lower; a tie keeps the plain layout. So a picture is never taken at a worse `_layout_cost` than before.
+1. **Root box order (`arrange` 1..3).** Root compartment boxes (the plain code packs them in rows, or in columns beside the first when all are outlined) are re-ordered by the links between them: flow pairs across roots plus every transport's cargo pair (weight 2). Candidates: every permutation of up to 6 boxes (`COMP_PERM_MAX`; greedy chain by link weight above that) x four packings (rows, columns beside the first, 2 and 3 balanced columns). Model cost = `COMP_AREA_W` (1.5) x picture badness / plain badness + link length / plain link length; the 3 best candidates under the plain cost (2.5) are tried. The "extracellular" box is no longer excluded from the column packing.
+2. **Nested boxes (`nest`).** Inside a box, groups with more links to compartments earlier in the picture's order stand first (top), and child boxes that mostly link upward move above the box's own groups.
+3. The chooser now also runs for a picture with more than 120 edges (lipid A) with the first shape only (plain vs variants: about +5 s on lipid A; corpus relayout total 5.2 s -> 9.2 s, slowest picture 0.54 -> 0.70 s).
+
+## 2. Numbers (showcases, `m8.py`, visible edges; `metrics/m_base.json` vs `m_head.json`)
+| pathway | canvas before | canvas after | edge total | crossings |
+|---|---|---|---|---|
+| sour taste | 1196x2495 | 1806x1545 | 6059 -> 5604 | 3 -> 0 |
+| lipid A | 6769x6351 | 6769x6541 | 59376 -> 60704 (+2%) | 99 -> 82 |
+| menaquinone | 2615x2412 | same | 10590 -> 10579 | 4 -> 2 |
+| ceramide | 5087x2999 | same | 14473 -> 14329 | 0 -> 0 |
+| enterobactin, ent-item6, chlorophyll, coenzyme A, furochromone | same | same | unchanged | unchanged |
+Edges through a node box: 0 everywhere (unchanged). Sour taste: no line crosses the diagram any more (renders `renders/sour-taste_before|after.png`, PathWhiz `pathwhiz/sour-taste_before|after.png`): the cytosol sits under the extracellular box it exchanges Ca++ with, the synapse beside the vesicle. Lipid A: the picture is one envelope, so only the `nest` variant applies; crossings fall 17% for +2% line length and +3% height; one long MsbA line now runs from the bottom core-lipid A to the outer membrane (open question 1).
+Corpus (97, `metrics/m_corp_c12*.json`): total crossings 55 -> 52, median canvas 3.56 M -> 3.54 M px, median edge total 2623 -> 2424, sum of edge totals 327138 -> 327659 (+0.2%). 15 files change; 11 get shorter lines, 4 longer for a smaller or squarer canvas (`_layout_cost` trade): 138 3732 -> 7588 (canvas 2490x2330 -> 3060x1984), 9 7993 -> 11050, 35 3905 -> 4593, one more small (question 2).
+
+## 3. Content check (visualization-only boundary)
+`scripts/content_check11.py` (VIS-11's, unchanged): **97 of 97 corpus identical (strict too); 8 of 8 showcases and ent-item6 identical; no record added** (`metrics/cc12_corpus*.json`, `cc_v12a.json`, `ccs_v12a.json`, `cci6_v12a.json`). Positions, sizes and paths only.
+
+## 4. PathWhiz A/B (queue, project t2pw-pwdraw, stack down afterwards)
+Base `582a27dc` vs head, 10 PWMLs (8 showcases, ent-item6, PW000779): **10/10 imported in both, success and error sets identical, created-record counts identical, 0 new error categories** (`pathwhiz/ab_base_vs_head.txt`). Screenshots before/after for sour taste, lipid A, enterobactin, ceramide in `pathwhiz/`.
+
+## 5. Part B: compound box size (experiment, left OFF)
+`scripts/refcomp.py`, `ref9.py` over PathBank's 16 reference PWMLs (visible compound locations): template 81 (200x190, structure picture) 256 uses, 244 of them at 200x190 and 12 at 200x200; template 157 (200x190) 15; template 82 (300x280, larger structure) 41; the smaller templates are 9 (100x25) 92 uses, 49/55/65 (78x78) and 42-46/59-62/85 (50x30 to 63x43). Template 9 occurs only inside protein complex visualizations (92 of 92) and shows the name without a picture; the 78x78 and 50x30 templates are the fixed icons for water, H+, ATP, NAD etc. which our writer already uses (`COMPOUND_ID_TO_TEMPLATE`). Every PathBank compound that shows a structure uses 81/157/82, i.e. the same 200x190 (or larger) our writer uses (81). The "100-125 x 78-106" medians of the spacing scan are a blend of those icons and complex labels, not a smaller structure template. **No PathBank-sized template with a structure exists, so nothing to try; decision: leave off.** (A custom size would be ignored by PathWhiz, which draws a location at its template's size.)
+
+## 6. Tests and gates
+- New: 2 tests (every record id kept; best arrangement strictly nearer to its cargo than plain: 5846 -> 4756 on the fixture).
+- Focused at `a4b7ae4f`, clean tree, queue, BW_EXIT=0, 0 survivors (`logs/foc12.log`): pwml **340**, render 49, final-payload writer 22, corpus tests 9 (byte-pinned replays; no fixture changed), all passed.
+- Final suite2: section 8.
+
+## 7. Dead ends and slips; open questions (PO)
+- First model (centre distance plus area) applied directly made ceramide +14% line length and enterobactin worse: the model's distance is not the real edge length. Hence the chooser with the real `_layout_cost`.
+- `nest` merged into `arrange` first: sour taste got worse (the variant without nest was no longer available); they are separate flags.
+- Slip: the first base replay was queued from a shell with `&` (no run_in_background); it ran as a normal queue job and finished (BW_EXIT=0). The dev loops ran through bounded_run without the heavy lock (as in VIS-11). Scratch worktree `C:/t/vis-pw12-base` (detached `582a27dc`) needs removal by the PO.
+Open questions:
+1. **Lipid A is only improved a little** (crossings 99 -> 82). The cause is that leaflet states (core-lipid A at the inner membrane's bottom edge) link to MsbA copies and to the outer membrane across the whole inner box. Options: (a) accept (chosen); (b) put each leaflet sub-box and its MsbA at the membrane edge nearest the compartment it links to (about 60 lines in `measure`/`place`, would touch the VIS-5 leaflet convention); (c) skip the nested variant for pictures above 120 edges (saves 5 s, loses the 17%).
+2. **Four corpus files get longer total lines** (138, 9, 35, one small) because `_layout_cost` prefers legibility (-ln scale) over length. Options: accept (chosen, same cost VIS-8 set); raise `LEN_W`; or require length not to grow more than 20%. Cost: VIS-8 tuning repeated.
+3. **`COMP_AREA_W` 1.5 and `COMP_PERM_MAX` 6** are untuned constants (the chooser, not the model, decides).
