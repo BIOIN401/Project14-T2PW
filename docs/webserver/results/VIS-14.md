@@ -41,8 +41,18 @@ the old nucleic-acid / interaction ones; the other two 0); `created` record coun
 Screenshots: enterobactin ovals go from "Isochorismate synthase EntC", "Enterobactin synthase component B/F/E" to
 "entC", "entB", "entF", "entE" (`enterobactin_*_zoom.png`).
 
-## 5. Gates
-See LEDGER row / report: focused 87 passed; suite2 below.
+## 5. Byte pins re-recorded (separate fixture-only commits)
+The first suite2 (tree 307d7a90) failed 3 tests in `test_equivalence_app_vs_service` (all 3 pin the recorded sour-taste
+PWML), and `test_orch768_replay_corpus[sour_taste]` failed in the extra run. Cause: only protein `gene-name` and
+`label-type` lines changed (diff in `evidence/VIS-14/rerecord/`, old pin reproduced with the writer step switched off,
+`scripts/rerecord14.py`). Same two pins VIS-9 moved, same method.
+- `f17cab46`: `tests/fixtures/equivalence/sour_taste_v2_strict.json.gz` `recorded.pwml_sha256` and `pwml_files` 25dea135...495b -> 101e1eb9...af8a, `pwml_bytes` 53554 -> 53589, `outcome.message` byte count.
+- next commit: `tests/fixtures/orch768/legs.json` and `docs/pwml_recovery_sprint/evidence/orch768_corpus_manifest.json`, leg `sour_taste_v2-strict/2026-10-24_0042` PWML sha 0d0d7db0...677f -> 4ac63225...a054, bytes 46008 -> 46025.
+No test logic edited.
+
+## 6. Gates
+Focused (new test + writer, layout, vis5, vis13): 87 passed, 0 survivors. Final suite2 and eq-app/orch768 results are in the report and
+`evidence/VIS-14/logs/` (`s2_final.log`).
 
 ## Open questions for the PO
 1. Case. PathWhiz can only show UniProt's gene symbol (lower case entC) for a UniProt protein, because the importer

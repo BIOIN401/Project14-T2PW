@@ -1,0 +1,72 @@
+2026-11-30 15:36:12.381 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-30 15:36:12.381 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-30 15:36:13.637 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:13.639 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:13.639 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:13.760 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:13.761 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:13.762 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-30 15:36:26.719 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+Traceback (most recent call last):
+  File "C:\t\vis14-work\scripts\rerecord14.py", line 16, in <module>
+    harness.replay_env(mp, fx)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "C:\t\vis14\tests\equivalence\harness.py", line 516, in replay_env
+    raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 864ee73f47202ec43cb8da831d50f1abc3be4f74  [git, worktree dirty=True]
+label                   : rr14
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis14-work/rr.sh
+cwd                     : C:\t\vis14-work
+root PID / process group: 182828 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 16.96 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 4  198924:bash.exe, 200964:bash.exe, 189832:python.exe, 201412:python.exe
+descendants terminated  : 4  189832, 198924, 200964, 201412
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis14-work/rr14.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis14  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=1
