@@ -1,0 +1,11 @@
+# T2PW_SITE is set by compose.yaml: the domain (automatic HTTPS) or ":80" (plain HTTP).
+{$T2PW_SITE:":80"} {
+	encode gzip
+	log
+	# above the app's own upload cap (60 MiB of PDFs + 1 MiB of form fields)
+	request_body {
+		max_size 64MiB
+	}
+	# Caddy trusts no client X-Forwarded-For: it replaces it with the peer address it saw.
+	reverse_proxy web:8000
+}

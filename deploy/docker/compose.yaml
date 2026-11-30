@@ -1,0 +1,67 @@
+# T2PW web server. From the repo root:
+#   docker compose -f deploy/docker/compose.yaml up -d --build
+# Host settings (shell or a .env beside this file): T2PW_DATA (REQUIRED, host data dir),
+# T2PW_ENV_FILE (secrets file outside the repo, default /etc/t2pw/secrets.env), T2PW_DOMAIN
+# (public host name -> automatic HTTPS; unset = plain HTTP), T2PW_HTTP_PORT / T2PW_HTTPS_PORT.
+# T2PW_BASE_URL is NOT set here: it lives in the secrets env file (a value here would override it).
+x-t2pw: &t2pw
+  build: {context: ../.., dockerfile: deploy/docker/Dockerfile}
+  image: t2pw-web:latest
+  restart: unless-stopped
+  env_file: ${T2PW_ENV_FILE:-/etc/t2pw/secrets.env}
+  volumes: ["${T2PW_DATA:?set T2PW_DATA to the host data directory}:/data"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: &log {driver: json-file, options: {max-size: "10m", max-file: "5"}}
+  environment:
+    T2PW_DB: /data/jobs.sqlite
+    T2PW_WORK_ROOT: /data/work
+    T2PW_RATE_LIMIT: ${T2PW_RATE_LIMIT:-2}
+    T2PW_MAX_QUEUED: ${T2PW_MAX_QUEUED:-5}
+    # ONE trust layer for the client address: uvicorn (web command below) accepts X-Forwarded-For
+    # only from caddy's pinned address. The app itself trusts no proxy, so it keys the rate limit on
+    # the address uvicorn resolved.
+    T2PW_TRUSTED_PROXIES: ""
+    # Product settings (PO rulings 2026-11-19 / 11-24 / 11-26), same as deploy/local/start.sh.
+    T2PW_EXTRACTION_DRAWS: "3"
+    T2PW_LLM_MODEL: ${T2PW_LLM_MODEL:-google/gemma-4-31b-it}
+    T2PW_REACTION_VERIFIER: "1"
+    T2PW_KEEP_RAW_LLM: "1"
+    T2PW_RESULT_RENDER: pathbank
+    T2PW_STRUCTURE_CACHE: /data/structcache
+    T2PW_PATHBANK_INDEX: /data/pathbank_index.sqlite
+    T2PW_PATHBANK_FILES: /data/pathbank-mirror
+
+services:
+  web:
+    <<: *t2pw
+    mem_limit: 1g
+    command: python -m uvicorn --factory t2pw_container:create_app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips 172.29.88.2
+  worker:
+    <<: *t2pw
+    # ASSUMPTION (no measured peak yet): one pipeline job fits in 4 GB. Raise it if a job is OOM-killed
+    # (the item then ends as a crash). One worker per database; the only heavy job on the host.
+    mem_limit: ${T2PW_WORKER_MEM:-4g}
+    command: python -m t2pw.web.worker --db /data/jobs.sqlite --work-root /data/work --run-fn ${T2PW_RUN_FN:-t2pw_container:run_pathway} --poll 5
+    stop_grace_period: 30s
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [web]
+    ports: ["${T2PW_HTTP_PORT:-80}:80", "${T2PW_HTTPS_PORT:-443}:443"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    logging: *log
+    networks: {default: {ipv4_address: 172.29.88.2}}
+    environment:
+      T2PW_SITE: ${T2PW_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+networks:
+  default:
+    name: t2pw
+    ipam: {config: [{subnet: 172.29.88.0/24, ip_range: 172.29.88.128/25}]}  # dynamic addresses come from .128+, so caddy keeps .2
+volumes:
+  caddy_data:

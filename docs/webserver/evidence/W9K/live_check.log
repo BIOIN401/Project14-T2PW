@@ -1,0 +1,77 @@
+ Container t2pw-w9k-caddy-1 Creating 
+ Container t2pw-w9k-caddy-1 Created 
+ Container t2pw-w9k-worker-1 Starting 
+ Container t2pw-w9k-web-1 Starting 
+ Container t2pw-w9k-worker-1 Started 
+ Container t2pw-w9k-web-1 Started 
+ Container t2pw-w9k-caddy-1 Starting 
+ Container t2pw-w9k-caddy-1 Started 
+NAME                IMAGE             COMMAND                  SERVICE   CREATED              STATUS              PORTS
+t2pw-w9k-caddy-1    caddy:2           "caddy run --config …"   caddy     About a minute ago   Up About a minute   0.0.0.0:8890->80/tcp, [::]:8890->80/tcp, 0.0.0.0:8453->443/tcp, [::]:8453->443/tcp
+t2pw-w9k-web-1      t2pw-web:latest   "python -m uvicorn -…"   web       About a minute ago   Up About a minute   8000/tcp
+t2pw-w9k-worker-1   t2pw-web:latest   "python -m t2pw.web.…"   worker    About a minute ago   Up About a minute   8000/tcp
+/ -> 200
+/help -> 200
+/about -> 200
+/examples -> 200
+--- smart search (GET /search?q=TCA cycle)
+200 3366
+      5 PW000779
+      1 TCA Cycle (PathBank)
+--- pathbank page
+200 2911
+<img class="figure__img" src="/pathbank/PW000779/diagram" alt="PathBank diagram of TCA Cycle">
+diagram 200 image/svg+xml 0
+--- submit
+HTTP 303 -> http://localhost:8890/job/b00482c944cb4fca8bc2ca7db798e9f5
+--- F2: spoofed X-Forwarded-For through caddy
+INFO:     172.29.88.128:0 - "GET /about HTTP/1.1" 200 OK
+INFO:     172.29.88.128:0 - "GET /about HTTP/1.1" 200 OK
+spoofed address seen by the app: 0
+--- F1: T2PW_BASE_URL reaches the containers from the env file
+https://dummy.example.org
+https://dummy.example.org
+--- F4: hardening as applied
+/t2pw-w9k-web-1 capdrop=[ALL] capadd=[] secopt=[no-new-privileges:true] mem=1073741824 log=json-filemap[max-file:5 max-size:10m]
+/t2pw-w9k-worker-1 capdrop=[ALL] capadd=[] secopt=[no-new-privileges:true] mem=4294967296 log=json-filemap[max-file:5 max-size:10m]
+/t2pw-w9k-caddy-1 capdrop=[ALL] capadd=[CAP_NET_BIND_SERVICE] secopt=[no-new-privileges:true] mem=0 log=json-filemap[max-file:5 max-size:10m]
+subnet 172.29.88.0/24
+--- caddy access log (last line)
+{"level":"info","ts":1796006565.8266485,"logger":"http.log.access","msg":"handled request","request":{"remote_ip":"172.29.88.128","remote_port":"50312","client_ip":"172.29.88.128","proto":"HTTP/1.1","method":"GET","host":"localhost:8890","uri":"/about","headers":{"Accept":["*/*"],"X-Forwarded-For":["1.2.3.4"],"X-Real-Ip":["5.6.7.8"],"User-Agent":["curl/8.9.0"]}},"bytes_read":0,"user_id":"","durati
+--- web logs
+web-1  | INFO:     172.29.88.128:0 - "GET /help HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "GET /about HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "GET /examples HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "GET /search?q=TCA+cycle HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "GET /pathbank/PW000779 HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "GET /pathbank/PW000779/diagram HTTP/1.1" 200 OK
+web-1  | INFO:     172.29.88.128:0 - "POST /search/run HTTP/1.1" 303 See Other
+web-1  | INFO:     172.29.88.128:0 - "GET /about HTTP/1.1" 200 OK
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : w9k-live3
+command                 : C:\Program Files\Git\bin\bash.exe docs/webserver/evidence/W9K/live_check.sh
+cwd                     : C:\t\ws-w9k
+root PID / process group: 132752 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 67.91 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 44  132772:bash.exe, 132508:bash.exe, 132712:bash.exe, 132732:curl.exe, 133080:bash.exe, 132976:bash.exe, 132156:bash.exe, 132864:bash.exe, 132208:bash.exe, 132068:bash.exe, 132244:bash.exe, 132660:curl.exe, 133816:bash.exe, 133840:curl.exe, 133448:bash.exe, 133468:sleep.exe, 132548:bash.exe, 113788:bash.exe, 133608:curl.exe, 133028:bash.exe, 134108:sleep.exe, 133312:bash.exe, 133648:curl.exe, 133948:curl.exe, 133952:bash.exe, 133656:bash.exe, 133128:sleep.exe, 134112:bash.exe, 133844:curl.exe, 134004:bash.exe, 131812:bash.exe, 106532:curl.exe, 131268:bash.exe, 133712:bash.exe, 132384:bash.exe, 133144:curl.exe, 133436:bash.exe, 133900:curl.exe, 130688:bash.exe, 132132:bash.exe, 132684:env.exe, 119832:bash.exe, 134836:bash.exe, 134904:env.exe
+descendants terminated  : 44  106532, 113788, 119832, 130688, 131268, 131812, 132068, 132132, 132156, 132208, 132244, 132384, 132508, 132548, 132660, 132684, 132712, 132732, 132772, 132864, 132976, 133028, 133080, 133128, 133144, 133312, 133436, 133448, 133468, 133608, 133648, 133656, 133712, 133816, 133840, 133844, 133900, 133948, 133952, 134004, 134108, 134112, 134836, 134904
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/w9k-data/ev/live3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W9K-impl  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

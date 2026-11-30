@@ -1,0 +1,53 @@
+ Container t2pw-w9k-caddy-1 Starting 
+ Container t2pw-w9k-worker-1 Started 
+ Container t2pw-w9k-caddy-1 Started 
+--- submit
+HTTP/1.1 303 See Other
+Location: /job/4fd631b796234965905235072e1bf3b4
+worker=7 child=14 grandchild=16
+{'7': 'alive', '14': 'alive', '16': 'alive'}
+--- A: SIGTERM to the worker (what docker stop sends)
+{'7': 'gone', '14': 'gone', '16': 'gone'}
+[(1, 'running', 1, None, None)]
+[(1, 1, None, None, None)]
+1
+--- restart worker (recover_running)
+ Container t2pw-w9k-worker-1 Started 
+[(1, 'running', 2, None, None)]
+[(1, 1, 'error', 'crash', 'the worker stopped while this item was running (attempt 1); marked as a crash when the worker started again'), (1, 2, None, None, None)]
+attempt 2: worker=7 child=8 grandchild=10
+{'7': 'alive', '8': 'alive', '10': 'alive'}
+--- B: SIGKILL to the worker (crash)
+{'7': 'gone', '8': 'gone', '10': 'gone'}
+0 sleeper processes
+--- final state
+[(1, 'running', 2, None, None)]
+[(1, 1, 'error', 'crash', 'the worker stopped while this item was running (attempt 1); marked as a crash when the worker started again'), (1, 2, None, None, None)]
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : w9k-stop2
+command                 : C:\Program Files\Git\bin\bash.exe docs/webserver/evidence/W9K/stop_path.sh
+cwd                     : C:\t\ws-w9k
+root PID / process group: 168536 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 119.98 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 45  172028:bash.exe, 170860:bash.exe, 171052:rm.exe, 172820:bash.exe, 172872:env.exe, 171016:curl.exe, 172068:bash.exe, 169676:bash.exe, 171280:curl.exe, 171672:bash.exe, 172380:curl.exe, 172580:bash.exe, 166308:bash.exe, 168056:bash.exe, 168288:bash.exe, 168080:bash.exe, 173032:curl.exe, 168764:bash.exe, 172024:bash.exe, 167948:sleep.exe, 171916:bash.exe, 167420:curl.exe, 168504:bash.exe, 173052:bash.exe, 148740:bash.exe, 173112:bash.exe, 173940:bash.exe, 173980:curl.exe, 173556:bash.exe, 173800:bash.exe, 172256:curl.exe, 173388:bash.exe, 170504:sleep.exe, 172804:bash.exe, 170320:bash.exe, 173788:bash.exe, 174112:bash.exe, 174552:bash.exe, 172192:bash.exe, 175672:bash.exe, 175264:bash.exe, 175240:bash.exe, 175804:bash.exe, 175156:bash.exe, 175716:bash.exe
+descendants terminated  : 45  148740, 166308, 167420, 167948, 168056, 168080, 168288, 168504, 168764, 169676, 170320, 170504, 170860, 171016, 171052, 171280, 171672, 171916, 172024, 172028, 172068, 172192, 172256, 172380, 172580, 172804, 172820, 172872, 173032, 173052, 173112, 173388, 173556, 173788, 173800, 173940, 173980, 174112, 174552, 175156, 175240, 175264, 175672, 175716, 175804
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/w9k-data/ev/stop2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=W9K-impl  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
