@@ -384,3 +384,22 @@ it waited and was stopped by its task id within two minutes; no python process l
 
 suite2 on the clean tree at docs head `0049e028` (code `27df85ec`; `logs/suite13d.log`, `git status` empty): SMOKE **511**;
 golden seams **2 / 8 / 4 / 24**; equivalence **8 / 14 / 6**; vision **370 + 1 skipped**; web **85**; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
+
+## 10. Review verdicts and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (opus), two rounds. Round 1 on `f2120ca3`: **CHANGES_REQUESTED**. F1, blocking: "short name not among PathBank synonyms" also refused correct abbreviations (Gln 500, Pro 106, Man 111, S1P 188, aKG 134, ACP 104621, plus duplicate rows of Arg, Orn, cAMP, CoA, PRPP), shown by a queued probe. F2 to F4 were notes. Fixed in `27df85ec` (section 9).
+- Round 2 on `ed492642`: **APPROVE WITH NOTES**. The probe was re-run (`rev13-probe2`, BW_EXIT 0, 0 survivors): all round-1 rows are kept, and an old-format list fails closed. The A/B is byte-identical to round 0: 30 removed, 0 added, 0 changed, 0 right ids lost.
+- Merged as `d95b7d15` = webserver/refactor `694d4746` + `vis/mapping-ids` `ed492642`, with no conflicts, in the detached worktree `C:/t/merge-vis13`. `git diff 0049e028 d95b7d15 -- . ':!docs'` is empty, so the merge tree's code equals the tree suite2 passed on (`logs/suite13d.log`: SMOKE 511, golden seams 2/8/4/24, equivalence 8/14/6, vision 370 + 1 skipped, web 85, BW_EXIT 0, 0 survivors). No separate post-merge run, as with the R5, VIS-10 and VIS-12 precedent.
+- Orchestrator decision (N2): ACP in the tie shape is refused. Two different non-curated rows share the generated short name "ACP", and the base's pick depended on candidate order. That is a genuinely ambiguous id, not a correct-id loss. The PO confirms or overrides this as open question 8 below.
+
+### Open questions added at merge (reviewer round 2 notes)
+
+7. **(N1) Curated rows still matched on a wrong short name.** Curated rows are exempt before the owned and tie checks run, so these wrong ids are still written, as they were by the base (no regression):
+   - `G6P` -> 969 glucosamine 6-phosphate or 43030 gluconate 6-phosphate, with the 3-row G6P tie held
+   - `F6P` -> 41456 fructoselysine 6-phosphate
+   - `Glu` -> 395 alpha-D-glucose, with L-glutamate held as the tie
+   - `MAG` -> 40622 mycophenolic acid glucuronide
+   
+   G6P, F6P and Glu are common in glycolysis texts. Option (a): "owned, or a held tie, overrides curated". It touches 46 rows that are owned and curated and 252 that are shared and curated, and each needs an eye check before it could ship, because S1P (curated and shared) would be lost in the tie shape. Cost: one implementer round plus an eye audit of about 300 rows. Option (b): leave as is. Recommendation: (a), as the next mapping task.
+8. **(N2) ACP tie shape.** Refused, per the orchestrator decision above. Confirm, or rule that the base's order-dependent pick should be kept.
+9. **(N3) "Different compound" needs a shared id type.** Two rows that share no id type (no ids at all, or HMDB only against KEGG only) count as the same compound, so the wrong row is kept. This is the same as the base. The fix needs a name or formula fallback, which would be a follow-up.
