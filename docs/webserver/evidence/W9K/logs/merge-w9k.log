@@ -1,0 +1,93 @@
+HEAD 7891bda424ea3ee9b166239694f4a9848029522c
+STATUS_BEGIN
+STATUS_END
+== tree C:/t/merge-w11
+HEAD 7891bda424ea3ee9b166239694f4a9848029522c
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 49.56s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.17s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 43.66s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.39s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 40.23s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.12s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.69s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.46s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.11s
+EXIT_vision=0
+== web
+T2PW: C:\t\merge-w11\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 5.85s
+EXIT_web=0
+SUITE_DONE
+== glue
+1 passed in 0.44s
+EXIT_glue=0
+MERGE_W9K_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : merge-w9k
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/merge_w9k_inner.sh
+cwd                     : c:\t\merge-w11
+root PID / process group: 261348 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 324.50 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 85  260456:bash.exe, 261428:bash.exe, 261108:git.exe, 261884:bash.exe, 256708:bash.exe, 261680:bash.exe, 260704:bash.exe, 260708:git.exe, 260712:bash.exe, 261220:bash.exe, 261260:python.exe, 261872:python.exe, 253956:python.exe, 262456:python.exe, 261152:python.exe, 262536:python.exe, 262488:python.exe, 262596:python.exe, 262804:python.exe, 262836:python.exe, 260404:git.exe, 260876:git.exe, 181180:python.exe, 262712:bash.exe, 262760:bash.exe, 261448:python.exe, 253808:bash.exe, 255752:python.exe, 263080:python.exe, 258304:git.exe, 262272:python.exe, 262880:python.exe, 260544:python.exe, 263108:python.exe, 263136:git.exe, 257304:python.exe, 262744:python.exe, 257972:python.exe, 262684:python.exe, 258636:python.exe, 260376:python.exe, 263336:python.exe, 263356:python.exe, 263724:python.exe, 263800:python.exe, 264116:python.exe, 264140:python.exe, 258564:python.exe, 259352:python.exe, 263748:bash.exe, 184652:python.exe, 246160:python.exe, 262560:bash.exe, 261700:python.exe, 261748:tail.exe, 265224:bash.exe, 265252:bash.exe, 265276:python.exe, 184416:python.exe, 259500:python.exe, 258696:python.exe, 259608:bash.exe, 260120:python.exe, 260172:python.exe, 264824:bash.exe, 266060:python.exe, 258400:python.exe, 259872:bash.exe, 265556:python.exe, 262992:git.exe, 250540:python.exe, 258008:python.exe, 242260:python.exe, 262396:bash.exe, 265284:python.exe, 260244:python.exe, 262672:python.exe, 261184:python.exe, 265924:python.exe, 256716:python.exe, 265752:python.exe, 253884:python.exe, 259772:python.exe, 258288:bash.exe, 262548:grep.exe
+descendants terminated  : 85  181180, 184416, 184652, 242260, 246160, 250540, 253808, 253884, 253956, 255752, 256708, 256716, 257304, 257972, 258008, 258288, 258304, 258400, 258564, 258636, 258696, 259352, 259500, 259608, 259772, 259872, 260120, 260172, 260244, 260376, 260404, 260456, 260544, 260704, 260708, 260712, 260876, 261108, 261152, 261184, 261220, 261260, 261428, 261448, 261680, 261700, 261748, 261872, 261884, 262272, 262396, 262456, 262488, 262536, 262548, 262560, 262596, 262672, 262684, 262712, 262744, 262760, 262804, 262836, 262880, 262992, 263080, 263108, 263136, 263336, 263356, 263724, 263748, 263800, 264116, 264140, 264824, 265224, 265252, 265276, 265284, 265556, 265752, 265924, 266060
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/merge-w9k.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=orch  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

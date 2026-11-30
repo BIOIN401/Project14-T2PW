@@ -58,3 +58,25 @@ PO answers: the PO picks host and size; the PathBank bundle stays bind-mounted (
 
 ## Gate: suite2 at final head
 `suite2.sh C:/t/ws-w9k w9k` through the queue on a clean tree at `ef7b0098`: SMOKE 511 passed; other chunks 2, 8, 4, 24, 8, 14, 6 passed, 370 passed / 1 skipped, 85 passed; no failures; BW_EXIT=0, 0 survivors (`evidence/W9K/suite2.log`). The earlier "not run" note is superseded.
+
+## Review verdicts and merge (orchestrator, 2026-11-30)
+
+- PO answers (2026-11-30): the PO picks the host and its size; the PathBank data bundle stays separate (bind-mounted).
+- Independent security review (ws-reviewer, opus) on `a2787c3a`: **CHANGES_REQUESTED**. F1 (blocking) compose
+  `environment:` blanked `T2PW_BASE_URL` from the env file (no job emails, host-less links); F2 (blocking) every client
+  reached the app as the docker gateway, so all visitors would share one rate-limit key, and two trust layers were too
+  wide; notes F3 Caddy 60MB < app cap, F4 no log rotation / cap_drop / no-new-privileges / memory limits, F5
+  `T2PW_DATA` default, F6 search claim not in evidence, F7 runbook wording, F8 whole `data/` copied into the image.
+- Fix round `8e661289`, `331585cb` (docs head `bd6aa71e`); re-review: **APPROVE WITH NOTES**. Single trust layer
+  (uvicorn trusts only Caddy's pinned address; a spoofed X-Forwarded-For never reached the app); the real public client
+  IP can only be proven on the Linux host (DEPLOY.md section 5, a go-live step). The one `diagram 200 ... 0` line was a
+  test-script artifact (`MSYS_NO_PATHCONV` with `curl -o /dev/null`), not a product race: the mirror SVG is served as
+  a static file and the PNG render is written to a temp file and renamed.
+- Notes left open: N1 access logs keep client IPs and job URLs (the job URL is the user's credential) up to 50 MB per
+  container: **PO question**, keep or drop per-request logs; N2 fixed network name `t2pw`; N3 one secrets file for
+  web and worker, 4 GB worker cap unmeasured, SIGTERM leaves an item `running` until the worker restarts; N4 the
+  live-check script's `MSYS_NO_PATHCONV`.
+- Merged into `webserver/refactor` as `7891bda4` (`--no-ff`, branch head `bd6aa71e`) on top of the W11 merge
+  `f8fab2d8`, in `C:/t/merge-w11`. Gates on the merge result, clean tree (`logs/merge-w9k.log`, script
+  `logs/merge_w9k_inner.sh`): SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 370 + 1 skip, web 85, container
+  glue 1; BW_EXIT 0, 0 survivors.
