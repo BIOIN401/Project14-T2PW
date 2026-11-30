@@ -616,7 +616,7 @@ def _pathbank_svg(pwml_path: Optional[Path], deadline: Optional[float] = None) -
     import logging
     try:
         from t2pw.render import pathbank
-        svg = pathbank.render_pwml(pwml_path, "svg", structure_budget_s=0)
+        svg = pathbank.render_svg(pwml_path, structure_budget_s=0)
     except Exception:  # noqa: BLE001 - the picture never fails a job
         logging.getLogger(__name__).warning("SVG render of %s failed; keeping the PNG", Path(pwml_path).name, exc_info=True)
         return None

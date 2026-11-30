@@ -525,8 +525,8 @@ def output_scale(width: float, height: float, max_px: Optional[int] = None) -> f
     return min(scale, (max_px or MAX_PX) / longest)
 
 
-def render_pwml(pwml_path, fmt: str = "png", max_px: Optional[int] = None, *,
-                structure_budget_s: Optional[float] = None) -> bytes:
+def _render(pwml_path, fmt: str = "png", max_px: Optional[int] = None, *,
+             structure_budget_s: Optional[float] = None) -> bytes:
     """Render the PWML at ``pwml_path`` as PNG or SVG bytes (SVG text as outlines), cropped to what is drawn.
 
     The scale is ``output_scale``: labels stay readable on wide pathways, and the longest side is at most ``max_px``
@@ -566,5 +566,19 @@ def render_pwml(pwml_path, fmt: str = "png", max_px: Optional[int] = None, *,
     with rc_context({"svg.fonttype": "path"}):
         fig.savefig(buf, format=fmt, dpi=72 * output_scale(width, height, max_px), facecolor=BACKGROUND)
     if fmt == "svg":  # matplotlib sizes an SVG in pt; say px so a browser shows it as large as the PNG (1 px per unit)
-        return re.sub(r'(<svg [^>]*?width="[\d.]+)pt(" height="[\d.]+)pt"', r'\1px\2px"', buf.getvalue().decode("utf-8"), count=1).encode("utf-8")
+        svg = re.sub(r'(<svg [^>]*?width="[\d.]+)pt(" height="[\d.]+)pt"', r'\1px\2px"', buf.getvalue().decode("utf-8"), count=1)
+        # matplotlib also writes each label as a comment (<!-- Glycerate -->) beside its outlines: drop them, no name stays in the file
+        return re.sub(r"<!--.*?-->\s*", "", svg, flags=re.S).encode("utf-8")
     return buf.getvalue()
+
+
+def render_pwml(pwml_path, fmt: str = "png", max_px: Optional[int] = None, *,
+                structure_budget_s: Optional[float] = None) -> bytes:
+    """Render the PWML at ``pwml_path`` as PNG or SVG bytes (SVG text as outlines), cropped to what is drawn.
+    See ``_render`` for the scale, the structure pictures and the budget."""
+    return _render(pwml_path, fmt, max_px, structure_budget_s=structure_budget_s)
+
+
+def render_svg(pwml_path, max_px: Optional[int] = None, *, structure_budget_s: Optional[float] = None) -> bytes:
+    """W12: the SVG of ``render_pwml``. A separate entry point so the service's PNG render stays the one ``render_pwml`` call."""
+    return _render(pwml_path, "svg", max_px, structure_budget_s=structure_budget_s)

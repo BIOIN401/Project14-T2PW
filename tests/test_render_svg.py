@@ -39,7 +39,9 @@ def test_svg_is_outlined_px_sized_and_self_contained(mini):
     assert abs(float(root.get("width")[:-2]) / png.width - 1) < 0.01
     assert abs(float(root.get("height")[:-2]) / png.height - 1) < 0.01
     hrefs = re.findall(r'href="([^"]*)"', svg)
-    assert hrefs and all(x.lstrip().startswith("data:") for x in hrefs)  # the mitochondrion art is embedded, nothing is fetched
+    assert any(x.lstrip().startswith("data:") for x in hrefs)  # the mitochondrion art is embedded
+    assert all(x.lstrip().startswith(("data:", "#")) for x in hrefs)  # glyph <use> refs are in-file; nothing is fetched
+    assert "<!--" not in svg  # matplotlib's per-label comments (they carry the name text) are removed
 
 
 def test_hostile_names_cannot_reach_the_svg(tmp_path, no_network):  # noqa: F811
@@ -48,7 +50,7 @@ def test_hostile_names_cannot_reach_the_svg(tmp_path, no_network):  # noqa: F811
     tags = {e.tag.rsplit("}", 1)[-1] for e in root.iter()}
     assert not tags & {"script", "text", "foreignObject", "a", "iframe"}
     assert "alert" not in s and "evil.example" not in s and "<script" not in s
-    assert all(x.startswith("data:") for x in re.findall(r'href="([^"]*)"', s))
+    assert all(x.startswith(("data:", "#")) for x in re.findall(r'href="([^"]*)"', s))
 
 
 def test_too_big_svg_falls_back_to_the_png(mini, monkeypatch, caplog):
