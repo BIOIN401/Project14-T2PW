@@ -58,3 +58,24 @@ Code commit `a2e0e860` (`layout.py`, `tests/test_pwml_vis12_compartments.py`).
 - **Re-run (queue, `run_in_background`):** corpus 97 content check identical (strict too), 9 showcases identical, no record added (`metrics/cc12r_*`); showcase metrics identical to the last head (`m_v12r.json` = `m_head.json`), so no PathWhiz re-run (outputs unchanged). Focused at `a2e0e860`, clean tree, BW_EXIT=0 (`logs/foc12r.log`): pwml 343, render 54, final-payload writer 22, corpus tests 9.
 - **Slip:** I ran `git pull` on the branch, which merged `webserver/refactor` (`2d695f57`, W12 + records) into it as `77385ca6` before the fix commit. Left in (a non-destructive merge, no force push); the branch diff against `origin/webserver/refactor` is only the VIS-12 files. The post-fix gates therefore also cover the W12 merge.
 - **Final suite2 after the review fixes** (`logs/suite12r.log`), HEAD `bbbca583` (code `a2e0e860`), clean tree, queue, 0 survivors, BW_EXIT=0: SMOKE **511**; golden 2 / 8 / 4 / 24; equivalence 8 / 14 / 6; vision 370 passed + 1 skipped; web 85.
+
+## 10. Review verdicts and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (sonnet, read-only) on `4b5d9245`: **CHANGES_REQUESTED**. F1 (blocking) corpus file 138
+  regressed visibly (longest edges 358/470 -> 1919/2091 px on a 3060-wide canvas, total +103%; file 9 +38%) because
+  `_layout_cost` does not penalise single long lines; F2 (blocking) no bound on the chooser for very large pathways
+  (up to 7 full layouts); notes F3 nest order, F4 label size at 1100 px falls in some files, F5 thin tests, F6 a
+  swallowed exception. Part B finding reproduced (PathBank's structure template 81 is 200x190; leaving box size alone
+  is justified).
+- Fix round `a2e0e860` (docs head `eb24c0c7`): 20% edge-total cap on placement variants (`COMP_LEN_GROWTH`; files
+  138 and 9 byte-identical to base again), edge-count cap above 120 edges, determinism / never-costlier / length-cap
+  tests, debug logging. The implementer's `git pull` merged `webserver/refactor` @ `2d695f57` into the branch as
+  `77385ca6` (left in; no force push). Re-review: **APPROVE WITH NOTES** (the length-cap test's `or` makes it weak;
+  no measured case above 120 edges with several roots, the bound is from the code).
+- F4 goes to the PO: labels at 1100 px width fall in 3 corpus files (119: 7.1 -> 3.9 px; 10: 11.0 -> 7.3; 151:
+  9.8 -> 6.7). Orchestrator's recommendation: accept, since the W11 viewer zooms.
+- Merged into `webserver/refactor` as `4fe10719` (`--no-ff`, branch head `eb24c0c7`). `git diff bbbca583 4fe10719 --
+  . ':!docs'` is empty, so the merge tree's code equals the tree that passed suite2 at `bbbca583` (SMOKE 511, golden
+  2/8/4/24, equivalence 8/14/6, vision 370 + 1 skip, web 85, BW_EXIT 0, 0 survivors) and the focused run at
+  `a2e0e860` (pwml 343, render 54, final-payload writer 22, corpus tests 9); no separate post-merge run (precedent:
+  R5, VIS-10).
