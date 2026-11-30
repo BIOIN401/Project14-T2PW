@@ -381,3 +381,6 @@ No fixture re-recorded, no existing test edited. suite2 re-run on the clean tree
 
 Slip (round 1): while reading a file I typed one `python -I -` with stdin from `/dev/null` (the FIRST RULE pattern);
 it waited and was stopped by its task id within two minutes; no python process left (checked by command line).
+
+suite2 on the clean tree at docs head `0049e028` (code `27df85ec`; `logs/suite13d.log`, `git status` empty): SMOKE **511**;
+golden seams **2 / 8 / 4 / 24**; equivalence **8 / 14 / 6**; vision **370 + 1 skipped**; web **85**; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
