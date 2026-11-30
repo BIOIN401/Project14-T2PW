@@ -1,0 +1,99 @@
+HEAD 2ea19c7ac03459a930a26ce3377236197768e95c
+STATUS_BEGIN
+STATUS_END
+== tree C:/t/merge-w12
+HEAD 2ea19c7ac03459a930a26ce3377236197768e95c
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 56.04s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.35s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.66s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.40s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 38.91s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.27s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 58.06s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.01s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 16.45s
+EXIT_vision=0
+== web
+T2PW: C:\t\merge-w12\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.17s
+EXIT_web=0
+SUITE_DONE
+== pwml
+369 passed in 11.75s
+EXIT_pwml=0
+== render
+54 passed in 8.31s
+EXIT_render=0
+== service
+430 passed in 54.96s
+EXIT_service=0
+MERGE_W12_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 582a27dc9d5c1a7129f8f236e7499be27b07286b  [git, worktree dirty=True]
+label                   : merge-w12
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/merge_w12_inner.sh
+cwd                     : c:\t\merge-w12
+root PID / process group: 350884 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 412.14 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 97  353144:bash.exe, 415256:bash.exe, 414752:bash.exe, 409316:bash.exe, 413260:bash.exe, 416032:bash.exe, 416452:mkdir.exe, 416640:bash.exe, 352380:bash.exe, 414364:git.exe, 407604:bash.exe, 414084:python.exe, 416212:python.exe, 399752:python.exe, 402492:python.exe, 398188:python.exe, 405456:python.exe, 414860:python.exe, 416260:python.exe, 417648:python.exe, 416772:python.exe, 417236:git.exe, 351696:bash.exe, 416044:python.exe, 416304:tail.exe, 417328:bash.exe, 417448:python.exe, 342120:bash.exe, 412992:python.exe, 417440:python.exe, 351136:git.exe, 356188:git.exe, 410472:python.exe, 417748:python.exe, 380248:python.exe, 416900:python.exe, 416556:git.exe, 349024:python.exe, 367504:python.exe, 403492:python.exe, 416268:python.exe, 408516:python.exe, 412636:python.exe, 414384:python.exe, 416908:python.exe, 414912:python.exe, 417176:python.exe, 347480:python.exe, 417076:python.exe, 364228:python.exe, 404220:python.exe, 416888:bash.exe, 417532:bash.exe, 411380:python.exe, 416068:python.exe, 416832:bash.exe, 415284:bash.exe, 416140:python.exe, 418652:python.exe, 416672:python.exe, 418052:python.exe, 419420:bash.exe, 419456:python.exe, 419520:python.exe, 398404:python.exe, 410296:python.exe, 415460:bash.exe, 417824:bash.exe, 419560:bash.exe, 409228:python.exe, 409484:tail.exe, 411544:bash.exe, 417904:bash.exe, 418960:python.exe, 417092:git.exe, 416864:python.exe, 419212:python.exe, 416180:python.exe, 419480:python.exe, 420660:bash.exe, 420692:python.exe, 420712:python.exe, 420092:python.exe, 420108:python.exe, 420452:python.exe, 420488:python.exe, 420304:python.exe, 420324:python.exe, 420704:python.exe, 420832:python.exe, 420076:bash.exe, 420004:bash.exe, 419120:timeout.exe, 420728:bash.exe, 420788:bash.exe, 420644:bash.exe, 420652:bash.exe
+descendants terminated  : 97  342120, 347480, 349024, 351136, 351696, 352380, 353144, 356188, 364228, 367504, 380248, 398188, 398404, 399752, 402492, 403492, 404220, 405456, 407604, 408516, 409228, 409316, 409484, 410296, 410472, 411380, 411544, 412636, 412992, 413260, 414084, 414364, 414384, 414752, 414860, 414912, 415256, 415284, 415460, 416032, 416044, 416068, 416140, 416180, 416212, 416260, 416268, 416304, 416452, 416556, 416640, 416672, 416772, 416832, 416864, 416888, 416900, 416908, 417076, 417092, 417176, 417236, 417328, 417440, 417448, 417532, 417648, 417748, 417824, 417904, 418052, 418652, 418960, 419120, 419212, 419420, 419456, 419480, 419520, 419560, 420004, 420076, 420092, 420108, 420304, 420324, 420452, 420488, 420644, 420652, 420660, 420692, 420704, 420712, 420728, 420788, 420832
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/merge-w12.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=orch  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
