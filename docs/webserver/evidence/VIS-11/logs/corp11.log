@@ -1,0 +1,32 @@
+EXIT_replay97=0
+CORPUS_DONE c11base
+EXIT_replay97=0
+CORPUS_DONE c11head
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : corp11
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw11-work/corp11.sh
+cwd                     : C:\t\vis-pw11-work
+root PID / process group: 103984 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 4800 s
+duration                : 66.96 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 17  125872:bash.exe, 98572:python.exe, 126912:bash.exe, 127148:bash.exe, 127152:bash.exe, 127200:python.exe, 127220:bash.exe, 123984:bash.exe, 127048:git.exe, 100220:bash.exe, 120564:bash.exe, 122760:bash.exe, 125992:bash.exe, 98208:python.exe, 125744:python.exe, 119520:git.exe, 128368:bash.exe
+descendants terminated  : 17  98208, 98572, 100220, 119520, 120564, 122760, 123984, 125744, 125872, 125992, 126912, 127048, 127148, 127152, 127200, 127220, 128368
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw11-work/corp11.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis11  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

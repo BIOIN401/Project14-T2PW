@@ -1,0 +1,53 @@
+[pwi] starting rails server in the container
+[pwi] OK      126.2s  ref_PW000779.pwml  errors=3
+[pwi] OK       60.3s  v5_ceramide-sphingolipid.pwml  errors=1
+[pwi] OK      198.1s  v5_chlorophyll.pwml  errors=15
+[pwi] OK       98.5s  v5_coenzyme-a.pwml  errors=0
+[pwi] OK       84.3s  v5_ent-item6.pwml  errors=1
+[pwi] OK       85.2s  v5_enterobactin.pwml  errors=0
+[pwi] OK       22.1s  v5_furochromone.pwml  errors=0
+[pwi] OK      104.2s  v5_lipid-a.pwml  errors=22
+[pwi] OK       57.4s  v5_menaquinone.pwml  errors=0
+[pwi] OK       25.8s  v5_sour-taste.pwml  errors=7
+[pwi] summary: {"files": 10, "success_true": 10, "success_true_no_errors": 4, "success_false": 0, "total_seconds": 862.1}
+EXIT_import=0
+ Container t2pw-pwdraw-app-1 Stopping 
+ Container t2pw-pwdraw-app-1 Stopped 
+ Container t2pw-pwdraw-app-1 Removing 
+ Container t2pw-pwdraw-app-1 Removed 
+ Container t2pw-pwdraw-db-1 Stopping 
+ Container t2pw-pwdraw-db-1 Stopped 
+ Container t2pw-pwdraw-db-1 Removing 
+ Container t2pw-pwdraw-db-1 Removed 
+ Network t2pw-pwdraw_default Removing 
+ Network t2pw-pwdraw_default Removed 
+STACK_DOWN rc=0
+PWAB_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : pw11a
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-pw8-work/scripts/pwab8.sh v11a pa11
+cwd                     : C:\t\vis-pw11-work
+root PID / process group: 212988 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 2728.18 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 124  213492:bash.exe, 216092:bash.exe, 216196:bash.exe, 177716:cp.exe, 212136:bash.exe, 169780:cp.exe, 211060:bash.exe, 175788:cp.exe, 215792:bash.exe, 211388:ls.exe, 214128:bash.exe, 217924:bash.exe, 217948:python.exe, 217960:python.exe, 218040:docker.exe, 217528:docker-compose.exe, 218088:docker.exe, 217392:docker-compose.exe, 213896:docker.exe, 218028:docker-compose.exe, 217424:docker-compose.exe, 218044:docker.exe, 217588:docker-compose.exe, 217616:docker-compose.exe, 217744:docker.exe, 217728:docker-compose.exe, 216656:docker.exe, 218032:docker-compose.exe, 215008:docker-compose.exe, 211496:python.exe, 220612:python.exe, 216868:node.exe, 209600:chrome-headless-shell.exe, 219672:chrome-headless-shell.exe, 221248:chrome-headless-shell.exe, 221260:chrome-headless-shell.exe, 221928:docker.exe, 222168:docker-compose.exe, 222900:docker-compose.exe, 223996:python.exe, 224016:python.exe, 224040:node.exe, 224120:chrome-headless-shell.exe, 216164:chrome-headless-shell.exe, 222764:chrome-headless-shell.exe, 224240:chrome-headless-shell.exe, 216608:docker-compose.exe, 221340:docker.exe, 222692:docker-compose.exe, 186632:python.exe, 214460:python.exe, 211524:node.exe, 226160:chrome-headless-shell.exe, 227400:chrome-headless-shell.exe, 227452:chrome-headless-shell.exe, 227464:chrome-headless-shell.exe, 204224:docker.exe, 229892:docker-compose.exe, 229908:docker-compose.exe, 207120:python.exe, 227860:python.exe, 230348:node.exe, 221436:chrome-headless-shell.exe, 228884:chrome-headless-shell.exe, 231180:chrome-headless-shell.exe, 231292:chrome-headless-shell.exe, 208880:docker.exe, 227152:docker-compose.exe, 214220:python.exe, 227348:python.exe, 222924:node.exe, 227332:chrome-headless-shell.exe, 232532:chrome-headless-shell.exe, 232644:chrome-headless-shell.exe, 232652:chrome-headless-shell.exe, 231476:docker.exe, 231296:docker-compose.exe, 234576:python.exe, 213060:python.exe, 225808:node.exe, 199064:chrome-headless-shell.exe, 234640:chrome-headless-shell.exe, 235004:chrome-headless-shell.exe, 235156:chrome-headless-shell.exe, 208656:docker.exe, 232504:docker-compose.exe, 214936:docker-compose.exe, 188312:python.exe, 225800:python.exe, 229352:node.exe, 235464:chrome-headless-shell.exe, 188308:chrome-headless-shell.exe, 235904:chrome-headless-shell.exe, 236068:chrome-headless-shell.exe, 238176:docker.exe, 238304:docker-compose.exe, 238252:docker-compose.exe, 235736:python.exe, 237584:python.exe, 239596:node.exe, 236952:chrome-headless-shell.exe, 234608:chrome-headless-shell.exe, 236608:chrome-headless-shell.exe, 238800:chrome-headless-shell.exe, 239928:docker-compose.exe, 240912:docker.exe, 240164:docker-compose.exe, 237532:python.exe, 239048:python.exe, 239600:node.exe, 238604:chrome-headless-shell.exe, 235620:chrome-headless-shell.exe, 237128:chrome-headless-shell.exe, 240848:chrome-headless-shell.exe, 241420:docker.exe, 242308:docker-compose.exe, 238892:docker-compose.exe, 233140:python.exe, 233564:python.exe, 241992:node.exe, 242104:chrome-headless-shell.exe, 242740:chrome-headless-shell.exe, 242768:chrome-headless-shell.exe, 242776:chrome-headless-shell.exe
+descendants terminated  : 124  169780, 175788, 177716, 186632, 188308, 188312, 199064, 204224, 207120, 208656, 208880, 209600, 211060, 211388, 211496, 211524, 212136, 213060, 213492, 213896, 214128, 214220, 214460, 214936, 215008, 215792, 216092, 216164, 216196, 216608, 216656, 216868, 217392, 217424, 217528, 217588, 217616, 217728, 217744, 217924, 217948, 217960, 218028, 218032, 218040, 218044, 218088, 219672, 220612, 221248, 221260, 221340, 221436, 221928, 222168, 222692, 222764, 222900, 222924, 223996, 224016, 224040, 224120, 224240, 225800, 225808, 226160, 227152, 227332, 227348, 227400, 227452, 227464, 227860, 228884, 229352, 229892, 229908, 230348, 231180, 231292, 231296, 231476, 232504, 232532, 232644, 232652, 233140, 233564, 234576, 234608, 234640, 235004, 235156, 235464, 235620, 235736, 235904, 236068, 236608, 236952, 237128, 237532, 237584, 238176, 238252, 238304, 238604, 238800, 238892, 239048, 239596, 239600, 239928, 240164, 240848, 240912, 241420, 241992, 242104, 242308, 242740, 242768, 242776
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-pw11-work/pw11a.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis11  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
