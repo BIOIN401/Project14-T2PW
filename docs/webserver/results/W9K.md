@@ -41,3 +41,17 @@ Branch `ws/W9K-docker-kit`. Kit: `deploy/docker/` (Dockerfile, compose.yaml, Cad
 for about 3 hours. The queued chain was stopped by its own PIDs at 08:18; no lock was held. src, tests (existing) and deploy/local are
 unchanged by this branch, so the suite result is expected to equal the base, but that is NOT proven. The reviewer/orchestrator must run
 `suite2.sh` on the merge result before merging (merge gate 4).
+
+## Review fixes (review of a2787c3a: CHANGES_REQUESTED)
+PO answers: the PO picks host and size; the PathBank bundle stays bind-mounted (open question 1 closed).
+- F1: `T2PW_BASE_URL` removed from compose `environment:`; it lives only in the secrets file (DEPLOY.md says so). Shown: both containers print the env-file value.
+- F2: one trust layer. uvicorn accepts `X-Forwarded-For` only from caddy's pinned address `172.29.88.2` (network `t2pw`, subnet `172.29.88.0/24`, dynamic addresses from `.128/25` after a first attempt let `web` grab `.2`); the app trusts nothing (`T2PW_TRUSTED_PROXIES` empty); no `"*"`. Spoof test through Caddy with `X-Forwarded-For: 1.2.3.4`, `X-Real-IP: 5.6.7.8`: Caddy logged the incoming spoofed headers, the web access log shows only `172.29.88.128`; count of `1.2.3.4` in the web log is 0. DEPLOY.md section 5 has the go-live check (public IPv4 and IPv6 in the web and caddy logs, userland-proxy/ipv6 options, no AAAA until verified).
+  Limit of this test: on Docker Desktop every client reaches Caddy as the NAT gateway (`172.29.88.128`), so the real-public-IP half of the check can only be done on the Linux host. That is why it is a go-live step, not a claim.
+- F3: Caddy `max_size 64MiB` (app cap 61 MiB).
+- F4: json-file log rotation 10m x 5; `cap_drop: [ALL]` (Caddy adds only `NET_BIND_SERVICE`); `no-new-privileges`; memory `web` 1 GB, `worker` 4 GB (`T2PW_WORKER_MEM`), an ASSUMPTION (no measured job peak). Shown by `docker inspect` in live_check.log. The stop-path proof was re-run under the hardened config: same result (SIGTERM and SIGKILL both leave 0 processes; attempt re-queued after restart).
+- F5: `T2PW_DATA` is `${T2PW_DATA:?...}`.
+- F6: live_check.sh saves the `/search?q=TCA+cycle` body; the log counts 5 x `PW000779` and the title "TCA Cycle (PathBank)" (body kept as `search_tca.html`).
+- F7: DEPLOY.md wording: an interrupted job is re-queued when the worker next starts; the "mark it failed" advice is gone.
+- F8: Dockerfile copies an allow-list: `enrichment_cache.json`, `id_mapping_cache.json`, `pathwhiz_id_db.json`, `pwc_id_skip.json`, `webserver/organisms.json`. Secrets split not done (web and worker share one env file).
+- Oddity: one live run printed `diagram 200 image/svg+xml 0`; a re-check right after returned 558,977 bytes (`diagram_recheck.txt`) and two later curls matched. Not reproduced; cause unknown (suspect the first request after startup).
+- Process slips: a stray stdin `python3 -` in one of my commands hung until I stopped it (no work lost); one `git commit -a` swept two docs files into a code commit, undone locally before pushing.

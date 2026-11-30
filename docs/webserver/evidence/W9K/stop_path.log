@@ -1,12 +1,9 @@
- Container t2pw-w9k-worker-1 Removed 
- Network t2pw-w9k_default Removing 
- Network t2pw-w9k_default Removed 
  Container t2pw-w9k-caddy-1 Starting 
  Container t2pw-w9k-worker-1 Started 
  Container t2pw-w9k-caddy-1 Started 
 --- submit
 HTTP/1.1 303 See Other
-Location: /job/d95e36f575db4e36a33c72454ecf3818
+Location: /job/4fd631b796234965905235072e1bf3b4
 worker=7 child=14 grandchild=16
 {'7': 'alive', '14': 'alive', '16': 'alive'}
 --- A: SIGTERM to the worker (what docker stop sends)
@@ -31,26 +28,26 @@ attempt 2: worker=7 child=8 grandchild=10
 report schema version   : 1
 wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
 wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
-wrapper vs HEAD         : clean  @ e1636dc7f68694327a7f345d99fba004f5c5427a  [git, worktree dirty=True]
-label                   : w9k-stop
+wrapper vs HEAD         : clean  @ 01c51c43476e57cb82a3f6e01539f9bc9ab50e7b  [git, worktree dirty=True]
+label                   : w9k-stop2
 command                 : C:\Program Files\Git\bin\bash.exe docs/webserver/evidence/W9K/stop_path.sh
 cwd                     : C:\t\ws-w9k
-root PID / process group: 563312 / None
+root PID / process group: 168536 / None
 isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
-timeout                 : 900 s
-duration                : 153.34 s
+timeout                 : 1500 s
+duration                : 119.98 s
 exit reason             : completed
 exit code (real)        : 0
 returned code           : 0
-descendants observed    : 65  199768:bash.exe, 566964:bash.exe, 567948:bash.exe, 564536:curl.exe, 566560:bash.exe, 567224:bash.exe, 566224:bash.exe, 561500:bash.exe, 568296:bash.exe, 499900:curl.exe, 566196:bash.exe, 566404:curl.exe, 566912:bash.exe, 568036:bash.exe, 566836:bash.exe, 568084:bash.exe, 568108:curl.exe, 568348:bash.exe, 568432:bash.exe, 568456:sleep.exe, 568932:bash.exe, 568956:curl.exe, 569224:bash.exe, 569060:sleep.exe, 569100:bash.exe, 563868:bash.exe, 568732:curl.exe, 568740:bash.exe, 568516:bash.exe, 568524:curl.exe, 568420:bash.exe, 569228:bash.exe, 567120:bash.exe, 568012:bash.exe, 568324:bash.exe, 569000:curl.exe, 568684:curl.exe, 568968:bash.exe, 564008:bash.exe, 570024:bash.exe, 570056:sleep.exe, 569544:bash.exe, 570144:bash.exe, 566500:bash.exe, 567088:cut.exe, 570028:bash.exe, 570080:bash.exe, 569800:bash.exe, 569808:sleep.exe, 570520:bash.exe, 570544:env.exe, 571132:bash.exe, 572340:bash.exe, 571236:sleep.exe, 571668:bash.exe, 568444:bash.exe, 570420:env.exe, 571028:bash.exe, 571040:bash.exe, 571076:cut.exe, 558316:bash.exe, 571448:bash.exe, 566060:bash.exe, 570008:bash.exe, 570480:env.exe
-descendants terminated  : 65  199768, 499900, 558316, 561500, 563868, 564008, 564536, 566060, 566196, 566224, 566404, 566500, 566560, 566836, 566912, 566964, 567088, 567120, 567224, 567948, 568012, 568036, 568084, 568108, 568296, 568324, 568348, 568420, 568432, 568444, 568456, 568516, 568524, 568684, 568732, 568740, 568932, 568956, 568968, 569000, 569060, 569100, 569224, 569228, 569544, 569800, 569808, 570008, 570024, 570028, 570056, 570080, 570144, 570420, 570480, 570520, 570544, 571028, 571040, 571076, 571132, 571236, 571448, 571668, 572340
+descendants observed    : 45  172028:bash.exe, 170860:bash.exe, 171052:rm.exe, 172820:bash.exe, 172872:env.exe, 171016:curl.exe, 172068:bash.exe, 169676:bash.exe, 171280:curl.exe, 171672:bash.exe, 172380:curl.exe, 172580:bash.exe, 166308:bash.exe, 168056:bash.exe, 168288:bash.exe, 168080:bash.exe, 173032:curl.exe, 168764:bash.exe, 172024:bash.exe, 167948:sleep.exe, 171916:bash.exe, 167420:curl.exe, 168504:bash.exe, 173052:bash.exe, 148740:bash.exe, 173112:bash.exe, 173940:bash.exe, 173980:curl.exe, 173556:bash.exe, 173800:bash.exe, 172256:curl.exe, 173388:bash.exe, 170504:sleep.exe, 172804:bash.exe, 170320:bash.exe, 173788:bash.exe, 174112:bash.exe, 174552:bash.exe, 172192:bash.exe, 175672:bash.exe, 175264:bash.exe, 175240:bash.exe, 175804:bash.exe, 175156:bash.exe, 175716:bash.exe
+descendants terminated  : 45  148740, 166308, 167420, 167948, 168056, 168080, 168288, 168504, 168764, 169676, 170320, 170504, 170860, 171016, 171052, 171280, 171672, 171916, 172024, 172028, 172068, 172192, 172256, 172380, 172580, 172804, 172820, 172872, 173032, 173052, 173112, 173388, 173556, 173788, 173800, 173940, 173980, 174112, 174552, 175156, 175240, 175264, 175672, 175716, 175804
 graceful attempted      : False
 forced                  : False
 FINAL SURVIVING COUNT   : 0
 cleanup                 : success
-json report             : C:/t/w9k-data/ev/stop.json
+json report             : C:/t/w9k-data/ev/stop2.json
 json report written     : True
 heavy lock              : C:\t\heavylock  holder=W9K-impl  acquired=True  released=True
-pre-existing (reported, NEVER killed): 13
+pre-existing (reported, NEVER killed): 12
 ================================================
 BW_EXIT=0
