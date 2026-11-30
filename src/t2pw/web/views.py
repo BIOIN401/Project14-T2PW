@@ -24,6 +24,7 @@ from t2pw.service.pathway import (
     KIND_LLM,
     KIND_NETWORK,
     KIND_NO_REACTIONS,
+    IMAGE_SVG_NAME,
     KIND_TIMEOUT,
     PATHBANK_MARKER,
     STATUS_ERROR,
@@ -340,8 +341,11 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
                 "A PWML file exists but its release status is missing or diagnostic-only, "
                 "so it is not offered for download.")
         if res.get("image_path"):
+            png = Path(str(res["image_path"]))
+            svg = png.with_name(IMAGE_SVG_NAME)  # W12: vector twin; old jobs have only the PNG
             d["image"] = {"href": f"{base}/file/image",
-                          "pathbank": Path(str(res["image_path"])).with_name(PATHBANK_MARKER).is_file()}
+                          "svg": f"{base}/file/svg" if svg.is_file() and svg.stat().st_size else "",
+                          "pathbank": png.with_name(PATHBANK_MARKER).is_file()}
         d["reports"] = [{"name": k, "href": f"{base}/file/report/{k}"}
                         for k in sorted(res.get("report_paths", {})) if _SAFE_KEY.match(k)]
         if res.get("status") == STATUS_PASS and not d["pwml"]:
@@ -377,6 +381,8 @@ def resolve_download(item: Dict[str, Any], kind: str, name: str, work_root: Path
         raw = res.get("pwml_path") if rs in ("release_ready", "review_required") else None
     elif kind == "image":
         raw = res.get("image_path")
+    elif kind == "svg":  # W12: pathway.svg beside the PNG, found through the same persisted image_path
+        raw = str(Path(str(res["image_path"])).with_name(IMAGE_SVG_NAME)) if res.get("image_path") else None
     elif kind == "report" and _SAFE_KEY.match(name or ""):
         raw = (res.get("report_paths") or {}).get(name)
     else:
@@ -393,7 +399,9 @@ def resolve_download(item: Dict[str, Any], kind: str, name: str, work_root: Path
     if not path.is_file():
         return None
     media = _MEDIA.get(path.suffix.lower(), "application/octet-stream")
-    if kind == "image" and media not in _IMAGE_TYPES:
+    if kind in ("image", "svg") and media not in _IMAGE_TYPES:
+        return None
+    if kind == "svg" and media != "image/svg+xml":
         return None
     safe = re.sub(r"[^\w.\-]", "_", path.name, flags=re.ASCII)[:120] or "download"
-    return path, safe, media, kind == "image"
+    return path, safe, media, kind in ("image", "svg")
