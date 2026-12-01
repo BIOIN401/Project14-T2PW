@@ -130,3 +130,11 @@ RAM, and was ended by its own PID before it started anything; it was resubmitted
   - F4: function-local imports and per-call IR record are fine.
 - **Merged** as `9bd7f277` (`--no-ff` of `0a581619` onto `49345d57`). Merge code equals the tested tree `049df72f` (non-docs diff empty), so suite2 stands: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
 - Local server redeployed (`deploy/local` `cec068c9`), jobs idle first.
+
+## Post-merge review notes (added by VIS-21)
+
+- F4: 26 rows lose all their vision grounding ids. Besides faithfulness, this removes them as hop edges
+  (`payload.py` `_Index.edge` -> `compute_hops`) and as extension seeds (`extend/__init__.py`), so an extension element
+  reachable only through such a row gets hop `None` and no hop link. The PWML is not affected.
+- F5: the "focused 94 passed" row in section 5 comes from the separate focused run (`logs/focused.log`, BW_EXIT 0), not
+  from `suite2.log`.
