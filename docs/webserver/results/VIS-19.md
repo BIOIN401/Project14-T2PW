@@ -362,3 +362,16 @@ change this round).
     DHB 22765 strong; SAM 14804, MPT 282340 weak). With it applied the focused run was 66 passed (`r1f4`, uncommitted
     tree, then restored).
 - Not run (stopped on the failure per the orchestrator's scope change): revprobe, remap-r1, chain2 / suite2, live A/B.
+
+### 8.2 Round-1 fix applied
+
+The proposed patch was applied with one change. `compound_confirm.abbreviation_strength` (not a boolean) returns 2 for the
+abbreviation's own name or a reviewed `same` row (NADPH 146, PPi 170: never changed), 1 for a PathBank synonym or a short
+name on a curated row (Pi 1104, ATP 414), 0 for a short-name hit on a non-curated row (SAM 14804, MPT 282340). Reason: the
+patch counted a PathBank synonym as always strong, which keeps DHB -> 22765 Treosulfan (DHB is its PathBank synonym) when the
+paper says "2,3-dihydroxybenzoate (DHB)", a wrong id. At strength 1 the id is now overruled when the full name picks exactly
+ONE other row; on a tie or no choice it is kept (the base result, no loss). Open question: on a tie at strength 1, keep
+(chosen, never worse than base) or refuse (never a wrong id, may lose a right one)? Tests: fictitious ids 990001-3,
+`""` for no-pair cofactor sentences, a strength test. Focused (`test_vis19_full_name_match.py`, `test_vis18_accurate_fallback.py`):
+66 passed, BW_EXIT 0, 0 survivors. Related set: 358 passed, 3 failed (the known `test_prefreeze_third_export_seam` ids,
+also failing on base). Replay, probe and suite2 not run here (separate checker).
