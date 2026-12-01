@@ -1,0 +1,6463 @@
+[
+ {
+  "file": "corpus/3",
+  "i": 0,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/3",
+  "i": 1,
+  "name": "5-HT",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/3",
+  "i": 2,
+  "name": "serotonin",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/4",
+  "i": 2,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 3,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/4",
+  "i": 4,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 5,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 6,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/4",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/5",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/5",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/5",
+  "i": 2,
+  "name": "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+  "pid": 40742,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/5",
+  "i": 4,
+  "name": "Dimethylallylpyrophosphate",
+  "pid": 874,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/5",
+  "i": 5,
+  "name": "demethylmenaquinone (DMK)",
+  "pid": 41547,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "2-Demethylmenaquinone 8",
+  "stored": null,
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:48455"
+  },
+  "syn": [
+   "{'-': 'demethylmenaquinone (DMK)'}"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/5",
+  "i": 6,
+  "name": "menaquinone (MK)",
+  "pid": 1260,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Menadione",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C05377",
+   "chebi": "CHEBI:28869",
+   "hmdb": "HMDB0001892"
+  },
+  "syn": [
+   "{'-': 'menaquinone (MK)'}"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/5",
+  "i": 8,
+  "name": "OSB",
+  "pid": 1111,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Phosphoribosyl formamidocarboxamide",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04734",
+   "chebi": "CHEBI:18381",
+   "hmdb": "HMDB0001439"
+  },
+  "syn": [
+   "{'-': 'OSB'}"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/6",
+  "i": 0,
+  "name": "GTP",
+  "pid": 986,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/6",
+  "i": 1,
+  "name": "GDP",
+  "pid": 936,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/6",
+  "i": 2,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/6",
+  "i": 3,
+  "name": "Adenosine diphosphate",
+  "pid": 1034,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 2,
+  "name": "5-aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 3,
+  "name": "porphobilinogen",
+  "pid": 166,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 4,
+  "name": "hydroxymethylbilane",
+  "pid": 887,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 5,
+  "name": "uroporphyrinogen III",
+  "pid": 854,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 6,
+  "name": "coproporphyrinogen III",
+  "pid": 974,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 7,
+  "name": "protoporphyrinogen IX",
+  "pid": 863,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 8,
+  "name": "protoporphyrin IX",
+  "pid": 163,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 9,
+  "name": "Mg-Proto IX",
+  "pid": 285208,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 15,
+  "name": "geranylgeranyl pyrophosphate",
+  "pid": 2145,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 16,
+  "name": "phytyl pyrophosphate",
+  "pid": 104757,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 18,
+  "name": "chlorophyll a",
+  "pid": 19423,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 20,
+  "name": "Chlide b",
+  "pid": 41098,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 21,
+  "name": "chlorophyll b",
+  "pid": 12341,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 22,
+  "name": "Mg2",
+  "pid": 58034,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/7",
+  "i": 23,
+  "name": "Pchlide",
+  "pid": 12343,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 5,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 6,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/8",
+  "i": 7,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/9",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/9",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/9",
+  "i": 2,
+  "name": "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+  "pid": 40742,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/9",
+  "i": 4,
+  "name": "OSB",
+  "pid": 1111,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Phosphoribosyl formamidocarboxamide",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04734",
+   "chebi": "CHEBI:18381",
+   "hmdb": "HMDB0001439"
+  },
+  "syn": [
+   "o-succinylbenzoate",
+   "2-succinylbenzoate"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/9",
+  "i": 9,
+  "name": "DMK",
+  "pid": 41675,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "Demethylmenaquinone-7",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [
+   "demethylmenaquinone"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/9",
+  "i": 10,
+  "name": "MK",
+  "pid": 15980,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Melleolide K",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "hmdb": "HMDB0035001"
+  },
+  "syn": [
+   "menaquinone"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/10",
+  "i": 0,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/10",
+  "i": 1,
+  "name": "5-HT",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/11",
+  "i": 0,
+  "name": "GTP",
+  "pid": 986,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/11",
+  "i": 3,
+  "name": "MPT",
+  "pid": 282340,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "5-Methyl-THMPT",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c01217"
+   ],
+   "chebi": [
+    "17321"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [
+   "5,6,7,8-Tetrahydromethanopterin",
+   "H4MPT",
+   "THMPT",
+   "Tetrahydromethanopterin"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/12",
+  "i": 0,
+  "name": "diosgenin",
+  "pid": 10556,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Diosgenin 3-[glucosyl-(1->4)-rhamnosyl-(1->4)-[rhamnosyl-(1->2)]-glucoside]",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c08898"
+   ],
+   "chebi": [
+    "4629"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0029309"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/12",
+  "i": 2,
+  "name": "UDP-glucose",
+  "pid": 193,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/14",
+  "i": 0,
+  "name": "hydroxymethylglutaryl-CoA",
+  "pid": 1063,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "3-Hydroxy-3-methylglutaryl-CoA",
+  "stored": "id:kegg",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00356"
+   ],
+   "chebi": [
+    "15467"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00356",
+   "chebi": "CHEBI:15467",
+   "hmdb": "HMDB0001375"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/14",
+  "i": 1,
+  "name": "mevalonate",
+  "pid": 109113,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/14",
+  "i": 2,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/14",
+  "i": 3,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/15",
+  "i": 0,
+  "name": "diosgenin",
+  "pid": 10556,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Diosgenin 3-[glucosyl-(1->4)-rhamnosyl-(1->4)-[rhamnosyl-(1->2)]-glucoside]",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c08898"
+   ],
+   "chebi": [
+    "4629"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0029309"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/15",
+  "i": 1,
+  "name": "UDP-glucose",
+  "pid": 193,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/15",
+  "i": 2,
+  "name": "Collettiside I",
+  "pid": 10557,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/16",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/16",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/16",
+  "i": 2,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/16",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/16",
+  "i": 7,
+  "name": "thiamine diphosphate",
+  "pid": 1060,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/17",
+  "i": 1,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/17",
+  "i": 2,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/17",
+  "i": 3,
+  "name": "L-Glutamic acid",
+  "pid": 95,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/17",
+  "i": 5,
+  "name": "α-KG",
+  "pid": 6344,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/17",
+  "i": 6,
+  "name": "L-OPS",
+  "pid": 21688,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Ampelopsin D",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c00778"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0040894"
+  },
+  "syn": [
+   "Rhodopsin",
+   "Visual purple"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/17",
+  "i": 7,
+  "name": "Pi",
+  "pid": 629,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/18",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/18",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/18",
+  "i": 3,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/18",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/19",
+  "i": 0,
+  "name": "L-tryptophan",
+  "pid": 741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/19",
+  "i": 1,
+  "name": "Dimethylallylpyrophosphate",
+  "pid": 874,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/19",
+  "i": 8,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/19",
+  "i": 9,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 2,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 7,
+  "name": "thiamine diphosphate",
+  "pid": 1060,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/20",
+  "i": 8,
+  "name": "1,4-dihydroxy-2-naphthoic acid",
+  "pid": 40747,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/23",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/23",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/23",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/23",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/25",
+  "i": 0,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/25",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/25",
+  "i": 3,
+  "name": "thiamine diphosphate (ThDP)",
+  "pid": 1060,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/25",
+  "i": 5,
+  "name": "Magnesium",
+  "pid": 423,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 4,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 5,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 6,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 8,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 9,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 10,
+  "name": "ferric enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/27",
+  "i": 12,
+  "name": "lactate",
+  "pid": 122,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Lactic acid",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c01432"
+   ],
+   "chebi": [
+    "24996"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00186",
+   "chebi": "CHEBI:422",
+   "hmdb": "HMDB0000190"
+  },
+  "syn": [
+   "Lactate",
+   "Lactic acid",
+   "2-Hydroxypropanoic acid",
+   "2-Hydroxypropionic acid"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/29",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/29",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/29",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate (DHB)",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/29",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/29",
+  "i": 5,
+  "name": "ferric-enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate (2,3-diDHB)",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/31",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid (2,3-DHB)",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "2,3-Dihydroxybenzoic acid",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:18026"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/31",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 5,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 6,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 7,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 9,
+  "name": "Adenosine monophosphate",
+  "pid": 32,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/31",
+  "i": 10,
+  "name": "ferric-enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/35",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/35",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/35",
+  "i": 3,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/35",
+  "i": 4,
+  "name": "ferric-enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/35",
+  "i": 5,
+  "name": "Fe3",
+  "pid": 8133,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/37",
+  "i": 0,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/37",
+  "i": 1,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/37",
+  "i": 2,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/37",
+  "i": 4,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/39",
+  "i": 0,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/39",
+  "i": 1,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/39",
+  "i": 2,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/39",
+  "i": 3,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/39",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/40",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/40",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/40",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate (DHB)",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/42",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/42",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/42",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/44",
+  "i": 0,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/44",
+  "i": 1,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/44",
+  "i": 2,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/44",
+  "i": 3,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/44",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 5,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 6,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 8,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 9,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/46",
+  "i": 11,
+  "name": "ferric enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/50",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/50",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/50",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/50",
+  "i": 5,
+  "name": "Fe3+",
+  "pid": 8133,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/52",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/52",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/52",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/52",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/54",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/54",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/54",
+  "i": 2,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/54",
+  "i": 3,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/54",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/56",
+  "i": 1,
+  "name": "meropenem",
+  "pid": 9229,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 0,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 1,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 2,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 3,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/58",
+  "i": 4,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/58",
+  "i": 5,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 6,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 7,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 8,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 9,
+  "name": "ferric-enterobactin complex",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Ferric enterobactin",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/58",
+  "i": 11,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/58",
+  "i": 12,
+  "name": "Fe3",
+  "pid": 8133,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/60",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/60",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/60",
+  "i": 2,
+  "name": "DHB",
+  "pid": 22765,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/66",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/66",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 4,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 5,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 6,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 7,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/66",
+  "i": 8,
+  "name": "ferric enterobactin",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/68",
+  "i": 0,
+  "name": "UDP-GlcNAc",
+  "pid": 196,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/68",
+  "i": 4,
+  "name": "lipid IVA",
+  "pid": 40982,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/68",
+  "i": 6,
+  "name": "Kdo",
+  "pid": 57926,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/70",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/70",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/70",
+  "i": 2,
+  "name": "2,3-dihydroxybenzoate (DHB)",
+  "pid": 296,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "2-Pyrocatechuic acid",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00196",
+   "chebi": "CHEBI:18026",
+   "hmdb": "HMDB0000397"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/72",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/72",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/74",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/74",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/74",
+  "i": 2,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/74",
+  "i": 3,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/74",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/76",
+  "i": 1,
+  "name": "lipid IV_A",
+  "pid": 40982,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/76",
+  "i": 5,
+  "name": "LPS",
+  "pid": 8387,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "LPS with O-antigen",
+  "stored": "short-name-synonym",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00338",
+   "chebi": "CHEBI:16412",
+   "hmdb": "HMDB0013470"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/76",
+  "i": 6,
+  "name": "lipid A",
+  "pid": 8270,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/76",
+  "i": 9,
+  "name": "cardiolipin",
+  "pid": 6699,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "CL(18:1(9Z)/18:1(9Z)/18:1(9Z)/18:1(9Z))",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C05980",
+   "chebi": "CHEBI:60356",
+   "hmdb": "HMDB0010691"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/76",
+  "i": 10,
+  "name": "(p)ppGpp",
+  "pid": 41212,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/77",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/77",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/77",
+  "i": 2,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/77",
+  "i": 3,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/77",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/78",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/78",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 4,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 5,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 6,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 8,
+  "name": "Pantetheine 4'-phosphate",
+  "pid": 1093,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 9,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 10,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/78",
+  "i": 11,
+  "name": "lactate",
+  "pid": 122,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Lactic acid",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c01432"
+   ],
+   "chebi": [
+    "24996"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00186",
+   "chebi": "CHEBI:422",
+   "hmdb": "HMDB0000190"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/79",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/79",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/79",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/79",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/84",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/84",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/84",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/84",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/84",
+  "i": 6,
+  "name": "Fe3+",
+  "pid": 8133,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/86",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/86",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/86",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/86",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/88",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/88",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/88",
+  "i": 2,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/88",
+  "i": 3,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/88",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 5,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/91",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/93",
+  "i": 0,
+  "name": "δ-aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/96",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/96",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/96",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate (DHB)",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/96",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/98",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/98",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/98",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/98",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/100",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/100",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/100",
+  "i": 2,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/100",
+  "i": 3,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/100",
+  "i": 4,
+  "name": "pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 3,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 4,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 5,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/102",
+  "i": 8,
+  "name": "Adenosine monophosphate",
+  "pid": 32,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/105",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/105",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/105",
+  "i": 2,
+  "name": "2,3-dihydro-2,3-dihydroxybenzoate (DHB)",
+  "pid": 40770,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C04171",
+   "chebi": "CHEBI:15941"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/105",
+  "i": 4,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/105",
+  "i": 5,
+  "name": "ferric iron (Fe3+)",
+  "pid": 8133,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/107",
+  "i": 0,
+  "name": "2,3-oxidosqualene",
+  "pid": 284941,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/107",
+  "i": 1,
+  "name": "lanosterol",
+  "pid": 966,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/107",
+  "i": 3,
+  "name": "desmosterol",
+  "pid": 1690,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/107",
+  "i": 4,
+  "name": "cholesterol",
+  "pid": 47,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/109",
+  "i": 0,
+  "name": "heme",
+  "pid": 1799,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/109",
+  "i": 1,
+  "name": "aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/109",
+  "i": 2,
+  "name": "Glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/109",
+  "i": 3,
+  "name": "succinyl-CoA",
+  "pid": 808,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/109",
+  "i": 4,
+  "name": "Pyridoxal 5'-phosphate",
+  "pid": 1148,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 0,
+  "name": "phenylalanine",
+  "pid": 104,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 1,
+  "name": "cinnamic acid",
+  "pid": 442,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 2,
+  "name": "p-coumaric acid",
+  "pid": 287243,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 3,
+  "name": "CoA-SH",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 4,
+  "name": "p-coumaroyl-CoA",
+  "pid": 41674,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/113",
+  "i": 5,
+  "name": "piperonylic acid",
+  "pid": 13710,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/114",
+  "i": 0,
+  "name": "D-Alanine",
+  "pid": 1009,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/114",
+  "i": 1,
+  "name": "D-Serine",
+  "pid": 1875,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/114",
+  "i": 2,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/114",
+  "i": 3,
+  "name": "Pyrophosphate",
+  "pid": 170,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 0,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 1,
+  "name": "3-Dehydrosphinganine",
+  "pid": 1139,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 2,
+  "name": "Sphinganine",
+  "pid": 184,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 3,
+  "name": "ceramide",
+  "pid": 247818,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 4,
+  "name": "sphingomyelin",
+  "pid": 247821,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 5,
+  "name": "glucosylceramide",
+  "pid": 91,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Glucosylceramide",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C01190",
+   "hmdb": "HMDB0000140"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/116",
+  "i": 6,
+  "name": "sphingosine",
+  "pid": 172,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 7,
+  "name": "sphingosine-1-phosphate",
+  "pid": 188,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 8,
+  "name": "palmitoyl-CoA",
+  "pid": 1031,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 9,
+  "name": "serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 10,
+  "name": "dihydroceramide",
+  "pid": 2905,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 11,
+  "name": "phosphorylcholine",
+  "pid": 1202,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/116",
+  "i": 12,
+  "name": "fatty acid",
+  "pid": 40705,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/118",
+  "i": 0,
+  "name": "GTP",
+  "pid": 986,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/118",
+  "i": 3,
+  "name": "MPT",
+  "pid": 282340,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "5-Methyl-THMPT",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c01217"
+   ],
+   "chebi": [
+    "17321"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [
+   "5,6,7,8-Tetrahydromethanopterin",
+   "H4MPT",
+   "THMPT",
+   "Tetrahydromethanopterin"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/119",
+  "i": 0,
+  "name": "geraniol",
+  "pid": 2580,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/119",
+  "i": 2,
+  "name": "tryptophan",
+  "pid": 741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Tryptophan",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00078",
+   "chebi": "CHEBI:16828",
+   "hmdb": "HMDB0000929"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/119",
+  "i": 3,
+  "name": "tryptamine",
+  "pid": 207,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/119",
+  "i": 4,
+  "name": "secologanin",
+  "pid": 96934,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/119",
+  "i": 5,
+  "name": "strictosidine",
+  "pid": 96935,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "3-α(S)-Strictosidine",
+  "stored": "id:kegg",
+  "newrun": "id:kegg",
+  "rec_ids": {
+   "kegg": [
+    "c03470"
+   ],
+   "chebi": [
+    "17559"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C03470",
+   "chebi": "CHEBI:17559"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/119",
+  "i": 9,
+  "name": "anhydrovinblastine",
+  "pid": 8884,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Vinorelbine",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:480999",
+   "hmdb": "HMDB0014505"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/120",
+  "i": 0,
+  "name": "androstenedione",
+  "pid": 37,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/120",
+  "i": 1,
+  "name": "testosterone",
+  "pid": 157,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/120",
+  "i": 2,
+  "name": "dihydrotestosterone",
+  "pid": 1745,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/120",
+  "i": 3,
+  "name": "estrone",
+  "pid": 94,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/120",
+  "i": 4,
+  "name": "estradiol",
+  "pid": 98,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 0,
+  "name": "d-glucose-1-phosphate",
+  "pid": 1207,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 1,
+  "name": "CTP",
+  "pid": 57,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 2,
+  "name": "CDP-d-glucose",
+  "pid": 1862,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 3,
+  "name": "Pyrophosphate",
+  "pid": 170,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 8,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/121",
+  "i": 9,
+  "name": "NADP+",
+  "pid": 143,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/122",
+  "i": 0,
+  "name": "farnesol",
+  "pid": 2120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/122",
+  "i": 1,
+  "name": "farnesyl pyrophosphate",
+  "pid": 768,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/122",
+  "i": 2,
+  "name": "farnesyl phosphate",
+  "pid": 104768,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/122",
+  "i": 5,
+  "name": "Phosphate",
+  "pid": 1104,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/123",
+  "i": 3,
+  "name": "Acetyl-CoA",
+  "pid": 940,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 1,
+  "name": "hordatine A",
+  "pid": 11673,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 2,
+  "name": "p-coumaroyl-CoA",
+  "pid": 41674,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 3,
+  "name": "agmatine",
+  "pid": 1107,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 4,
+  "name": "feruloyl-CoA",
+  "pid": 96923,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 5,
+  "name": "feruloylagmatine",
+  "pid": 17990,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 6,
+  "name": "hordatine B",
+  "pid": 11671,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/124",
+  "i": 7,
+  "name": "hordatine C",
+  "pid": 11673,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 0,
+  "name": "umbelliferone",
+  "pid": 11089,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 3,
+  "name": "osthenol",
+  "pid": 15185,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 4,
+  "name": "marmesin",
+  "pid": 11990,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 7,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 8,
+  "name": "xanthotoxol",
+  "pid": 10698,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 9,
+  "name": "bergaptol",
+  "pid": 8556,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 12,
+  "name": "SAM",
+  "pid": 14804,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 14,
+  "name": "bergapten",
+  "pid": 11845,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/125",
+  "i": 15,
+  "name": "isopimpinellin",
+  "pid": 15364,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 0,
+  "name": "benzaldehyde",
+  "pid": 2654,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 1,
+  "name": "benzyl alcohol",
+  "pid": 1782,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 2,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 3,
+  "name": "NADP+",
+  "pid": 143,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 4,
+  "name": "benzoyl-CoA",
+  "pid": 1522,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 5,
+  "name": "benzyl benzoate",
+  "pid": 9154,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 6,
+  "name": "salicylic acid",
+  "pid": 1263,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 7,
+  "name": "O2",
+  "pid": 1065,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 8,
+  "name": "Water",
+  "pid": 1420,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/126",
+  "i": 9,
+  "name": "CoA",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 0,
+  "name": "3-Phosphoglyceric acid",
+  "pid": 644,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 1,
+  "name": "Phosphohydroxypyruvic acid",
+  "pid": 810,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 2,
+  "name": "L-glutamate",
+  "pid": 108875,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 3,
+  "name": "O-phosphoserine",
+  "pid": 186,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 4,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 5,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/127",
+  "i": 6,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 1,
+  "name": "α-ketopantoate",
+  "pid": 40972,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "2-dehydropantoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:11561"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/128",
+  "i": 2,
+  "name": "pantoate",
+  "pid": 40973,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(R)-pantoate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00522"
+   ],
+   "chebi": [
+    "14737"
+   ]
+  },
+  "cand_ids": {
+   "chebi": "CHEBI:15980"
+  },
+  "syn": [
+   "(R)-Pantoate",
+   "Pantoate",
+   "Pantoic acid"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/128",
+  "i": 3,
+  "name": "β-alanine",
+  "pid": 40,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 4,
+  "name": "pantothenate",
+  "pid": 136,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 5,
+  "name": "phosphopantothenate",
+  "pid": 804,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 6,
+  "name": "cysteine",
+  "pid": 448,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 7,
+  "name": "4'-phosphopantetheine",
+  "pid": 40974,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 8,
+  "name": "dephospho-CoA",
+  "pid": 1061,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 9,
+  "name": "CoA-SH",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 10,
+  "name": "pantetheine",
+  "pid": 1887,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 12,
+  "name": "aspartate",
+  "pid": 108872,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Aspartate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c16433"
+   ],
+   "chebi": [
+    "22660"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [
+   "Aspartate",
+   "Aspartic acid"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/128",
+  "i": 13,
+  "name": "pantethine",
+  "pid": 118678,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/128",
+  "i": 14,
+  "name": "coenzyme A",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 0,
+  "name": "GTP",
+  "pid": 986,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 1,
+  "name": "D-ribulose 5-phosphate",
+  "pid": 479,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 5,
+  "name": "3,4-dihydroxy-2-butanone 4-phosphate",
+  "pid": 42619,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 7,
+  "name": "riboflavin",
+  "pid": 165,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 8,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 9,
+  "name": "ribulose 5-phosphate",
+  "pid": 479,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/129",
+  "i": 10,
+  "name": "ribose 5-phosphate",
+  "pid": 1191,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 0,
+  "name": "phosphoribosylamine",
+  "pid": 882,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "5-Phosphoribosylamine",
+  "stored": "reviewed",
+  "newrun": "reviewed",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C03090",
+   "chebi": "CHEBI:37737",
+   "hmdb": "HMDB0001128"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/130",
+  "i": 1,
+  "name": "threonine",
+  "pid": 109,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 3,
+  "name": "Phosphoribosyl pyrophosphate",
+  "pid": 190,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 4,
+  "name": "ribose-5-phosphate",
+  "pid": 1191,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 5,
+  "name": "ammonia",
+  "pid": 35,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 6,
+  "name": "2-Ketobutyric acid",
+  "pid": 3,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/130",
+  "i": 7,
+  "name": "isoleucine",
+  "pid": 112,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Isoleucine",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00407",
+   "chebi": "CHEBI:17191",
+   "hmdb": "HMDB0000172"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/130",
+  "i": 8,
+  "name": "tryptophan",
+  "pid": 741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Tryptophan",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00078",
+   "chebi": "CHEBI:16828",
+   "hmdb": "HMDB0000929"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/131",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/131",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/131",
+  "i": 2,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/131",
+  "i": 6,
+  "name": "thiamine diphosphate",
+  "pid": 1060,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 0,
+  "name": "UDP-GlcNAc",
+  "pid": 196,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 1,
+  "name": "ManNAc",
+  "pid": 883,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 4,
+  "name": "Neu5Ac",
+  "pid": 155,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 6,
+  "name": "phosphoenolpyruvate",
+  "pid": 180,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/132",
+  "i": 8,
+  "name": "Adenosine diphosphate",
+  "pid": 1034,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/133",
+  "i": 0,
+  "name": "sedoheptulose 7-phosphate",
+  "pid": 843,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/133",
+  "i": 4,
+  "name": "ADP-l-glycero-β-d-manno-heptose",
+  "pid": 40763,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/134",
+  "i": 3,
+  "name": "gamma-butyrobetaine",
+  "pid": 899,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "4-Trimethylammoniobutanoic acid",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C01181",
+   "chebi": "CHEBI:1941",
+   "hmdb": "HMDB0001161"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/134",
+  "i": 4,
+  "name": "carnitine",
+  "pid": 284414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/134",
+  "i": 5,
+  "name": "glycine",
+  "pid": 78,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Glycine",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00037",
+   "chebi": "CHEBI:15428",
+   "hmdb": "HMDB0000123"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/134",
+  "i": 6,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/134",
+  "i": 7,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/135",
+  "i": 0,
+  "name": "malonyl-CoA",
+  "pid": 911,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Malonyl-CoA",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00083",
+   "chebi": "CHEBI:15531",
+   "hmdb": "HMDB0001175"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/135",
+  "i": 1,
+  "name": "noreugenin",
+  "pid": 21430,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Isobiflorin",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c20462"
+   ],
+   "chebi": [
+    "67375"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0040632"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/135",
+  "i": 9,
+  "name": "Dimethylallylpyrophosphate",
+  "pid": 874,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/135",
+  "i": 10,
+  "name": "UDP-Glc",
+  "pid": 193,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/135",
+  "i": 11,
+  "name": "S-adenosylmethionine",
+  "pid": 921,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 0,
+  "name": "nicotine",
+  "pid": 8731,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 1,
+  "name": "nicotinic acid",
+  "pid": 1145,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 2,
+  "name": "N-methylpyrrolinium",
+  "pid": 41153,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 6,
+  "name": "UDP-glucose",
+  "pid": 193,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 7,
+  "name": "UDP",
+  "pid": 201,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Uridine 5'-diphosphate",
+  "stored": "short-name-synonym",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00015",
+   "chebi": "CHEBI:17659",
+   "hmdb": "HMDB0000295"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/136",
+  "i": 8,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 9,
+  "name": "NADP+",
+  "pid": 143,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 10,
+  "name": "glucose",
+  "pid": 104706,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Glucose",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/136",
+  "i": 11,
+  "name": "Water",
+  "pid": 1420,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/136",
+  "i": 12,
+  "name": "O2",
+  "pid": 1065,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Oxygen",
+  "stored": "short-name-synonym",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00007"
+   ],
+   "chebi": [
+    "15379"
+   ],
+   "hmdb": [
+    "hmdb0001377"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00007",
+   "chebi": "CHEBI:15379",
+   "hmdb": "HMDB0001377"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/137",
+  "i": 0,
+  "name": "L-tryptophan",
+  "pid": 741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/137",
+  "i": 1,
+  "name": "Dimethylallylpyrophosphate",
+  "pid": 874,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/137",
+  "i": 7,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/137",
+  "i": 8,
+  "name": "NADP+",
+  "pid": 143,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/137",
+  "i": 9,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/137",
+  "i": 11,
+  "name": "ascorbic acid",
+  "pid": 31,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/138",
+  "i": 0,
+  "name": "GTP",
+  "pid": 986,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/138",
+  "i": 1,
+  "name": "H2NTP",
+  "pid": 42912,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "7,8-dihydroneopterin 3'-triphosphate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {
+   "chebi": [
+    "193162"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/138",
+  "i": 3,
+  "name": "CDG",
+  "pid": 15706,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Cinncassiol D1 glucoside",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "hmdb": "HMDB0034677"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/138",
+  "i": 4,
+  "name": "PRPP",
+  "pid": 190,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/138",
+  "i": 6,
+  "name": "compound 2",
+  "pid": 12406,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Endrin",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c03122"
+   ],
+   "chebi": [
+    "5611"
+   ]
+  },
+  "cand_ids": {
+   "chebi": "CHEBI:165416",
+   "hmdb": "HMDB0031211"
+  },
+  "syn": [
+   "Haloaromatic compound"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/138",
+  "i": 7,
+  "name": "compound 3",
+  "pid": 8770,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Enflurane",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c03122"
+   ],
+   "chebi": [
+    "5611"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C07516",
+   "chebi": "CHEBI:4792",
+   "hmdb": "HMDB0014373"
+  },
+  "syn": [
+   "Haloaromatic compound"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/138",
+  "i": 8,
+  "name": "compound 5",
+  "pid": 10918,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Melizame",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c06489"
+   ],
+   "chebi": [
+    "47727"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0029684"
+  },
+  "syn": [
+   "Compound VII",
+   "5-(5-(6-Chloro-4-(4,5-dihydro-2-oxazolyl)phenoxy)pentyl)-3-methylisoxazole"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/138",
+  "i": 9,
+  "name": "tubercidin",
+  "pid": 41481,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "S-Tubercidinylhomocysteine",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "chebi": [
+    "48267"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/138",
+  "i": 10,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/138",
+  "i": 11,
+  "name": "NADP+",
+  "pid": 143,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/139",
+  "i": 0,
+  "name": "valine",
+  "pid": 704,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/139",
+  "i": 1,
+  "name": "isoleucine",
+  "pid": 14981,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/139",
+  "i": 2,
+  "name": "oxime",
+  "pid": 1636,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "Pyruvatoxime",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c01995"
+   ],
+   "chebi": [
+    "15349"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0002455"
+  },
+  "syn": [
+   "Acetone oxime",
+   "Acetoxime"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/139",
+  "i": 4,
+  "name": "linamarin",
+  "pid": 14761,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/139",
+  "i": 5,
+  "name": "lotaustralin",
+  "pid": 14923,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/140",
+  "i": 0,
+  "name": "progesterone",
+  "pid": 1216,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/140",
+  "i": 1,
+  "name": "17α-hydroxyprogesterone",
+  "pid": 273,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/140",
+  "i": 2,
+  "name": "11-deoxycorticosterone",
+  "pid": 10,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/140",
+  "i": 3,
+  "name": "11-deoxycortisol",
+  "pid": 9,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/141",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/141",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "isochorismate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00885"
+   ],
+   "chebi": [
+    "29780"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00885",
+   "chebi": "CHEBI:29780"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/141",
+  "i": 2,
+  "name": "Oxoglutaric acid",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/141",
+  "i": 6,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 0,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 1,
+  "name": "(S)-2-acetolactate",
+  "pid": 2974,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 2,
+  "name": "(S)-2-aceto-2-hydroxybutanoate",
+  "pid": 3002,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 3,
+  "name": "(R)-2,3-dihydroxy-3-methylbutanoate",
+  "pid": 7699,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 4,
+  "name": "(R)-2,3-dihydroxy-3-methylpentanoate",
+  "pid": 7698,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 5,
+  "name": "L-valine",
+  "pid": 704,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 6,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 7,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 8,
+  "name": "α-ketoglutarate",
+  "pid": 134,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 9,
+  "name": "L-glutamate",
+  "pid": 108875,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 11,
+  "name": "Carbon dioxide",
+  "pid": 1316,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/142",
+  "i": 12,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/143",
+  "i": 0,
+  "name": "phenylpyruvic acid",
+  "pid": 131,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/143",
+  "i": 1,
+  "name": "L-phenyllactic acid",
+  "pid": 1909,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/143",
+  "i": 2,
+  "name": "L-tryptophan",
+  "pid": 741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/143",
+  "i": 5,
+  "name": "dimethylallyl diphosphate",
+  "pid": 104603,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 0,
+  "name": "liquiritigenin",
+  "pid": 10760,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 1,
+  "name": "naringenin",
+  "pid": 1680,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 2,
+  "name": "daidzein",
+  "pid": 1832,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 3,
+  "name": "genistein",
+  "pid": 1806,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 6,
+  "name": "formononetin",
+  "pid": 2576,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 7,
+  "name": "calycosin",
+  "pid": 19661,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Calycosin 7-galactoside",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c01562"
+   ],
+   "chebi": [
+    "17793"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0038821"
+  },
+  "syn": [
+   "Calycosin",
+   "3'-Hydroxyformononetin"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/144",
+  "i": 8,
+  "name": "SAM",
+  "pid": 14804,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/144",
+  "i": 9,
+  "name": "NADPH",
+  "pid": 146,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/145",
+  "i": 0,
+  "name": "serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/145",
+  "i": 1,
+  "name": "phosphatidylserine",
+  "pid": 8720,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/145",
+  "i": 2,
+  "name": "phosphatidylethanolamine",
+  "pid": 42635,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "phosphatidylethanolamine",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "corpus/145",
+  "i": 3,
+  "name": "S-adenosyl-L-methionine",
+  "pid": 109175,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/145",
+  "i": 4,
+  "name": "PMEA",
+  "pid": 9193,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "Adefovir Dipivoxil",
+  "stored": null,
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:183515",
+   "hmdb": "HMDB0014856"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "corpus/145",
+  "i": 6,
+  "name": "phosphatidylcholine",
+  "pid": 109386,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/145",
+  "i": 7,
+  "name": "S-adenosyl-L-homocysteine",
+  "pid": 749,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/146",
+  "i": 0,
+  "name": "Fe2+",
+  "pid": 544,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/148",
+  "i": 0,
+  "name": "tyrosine",
+  "pid": 103,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/148",
+  "i": 6,
+  "name": "glucosinalbin",
+  "pid": 19247,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/148",
+  "i": 7,
+  "name": "moringin",
+  "pid": 14929,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Benzylamine",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C15562",
+   "chebi": "CHEBI:40538",
+   "hmdb": "HMDB0033871"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "corpus/150",
+  "i": 0,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/150",
+  "i": 1,
+  "name": "5-HT",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "corpus/151",
+  "i": 0,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "corpus/151",
+  "i": 1,
+  "name": "serotonin",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 0,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 1,
+  "name": "3-Dehydrosphinganine",
+  "pid": 1139,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 2,
+  "name": "Sphinganine",
+  "pid": 184,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 3,
+  "name": "ceramide",
+  "pid": 247818,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 4,
+  "name": "sphingomyelin",
+  "pid": 247821,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 5,
+  "name": "glucosylceramide",
+  "pid": 91,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Glucosylceramide",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C01190",
+   "hmdb": "HMDB0000140"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 6,
+  "name": "sphingosine",
+  "pid": 172,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 7,
+  "name": "sphingosine-1-phosphate",
+  "pid": 188,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 8,
+  "name": "palmitoyl-CoA",
+  "pid": 1031,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 9,
+  "name": "serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 10,
+  "name": "dihydroceramide",
+  "pid": 2905,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 11,
+  "name": "phosphorylcholine",
+  "pid": 1202,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ceramide-sphingolipid",
+  "i": 12,
+  "name": "fatty acid",
+  "pid": 40705,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 2,
+  "name": "5-aminolevulinic acid",
+  "pid": 894,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 3,
+  "name": "porphobilinogen",
+  "pid": 166,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 4,
+  "name": "hydroxymethylbilane",
+  "pid": 887,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 5,
+  "name": "uroporphyrinogen III",
+  "pid": 854,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 6,
+  "name": "coproporphyrinogen III",
+  "pid": 974,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 7,
+  "name": "protoporphyrinogen IX",
+  "pid": 863,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 8,
+  "name": "protoporphyrin IX",
+  "pid": 163,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 9,
+  "name": "Mg-Proto IX",
+  "pid": 285208,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 15,
+  "name": "geranylgeranyl pyrophosphate",
+  "pid": 2145,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 16,
+  "name": "phytyl pyrophosphate",
+  "pid": 104757,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 18,
+  "name": "chlorophyll a",
+  "pid": 19423,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 20,
+  "name": "Chlide b",
+  "pid": 41098,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 21,
+  "name": "chlorophyll b",
+  "pid": 12341,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 22,
+  "name": "Mg2",
+  "pid": 58034,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/chlorophyll",
+  "i": 23,
+  "name": "Pchlide",
+  "pid": 12343,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 1,
+  "name": "α-ketopantoate",
+  "pid": 40972,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "2-dehydropantoate",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "chebi": "CHEBI:11561"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 2,
+  "name": "pantoate",
+  "pid": 40973,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "(R)-pantoate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c00522"
+   ],
+   "chebi": [
+    "14737"
+   ]
+  },
+  "cand_ids": {
+   "chebi": "CHEBI:15980"
+  },
+  "syn": [
+   "(R)-Pantoate",
+   "Pantoate",
+   "Pantoic acid"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 3,
+  "name": "β-alanine",
+  "pid": 40,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 4,
+  "name": "pantothenate",
+  "pid": 136,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 5,
+  "name": "phosphopantothenate",
+  "pid": 804,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 6,
+  "name": "cysteine",
+  "pid": 448,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 7,
+  "name": "4'-phosphopantetheine",
+  "pid": 40974,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 8,
+  "name": "dephospho-CoA",
+  "pid": 1061,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 9,
+  "name": "CoA-SH",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 10,
+  "name": "pantetheine",
+  "pid": 1887,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 12,
+  "name": "aspartate",
+  "pid": 108872,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Aspartate",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c16433"
+   ],
+   "chebi": [
+    "22660"
+   ]
+  },
+  "cand_ids": {},
+  "syn": [
+   "Aspartate",
+   "Aspartic acid"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 13,
+  "name": "pantethine",
+  "pid": 118678,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/coenzyme-a",
+  "i": 14,
+  "name": "coenzyme A",
+  "pid": 1099,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 0,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 1,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 2,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 4,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 5,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 6,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 7,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 9,
+  "name": "Pyrophosphate",
+  "pid": 170,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 10,
+  "name": "Adenosine monophosphate",
+  "pid": 32,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/enterobactin",
+  "i": 11,
+  "name": "ferric-enterobactin complex",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Ferric enterobactin",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "show/furochromone",
+  "i": 0,
+  "name": "malonyl-CoA",
+  "pid": 911,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Malonyl-CoA",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {
+   "kegg": "C00083",
+   "chebi": "CHEBI:15531",
+   "hmdb": "HMDB0001175"
+  },
+  "syn": [],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "show/furochromone",
+  "i": 1,
+  "name": "noreugenin",
+  "pid": 21430,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Isobiflorin",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c20462"
+   ],
+   "chebi": [
+    "67375"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0040632"
+  },
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "show/furochromone",
+  "i": 9,
+  "name": "Dimethylallylpyrophosphate",
+  "pid": 874,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/furochromone",
+  "i": 10,
+  "name": "UDP-Glc",
+  "pid": 193,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/furochromone",
+  "i": 11,
+  "name": "S-adenosylmethionine",
+  "pid": 921,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 0,
+  "name": "UDP-GlcNAc",
+  "pid": 196,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 2,
+  "name": "lipid IVA",
+  "pid": 40982,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 4,
+  "name": "LPS",
+  "pid": 8387,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 5,
+  "name": "(p)ppGpp",
+  "pid": 41212,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 6,
+  "name": "palmitoyl-CoA",
+  "pid": 1031,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 7,
+  "name": "cardiolipin",
+  "pid": 6236,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 10,
+  "name": "UMP",
+  "pid": 41234,
+  "verdict": "wrong",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 17,
+  "name": "Kdo",
+  "pid": 57926,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 18,
+  "name": "lauroyl-ACP",
+  "pid": 247739,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 22,
+  "name": "laurate",
+  "pid": 497,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Dodecanoic acid",
+  "stored": "id:kegg",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c02679"
+   ],
+   "chebi": [
+    "18262"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C02679",
+   "chebi": "CHEBI:30805",
+   "hmdb": "HMDB0000638"
+  },
+  "syn": [],
+  "order_step": "synonym"
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 23,
+  "name": "Myristic acid",
+  "pid": 643,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 25,
+  "name": "lipid A",
+  "pid": 8270,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/lipid-a",
+  "i": 31,
+  "name": "lauroyl-lipid A",
+  "pid": 40739,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 2,
+  "name": "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+  "pid": 40742,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 5,
+  "name": "2-Succinylbenzoyl-CoA",
+  "pid": 43298,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 6,
+  "name": "1,4-dihydroxy-2-naphthoyl-CoA",
+  "pid": 40746,
+  "verdict": "right",
+  "bucket": true,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 7,
+  "name": "1,4-dihydroxy-2-naphthoic acid",
+  "pid": 40747,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 8,
+  "name": "DMK",
+  "pid": 41675,
+  "verdict": "doubtful",
+  "bucket": true,
+  "sig": true,
+  "cand": "Demethylmenaquinone-7",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [
+   "demethylmenaquinone",
+   "DMK"
+  ],
+  "order_step": "high_confidence_fuzzy"
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 9,
+  "name": "MK",
+  "pid": 15980,
+  "verdict": "wrong",
+  "bucket": true,
+  "sig": true,
+  "cand": "Melleolide K",
+  "stored": null,
+  "newrun": null,
+  "rec_ids": {
+   "kegg": [
+    "c11239"
+   ],
+   "chebi": [
+    "6619"
+   ]
+  },
+  "cand_ids": {
+   "hmdb": "HMDB0035001"
+  },
+  "syn": [
+   "menaquinone",
+   "MK",
+   "MK 571",
+   "Verlukast"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 11,
+  "name": "demethylmenaquinone",
+  "pid": 41547,
+  "verdict": "doubtful",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/menaquinone",
+  "i": 12,
+  "name": "menaquinone",
+  "pid": 247693,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/sour-taste",
+  "i": 0,
+  "name": "Hydrogen Ion",
+  "pid": 40034,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/sour-taste",
+  "i": 1,
+  "name": "5-HT",
+  "pid": 178,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 0,
+  "name": "chorismate",
+  "pid": 7748,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 1,
+  "name": "isochorismate",
+  "pid": 40741,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 2,
+  "name": "2,3-dihydroxybenzoic acid",
+  "pid": 40792,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 4,
+  "name": "L-serine",
+  "pid": 120,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 5,
+  "name": "enterobactin",
+  "pid": 40793,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 6,
+  "name": "Adenosine triphosphate",
+  "pid": 414,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 7,
+  "name": "Pyruvic acid",
+  "pid": 108870,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 8,
+  "name": "lactate",
+  "pid": 122,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "L-Lactic acid",
+  "stored": "name",
+  "newrun": "name",
+  "rec_ids": {
+   "kegg": [
+    "c01432"
+   ],
+   "chebi": [
+    "24996"
+   ]
+  },
+  "cand_ids": {
+   "kegg": "C00186",
+   "chebi": "CHEBI:422",
+   "hmdb": "HMDB0000190"
+  },
+  "syn": [
+   "Lactate",
+   "Lactic acid",
+   "2-Hydroxypropanoic acid",
+   "2-Hydroxypropionic acid"
+  ],
+  "order_step": "exact_normalized_name"
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 9,
+  "name": "NADH",
+  "pid": 1144,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 10,
+  "name": "NAD+",
+  "pid": 721,
+  "verdict": "right",
+  "bucket": false,
+  "sig": false
+ },
+ {
+  "file": "show/ent-item6",
+  "i": 11,
+  "name": "ferric-enterobactin complex",
+  "pid": 41655,
+  "verdict": "right",
+  "bucket": true,
+  "sig": true,
+  "cand": "Ferric enterobactin",
+  "stored": "reviewed",
+  "newrun": "name",
+  "rec_ids": {},
+  "cand_ids": {},
+  "syn": [],
+  "order_step": "high_confidence_fuzzy"
+ }
+]

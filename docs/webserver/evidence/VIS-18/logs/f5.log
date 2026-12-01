@@ -1,0 +1,70 @@
+HEAD a6ce97de763116ab00b1a41c5d9d7e34499e77a3 dirty=3
+E         
+E         Left contains 15 more items, first extra item: {'asked': 1, 'key': '5639abec435f8fa8022af586d37706615e98aa116e85a3ba14cfd406f1997e76', 'kind': 'llm', 'recorded': 0, ...}
+E         Use -v to get more diff)
+
+tests\test_equivalence_second_fixture.py:119: AssertionError
+_________________ test_research_case_matches_the_app_payload __________________
+
+farnesol = {'after': {'data/enrichment_cache.json': (35407855, 1796102141074655400), 'data/id_mapping_cache.json': (4230034, 1796...': '7ee1263fc14b7005d68ebb415e5b6e44ecde871d2ed3d097c5789d5463a3d7f9', 'kind': 'http', 'recorded': 9, ...}, ...], ...}}
+
+    def test_research_case_matches_the_app_payload(farnesol):
+        app, pathway = farnesol["app"], farnesol["pathway"]
+>       _replayed_cleanly(app)
+
+tests\test_equivalence_run_pathway.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+arm = {'canonical_payload': {'biological_states': [{'evidence': 'luminally oriented active site located in the endoplasmic r......}, 'issue_codes': ['gate.protein_cdr1_is_missing_a_uniprot_or_drugbank_identifier'], 'pwml_artifact': '', ...}, ...}
+
+    def _replayed_cleanly(arm: dict) -> None:
+>       assert arm["misses"] == [] and arm["refused"] == [], (arm["misses"][:3], arm["refused"][:5])
+E       AssertionError: ([{'asked': 1, 'key': '5639abec435f8fa8022af586d37706615e98aa116e85a3ba14cfd406f1997e76', 'kind': 'llm', 'recorded': 0... 1, 'key': '51b508fc64cc48608262fef59ed1227d5e40c57c4aef3ff6d769e330579a5b4b', 'kind': 'llm', 'recorded': 0, ...}], [])
+E       assert ([{'asked': 1,... 9, ...}, ...] == []
+E         
+E         Left contains 15 more items, first extra item: {'asked': 1, 'key': '5639abec435f8fa8022af586d37706615e98aa116e85a3ba14cfd406f1997e76', 'kind': 'llm', 'recorded': 0, ...}
+E         Use -v to get more diff)
+
+tests\test_equivalence_run_pathway.py:60: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis18_accurate_fallback.py::test_confirmed_fallback_ids_are_kept[UDP]
+FAILED tests/test_vis18_accurate_fallback.py::test_confirmed_fallback_ids_are_kept[CoA]
+FAILED tests/test_equivalence_second_fixture.py::test_a_app_runs_offline_from_the_fixture_alone
+FAILED tests/test_equivalence_second_fixture.py::test_b_replay_reproduces_the_recorded_live_run
+FAILED tests/test_equivalence_second_fixture.py::test_c_the_service_equals_the_app
+FAILED tests/test_equivalence_run_pathway.py::test_research_case_matches_the_app_payload
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_matches_the_app_payload_and_pwml_bytes
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_renders_the_same_result
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_hands_the_pipeline_the_settings_the_form_does
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_saves_the_rendered_diagram
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_left_the_checkout_untouched
+6 failed, 41 passed, 5 errors in 107.80s (0:01:47)
+EXIT_focused=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ da16140c6108407c5265c4096e31caa8296f434c  [git, worktree dirty=True]
+label                   : vis18-f5
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/scripts/focused18.sh f5 tests/test_vis18_accurate_fallback.py tests/test_orch768_replay_corpus.py tests/test_equivalence_second_fixture.py tests/test_equivalence_run_pathway.py
+cwd                     : C:\t\vis18
+root PID / process group: 509288 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 109.37 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 11  509340:bash.exe, 509376:bash.exe, 509504:bash.exe, 509700:bash.exe, 509944:bash.exe, 504328:python.exe, 508932:python.exe, 498808:python.exe, 508452:python.exe, 497288:python.exe, 508348:python.exe
+descendants terminated  : 11  497288, 498808, 504328, 508348, 508452, 508932, 509340, 509376, 509504, 509700, 509944
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/f5.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

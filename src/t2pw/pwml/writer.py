@@ -5,7 +5,6 @@ import json
 import logging
 import math
 import re
-import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -15,6 +14,12 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from lxml import etree
 
+from t2pw.mapping.compound_confirm import (  # VIS-18: one name comparison for the writer and the confirmation step
+    GREEK_LETTERS as _GREEK_LETTERS,
+    name_variants as _name_variants,
+    same_compound_name as _same_compound_name,
+    unconfirmed_fallback_candidate,
+)
 from t2pw.paths import PROJECT_ROOT
 from t2pw.pipeline.entity_identity import (
     PATHBANK_UNKNOWN_SPECIES_CONTEXT,
@@ -527,9 +532,6 @@ def _trusted_compound_pwc_id(
 
 
 _PWC_ID_SKIP_PATH = PROJECT_ROOT / "data" / "pwc_id_skip.json"
-_GREEK_LETTERS = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon",
-                  "ω": "omega"}
-_STEREO_PREFIX = re.compile(r"^(l|d|\(r\)|\(s\)|\(e\)|\(z\)|\(\+\)|\(-\))-")
 
 
 @lru_cache(maxsize=1)
@@ -547,27 +549,6 @@ def _pwc_id_skip() -> Optional[frozenset]:
         pass
     logging.getLogger(__name__).warning("VIS-9: %s missing, unreadable or empty: no pwc-id is derived", _PWC_ID_SKIP_PATH.name)
     return None
-
-
-def _compound_name_parts(value: Any) -> Tuple[str, str]:
-    """(leading stereo descriptor, comparison key) of a compound name. Greek letters are spelled out (alpha, beta, ...),
-    so beta-alanine never reads as alanine; one leading L- / D- / (R)- / (S)- / (E)- / (Z)- is split off; a trailing
-    "ic acid" reads as "ate"; punctuation and spaces drop, letters of any script stay."""
-    text = str(value or "").casefold().strip()
-    for letter, word in _GREEK_LETTERS.items():
-        text = text.replace(letter, word)
-    text = "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
-    match = _STEREO_PREFIX.match(text)
-    prefix = match.group(1) if match else ""
-    text = re.sub(r"ic acid$", "ate", text[match.end():] if match else text)
-    return prefix, re.sub(r"[\W_]+", "", text)
-
-
-def _same_compound_name(ours: Any, theirs: Any) -> bool:
-    """Same name up to case, punctuation, acid / -ate and a stereo descriptor only ONE side states (serine vs L-Serine);
-    two different descriptors (D- vs L-, (S)- vs (R)-) never match."""
-    (p1, k1), (p2, k2) = _compound_name_parts(ours), _compound_name_parts(theirs)
-    return bool(k1) and k1 == k2 and (not p1 or not p2 or p1 == p2)
 
 
 def _mapped_compound_pwc_id(record: Dict[str, Any], db_row: Dict[str, Any], rid: int) -> Optional[str]:
@@ -624,13 +605,6 @@ _LEADING_DESCRIPTORS = re.compile(r"^(?:(?:alpha|beta|gamma|delta|omega|[lds]|\d
 
 def _plain_key(value: Any) -> str:
     return re.sub(r"[\W_]+", "", str(value or "").casefold())
-
-
-def _name_variants(value: Any) -> List[str]:
-    """The name, and for "long name (ABBR)" both parts."""
-    text = str(value or "").strip()
-    match = re.match(r"^(.*?)\s*\(([^()]*)\)$", text)
-    return [v for v in ([text] + ([match.group(1), match.group(2)] if match else [])) if v.strip()]
 
 
 def _held_pathbank_rows(record: Dict[str, Any], db_row: Dict[str, Any], pid: int) -> List[Dict[str, Any]]:
@@ -757,6 +731,18 @@ def _short_name_only_pathbank_match(record: Dict[str, Any], db_row: Dict[str, An
               and (_to_positive_int(c.get("pathbank_compound_id") or c.get("id")) or pid) != pid
               for c in list(meta.get("candidates") or []) + list(match.get("candidates") or []))
     return rows if pid in lists["shared"] and tie else None
+
+
+def _refused_pathbank_rows(record: Dict[str, Any], db_row: Dict[str, Any], pid: Optional[int]) -> Optional[List[Dict[str, Any]]]:
+    """The PathBank compound id ``pid`` a record carries is not written when it was matched on a short name that means
+    another compound (VIS-13/16, ``_short_name_only_pathbank_match``) or, VIS-18, when it is the top candidate of a
+    mapping that ended ambiguous and nothing confirms the candidate is the record's compound
+    (``compound_confirm.unconfirmed_fallback_candidate``: ``noreugenin`` -> Isobiflorin). Returns the held rows (their
+    ids are the wrong compound's), else None. Shared with the SBML exporters (``compound_id_guards``)."""
+    rows = _short_name_only_pathbank_match(record, db_row, pid)
+    if rows is None and pid is not None and unconfirmed_fallback_candidate(record, pid) is not None:
+        rows = _held_pathbank_rows(record, db_row, pid)
+    return rows
 
 
 def _greek_spelled(value: Any) -> str:
@@ -1547,13 +1533,14 @@ class DeterministicPwmlBuilder:
                 if held is not None:
                     written_pwc_ids.add(held)
         # VIS-13: a PathBank id matched on its short name only is not written (nor the ids that came with it). Its
-        # record takes a local id AFTER every other compound's, so no other compound's id moves.
+        # record takes a local id AFTER every other compound's, so no other compound's id moves. VIS-18: the same for an
+        # ambiguous mapping's top candidate that nothing confirms.
         compound_records = [r for r in (entities.get("compounds") if isinstance(entities.get("compounds"), list) else []) if isinstance(r, dict)]
         unconfirmed: Dict[int, List[Dict[str, Any]]] = {}
         for index, record in enumerate(compound_records):
             held_row = record.get("db_row") if isinstance(record.get("db_row"), dict) else {}
             db_id = first_int(record, ["pw_compound_id", "pathbank_compound_id"]) or first_int(record, ["pathwhiz_id"])
-            rows = _short_name_only_pathbank_match(record, held_row, db_id)
+            rows = _refused_pathbank_rows(record, held_row, db_id)
             if rows is not None:
                 unconfirmed[index] = rows
         compound_rids = {

@@ -1,0 +1,33 @@
+BASE archive 9c559e30; HEAD archive 0b01c5df
+EXIT_show_head=0
+EXIT_item6_head=0
+EXIT_corpus_head=0
+AB18_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 42e8fc5c85204530fb952a88b91177ef5583f9fe  [git, worktree dirty=True]
+label                   : vis18-ab4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/ab/scripts/ab18.sh head 0b01c5df skipbase
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 606576 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 64.40 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 12  606596:bash.exe, 606620:bash.exe, 606648:mkdir.exe, 606732:bash.exe, 606780:python.exe, 606880:python.exe, 603440:python.exe, 603772:python.exe, 607140:bash.exe, 605664:bash.exe, 606416:python.exe, 606552:python.exe
+descendants terminated  : 12  603440, 603772, 605664, 606416, 606552, 606596, 606620, 606648, 606732, 606780, 606880, 607140
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/ab4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

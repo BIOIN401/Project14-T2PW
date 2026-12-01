@@ -1,0 +1,28 @@
+('bucket', '-', 'right') 22
+('bucket', 'sig', 'doubtful') 7
+('bucket', 'sig', 'right') 56
+('bucket', 'sig', 'wrong') 20
+('stamped', '-', 'doubtful') 6
+('stamped', '-', 'right') 470
+('stamped', '-', 'wrong') 10
+== stored
+  ('REFUSED', 'doubtful') 6
+  ('REFUSED', 'wrong') 20
+  ('id:kegg', 'right') 3
+  ('name', 'right') 32
+  ('reviewed', 'right') 19
+  ('short-name-synonym', 'doubtful') 1
+  ('short-name-synonym', 'right') 2
+  refused right []
+  refused doubtful ['DMK', 'PMEA', 'cardiolipin', 'demethylmenaquinone (DMK)', 'oxime']
+  kept wrong []
+== newrun
+  ('REFUSED', 'doubtful') 4
+  ('REFUSED', 'wrong') 20
+  ('id:kegg', 'right') 1
+  ('name', 'doubtful') 3
+  ('name', 'right') 54
+  ('reviewed', 'right') 1
+  refused right []
+  refused doubtful ['DMK', 'cardiolipin', 'oxime']
+  kept wrong []

@@ -1,0 +1,20 @@
+{
+ "schema": 1,
+ "description": "VIS-18 reviewed (our compound name, PathBank compound id) pairs for compound_confirm.confirm_candidate, only for the residue the rules (names, PathBank synonyms from data/pathbank_compound_names.json.gz, short names, ids, InChIKey) cannot reach or get wrong. 'same': confirmed; 'different': refused whatever else agrees. Measured with the rows disabled (docs/webserver/evidence/VIS-18/audit/eval18b_rules_only.txt): the rules alone keep 55 of the 56 right corpus fallback ids and confirm one wrong one; these two rows are exactly those.",
+ "rows": [
+  {
+   "name": "phosphoribosylamine",
+   "pathbank_compound_id": 882,
+   "pathbank_name": "5-Phosphoribosylamine",
+   "verdict": "same",
+   "reason": "Phosphoribosylamine (PRA) is 5-phospho-beta-D-ribosylamine, KEGG C03090 '5-Phosphoribosylamine'; no other phosphoribosylamine exists. PathBank's synonyms all carry the locant ('5-phosphoribosylamine'), so no rule reaches the bare name. VIS-13 audit: right (option (b) lost it)."
+  },
+  {
+   "name": "menaquinone",
+   "pathbank_compound_id": 1260,
+   "pathbank_name": "Menadione",
+   "verdict": "different",
+   "reason": "PathBank lists 'Menaquinone' as a synonym of menadione (vitamin K3, 2-methyl-1,4-naphthoquinone, no side chain); menaquinones are vitamin K2 (isoprenyl side chain), a different compound. VIS-13 audit: wrong (option (b) kept it). The rules alone confirm it through that PathBank synonym; this row refuses it."
+  }
+ ]
+}
