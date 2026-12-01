@@ -7702,13 +7702,14 @@ def _paper_full_name(name: str, lexicon: Any) -> str:
     adenylated yielding adenylated MPT"), a cut-off one (")-2-succinyl-..."), over 6 words, or no lower-case word in it
     ("CoA-SH"). Only an abbreviation-shaped ``name`` is expanded (4 characters at most, or a capital or digit after its
     first character: Glu, Moco, cPMP, alpha-KG, ManNAc): Schwartz-Hearst also pairs words ("pantetheine (pantethine)"
-    would make pantethine, a different compound, read as pantetheine)."""
+    would make pantethine, a different compound, read as pantetheine). A deoxy-prefix pair ("adenosine (dA)": the long
+    form names the nucleoside, the abbreviation its deoxy form) is not a full name."""
     if lexicon is None or (len(name.strip()) > 4 and not re.search(r"[A-Z0-9]", name.strip()[1:])):
         return ""
-    from t2pw.pipeline.paper_lexicon import spelling_key  # function-local: layering
+    from t2pw.pipeline.paper_lexicon import PATTERN_DEOXY_PREFIX, spelling_key  # function-local: layering
 
     pair = lexicon.pairs.get(spelling_key(name))
-    if not pair:
+    if not pair or pair[2] == PATTERN_DEOXY_PREFIX:
         return ""
     full = re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", pair[1])).strip(" ,;:")
     if (not full or full[0] in "()" or len(full.split()) > 6 or _FULL_NAME_CLAUSE.search(full)
@@ -7753,12 +7754,17 @@ def _apply_full_name(
     """VIS-19: judge an abbreviation's PathBank result by the full name the paper gives it. Returns the result to use
     and a note for ``mapping_meta.full_name``. Decisions:
     - ``confirmed``: the full name confirms the mapped id (``compound_confirm``): the result is unchanged;
+    - ``kept``: the abbreviation itself names the mapped id strongly (one of the row's own names / PathBank synonyms, or a
+      short name the VIS-13/16 keep rule keeps: NADPH 146, Pi 1104, ATP 414): the result is unchanged, whatever the full
+      name says (review round 1, F1: Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine
+      dinucleotide phosphate (NADPH)" gives NADP's name);
     - ``added`` / ``changed``: the full name names one PathBank row (``compound_confirm.full_name_choice`` over the
       abbreviation's own candidates and the full name's exact / synonym rows, or its fuzzy rows when those confirm none):
       that row is mapped ("glucose (Glu)" -> 77 D-Glucose, never 95 L-glutamate; "acyl carrier protein (ACP)" -> 104621);
-    - ``refused``: the full name confirms neither the mapped id nor any row: no id, and only the candidates the full name
-      confirms stay (the abbreviation's own agreement no longer counts);
-    - ``none``: nothing to judge (no id, no candidate, no row for the full name). An id this pass cannot see, or a
+    - ``refused``: the full name confirms OTHER rows but cannot choose one (a tie), and not the weak mapped id: no id,
+      and only the candidates the full name confirms stay (the abbreviation's own agreement no longer counts);
+    - ``none``: nothing to judge, or the full name confirms no row at all (review round 1, F2: "inorganic phosphate (Pi)"
+      names no PathBank row; a long form that names nothing never takes an id away): the result is unchanged. An id this pass cannot see, or a
       non-PathBank result, is left as it is (``not_checked``).
     A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
     so do ids that disagree with the chosen row (``_clear_row_ids``)."""
@@ -7778,6 +7784,8 @@ def _apply_full_name(
         return result, {**note, "decision": "not_checked"}
     if w is not None and confirm_candidate(record, w):
         return result, {**note, "decision": "confirmed"}
+    if w is not None and confirm_candidate({"name": str(row.get("name") or "")}, w):
+        return result, {**note, "decision": "kept"}
     pool = list(cands)
     for lookup in (db._map_compound_exact_name, db._map_compound_synonym):
         pool += [c for c in _safe_list(lookup(full_name).get("candidates")) if isinstance(c, dict)]
@@ -7799,6 +7807,8 @@ def _apply_full_name(
         }
         _with_resolution(new, "matched", order_step="full_name")
         decision = "changed" if w_id else "added"
+    elif not any(confirm_candidate(record, c) for c in pool):
+        return result, {**note, "decision": "none"}
     elif w_id or len(kept) < len(cands):
         new = {
             "status": "unmapped",

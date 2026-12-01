@@ -246,8 +246,9 @@ def confirm_candidate(record: Dict[str, Any], candidate: Dict[str, Any]) -> Opti
 
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
-    confirms for the full name count; the best is the one with database ids (KEGG / ChEBI / HMDB), then the one whose
-    own name is the full name, then a row PathBank's curated pathways draw. A tie at the top is no choice. "glucose":
+    confirms for the full name count; a non-curated row that shares a KEGG / ChEBI id with a curated one drops out (its
+    duplicate); the best is the one with database ids (KEGG / ChEBI / HMDB), then the one whose own name is the full
+    name, then a row PathBank's curated pathways draw. A tie at the top is no choice. "glucose":
     77 D-Glucose (ids, its own name) over the id-less duplicate rows 'Glucose' / 'glucose' and over beta-D-glucose
     (PathBank synonym only); "Molybdenum cofactor": 44506 over 1491 Molybdopterin (PathBank synonym only)."""
     record = {"name": full_name}
@@ -257,6 +258,16 @@ def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Option
         pid = _to_int(c.get("pathbank_compound_id")) if isinstance(c, dict) else None
         if pid and pid not in by_id and confirm_candidate(record, c):
             by_id[pid] = c
+
+    def shared(pid: int) -> set:
+        ids = by_id[pid].get("mapped_ids") if isinstance(by_id[pid].get("mapped_ids"), dict) else {}
+        return {(k, _plain_id(ids.get(k))) for k in ("kegg", "chebi") if _plain_id(ids.get(k))}
+
+    # Review round 1 (F4): a non-curated row sharing a KEGG / ChEBI id with a curated one is that row's duplicate
+    # (104603 "Dimethylallyl diphosphate " / 874; 109175 S-Adenosyl-L-methionine / 921): the curated row stands for both.
+    for pid in [p for p in by_id if p not in curated]:
+        if any(q in curated and shared(pid) & shared(q) for q in by_id):
+            del by_id[pid]
 
     def rank(pid: int) -> Tuple[bool, bool, bool]:
         c = by_id[pid]
