@@ -1,0 +1,70 @@
+HEAD a6ce97de763116ab00b1a41c5d9d7e34499e77a3 dirty=4
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x000001E4C7E249F0>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+=========================== short test summary info ===========================
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_matches_the_app_payload_and_pwml_bytes
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_renders_the_same_result
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_hands_the_pipeline_the_settings_the_form_does
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_saves_the_rendered_diagram
+ERROR tests/test_equivalence_run_pathway.py::test_strict_case_left_the_checkout_untouched
+ERROR tests/test_equivalence_app_vs_service.py::test_a_app_runs_offline_from_the_fixture_alone_to_the_recorded_verdict
+ERROR tests/test_equivalence_app_vs_service.py::test_b_two_app_runs_are_identical
+ERROR tests/test_equivalence_app_vs_service.py::test_b_replay_reproduces_the_recorded_live_run
+ERROR tests/test_equivalence_app_vs_service.py::test_the_clock_freeze_is_effective_and_touches_only_retrieved_at
+ERROR tests/test_equivalence_app_vs_service.py::test_c_service_post_pipeline_equals_the_app
+ERROR tests/test_equivalence_app_vs_service.py::test_pwml_bytes_are_produced_and_equal_in_all_three_arms
+ERROR tests/test_equivalence_app_vs_service.py::test_isolation_left_the_checkout_untouched
+ERROR tests/test_equivalence_app_vs_service.py::test_an_unrecorded_request_fails_loudly
+ERROR tests/test_equivalence_app_vs_service.py::test_the_spies_reach_a_binding_made_before_the_arms_ran
+ERROR tests/test_equivalence_app_vs_service.py::test_every_llm_entry_carries_its_requested_model_and_replay_asserts_it
+ERROR tests/test_equivalence_default_path.py::test_the_defaults_are_final_payload_on_and_layout_v2
+ERROR tests/test_equivalence_default_path.py::test_the_run_completes_and_writes_a_pwml
+ERROR tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+ERROR tests/test_equivalence_default_path.py::test_the_app_and_run_pathway_agree
+ERROR tests/test_equivalence_default_path.py::test_the_pwml_is_layout_v2 - Ru...
+ERROR tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+53 passed, 21 errors in 81.90s (0:01:21)
+EXIT_focused=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ da16140c6108407c5265c4096e31caa8296f434c  [git, worktree dirty=True]
+label                   : vis18-f6
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/scripts/focused18.sh f6 tests/test_vis18_accurate_fallback.py tests/test_orch768_replay_corpus.py tests/test_equivalence_second_fixture.py tests/test_equivalence_run_pathway.py tests/test_equivalence_app_vs_service.py tests/test_equivalence_default_path.py
+cwd                     : C:\t\vis18
+root PID / process group: 510296 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 83.52 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 16  507976:bash.exe, 509852:mkdir.exe, 512100:bash.exe, 513128:bash.exe, 513152:bash.exe, 513180:bash.exe, 513188:git.exe, 513436:bash.exe, 513460:bash.exe, 513468:python.exe, 513480:python.exe, 513508:tail.exe, 513936:python.exe, 513956:python.exe, 501808:python.exe, 506748:python.exe
+descendants terminated  : 16  501808, 506748, 507976, 509852, 512100, 513128, 513152, 513180, 513188, 513436, 513460, 513468, 513480, 513508, 513936, 513956
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/f6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

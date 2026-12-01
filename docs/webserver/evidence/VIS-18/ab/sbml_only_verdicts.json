@@ -1,0 +1,13 @@
+{
+ "note": "VIS-18 eye verdicts for the PathBank species ids the head refuses in json_to_sbml for compounds outside the VIS-13 audit (runs whose PWML export fails on both sides, so no PWML record was audited). Context from the run's payload (reactions, record ids) and PathBank's own row (VIS-13's saved read-only SELECT).",
+ "rows": [
+  {"file": "corpus/13", "name": "alanine", "pathbank_id": 40, "pathbank_name": "beta-Alanine", "verdict": "wrong", "why": "alanine is not beta-alanine (a synonym tie took the first row)"},
+  {"file": "corpus/24", "name": "ThDP", "pathbank_id": 7827, "pathbank_name": "Tetrahydrodipicolinate", "verdict": "wrong", "why": "menaquinone pathway (MenD): ThDP is thiamine diphosphate; the record's own ids are KEGG C13378 / ChEBI 32317"},
+  {"file": "corpus/24", "name": "intermediate I", "pathbank_id": 41270, "pathbank_name": "lipid intermediate I (MurNAc-pentapeptide-diphosphoundecaprenol)", "verdict": "wrong", "why": "MenD's ThDP-bound intermediate I (2-oxoglutarate -> intermediate I), not peptidoglycan lipid I"},
+  {"file": "corpus/24", "name": "intermediate II", "pathbank_id": 43200, "pathbank_name": "lipid intermediate II (Lys type)", "verdict": "wrong", "why": "MenD's intermediate II (intermediate I + isochorismate), not peptidoglycan lipid II"},
+  {"file": "corpus/94", "name": "cardiolipin", "pathbank_id": 6699, "pathbank_name": "CL(18:1(9Z)/18:1(9Z)/18:1(9Z)/18:1(9Z))", "verdict": "doubtful", "why": "same as the audited corpus/76 record: one molecular species for the class"},
+  {"file": "corpus/115", "name": "ceramide-1-phosphate", "pathbank_id": 6707, "pathbank_name": "CerP(d18:1/12:0)", "verdict": "doubtful", "why": "one molecular species for the class; the record's own ids are the class (KEGG C02960, ChEBI 16197)"},
+  {"file": "corpus/115", "name": "hexadecenal", "pathbank_id": 16618, "pathbank_name": "Phytal", "verdict": "wrong", "why": "S1P lyase gives (2E)-hexadecenal (KEGG C06123); phytal is 3,7,11,15-tetramethyl-2-hexadecenal"}
+ ],
+ "kept_by_vis18_after_the_first_sbml_ab": ["corpus/94 LPS -> 8387 (short name LPS is a PathBank synonym; doubtful, as at base)", "corpus/75 CoA -> 1099 (short name CoA is a PathBank synonym)", "corpus/112 p-coumaroyl-CoA -> 41476 (para = 4-)", "corpus/115 3-ketodihydrosphingosine (3-KDS) -> 1139 (reviewed row)", "corpus/117 DHBP -> 41129 (-P = phosphate)", "corpus/117 DRL -> 1973 (reviewed row)"]
+}

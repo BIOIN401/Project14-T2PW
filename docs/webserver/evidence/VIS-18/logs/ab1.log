@@ -1,0 +1,36 @@
+BASE archive 9c559e30; HEAD archive 80106dce
+EXIT_show_base=0
+EXIT_item6_base=0
+EXIT_corpus_base=0
+EXIT_show_head=0
+EXIT_item6_head=0
+EXIT_corpus_head=0
+AB18_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ da16140c6108407c5265c4096e31caa8296f434c  [git, worktree dirty=True]
+label                   : vis18-ab1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/ab/scripts/ab18.sh head 80106dce
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 498188 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 107.05 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 21  498208:bash.exe, 498232:bash.exe, 498284:bash.exe, 498308:python.exe, 498320:python.exe, 497856:python.exe, 497872:bash.exe, 497916:python.exe, 498064:bash.exe, 498140:python.exe, 498152:python.exe, 489776:bash.exe, 496580:python.exe, 497064:python.exe, 497836:bash.exe, 493860:bash.exe, 494740:python.exe, 498460:python.exe, 493148:python.exe, 498560:python.exe, 498564:bash.exe
+descendants terminated  : 21  489776, 493148, 493860, 494740, 496580, 497064, 497836, 497856, 497872, 497916, 498064, 498140, 498152, 498208, 498232, 498284, 498308, 498320, 498460, 498560, 498564
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/ab1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

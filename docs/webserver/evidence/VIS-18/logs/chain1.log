@@ -1,0 +1,183 @@
+HEAD a6ce97de763116ab00b1a41c5d9d7e34499e77a3
+STATUS_BEGIN
+STATUS_END
+== vis
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+.....................                                                    [100%]
+165 passed in 2.22s
+EXIT_vis=0
+== pwml
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 77%]
+........................................................................ [ 92%]
+..................................                                       [100%]
+466 passed in 13.79s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.64s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 1.04s
+EXIT_fpw=0
+== corpus
+        record = corpus["runs"][0][leg_id]
+        assert record["checkpoint"] == "canonical"
+        assert record["canonical_matches_leg"] is EXPECTED[leg_id].get("canonical_matches_leg", True)
+        # ORCH-769c moved WNT PCP on purpose: its one fidelity difference is the outcome.
+        # ORCH-773 moved enterobactin on purpose: the outcome and the final gate's verdict.
+        expected_diffs = {
+            WNT_PCP: ["outcome recorded=refinement_review_crash replay=pwml"],
+            ENTEROBACTIN: [
+                "outcome recorded=final_pre_export_stage3_gates replay=pwml",
+                "final_gate_ok recorded=False replay=True",
+                f"final_gate_errors recorded={record['recorded_reports']['final_gate_errors']} replay=[]",
+            ],
+        }.get(leg_id, [])
+        assert H.fidelity(corpus["legs"][leg_id], record) == expected_diffs
+        for key, value in EXPECTED[leg_id].items():
+>           assert record.get(key) == value, (leg_id, key, record.get(key))
+E           AssertionError: ('ORCH-767/sour_taste_v2-strict/2026-10-24_0042', 'pwml_matches_leg', False)
+E           assert False == True
+E            +  where False = <built-in method get of dict object at 0x00000231E3733400>('pwml_matches_leg')
+E            +    where <built-in method get of dict object at 0x00000231E3733400> = {'canonical_matches_leg': True, 'canonical_sha256': 'c5204149011a737134fdcc9975de983a572285070a6ddf0788d3070c06c555ec', 'checkpoint': 'canonical', 'checkpoint_sha256': '38a330fdf2a1281043fbf3d135d86b896a26ec98b8627230a7f4e531cea9892c', ...}.get
+
+tests\test_orch768_replay_corpus.py:130: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_orch768_replay_corpus.py::test_replay_reproduces_the_recorded_verdict[ORCH-767/sour_taste_v2-strict/2026-10-24_0042]
+1 failed, 55 passed in 6.55s
+EXIT_corpus=1
+== enrich
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 29.21s
+EXIT_enrich=0
+== eqfix
+E         ...Full output truncated (2419 lines hidden), use '-vv' to show
+
+tests\test_equivalence_second_fixture.py:110: AssertionError
+______________________ test_c_the_service_equals_the_app ______________________
+
+arms = {'after': {'data/enrichment_cache.json': (35407855, 1796102141074655400), 'data/id_mapping_cache.json': (4230034, 1796...t/enrichment_dump.json': (33986, 1796102148642340700), 'outputs/pathway.pwml': (23487, 1796102148648859300), ...}, ...}
+
+    def test_c_the_service_equals_the_app(arms):
+        app1, service = arms["app1"], arms["service"]
+        assert app1["post_export_mode"] == "research"
+        assert not app1["export_called"] and app1["xml_bytes"] == 0, "research mode writes no PWML"
+>       assert service["misses"] == [] and service["refused"] == [], (service["misses"][:3], service["refused"][:5])
+E       AssertionError: ([{'asked': 1, 'key': '2fe95b9c4089894b7d7855a9af95445a38dd2af823845ac8a378f73c7d6e7d46', 'kind': 'db', 'recorded': 0, ...}], [])
+E       assert ([{'asked': 1,...ded': 0, ...}] == []
+E         
+E         Left contains one more item: {'asked': 1, 'key': '2fe95b9c4089894b7d7855a9af95445a38dd2af823845ac8a378f73c7d6e7d46', 'kind': 'db', 'recorded': 0, ...}
+E         Use -v to get more diff)
+
+tests\test_equivalence_second_fixture.py:119: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_second_fixture.py::test_a_app_runs_offline_from_the_fixture_alone
+FAILED tests/test_equivalence_second_fixture.py::test_b_two_app_runs_are_identical
+FAILED tests/test_equivalence_second_fixture.py::test_b_replay_reproduces_the_recorded_live_run
+FAILED tests/test_equivalence_second_fixture.py::test_c_the_service_equals_the_app
+4 failed, 33 passed in 6.83s
+EXIT_eqfix=1
+== suite2
+== tree C:/t/vis18
+HEAD a6ce97de763116ab00b1a41c5d9d7e34499e77a3
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 50.54s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.37s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 41.28s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.36s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 36.14s
+EXIT_g-quar=0
+== eq-run
+FAILED tests/test_equivalence_run_pathway.py::test_strict_case_hands_the_pipeline_the_settings_the_form_does
+FAILED tests/test_equivalence_run_pathway.py::test_strict_case_saves_the_rendered_diagram
+FAILED tests/test_equivalence_run_pathway.py::test_research_case_matches_the_app_payload
+4 failed, 4 passed in 7.24s
+EXIT_eq-run=1
+== eq-app
+FAILED tests/test_equivalence_app_vs_service.py::test_c_service_post_pipeline_equals_the_app
+FAILED tests/test_equivalence_app_vs_service.py::test_pwml_bytes_are_produced_and_equal_in_all_three_arms
+FAILED tests/test_equivalence_app_vs_service.py::test_the_spies_reach_a_binding_made_before_the_arms_ran
+7 failed, 7 passed in 5.71s
+EXIT_eq-app=1
+== eq-default
+FAILED tests/test_equivalence_default_path.py::test_the_app_and_run_pathway_agree
+FAILED tests/test_equivalence_default_path.py::test_the_pwml_is_layout_v2 -  ...
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+5 failed, 1 passed in 3.52s
+EXIT_eq-default=1
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.64s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.07s
+EXIT_web=0
+SUITE_DONE
+STATUS_AFTER
+CHAIN18_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ da16140c6108407c5265c4096e31caa8296f434c  [git, worktree dirty=True]
+label                   : vis18-chain1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/scripts/chain18.sh c1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 504156 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 259.33 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 113  502656:bash.exe, 504188:bash.exe, 504780:bash.exe, 504788:git.exe, 448836:bash.exe, 503972:python.exe, 504236:python.exe, 498736:python.exe, 499332:python.exe, 504376:bash.exe, 505360:bash.exe, 500280:python.exe, 503036:python.exe, 504528:python.exe, 505196:bash.exe, 505384:python.exe, 502500:bash.exe, 504988:python.exe, 505684:bash.exe, 505748:python.exe, 505776:tail.exe, 504128:python.exe, 504676:python.exe, 495916:bash.exe, 503668:tail.exe, 504976:python.exe, 505000:python.exe, 505396:bash.exe, 506312:bash.exe, 506344:python.exe, 506356:python.exe, 506568:python.exe, 506588:python.exe, 506752:bash.exe, 501880:bash.exe, 502372:bash.exe, 505816:bash.exe, 505428:bash.exe, 505436:git.exe, 505840:python.exe, 505888:bash.exe, 505988:python.exe, 506768:python.exe, 506836:python.exe, 506716:python.exe, 506848:python.exe, 502504:python.exe, 505132:python.exe, 499964:python.exe, 505792:python.exe, 504396:git.exe, 496768:bash.exe, 504960:python.exe, 506652:python.exe, 499660:bash.exe, 501888:python.exe, 501952:python.exe, 504652:git.exe, 506168:python.exe, 506624:python.exe, 495640:python.exe, 505756:python.exe, 506224:git.exe, 496196:python.exe, 505024:python.exe, 502972:python.exe, 505764:python.exe, 498920:python.exe, 506868:python.exe, 503652:python.exe, 504072:python.exe, 496068:python.exe, 506596:python.exe, 500364:python.exe, 503324:python.exe, 487848:bash.exe, 499208:python.exe, 502812:python.exe, 500372:python.exe, 505800:bash.exe, 506196:python.exe, 506892:bash.exe, 506924:python.exe, 506952:python.exe, 507324:python.exe, 507348:python.exe, 504824:bash.exe, 505712:python.exe, 507068:python.exe, 505036:bash.exe, 506048:python.exe, 507336:bash.exe, 507244:python.exe, 503616:bash.exe, 507452:python.exe, 507800:bash.exe, 507448:python.exe, 500960:git.exe, 502744:python.exe, 505084:python.exe, 506664:python.exe, 506972:bash.exe, 507548:tail.exe, 507756:bash.exe, 503812:python.exe, 506940:python.exe, 506256:python.exe, 506608:python.exe, 506176:python.exe, 506956:python.exe, 309164:python.exe, 503328:python.exe, 506252:bash.exe
+descendants terminated  : 113  309164, 448836, 487848, 495640, 495916, 496068, 496196, 496768, 498736, 498920, 499208, 499332, 499660, 499964, 500280, 500364, 500372, 500960, 501880, 501888, 501952, 502372, 502500, 502504, 502656, 502744, 502812, 502972, 503036, 503324, 503328, 503616, 503652, 503668, 503812, 503972, 504072, 504128, 504188, 504236, 504376, 504396, 504528, 504652, 504676, 504780, 504788, 504824, 504960, 504976, 504988, 505000, 505024, 505036, 505084, 505132, 505196, 505360, 505384, 505396, 505428, 505436, 505684, 505712, 505748, 505756, 505764, 505776, 505792, 505800, 505816, 505840, 505888, 505988, 506048, 506168, 506176, 506196, 506224, 506252, 506256, 506312, 506344, 506356, 506568, 506588, 506596, 506608, 506624, 506652, 506664, 506716, 506752, 506768, 506836, 506848, 506868, 506892, 506924, 506940, 506952, 506956, 506972, 507068, 507244, 507324, 507336, 507348, 507448, 507452, 507548, 507756, 507800
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/chain1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

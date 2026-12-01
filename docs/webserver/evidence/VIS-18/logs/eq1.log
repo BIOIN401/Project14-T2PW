@@ -1,0 +1,59 @@
+HEAD a6ce97de763116ab00b1a41c5d9d7e34499e77a3 dirty=4
+== test_equivalence_second_fixture
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.76s
+EXIT_test_equivalence_second_fixture=0
+== test_equivalence_run_pathway
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 60.14s (0:01:00)
+EXIT_test_equivalence_run_pathway=0
+== test_equivalence_app_vs_service
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 56.73s
+EXIT_test_equivalence_app_vs_service=0
+== test_equivalence_default_path
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 29.97s
+EXIT_test_equivalence_default_path=0
+== test_orch768_replay_corpus
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+.........                                                                [100%]
+9 passed in 3.05s
+EXIT_test_orch768_replay_corpus=0
+== test_canonical_biological_equivalence
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+.............................                                            [100%]
+29 passed in 0.19s
+EXIT_test_canonical_biological_equivalence=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ da16140c6108407c5265c4096e31caa8296f434c  [git, worktree dirty=True]
+label                   : vis18-eq1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/scripts/eq18.sh eq1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 513112 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 202.58 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 31  512996:bash.exe, 513104:bash.exe, 509080:bash.exe, 513040:bash.exe, 503628:bash.exe, 507732:python.exe, 509496:python.exe, 495376:python.exe, 511652:python.exe, 505404:python.exe, 505604:bash.exe, 511280:bash.exe, 510036:python.exe, 514584:python.exe, 514604:python.exe, 514844:bash.exe, 514896:python.exe, 514976:bash.exe, 515036:python.exe, 492772:bash.exe, 511632:bash.exe, 514624:python.exe, 514656:python.exe, 504148:bash.exe, 508276:python.exe, 514396:bash.exe, 513368:python.exe, 467368:bash.exe, 513416:python.exe, 513472:python.exe, 514720:bash.exe
+descendants terminated  : 31  467368, 492772, 495376, 503628, 504148, 505404, 505604, 507732, 508276, 509080, 509496, 510036, 511280, 511632, 511652, 512996, 513040, 513104, 513368, 513416, 513472, 514396, 514584, 514604, 514624, 514656, 514720, 514844, 514896, 514976, 515036
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/eq1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
