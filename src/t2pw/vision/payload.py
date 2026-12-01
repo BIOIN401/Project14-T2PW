@@ -342,14 +342,21 @@ def big_from_run(run_dir, *, paper_meta: Optional[Dict[str, Any]] = None) -> Dic
 
 def grounded_ids(row: Dict[str, Any]) -> set:
     # VIS-20: no id the PWML writer refuses for this compound counts as grounding it.
-    from t2pw.pwml.compound_id_guards import REFUSED_FLAG, clean_compound_row
+    from t2pw.pwml.compound_id_guards import _KEYS, REFUSED_FLAG, _pathbank_id, clean_compound_row
+    from t2pw.pwml.ir import _entity_record
 
-    row = clean_compound_row(row)
+    orig = row
+    try:
+        row = clean_compound_row(orig)
+    except Exception:  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
+        return set()
     refused = bool(row.get(REFUSED_FLAG))
+    # VIS-21: hide only the refused PathBank id, not an unrelated one a mapped_ids key may carry
+    pid = str(_pathbank_id(_entity_record(orig, "cmp_1", _KEYS, "pathbank_compound_id"))) if refused else None
     pairs = [(f, row.get(f)) for f in ID_FIELDS]
     if isinstance(row.get("mapped_ids"), dict):
         pairs += [(k, v) for k, v in row["mapped_ids"].items()
-                  if not (refused and k in ("pathbank_compound_id", "pw_compound_id", "pathwhiz_id"))]
+                  if not (refused and k in _KEYS and str(v).strip() == pid)]
     out = set()
     for field, value in pairs:
         ns = ID_FIELDS.get(field, field).lower()

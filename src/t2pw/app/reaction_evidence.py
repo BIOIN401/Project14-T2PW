@@ -513,7 +513,10 @@ def _mapping(name: str, entity: Mapping[str, Any], borrowed: str = "") -> str:
     # VIS-20: show no id the PWML writer refuses for this compound (an unconfirmed fallback id, a wrong-compound id).
     from t2pw.pwml.compound_id_guards import clean_compound_row
 
-    entity = clean_compound_row(dict(entity))
+    try:
+        entity = clean_compound_row(dict(entity))
+    except Exception:  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
+        entity = {k: v for k, v in entity.items() if k not in _ID_FIELDS}
     ids = [f"{key}={_text(entity[key])}" for key in _ID_FIELDS if _text(entity.get(key))]
     parts.append(", ".join(ids) or "no identifier recorded")
     if borrowed:

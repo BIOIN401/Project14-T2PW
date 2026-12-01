@@ -45,3 +45,25 @@ def test_a_stamped_id_still_shows() -> None:
                "mapping_meta": {"resolution": {"status": "matched"}}}
     assert "pathbank_compound_id=3" in _mapping("glucose", glucose)
     assert ("pathbank_compound", "3") in grounded_ids(glucose)
+
+
+def _bad_row() -> dict:
+    row = _amb(*NOREUGENIN)
+    row["mapping_meta"]["candidates"] = 5  # not a list: the guard cannot process this row
+    return row
+
+
+def test_a_row_the_guard_cannot_read_shows_no_ids_and_does_not_raise() -> None:
+    row = _with_top_level_ids(_bad_row())
+    assert grounded_ids(row) == set()
+    text = _mapping("noreugenin", row)
+    assert "pathbank_compound_id" not in text and "kegg_id" not in text and "21430" not in text
+    assert "no identifier recorded" in text
+
+
+def test_only_the_refused_pathbank_id_is_hidden_from_mapped_ids() -> None:
+    row = _amb(*NOREUGENIN)
+    row["mapped_ids"]["pathbank_compound_id"] = "99999"
+    ids = grounded_ids(row)
+    assert ("pathbank_compound", "99999") in ids and not any(v == "21430" for _, v in ids)
+    assert ("kegg", "c20462") in ids
