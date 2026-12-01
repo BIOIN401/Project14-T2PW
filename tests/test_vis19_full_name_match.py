@@ -39,12 +39,14 @@ ROWS = [
     _row(282340, "5-Methyl-THMPT", "MPT", "HMDB0099999"),
     _row(1491, "Molybdopterin", "mlyBdpn", "HMDB0002206", "C05924", "21437", "Molybdenum cofactor;Nitrate reductase cofactor"),
     _row(44506, "molybdenum cofactor", "MolbdCF", "", "", "2137"),
-    _row(22765, "Treosulfan", "DHB", "HMDB0015606", "", "", "Dihydroxybusulfan"),
+    # a fictitious non-curated row whose short name "DHB" is not one of its names (a weak short-name hit); PathBank's
+    # real Treosulfan (22765) lists "DHB" as a synonym, so for it the abbreviation is strong (see the strength test)
+    _row(990001, "Treosulfan", "DHB", "HMDB0015606", "", ""),
     _row(21688, "Ampelopsin D", "L-OPS"),
     _row(21689, "Lophophorine S", "L-OPS"),
     _row(883, "N-Acetylmannosamine", "Mannac", "HMDB0001129", "C00645", "17122", "ManNAc;N-acetyl-D-mannosamine"),
-    _row(40770, "2,3-dihydro-2,3-dihydroxybenzoate"),  # two id-less rows of one name: the full name cannot choose
-    _row(41128, "2,3-Dihydro-2,3-dihydroxybenzoate"),
+    _row(990002, "2,3-dihydro-2,3-dihydroxybenzoate"),  # two fictitious id-less, non-curated rows of one name: a tie
+    _row(990003, "2,3-Dihydro-2,3-dihydroxybenzoate"),
     # review round 1 (F1 / F2): cofactors, PathBank's real ids, names, short names and (a few) synonyms
     _row(146, "NADPH", "NADPH", "HMDB0000221", "C00005", "16474"),
     _row(143, "NADP", "NADP", "HMDB0000217", "C00006", "18009", "Nicotinamide adenine dinucleotide phosphate;NADP+;TPN"),
@@ -190,7 +192,7 @@ def test_dhb_is_refused_when_the_full_name_names_other_rows(tmp_path) -> None:
     assert _pid(row) is None and _decision(row) == "refused"
     assert row["mapping_meta"]["candidates"] == []
     assert row["mapping_meta"]["resolution"]["issue"] == "full_name_refused"
-    assert "22765" not in str(row.get("mapped_ids"))
+    assert "990001" not in str(row.get("mapped_ids"))
 
 
 def test_a_full_name_that_names_no_row_takes_nothing_away(tmp_path) -> None:
@@ -204,15 +206,16 @@ def test_a_full_name_that_names_no_row_takes_nothing_away(tmp_path) -> None:
 
 
 COFACTORS = [
-    # (abbreviation, a plausible paper sentence, the PathBank id head must give, decision)
+    # (abbreviation, a plausible paper sentence, the PathBank id head must give, decision; "" = Schwartz-Hearst finds no
+    # pair, so no full name is read)
     ("NADPH", "The reductase uses reduced nicotinamide adenine dinucleotide phosphate (NADPH) as donor.", 146, "kept"),
     ("NADPH", "The reductase uses nicotinamide adenine dinucleotide phosphate (NADPH) as donor.", 146, "kept"),
-    ("NADH", "The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.", 1144, "kept"),
+    ("NADH", "The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.", 1144, ""),  # no pair: no "h" in the long form
     ("NADP+", "The dehydrogenase reduces nicotinamide adenine dinucleotide phosphate (NADP+) to NADPH.", 143, "confirmed"),
-    ("PPi", "The synthetase releases inorganic pyrophosphate (PPi) from ATP.", 170, "kept"),
+    ("PPi", "The synthetase releases inorganic pyrophosphate (PPi) from ATP.", 170, ""),  # no pair
     ("ATP", "The kinase consumes adenosine 5'-triphosphate (ATP) in this step.", 414, "confirmed"),
     ("CoA", "The thioester is formed with coenzyme A (CoA) by the ligase.", 1099, "confirmed"),
-    ("GSH", "The transferase conjugates reduced glutathione (GSH) to the electrophile.", 80, "confirmed"),
+    ("GSH", "The transferase conjugates reduced glutathione (GSH) to the electrophile.", 80, ""),  # no pair
 ]
 
 
@@ -232,7 +235,7 @@ def test_pi_keeps_the_base_result(tmp_path, text) -> None:
     keeps exactly the base result."""
     row = _map(["Pi"], text, tmp_path)["Pi"]
     base = _map(["Pi"], None, tmp_path)["Pi"]
-    assert _decision(row) in ("none", "kept", "confirmed")
+    assert _decision(row) in ("", "none", "kept", "confirmed")
     assert _pid(row) == _pid(base) and row["mapping_meta"]["candidates"] == base["mapping_meta"]["candidates"]
 
 
@@ -243,6 +246,17 @@ def test_sam_changes_from_the_owned_short_name_row_to_the_curated_row(tmp_path) 
     assert _pid(row) == 921 and _decision(row) == "changed"
 
 
+def test_which_abbreviation_hits_are_strong() -> None:
+    """Review round 1, F1: 2 = own name / reviewed row (never changed); 1 = PathBank synonym or short name on a curated
+    row (kept unless the full name picks ONE other row); 0 = short name on a non-curated row (weak). Real ids and names."""
+    from t2pw.mapping.compound_confirm import abbreviation_strength as strength
+    assert strength("NADPH", {"pathbank_compound_id": 146, "name": "NADPH", "short_name": "NADPH"}) == 2
+    assert strength("Pi", {"pathbank_compound_id": 1104, "name": "Phosphate", "short_name": "Pi"}) >= 1
+    assert strength("DHB", {"pathbank_compound_id": 22765, "name": "Treosulfan", "short_name": "Dhb"}) == 1
+    assert strength("SAM", {"pathbank_compound_id": 14804, "name": "(S)-2-Methylbutanoic acid", "short_name": "SAM"}) == 0
+    assert strength("MPT", {"pathbank_compound_id": 282340, "name": "5-Methyl-THMPT", "short_name": "MPT"}) == 0
+
+
 def test_a_deoxy_prefix_pair_is_not_a_full_name() -> None:
     """Review round 1, F10: "adenosine (dA)" pairs dA with adenosine by the deoxy-prefix pattern; dA is deoxyadenosine."""
     lex = PaperLexicon("The nucleosidase cleaves adenosine (dA) at the glycosidic bond.")
@@ -251,8 +265,8 @@ def test_a_deoxy_prefix_pair_is_not_a_full_name() -> None:
 
 def test_a_carried_id_the_full_name_refuses_comes_off_the_row(tmp_path) -> None:
     """An id an earlier pass wrote onto the row is checked too (Stage 6 trusts a carried id first)."""
-    carried = {"DHB": {"name": "DHB", "pathbank_compound_id": 22765,
-                       "mapped_ids": {"pathbank_compound_id": "22765", "hmdb": "HMDB0015606"}}}
+    carried = {"DHB": {"name": "DHB", "pathbank_compound_id": 990001,
+                       "mapped_ids": {"pathbank_compound_id": "990001", "hmdb": "HMDB0015606"}}}
     row = _map(["DHB"], "EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB).", tmp_path, carried)["DHB"]
     assert _pid(row) is None and _decision(row) == "refused"
     assert row["mapped_ids"] == {}
