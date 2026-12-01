@@ -261,18 +261,13 @@ def abbreviation_strength(abbreviation: str, candidate: Dict[str, Any]) -> int:
 
 def _row_ids(c: Dict[str, Any]) -> set:
     ids = c.get("mapped_ids") if isinstance(c.get("mapped_ids"), dict) else {}
-    # a PathBank id cell may hold several ids ("CHEBI:15414 67040", row 109175): each token is one id
-    return {(k, _plain_id(t)) for k in _ID_TYPES for t in re.split(r"[\s;,|]+", str(ids.get(k) or "")) if _plain_id(t)}
+    # a PathBank id cell may hold several ids ("CHEBI:15414 67040", row 109175): each token with a digit is one id (a bare word such as CHEBI is none)
+    return {(k, _plain_id(t)) for k in _ID_TYPES for t in re.split(r"[\s;,|]+", str(ids.get(k) or "")) if re.search(r"\d", _plain_id(t))}
 
 
 def has_database_id(c: Dict[str, Any]) -> bool:
     """VIS-22: the candidate row carries a KEGG / ChEBI / HMDB id."""
     return bool(_row_ids(c))
-
-
-def shares_kegg_or_chebi(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
-    """VIS-22 (N2): the two candidate rows share a KEGG or ChEBI id, so one is the other's duplicate."""
-    return bool({x for x in _row_ids(a) if x[0] in ("kegg", "chebi")} & _row_ids(b))
 
 
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:

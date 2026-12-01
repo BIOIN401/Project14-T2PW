@@ -7773,7 +7773,6 @@ def _apply_full_name(
         confirm_candidate,
         full_name_choice,
         has_database_id,
-        shares_kegg_or_chebi,
     )
 
     record = {"name": full_name}
@@ -7806,9 +7805,6 @@ def _apply_full_name(
         better = full_name_choice(full_name, pool + fuzzy)
         if better is not None and has_database_id(better):
             chosen = better
-    if chosen is not None and w is not None and shares_kegg_or_chebi(chosen, w):
-        # VIS-22 (N2): the chosen row shares a KEGG / ChEBI id with the mapped row: a duplicate of it, not another compound.
-        return result, {**note, "decision": "kept"}
     if strength and chosen is None:
         return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row
     kept = [c for c in cands if confirm_candidate(record, c)]
