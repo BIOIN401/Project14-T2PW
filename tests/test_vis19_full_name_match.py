@@ -36,7 +36,7 @@ ROWS = [
     _row(113409, "Glucose "),
     _row(104621, "Acyl-carrier protein", "ACP"),
     _row(7738, "Adenosyl cobinamide phosphate", "ACP", "HMDB0012186", "C06509", "2479"),
-    _row(282340, "5-Methyl-THMPT", "MPT"),
+    _row(282340, "5-Methyl-THMPT", "MPT", "HMDB0099999"),
     _row(1491, "Molybdopterin", "mlyBdpn", "HMDB0002206", "C05924", "21437", "Molybdenum cofactor;Nitrate reductase cofactor"),
     _row(44506, "molybdenum cofactor", "MolbdCF", "", "", "2137"),
     _row(22765, "Treosulfan", "DHB", "HMDB0015606", "", "", "Dihydroxybusulfan"),
@@ -142,6 +142,18 @@ def test_mpt_changes_to_molybdopterin(tmp_path) -> None:
     row = _map(["MPT"], "Sulfur is inserted into molybdopterin (MPT) by MoaD.", tmp_path)["MPT"]
     assert _pid(row) == 1491 and _decision(row) == "changed"
     assert row["mapped_ids"]["pathbank_compound_id"] == "1491" and row["mapped_ids"]["kegg"] == "C05924"
+
+
+def test_a_changed_rows_ids_come_off_the_top_level_fields(tmp_path) -> None:
+    """An earlier pass / the enrichment wrote the wrong row's ids on the row (corpus 17: alpha-KG carried 6344 ketoprofen
+    glucuronide's HMDB, BioCyc and short name); the writer reads those fields first, so they come off, and so does an
+    enrichment id that disagrees with the chosen row (a KEGG looked up for the abbreviation)."""
+    carried = {"MPT": {"name": "MPT", "pathbank_compound_id": 282340, "short_name": "MPT", "hmdb_id": "HMDB0099999",
+                       "kegg_id": "C99999", "mapped_ids": {"pathbank_compound_id": "282340", "hmdb": "HMDB0099999"}}}
+    row = _map(["MPT"], "Sulfur is inserted into molybdopterin (MPT) by MoaD.", tmp_path, carried)["MPT"]
+    assert _pid(row) == 1491 and _decision(row) == "changed"
+    assert not any(k in row for k in ("hmdb_id", "kegg_id", "short_name"))
+    assert row["mapped_ids"]["hmdb"] == "HMDB0002206" and row["mapped_ids"]["kegg"] == "C05924"
 
 
 def test_moco_prefers_the_row_named_by_the_full_name(tmp_path) -> None:
