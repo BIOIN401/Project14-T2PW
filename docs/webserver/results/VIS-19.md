@@ -375,3 +375,20 @@ ONE other row; on a tie or no choice it is kept (the base result, no loss). Open
 `""` for no-pair cofactor sentences, a strength test. Focused (`test_vis19_full_name_match.py`, `test_vis18_accurate_fallback.py`):
 66 passed, BW_EXIT 0, 0 survivors. Related set: 358 passed, 3 failed (the known `test_prefreeze_third_export_seam` ids,
 also failing on base). Replay, probe and suite2 not run here (separate checker).
+
+
+## 9. Review verdict and merge (orchestrator, 2026-12-01)
+
+- Round-1 re-run after the reboot: F3 cleared (related set: base 4 failed, head 3 failed, the same prefreeze-seam tests; the 4th failure is intermittent). The round-1 code failed 8 of 65 focused tests. Per the PO's routing rule (code changes go to sonnet), the opus implementer stopped and a sonnet implementer applied the fix as `a2850224`: a three-level `abbreviation_strength`, so DHB -> Treosulfan cannot survive "2,3-dihydroxybenzoate (DHB)". Focused 66 passed.
+- Checks (ws-test-runner haiku):
+  - The reviewer's probe keeps NADPH 146 and Pi 1104.
+  - Replay round 1: 104 PWMLs per side, 95 identical, 9 gains (cPMP x2, alpha-KG, L-OPS, SEPHCHC, DMAPP 874 x2, SAM, PDEA), LPS and the L-OPS KEGG id changed, Moco 1491 removed by the reviewed row, **0 right lost**. The head run made 0 new DB queries.
+  - suite2 at `a2850224` green.
+- Review round 2 (ws-reviewer opus/high): **APPROVE WITH NOTES**. The reviewer's 28-sentence live-DB probe lost 0 right ids. It corrected 6 wrong ids (DHB, G3P x2, 2-OG, Mal-CoA, SAM) and gained 10 where the base wrote none (Glu, ACP, CoA, FPP, GPP, IPP, PRPP, OAA, PE, LPS). Notes:
+  - N1: SAM lands on 109175, an id-less duplicate. The live DB contradicts section 8's claim of 921. Correct the record, and as a follow-up widen the search before choosing an id-less row.
+  - N2: if the chosen row shares a KEGG or ChEBI id with the base row, keep the base row.
+  - N3: class terms now map to class rows (FA -> "Fatty acids", PC -> "Phosphatidylcholine "). This needs a PO ruling.
+  - N4: the focused run was on uncommitted trees; the reviewer's run at `a2850224` covers it.
+  Review copy: `C:/t/rev-vis19-out/REVIEW-r2.md`.
+- Live A/B: **not measured, for infrastructure reasons.** Both prepared legs (PMC7232280, PMC10031235) stopped at acquisition with `no_full_text`: the Europe PMC full-text REST API returned HTTP 500 and the old NCBI OA endpoint returned 404 (checked by the orchestrator; NCBI efetch returned 200). The reviewer had ruled that an infrastructure failure does not block. It remains a follow-up.
+- **Merged.** `f9ca2f90` is the `--no-ff` merge of `a2850224` onto `f85afa86` (VIS-21). Because its code differs from the tested branch by VIS-20/21, it was tested itself: focused (VIS-18/19/20 files) 97 passed; suite2 SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85; BW_EXIT 0, 0 survivors. It was then joined to the docs-only LEDGER commit as `0f1a5c50`; its code equals `f9ca2f90`.
