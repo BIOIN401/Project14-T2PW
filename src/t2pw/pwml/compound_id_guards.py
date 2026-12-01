@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, Callable, Dict, List, Optional
 
 from t2pw.pwml.ir import _entity_record, _to_int
-from t2pw.pwml.writer import _plain_key, _short_name_only_pathbank_match, _wrong_row_ids
+from t2pw.pwml.writer import _plain_key, _refused_pathbank_rows, _wrong_row_ids
 
 REFUSED_FLAG = "_vis17_refused_pathbank_id"  # set on a row whose short-name-only PathBank id was refused
 _KEYS = ["pathbank_compound_id", "pw_compound_id", "pathwhiz_id"]
@@ -42,7 +42,7 @@ class CompoundIdGuard:
 def compound_id_guard(row: Dict[str, Any]) -> CompoundIdGuard:
     rec = _entity_record(row, "cmp_1", _KEYS, "pathbank_compound_id")
     db_row = rec.get("db_row") if isinstance(rec.get("db_row"), dict) else {}
-    rows = _short_name_only_pathbank_match(rec, db_row, _pathbank_id(rec))
+    rows = _refused_pathbank_rows(rec, db_row, _pathbank_id(rec))
     return CompoundIdGuard(_wrong_row_ids(rows) if rows is not None else {}, set(rec.get("kegg_pubchem_sids") or []), rows is not None)
 
 

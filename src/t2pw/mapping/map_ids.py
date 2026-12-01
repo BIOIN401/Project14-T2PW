@@ -44,6 +44,7 @@ from t2pw.pipeline.lineage import (
     read as read_lineage,
     record as record_lineage,
 )
+from t2pw.mapping.compound_confirm import confirm_candidate
 from t2pw.pwml.compound_resolution import CLASS_TERM_NEVER_NARROWED, is_class_participant_term
 from t2pw.pwml.interaction_types import interaction_relationship_word, pwml_export_interaction_type, relationship_stated
 from t2pw.pipeline.name_keys import reference_key
@@ -1138,6 +1139,9 @@ class PathBankDbResolver:
             "score": round(confidence, 4),
             "mapped_ids": mapped_ids,
         }
+        synonyms = _split_synonyms(str(row.get("synonyms") or ""), max_items=60)
+        if synonyms:  # VIS-18: PathBank's own names for the row, so the confirmation step can use them later
+            candidate["synonyms"] = synonyms
         return {
             "status": "mapped",
             "provider": "PathBankDB",
@@ -1763,7 +1767,7 @@ class PathBankDbResolver:
         rows = self._query(
             (
                 "SELECT id, name, short_name, hmdb_id, kegg_id, chebi_id, pubchem_cid, cas, "
-                "biocyc_id, chemspider_id, drugbank_id "
+                "biocyc_id, chemspider_id, drugbank_id, synonyms "
                 "FROM compounds "
                 "WHERE LOWER(name)=LOWER(%s) OR LOWER(short_name)=LOWER(%s) "
                 "LIMIT 40"
@@ -2821,6 +2825,8 @@ class PathBankDbResolver:
                         "score": round(score, 4),
                         "mapped_ids": mapped_ids,
                     }
+                    if synonyms:  # VIS-18: kept for the confirmation step
+                        candidate["synonyms"] = synonyms
                     existing = by_id.get(cid)
                     if not existing or float(candidate["score"]) > float(existing.get("score", 0.0)):
                         by_id[cid] = candidate
@@ -2833,7 +2839,10 @@ class PathBankDbResolver:
         second = float(candidates[1]["score"]) if len(candidates) > 1 else 0.0
         mapped_ids = _safe_dict(best.get("mapped_ids"))
         best_score = float(best.get("score", 0.0))
-        if mapped_ids and (best_score >= 0.9 or (best_score >= 0.74 and best_score >= second + 0.03)):
+        # VIS-18: below 0.9 (no exact name or synonym) the closest spelling is mapped only when confirmed to be the
+        # same compound (compound_confirm: name / synonym, ids, InChIKey, reviewed row); else it stays a candidate.
+        relaxed_ok = best_score >= 0.74 and best_score >= second + 0.03 and confirm_candidate({"name": name}, best) is not None
+        if mapped_ids and (best_score >= 0.9 or relaxed_ok):
             merged_ids = dict(mapped_ids)
             for candidate in candidates[1:]:
                 if float(candidate.get("score", 0.0)) >= 0.9:
