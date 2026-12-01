@@ -119,3 +119,14 @@ RAM, and was ended by its own PID before it started anything; it was resubmitted
    needs a boundary decision). Recommendation: leave until the curator is exposed on the web.
 3. **VIS-18 question 1 option (c)** (stop the payload from holding the unconfirmed id at all) is still open and unchanged by
    this task; with it, both readers would need no guard.
+
+
+## Review verdict and merge (orchestrator, 2026-12-01)
+
+- Review (ws-reviewer sonnet/high, head `0a581619`, code `c25ed8ba`): **APPROVE WITH NOTES**, no blocking finding. Review copy `C:/t/rev-vis20-out/REVIEW.md`. Notes:
+  - F1: once a row is flagged refused, `grounded_ids` hides every PathBank key in `mapped_ids`, not only the one the guard tested; no such case in the A/B; same treatment as `clean_compound_row` gives the top-level keys. A comment would do.
+  - F2: strictosidine 96935 (corpus/119) is hidden by both readers though the PWML writes it (under-show, never a wrong id); option (a) accepted; the PO should know.
+  - F3: 137 rows give fewer ids to the faithfulness check, merge identity and bench; 26 lose all grounding; vision verdicts only, not PWML.
+  - F4: function-local imports and per-call IR record are fine.
+- **Merged** as `9bd7f277` (`--no-ff` of `0a581619` onto `49345d57`). Merge code equals the tested tree `049df72f` (non-docs diff empty), so suite2 stands: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
+- Local server redeployed (`deploy/local` `cec068c9`), jobs idle first.
