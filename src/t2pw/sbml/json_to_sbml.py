@@ -273,6 +273,9 @@ def build_sbml(
 
     data = deepcopy(payload)
     entities = _safe_dict(data.get("entities"))
+    if isinstance(entities.get("compounds"), list):  # VIS-17: no id the PWML writer refuses (wrong PathBank row, KEGG SID)
+        from t2pw.pwml.compound_id_guards import clean_compound_row
+        entities["compounds"] = [clean_compound_row(r) if isinstance(r, dict) else r for r in entities["compounds"]]
     processes = _safe_dict(data.get("processes"))
 
     # ------------------------------------------------------------------
@@ -280,6 +283,7 @@ def build_sbml(
     # ------------------------------------------------------------------
     state_id_ctr = _IdCounter(10000)
     compound_id_ctr = _IdCounter(20000)
+    refused_id_ctr = _IdCounter(29000)
     protein_id_ctr = _IdCounter(30000)
     complex_id_ctr = _IdCounter(40000)
     reaction_id_ctr = _IdCounter(50000)
@@ -390,7 +394,8 @@ def build_sbml(
                 except (ValueError, TypeError):
                     pass
         if pw_id is None:
-            pw_id = compound_id_ctr.next()
+            # VIS-17: a refused PathBank id takes a local id from its own range, so no other compound's id moves
+            pw_id = refused_id_ctr.next() if row.get("_vis17_refused_pathbank_id") else compound_id_ctr.next()
         sbml_id = f"Compound{pw_id}"
         rec = {
             "name": name, "norm": norm, "pw_id": pw_id, "sbml_id": sbml_id,

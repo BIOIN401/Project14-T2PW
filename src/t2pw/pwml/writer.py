@@ -611,6 +611,14 @@ def _pubchem_cid_not_a_kegg_sid(record: Dict[str, Any], db_row: Dict[str, Any], 
 
 _ID_KEYS_OF_HELD_ROW = {"hmdb": "hmdb_id", "kegg": "kegg_id", "chebi": "chebi_id", "pubchem": "pubchem_cid", "cas": "cas",
                         "biocyc": "biocyc_id", "chemspider": "chemspider_id", "drugbank": "drugbank_id"}
+
+
+def _wrong_row_ids(rows: List[Dict[str, Any]]) -> Dict[str, set]:
+    """VIS-13: per id type, the plain keys of the ids a refused PathBank row carries (they name the wrong compound).
+    Shared with the SBML exporters (VIS-17), so the PWML and the SBML refuse the same ids."""
+    return {key: {_plain_key(str(r["ids"].get(key) or "").replace("CHEBI:", "")) for r in rows} - {""} for key in _ID_KEYS_OF_HELD_ROW}
+
+
 _LEADING_DESCRIPTORS = re.compile(r"^(?:(?:alpha|beta|gamma|delta|omega|[lds]|\d+'*|\([^)]*\))-)+")
 
 
@@ -1610,9 +1618,10 @@ class DeterministicPwmlBuilder:
             if rejected_rows is not None:
                 compound_item.pop("pwc-id", None)
                 compound_item.pop("short-name", None)
+                wrong_row_ids = _wrong_row_ids(rejected_rows)
                 for key, tag in (("hmdb", "hmdb-id"), ("kegg", "kegg-id"), ("chebi", "chebi-id"), ("pubchem", "pubchem-cid"), ("cas", "cas"),
                                  ("biocyc", "biocyc-id"), ("chemspider", "chemspider-id"), ("drugbank", "drugbank-id")):
-                    wrong = {_plain_key(str(r["ids"].get(key) or "").replace("CHEBI:", "")) for r in rejected_rows} - {""}
+                    wrong = wrong_row_ids[key]
                     if _plain_key(str(compound_item.get(tag) or "").replace("CHEBI:", "")) in wrong:
                         compound_item[tag] = None
             self.section_items["compounds"].append(compound_item)

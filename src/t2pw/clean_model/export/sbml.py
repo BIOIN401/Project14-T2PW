@@ -145,6 +145,15 @@ OBJ_FIELDS = {"compound": ("chebi_id", "kegg_id", "hmdb_id", "pubchem_cid", "cas
               "location": ("go_id",), "reaction": ("rhea_id", "ec_number", "kegg_reaction_id", "go_mf")}
 
 
+_GUARD_KEY = {"chebi": "chebi", "kegg.compound": "kegg", "hmdb": "hmdb", "pubchem.compound": "pubchem", "cas": "cas", "drugbank": "drugbank"}
+
+
+def _compound_guard(obj: Any) -> Any:
+    """VIS-17: the PWML writer's decision for this compound (refused short-name PathBank row's ids, KEGG SIDs)."""
+    from t2pw.pwml.compound_id_guards import compound_id_guard
+    return compound_id_guard(obj.to_raw())
+
+
 class _Ids:
     """Collected ids of one object: valid ones for rdf, everything else for the t2pw provenance element."""
 
@@ -154,11 +163,13 @@ class _Ids:
         self.inferred: List[Tuple[str, Any, Dict[str, Any]]] = []
         self._seen: set = set()
 
-    def add(self, idtype: str, raw: Any, prov: Any, field: str) -> None:
+    def add(self, idtype: str, raw: Any, prov: Any, field: str, guard: Any = None) -> None:
         label = _prov_attrs(prov)["label"]
         vals = raw if isinstance(raw, list) else [raw]
         for v in vals:
             if v in (None, ""):
+                continue
+            if guard is not None and guard.drops(_GUARD_KEY[idtype], v):
                 continue
             if label not in ("paper", "db"):
                 self.inferred.append((field, v, _prov_attrs(prov)))
@@ -298,15 +309,16 @@ class _Exporter:
     # annotation pieces ----------------------------------------------------------------------------------------
     def ids_for(self, kind: str, name: Optional[str], obj: Any) -> _Ids:
         ids = _Ids()
+        guard = _compound_guard(obj) if kind == "compound" and obj is not None else None  # VIS-17: the PWML writer's refusals
         for fld in OBJ_FIELDS.get(kind, ()):
             f = getattr(obj, fld, None) if obj is not None else None
             if f is None and obj is not None and fld in getattr(obj, "extras", {}):
-                ids.add(FIELD_IDTYPE[(kind, fld)], obj.extras[fld], {"label": "db", "source": "payload"}, fld)
+                ids.add(FIELD_IDTYPE[(kind, fld)], obj.extras[fld], {"label": "db", "source": "payload"}, fld, guard)
             elif f is not None and not f.absent:
-                ids.add(FIELD_IDTYPE[(kind, fld)], f.value, f.prov, fld)
+                ids.add(FIELD_IDTYPE[(kind, fld)], f.value, f.prov, fld, guard)
         for it in self.layer["items"]:
             if it.get("kind") == kind and it.get("entity") == name and (kind, it.get("field")) in FIELD_IDTYPE:
-                ids.add(FIELD_IDTYPE[(kind, it["field"])], it.get("value"), it.get("prov") or {}, it["field"])
+                ids.add(FIELD_IDTYPE[(kind, it["field"])], it.get("value"), it.get("prov") or {}, it["field"], guard)
         return ids
 
     def layer_elems(self, kind: str, name: Optional[str]) -> List[El]:
