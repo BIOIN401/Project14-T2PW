@@ -1,0 +1,30 @@
+AB20_DONE {'sources': 161, 'rows': 3444, 'review_view_lost': 48, 'review_view_added': 0, 'vision_lost': 172, 'vision_added': 0, 'vision_lost_all_grounding': 26, 'review_view_changed_rows': 40, 'vision_changed_rows': 137, 'not_in_pwml': 0, 'vision_checked_in_pwml': 122, 'vision_pwml_still_carries': 1, 'pwml_still_carries': 1, 'no_pwml': 55, 'errors': 0}
+EXIT_ab=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 49345d5758d6b7c423b061c36244ae765b110040  [git, worktree dirty=True]
+label                   : vis20-ab
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis20-work/run_ab.sh
+cwd                     : C:\t\vis20
+root PID / process group: 621240 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.46 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  619276:bash.exe, 621868:bash.exe, 607524:python.exe, 622352:python.exe
+descendants terminated  : 4  607524, 619276, 621868, 622352
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis20-work/ab.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis20  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
