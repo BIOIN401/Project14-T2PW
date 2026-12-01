@@ -20,6 +20,7 @@ RIGHT = {
     # probe rows outside the 260 (curated, short name not a PathBank synonym, neither owned nor shared)
     134: "AKG = 2-oxoglutarate", 82: "GlcA = glucuronic acid", 500: "Gln = glutamine", 111: "Man = mannose",
     106: "Pro = proline", 164: "Pyr = pyruvate",
+    1987: "alphaR5P = alpha-ribazole 5'-phosphate, its own abbreviation (review round 1: the alpha was lost when I read the label)",
 }
 WRONG = {
     42: "LIN is not acetoacetate (PathBank: a retinol synonym)", 274: "DMC = dimethyl carbonate",
@@ -27,7 +28,7 @@ WRONG = {
     613: "Q = queuosine / glutamine / CoQ; pseudouridine is psi", 717: "1-MHis = 1-methylhistidine, not methylhistamine",
     969: "G6P = glucose 6-phosphate, not glucosamine 6-phosphate", 1758: "Pd = palladium; prephytoene-PP is PPPP",
     2023: "G1P = glucose 1-phosphate", 2095: "NA = sodium / nicotinic acid / noradrenaline",
-    2907: "NA = sodium / nicotinic acid / noradrenaline", 2699: "Cr = chromium / creatine; this is AICAR",
+    2907: "NA = sodium / nicotinic acid / noradrenaline", 2699: "Cr = chromium / creatine; this row is CAIR (the carboxylate)",
     2761: "MA is not methylisocitrate (2-MIC)", 2987: "AAD = aminoadipate; acetyl adenylate is AcAMP",
     7319: "AP is not acyl-DHAP", 8175: "15:0 = pentadecanoyl, not pentanoyl-CoA", 8915: "Nd = neodymium",
     9756: "Antra = omeprazole (brand)", 18857: "Delphin = delphinidin 3,5-diglucoside",
@@ -41,7 +42,7 @@ WRONG = {
     # curated rows outside the 260 (neither owned nor shared): the loophole's other half
     41456: "F6P = fructose 6-phosphate, not fructoselysine 6-phosphate",
     40622: "MAG = monoacylglycerol, not mycophenolic acid glucuronide (MPAG)",
-    1987: "R5P = ribose 5-phosphate, not alpha-ribazole 5'-phosphate", 1210: "Xyl = xylose, not xylulose (Xul)",
+    1210: "Xyl = xylose, not xylulose (Xul)",
     40703: "PQ = plastoquinone / paraquat", 43844: "dR1P = deoxyribose 1-phosphate, not ribulose 1-phosphate",
     2733: "DolPP = dolichyl diphosphate, not dolichyl phosphate",
     # not curated: the same abbreviations' other rows the current rule keeps in the single shape

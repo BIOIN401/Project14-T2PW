@@ -1,0 +1,136 @@
+== ab16 head2
+HEAD da445c16866f090caf9b078e453d4dd24c9d13a3 dirty=
+EXIT_show_head2=0
+EXIT_item6_head2=0
+EXIT_corpus_head2=0
+AB16_DONE
+== focused16
+HEAD da445c16866f090caf9b078e453d4dd24c9d13a3
+STATUS_BEGIN
+STATUS_END
+== pwml
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 46%]
+........................................................................ [ 61%]
+........................................................................ [ 77%]
+........................................................................ [ 92%]
+..................................                                       [100%]
+466 passed in 13.66s
+EXIT_pwml=0
+== render
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 8.02s
+EXIT_render=0
+== fpw
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+......................                                                   [100%]
+22 passed in 0.97s
+EXIT_fpw=0
+== corpus
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........................................................                 [100%]
+56 passed in 5.45s
+EXIT_corpus=0
+== enrich
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........................................................................ [ 58%]
+...................................................                      [100%]
+123 passed in 28.58s
+EXIT_enrich=0
+== eqfix
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+.....................................                                    [100%]
+37 passed in 45.79s
+EXIT_eqfix=0
+FOCUSED_DONE
+== suite2
+== tree C:/t/vis16
+HEAD da445c16866f090caf9b078e453d4dd24c9d13a3
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 47.51s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.25s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.23s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.35s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 39.21s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.18s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.42s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.42s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 14.73s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis16\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.43s
+EXIT_web=0
+SUITE_DONE
+CHAIN16R1_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 3506f92efab85e2dc9f8505ec0dc4b04c40a2320  [git, worktree dirty=True]
+label                   : vis16-chain-r1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis16-work/s/chain16r1.sh r1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 305552 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 475.65 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 127  305140:bash.exe, 305912:bash.exe, 297632:bash.exe, 303204:bash.exe, 303420:bash.exe, 303796:bash.exe, 305492:git.exe, 305632:bash.exe, 306320:bash.exe, 306344:python.exe, 306356:python.exe, 306416:bash.exe, 306440:python.exe, 306448:python.exe, 306588:python.exe, 306604:python.exe, 306608:bash.exe, 301500:bash.exe, 304508:bash.exe, 304716:bash.exe, 305644:bash.exe, 302764:bash.exe, 306596:python.exe, 307136:python.exe, 301004:bash.exe, 299812:python.exe, 306072:bash.exe, 306520:python.exe, 307668:bash.exe, 307700:python.exe, 307724:python.exe, 307940:bash.exe, 307972:python.exe, 307992:python.exe, 307608:python.exe, 307640:python.exe, 304396:bash.exe, 305612:bash.exe, 306720:python.exe, 306808:python.exe, 307712:tail.exe, 304712:python.exe, 307828:bash.exe, 308168:python.exe, 305548:python.exe, 307248:python.exe, 301480:bash.exe, 307596:git.exe, 304784:bash.exe, 305380:bash.exe, 306104:bash.exe, 307296:git.exe, 307900:bash.exe, 306360:bash.exe, 307884:bash.exe, 301896:python.exe, 306316:python.exe, 305132:python.exe, 306268:python.exe, 306880:python.exe, 308056:python.exe, 306368:python.exe, 307444:python.exe, 303640:python.exe, 304552:python.exe, 309560:git.exe, 309680:bash.exe, 309712:python.exe, 309736:python.exe, 309576:bash.exe, 309608:bash.exe, 309624:python.exe, 309632:python.exe, 309640:tail.exe, 309848:git.exe, 308388:git.exe, 303580:git.exe, 310832:python.exe, 310860:python.exe, 310936:python.exe, 310956:python.exe, 304432:python.exe, 310252:python.exe, 309948:python.exe, 310480:python.exe, 291172:python.exe, 310588:python.exe, 308940:python.exe, 310924:python.exe, 310984:python.exe, 311048:python.exe, 311108:python.exe, 311096:python.exe, 288240:bash.exe, 308288:python.exe, 309612:bash.exe, 310412:python.exe, 310460:bash.exe, 310540:python.exe, 310556:python.exe, 308748:bash.exe, 309816:python.exe, 310416:python.exe, 308080:python.exe, 311944:python.exe, 313116:bash.exe, 313148:python.exe, 313168:python.exe, 304796:python.exe, 311088:python.exe, 313324:bash.exe, 308840:bash.exe, 308936:python.exe, 309304:python.exe, 310716:bash.exe, 45972:git.exe, 308164:python.exe, 306328:bash.exe, 310604:python.exe, 312816:python.exe, 309208:python.exe, 311292:python.exe, 45992:python.exe, 312184:python.exe, 313064:python.exe, 45072:python.exe, 312372:python.exe
+descendants terminated  : 127  45072, 45972, 45992, 288240, 291172, 297632, 299812, 301004, 301480, 301500, 301896, 302764, 303204, 303420, 303580, 303640, 303796, 304396, 304432, 304508, 304552, 304712, 304716, 304784, 304796, 305132, 305140, 305380, 305492, 305548, 305612, 305632, 305644, 305912, 306072, 306104, 306268, 306316, 306320, 306328, 306344, 306356, 306360, 306368, 306416, 306440, 306448, 306520, 306588, 306596, 306604, 306608, 306720, 306808, 306880, 307136, 307248, 307296, 307444, 307596, 307608, 307640, 307668, 307700, 307712, 307724, 307828, 307884, 307900, 307940, 307972, 307992, 308056, 308080, 308164, 308168, 308288, 308388, 308748, 308840, 308936, 308940, 309208, 309304, 309560, 309576, 309608, 309612, 309624, 309632, 309640, 309680, 309712, 309736, 309816, 309848, 309948, 310252, 310412, 310416, 310460, 310480, 310540, 310556, 310588, 310604, 310716, 310832, 310860, 310924, 310936, 310956, 310984, 311048, 311088, 311096, 311108, 311292, 311944, 312184, 312372, 312816, 313064, 313116, 313148, 313168, 313324
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis16-work/logs/chain16r1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis16  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

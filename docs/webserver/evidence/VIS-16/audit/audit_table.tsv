@@ -62,7 +62,7 @@ pathbank_id	short_name	name	curated	owned	shared	set	verdict	why	owners (name/sy
 1876	Diacety	Diacetyl	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		19811:Diacetylfusarochromanone; 22159:24,25-Diacetylvulgaroside; 44518:Diacetylchitobiose; 104686:Diacetylhydrazine
 1900	Ala-Ala	D-Alanyl-D-alanine	True	True	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds	9950:Alanylalanine	9950:Alanylalanine
 1911	Homocit	Homocitric acid	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		535:Homocitrulline
-1987	αR5P	N1-(5-Phospho-a-D-ribosyl)-5,6-dimethylbenzimidazole	True	False	False	probe	wrong	R5P = ribose 5-phosphate, not alpha-ribazole 5'-phosphate		
+1987	αR5P	N1-(5-Phospho-a-D-ribosyl)-5,6-dimethylbenzimidazole	True	False	False	probe	right	alphaR5P = alpha-ribazole 5'-phosphate, its own abbreviation (review round 1: the alpha was lost when I read the label)		
 2005	3OOACoA	3-oxooctanoyl-CoA	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		2775:3-oxooctadecanoyl-CoA
 2023	G1P	D-Glucuronic acid 1-phosphate	True	False	True	260	wrong	G1P = glucose 1-phosphate		504:Galactose 1-phosphate
 2041	4H3M	3-Methoxy-4-hydroxyphenylglycolaldehyde	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		40211:4-Hydroxy-3-methylacetophenone
@@ -81,7 +81,7 @@ pathbank_id	short_name	name	curated	owned	shared	set	verdict	why	owners (name/sy
 2585	Galacti	Galactinol	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		41205:Galactitol 1-phosphate
 2619	Isopent	Isopentanol	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		12269:Isopentacosane; 13490:Isopentylideneisopentylamine; 22292:Isopentadecane; 57929:isopentenyl adenosine
 2680	Phenyla	Phenylacetaldehyde	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		41403:Phenylalaninol
-2699	CR	5-amino-1-(5-phospho-D-ribosyl)imidazole-4-carboxylate	True	True	True	260	wrong	Cr = chromium / creatine; this is AICAR	466:Chromium	466:Chromium; 17588:Chlorophenol red; 18393:C.I. Solvent Red 80; 18878:Cryptomeridiol 11-rhamnoside; 96948:Creatine riboside; 104703:CDP-ribitol
+2699	CR	5-amino-1-(5-phospho-D-ribosyl)imidazole-4-carboxylate	True	True	True	260	wrong	Cr = chromium / creatine; this row is CAIR (the carboxylate)	466:Chromium	466:Chromium; 17588:Chlorophenol red; 18393:C.I. Solvent Red 80; 18878:Cryptomeridiol 11-rhamnoside; 96948:Creatine riboside; 104703:CDP-ribitol
 2722	M1P	D-Mannose 1-phosphate	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		1176:Mannitol 1-phosphate
 2733	DolPP	Dolichol phosphate	True	False	False	probe	wrong	DolPP = dolichyl diphosphate, not dolichyl phosphate		
 2742	Decanoy	Decanoyl-CoA	True	False	True	260	amb	PathBank label with no conventional meaning, or shared by several compounds		509:Decanoylcarnitine; 7254:DHAP(10:0); 8261:Decanoylcholine
