@@ -1,0 +1,83 @@
+added:biocyc-id:GAIN 5
+added:chebi-id:GAIN 8
+added:chemspider-id:GAIN 6
+added:drugbank-id:GAIN 4
+added:hmdb-id:GAIN 7
+added:kegg-id:GAIN 7
+added:pathbank:GAIN 9
+added:pubchem-cid:GAIN 10
+added:pwc-id:GAIN 1
+base_files 104
+changed:kegg-id:unchecked 1
+changed:pathbank:doubtful 1
+differ 10
+identical 94
+removed:pathbank:UNAUDITED 2
+removed:pathbank:doubtful 1
+sanity_differs 62
+sanity_identical 42
+PROBLEMS 1
+   ['corpus/17', 'element counts differ', {'pwc-id': (3, 4)}]
+CHANGES
+   corpus/11 cPMP | cPMP hmdb-id  -> HMDB0059639 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 cPMP | cPMP kegg-id  -> C18239 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 cPMP | cPMP chebi-id  -> 60210 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 cPMP | cPMP pubchem-cid  -> 16061579 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 cPMP | cPMP chemspider-id  -> 17221217 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 cPMP | cPMP pathbank  -> 40076 added GAIN cyclic pyranopterin monophosphate added
+   corpus/11 Moco | Moco pathbank 1491 ->  removed UNAUDITED Molybdenum cofactor refused
+   corpus/17 α-KG | α-KG hmdb-id  -> HMDB0000208 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG kegg-id  -> C00026 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG chebi-id  -> 30915 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG pubchem-cid  -> 51 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG biocyc-id  -> 2-KETOGLUTARATE added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG chemspider-id  -> 50 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG drugbank-id  -> DB02926 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG pwc-id  -> PW_C000134 added GAIN α-ketoglutarate changed
+   corpus/17 α-KG | α-KG pathbank  -> 134 added GAIN α-ketoglutarate changed
+   corpus/17 L-OPS | L-OPS hmdb-id  -> HMDB0000272 added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS kegg-id C00778 -> C01005 changed unchecked L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS chebi-id  -> 15811 added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS pubchem-cid  -> 57689797 added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS biocyc-id  -> 3-P-SERINE added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS chemspider-id  -> 62074 added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS drugbank-id  -> DB04522 added GAIN L-O-phosphoserine added
+   corpus/17 L-OPS | L-OPS pathbank  -> 186 added GAIN L-O-phosphoserine added
+   corpus/25 SEPHCHC | SEPHCHC pubchem-cid  -> 51090848 added GAIN 2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate added
+   corpus/25 SEPHCHC | SEPHCHC pathbank  -> 40742 added GAIN 2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate added
+   corpus/76 LPS | LPS chebi-id  -> 16412 added GAIN lipopolysaccharide added
+   corpus/76 LPS | LPS pubchem-cid  -> 11970143 added GAIN lipopolysaccharide added
+   corpus/76 LPS | LPS pathbank 8387 -> 104587 changed doubtful lipopolysaccharide added
+   corpus/118 cPMP | cPMP hmdb-id  -> HMDB0059639 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 cPMP | cPMP kegg-id  -> C18239 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 cPMP | cPMP chebi-id  -> 60210 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 cPMP | cPMP pubchem-cid  -> 16061579 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 cPMP | cPMP chemspider-id  -> 17221217 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 cPMP | cPMP pathbank  -> 40076 added GAIN cyclic pyranopterin monophosphate added
+   corpus/118 Moco | Moco pathbank 1491 ->  removed UNAUDITED Molybdenum cofactor refused
+   corpus/123 DMAPP | DMAPP kegg-id  -> C00235 added GAIN Dimethylallyl diphosphate added
+   corpus/123 DMAPP | DMAPP pubchem-cid  -> 3534 added GAIN Dimethylallyl diphosphate added
+   corpus/123 DMAPP | DMAPP pathbank  -> 104603 added GAIN Dimethylallyl diphosphate added
+   corpus/125 DMAPP | DMAPP hmdb-id  -> HMDB0001120 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP kegg-id  -> C00235 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP chebi-id  -> 16057 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP pubchem-cid  -> 647 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP biocyc-id  -> CPD-4211 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP chemspider-id  -> 627 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP drugbank-id  -> DB01785 added GAIN Dimethylallyl pyrophosphate added
+   corpus/125 DMAPP | DMAPP pathbank  -> 874 added GAIN Dimethylallyl pyrophosphate added
+   corpus/144 SAM | SAM hmdb-id  -> HMDB0001185 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM kegg-id  -> C00019 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM chebi-id  -> 15414 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM pubchem-cid  -> 24762165 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM biocyc-id  -> S-ADENOSYLMETHIONINE added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM chemspider-id  -> 31983 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM drugbank-id  -> DB00118 added GAIN S-adenosylmethionine changed
+   corpus/144 SAM | SAM pathbank  -> 921 added GAIN S-adenosylmethionine changed
+   corpus/145 PMEA | PMEA pathbank 9193 ->  removed doubtful phosphomonoethylamine refused
+   corpus/145 PDEA | PDEA hmdb-id  -> HMDB0060244 added GAIN phosphodimethylethanolamine added
+   corpus/145 PDEA | PDEA kegg-id  -> C13482 added GAIN phosphodimethylethanolamine added
+   corpus/145 PDEA | PDEA chebi-id  -> 58641 added GAIN phosphodimethylethanolamine added
+   corpus/145 PDEA | PDEA pubchem-cid  -> 25201906 added GAIN phosphodimethylethanolamine added
+   corpus/145 PDEA | PDEA biocyc-id  -> CPD-5441 added GAIN phosphodimethylethanolamine added
+   corpus/145 PDEA | PDEA pathbank  -> 57893 added GAIN phosphodimethylethanolamine added

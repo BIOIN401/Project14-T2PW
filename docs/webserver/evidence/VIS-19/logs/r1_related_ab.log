@@ -1,0 +1,48 @@
+HEAD 946bc5d9b523a5ec6e0122b721ab08b7d202cf6d
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+FAILED tests/test_prefreeze_third_export_seam.py::test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_third_entry_point_exports_a_payload_no_canonicalizer_had_touched
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_seam_is_on_the_whole_canonicalizer_tuple_not_on_one_stage
+3 failed, 358 passed in 21.22s
+EXIT_rel_head=1
+HEAD ef0c8c65c0659fbd328d14c4dec02ce293c2cba0
+E       assert 'REACTION 1  [2/3 draws: 1, 2]' in "STAGE-1 ENSEMBLE: POOLED REACTIONS\nDraws: 3 of 3 succeeded\nPaper dictionary: 9 abbreviation pair(s); ambiguous, bri... 'Glu 1-semialdehyde' [abbreviation, long (SF)]\n  draw 3: 'GSA' -> 'Glu 1-semialdehyde' [abbreviation, long (SF)]\n\n"
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+E       ModuleNotFoundError: No module named 'streamlit.emojis'; 'streamlit' is not a package
+FAILED tests/test_stage_one_paper_dictionary.py::test_the_human_side_file_text_carries_the_marks
+FAILED tests/test_prefreeze_third_export_seam.py::test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_third_entry_point_exports_a_payload_no_canonicalizer_had_touched
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_seam_is_on_the_whole_canonicalizer_tuple_not_on_one_stage
+4 failed, 357 passed in 22.66s
+EXIT_rel_base=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ df99fd2036c5d42dec661eccd4c78a37731b4d42  [git, worktree dirty=True]
+label                   : vis19-related
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/related_ab.sh
+cwd                     : c:\t\vis19
+root PID / process group: 24216 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1200 s
+duration                : 47.25 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 16  32796:bash.exe, 9360:bash.exe, 18124:bash.exe, 28192:bash.exe, 33796:bash.exe, 34624:git.exe, 33904:python.exe, 38348:bash.exe, 38676:python.exe, 8040:bash.exe, 15556:bash.exe, 18704:bash.exe, 20488:python.exe, 24176:bash.exe, 30596:bash.exe, 37588:python.exe
+descendants terminated  : 16  8040, 9360, 15556, 18124, 18704, 20488, 24176, 28192, 30596, 32796, 33796, 33904, 34624, 37588, 38348, 38676
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/related.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

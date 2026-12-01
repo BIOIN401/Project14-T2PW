@@ -1,0 +1,32 @@
+{"glucose_text": [{"name": "Glu", "pathbank_compound_id": null, "candidates": [95, 395], "full_name": null}, {"name": "ACP", "pathbank_compound_id": null, "candidates": [7738, 104621], "full_name": null}], "glutamate_text": [{"name": "Glu", "pathbank_compound_id": null, "candidates": [95, 395], "full_name": null}], "cobinamide_text": [{"name": "ACP", "pathbank_compound_id": null, "candidates": [7738, 104621], "full_name": null}]}
+EXIT_base=0
+{"glucose_text": [{"name": "Glu", "pathbank_compound_id": 77, "candidates": [77], "full_name": {"name": "glucose", "source": "paper_abbreviation_pair", "abbreviation_pathbank_ids": [95, 395], "decision": "added"}}, {"name": "ACP", "pathbank_compound_id": 104621, "candidates": [104621], "full_name": {"name": "acyl carrier protein", "source": "paper_abbreviation_pair", "abbreviation_pathbank_ids": [7738, 104621], "decision": "added"}}], "glutamate_text": [{"name": "Glu", "pathbank_compound_id": null, "candidates": [95], "full_name": {"name": "glutamate", "source": "paper_abbreviation_pair", "abbreviation_pathbank_ids": [95, 395], "decision": "refused"}}], "cobinamide_text": [{"name": "ACP", "pathbank_compound_id": 7738, "candidates": [7738], "full_name": {"name": "adenosylcobinamide phosphate", "source": "paper_abbreviation_pair", "abbreviation_pathbank_ids": [7738, 104621], "decision": "added"}}]}
+EXIT_head=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ dc2111ae14a4a5ae0e7d24a04f8df1944084ec3a  [git, worktree dirty=True]
+label                   : vis19-probe
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/probe.sh
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 667036 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 15.24 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 9  667792:bash.exe, 668480:bash.exe, 669856:mkdir.exe, 667020:python.exe, 667256:python.exe, 670276:bash.exe, 671244:bash.exe, 671276:python.exe, 671288:python.exe
+descendants terminated  : 9  667020, 667256, 667792, 668480, 669856, 670276, 671244, 671276, 671288
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/probe.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
