@@ -1,0 +1,39 @@
+HEAD 33effbf9cb98a894a8fb1a5fff7f4697e7df3a15
+STATUS_BEGIN
+ M data/pathbank_short_names.json
+ M src/t2pw/mapping/refresh_short_names.py
+ M tests/test_pwml_vis16_curated_short_names.py
+STATUS_END
+........................................................................ [ 83%]
+..............                                                           [100%]
+86 passed in 0.97s
+EXIT_new=0
+DEV16_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 3506f92efab85e2dc9f8505ec0dc4b04c40a2320  [git, worktree dirty=True]
+label                   : vis16-dev2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis16-work/s/dev16.sh 2
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 305688 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.05 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 8  305712:bash.exe, 305764:bash.exe, 305824:mkdir.exe, 305948:bash.exe, 305972:git.exe, 305184:python.exe, 305204:python.exe, 306132:bash.exe
+descendants terminated  : 8  305184, 305204, 305712, 305764, 305824, 305948, 305972, 306132
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis16-work/logs/dev2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis16  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

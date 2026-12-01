@@ -685,13 +685,15 @@ _SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
 def _short_name_lists() -> Optional[Dict[str, frozenset]]:
     """``data/pathbank_short_names.json`` (built by ``python -m t2pw.mapping.refresh_short_names``): PathBank compound ids
     whose short name is not one of their own names (``not_synonym``), is a different compound's name or synonym
-    (``owned``), is also a different row's short name (``shared``), and the ids PathBank's curated pathways draw
-    (``curated``). ``None`` when missing, unreadable, malformed or empty: then every short-name-only match counts as
-    unconfirmed (fail closed), with one warning."""
+    (``owned``), is also a different row's short name (``shared``), the ids PathBank's curated pathways draw
+    (``curated``), and the rows whose short name an eye review found to name a different compound
+    (``wrong_short_name``, VIS-16). ``None`` when missing, unreadable, malformed or empty: then every short-name-only
+    match counts as unconfirmed (fail closed), with one warning."""
     try:
         data = json.loads(_SHORT_NAMES_PATH.read_text(encoding="utf-8"))
-        lists = {name: frozenset(int(i) for i in data[name]) for name in ("not_synonym", "owned", "shared", "curated")}
-        if lists["not_synonym"] and lists["curated"]:
+        lists = {name: frozenset(int(i) for i in data[name])
+                 for name in ("not_synonym", "owned", "shared", "curated", "wrong_short_name")}
+        if lists["not_synonym"] and lists["curated"] and lists["wrong_short_name"]:
             return lists
     except Exception:  # noqa: BLE001 - a missing list must never let a wrong id through
         pass
@@ -716,7 +718,10 @@ def _short_name_only_pathbank_match(record: Dict[str, Any], db_row: Dict[str, An
       uridine monophosphate; ``SAM``, ``Pi``, ``Mg2``), or
     - our name matches only after dropping a Greek letter (``α-KG`` -> "KG", ketoprofen glucuronide), or
     - the short name is shared by different rows AND the record itself holds that tie (``MK``: four candidates,
-      Melleolide K / Momordicoside K / ...; ``CDG``).
+      Melleolide K / Momordicoside K / ...; ``CDG``), or
+    - VIS-16: an eye review found the row's short name to name a different compound (``wrong_short_name``), curated
+      row or not: ``G6P`` -> glucosamine / gluconate 6-phosphate, ``F6P`` -> fructoselysine 6-phosphate, ``Glu`` ->
+      beta-D-glucose, ``MAG`` -> mycophenolic acid glucuronide.
     Otherwise (``ACP`` -> acyl-carrier protein, duplicate rows such as "ORNITHINE") it is kept."""
     if pid is None:
         return None
@@ -732,7 +737,7 @@ def _short_name_only_pathbank_match(record: Dict[str, Any], db_row: Dict[str, An
     if any(_same_compound_name(o, f) for o in mine for f in full):
         return None
     lists = _short_name_lists()
-    if lists is None:
+    if lists is None or pid in lists["wrong_short_name"]:
         return rows
     if pid not in lists["not_synonym"] or pid in lists["curated"]:
         return None

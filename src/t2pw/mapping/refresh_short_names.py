@@ -14,6 +14,10 @@ that matched a PathBank row on the row's SHORT name only:
   the two carrying any of them; and no name / synonym in common (duplicate rows such as "CoenzymeA", "ORNITHINE",
   "Cyclic Adenosine Monophosphate" are the same compound).
 - ``curated``: compound ids drawn in PathBank's curated pathways (super pathway visualization rank <= 3).
+- ``wrong_short_name`` (VIS-16): rows whose short name, by eye review, conventionally names a DIFFERENT compound
+  (``G6P`` on glucosamine 6-phosphate, ``F6P`` on fructoselysine 6-phosphate, ``Glu`` on beta-D-glucose, ``MAG`` on
+  mycophenolic acid glucuronide). Not derived from the DB: ``WRONG_SHORT_NAME`` below, copied into the file. The writer
+  refuses these even for a curated row. Review evidence: ``docs/webserver/evidence/VIS-16/``.
 
 Read-only SELECTs on the resolution DB. Fails closed like ``t2pw.pwml.refresh_pwc_id_skip``: refuses to write on a
 query error, on no rows, or when a list shrinks below ``MIN_KEEP`` of the current file (``--allow-shrink``).
@@ -44,6 +48,54 @@ CURATED_SQL = ("SELECT DISTINCT cl.compound_id AS id FROM compound_locations cl 
                "JOIN super_pathway_visualizations s ON s.id = p.primary_spv WHERE s.rank <= 3")
 MIN_KEEP = 0.9
 _IDS = ("hmdb_id", "kegg_id", "chebi_id", "moldb_inchikey")
+# VIS-16 eye review: PathBank row id -> "short name -> row name: what the short name names instead".
+WRONG_SHORT_NAME = {
+    42: "LIN -> Acetoacetic acid: LIN is not acetoacetate (PathBank: a retinol synonym)",
+    274: "DMC -> 3-(3-Hydroxyphenyl)propanoic acid: DMC = dimethyl carbonate",
+    395: "Glu -> beta-D-Glucose: Glu = glutamate, not glucose (Glc)",
+    504: "G1P -> Galactose 1-phosphate: G1P = glucose 1-phosphate (galactose: Gal1P)",
+    613: "Q -> Pseudouridine: Q = queuosine / glutamine / CoQ; pseudouridine is psi",
+    717: "1Mhis -> 1-Methylhistamine: 1-MHis = 1-methylhistidine, not methylhistamine",
+    969: "G6P -> Glucosamine 6-phosphate: G6P = glucose 6-phosphate, not glucosamine 6-phosphate",
+    1210: "Xyl -> D-Xylulose: Xyl = xylose, not xylulose (Xul)",
+    1758: "PD -> Prephytoene diphosphate: Pd = palladium; prephytoene-PP is PPPP",
+    2023: "G1P -> D-Glucuronic acid 1-phosphate: G1P = glucose 1-phosphate",
+    2095: "NA -> N4-Acetylaminobutanal: NA = sodium / nicotinic acid / noradrenaline",
+    2699: "CR -> 5-amino-1-(5-phospho-D-ribosyl)imidazole-4-carboxylate: Cr = chromium / creatine; this row is CAIR",
+    2733: "DolPP -> Dolichol phosphate: DolPP = dolichyl diphosphate, not dolichyl phosphate",
+    2761: "MA -> Methylisocitric acid: MA is not methylisocitrate (2-MIC)",
+    2907: "NA -> 11b,21-Dihydroxy-3,20-oxo-5b-pregnan-18-: NA = sodium / nicotinic acid / noradrenaline",
+    2987: "AAD -> Acetyl adenylate: AAD = aminoadipate; acetyl adenylate is AcAMP",
+    6360: "2PG -> 2-Phenylethanol glucuronide: 2PG = 2-phosphoglycerate, not 2-phenylethanol glucuronide",
+    7319: "AP -> Dihydroxyacetone Phosphate Acyl Ester: AP is not acyl-DHAP",
+    8175: "COA15:0 -> Pentanoyl-CoA: 15:0 = pentadecanoyl, not pentanoyl-CoA",
+    8915: "Nd -> Nisoldipine: Nd = neodymium",
+    9756: "Antra -> Antrafenine: Antra = omeprazole (brand)",
+    18481: "LAC -> Lucidenic acid C: Lac = lactate / lactose, not lucidenic acid C",
+    18857: "Delphin -> Delphinidin 3-glucoside: Delphin = delphinidin 3,5-diglucoside",
+    20466: "AA -> Abscisic alcohol: AA = arachidonic / ascorbic acid",
+    40060: "HC -> hexadecanoyl-CoA: HC = hydrocortisone",
+    40483: "GD -> Gemcitabine diphosphate: Gd = gadolinium",
+    40622: "MAG -> Mycophenolic acid glucuronide: MAG = monoacylglycerol, not mycophenolic acid glucuronide (MPAG)",
+    40684: "NAG -> N-acetylneuraminyl-Galactosylceramide: NAG = N-acetylglucosamine",
+    40703: "PQ -> Phenytoin quinone: PQ = plastoquinone / paraquat",
+    40758: "A5P -> adenosylcobalamin 5'-phosphate: A5P = arabinose 5-phosphate",
+    40827: "DGLU -> D-glutamine: D-Glu = D-glutamate, not D-glutamine (D-Gln)",
+    40997: "LAC -> lipid A-core: Lac = lactate / lactose",
+    41007: "D-Tag -> D-tagaturonate: D-Tag = D-tagatose",
+    41105: "TCA -> tetrahydrogeranylgeranyl-chlorophyll a: TCA = trichloroacetic acid / the TCA cycle",
+    41345: "LI -> Lipid IVb: Li = lithium",
+    41456: "F6P -> Fructoselysine-6-phosphate: F6P = fructose 6-phosphate, not fructoselysine 6-phosphate",
+    42670: "F6P -> Fructoselysine 6-phosphate: F6P = fructose 6-phosphate, not fructoselysine 6-phosphate",
+    43029: "G6P -> D-Galactosamine 6-phosphate: G6P = glucose 6-phosphate, not galactosamine 6-phosphate",
+    43030: "G6P -> gluconate 6-phosphate: G6P = glucose 6-phosphate, not 6-phosphogluconate",
+    43844: "DR1P -> D-Ribulose-1-phosphate: dR1P = deoxyribose 1-phosphate, not ribulose 1-phosphate",
+    44522: "M6P -> N-Acetylmuramate 6-phosphate: M6P = mannose 6-phosphate",
+    44594: "Lyso-PA -> Lyso-PAF C-16: Lyso-PA = lysophosphatidic acid, not lyso-PAF",
+    96936: "PA -> Polyneuridine aldehyde: PA = phosphatidic acid / phenylacetic acid",
+    104811: "EC -> 24-epi-Campesterol: EC = epicatechin",
+    104814: "NAG -> N-Acetylneuraminyl-galactosylceramide (d: NAG = N-acetylglucosamine",
+}
 
 
 def _key(value: Any, charged: bool = False) -> str:
@@ -127,7 +179,8 @@ def refresh(out: Path, db: Any = None, allow_shrink: bool = False) -> Dict[str, 
             raise RuntimeError(f"empty {name} list: refusing to write")
         if not allow_shrink and len(data[name]) < MIN_KEEP * len(current.get(name) or []):
             raise RuntimeError(f"{name} shrank from {len(current[name])} to {len(data[name])}: refusing to write (--allow-shrink)")
-    data = {"built": datetime.date.today().isoformat(), "query": SQL, "curated_query": CURATED_SQL, **data}
+    data = {"built": datetime.date.today().isoformat(), "query": SQL, "curated_query": CURATED_SQL, **data,
+            "wrong_short_name": sorted(WRONG_SHORT_NAME)}
     Path(out).write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8")
     return data
 
