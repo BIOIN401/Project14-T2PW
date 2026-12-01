@@ -62,14 +62,12 @@ ROWS = [
     _row(109175, "S-Adenosyl-L-methionine", "", "", "", "CHEBI:15414 67040"),  # a non-curated duplicate of 921: live PathBank holds TWO ChEBI ids in one cell (VIS-22)
     # VIS-22: made-up ids (never a real PathBank row). N1: ZQA's short-name row is weak; the full name "zetaquinol amide"
     # names an id-less duplicate (990022, exact) and a row with ids whose name differs only by a trailing space (990023, fuzzy only). N2: QZT's weak row
-    # 990031 and the row the full name names (990032) share a KEGG id (duplicates).
+    # (N2, a keep-the-base-row rule for shared ids, was dropped in review round 1: different compounds share ids.)
     _row(990021, "Quux acid", "ZQA", "", "C99001", "99001"),
     _row(990022, "Zetaquinol amide"),
     _row(990023, "Zetaquinol amide ", "", "HMDB0099023", "C99023", "99023"),
     _row(990041, "Quux acid", "ZQB", "", "C99041", "99041"),
     _row(990042, "Zetaquinol bromide"),
-    _row(990031, "Quux acid", "QZT", "", "C99031", "99031"),
-    _row(990032, "Quuxzeta tartrate", "", "HMDB0099032", "C99031", ""),
     _row(80, "Glutathione", "GSH", "HMDB0000125", "C00051", "16856", "Gsh;Glutathione;Reduced glutathione"),
 ]
 
@@ -334,14 +332,9 @@ def test_vis22_an_idless_row_stays_when_nothing_has_ids(tmp_path) -> None:
     assert _pid(row) == 990042 and _decision(row) == "changed", (_pid(row), _decision(row))
 
 
-def test_vis22_the_chosen_row_that_duplicates_the_mapped_row_keeps_the_mapped_row(tmp_path) -> None:
-    row = _map(["QZT"], "The enzyme uses quuxzeta tartrate (QZT) as the donor.", tmp_path)["QZT"]
-    assert _pid(row) == 990031 and _decision(row) == "kept", (_pid(row), _decision(row))
-
-
 def test_vis22_a_cell_with_two_ids_counts_both() -> None:
-    """VIS-22: row 109175 holds "CHEBI:15414 67040" in one cell; sharing 15414 with 921 makes it 921's duplicate."""
-    from t2pw.mapping.compound_confirm import shares_kegg_or_chebi
-    a = {"mapped_ids": {"chebi": "CHEBI:15414 67040"}}
-    assert shares_kegg_or_chebi(a, {"mapped_ids": {"chebi": "CHEBI:15414", "kegg": "C00019"}})
-    assert not shares_kegg_or_chebi(a, {"mapped_ids": {"chebi": "CHEBI:15415"}})
+    """VIS-22: row 109175 holds "CHEBI:15414 67040" in one cell: both are ids (so it is 921's duplicate through F4);
+    a bare word without a digit ("CHEBI 15414" has the token "CHEBI") is no id."""
+    from t2pw.mapping.compound_confirm import _row_ids
+    assert _row_ids({"mapped_ids": {"chebi": "CHEBI:15414 67040"}}) == {("chebi", "15414"), ("chebi", "67040")}
+    assert _row_ids({"mapped_ids": {"chebi": "CHEBI 15414"}}) == {("chebi", "15414")}
