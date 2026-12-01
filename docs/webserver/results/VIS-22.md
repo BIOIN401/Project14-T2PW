@@ -29,3 +29,23 @@ Review: `C:/t/rev-vis22-out/REVIEW.md`.
 - **F3 [known limit].** The N1 widening ranks database ids above "own name", so a fuzzy row confirmed only by a PathBank synonym can replace an id-less exact-name row; `has_database_id` also counts junk KEGG cells (10 live, e.g. "40", "K01628"); it adds one `map_compound` call. Not hit live; a tie leaves the id-less row.
 - **F5.** `evidence/VIS-22/diff_r1_vis19.txt` is VIS-19 round 1's `diff_r1.txt` (sha256 prefix eeb347254931241b); `diff22.txt` equals it (checked with diff: identical).
 - **Re-run at `ab3999ba`:** focused 69 passed (BW_EXIT 0, 0 survivors). Probe 28 sentences vs `c44e2cc6`: exactly one change, SAM 109175 -> 921; 0 right lost. Replay (memo copy, 8971 hits, 0 misses): identical to VIS-19 round 1, 0 right lost. suite2: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1 skipped, web 85; BW_EXIT 0, 0 survivors (`logs/suite3.log`).
+
+
+## Review verdict and merge (orchestrator, 2026-12-01)
+
+- **Review round 1** (ws-reviewer opus/high, head `b30bb3c2`): CHANGES_REQUESTED.
+  - F1 (blocking): N2 assumed rows that share a KEGG or ChEBI id are the same compound. A census of live PathBank found 326 counter-examples, e.g. Stigmastanol and Water share ChEBI 15377, and Coutaric acid "CA" and Hydrochloric acid share KEGG C01327. N2 fired 0 times in the probe and the replay.
+  - Notes F2-F5.
+  - Review copy: `C:/t/rev-vis22-out/REVIEW.md`.
+- **Round 1 fixes** (sonnet implementer):
+  - N2 dropped.
+  - The cell reader now keeps only tokens that contain a digit.
+  - Committed `diff_r1_vis19.txt`.
+- **Review round 2** (same reviewer, head `71899551`, code `ab3999ba`): **APPROVE WITH NOTES**.
+  - The census re-run on all 276,783 live rows shows no row read differently.
+  - The probe changes exactly one id: SAM 109175 -> 921.
+  - Notes: the sha256 quoted in section 5 is the CRLF copy's (the committed file is `c77394a7...`); sections 1 and 3 still describe N2; there are two slightly different "has ids" checks, which disagree on no live cell.
+  - Review copy: `C:/t/rev-vis22-out/REVIEW-r2.md`.
+- **Merged** as `c8e21001` (`--no-ff` of `71899551` onto `c44e2cc6`). The merge code equals the tested tree `ab3999ba`, so suite2 stands: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
+- **Server redeployed:** `deploy/local` `944a4147`, pages 200.
+- **Combined live A/B dispatched:** VIS-18+19+22, base `9c559e30` vs head `c8e21001`, run by a general-purpose sonnet agent (brief `C:/t/vis-runs/briefs/LIVE-AB-mapping.txt`).
