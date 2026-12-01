@@ -18,3 +18,10 @@ writer imports the two readers).
 - A/B `scripts/run_ab.sh` (VIS-20 script reused; base = d5067c13 readers, head = e04a4142) over 161 payloads, 3444 rows:
   review view and vision, 0 ids lost, 0 added, 0 changed rows (`ab21.json`, `logs/ab21.log`). Expected: F1 and F2 cases
   do not occur in the corpus (VIS-20 review found 0 of each).
+- suite2 (`suite2.sh C:/t/vis21 vis21`, queued, RAM floor 4 GB): HEAD `d9a17312`, BW_EXIT=0, FINAL SURVIVING COUNT 0
+  (`logs/suite2.log`). SMOKE 511; golden seams 2 / 8 / 4 / 24; equivalence 8 / 14 / 6; vision 370 passed, 1 skipped;
+  web 85. The only STATUS line at start is the suite2.log the queue itself opened (otherwise clean tree).
+
+## 3. Failed / dead ends / open questions
+- A first tool call that mixed edits with a pytest command was blocked by the repo's test hook before running; edits were
+  redone separately, tests only through the queue. No open product questions.
