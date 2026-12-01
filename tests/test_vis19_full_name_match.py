@@ -43,6 +43,22 @@ ROWS = [
     _row(21688, "Ampelopsin D", "L-OPS"),
     _row(21689, "Lophophorine S", "L-OPS"),
     _row(883, "N-Acetylmannosamine", "Mannac", "HMDB0001129", "C00645", "17122", "ManNAc;N-acetyl-D-mannosamine"),
+    _row(40770, "2,3-dihydro-2,3-dihydroxybenzoate"),  # two id-less rows of one name: the full name cannot choose
+    _row(41128, "2,3-Dihydro-2,3-dihydroxybenzoate"),
+    # review round 1 (F1 / F2): cofactors, PathBank's real ids, names, short names and (a few) synonyms
+    _row(146, "NADPH", "NADPH", "HMDB0000221", "C00005", "16474"),
+    _row(143, "NADP", "NADP", "HMDB0000217", "C00006", "18009", "Nicotinamide adenine dinucleotide phosphate;NADP+;TPN"),
+    _row(1144, "NADH", "NADH", "HMDB0001487", "C00004", "16908"),
+    _row(721, "NAD", "NAD", "HMDB0000902", "C00003", "15846", "Nicotinamide adenine dinucleotide;NAD+;DPN"),
+    _row(1104, "Phosphate", "Pi", "HMDB0001429", "C00009", "18367", "Orthophosphate;Phosphate"),
+    _row(109260, "Pi"),
+    _row(170, "Pyrophosphate", "Ppi", "HMDB0000250", "C00013", "18361", "Diphosphate;Ppi"),
+    _row(414, "Adenosine triphosphate", "ATP", "HMDB0000538", "C00002", "15422", "Adenosine 5'-triphosphate;Atp"),
+    _row(1099, "Coenzyme A", "CoA", "HMDB0001423", "C00010", "1146900", "Coa;Coenzyme a"),
+    _row(14804, "(S)-2-Methylbutanoic acid", "SAM", "HMDB0033742", "", "38655"),
+    _row(921, "S-Adenosylmethionine", "SAMe", "HMDB0001185", "C00019", "15414", "S-adenosyl-L-methionine;SAM"),
+    _row(109175, "S-Adenosyl-L-methionine", "", "", "", "15414"),  # a non-curated duplicate of 921 (same ChEBI)
+    _row(80, "Glutathione", "GSH", "HMDB0000125", "C00051", "16856", "Gsh;Glutathione;Reduced glutathione"),
 ]
 
 _COND = re.compile(r"(?:LOWER\((\w+)\)|(\w+))\s*(=|LIKE)\s*(?:LOWER\(%s\)|%s)")
@@ -167,19 +183,70 @@ def test_moco_gets_no_id_because_reviewed_rows_refuse_both_rows(tmp_path) -> Non
     assert full_name_choice("molybdenum cofactor", rows) is None
 
 
-def test_dhb_and_l_ops_are_refused(tmp_path) -> None:
-    """A full name that confirms neither the id nor any row refuses it: DHB -> Treosulfan (its PathBank short name "DHB",
-    corpus 60's shape), L-OPS -> Ampelopsin D (an ambiguous short-name tie, corpus 17; PDF spacing "L- O -")."""
-    text = ("EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB). PSP dephosphorylates L- O -phosphoserine (L-OPS) "
-            "to serine.")
-    out = _map(["DHB", "L-OPS"], text, tmp_path)
-    for name in ("DHB", "L-OPS"):
-        row = out[name]
-        assert _pid(row) is None and _decision(row) == "refused", name
-        assert row["mapping_meta"]["candidates"] == []
-        assert row["mapping_meta"]["resolution"]["issue"] == "full_name_refused"
-    assert out["L-OPS"]["mapping_meta"]["query"]["full_name"] == "L-O-phosphoserine"
-    assert "22765" not in str(out["DHB"].get("mapped_ids"))
+def test_dhb_is_refused_when_the_full_name_names_other_rows(tmp_path) -> None:
+    """DHB -> Treosulfan (a weak short-name hit, corpus 60's shape); the full name names two other rows and cannot choose
+    between them (a tie): Treosulfan is refused."""
+    row = _map(["DHB"], "EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB).", tmp_path)["DHB"]
+    assert _pid(row) is None and _decision(row) == "refused"
+    assert row["mapping_meta"]["candidates"] == []
+    assert row["mapping_meta"]["resolution"]["issue"] == "full_name_refused"
+    assert "22765" not in str(row.get("mapped_ids"))
+
+
+def test_a_full_name_that_names_no_row_takes_nothing_away(tmp_path) -> None:
+    """Review round 1, F2: L-OPS (an ambiguous short-name tie; PDF spacing "L- O -") with a full name no PathBank row
+    has keeps exactly the base result (VIS-18 judges the fallback at export)."""
+    text = "PSP dephosphorylates L- O -phosphoserine (L-OPS) to serine."
+    row = _map(["L-OPS"], text, tmp_path)["L-OPS"]
+    base = _map(["L-OPS"], None, tmp_path)["L-OPS"]
+    assert _decision(row) == "none" and row["mapping_meta"]["query"]["full_name"] == "L-O-phosphoserine"
+    assert row["mapping_meta"]["candidates"] == base["mapping_meta"]["candidates"] and _pid(row) == _pid(base)
+
+
+COFACTORS = [
+    # (abbreviation, a plausible paper sentence, the PathBank id head must give, decision)
+    ("NADPH", "The reductase uses reduced nicotinamide adenine dinucleotide phosphate (NADPH) as donor.", 146, "kept"),
+    ("NADPH", "The reductase uses nicotinamide adenine dinucleotide phosphate (NADPH) as donor.", 146, "kept"),
+    ("NADH", "The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.", 1144, "kept"),
+    ("NADP+", "The dehydrogenase reduces nicotinamide adenine dinucleotide phosphate (NADP+) to NADPH.", 143, "confirmed"),
+    ("PPi", "The synthetase releases inorganic pyrophosphate (PPi) from ATP.", 170, "kept"),
+    ("ATP", "The kinase consumes adenosine 5'-triphosphate (ATP) in this step.", 414, "confirmed"),
+    ("CoA", "The thioester is formed with coenzyme A (CoA) by the ligase.", 1099, "confirmed"),
+    ("GSH", "The transferase conjugates reduced glutathione (GSH) to the electrophile.", 80, "confirmed"),
+]
+
+
+@pytest.mark.parametrize("abbr,text,pid,decision", COFACTORS)
+def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
+    """Review round 1, F1: an id the abbreviation names strongly (the row's own name / PathBank synonym, or a kept
+    curated short name) is never changed or refused; Schwartz-Hearst's shortest long form makes NADPH read as NADP."""
+    row = _map([abbr], text, tmp_path)[abbr]
+    base = _map([abbr], None, tmp_path)[abbr]
+    assert _pid(base) == pid and _pid(row) == pid and _decision(row) == decision
+
+
+@pytest.mark.parametrize("text", ["The phosphatase releases inorganic phosphate (Pi) from the substrate.",
+                                  "Hydrolysis releases inorganic phosphate (Pi)."])
+def test_pi_keeps_the_base_result(tmp_path, text) -> None:
+    """Review round 1, F2: "inorganic phosphate" (or a clause the long form runs into) names no PathBank row, so Pi
+    keeps exactly the base result."""
+    row = _map(["Pi"], text, tmp_path)["Pi"]
+    base = _map(["Pi"], None, tmp_path)["Pi"]
+    assert _decision(row) in ("none", "kept", "confirmed")
+    assert _pid(row) == _pid(base) and row["mapping_meta"]["candidates"] == base["mapping_meta"]["candidates"]
+
+
+def test_sam_changes_from_the_owned_short_name_row_to_the_curated_row(tmp_path) -> None:
+    """SAM's short-name hit (14804, (S)-2-methylbutanoic acid: weak) is changed; of the two rows the full name names,
+    the non-curated duplicate 109175 (same ChEBI as 921) drops out (review round 1, F4)."""
+    row = _map(["SAM"], "The methyltransferase uses S-adenosyl-L-methionine (SAM) as the methyl donor.", tmp_path)["SAM"]
+    assert _pid(row) == 921 and _decision(row) == "changed"
+
+
+def test_a_deoxy_prefix_pair_is_not_a_full_name() -> None:
+    """Review round 1, F10: "adenosine (dA)" pairs dA with adenosine by the deoxy-prefix pattern; dA is deoxyadenosine."""
+    lex = PaperLexicon("The nucleosidase cleaves adenosine (dA) at the glycosidic bond.")
+    assert map_ids._paper_full_name("dA", lex) == ""
 
 
 def test_a_carried_id_the_full_name_refuses_comes_off_the_row(tmp_path) -> None:
