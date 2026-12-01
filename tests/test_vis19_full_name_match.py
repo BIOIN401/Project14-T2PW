@@ -156,10 +156,15 @@ def test_a_changed_rows_ids_come_off_the_top_level_fields(tmp_path) -> None:
     assert row["mapped_ids"]["hmdb"] == "HMDB0002206" and row["mapped_ids"]["kegg"] == "C05924"
 
 
-def test_moco_prefers_the_row_named_by_the_full_name(tmp_path) -> None:
-    """Molybdopterin lists "Molybdenum cofactor" as a PathBank synonym; the row whose own name it is wins."""
+def test_moco_keeps_molybdopterin_because_a_reviewed_row_refuses_44506(tmp_path) -> None:
+    """The row named "molybdenum cofactor" (44506) would win on its own name, but it carries molybdopterin's data; the
+    reviewed ``different`` row (VIS-19 eye audit) refuses it, so Molybdopterin (PathBank synonym "Molybdenum cofactor",
+    the base's id for Moco) is kept: no doubtful-to-doubtful change."""
     row = _map(["Moco"], "Molybdenum cofactor (Moco) is then inserted.", tmp_path)["Moco"]
-    assert _pid(row) == 44506
+    assert _pid(row) == 1491
+    rows = [{"pathbank_compound_id": 44506, "name": "molybdenum cofactor", "mapped_ids": {"chebi": "2137"}},
+            {"pathbank_compound_id": 1491, "name": "Molybdopterin", "mapped_ids": {"kegg": "C05924"}}]
+    assert full_name_choice("molybdenum cofactor", rows)["pathbank_compound_id"] == 1491
 
 
 def test_dhb_and_l_ops_are_refused(tmp_path) -> None:
@@ -197,6 +202,14 @@ def test_mannac_keeps_its_id_when_the_long_form_is_a_clause_fragment(tmp_path) -
     for t in (text, "so ManNAc UDP-GlcNAc is epimerised to produce N-acetylmannosamine (ManNAc)."):
         row = _map(["ManNAc"], t, tmp_path)["ManNAc"]
         assert _pid(row) == 883
+
+
+def test_only_an_abbreviation_shaped_name_is_expanded() -> None:
+    """Remap replay, coenzyme A paper: "pantethine" (a word, and a different compound) was read as short for
+    "pantetheine". Only an abbreviation-shaped name is expanded."""
+    lex = PaperLexicon("CoaA phosphorylates pantetheine (pantethine) and glucose (Glu) is taken up; molybdenum cofactor (Moco).")
+    assert map_ids._paper_full_name("pantethine", lex) == ""
+    assert map_ids._paper_full_name("Glu", lex) == "glucose" and map_ids._paper_full_name("Moco", lex) == "molybdenum cofactor"
 
 
 def test_full_name_choice_ranks_ids_then_own_name() -> None:
