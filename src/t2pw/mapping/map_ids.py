@@ -44,7 +44,6 @@ from t2pw.pipeline.lineage import (
     read as read_lineage,
     record as record_lineage,
 )
-from t2pw.mapping.compound_confirm import confirm_candidate
 from t2pw.pwml.compound_resolution import CLASS_TERM_NEVER_NARROWED, is_class_participant_term
 from t2pw.pwml.interaction_types import interaction_relationship_word, pwml_export_interaction_type, relationship_stated
 from t2pw.pipeline.name_keys import reference_key
@@ -2762,7 +2761,6 @@ class PathBankDbResolver:
     def map_compound(self, name: str) -> Dict[str, Any]:
         variants = _name_variants(name, max_variants=4)
         by_id: Dict[int, Dict[str, Any]] = {}
-        synonyms_by_id: Dict[int, List[str]] = {}
         for variant_idx, variant in enumerate(variants):
             for term_idx, term in enumerate(_search_terms(variant, max_terms=5)):
                 rows = self._query(
@@ -2823,7 +2821,6 @@ class PathBankDbResolver:
                         "score": round(score, 4),
                         "mapped_ids": mapped_ids,
                     }
-                    synonyms_by_id[cid] = synonyms  # VIS-18: for the confirmation below (not stored on the candidate)
                     existing = by_id.get(cid)
                     if not existing or float(candidate["score"]) > float(existing.get("score", 0.0)):
                         by_id[cid] = candidate
@@ -2836,11 +2833,7 @@ class PathBankDbResolver:
         second = float(candidates[1]["score"]) if len(candidates) > 1 else 0.0
         mapped_ids = _safe_dict(best.get("mapped_ids"))
         best_score = float(best.get("score", 0.0))
-        # VIS-18: below 0.9 (no exact name or synonym) the closest spelling is mapped only when confirmed to be the
-        # same compound (compound_confirm: name / synonym, ids, InChIKey, reviewed row); else it stays a candidate.
-        relaxed_ok = best_score >= 0.74 and best_score >= second + 0.03 and confirm_candidate(
-            {"name": name}, {**best, "synonyms": synonyms_by_id.get(int(best.get("pathbank_compound_id") or 0), [])}) is not None
-        if mapped_ids and (best_score >= 0.9 or relaxed_ok):
+        if mapped_ids and (best_score >= 0.9 or (best_score >= 0.74 and best_score >= second + 0.03)):
             merged_ids = dict(mapped_ids)
             for candidate in candidates[1:]:
                 if float(candidate.get("score", 0.0)) >= 0.9:

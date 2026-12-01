@@ -1,26 +1,20 @@
 {
  "schema": 1,
- "description": "VIS-18 reviewed (our compound name, PathBank compound id) pairs for compound_confirm.confirm_candidate. 'same': the candidate is confirmed to be the compound we name; used only where the rules cannot reach (mapping candidates do not carry PathBank's synonyms, or PathBank does not list the name). 'different': refused whatever else agrees. Every row was checked against PathBank's own row (name, synonyms, ids) in VIS-13's read-only SELECT and the VIS-13 audit verdict.",
+ "description": "VIS-18 reviewed (our compound name, PathBank compound id) pairs for compound_confirm.confirm_candidate, only for the residue the rules (names, PathBank synonyms from data/pathbank_compound_names.json.gz, short names, ids, InChIKey) cannot reach or get wrong. 'same': confirmed; 'different': refused whatever else agrees. Measured with the rows disabled (docs/webserver/evidence/VIS-18/audit/eval18b_rules_only.txt): the rules alone keep 55 of the 56 right corpus fallback ids and confirm one wrong one; these two rows are exactly those.",
  "rows": [
-  {"name": "2,3-dihydro-2,3-dihydroxybenzoate", "pathbank_compound_id": 40770, "pathbank_name": "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate", "verdict": "same",
-   "reason": "PathBank lists '2,3-dihydro-2,3-dihydroxybenzoate' among this row's synonyms (KEGG C04171, ChEBI 15941); mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). VIS-13 audit: right."},
-  {"name": "ferric-enterobactin complex", "pathbank_compound_id": 41655, "pathbank_name": "Ferric enterobactin", "verdict": "same",
-   "reason": "PathBank lists 'Ferric enterobactin complex' among this row's synonyms; mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). VIS-13 audit: right."},
-  {"name": "2,3-dihydroxybenzoate", "pathbank_compound_id": 296, "pathbank_name": "2-Pyrocatechuic acid", "verdict": "same",
-   "reason": "PathBank lists '2,3-dihydroxybenzoate' and '2,3-dihydroxybenzoic acid' among this row's synonyms (KEGG C00196, HMDB0000397); mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). VIS-13 audit: right."},
-  {"name": "gamma-butyrobetaine", "pathbank_compound_id": 899, "pathbank_name": "4-Trimethylammoniobutanoic acid", "verdict": "same",
-   "reason": "PathBank lists 'Gamma-butyrobetaine' among this row's synonyms (KEGG C01181, HMDB0001161); mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). VIS-13 audit: right."},
-  {"name": "phosphoribosylamine", "pathbank_compound_id": 882, "pathbank_name": "5-Phosphoribosylamine", "verdict": "same",
-   "reason": "Phosphoribosylamine (PRA) is 5-phospho-beta-D-ribosylamine, KEGG C03090 '5-Phosphoribosylamine'; no other phosphoribosylamine exists. PathBank's synonyms all carry the locant ('5-phosphoribosylamine'), so no rule reaches the bare name. VIS-13 audit: right (option (b) lost it)."},
-  {"name": "α-ketopantoate", "pathbank_compound_id": 40972, "pathbank_name": "2-dehydropantoate", "verdict": "same",
-   "reason": "PathBank lists '2-ketopantoate' and 'Ketopantoate' among this row's synonyms; alpha-ketopantoate is 2-ketopantoate (the alpha carbon of an acid is C2). Mapping candidates do not carry PathBank's synonyms. VIS-13 audit: right (option (b) lost it twice)."},
-  {"name": "H2NTP", "pathbank_compound_id": 42912, "pathbank_name": "7,8-dihydroneopterin 3'-triphosphate", "verdict": "same",
-   "reason": "PathBank lists 'h2ntp' and 'dihydroneopterin triphosphate' among this row's synonyms; mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). VIS-13 audit: right (option (b) lost it)."},
-  {"name": "3-ketodihydrosphingosine", "pathbank_compound_id": 1139, "pathbank_name": "3-Dehydrosphinganine", "verdict": "same",
-   "reason": "PathBank lists '3-ketodihydrosphingosine' among this row's synonyms (KEGG C02934, HMDB0001480); mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). Corpus 115 (json_to_sbml species id): right."},
-  {"name": "6,7-dimethyl-8-ribityllumazine", "pathbank_compound_id": 1973, "pathbank_name": "6,7-Dimethyl-8-(1-D-ribityl)lumazine", "verdict": "same",
-   "reason": "PathBank lists '6,7-dimethyl-8-ribityllumazine' among this row's synonyms (KEGG C04332, HMDB0003826); mapping candidates do not carry PathBank's synonyms (they reach prompts and recorded fixtures). Corpus 117 (json_to_sbml species id): right."},
-  {"name": "menaquinone", "pathbank_compound_id": 1260, "pathbank_name": "Menadione", "verdict": "different",
-   "reason": "PathBank lists 'Menaquinone' as a synonym of menadione (vitamin K3, 2-methyl-1,4-naphthoquinone, no side chain); menaquinones are vitamin K2 (isoprenyl side chain), a different compound. VIS-13 audit: wrong (option (b) kept it)."}
+  {
+   "name": "phosphoribosylamine",
+   "pathbank_compound_id": 882,
+   "pathbank_name": "5-Phosphoribosylamine",
+   "verdict": "same",
+   "reason": "Phosphoribosylamine (PRA) is 5-phospho-beta-D-ribosylamine, KEGG C03090 '5-Phosphoribosylamine'; no other phosphoribosylamine exists. PathBank's synonyms all carry the locant ('5-phosphoribosylamine'), so no rule reaches the bare name. VIS-13 audit: right (option (b) lost it)."
+  },
+  {
+   "name": "menaquinone",
+   "pathbank_compound_id": 1260,
+   "pathbank_name": "Menadione",
+   "verdict": "different",
+   "reason": "PathBank lists 'Menaquinone' as a synonym of menadione (vitamin K3, 2-methyl-1,4-naphthoquinone, no side chain); menaquinones are vitamin K2 (isoprenyl side chain), a different compound. VIS-13 audit: wrong (option (b) kept it). The rules alone confirm it through that PathBank synonym; this row refuses it."
+  }
  ]
 }

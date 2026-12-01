@@ -2,16 +2,14 @@
 CONFIRMED to be the compound we name (``t2pw.mapping.compound_confirm``): name / PathBank synonym, the "(ABBR)" part,
 agreeing KEGG / ChEBI / HMDB ids, InChIKey, or a reviewed row of ``data/compound_confirmations.json``. Every case below
 is a corpus / showcase record of the VIS-13 audit, in the shape the stored payload has it. The SBML exporters refuse
-the same compound (VIS-17 guard), and the PathBank resolver keeps candidate synonyms and confirms a relaxed fuzzy
-match before mapping it."""
+the same compound (VIS-17 guard). PathBank's synonyms come from ``data/pathbank_compound_names.json.gz`` (review round 1:
+the candidates themselves are unchanged)."""
 from __future__ import annotations
 
 import json
-from unittest.mock import patch
 
 import pytest
 
-from test_map_ids import _make_resolver
 from test_pwml_writer import _build_pwml_for_ir, _minimal_pwml_ir_with_compounds
 from t2pw.clean_model import build_from_payload
 from t2pw.clean_model.export.sbml import sbml_text
@@ -137,7 +135,7 @@ def test_pathbank_synonyms_confirm_when_held(no_reviewed_rows) -> None:
     assert compound_confirm.confirm_candidate({"name": "α-ketopantoate"}, {"name": "2-dehydropantoate", "synonyms": ["Ketopantoate, 2-ketopantoate"]}) == "name"
     assert compound_confirm.confirm_candidate({"name": "H2NTP"}, {"name": "7,8-dihydroneopterin 3'-triphosphate", "synonyms": ["h2ntp"]}) == "name"
     assert compound_confirm.confirm_candidate({"name": "UDP"}, {"name": "Uridine 5'-diphosphate", "synonyms": ["5'-udp", "Udp"]}) == "name"
-    assert compound_confirm.confirm_candidate({"name": "α-ketopantoate"}, {"name": "2-dehydropantoate"}) is None  # stored shape
+    assert compound_confirm.confirm_candidate({"name": "α-ketopantoate"}, {"name": "2-dehydropantoate"}) is None  # no id, no list
     assert compound_confirm.confirm_candidate({"name": "beta-alanine"}, {"name": "alanine"}) is None
     assert compound_confirm.confirm_candidate({"name": "alpha-alanine"}, {"name": "2-alanine"}) is None  # not an acid name
     assert compound_confirm.confirm_candidate({"name": "O-acetylserine"}, {"name": "2-acetylserine"}) is None  # O- is not ortho
@@ -182,21 +180,85 @@ def test_sbml_refuses_the_compound_the_pwml_refuses(tmp_path) -> None:
         assert "noreugenin" in text  # the species itself stays
 
 
-def _fuzzy_row(cid: int, name: str, synonyms: str = "", kegg: str = "C00001") -> dict:
-    return {"id": cid, "name": name, "short_name": "", "hmdb_id": "", "kegg_id": kegg, "chebi_id": "", "pubchem_cid": "",
-            "cas": "", "biocyc_id": "", "chemspider_id": "", "drugbank_id": "", "synonyms": synonyms}
+def test_the_rules_alone_keep_the_option_b_cases(no_reviewed_rows) -> None:
+    """Review round 1 (F1): with the reviewed rows disabled, PathBank's own synonyms (the name list) keep the right ids;
+    only phosphoribosylamine (PathBank lists it only with its locant) needs its reviewed row."""
+    why = {c[0]: compound_confirm.confirm_candidate(r := _amb(*c), r["mapping_meta"]["candidates"][0]) for c in OPTION_B}
+    assert why["α-ketopantoate"] == "pathbank-synonym" and why["H2NTP"] == "pathbank-synonym"  # 2-ketopantoate, h2ntp
+    assert why["strictosidine"] == "id:kegg" and why["phosphoribosylamine"] is None
+    (nor,) = _written([_amb(*NOREUGENIN)])
+    assert nor["id"] != 21430
 
 
-def test_resolver_confirms_a_relaxed_fuzzy_match() -> None:
-    resolver = _make_resolver()
-    # "coenzyme A" vs "coenzyme A disulfide": relaxed fuzzy 0.80 (the base mapped it), nothing confirms it -> not mapped
-    with patch.object(resolver, "_query", return_value=[_fuzzy_row(7, "coenzyme A disulfide", "CoA disulfide;CoASSCoA")]):
-        res = resolver.map_compound("coenzyme A")
-    assert 0.74 <= res["candidates"][0]["score"] < 0.9
-    assert res["status"] != "mapped" and "synonyms" not in res["candidates"][0]  # candidates (and payloads) unchanged
-    # relaxed fuzzy confirmed by name (a stereo descriptor only one side states) -> still mapped
-    with patch.object(resolver, "_query", return_value=[_fuzzy_row(9, "glucose 6-phosphate")]):
-        assert resolver.map_compound("D-glucose 6-phosphate")["status"] == "mapped"
-    # relaxed fuzzy confirmed by a PathBank synonym of the row (made-up row) -> mapped
-    with patch.object(resolver, "_query", return_value=[_fuzzy_row(8, "coenzyme A disulfide", "coenzyme A;CoA")]):
-        assert resolver.map_compound("coenzyme A")["status"] == "mapped"
+def test_a_missing_name_list_fails_closed(no_reviewed_rows, monkeypatch, tmp_path) -> None:
+    monkeypatch.setattr(compound_confirm, "NAMES_PATH", tmp_path / "missing.json.gz")
+    compound_confirm.pathbank_names.cache_clear()
+    try:
+        (out,) = _written([_amb(*OPTION_B[0])])  # alpha-ketopantoate: only PathBank's synonym confirms it
+        assert out["id"] != 40972
+    finally:
+        compound_confirm.pathbank_names.cache_clear()
+
+
+@pytest.mark.parametrize("name, pid, full, short, kept", [
+    ("aKG", 134, "Oxoglutaric acid", "aKG", True),  # curated row: VIS-13 keeps it (review round 1, F1)
+    ("S1P", 188, "Sphingosine 1-phosphate", "S1P", True),  # curated
+    ("G6P", 969, "Glucosamine 6-phosphate", "G6P", False),  # VIS-16 wrong_short_name, curated or not
+    ("MK", 15980, "Melleolide K", "MK", False),  # a generated short name
+])
+def test_short_names_follow_the_vis13_keep_rule(no_reviewed_rows, monkeypatch, tmp_path, name, pid, full, short, kept) -> None:
+    monkeypatch.setattr(compound_confirm, "NAMES_PATH", tmp_path / "missing.json.gz")  # the short-name rule alone
+    compound_confirm.pathbank_names.cache_clear()
+    try:
+        why = compound_confirm.confirm_candidate({"name": name}, {"pathbank_compound_id": pid, "name": full, "short_name": short})
+        assert (why == "short-name") is kept
+    finally:
+        compound_confirm.pathbank_names.cache_clear()
+
+
+def test_alpha_is_c2_only_for_carboxylates() -> None:
+    """Review round 1 (F3): alpha-glycerophosphate (glycerol 3-phosphate) is not 2-glycerophosphate."""
+    cc = compound_confirm.confirm_candidate
+    assert cc({"name": "alpha-ketoglutarate"}, {"name": "2-oxoglutarate"}) == "name"
+    assert cc({"name": "alpha-glycerophosphate"}, {"name": "2-glycerophosphate"}) is None
+    assert cc({"name": "2-glycerophosphate"}, {"name": "alpha-glycerophosphate"}) is None
+
+
+def test_comma_split_synonyms_keep_only_whole_names() -> None:
+    """Review round 1 (F4): a ", " list is split only when every part is a whole name."""
+    split = compound_confirm.split_synonyms
+    assert split("Ketopantoate, 2-ketopantoate") == ["Ketopantoate", "2-ketopantoate"]
+    for whole in ("Butyric acid, 2-methyl-, (s)-", "L-threitol, 1, 4-bis(methanesulfonate)", "Benzoate, benzyl ester"):
+        assert split(whole) == [whole]
+    assert split("Benzoate, benzyl ester;Benzyl benzoate") == ["Benzoate, benzyl ester", "Benzyl benzoate"]
+    cc = compound_confirm.confirm_candidate
+    assert cc({"name": "butyrate"}, {"name": "(S)-2-methylbutanoate", "synonyms": "Butyric acid, 2-methyl-, (s)-"}) is None
+    assert cc({"name": "benzoate"}, {"name": "Benzyl benzoate", "synonyms": "Benzoate, benzyl ester"}) is None
+    assert cc({"name": "L-threitol"}, {"name": "Treosulfan", "synonyms": "L-threitol, 1, 4-bis(methanesulfonate)"}) is None
+
+
+class _FakeDb:
+    def __init__(self, rows, error=""):
+        self.rows, self.last_error = rows, error
+
+    def _query(self, sql, params):
+        return self.rows
+
+
+def test_refresh_pathbank_names_builds_and_fails_closed(tmp_path) -> None:
+    from t2pw.mapping import refresh_pathbank_names as R
+    rows = [{"id": 40972, "name": "2-dehydropantoate", "synonyms": "Ketopantoate, 2-ketopantoate"},
+            {"id": 7, "name": "x" * 200, "synonyms": None}]
+    names = R.build(rows)
+    assert "|2ketopantoate" in names["40972"] and "|ketopantoate" in names["40972"] and "7" not in names  # too long
+    out = tmp_path / "names.json.gz"
+    assert len(R.refresh(out, db=_FakeDb(rows))) == 1
+    for db in (_FakeDb([], ""), _FakeDb(rows, "OperationalError: (2003, host)")):
+        with pytest.raises(RuntimeError):
+            R.refresh(tmp_path / "other.json.gz", db=db)
+    big = [{"id": i, "name": f"compound {i}", "synonyms": ""} for i in range(1, 21)]
+    R.refresh(out, db=_FakeDb(big))
+    with pytest.raises(RuntimeError, match="shrank"):
+        R.refresh(out, db=_FakeDb(big[:5]))
+    assert len(R.refresh(out, db=_FakeDb(big[:5]), allow_shrink=True)) == 5
+
