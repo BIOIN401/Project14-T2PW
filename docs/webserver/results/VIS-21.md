@@ -25,3 +25,15 @@ writer imports the two readers).
 ## 3. Failed / dead ends / open questions
 - A first tool call that mixed edits with a pytest command was blocked by the repo's test hook before running; edits were
   redone separately, tests only through the queue. No open product questions.
+
+## 4. Review round 1 fixes (opus review: CHANGES_REQUESTED)
+- F1 (blocking): my narrowing compared raw strings, so "pathbank_compound:21430", "21430.0", 21430.0, "021430" and
+  "PW_C021430" showed again. On a refused row a PathBank-key value now stays only if it parses (prefix before the last
+  ":" stripped, then the writer's `_to_int`) to a DIFFERENT int than the refused id; an unparsable value is hidden.
+  Tests: every spelling x three PathBank keys stays hidden; a different id ("pathbank_compound:99999") still shows.
+- F2: `except Exception` narrowed to (TypeError, AttributeError, KeyError, ValueError) in both readers; still fail closed.
+- F3: new tests labelled VIS-21 (name or docstring). F5: `scripts/ab21.py` docstring and tag fixed.
+- F4: round-1 logs were written outside the tree and copied in (`logs/round1/`).
+- Proof at `8dbb0575` (code + tests commit, then docs): focused 121 passed; A/B again 161 payloads / 3444 rows, 0 lost,
+  0 added, 0 changed; suite2 BW_EXIT 0, 0 survivors, STATUS empty: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6,
+  vision 370 + 1 skipped, web 85.
