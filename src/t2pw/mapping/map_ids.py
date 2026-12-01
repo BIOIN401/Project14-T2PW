@@ -7768,7 +7768,13 @@ def _apply_full_name(
       non-PathBank result, is left as it is (``not_checked``).
     A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
     so do ids that disagree with the chosen row (``_clear_row_ids``)."""
-    from t2pw.mapping.compound_confirm import abbreviation_strength, confirm_candidate, full_name_choice
+    from t2pw.mapping.compound_confirm import (
+        abbreviation_strength,
+        confirm_candidate,
+        full_name_choice,
+        has_database_id,
+        shares_kegg_or_chebi,
+    )
 
     record = {"name": full_name}
     cands = [c for c in _safe_list(result.get("candidates")) if isinstance(c, dict)]
@@ -7793,6 +7799,16 @@ def _apply_full_name(
     if not any(confirm_candidate(record, c) for c in pool):
         pool += [c for c in _safe_list(db.map_compound(full_name).get("candidates")) if isinstance(c, dict)]
     chosen = full_name_choice(full_name, pool)
+    if chosen is not None and not has_database_id(chosen):
+        # VIS-22 (N1): an id-less row (a duplicate) is taken only when no row of the same name or a confirmed synonym
+        # has database ids (preferring curated): widen the pool with the fuzzy rows and choose again.
+        fuzzy = [c for c in _safe_list(db.map_compound(full_name).get("candidates")) if isinstance(c, dict)]
+        better = full_name_choice(full_name, pool + fuzzy)
+        if better is not None and has_database_id(better):
+            chosen = better
+    if chosen is not None and w is not None and shares_kegg_or_chebi(chosen, w):
+        # VIS-22 (N2): the chosen row shares a KEGG / ChEBI id with the mapped row: a duplicate of it, not another compound.
+        return result, {**note, "decision": "kept"}
     if strength and chosen is None:
         return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row
     kept = [c for c in cands if confirm_candidate(record, c)]

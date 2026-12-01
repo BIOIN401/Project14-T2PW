@@ -259,6 +259,21 @@ def abbreviation_strength(abbreviation: str, candidate: Dict[str, Any]) -> int:
     return 1 if why == "short-name" and pid in (_short_name_lists() or {}).get("curated", frozenset()) else 0
 
 
+def _row_ids(c: Dict[str, Any]) -> set:
+    ids = c.get("mapped_ids") if isinstance(c.get("mapped_ids"), dict) else {}
+    return {(k, _plain_id(ids.get(k))) for k in _ID_TYPES if _plain_id(ids.get(k))}
+
+
+def has_database_id(c: Dict[str, Any]) -> bool:
+    """VIS-22: the candidate row carries a KEGG / ChEBI / HMDB id."""
+    return bool(_row_ids(c))
+
+
+def shares_kegg_or_chebi(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    """VIS-22 (N2): the two candidate rows share a KEGG or ChEBI id, so one is the other's duplicate."""
+    return bool({x for x in _row_ids(a) if x[0] in ("kegg", "chebi")} & _row_ids(b))
+
+
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
     confirms for the full name count; a non-curated row that shares a KEGG / ChEBI id with a curated one drops out (its
