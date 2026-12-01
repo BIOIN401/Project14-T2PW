@@ -7700,8 +7700,10 @@ def _paper_full_name(name: str, lexicon: Any) -> str:
     only when the paper gives the abbreviation one meaning (``PaperLexicon.pairs``), PDF hyphen spacing closed
     ("L- O -phosphoserine"). "" when there is none, or the long form is not a name: a clause fragment ("MPT is initially
     adenylated yielding adenylated MPT"), a cut-off one (")-2-succinyl-..."), over 6 words, or no lower-case word in it
-    ("CoA-SH")."""
-    if lexicon is None:
+    ("CoA-SH"). Only an abbreviation-shaped ``name`` is expanded (4 characters at most, or a capital or digit after its
+    first character: Glu, Moco, cPMP, alpha-KG, ManNAc): Schwartz-Hearst also pairs words ("pantetheine (pantethine)"
+    would make pantethine, a different compound, read as pantetheine)."""
+    if lexicon is None or (len(name.strip()) > 4 and not re.search(r"[A-Z0-9]", name.strip()[1:])):
         return ""
     from t2pw.pipeline.paper_lexicon import spelling_key  # function-local: layering
 
