@@ -1,0 +1,5283 @@
+{
+ "files": 322,
+ "missing": [],
+ "byte_identical": 81,
+ "differ": [
+  "corpus/0/json",
+  "corpus/1/ours",
+  "corpus/1/json",
+  "corpus/2/json",
+  "corpus/3/json",
+  "corpus/4/json",
+  "corpus/5/ours",
+  "corpus/5/json",
+  "corpus/6/json",
+  "corpus/7/ours",
+  "corpus/7/json",
+  "corpus/8/ours",
+  "corpus/8/json",
+  "corpus/9/ours",
+  "corpus/9/json",
+  "corpus/10/json",
+  "corpus/11/ours",
+  "corpus/11/json",
+  "corpus/12/json",
+  "corpus/13/json",
+  "corpus/14/json",
+  "corpus/15/json",
+  "corpus/16/json",
+  "corpus/17/ours",
+  "corpus/17/json",
+  "corpus/18/json",
+  "corpus/19/json",
+  "corpus/20/ours",
+  "corpus/20/json",
+  "corpus/21/json",
+  "corpus/22/json",
+  "corpus/23/json",
+  "corpus/24/ours",
+  "corpus/24/json",
+  "corpus/25/ours",
+  "corpus/25/json",
+  "corpus/26/ours",
+  "corpus/26/json",
+  "corpus/27/ours",
+  "corpus/27/json",
+  "corpus/28/ours",
+  "corpus/28/json",
+  "corpus/29/ours",
+  "corpus/29/json",
+  "corpus/30/ours",
+  "corpus/30/json",
+  "corpus/31/ours",
+  "corpus/31/json",
+  "corpus/32/ours",
+  "corpus/32/json",
+  "corpus/33/json",
+  "corpus/34/json",
+  "corpus/35/ours",
+  "corpus/35/json",
+  "corpus/36/json",
+  "corpus/37/json",
+  "corpus/38/ours",
+  "corpus/38/json",
+  "corpus/39/ours",
+  "corpus/39/json",
+  "corpus/40/json",
+  "corpus/41/json",
+  "corpus/42/ours",
+  "corpus/42/json",
+  "corpus/43/ours",
+  "corpus/43/json",
+  "corpus/44/ours",
+  "corpus/44/json",
+  "corpus/45/ours",
+  "corpus/45/json",
+  "corpus/46/ours",
+  "corpus/46/json",
+  "corpus/47/ours",
+  "corpus/47/json",
+  "corpus/48/ours",
+  "corpus/48/json",
+  "corpus/49/json",
+  "corpus/50/ours",
+  "corpus/50/json",
+  "corpus/51/json",
+  "corpus/52/json",
+  "corpus/53/ours",
+  "corpus/53/json",
+  "corpus/54/ours",
+  "corpus/54/json",
+  "corpus/55/json",
+  "corpus/56/json",
+  "corpus/57/ours",
+  "corpus/57/json",
+  "corpus/58/json",
+  "corpus/59/ours",
+  "corpus/59/json",
+  "corpus/60/json",
+  "corpus/61/ours",
+  "corpus/61/json",
+  "corpus/62/json",
+  "corpus/63/ours",
+  "corpus/63/json",
+  "corpus/64/json",
+  "corpus/65/json",
+  "corpus/66/json",
+  "corpus/67/ours",
+  "corpus/67/json",
+  "corpus/68/ours",
+  "corpus/68/json",
+  "corpus/69/ours",
+  "corpus/69/json",
+  "corpus/70/ours",
+  "corpus/70/json",
+  "corpus/71/json",
+  "corpus/72/json",
+  "corpus/73/ours",
+  "corpus/73/json",
+  "corpus/74/ours",
+  "corpus/74/json",
+  "corpus/75/ours",
+  "corpus/75/json",
+  "corpus/76/json",
+  "corpus/77/ours",
+  "corpus/77/json",
+  "corpus/78/json",
+  "corpus/79/json",
+  "corpus/80/json",
+  "corpus/81/ours",
+  "corpus/81/json",
+  "corpus/82/ours",
+  "corpus/82/json",
+  "corpus/83/ours",
+  "corpus/83/json",
+  "corpus/84/json",
+  "corpus/85/json",
+  "corpus/86/json",
+  "corpus/87/ours",
+  "corpus/87/json",
+  "corpus/88/ours",
+  "corpus/88/json",
+  "corpus/89/json",
+  "corpus/90/ours",
+  "corpus/90/json",
+  "corpus/91/ours",
+  "corpus/91/json",
+  "corpus/92/ours",
+  "corpus/92/json",
+  "corpus/93/ours",
+  "corpus/93/json",
+  "corpus/94/json",
+  "corpus/95/ours",
+  "corpus/95/json",
+  "corpus/96/json",
+  "corpus/97/json",
+  "corpus/98/json",
+  "corpus/99/ours",
+  "corpus/99/json",
+  "corpus/100/ours",
+  "corpus/100/json",
+  "corpus/101/ours",
+  "corpus/101/json",
+  "corpus/102/ours",
+  "corpus/102/json",
+  "corpus/103/ours",
+  "corpus/103/json",
+  "corpus/104/ours",
+  "corpus/104/json",
+  "corpus/105/ours",
+  "corpus/105/json",
+  "corpus/106/json",
+  "corpus/107/json",
+  "corpus/108/ours",
+  "corpus/108/json",
+  "corpus/109/ours",
+  "corpus/109/json",
+  "corpus/110/ours",
+  "corpus/110/json",
+  "corpus/111/json",
+  "corpus/112/json",
+  "corpus/113/json",
+  "corpus/114/json",
+  "corpus/115/ours",
+  "corpus/115/json",
+  "corpus/116/json",
+  "corpus/117/json",
+  "corpus/118/ours",
+  "corpus/118/json",
+  "corpus/119/json",
+  "corpus/120/json",
+  "corpus/121/json",
+  "corpus/122/ours",
+  "corpus/122/json",
+  "corpus/123/ours",
+  "corpus/123/json",
+  "corpus/124/ours",
+  "corpus/124/json",
+  "corpus/125/ours",
+  "corpus/125/json",
+  "corpus/126/json",
+  "corpus/127/json",
+  "corpus/128/ours",
+  "corpus/128/json",
+  "corpus/129/json",
+  "corpus/130/json",
+  "corpus/131/json",
+  "corpus/132/json",
+  "corpus/133/ours",
+  "corpus/133/json",
+  "corpus/134/json",
+  "corpus/135/json",
+  "corpus/136/json",
+  "corpus/137/json",
+  "corpus/138/ours",
+  "corpus/138/json",
+  "corpus/139/ours",
+  "corpus/139/json",
+  "corpus/140/json",
+  "corpus/141/json",
+  "corpus/142/json",
+  "corpus/143/json",
+  "corpus/144/ours",
+  "corpus/144/json",
+  "corpus/145/json",
+  "corpus/146/json",
+  "corpus/147/json",
+  "corpus/148/ours",
+  "corpus/148/json",
+  "corpus/149/json",
+  "corpus/150/json",
+  "corpus/151/json",
+  "show/ceramide-sphingolipid/json",
+  "show/chlorophyll/ours",
+  "show/chlorophyll/json",
+  "show/coenzyme-a/ours",
+  "show/coenzyme-a/json",
+  "show/ent-item6/ours",
+  "show/ent-item6/json",
+  "show/enterobactin/ours",
+  "show/enterobactin/json",
+  "show/furochromone/json",
+  "show/lipid-a/ours",
+  "show/lipid-a/json",
+  "show/menaquinone/ours",
+  "show/menaquinone/json",
+  "show/sour-taste/json"
+ ],
+ "removed": [
+  {
+   "file": "corpus/1/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/1/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/1/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/1/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/1/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/1/json",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/5/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/5/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/5/json",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/7/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "Mg2",
+    "c_plastid"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "58034"
+  },
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/8/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/8/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/8/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/9/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/9/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/9/json",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cell_10002"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "corpus/9/json",
+   "owner": [
+    "species",
+    "MK",
+    "c_cell_10002"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "15980"
+  },
+  {
+   "file": "corpus/11/ours",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/11/ours",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/11/json",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "L-OPS",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4039"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "L-OPS",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4039"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "28100-78-9"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0000789"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "28100-78-9"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0000789"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "76690-94-3"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0010334"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "131281"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "76690-94-3"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0010334"
+  },
+  {
+   "file": "corpus/17/ours",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "131281"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "L-OPS",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4039"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "629"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0000789"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "6344"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0010334"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "131281"
+  },
+  {
+   "file": "corpus/20/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "corpus/20/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "corpus/20/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/20/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/20/json",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "corpus/20/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "ThDP",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "586122"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "ThDP",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "586122"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "intermediate I",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "497620041"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "intermediate I",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "497620041"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/24/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/24/json",
+   "owner": [
+    "species",
+    "ThDP",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "586122"
+  },
+  {
+   "file": "corpus/24/json",
+   "owner": [
+    "species",
+    "intermediate I",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "497620041"
+  },
+  {
+   "file": "corpus/24/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/25/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/25/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/25/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/26/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/26/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/26/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/27/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/27/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/27/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/27/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/27/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/27/json",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "corpus/28/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/28/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/28/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/29/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/29/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/29/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/30/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/30/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/30/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/31/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/31/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/31/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/32/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/32/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/32/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/35/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/35/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/35/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytosol"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/38/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/38/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/38/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/39/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/39/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/39/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/42/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/42/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/42/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/43/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/43/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/43/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/44/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/44/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/44/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/45/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/45/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/45/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/46/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/46/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/46/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondria"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondria"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/47/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/47/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondria"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/47/json",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "corpus/48/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/48/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/48/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/50/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/50/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/50/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/53/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/53/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/53/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/54/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/54/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/54/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/57/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/57/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/57/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/59/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/59/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/59/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/61/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/61/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/61/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/63/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/63/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/63/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/67/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/67/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/67/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondria"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/67/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondria"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/67/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/68/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "corpus/68/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "corpus/68/json",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "corpus/69/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/69/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/69/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/70/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_bacterial_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/70/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_bacterial_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/70/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_bacterial_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/73/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/73/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/73/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/74/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/74/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/74/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/75/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:17277"
+  },
+  {
+   "file": "corpus/75/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "corpus/75/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:17277"
+  },
+  {
+   "file": "corpus/75/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "corpus/75/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "41234"
+  },
+  {
+   "file": "corpus/75/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "17277"
+  },
+  {
+   "file": "corpus/75/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "corpus/77/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/77/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/77/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/81/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrion"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/81/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrion"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/81/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrion"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/82/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/82/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/82/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/83/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/83/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/83/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/87/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/87/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/87/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/88/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/88/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/88/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/90/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/90/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/90/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/91/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/91/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/91/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/92/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/92/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/92/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_cell_10002"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/93/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/93/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/93/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/95/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/95/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/95/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/99/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/99/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/99/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/100/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/100/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/100/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/101/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/101/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/101/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/102/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/102/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/102/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/103/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/103/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/103/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/104/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/104/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/104/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/105/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/105/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/105/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "corpus/108/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/108/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/108/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/109/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/109/ours",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/109/json",
+   "owner": [
+    "species",
+    "heme",
+    "c_mitochondrial_matrix"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3334"
+  },
+  {
+   "file": "corpus/110/ours",
+   "owner": [
+    "species",
+    "L-hydroxyornithine",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "254741316"
+  },
+  {
+   "file": "corpus/110/ours",
+   "owner": [
+    "species",
+    "L-hydroxyornithine",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "254741316"
+  },
+  {
+   "file": "corpus/110/ours",
+   "owner": [
+    "species",
+    "pyoverdine",
+    "c_periplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205044"
+  },
+  {
+   "file": "corpus/110/ours",
+   "owner": [
+    "species",
+    "pyoverdine",
+    "c_periplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "47205044"
+  },
+  {
+   "file": "corpus/110/json",
+   "owner": [
+    "species",
+    "L-hydroxyornithine",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "254741316"
+  },
+  {
+   "file": "corpus/110/json",
+   "owner": [
+    "species",
+    "pyoverdine",
+    "c_periplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205044"
+  },
+  {
+   "file": "corpus/115/ours",
+   "owner": [
+    "species",
+    "ceramide-1-phosphate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5876"
+  },
+  {
+   "file": "corpus/115/ours",
+   "owner": [
+    "species",
+    "ceramide-1-phosphate",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5876"
+  },
+  {
+   "file": "corpus/115/ours",
+   "owner": [
+    "species",
+    "hexadecenal",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8380"
+  },
+  {
+   "file": "corpus/115/ours",
+   "owner": [
+    "species",
+    "hexadecenal",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8380"
+  },
+  {
+   "file": "corpus/115/json",
+   "owner": [
+    "species",
+    "ceramide-1-phosphate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5876"
+  },
+  {
+   "file": "corpus/115/json",
+   "owner": [
+    "species",
+    "hexadecenal",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8380"
+  },
+  {
+   "file": "corpus/118/ours",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/118/ours",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/118/json",
+   "owner": [
+    "species",
+    "MPT",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4439"
+  },
+  {
+   "file": "corpus/122/ours",
+   "owner": [
+    "species",
+    "farnesyl phosphate",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "135626581"
+  },
+  {
+   "file": "corpus/122/ours",
+   "owner": [
+    "species",
+    "farnesyl phosphate",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "135626581"
+  },
+  {
+   "file": "corpus/122/json",
+   "owner": [
+    "species",
+    "farnesyl phosphate",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "135626581"
+  },
+  {
+   "file": "corpus/123/ours",
+   "owner": [
+    "species",
+    "cyclo-L-Trp-L-Leu",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "13752"
+  },
+  {
+   "file": "corpus/123/ours",
+   "owner": [
+    "species",
+    "cyclo-L-Trp-L-Leu",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "13752"
+  },
+  {
+   "file": "corpus/123/json",
+   "owner": [
+    "species",
+    "cyclo-L-Trp-L-Leu",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "13752"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine A",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "10505"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine A",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "10505"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine B",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "10506"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine B",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "10506"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine C",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "10505"
+  },
+  {
+   "file": "corpus/124/ours",
+   "owner": [
+    "species",
+    "hordatine C",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "10505"
+  },
+  {
+   "file": "corpus/124/json",
+   "owner": [
+    "species",
+    "hordatine A",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "10505"
+  },
+  {
+   "file": "corpus/124/json",
+   "owner": [
+    "species",
+    "hordatine B",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "10506"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "7-demethylsuberosin (DMS)",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96024300"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "7-demethylsuberosin (DMS)",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "96024300"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "7-demethylsuberosin (DMS)",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96024300"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "7-demethylsuberosin (DMS)",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "96024300"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "columbianetin",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "11401"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "columbianetin",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "11401"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "columbianetin",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "11401"
+  },
+  {
+   "file": "corpus/125/ours",
+   "owner": [
+    "species",
+    "columbianetin",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "11401"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "7-demethylsuberosin (DMS)",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96024300"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "14804"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "38655"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "columbianetin",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "11401"
+  },
+  {
+   "file": "corpus/128/ours",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "corpus/128/ours",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "corpus/128/ours",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "corpus/128/ours",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "corpus/128/json",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "corpus/128/json",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "corpus/133/ours",
+   "owner": [
+    "species",
+    "ADP-l-glycero-β-d-manno-heptose",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8634"
+  },
+  {
+   "file": "corpus/133/ours",
+   "owner": [
+    "species",
+    "ADP-l-glycero-β-d-manno-heptose",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8634"
+  },
+  {
+   "file": "corpus/133/json",
+   "owner": [
+    "species",
+    "ADP-l-glycero-β-d-manno-heptose",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8634"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 1",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 1",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 2",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 2",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 3",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 3",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 5",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8720"
+  },
+  {
+   "file": "corpus/138/ours",
+   "owner": [
+    "species",
+    "compound 5",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8720"
+  },
+  {
+   "file": "corpus/138/json",
+   "owner": [
+    "species",
+    "CDG",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "15706"
+  },
+  {
+   "file": "corpus/138/json",
+   "owner": [
+    "species",
+    "compound 1",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6015"
+  },
+  {
+   "file": "corpus/138/json",
+   "owner": [
+    "species",
+    "compound 5",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8720"
+  },
+  {
+   "file": "corpus/139/ours",
+   "owner": [
+    "species",
+    "oxime",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5092"
+  },
+  {
+   "file": "corpus/139/ours",
+   "owner": [
+    "species",
+    "oxime",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5092"
+  },
+  {
+   "file": "corpus/139/json",
+   "owner": [
+    "species",
+    "oxime",
+    "c_cell_10001"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5092"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "2,7-dihydroxy-4'-methoxyisoflavanone",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205498"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "2,7-dihydroxy-4'-methoxyisoflavanone",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "47205498"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "2,7-dihydroxy-4'-methoxyisoflavanone",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205498"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "2,7-dihydroxy-4'-methoxyisoflavanone",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "47205498"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "cas",
+   "id": "1730-91-2"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:38655"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "SAM",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "calycosin",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4720"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "calycosin",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4720"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "calycosin",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4720"
+  },
+  {
+   "file": "corpus/144/ours",
+   "owner": [
+    "species",
+    "calycosin",
+    "c_endoplasmic_reticulum"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4720"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "2,7-dihydroxy-4'-methoxyisoflavanone",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205498"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "14804"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "38655"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "hmdb",
+   "id": "HMDB0033742"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "448893"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "calycosin",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4720"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "(E)-4-hydroxyphenylacetaldehyde oxime",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6999"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "(E)-4-hydroxyphenylacetaldehyde oxime",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6999"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "S-(hydroxyphenylacetothiohydroximoyl)-L-cysteine",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96023646"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "S-(hydroxyphenylacetothiohydroximoyl)-L-cysteine",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "96023646"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "p-hydroxyphenylacetothiohydroximate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96023647"
+  },
+  {
+   "file": "corpus/148/ours",
+   "owner": [
+    "species",
+    "p-hydroxyphenylacetothiohydroximate",
+    "c_cell"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "96023647"
+  },
+  {
+   "file": "corpus/148/json",
+   "owner": [
+    "species",
+    "(E)-4-hydroxyphenylacetaldehyde oxime",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6999"
+  },
+  {
+   "file": "corpus/148/json",
+   "owner": [
+    "species",
+    "S-(hydroxyphenylacetothiohydroximoyl)-L-cysteine",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96023646"
+  },
+  {
+   "file": "corpus/148/json",
+   "owner": [
+    "species",
+    "p-hydroxyphenylacetothiohydroximate",
+    "c_cell"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "96023647"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "show/chlorophyll/ours",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "Mg2",
+    "c_plastid"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "58034"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "chlorophyll b",
+    "c_thylakoid_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7689"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "phytyl pyrophosphate",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7791"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "protoporphyrin IX",
+    "c_plastid"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "5261"
+  },
+  {
+   "file": "show/coenzyme-a/ours",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "show/coenzyme-a/ours",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "show/coenzyme-a/ours",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "show/coenzyme-a/ours",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "show/coenzyme-a/json",
+   "owner": [
+    "species",
+    "aspartate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "47205730"
+  },
+  {
+   "file": "show/coenzyme-a/json",
+   "owner": [
+    "species",
+    "pantoate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "3805"
+  },
+  {
+   "file": "show/ent-item6/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/ent-item6/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/ent-item6/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "show/ent-item6/ours",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "show/ent-item6/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/ent-item6/json",
+   "owner": [
+    "species",
+    "lactate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4615"
+  },
+  {
+   "file": "show/enterobactin/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/enterobactin/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/enterobactin/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "2,3-diacylglucosamine",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7385"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "2,3-diacylglucosamine",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "7385"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane_cytoplasmic_leaflet"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane_cytoplasmic_leaflet"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane_periplasmic_leaflet"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane_periplasmic_leaflet"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_inner_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_inner_membrane"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "CHEBI:17277"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "chebi",
+   "id": "CHEBI:17277"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "myristoyl-ACP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8056"
+  },
+  {
+   "file": "show/lipid-a/ours",
+   "owner": [
+    "species",
+    "myristoyl-ACP",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "8056"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "2,3-diacylglucosamine",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "7385"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "Kdo-lipid A",
+    "c_inner_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "384585059"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "Kdo-lipid IVA",
+    "c_inner_membrane"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8296"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "41234"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "chebi",
+   "id": "17277"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "440448"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "myristoyl-ACP",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "8056"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_extracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_extracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_intracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cytoplasm"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_intracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "MK",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "13418"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "MK",
+    "c_intracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "13418"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_intracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "menaquinone",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4086"
+  },
+  {
+   "file": "show/menaquinone/ours",
+   "owner": [
+    "species",
+    "menaquinone",
+    "c_intracellular"
+   ],
+   "kind": "t2pw:id",
+   "db": "pubchem.compound",
+   "id": "4086"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_extracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "1,4-dihydroxy-2-naphthoic acid",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "6435"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "2-succinyl-5-enolpyruvyl-6-hydroxy-3-cyclohexene-1-carboxylate",
+    "c_cytoplasm"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "51090848"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "MK",
+    "c_intracellular"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "15980"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "MK",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "13418"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "isochorismate",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4141"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "menaquinone",
+    "c_intracellular"
+   ],
+   "kind": "rdf",
+   "db": "pubchem.compound",
+   "id": "4086"
+  }
+ ],
+ "added": [
+  {
+   "file": "corpus/7/json",
+   "owner": [
+    "species",
+    "Mg2",
+    "c_plastid"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/9/json",
+   "owner": [
+    "species",
+    "MK",
+    "c_cell_10002"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "Pi",
+    "c_cytosol"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29001"
+  },
+  {
+   "file": "corpus/17/json",
+   "owner": [
+    "species",
+    "α-KG",
+    "c_cytosol"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/75/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/125/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/138/json",
+   "owner": [
+    "species",
+    "CDG",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "corpus/144/json",
+   "owner": [
+    "species",
+    "SAM",
+    "c_cell"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "show/chlorophyll/json",
+   "owner": [
+    "species",
+    "Mg2",
+    "c_plastid"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "show/lipid-a/json",
+   "owner": [
+    "species",
+    "UMP",
+    "c_cytoplasm"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  },
+  {
+   "file": "show/menaquinone/json",
+   "owner": [
+    "species",
+    "MK",
+    "c_intracellular"
+   ],
+   "kind": "pw:species_id",
+   "db": "",
+   "id": "29000"
+  }
+ ],
+ "changed_species_or_counts": [],
+ "pwml_pairs_identical": 106,
+ "pwml_pairs": 161,
+ "removed_not_refused_by_pwml": [],
+ "removed_by_kind": {
+  "rdf/pubchem.compound": 254,
+  "t2pw:id/pubchem.compound": 136,
+  "pw:species_id/": 11,
+  "rdf/cas": 6,
+  "rdf/hmdb": 10,
+  "t2pw:id/cas": 6,
+  "t2pw:id/hmdb": 6,
+  "rdf/chebi": 10,
+  "t2pw:id/chebi": 6
+ }
+}
