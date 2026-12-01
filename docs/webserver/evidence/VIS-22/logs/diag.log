@@ -1,0 +1,37 @@
+exact mapped
+    109175 'S-Adenosyl-L-methionine' True True {'chebi': 'CHEBI:15414 67040', 'pubchem': '3321', 'pathbank_compound_id': '109175'}
+syn mapped
+    921 'S-Adenosylmethionine' True True {'hmdb': 'HMDB0001185', 'kegg': 'C00019', 'chebi': 'CHEBI:15414', 'pubchem': '24762165', 'cas': '485-80-3', 'biocyc': 'S-ADENOSYLMETHIONINE', 'chemspider': '31983', 'drugbank': 'DB00118', 'pathbank_compound_id': '921'}
+fuzzy mapped
+    921 'S-Adenosylmethionine' True True {'hmdb': 'HMDB0001185', 'kegg': 'C00019', 'chebi': 'CHEBI:15414', 'pubchem': '24762165', 'cas': '485-80-3', 'biocyc': 'S-ADENOSYLMETHIONINE', 'chemspider': '31983', 'drugbank': 'DB00118'}
+    109175 'S-Adenosyl-L-methionine' True True {'chebi': 'CHEBI:15414 67040', 'pubchem': '3321'}
+    40757 'carboxy-S-adenosyl-L-methionine' False False {}
+    285192 'S-adenosyl-L-methionine zwitterion' False True {'chebi': 'CHEBI:59789'}
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ c44e2cc6b3c9dfce6b0170773632e66057dd8e89  [git, worktree dirty=True]
+label                   : v22diag
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis22-work/scripts/diag.sh
+cwd                     : C:\t\vis22-work
+root PID / process group: 92720 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 5.22 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  70696:bash.exe, 92216:python.exe, 92384:bash.exe, 93028:python.exe
+descendants terminated  : 4  70696, 92216, 92384, 93028
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis22-work/json/diag.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis22  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

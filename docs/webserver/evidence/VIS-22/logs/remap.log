@@ -1,0 +1,32 @@
+EXIT_head=0
+show/ent-item6 True 0.4 {'hit': 8971, 'miss': 0, 'errors': 0}
+REMAP_DONE head network_attempts 7 {'hit': 8971, 'miss': 0, 'errors': 0}
+REMAP_SH_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ c44e2cc6b3c9dfce6b0170773632e66057dd8e89  [git, worktree dirty=True]
+label                   : v22remap
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis22-work/scripts/remap_run.sh
+cwd                     : C:\t\vis22-work
+root PID / process group: 94024 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 41.83 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 8  92280:bash.exe, 93268:bash.exe, 94232:python.exe, 94300:bash.exe, 94308:bash.exe, 94452:bash.exe, 95032:python.exe, 95760:bash.exe
+descendants terminated  : 8  92280, 93268, 94232, 94300, 94308, 94452, 95032, 95760
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : json/remap.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis22  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
