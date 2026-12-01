@@ -338,3 +338,27 @@ change this round).
 **Remap replay, head re-run (`remap-r1`, base unchanged):** head re-archived at `d4ab072f`, base and DB memo unchanged; `remap-r1` not measured: queued at 06:31, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/remap-r1.log`. Expected by code reading, not measured: PMEA keeps 9193 and CDG keeps its candidates (base result; VIS-18 / VIS-13 judge them at export as before), Moco unchanged (the reviewed rows refuse 1491 at export through the full name), DMAPP corpus/123 -> 874 instead of 104603, the other gains as in section 3.
 
 **Gates (`chain2`):** `chain2` (`scripts/chain19.sh`: focused, related, all `test_pwml_*`, suite2) not measured: queued at 06:31, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/chain2.log`. **No round-1 code has been tested yet; the 120-minute limit for suite2 passed at 08:31.**
+
+### 8.1 Measured after the reboot (2026-12-01 11:05; free RAM 12 GB)
+
+- **F3, related set base vs head** (`vis19-related`, BW_EXIT 0, 0 survivors; `evidence/VIS-19/logs/r1_related_ab.log`):
+  base `ef0c8c65`: 4 failed / 357 passed (the same 4 ids); head `946bc5d9`: 3 failed / 358 passed (the 3
+  `test_prefreeze_third_export_seam` ids; `test_stage_one_paper_dictionary::test_the_human_side_file_text_carries_the_marks`
+  passed on head this time, so it is intermittent). **No failure is new on head.**
+- **Focused `r1f1` at `946bc5d9`: 8 failed, 57 passed** (BW_EXIT 0, 0 survivors; `logs/r1_r1f1.log`). Diagnosis:
+  - 3 real (MPT x2, carried DHB): `map_ids.py:7787` judges the abbreviation's strength with `confirm_candidate`, whose
+    short-name rule (`compound_confirm._short_name_is_a_name`, `:169`) keeps any id that is not in VIS-13's
+    `not_synonym` list; most ids are in no list, so a short-name hit on an unlisted non-curated row (MPT -> 282340
+    5-Methyl-THMPT, audit-wrong) counts as strong and is never changed. F1's rule needs "short name on a CURATED row".
+  - 1 fixture error (DHB `test_dhb_is_refused...:186`): the fake row reuses PathBank id 22765, whose real PathBank synonyms
+    (`data/pathbank_compound_names.json.gz`) include "DHB", so it is strong by F1's own rule; and the tie rows reuse real
+    ids 40770 / 41128, of which 40770 is curated, so the full name chooses it.
+  - 4 test-expectation errors (NADH, PPi, GSH, Pi "Hydrolysis ..."): Schwartz-Hearst finds no pair in those sentences
+    (no "h" in "reduced nicotinamide adenine dinucleotide", etc.), so the decision is "" (no full name); ids were right.
+  - A proposed fix (not committed; scope change: code goes to a sonnet implementer) is in
+    `evidence/VIS-19/r1_proposed_fix.patch`: `compound_confirm.abbreviation_names_row` (strong = own name / PathBank
+    synonym / reviewed row, or short name on a curated row), used at `map_ids.py:7787`; tests: fictitious ids 990001-3
+    for the weak DHB row and the tie, "" for the no-pair cofactor cases, and a strength test (NADPH 146, Pi 1104,
+    DHB 22765 strong; SAM 14804, MPT 282340 weak). With it applied the focused run was 66 passed (`r1f4`, uncommitted
+    tree, then restored).
+- Not run (stopped on the failure per the orchestrator's scope change): revprobe, remap-r1, chain2 / suite2, live A/B.
