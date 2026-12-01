@@ -341,9 +341,15 @@ def big_from_run(run_dir, *, paper_meta: Optional[Dict[str, Any]] = None) -> Dic
 # ---------------------------------------------------------------- merge and hops
 
 def grounded_ids(row: Dict[str, Any]) -> set:
+    # VIS-20: no id the PWML writer refuses for this compound counts as grounding it.
+    from t2pw.pwml.compound_id_guards import REFUSED_FLAG, clean_compound_row
+
+    row = clean_compound_row(row)
+    refused = bool(row.get(REFUSED_FLAG))
     pairs = [(f, row.get(f)) for f in ID_FIELDS]
     if isinstance(row.get("mapped_ids"), dict):
-        pairs += list(row["mapped_ids"].items())
+        pairs += [(k, v) for k, v in row["mapped_ids"].items()
+                  if not (refused and k in ("pathbank_compound_id", "pw_compound_id", "pathwhiz_id"))]
     out = set()
     for field, value in pairs:
         ns = ID_FIELDS.get(field, field).lower()

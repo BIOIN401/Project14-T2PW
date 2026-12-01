@@ -1,0 +1,47 @@
+warning: in the working copy of 'src/t2pw/app/reaction_evidence.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/t2pw/vision/payload.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/t2pw/app/reaction_evidence.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/t2pw/vision/payload.py', LF will be replaced by CRLF the next time Git touches it
+stashed: ?? docs/webserver/evidence/VIS-20/ ?? tests/test_vis20_review_view_ids.py 
+        row = _amb(*NOREUGENIN)
+        row["mapped_ids"]["pathbank_compound_id"] = "21430"
+        ids = grounded_ids(row)
+>       assert not any(v == "21430" for _, v in ids)
+E       assert not True
+E        +  where True = any(<generator object test_refused_id_is_absent_from_the_vision_payload_identity.<locals>.<genexpr> at 0x0000019161C436B0>)
+
+tests\test_vis20_review_view_ids.py:32: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis20_review_view_ids.py::test_refused_id_is_absent_from_the_review_view
+FAILED tests/test_vis20_review_view_ids.py::test_refused_id_is_absent_from_the_vision_payload_identity
+2 failed, 2 passed in 0.36s
+EXIT_basefail=1
+restored:  M src/t2pw/app/reaction_evidence.py  M src/t2pw/vision/payload.py ?? docs/webserver/evidence/VIS-20/ ?? tests/test_vis20_review_view_ids.py 
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 49345d5758d6b7c423b061c36244ae765b110040  [git, worktree dirty=True]
+label                   : vis20-basefail
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis20-work/basefail.sh
+cwd                     : C:\t\vis20
+root PID / process group: 623264 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 2.36 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 15  623332:bash.exe, 623360:bash.exe, 622968:git.exe, 623528:git.exe, 615620:git.exe, 620408:bash.exe, 622864:bash.exe, 618148:bash.exe, 622956:bash.exe, 623260:python.exe, 623272:python.exe, 621412:git.exe, 622824:bash.exe, 623016:bash.exe, 623232:bash.exe
+descendants terminated  : 15  615620, 618148, 620408, 621412, 622824, 622864, 622956, 622968, 623016, 623232, 623260, 623272, 623332, 623360, 623528
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis20-work/bf.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis20  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

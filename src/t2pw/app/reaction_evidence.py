@@ -510,6 +510,10 @@ def _mapping(name: str, entity: Mapping[str, Any], borrowed: str = "") -> str:
     parts = [_show(_dict(_dict(entity.get("mapping_meta")).get("resolution")).get("status"))]
     if _text(entity.get("db_status")):
         parts.append(f"db_status={_text(entity['db_status'])}")
+    # VIS-20: show no id the PWML writer refuses for this compound (an unconfirmed fallback id, a wrong-compound id).
+    from t2pw.pwml.compound_id_guards import clean_compound_row
+
+    entity = clean_compound_row(dict(entity))
     ids = [f"{key}={_text(entity[key])}" for key in _ID_FIELDS if _text(entity.get(key))]
     parts.append(", ".join(ids) or "no identifier recorded")
     if borrowed:
