@@ -1,7 +1,7 @@
-"""VIS-20 A/B over the stored corpus + showcases: what the two readers showed before (base ef0c8c65) and after (head).
+"""VIS-21 A/B over the stored corpus + showcases: what the two readers showed before (base d5067c13) and after (head).
 Reader 1: app.reaction_evidence._mapping (the review view's id line). Reader 2: vision.payload.grounded_ids.
 Every id that disappears is checked against the head PWML written for the same run: the PWML must not carry that value for
-that compound (the writer already refuses it). Nothing may appear. usage: ab20.py --src HEADSRC --base BASEDIR --out OUT.json"""
+that compound (the writer already refuses it). Nothing may appear. usage: ab21.py --src HEADSRC --base BASEDIR --out OUT.json"""
 import argparse, glob, importlib.util, json, os, re, sys
 from lxml import etree
 
@@ -89,4 +89,4 @@ for label, ppath, wpath in srcs:
                 for ns, v in sorted(ng - og): rep["vision_added"].append({"src": label, "section": sect, "name": name, "ns": ns, "value": v})
                 if og and not ng: rep["vision_lost_all_grounding"].append({"src": label, "name": name})
 json.dump(rep, open(a.out, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
-print("AB20_DONE", {k: (len(v) if isinstance(v, list) else v) for k, v in rep.items()})
+print("AB21_DONE", {k: (len(v) if isinstance(v, list) else v) for k, v in rep.items()})
