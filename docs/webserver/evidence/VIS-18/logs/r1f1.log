@@ -1,0 +1,35 @@
+HEAD d427c1f5775522f8d9b8dd46dc0082ed5c254830 dirty=4
+T2PW: C:\t\vis18\src\t2pw\__init__.py
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+......................................                                   [100%]
+182 passed in 3.47s
+EXIT_focused=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 42e8fc5c85204530fb952a88b91177ef5583f9fe  [git, worktree dirty=True]
+label                   : vis18-r1f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis18-work/scripts/focused18.sh r1f1 tests/test_vis18_accurate_fallback.py tests/test_sbml_vis17_id_guards.py tests/test_pwml_vis13_mapping_ids.py tests/test_pwml_vis9_pwc_id.py tests/test_pwml_writer.py tests/test_map_ids.py
+cwd                     : C:\t\vis18
+root PID / process group: 533124 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 5.90 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 10  532552:bash.exe, 604664:mkdir.exe, 604884:bash.exe, 582188:bash.exe, 581624:bash.exe, 584732:git.exe, 499628:bash.exe, 514956:python.exe, 534364:bash.exe, 529624:python.exe
+descendants terminated  : 10  499628, 514956, 529624, 532552, 534364, 581624, 582188, 584732, 604664, 604884
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis18-work/json/r1f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis18  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

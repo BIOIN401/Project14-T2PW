@@ -2,8 +2,13 @@
 
 PO ruling 2026-11-30 (HANDOFF-2026-11-30 ruling 2): "we need to use that fall back consistently, we should have an
 accurate fall back". Branch `vis/accurate-fallback` (worktree `C:/t/vis18`), cut from webserver/refactor `9c559e30`.
-Code commits `80106dce`, `a6ce97de`, `20fe6d41`, `6d88b968` (text only). Working files `C:/t/vis18-work/`. Evidence
+Code commits `80106dce`, `a6ce97de`, `20fe6d41`, `6d88b968` (text only). Review round 1: `0b01c5df` (section 9). Working files `C:/t/vis18-work/`. Evidence
 `docs/webserver/evidence/VIS-18/`.
+
+**Review round 1 (section 9) supersedes sections 1-4 where they differ:** PathBank's synonyms now come from a data list
+at export time (`data/pathbank_compound_names.json.gz`), the reviewed rows are down to 2 (phosphoribosylamine,
+menaquinone), the relaxed-fuzzy gate in `map_compound` is removed (follow-up), and the final stored A/B is 21 removed
+(17 wrong, 4 doubtful), 0 right lost, 0 added, 0 changed; bucket 78 / 17 / 7 -> 78 / 0 / 3.
 
 **Summary.** When a compound mapping ends ambiguous, the id still comes from the top candidate, but only when one
 confirmation step (`src/t2pw/mapping/compound_confirm.py`) says the candidate is the compound we name. Every route
@@ -194,47 +199,127 @@ focused rounds, `eq1` (the four equivalence files and ORCH-768 each alone, on th
 1. **The pre-freeze copy of the fallback is unchanged.** `pwml/compound_resolution.py::_first_nonempty` (a verbatim copy
    of the IR helper) still reads `candidates[0]`. The pre-freeze projection and the legacy-id stamping use it, so a
    payload still carries an unconfirmed fallback id on the row (`db_status: legacy_id_unverified`), as every stored
-   payload does; the PWML writer and both SBML exporters refuse it, so no output writes it. Options:
-   (a) **leave it** (done): outputs are right; `final_payload.json` keeps the unconfirmed id as provenance. Cost: none.
-   (b) gate that copy too: an unconfirmed row then skips the legacy path and goes to the D-028 database resolver, which
-       may rename it to a database row's name or admit another id. A live behaviour change the stored corpus cannot
-       measure (stored rows already hold the id). Cost: one line plus a live A/B of several papers.
-   Recommendation: (a) now; (b) only with its own live A/B.
-2. **PathBank's own synonyms and short names are sometimes wrong.** Found while reviewing: menadione (1260) lists
-   "Menaquinone" (refused by a reviewed `different` row); Coenzyme A (1099) lists "Propionyl coa", "Propionyl coenzyme
-   a", "Acetoacetyl coenzyme a sodium salt". The relaxed-fuzzy gate in `map_compound` uses the row's synonyms, so such
-   an error could confirm a relaxed match; the export-time fallback does not see synonyms. Also, a record id copied from
-   the candidate itself would confirm it (no stored row does this today). Base wrote these candidates unconfirmed, so
-   none of this is a regression. Options:
+   payload does; the PWML writer and both SBML exporters refuse it, so no PWML or SBML writes it. But (review F6) two
+   readers of the payload show it: the review view (`app/reaction_evidence.py:513`) and the vision payload
+   (`vision/payload.py:68`) read `pathbank_compound_id`, so the web review page shows 21430 for noreugenin while the
+   PWML omits it. Options:
+   (a) leave it (done in this branch): outputs are right; the review view can disagree with the PWML. Cost: none.
+   (b) the two readers ask `compound_id_guards.compound_id_guard(row).refused` (or `clean_compound_row`) before
+       showing the id: the view and the PWML agree. Cost: about 10 lines in `app/` and `vision/` (outside this task's
+       boundary) plus their tests; no biology change.
+   (c) gate the pre-freeze copy too, so the payload never holds the id: an unconfirmed row then skips the legacy path
+       and goes to the D-028 database resolver, which may rename it or admit another id. A live behaviour change the
+       stored corpus cannot measure. Cost: one line plus a live A/B of several papers.
+   Recommendation: (b) as a small follow-up; (c) only with its own live A/B.
+2. **PathBank's own synonyms are sometimes wrong, and the export-time check now uses them** (review round 1).
+   Menadione (1260) lists "Menaquinone" (refused by the reviewed `different` row; the rules alone would confirm it);
+   Coenzyme A (1099) lists "Propionyl coa", "Propionyl coenzyme a", "Acetoacetyl coenzyme a sodium salt", so a
+   fallback whose top candidate is 1099 for "propionyl-CoA" would be confirmed. That needs an ambiguous mapping first
+   (an exact "Propionyl-CoA" row exists and wins), and the base wrote the top candidate unconfirmed in any case: no
+   regression. A record id copied from the candidate itself would also confirm it (no stored row does this). Options:
    (a) add `different` rows as errors are found (done for menaquinone). Cost: an eye check per case.
-   (b) a synonym confirms only when no other PathBank row has it as its name (a data list like
-       `pathbank_short_names.json`, about 2 MB, built by a read-only SELECT). Cost: about half a day plus an A/B.
+   (b) a synonym confirms only when no other PathBank row has it as its name (built into the name list by the refresh
+       command). Cost: about half a day plus an A/B.
    Recommendation: (a); (b) if the PO wants it hardened.
-3. **Candidates do not carry PathBank's synonyms, so new runs rely on the rules plus the reviewed rows.** Keeping
-   synonyms on candidates would confirm 54 of the 56 right corpus fallback ids by name alone (the reviewed rows would
-   shrink to `phosphoribosylamine` and `menaquinone`), but it changes `mapping_meta`, which reaches LLM prompts and the
-   recorded equivalence fixtures (section 7). A right fallback id whose name only a PathBank synonym matches, in a paper
-   the corpus does not cover, is refused (no id, never a wrong one). Options:
-   (a) **keep candidates unchanged** (done) and add reviewed rows as such cases are found. Cost: per case.
-   (b) store one short field per candidate (the PathBank synonym that equals our name, when one does) and re-record the
-       four equivalence fixtures in a fixture-only commit (their LLM recordings need a live re-run). Cost: about half
-       a day plus live LLM calls; the prompt change needs its own live A/B.
-   (c) a data list of PathBank synonyms for confirmation at export (VIS-13 measured the column at 22 MB; a list
-       restricted to names that are some row's synonym and not its name would be smaller). Cost: about half a day,
-       a refresh command like `refresh_short_names`.
-   Recommendation: (a) now; (c) if refusals of right ids show up in live runs.
-4. **Doubtful ids now refused.** 6 doubtful fallback ids are refused in the PWML (DMK x2, demethylmenaquinone (DMK),
-   cardiolipin, PMEA, oxime) and 2 more in SBML only (cardiolipin, ceramide-1-phosphate): representative forms (one
-   chain length / one molecular species for a class) or, for PMEA, the prodrug adefovir dipivoxil for adefovir. LPS ->
-   LPS with O-antigen is kept (its short name is a PathBank synonym). Options: (a) accept (done; the no-regression rule
-   allows removing doubtful ids); (b) `same` rows for the representative forms the PO wants kept. Cost: one row each.
-5. **The relaxed-fuzzy gate changes mapping in new runs.** `map_compound` no longer maps a 0.74-0.9 fuzzy top
-   candidate that nothing confirms (in a probe with made-up rows the base mapped `coenzyme A` -> "coenzyme A disulfide"
-   and `lipid A` -> "lipid A disaccharide" at 0.80). The stored corpus has one such stamped id (`Fe3` -> Fe3+,
-   confirmed). Measured live on two papers only (section 5). Options: (a) keep (done); (b) revert and rely on the
-   fallback gate alone, which does not see this route (a mapped id is stamped). Recommendation: (a).
+3. **Synonyms at export time: done in review round 1 (option c of round 0).** Candidates stay as at base; the export-time
+   check reads PathBank's names from `data/pathbank_compound_names.json.gz` (3.6 MB, 267,523 rows, built by
+   `python -m t2pw.mapping.refresh_pathbank_names`, one read-only SELECT; this copy was built offline from VIS-13's
+   saved SELECT of 2026-11-30). Open part: the file must be refreshed when PathBank changes (like
+   `pathbank_short_names.json`); a missing file refuses what only a synonym confirms (no wrong id). Option: add both
+   refreshes to the deploy checklist. Cost: none in code.
+4. **Doubtful ids now refused.** 4 doubtful fallback ids are refused in the PWML (DMK x2 -> demethylmenaquinone-7,
+   cardiolipin -> CL(18:1)4, oxime -> pyruvatoxime) and 2 in SBML only (cardiolipin, ceramide-1-phosphate):
+   representative forms (one chain length / one molecular species for a class) or a different oxime. Kept as at base:
+   `demethylmenaquinone (DMK)`, `LPS`, `PMEA` (PathBank lists the name; PMEA -> adefovir dipivoxil is arguably wrong,
+   PMEA is adefovir itself). Options: (a) accept (done; the no-regression rule allows removing doubtful ids);
+   (b) a `different` row for PMEA -> 9193; (c) `same` rows for representative forms the PO wants kept. Cost: one row
+   each. Recommendation: (a) plus (b).
+5. **Relaxed-fuzzy gate in `map_compound`: removed from this branch (review F2), now a follow-up task.** Round 0 also
+   stopped `map_compound` mapping a 0.74-0.9 fuzzy top candidate that nothing confirms. That changes live mapping,
+   which the stored replay cannot see (a refused match falls through to ChEBI / KEGG; on the tracked id cache it would
+   refuse coumaryl alcohol x2 and SEPHCHC, which are right). It was never measured live: the live A/B did not run
+   (section 5). Follow-up: the same gate (with the row's synonyms held locally) on its own branch, with its own live
+   A/B over papers whose mapping hits relaxed matches. Cost: about half a day plus the live runs.
 6. **Structure evidence is thin.** The InChIKey rule is in place, but neither payload records nor candidates hold an
-   InChIKey (0 corpus cases); formula is not used alone (isomers). Option: read `moldb_inchikey` in the resolver's
-   SELECTs and copy ChEBI's InChIKey into the payload in the final-payload fill (`service/`, outside this boundary), so
-   structure could confirm what names cannot (`phosphoribosylamine`). Cost: about 2 hours plus a live A/B; it changes
-   the payload (same fixture issue as 3b).
+   InChIKey (0 corpus cases); formula is not used alone (isomers). Option: copy ChEBI's InChIKey into the payload in
+   the final-payload fill (`service/`, outside this boundary) and add `moldb_inchikey` to the name list, so structure
+   could confirm what names cannot (`phosphoribosylamine`). Cost: about 2 hours plus a live A/B; it changes the
+   payload, so the equivalence fixtures move.
+
+## 9. Review round 1 fixes (verdict CHANGES_REQUESTED; code commit `0b01c5df`)
+
+Review: `C:/t/rev-vis18-out/REVIEW.md` (ws-reviewer, opus). Where this section and sections 1-8 differ, this section
+holds; section 8 is updated in place.
+
+**F1 [blocking]: 0 right lost was in-sample (7 of 24 right compounds kept only by reviewed rows; aKG / S1P refused).**
+- The export-time check now reads PathBank's own names (name + synonyms) for the candidate's id from
+  `data/pathbank_compound_names.json.gz` (new, 3.6 MB, 267,523 rows, 992,911 comparison forms, names up to 80
+  characters). It is built by the new maintainer command `python -m t2pw.mapping.refresh_pathbank_names`: one
+  read-only SELECT (`SELECT id, name, synonyms FROM compounds`), fails closed on a query error, no rows or a shrink
+  below 90 %. This copy was built offline with the same `build()` from VIS-13's saved read-only SELECT of 2026-11-30
+  (`scripts/build_names_offline.py`); no DB call in this round. Candidates and `mapping_meta` stay exactly as at base
+  (no prompt or fixture change). A missing / unreadable file: one warning, PathBank synonyms not used (fewer ids,
+  never a wrong one; pinned by a test). A DB lookup at confirm time was not used: the replays and the recorded
+  equivalence fixtures run with no DB, and an unrecorded query fails them.
+- The short-name rule now is the writer's VIS-13/16 keep rule: the short name is one of the row's own names, or the
+  row is curated; never `wrong_short_name`. aKG -> 134 and S1P -> 188 are kept; G6P -> 969 and MK are refused (tests).
+- **Rules alone (reviewed rows disabled), the 83 corpus fallback records** (`audit/eval18b_rules_only.txt`):
+
+  | | right | wrong | doubtful |
+  |---|---:|---:|---:|
+  | base: written | 56 | 20 (3 already refused by VIS-13) | 7 |
+  | head, rules alone: kept | **55** (name 32, PathBank synonym 22, ids 1) | 1 (menaquinone (MK) -> menadione, PathBank synonym) | 3 |
+  | head, with the reviewed rows: kept | **56** | **0** | 3 (as at base) |
+
+  The rules alone keep 23 of the 24 right compounds. The one they cannot reach is `phosphoribosylamine` -> 882
+  (PathBank lists it only with its locant, "5-phosphoribosylamine"; dropping a locant is unsafe in general). The one
+  wrong id they confirm is `menaquinone` -> menadione (PathBank's own synonym error). **The reviewed rows are now
+  exactly these two** (`data/compound_confirmations.json`: 1 `same`, 1 `different`); the other seven `same` rows are
+  removed (PathBank synonyms now reach them). The three doubtful ids kept are kept as at base
+  (`demethylmenaquinone (DMK)`, `LPS`, `PMEA`).
+
+**F2 [blocking]: relaxed-fuzzy gate in `map_compound`.** Removed: `src/t2pw/mapping/map_ids.py` is byte-identical to
+base `9c559e30`, and its test case is gone. The export-time check does not depend on it. Follow-up task in section 8
+question 5.
+
+**F3:** "alpha-" = "2-" and "keto" = "oxo" apply only to carboxylic acid / carboxylate names, not to phosphate,
+sulfate, nitrate, carbonate, borate or silicate esters. Test: alpha-ketoglutarate = 2-oxoglutarate;
+alpha-glycerophosphate != 2-glycerophosphate (both ways).
+
+**F4:** synonyms are split on ";" and "|"; a row that uses ", " as its separator is split there only when every part
+is a whole name (no bare locant, no part ending in "-" or starting with "(", no "ester" / "salt" / "hydrate" / "ion" /
+"form" / "isomer" qualifier). Tests: "Butyric acid, 2-methyl-, (s)-", "L-threitol, 1, 4-bis(...)" and "Benzoate,
+benzyl ester" stay whole, so butyrate, L-threitol and benzoate do not confirm (S)-2-methylbutanoate, treosulfan or
+benzyl benzoate; "Ketopantoate, 2-ketopantoate" is split.
+
+**F5 (known limit):** the name comparison (moved verbatim from the VIS-9 writer code) accepts a stereo descriptor
+stated on one side only: `serine` confirms D-serine, while `(S)-malate` vs `L-malic acid` is refused (different
+descriptors). Not a regression (base wrote the candidate unconfirmed); noted in the module docstring.
+
+**F6:** added to section 8 question 1 (the review view and the vision payload read the unconfirmed id from the
+payload).
+
+**F7:** section 8 question 5 corrected: the relaxed-fuzzy gate was never measured live (section 5: the live A/B did not
+run).
+
+**Stored A/B, re-run** (head `git archive 0b01c5df`, base unchanged; queued `ab4`, BW_EXIT 0, 0 survivors):
+
+| PWML, 97 corpus + 9 showcases | files | identical | differ | ids removed | added | changed | unexplained lines |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| base `9c559e30` vs head `0b01c5df` | 106 | 90 | 16 | **21** | **0** | **0** | **0** |
+
+21 PathBank ids removed: **17 audit-wrong** (as in section 4) and **4 doubtful** (DMK x2 -> demethylmenaquinone-7,
+cardiolipin, oxime); **0 right**. Element counts equal in all 106 files. **Ambiguous bucket: 78 right / 17 wrong / 7
+doubtful -> 78 / 0 / 3.** SBML (322 files): 0 species / reaction changes; only json_to_sbml's PathBank species id of
+26 refused compounds changes (19 are the PWML's; the 7 SBML-only ones are the 5 wrong + 2 doubtful of
+`ab/sbml_only_verdicts.json`); 0 right.
+
+**Gates** (`chain3`, one queued hold, clean tree at `0b01c5df`, `git status` empty before and after, `logs/chain3.log`,
+**BW_EXIT=0, FINAL SURVIVING COUNT 0**): VIS-18 + related 175; all `test_pwml_*` 466; render 54; final-payload writer
+22; corpus replays (ORCH-768/772/774) 56; enrichment + map_ids 123; equivalence second fixture + canonical 37; suite2:
+SMOKE **511**, golden seams **2 / 8 / 4 / 24**, equivalence **8 / 14 / 6** (each alone), vision **370 + 1 skipped**, web
+**85**. VIS-18 test file now 37 tests. No existing test or fixture edited. The round's first focused run (`r1f1`, 182
+passed) waited about 30 minutes on the 4 GB RAM floor.
+
+**Live A/B:** still not run (section 5); the export-time change is now independent of mapping, so the stored replays
+and the recorded-live-run fixtures exercise the whole changed path. The live A/B stays a follow-up for question 5.
