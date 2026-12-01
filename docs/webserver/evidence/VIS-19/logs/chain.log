@@ -1,0 +1,109 @@
+HEAD 80a27db7f566f46c77a956d9ad7040c03557c217
+STATUS_BEGIN
+STATUS_END
+== vis19
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+....................................................                     [100%]
+52 passed in 1.09s
+EXIT_vis19=0
+== related
+FAILED tests/test_prefreeze_third_export_seam.py::test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_third_entry_point_exports_a_payload_no_canonicalizer_had_touched
+FAILED tests/test_prefreeze_third_export_seam.py::test_the_seam_is_on_the_whole_canonicalizer_tuple_not_on_one_stage
+4 failed, 357 passed in 24.12s
+EXIT_related=1
+== pwml
+........................................................................ [ 77%]
+........................................................................ [ 92%]
+..................................                                       [100%]
+466 passed in 13.90s
+EXIT_pwml=0
+== tree C:/t/vis19
+HEAD 80a27db7f566f46c77a956d9ad7040c03557c217
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 53.50s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.48s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 41.83s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.45s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 36.59s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.25s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.69s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.29s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 77%]
+........................................................................ [ 97%]
+..........s                                                              [100%]
+370 passed, 1 skipped in 15.75s
+EXIT_vision=0
+== web
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.23s
+EXIT_web=0
+SUITE_DONE
+STATUS_AFTER_BEGIN
+STATUS_AFTER_END
+CHAIN_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ dc2111ae14a4a5ae0e7d24a04f8df1944084ec3a  [git, worktree dirty=True]
+label                   : vis19-chain
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/chain19.sh chain1
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 661180 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 366.55 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 100  657512:bash.exe, 673312:bash.exe, 678344:bash.exe, 678380:git.exe, 667832:python.exe, 676812:bash.exe, 678196:python.exe, 675416:bash.exe, 677860:bash.exe, 678788:python.exe, 678836:python.exe, 678876:tail.exe, 675664:bash.exe, 677216:ls.exe, 672208:python.exe, 677416:python.exe, 677608:bash.exe, 677472:bash.exe, 673824:bash.exe, 676492:bash.exe, 677840:bash.exe, 659080:git.exe, 676272:bash.exe, 675692:python.exe, 677404:python.exe, 678160:bash.exe, 679704:python.exe, 679816:python.exe, 679844:python.exe, 672792:python.exe, 678472:python.exe, 679272:python.exe, 679396:python.exe, 652664:git.exe, 664508:python.exe, 672292:python.exe, 679064:bash.exe, 676876:bash.exe, 676024:python.exe, 679244:python.exe, 660784:git.exe, 671328:git.exe, 680880:git.exe, 671016:python.exe, 680056:python.exe, 677232:python.exe, 679820:python.exe, 680160:git.exe, 664488:python.exe, 679476:python.exe, 678988:python.exe, 680232:python.exe, 680240:python.exe, 680252:python.exe, 680500:python.exe, 680720:python.exe, 679708:python.exe, 680716:python.exe, 669340:python.exe, 672860:python.exe, 661404:python.exe, 678008:bash.exe, 680920:python.exe, 673632:python.exe, 678436:bash.exe, 679444:python.exe, 667484:bash.exe, 679308:python.exe, 681752:bash.exe, 681780:python.exe, 679956:python.exe, 681020:python.exe, 575652:bash.exe, 662636:bash.exe, 680640:python.exe, 674620:python.exe, 682500:bash.exe, 682532:python.exe, 682560:python.exe, 678424:python.exe, 680580:bash.exe, 681908:python.exe, 673144:git.exe, 682920:python.exe, 682928:python.exe, 679040:python.exe, 681980:python.exe, 669844:tail.exe, 679760:bash.exe, 682140:python.exe, 682168:python.exe, 682832:bash.exe, 681532:python.exe, 682028:python.exe, 682104:python.exe, 682228:python.exe, 680576:python.exe, 681580:python.exe, 682208:python.exe, 682740:python.exe
+descendants terminated  : 100  575652, 652664, 657512, 659080, 660784, 661404, 662636, 664488, 664508, 667484, 667832, 669340, 669844, 671016, 671328, 672208, 672292, 672792, 672860, 673144, 673312, 673632, 673824, 674620, 675416, 675664, 675692, 676024, 676272, 676492, 676812, 676876, 677216, 677232, 677404, 677416, 677472, 677608, 677840, 677860, 678008, 678160, 678196, 678344, 678380, 678424, 678436, 678472, 678788, 678836, 678876, 678988, 679040, 679064, 679244, 679272, 679308, 679396, 679444, 679476, 679704, 679708, 679760, 679816, 679820, 679844, 679956, 680056, 680160, 680232, 680240, 680252, 680500, 680576, 680580, 680640, 680716, 680720, 680880, 680920, 681020, 681532, 681580, 681752, 681780, 681908, 681980, 682028, 682104, 682140, 682168, 682208, 682228, 682500, 682532, 682560, 682740, 682832, 682920, 682928
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/chain.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
