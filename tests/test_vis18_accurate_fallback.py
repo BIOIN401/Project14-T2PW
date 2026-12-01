@@ -22,10 +22,10 @@ from t2pw.sbml.json_to_sbml import build_sbml
 
 
 def _amb(name: str, pid: int, cand_name: str, cand_ids: dict | None = None, rec_ids: dict | None = None,
-         cand_syn: list | None = None, key: str = "cmp_1", row_id: bool = True) -> dict:
+         short: str = "Clove 3", cand_syn: list | None = None, key: str = "cmp_1", row_id: bool = True) -> dict:
     """A compound whose mapping ended ambiguous: the mapping stamped nothing, and the legacy (unverified) id is the top
     candidate's (as the pre-freeze projection stored it). ``row_id=False``: the id is not yet on the row."""
-    cand = {"pathbank_compound_id": pid, "name": cand_name, "short_name": "Clove 3", "score": 0.35,
+    cand = {"pathbank_compound_id": pid, "name": cand_name, "short_name": short, "score": 0.35,
             "mapped_ids": dict(cand_ids or {})}
     if cand_syn is not None:
         cand["synonyms"] = cand_syn
@@ -35,7 +35,7 @@ def _amb(name: str, pid: int, cand_name: str, cand_ids: dict | None = None, rec_
                             "candidates": [cand]}}
     if row_id:
         rec.update(pathwhiz_id=pid, pathbank_compound_id=pid, db_id=pid, db_status="legacy_id_unverified",
-                   chosen_rule="legacy_pathwhiz_id_unverified", short_name="Clove 3")
+                   chosen_rule="legacy_pathwhiz_id_unverified", short_name=short)
     return rec
 
 
@@ -60,6 +60,7 @@ WRONG = [
     ("calycosin", 19661, "Calycosin 7-galactoside", {"hmdb": "HMDB0038821"}, {"kegg": "C01562", "chebi": "17793"}),
     ("alanine", 40, "β-Alanine", {"kegg": "C00099", "hmdb": "HMDB0000056"}, {}),  # corpus 13 (SBML only): a synonym tie
     ("hexadecenal", 16618, "Phytal", {"hmdb": "HMDB0035654"}, {"kegg": "C06123", "chebi": "17585"}),  # corpus 115
+    ("MK", 15980, "Melleolide K", {"hmdb": "HMDB0035001"}, {}, "MK"),  # a generated short name never confirms
 ]
 RIGHT = [
     ("isochorismate", 40741, "isochorismate", {"kegg": "C00885", "chebi": "CHEBI:29780"}, {"kegg": "C00885", "chebi": "29780"}),
@@ -67,8 +68,9 @@ RIGHT = [
      {"kegg": "C00356", "chebi": "15467"}),  # ids agree
     ("2,3-dihydro-2,3-dihydroxybenzoate (DHB)", 40770, "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
      {"kegg": "C04171", "chebi": "CHEBI:15941"}, {}),  # reviewed (the long part)
-    ("UDP", 201, "Uridine 5'-diphosphate", {"kegg": "C00015", "hmdb": "HMDB0000295"}, {}),  # reviewed
-    ("CoA", 1099, "Coenzyme A", {"kegg": "C00010", "hmdb": "HMDB0001423"}, {}),  # reviewed (corpus 75, SBML only)
+    ("UDP", 201, "Uridine 5'-diphosphate", {"kegg": "C00015", "hmdb": "HMDB0000295"}, {}, "UDP"),  # short name = a synonym
+    ("CoA", 1099, "Coenzyme A", {"kegg": "C00010", "hmdb": "HMDB0001423"}, {}, "CoA"),  # same (corpus 75, SBML only)
+    ("H+", 40034, "Hydrogen Ion", {"kegg": "C00080", "hmdb": "HMDB0059597"}, {}, "H+"),  # same (ORCH-768 sour-taste leg)
     ("p-coumaroyl-CoA", 41476, "4-Coumaroyl-CoA", {"chebi": "CHEBI:15499"}, {}),  # para = 4- (corpus 112, SBML only)
     ("3,4-dihydroxy-2-butanone-4-phosphate (DHBP)", 41129, "3,4-Dihydroxy-2-butanone-4-P", {"chebi": "CHEBI:50606"}, {}),  # -P
 ]
@@ -129,9 +131,9 @@ def no_reviewed_rows(monkeypatch, tmp_path):
     compound_confirm.known_confirmations.cache_clear()
 
 
-def test_new_run_candidates_confirm_by_pathbank_synonyms(no_reviewed_rows) -> None:
-    """Without the reviewed rows, the rules alone: a candidate that holds PathBank's synonyms (as the resolver now keeps
-    them) confirms alpha-ketopantoate ("2-ketopantoate": alpha = C2), H2NTP ("h2ntp"), UDP ("Udp")."""
+def test_pathbank_synonyms_confirm_when_held(no_reviewed_rows) -> None:
+    """Without the reviewed rows, the rules alone: PathBank's synonyms (the resolver holds them while it decides a
+    relaxed fuzzy match) confirm alpha-ketopantoate ("2-ketopantoate": alpha = C2), H2NTP ("h2ntp"), UDP ("Udp")."""
     assert compound_confirm.confirm_candidate({"name": "α-ketopantoate"}, {"name": "2-dehydropantoate", "synonyms": ["Ketopantoate, 2-ketopantoate"]}) == "name"
     assert compound_confirm.confirm_candidate({"name": "H2NTP"}, {"name": "7,8-dihydroneopterin 3'-triphosphate", "synonyms": ["h2ntp"]}) == "name"
     assert compound_confirm.confirm_candidate({"name": "UDP"}, {"name": "Uridine 5'-diphosphate", "synonyms": ["5'-udp", "Udp"]}) == "name"
@@ -185,18 +187,16 @@ def _fuzzy_row(cid: int, name: str, synonyms: str = "", kegg: str = "C00001") ->
             "cas": "", "biocyc_id": "", "chemspider_id": "", "drugbank_id": "", "synonyms": synonyms}
 
 
-def test_resolver_keeps_synonyms_and_confirms_a_relaxed_fuzzy_match() -> None:
+def test_resolver_confirms_a_relaxed_fuzzy_match() -> None:
     resolver = _make_resolver()
     # "coenzyme A" vs "coenzyme A disulfide": relaxed fuzzy 0.80 (the base mapped it), nothing confirms it -> not mapped
     with patch.object(resolver, "_query", return_value=[_fuzzy_row(7, "coenzyme A disulfide", "CoA disulfide;CoASSCoA")]):
         res = resolver.map_compound("coenzyme A")
     assert 0.74 <= res["candidates"][0]["score"] < 0.9
-    assert res["status"] != "mapped" and res["candidates"][0]["synonyms"] == ["CoA disulfide", "CoASSCoA"]
+    assert res["status"] != "mapped" and "synonyms" not in res["candidates"][0]  # candidates (and payloads) unchanged
     # relaxed fuzzy confirmed by name (a stereo descriptor only one side states) -> still mapped
     with patch.object(resolver, "_query", return_value=[_fuzzy_row(9, "glucose 6-phosphate")]):
         assert resolver.map_compound("D-glucose 6-phosphate")["status"] == "mapped"
-    # the same score with a PathBank synonym equal to our name (under the acid / Greek rules) -> mapped
-    with patch.object(resolver, "_query", return_value=[_fuzzy_row(8, "2-dehydropantoate", "2-ketopantoate")]):
-        res = resolver.map_compound("alpha-ketopantoate")
-    assert res["candidates"][0]["synonyms"] == ["2-ketopantoate"]
-    assert compound_confirm.confirm_candidate({"name": "alpha-ketopantoate"}, res["candidates"][0]) == "name"
+    # relaxed fuzzy confirmed by a PathBank synonym of the row (made-up row) -> mapped
+    with patch.object(resolver, "_query", return_value=[_fuzzy_row(8, "coenzyme A disulfide", "coenzyme A;CoA")]):
+        assert resolver.map_compound("coenzyme A")["status"] == "mapped"

@@ -1139,9 +1139,6 @@ class PathBankDbResolver:
             "score": round(confidence, 4),
             "mapped_ids": mapped_ids,
         }
-        synonyms = _split_synonyms(str(row.get("synonyms") or ""), max_items=60)
-        if synonyms:  # VIS-18: PathBank's own names for the row, so the confirmation step can use them later
-            candidate["synonyms"] = synonyms
         return {
             "status": "mapped",
             "provider": "PathBankDB",
@@ -1767,7 +1764,7 @@ class PathBankDbResolver:
         rows = self._query(
             (
                 "SELECT id, name, short_name, hmdb_id, kegg_id, chebi_id, pubchem_cid, cas, "
-                "biocyc_id, chemspider_id, drugbank_id, synonyms "
+                "biocyc_id, chemspider_id, drugbank_id "
                 "FROM compounds "
                 "WHERE LOWER(name)=LOWER(%s) OR LOWER(short_name)=LOWER(%s) "
                 "LIMIT 40"
@@ -2765,6 +2762,7 @@ class PathBankDbResolver:
     def map_compound(self, name: str) -> Dict[str, Any]:
         variants = _name_variants(name, max_variants=4)
         by_id: Dict[int, Dict[str, Any]] = {}
+        synonyms_by_id: Dict[int, List[str]] = {}
         for variant_idx, variant in enumerate(variants):
             for term_idx, term in enumerate(_search_terms(variant, max_terms=5)):
                 rows = self._query(
@@ -2825,8 +2823,7 @@ class PathBankDbResolver:
                         "score": round(score, 4),
                         "mapped_ids": mapped_ids,
                     }
-                    if synonyms:  # VIS-18: kept for the confirmation step
-                        candidate["synonyms"] = synonyms
+                    synonyms_by_id[cid] = synonyms  # VIS-18: for the confirmation below (not stored on the candidate)
                     existing = by_id.get(cid)
                     if not existing or float(candidate["score"]) > float(existing.get("score", 0.0)):
                         by_id[cid] = candidate
@@ -2841,7 +2838,8 @@ class PathBankDbResolver:
         best_score = float(best.get("score", 0.0))
         # VIS-18: below 0.9 (no exact name or synonym) the closest spelling is mapped only when confirmed to be the
         # same compound (compound_confirm: name / synonym, ids, InChIKey, reviewed row); else it stays a candidate.
-        relaxed_ok = best_score >= 0.74 and best_score >= second + 0.03 and confirm_candidate({"name": name}, best) is not None
+        relaxed_ok = best_score >= 0.74 and best_score >= second + 0.03 and confirm_candidate(
+            {"name": name}, {**best, "synonyms": synonyms_by_id.get(int(best.get("pathbank_compound_id") or 0), [])}) is not None
         if mapped_ids and (best_score >= 0.9 or relaxed_ok):
             merged_ids = dict(mapped_ids)
             for candidate in candidates[1:]:

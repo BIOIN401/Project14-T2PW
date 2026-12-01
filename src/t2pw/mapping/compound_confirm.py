@@ -8,11 +8,14 @@ writer, the SBML exporters (``pwml/compound_id_guards.py``). A candidate is conf
 - name: our name, either part of "long name (ABBR)", or one of our synonyms equals the candidate's name or one of its
   PathBank synonyms, up to case, punctuation, Greek letters spelled out, one stereo descriptor only one side states, and
   "-ic acid" / "-ate"; for an acid name also "alpha-" / "2-" (the alpha carbon of an acid is C2) and "keto" / "oxo";
+  a leading "p-" (para) / "4-"; PathBank's trailing "-P" / "-phosphate";
 - ids: a KEGG, ChEBI or HMDB id the record holds equals the candidate's id of that type;
 - structure: the record's InChIKey equals the candidate's (protonation character aside);
+- the candidate's PathBank short name, when PathBank also lists it among the row's own names (VIS-13's
+  ``pathbank_short_names.json``: not ``not_synonym`` / ``owned`` / ``wrong_short_name``): ``UDP``, ``H+``, ``CoA``;
 - a reviewed row of ``data/compound_confirmations.json`` (``same``), only for what the rules cannot reach.
 A reviewed ``different`` row refuses the candidate whatever else agrees (``menaquinone`` is a PathBank synonym of
-menadione). Short names never confirm (PathBank generates them: ``Clove 3``, ``MK``). Nothing confirms -> no id."""
+menadione). A short name PathBank generated (``Clove 3``, ``MK``) never confirms. Nothing confirms -> no id."""
 from __future__ import annotations
 
 import json
@@ -110,6 +113,22 @@ def _inchikey(value: Any) -> str:
     return text[:25] if re.match(r"^[A-Z]{14}-[A-Z]{10}-[A-Z]$", text) else ""
 
 
+SHORT_NAMES_PATH = PROJECT_ROOT / "data" / "pathbank_short_names.json"
+
+
+@lru_cache(maxsize=1)
+def _short_name_is_a_name() -> Optional[frozenset]:
+    """PathBank ids whose short name is NOT one of the row's own names / synonyms, or names another compound, or an eye
+    review found wrong (VIS-13/16 ``data/pathbank_short_names.json``: not_synonym | owned | wrong_short_name). Any other
+    row's short name is one of its PathBank names. None when missing or unreadable: no short name confirms."""
+    try:
+        data = json.loads(SHORT_NAMES_PATH.read_text(encoding="utf-8"))
+        bad = frozenset(int(i) for k in ("not_synonym", "owned", "wrong_short_name") for i in data[k])
+        return bad if data["not_synonym"] and data["wrong_short_name"] else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 @lru_cache(maxsize=1)
 def known_confirmations() -> Dict[Tuple[str, int], Dict[str, Any]]:
     """``data/compound_confirmations.json``: reviewed (our name, PathBank id) pairs, ``verdict`` ``same`` or
@@ -146,6 +165,11 @@ def confirm_candidate(record: Dict[str, Any], candidate: Dict[str, Any]) -> Opti
     theirs = {f for t in theirs if isinstance(t, str) and t.strip() for f in _spellings(t)}
     if any(same_compound_name(f, t) for o in ours for f in _spellings(o) for t in theirs):
         return "name"
+    short = candidate.get("short_name")
+    not_a_name = _short_name_is_a_name()
+    if short and pid and not_a_name is not None and pid not in not_a_name and any(
+            same_compound_name(o, short) for o in ours):
+        return "short-name-synonym"  # PathBank lists this short name among the row's own names (UDP, H+, CoA)
     held = _record_ids(record)
     cand_ids = candidate.get("mapped_ids") if isinstance(candidate.get("mapped_ids"), dict) else {}
     for kind in _ID_TYPES:
