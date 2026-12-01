@@ -2,8 +2,8 @@
 
 One decision, used by every route that turns a mapping candidate into a written compound id: the ambiguous-mapping
 fallback (``pwml/ir.py`` and the writer, which refuses a stored row's unconfirmed fallback id), the PathBank resolver
-(``PathBankDbResolver.map_compound`` keeps each candidate's PathBank synonyms so they can confirm it) and, through the
-writer, the SBML exporters (``pwml/compound_id_guards.py``). A candidate is confirmed by any of:
+(``PathBankDbResolver.map_compound`` maps a relaxed fuzzy match only when confirmed, with the row's PathBank synonyms
+held locally; candidates do not carry them) and, through the writer, the SBML exporters (``pwml/compound_id_guards.py``). A candidate is confirmed by any of:
 
 - name: our name, either part of "long name (ABBR)", or one of our synonyms equals the candidate's name or one of its
   PathBank synonyms, up to case, punctuation, Greek letters spelled out, one stereo descriptor only one side states, and
