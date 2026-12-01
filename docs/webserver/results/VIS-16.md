@@ -211,3 +211,20 @@ equivalence fixtures **37**; suite2 SMOKE **511**, golden seams **2 / 8 / 4 / 24
 **8 / 14 / 6**, vision **370 + 1 skipped**, web **85**; duration 476 s; **BW_EXIT=0, FINAL SURVIVING COUNT 0**.
 
 Slips (round 1): none. No `python -` or stdin into python; every test through the queue.
+
+## Review verdicts and merge (orchestrator, 2026-11-30)
+
+- Independent ws-reviewer (opus), two rounds.
+- **Round 1 on `33effbf9`: CHANGES_REQUESTED.**
+  - F1: row 1987's short name is `αR5P`, its own abbreviation (α-ribazole 5'-phosphate), so listing it lost a correct id. The listing script had dropped non-ASCII characters.
+  - The reviewer verified all 46 rows with a read-only SELECT (names, synonyms, formulas) and agreed with the other 45.
+  - N2: the showcase half of `bytecmp.py` compared each file with itself (Windows path separators).
+- **Round 2 on `7c8f98d9`: APPROVE WITH NOTES.**
+  - Probes re-run: αR5P kept; G6P, F6P, MAG, Glu, DolPP and D-Tag refused; Gln, S1P and all full-name/synonym matches kept.
+  - The data file's `wrong_short_name` equals the reviewer's 45 agreed rows.
+  - Corpus 388/388 identical; showcase outputs identical (replay.json differs only in its `src` line).
+- **Merged** as `907a1dbe` = webserver/refactor `3506f92e` + `vis/curated-short-names` `7c8f98d9`, no conflicts, in the detached worktree `C:/t/merge-vis16`.
+  - `git diff da445c16 907a1dbe -- . ':!docs'` is empty, so the merge tree's code equals the tested tree (`logs/chain16r1.log`).
+  - Gates: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 370 + 1 skipped, web 85, BW_EXIT 0, 0 survivors.
+  - No separate post-merge run.
+- **Reviewer note 6, added to open question 2:** a bare `R5P` mapped to 1987 is still written, at base and at head. The Greek-letter drop applies only to our name, never to the row's short name. Not a regression.
