@@ -323,3 +323,17 @@ passed) waited about 30 minutes on the 4 GB RAM floor.
 
 **Live A/B:** still not run (section 5); the export-time change is now independent of mapping, so the stored replays
 and the recorded-live-run fixtures exercise the whole changed path. The live A/B stays a follow-up for question 5.
+
+
+## 10. Review verdict and merge (orchestrator, 2026-12-01)
+
+- Review round 1 (ws-reviewer opus/high, head `d427c1f5`): CHANGES_REQUESTED. F1 blocking (0 right lost proven only on the corpus the reviewed rows came from; VIS-13 curated exception dropped), F2 blocking (relaxed-fuzzy gate in `map_compound` changes live mapping unseen by the replay), notes F3-F7. Review copy: `C:/t/rev-vis18-out/REVIEW.md`.
+- Review round 2 (same reviewer, head `3ab3d837`, code `0b01c5df`): **APPROVE WITH NOTES**. F1-F7 resolved. The reviewer rebuilt `data/pathbank_compound_names.json.gz` with the committed `build()` and got an equal file (267,523 ids from the full 276,783-row SELECT; no credentials; a reference snapshot, not a cache). It re-ran the rules-alone evaluation (55/56 right kept; the two reviewed rows cover exactly the two remaining cases) and re-joined the 21 PWML removals to the VIS-13 audit (17 wrong, 4 doubtful, 0 right). Notes, all non-regressions (the base wrote these candidates unchecked):
+  - N1: `split_synonyms` still splits a few inverted CAS-style names (about 5 wrong pieces across PathBank).
+  - N2: a stereo prefix on our side only matches a PathBank synonym without one (D-alanine confirms L-Alanine via "Alanine").
+  - N3: PathBank synonym errors confirm wrong compounds (propionyl-CoA -> Coenzyme A); 46,089 name keys belong to more than one id. Q2(b).
+  - N4: lines 16 and 74 of this doc still describe the removed resolver gate.
+  Review copy: `C:/t/rev-vis18-out/REVIEW-r2.md`.
+- **Merged** as `ef0c8c65` (`--no-ff` of `3ab3d837` onto `42e8fc5c`). The merge tree's code equals the tested tree `0b01c5df` (`git diff 0b01c5df ef0c8c65 -- . ':!docs'` is empty; only LEDGER rows differ), so chain3 stands for the merge: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
+- Local server redeployed: `deploy/local` `a33ac197`, jobs idle first; home, search and `/pathbank/PW000001` 200.
+- Follow-ups dispatched: VIS-20 (Q1 option (b): review view and vision payload use the guard). Still open: the relaxed-fuzzy gate as its own task with a live A/B (Q5); N1-N3; the live A/B of this change (blocked on RAM twice).
