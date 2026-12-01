@@ -156,15 +156,15 @@ def test_a_changed_rows_ids_come_off_the_top_level_fields(tmp_path) -> None:
     assert row["mapped_ids"]["hmdb"] == "HMDB0002206" and row["mapped_ids"]["kegg"] == "C05924"
 
 
-def test_moco_keeps_molybdopterin_because_a_reviewed_row_refuses_44506(tmp_path) -> None:
-    """The row named "molybdenum cofactor" (44506) would win on its own name, but it carries molybdopterin's data; the
-    reviewed ``different`` row (VIS-19 eye audit) refuses it, so Molybdopterin (PathBank synonym "Molybdenum cofactor",
-    the base's id for Moco) is kept: no doubtful-to-doubtful change."""
+def test_moco_gets_no_id_because_reviewed_rows_refuse_both_rows(tmp_path) -> None:
+    """The row named "molybdenum cofactor" (44506) carries molybdopterin's data, and Molybdopterin (1491) lists
+    "Molybdenum cofactor" as a PathBank synonym; two reviewed ``different`` rows (VIS-19 eye audit) refuse both, so Moco
+    gets no id, as the stored corpus has it (corpus 11 / 118): no gain that cannot be confirmed."""
     row = _map(["Moco"], "Molybdenum cofactor (Moco) is then inserted.", tmp_path)["Moco"]
-    assert _pid(row) == 1491
+    assert _pid(row) is None and _decision(row) == "none"
     rows = [{"pathbank_compound_id": 44506, "name": "molybdenum cofactor", "mapped_ids": {"chebi": "2137"}},
             {"pathbank_compound_id": 1491, "name": "Molybdopterin", "mapped_ids": {"kegg": "C05924"}}]
-    assert full_name_choice("molybdenum cofactor", rows)["pathbank_compound_id"] == 1491
+    assert full_name_choice("molybdenum cofactor", rows) is None
 
 
 def test_dhb_and_l_ops_are_refused(tmp_path) -> None:
