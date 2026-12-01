@@ -1,0 +1,35 @@
+EXIT_base=0
+show/ent-item6 True 9.2 {'hit': 6240, 'miss': 2667, 'errors': 0}
+REMAP_DONE base network_attempts 4 {'hit': 6240, 'miss': 2667, 'errors': 0}
+EXIT_head=0
+show/ent-item6 True 0.4 {'hit': 8929, 'miss': 50, 'errors': 0}
+REMAP_DONE head network_attempts 7 {'hit': 8929, 'miss': 50, 'errors': 0}
+REMAP_SH_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ dc2111ae14a4a5ae0e7d24a04f8df1944084ec3a  [git, worktree dirty=True]
+label                   : vis19-remap-full
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/remap.sh full
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 648776 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 7200 s
+duration                : 1277.13 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 7  642316:bash.exe, 646228:python.exe, 647360:bash.exe, 648152:python.exe, 657904:python.exe, 664592:bash.exe, 664012:python.exe
+descendants terminated  : 7  642316, 646228, 647360, 648152, 657904, 664012, 664592
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/remap-full.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0
