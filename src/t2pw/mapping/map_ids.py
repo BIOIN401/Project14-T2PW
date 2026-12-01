@@ -7715,6 +7715,33 @@ def _paper_full_name(name: str, lexicon: Any) -> str:
     return full
 
 
+_ROW_ID_FIELDS = {
+    "hmdb": ("hmdb_id",), "kegg": ("kegg_id",), "chebi": ("chebi_id",), "pubchem": ("pubchem_cid", "pubchem_id"),
+    "cas": ("cas", "cas_id", "cas_number"), "biocyc": ("biocyc_id",), "chemspider": ("chemspider_id",),
+    "drugbank": ("drugbank_id",), "pwc_id": ("pwc_id",), "short_name": ("short_name",),
+    "pathbank_compound_id": ("pathbank_compound_id", "pw_compound_id", "pathwhiz_id", "db_id"),
+}
+
+
+def _clear_row_ids(row: Dict[str, Any], ids: Dict[str, Any], *, keep_equal: bool) -> None:
+    """VIS-19: take one PathBank row's identity off a compound row, in ``mapped_ids`` and the top-level id fields
+    (``hmdb_id``, ``short_name``, ...; the writer reads those first). ``keep_equal=False``: remove the values equal to
+    ``ids`` (a refused row's). ``keep_equal=True``: remove the values of ``ids``' types that differ from them (they
+    disagree with the row the full name chose; enrichment looked the abbreviation up)."""
+    def norm(value: Any) -> str:
+        return re.sub(r"^chebi:", "", str(value or "").strip().casefold())
+
+    def drop(kind: str, value: Any) -> bool:
+        want, have = norm(ids.get(kind)), norm(value)
+        return bool(want and have) and ((have != want) if keep_equal else (have == want))
+
+    row["mapped_ids"] = {k: v for k, v in _safe_dict(row.get("mapped_ids")).items() if not drop(k, v)}
+    for kind, fields in _ROW_ID_FIELDS.items():
+        for field in fields:
+            if field in row and drop(kind, row[field]):
+                row.pop(field)
+
+
 def _apply_full_name(
     row: Dict[str, Any],
     result: Dict[str, Any],
@@ -7731,7 +7758,8 @@ def _apply_full_name(
       confirms stay (the abbreviation's own agreement no longer counts);
     - ``none``: nothing to judge (no id, no candidate, no row for the full name). An id this pass cannot see, or a
       non-PathBank result, is left as it is (``not_checked``).
-    A refused or changed id comes off the row as well (an earlier pass may have written it there)."""
+    A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
+    so do ids that disagree with the chosen row (``_clear_row_ids``)."""
     from t2pw.mapping.compound_confirm import confirm_candidate, full_name_choice
 
     record = {"name": full_name}
@@ -7784,7 +7812,11 @@ def _apply_full_name(
     else:
         return result, {**note, "decision": "none"}
     if w is not None:
-        _strip_rejected_identifiers(row, {**_safe_dict(w.get("mapped_ids")), "pathbank_compound_id": str(w_id)}, kind="compound")
+        _clear_row_ids(row, {**_safe_dict(w.get("mapped_ids")), "pathbank_compound_id": w_id, "short_name": w.get("short_name")},
+                       keep_equal=False)
+    if chosen is not None:
+        _clear_row_ids(row, {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": chosen["pathbank_compound_id"],
+                             "short_name": chosen.get("short_name")}, keep_equal=True)
     return new, {**note, "decision": decision}
 
 
