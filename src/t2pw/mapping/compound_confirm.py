@@ -201,6 +201,10 @@ def known_confirmations() -> Dict[Tuple[str, int], Dict[str, Any]]:
 def _ours(record: Dict[str, Any]) -> List[str]:
     names = [v for v in name_variants(record.get("name"))]
     names += [s for s in record.get("synonyms") or [] if isinstance(s, str) and s.strip()]
+    meta = record.get("mapping_meta") if isinstance(record.get("mapping_meta"), dict) else {}
+    query = meta.get("query") if isinstance(meta.get("query"), dict) else {}
+    if isinstance(query.get("full_name"), str) and query["full_name"].strip():
+        names.append(query["full_name"])  # VIS-19: the full name the paper gives an abbreviation is one of our names
     return names
 
 
@@ -238,6 +242,32 @@ def confirm_candidate(record: Dict[str, Any], candidate: Dict[str, Any]) -> Opti
     if any(r and r["verdict"] == "same" for r in reviewed):
         return "reviewed"
     return None
+
+
+def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
+    confirms for the full name count; the best is the one with database ids (KEGG / ChEBI / HMDB), then the one whose
+    own name is the full name, then a row PathBank's curated pathways draw. A tie at the top is no choice. "glucose":
+    77 D-Glucose (ids, its own name) over the id-less duplicate rows 'Glucose' / 'glucose' and over beta-D-glucose
+    (PathBank synonym only); "Molybdenum cofactor": 44506 over 1491 Molybdopterin (PathBank synonym only)."""
+    record = {"name": full_name}
+    curated = (_short_name_lists() or {}).get("curated", frozenset())
+    by_id: Dict[int, Dict[str, Any]] = {}
+    for c in candidates:
+        pid = _to_int(c.get("pathbank_compound_id")) if isinstance(c, dict) else None
+        if pid and pid not in by_id and confirm_candidate(record, c):
+            by_id[pid] = c
+
+    def rank(pid: int) -> Tuple[bool, bool, bool]:
+        c = by_id[pid]
+        ids = c.get("mapped_ids") if isinstance(c.get("mapped_ids"), dict) else {}
+        return (any(_plain_id(ids.get(k)) for k in _ID_TYPES), same_compound_name(full_name, c.get("name")), pid in curated)
+
+    if not by_id:
+        return None
+    best = max(rank(p) for p in by_id)
+    top = [p for p in by_id if rank(p) == best]
+    return by_id[top[0]] if len(top) == 1 else None
 
 
 def _to_int(value: Any) -> Optional[int]:
