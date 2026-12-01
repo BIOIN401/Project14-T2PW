@@ -37,3 +37,14 @@ writer imports the two readers).
 - Proof at `8dbb0575` (code + tests commit, then docs): focused 121 passed; A/B again 161 payloads / 3444 rows, 0 lost,
   0 added, 0 changed; suite2 BW_EXIT 0, 0 survivors, STATUS empty: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6,
   vision 370 + 1 skipped, web 85.
+
+
+## Review verdict and merge (orchestrator, 2026-12-01)
+
+- Review round 1 (ws-reviewer opus/high, head `5398a99b`): CHANGES_REQUESTED. F1 blocking: the narrowing re-showed the refused id when it was spelled differently (`"pathbank_compound:21430"`, `"21430.0"`, `"021430"`, `"PW_C021430"`). Notes F2-F5. Review copy: `C:/t/rev-vis21-out/REVIEW.md`.
+- Review round 2 (same reviewer, head `9d84f89e`): **APPROVE WITH NOTES**. The reviewer's probe hides every spelling of the refused id under all three keys, and a different id still shows. Of 14 bad-row shapes, two make the guard raise; both fail closed.
+  - N1: an id that appears only in `mapped_ids`, in a form the writer cannot read, is not refused by the guard. This gap predates VIS-21 (VIS-20 behaves the same), and the PWML does not carry the id.
+  - N2: an unreadable different id is also hidden. This fails closed.
+  - N3: an import in the middle of the test module (style only).
+  Review copy: `C:/t/rev-vis21-out/REVIEW-r2.md`.
+- **Merged** as `f85afa86` (`--no-ff` of `9d84f89e` onto `7e0fc9fa`). The merge code equals the tested tree `8dbb0575`, so suite2 stands: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
