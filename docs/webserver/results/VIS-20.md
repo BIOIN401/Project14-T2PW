@@ -78,7 +78,20 @@ diosgenin, intermediate II, menaquinone (MK), moringin, noreugenin, strictosidin
 
 ## 5. Gates (step 5)
 
-(filled in after the clean-tree suite2 run: section 7)
+`suite2.sh C:/t/vis20 vis20` through the queue, clean tree (STATUS empty), HEAD `049df72f` (code `c25ed8ba` + the first docs
+commit), **BW_EXIT=0, FINAL SURVIVING COUNT 0** (`logs/suite2.log`, `logs/suite2.json`):
+
+| suite | result |
+|---|---|
+| SMOKE | 511 passed |
+| golden seams (batch / c011 / stage8 / quarantine) | 2 / 8 / 4 / 24 passed |
+| equivalence (run_pathway / app-vs-service / default path), each alone | 8 / 14 / 6 passed |
+| vision | 370 passed, 1 skipped |
+| web | 85 passed |
+| focused (VIS-20, VIS-18, reaction_evidence x3, vision_payload) | 94 passed |
+
+No test or fixture was edited. The first suite2 submission asked the queue for 6 GB free RAM (brief floor is 4), waited on
+RAM, and was ended by its own PID before it started anything; it was resubmitted with 4 GB.
 
 ## 6. What failed, dead ends
 
