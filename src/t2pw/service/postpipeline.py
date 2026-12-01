@@ -629,6 +629,9 @@ def run_post_pipeline_sbml_artifacts(
         stoich_audit_log_path = tmp / "stoich_audit_log.json"
 
         pre_mapping_input = deepcopy(final_payload)
+        # VIS-19: the run's paper text (set by run_pathway with T2PW_FINAL_PAYLOAD on), so an abbreviation the paper
+        # defines ("glucose (Glu)") is matched on its full name. None (the app, a direct caller) maps as before.
+        mapping_paper_text = state.get("final_payload_paper_text") if state is not None else None
         post_extraction_contract_report = _contract(validate_post_extraction, pre_mapping_input)
         stage2_result = map_payload(
             deepcopy(pre_mapping_input),
@@ -639,6 +642,7 @@ def run_post_pipeline_sbml_artifacts(
             allow_complex_wrapper_creation=False,
             allow_structural_cleanup=False,
             mode=export_mode,
+            paper_text=mapping_paper_text,
         )
         if not isinstance(stage2_result, dict):
             raise ValueError("Stage 2 mapping returned a malformed result: expected an object.")
@@ -1406,6 +1410,7 @@ def run_post_pipeline_sbml_artifacts(
             allow_structural_cleanup=not research_mode,
             mode=export_mode,
             merge_identity_duplicates=True,
+            paper_text=mapping_paper_text,
         )
         if not isinstance(mapping_result, dict):
             raise ValueError("Stage 6 mapping returned a malformed result: expected an object.")

@@ -1,0 +1,179 @@
+HEAD 946bc5d9b523a5ec6e0122b721ab08b7d202cf6d
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+......FF.F...F.F..F.F..F.........................................        [100%]
+================================== FAILURES ===================================
+______________________ test_mpt_changes_to_molybdopterin ______________________
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_mpt_changes_to_molybdopte0')
+
+    def test_mpt_changes_to_molybdopterin(tmp_path) -> None:
+        """MPT's exact short-name match (5-Methyl-THMPT, corpus 11 / 118: audit-wrong) is replaced by the row the full name
+        names; the wrong row's ids come off."""
+        row = _map(["MPT"], "Sulfur is inserted into molybdopterin (MPT) by MoaD.", tmp_path)["MPT"]
+>       assert _pid(row) == 1491 and _decision(row) == "changed"
+E       AssertionError: assert (282340 == 1491)
+E        +  where 282340 = _pid({'mapped_ids': {'hmdb': 'HMDB0099999', 'pathbank_compound_id': '282340'}, 'mapping_meta': {'candidates': [{'mapped_ids...name': 'molybdopterin', 'source': 'paper_abbreviation_pair'}, ...}, 'name': 'MPT', 'pathbank_compound_id': 282340, ...})
+
+tests\test_vis19_full_name_match.py:159: AssertionError
+____________ test_a_changed_rows_ids_come_off_the_top_level_fields ____________
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_a_changed_rows_ids_come_o0')
+
+    def test_a_changed_rows_ids_come_off_the_top_level_fields(tmp_path) -> None:
+        """An earlier pass / the enrichment wrote the wrong row's ids on the row (corpus 17: alpha-KG carried 6344 ketoprofen
+        glucuronide's HMDB, BioCyc and short name); the writer reads those fields first, so they come off, and so does an
+        enrichment id that disagrees with the chosen row (a KEGG looked up for the abbreviation)."""
+        carried = {"MPT": {"name": "MPT", "pathbank_compound_id": 282340, "short_name": "MPT", "hmdb_id": "HMDB0099999",
+                           "kegg_id": "C99999", "mapped_ids": {"pathbank_compound_id": "282340", "hmdb": "HMDB0099999"}}}
+        row = _map(["MPT"], "Sulfur is inserted into molybdopterin (MPT) by MoaD.", tmp_path, carried)["MPT"]
+>       assert _pid(row) == 1491 and _decision(row) == "changed"
+E       AssertionError: assert (282340 == 1491)
+E        +  where 282340 = _pid({'hmdb_id': 'HMDB0099999', 'kegg_id': 'C99999', 'mapped_ids': {'hmdb': 'HMDB0099999', 'pathbank_compound_id': '282340'..._pathbank_ids': [282340], 'decision': 'kept', 'name': 'molybdopterin', 'source': 'paper_abbreviation_pair'}, ...}, ...})
+
+tests\test_vis19_full_name_match.py:170: AssertionError
+___________ test_dhb_is_refused_when_the_full_name_names_other_rows ___________
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_dhb_is_refused_when_the_f0')
+
+    def test_dhb_is_refused_when_the_full_name_names_other_rows(tmp_path) -> None:
+        """DHB -> Treosulfan (a weak short-name hit, corpus 60's shape); the full name names two other rows and cannot choose
+        between them (a tie): Treosulfan is refused."""
+        row = _map(["DHB"], "EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB).", tmp_path)["DHB"]
+>       assert _pid(row) is None and _decision(row) == "refused"
+E       AssertionError: assert (22765 is None)
+E        +  where 22765 = _pid({'mapped_ids': {'hmdb': 'HMDB0015606', 'pathbank_compound_id': '22765'}, 'mapping_meta': {'candidates': [{'mapped_ids'...-2,3-dihydroxybenzoate', 'source': 'paper_abbreviation_pair'}, ...}, 'name': 'DHB', 'pathbank_compound_id': 22765, ...})
+
+tests\test_vis19_full_name_match.py:190: AssertionError
+_ test_cofactors_keep_their_ids[NADH-The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.-1144-kept] _
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_cofactors_keep_their_ids_2')
+abbr = 'NADH'
+text = 'The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.'
+pid = 1144, decision = 'kept'
+
+    @pytest.mark.parametrize("abbr,text,pid,decision", COFACTORS)
+    def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
+        """Review round 1, F1: an id the abbreviation names strongly (the row's own name / PathBank synonym, or a kept
+        curated short name) is never changed or refused; Schwartz-Hearst's shortest long form makes NADPH read as NADP."""
+        row = _map([abbr], text, tmp_path)[abbr]
+        base = _map([abbr], None, tmp_path)[abbr]
+>       assert _pid(base) == pid and _pid(row) == pid and _decision(row) == decision
+E       AssertionError: assert (1144 == 1144 and 1144 == 1144 and '' == 'kept'
+E        +  where 1144 = _pid({'mapped_ids': {'chebi': 'CHEBI:16908', 'hmdb': 'HMDB0001487', 'kegg': 'C00004', 'pathbank_compound_id': '1144'}, 'map...alized_name', 'confidence': 1.0, 'pathbank_compound_id': 1144, ...}, 'name': 'NADH', 'pathbank_compound_id': 1144, ...})
+E        +  and   1144 = _pid({'mapped_ids': {'chebi': 'CHEBI:16908', 'hmdb': 'HMDB0001487', 'kegg': 'C00004', 'pathbank_compound_id': '1144'}, 'map...alized_name', 'confidence': 1.0, 'pathbank_compound_id': 1144, ...}, 'name': 'NADH', 'pathbank_compound_id': 1144, ...})
+E         
+E         - kept)
+
+tests\test_vis19_full_name_match.py:225: AssertionError
+_ test_cofactors_keep_their_ids[PPi-The synthetase releases inorganic pyrophosphate (PPi) from ATP.-170-kept] _
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_cofactors_keep_their_ids_4')
+abbr = 'PPi'
+text = 'The synthetase releases inorganic pyrophosphate (PPi) from ATP.'
+pid = 170, decision = 'kept'
+
+    @pytest.mark.parametrize("abbr,text,pid,decision", COFACTORS)
+    def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
+        """Review round 1, F1: an id the abbreviation names strongly (the row's own name / PathBank synonym, or a kept
+        curated short name) is never changed or refused; Schwartz-Hearst's shortest long form makes NADPH read as NADP."""
+        row = _map([abbr], text, tmp_path)[abbr]
+        base = _map([abbr], None, tmp_path)[abbr]
+>       assert _pid(base) == pid and _pid(row) == pid and _decision(row) == decision
+E       AssertionError: assert (170 == 170 and 170 == 170 and '' == 'kept'
+E        +  where 170 = _pid({'mapped_ids': {'chebi': 'CHEBI:18361', 'hmdb': 'HMDB0000250', 'kegg': 'C00013', 'pathbank_compound_id': '170'}, 'mapp...ormalized_name', 'confidence': 1.0, 'pathbank_compound_id': 170, ...}, 'name': 'PPi', 'pathbank_compound_id': 170, ...})
+E        +  and   170 = _pid({'mapped_ids': {'chebi': 'CHEBI:18361', 'hmdb': 'HMDB0000250', 'kegg': 'C00013', 'pathbank_compound_id': '170'}, 'mapp...ormalized_name', 'confidence': 1.0, 'pathbank_compound_id': 170, ...}, 'name': 'PPi', 'pathbank_compound_id': 170, ...})
+E         
+E         - kept)
+
+tests\test_vis19_full_name_match.py:225: AssertionError
+_ test_cofactors_keep_their_ids[GSH-The transferase conjugates reduced glutathione (GSH) to the electrophile.-80-confirmed] _
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_cofactors_keep_their_ids_7')
+abbr = 'GSH'
+text = 'The transferase conjugates reduced glutathione (GSH) to the electrophile.'
+pid = 80, decision = 'confirmed'
+
+    @pytest.mark.parametrize("abbr,text,pid,decision", COFACTORS)
+    def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
+        """Review round 1, F1: an id the abbreviation names strongly (the row's own name / PathBank synonym, or a kept
+        curated short name) is never changed or refused; Schwartz-Hearst's shortest long form makes NADPH read as NADP."""
+        row = _map([abbr], text, tmp_path)[abbr]
+        base = _map([abbr], None, tmp_path)[abbr]
+>       assert _pid(base) == pid and _pid(row) == pid and _decision(row) == decision
+E       AssertionError: assert (80 == 80 and 80 == 80 and '' == 'confirmed'
+E        +  where 80 = _pid({'mapped_ids': {'chebi': 'CHEBI:16856', 'hmdb': 'HMDB0000125', 'kegg': 'C00051', 'pathbank_compound_id': '80'}, 'mappi..._normalized_name', 'confidence': 1.0, 'pathbank_compound_id': 80, ...}, 'name': 'GSH', 'pathbank_compound_id': 80, ...})
+E        +  and   80 = _pid({'mapped_ids': {'chebi': 'CHEBI:16856', 'hmdb': 'HMDB0000125', 'kegg': 'C00051', 'pathbank_compound_id': '80'}, 'mappi..._normalized_name', 'confidence': 1.0, 'pathbank_compound_id': 80, ...}, 'name': 'GSH', 'pathbank_compound_id': 80, ...})
+E         
+E         - confirmed)
+
+tests\test_vis19_full_name_match.py:225: AssertionError
+_ test_pi_keeps_the_base_result[Hydrolysis releases inorganic phosphate (Pi).] _
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_pi_keeps_the_base_result_1')
+text = 'Hydrolysis releases inorganic phosphate (Pi).'
+
+    @pytest.mark.parametrize("text", ["The phosphatase releases inorganic phosphate (Pi) from the substrate.",
+                                      "Hydrolysis releases inorganic phosphate (Pi)."])
+    def test_pi_keeps_the_base_result(tmp_path, text) -> None:
+        """Review round 1, F2: "inorganic phosphate" (or a clause the long form runs into) names no PathBank row, so Pi
+        keeps exactly the base result."""
+        row = _map(["Pi"], text, tmp_path)["Pi"]
+        base = _map(["Pi"], None, tmp_path)["Pi"]
+>       assert _decision(row) in ("none", "kept", "confirmed")
+E       AssertionError: assert '' in ('none', 'kept', 'confirmed')
+E        +  where '' = _decision({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:18367', 'hmdb': 'HMDB0001429', 'kegg': 'C00009', 'pat...t_evaluated', 'reason': 'identifier resolution ended ambiguous (ambiguous_exact_name)', 'review_required': True, ...}]})
+
+tests\test_vis19_full_name_match.py:235: AssertionError
+__________ test_a_carried_id_the_full_name_refuses_comes_off_the_row __________
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/r1f1/test_a_carried_id_the_full_nam0')
+
+    def test_a_carried_id_the_full_name_refuses_comes_off_the_row(tmp_path) -> None:
+        """An id an earlier pass wrote onto the row is checked too (Stage 6 trusts a carried id first)."""
+        carried = {"DHB": {"name": "DHB", "pathbank_compound_id": 22765,
+                           "mapped_ids": {"pathbank_compound_id": "22765", "hmdb": "HMDB0015606"}}}
+        row = _map(["DHB"], "EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB).", tmp_path, carried)["DHB"]
+>       assert _pid(row) is None and _decision(row) == "refused"
+E       AssertionError: assert (22765 is None)
+E        +  where 22765 = _pid({'mapped_ids': {'hmdb': 'HMDB0015606', 'pathbank_compound_id': '22765'}, 'mapping_meta': {'candidates': [{'mapped_ids'...-2,3-dihydroxybenzoate', 'source': 'paper_abbreviation_pair'}, ...}, 'name': 'DHB', 'pathbank_compound_id': 22765, ...})
+
+tests\test_vis19_full_name_match.py:257: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis19_full_name_match.py::test_mpt_changes_to_molybdopterin
+FAILED tests/test_vis19_full_name_match.py::test_a_changed_rows_ids_come_off_the_top_level_fields
+FAILED tests/test_vis19_full_name_match.py::test_dhb_is_refused_when_the_full_name_names_other_rows
+FAILED tests/test_vis19_full_name_match.py::test_cofactors_keep_their_ids[NADH-The enzyme oxidizes reduced nicotinamide adenine dinucleotide (NADH) here.-1144-kept]
+FAILED tests/test_vis19_full_name_match.py::test_cofactors_keep_their_ids[PPi-The synthetase releases inorganic pyrophosphate (PPi) from ATP.-170-kept]
+FAILED tests/test_vis19_full_name_match.py::test_cofactors_keep_their_ids[GSH-The transferase conjugates reduced glutathione (GSH) to the electrophile.-80-confirmed]
+FAILED tests/test_vis19_full_name_match.py::test_pi_keeps_the_base_result[Hydrolysis releases inorganic phosphate (Pi).]
+FAILED tests/test_vis19_full_name_match.py::test_a_carried_id_the_full_name_refuses_comes_off_the_row
+8 failed, 57 passed in 1.12s
+EXIT_r1f1=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ df99fd2036c5d42dec661eccd4c78a37731b4d42  [git, worktree dirty=True]
+label                   : vis19-r1f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/focused.sh r1f1 tests/test_vis19_full_name_match.py tests/test_vis18_accurate_fallback.py
+cwd                     : c:\t\vis19
+root PID / process group: 39040 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.78 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  3988:bash.exe, 7488:python.exe, 36588:python.exe, 37792:bash.exe
+descendants terminated  : 4  3988, 7488, 36588, 37792
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/r1f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

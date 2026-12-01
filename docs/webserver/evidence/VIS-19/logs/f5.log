@@ -1,0 +1,33 @@
+HEAD 5d73a168e89562a5cc4e1bad6c401bf8dbf9933d
+T2PW: C:\t\vis19\src\t2pw\__init__.py
+....................................................                     [100%]
+52 passed in 1.18s
+EXIT_f5=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ dc2111ae14a4a5ae0e7d24a04f8df1944084ec3a  [git, worktree dirty=True]
+label                   : vis19-f5
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/focused.sh f5 tests/test_vis19_full_name_match.py tests/test_vis18_accurate_fallback.py
+cwd                     : C:\t\vis19
+root PID / process group: 667532 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.29 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  666352:bash.exe, 666664:bash.exe, 658984:python.exe, 665788:python.exe, 667268:bash.exe, 667492:bash.exe
+descendants terminated  : 6  658984, 665788, 666352, 666664, 667268, 667492
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/f5.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

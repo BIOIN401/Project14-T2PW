@@ -1,0 +1,70 @@
+HEAD ef0c8c65c0659fbd328d14c4dec02ce293c2cba0
+    def test_dhb_and_l_ops_are_refused(tmp_path) -> None:
+        """A full name that confirms neither the id nor any row refuses it: DHB -> Treosulfan (a PathBank synonym "DHB",
+        corpus 60's shape), L-OPS -> Ampelopsin D (an ambiguous short-name tie, corpus 17; PDF spacing "L- O -")."""
+        text = ("EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB). PSP dephosphorylates L- O -phosphoserine (L-OPS) "
+                "to serine.")
+        out = _map(["DHB", "L-OPS"], text, tmp_path)
+        for name in ("DHB", "L-OPS"):
+            row = out[name]
+>           assert _pid(row) is None and _decision(row) == "refused", name
+E           AssertionError: DHB
+E           assert (None is None and 'none' == 'refused'
+E            +  where None = _pid({'mapping_meta': {'candidates': [], 'chosen_rule': 'novel_compound', 'confidence': 0.0, 'full_name': {'abbreviation_pa...not_evaluated', 'reason': 'identifier resolution ended novel (implausible_name_match)', 'review_required': True, ...}]})
+E             
+E             - refused
+E             + none)
+
+tests\test_vis19_full_name_match.py:161: AssertionError
+__________ test_a_carried_id_the_full_name_refuses_comes_off_the_row __________
+
+tmp_path = WindowsPath('C:/t/vis19-work/bt/f1/test_a_carried_id_the_full_nam0')
+
+    def test_a_carried_id_the_full_name_refuses_comes_off_the_row(tmp_path) -> None:
+        """An id an earlier pass wrote onto the row is checked too (Stage 6 trusts a carried id first)."""
+        carried = {"DHB": {"name": "DHB", "pathbank_compound_id": 22765,
+                           "mapped_ids": {"pathbank_compound_id": "22765", "hmdb": "HMDB0015606"}}}
+        row = _map(["DHB"], "EntA oxidises 2,3-dihydro-2,3-dihydroxybenzoate (DHB).", tmp_path, carried)["DHB"]
+>       assert _pid(row) is None and _decision(row) == "refused"
+E       AssertionError: assert (None is None and 'none' == 'refused'
+E        +  where None = _pid({'mapped_ids': {}, 'mapping_meta': {'candidates': [], 'chosen_rule': 'novel_compound', 'confidence': 0.0, 'full_name':..._token), so the identifier was removed (hmdb=HMDB0015606, pathbank_compound_id=22765)', 'review_required': True, ...}]})
+E         
+E         - refused
+E         + none)
+
+tests\test_vis19_full_name_match.py:173: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis19_full_name_match.py::test_glu_in_a_glutamate_text_is_l_glutamate
+FAILED tests/test_vis19_full_name_match.py::test_acp_by_its_full_name - Value...
+FAILED tests/test_vis19_full_name_match.py::test_dhb_and_l_ops_are_refused - ...
+FAILED tests/test_vis19_full_name_match.py::test_a_carried_id_the_full_name_refuses_comes_off_the_row
+4 failed, 46 passed in 2.07s
+EXIT_f1=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 49345d5758d6b7c423b061c36244ae765b110040  [git, worktree dirty=True]
+label                   : vis19-f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis19-work/scripts/focused.sh f1 tests/test_vis19_full_name_match.py tests/test_vis18_accurate_fallback.py
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 629500 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 3.49 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 7  629520:bash.exe, 629544:bash.exe, 629576:mkdir.exe, 629684:bash.exe, 629708:bash.exe, 629716:python.exe, 628776:python.exe
+descendants terminated  : 7  628776, 629520, 629544, 629576, 629684, 629708, 629716
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis19-work/json/f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis19  acquired=True  released=True
+pre-existing (reported, NEVER killed): 13
+================================================
+BW_EXIT=0

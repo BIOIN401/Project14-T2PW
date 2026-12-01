@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "description": "VIS-18 reviewed (our compound name, PathBank compound id) pairs for compound_confirm.confirm_candidate, only for the residue the rules (names, PathBank synonyms from data/pathbank_compound_names.json.gz, short names, ids, InChIKey) cannot reach or get wrong. 'same': confirmed; 'different': refused whatever else agrees. Measured with the rows disabled (docs/webserver/evidence/VIS-18/audit/eval18b_rules_only.txt): the rules alone keep 55 of the 56 right corpus fallback ids and confirm one wrong one; these two rows are exactly those.",
+ "description": "VIS-18 reviewed (our compound name, PathBank compound id) pairs for compound_confirm.confirm_candidate, only for the residue the rules (names, PathBank synonyms from data/pathbank_compound_names.json.gz, short names, ids, InChIKey) cannot reach or get wrong. 'same': confirmed; 'different': refused whatever else agrees. Measured with the rows disabled (docs/webserver/evidence/VIS-18/audit/eval18b_rules_only.txt): the rules alone keep 55 of the 56 right corpus fallback ids and confirm one wrong one; these two rows are exactly those. VIS-19 added two 'different' rows (molybdenum cofactor -> 44506, -> 1491) from its gain eye audit.",
  "rows": [
   {
    "name": "phosphoribosylamine",
@@ -15,6 +15,20 @@
    "pathbank_name": "Menadione",
    "verdict": "different",
    "reason": "PathBank lists 'Menaquinone' as a synonym of menadione (vitamin K3, 2-methyl-1,4-naphthoquinone, no side chain); menaquinones are vitamin K2 (isoprenyl side chain), a different compound. VIS-13 audit: wrong (option (b) kept it). The rules alone confirm it through that PathBank synonym; this row refuses it."
+  },
+  {
+   "name": "molybdenum cofactor",
+   "pathbank_compound_id": 44506,
+   "pathbank_name": "molybdenum cofactor",
+   "verdict": "different",
+   "reason": "VIS-19 eye audit: PathBank row 44506 is named 'molybdenum cofactor' but carries molybdopterin's structure (InChIKey VUKICSJFFDCESC-UHFFFAOYSA-L, the same as 1491 Molybdopterin) and ChEBI 2137, not the Mo-bound cofactor; its ids cannot be confirmed as Moco. The remap A/B (corpus 11 / 118) would otherwise change Moco from 1491 to 44506, a doubtful-to-doubtful change (orchestrator ruling 6)."
+  },
+  {
+   "name": "molybdenum cofactor",
+   "pathbank_compound_id": 1491,
+   "pathbank_name": "Molybdopterin",
+   "verdict": "different",
+   "reason": "VIS-19 eye audit: PathBank lists 'Molybdenum cofactor' and 'Moco' as synonyms of molybdopterin (MPT, the metal-free pterin ligand); the molybdenum cofactor is MPT with molybdenum bound (Mo-MPT), a different compound (the same kind of PathBank synonym error as menaquinone -> menadione). The stored corpus writes no id for Moco (corpus 11 / 118); without this row the full name would add 1491, a gain that cannot be confirmed."
   }
  ]
 }

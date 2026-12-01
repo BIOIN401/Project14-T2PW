@@ -7688,6 +7688,153 @@ def _map_protein_with_strategy(
     )
 
 
+# VIS-19 (PO ruling 3, 2026-11-30): identity is decided by database ids, and an abbreviation is matched on the full name
+# the paper gives it ("glucose (Glu)"); the row's display name stays short.
+_FULL_NAME_CLAUSE = re.compile(
+    r"\b(?:is|are|was|were|been|yield(?:s|ed|ing)?|produc(?:e|es|ed|ing)|convert(?:s|ed|ing)?)\b", re.IGNORECASE
+)
+
+
+def _paper_full_name(name: str, lexicon: Any) -> str:
+    """VIS-19: the full name the paper defines for the abbreviation ``name``: its Schwartz-Hearst "long (ABBR)" pair,
+    only when the paper gives the abbreviation one meaning (``PaperLexicon.pairs``), PDF hyphen spacing closed
+    ("L- O -phosphoserine"). "" when there is none, or the long form is not a name: a clause fragment ("MPT is initially
+    adenylated yielding adenylated MPT"), a cut-off one (")-2-succinyl-..."), over 6 words, or no lower-case word in it
+    ("CoA-SH"). Only an abbreviation-shaped ``name`` is expanded (4 characters at most, or a capital or digit after its
+    first character: Glu, Moco, cPMP, alpha-KG, ManNAc): Schwartz-Hearst also pairs words ("pantetheine (pantethine)"
+    would make pantethine, a different compound, read as pantetheine). A deoxy-prefix pair ("adenosine (dA)": the long
+    form names the nucleoside, the abbreviation its deoxy form) is not a full name."""
+    if lexicon is None or (len(name.strip()) > 4 and not re.search(r"[A-Z0-9]", name.strip()[1:])):
+        return ""
+    from t2pw.pipeline.paper_lexicon import PATTERN_DEOXY_PREFIX, spelling_key  # function-local: layering
+
+    pair = lexicon.pairs.get(spelling_key(name))
+    if not pair or pair[2] == PATTERN_DEOXY_PREFIX:
+        return ""
+    full = re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", pair[1])).strip(" ,;:")
+    if (not full or full[0] in "()" or len(full.split()) > 6 or _FULL_NAME_CLAUSE.search(full)
+            or not re.search(r"[a-z]{4}", full)):
+        return ""
+    return full
+
+
+_ROW_ID_FIELDS = {
+    "hmdb": ("hmdb_id",), "kegg": ("kegg_id",), "chebi": ("chebi_id",), "pubchem": ("pubchem_cid", "pubchem_id"),
+    "cas": ("cas", "cas_id", "cas_number"), "biocyc": ("biocyc_id",), "chemspider": ("chemspider_id",),
+    "drugbank": ("drugbank_id",), "pwc_id": ("pwc_id",), "short_name": ("short_name",),
+    "pathbank_compound_id": ("pathbank_compound_id", "pw_compound_id", "pathwhiz_id", "db_id"),
+}
+
+
+def _clear_row_ids(row: Dict[str, Any], ids: Dict[str, Any], *, keep_equal: bool) -> None:
+    """VIS-19: take one PathBank row's identity off a compound row, in ``mapped_ids`` and the top-level id fields
+    (``hmdb_id``, ``short_name``, ...; the writer reads those first). ``keep_equal=False``: remove the values equal to
+    ``ids`` (a refused row's). ``keep_equal=True``: remove the values of ``ids``' types that differ from them (they
+    disagree with the row the full name chose; enrichment looked the abbreviation up)."""
+    def norm(value: Any) -> str:
+        return re.sub(r"^chebi:", "", str(value or "").strip().casefold())
+
+    def drop(kind: str, value: Any) -> bool:
+        want, have = norm(ids.get(kind)), norm(value)
+        return bool(want and have) and ((have != want) if keep_equal else (have == want))
+
+    row["mapped_ids"] = {k: v for k, v in _safe_dict(row.get("mapped_ids")).items() if not drop(k, v)}
+    for kind, fields in _ROW_ID_FIELDS.items():
+        for field in fields:
+            if field in row and drop(kind, row[field]):
+                row.pop(field)
+
+
+def _apply_full_name(
+    row: Dict[str, Any],
+    result: Dict[str, Any],
+    full_name: str,
+    db: "PathBankDbResolver",
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """VIS-19: judge an abbreviation's PathBank result by the full name the paper gives it. Returns the result to use
+    and a note for ``mapping_meta.full_name``. Decisions:
+    - ``confirmed``: the full name confirms the mapped id (``compound_confirm``): the result is unchanged;
+    - ``kept``: the abbreviation itself names the mapped id strongly (``compound_confirm.abbreviation_strength`` 2: the row's own
+      name or a reviewed row, NADPH 146; or 1, a PathBank synonym / curated short name, Pi 1104, ATP 414, when the full name picks no ONE other row): the result is unchanged, whatever the full
+      name says (review round 1, F1: Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine
+      dinucleotide phosphate (NADPH)" gives NADP's name);
+    - ``added`` / ``changed``: the full name names one PathBank row (``compound_confirm.full_name_choice`` over the
+      abbreviation's own candidates and the full name's exact / synonym rows, or its fuzzy rows when those confirm none):
+      that row is mapped ("glucose (Glu)" -> 77 D-Glucose, never 95 L-glutamate; "acyl carrier protein (ACP)" -> 104621);
+    - ``refused``: the full name confirms OTHER rows but cannot choose one (a tie), and not the weak mapped id: no id,
+      and only the candidates the full name confirms stay (the abbreviation's own agreement no longer counts);
+    - ``none``: nothing to judge, or the full name confirms no row at all (review round 1, F2: "inorganic phosphate (Pi)"
+      names no PathBank row; a long form that names nothing never takes an id away): the result is unchanged. An id this pass cannot see, or a
+      non-PathBank result, is left as it is (``not_checked``).
+    A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
+    so do ids that disagree with the chosen row (``_clear_row_ids``)."""
+    from t2pw.mapping.compound_confirm import abbreviation_strength, confirm_candidate, full_name_choice
+
+    record = {"name": full_name}
+    cands = [c for c in _safe_list(result.get("candidates")) if isinstance(c, dict)]
+    note: Dict[str, Any] = {
+        "name": full_name,
+        "source": "paper_abbreviation_pair",
+        "abbreviation_pathbank_ids": [c.get("pathbank_compound_id") for c in cands][:10],
+    }
+    mapped = result.get("status") == "mapped"
+    w_id = _to_positive_int(result.get("pathbank_compound_id")) if mapped else None
+    w = next((c for c in cands if _to_positive_int(c.get("pathbank_compound_id")) == w_id), None) if w_id else None
+    if mapped and (w is None or str(result.get("source") or "") != "db"):
+        return result, {**note, "decision": "not_checked"}
+    if w is not None and confirm_candidate(record, w):
+        return result, {**note, "decision": "confirmed"}
+    strength = abbreviation_strength(str(row.get("name") or ""), w) if w is not None else 0
+    if strength == 2:
+        return result, {**note, "decision": "kept"}
+    pool = list(cands)
+    for lookup in (db._map_compound_exact_name, db._map_compound_synonym):
+        pool += [c for c in _safe_list(lookup(full_name).get("candidates")) if isinstance(c, dict)]
+    if not any(confirm_candidate(record, c) for c in pool):
+        pool += [c for c in _safe_list(db.map_compound(full_name).get("candidates")) if isinstance(c, dict)]
+    chosen = full_name_choice(full_name, pool)
+    if strength and chosen is None:
+        return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row
+    kept = [c for c in cands if confirm_candidate(record, c)]
+    if chosen is not None:
+        pid = int(chosen["pathbank_compound_id"])
+        new = {
+            "status": "mapped",
+            "provider": "PathBankDB",
+            "source": "db",
+            "mapped_ids": {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": str(pid)},
+            "pathbank_compound_id": pid,
+            "confidence": 1.0,
+            "chosen_rule": "full_name",
+            "candidates": [chosen],
+        }
+        _with_resolution(new, "matched", order_step="full_name")
+        decision = "changed" if w_id else "added"
+    elif not any(confirm_candidate(record, c) for c in pool):
+        return result, {**note, "decision": "none"}
+    elif w_id or len(kept) < len(cands):
+        new = {
+            "status": "unmapped",
+            "reason": "ambiguous" if kept else "full_name_refused",
+            "provider": "PathBankDB",
+            "source": "db",
+            "confidence": 0.0,
+            "chosen_rule": "",
+            "candidates": kept,
+        }
+        _with_resolution(new, "ambiguous" if kept else "unresolved", issue="full_name_refused", order_step="full_name")
+        decision = "refused"
+    else:
+        return result, {**note, "decision": "none"}
+    if w is not None:
+        _clear_row_ids(row, {**_safe_dict(w.get("mapped_ids")), "pathbank_compound_id": w_id, "short_name": w.get("short_name")},
+                       keep_equal=False)
+    if chosen is not None:
+        _clear_row_ids(row, {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": chosen["pathbank_compound_id"],
+                             "short_name": chosen.get("short_name")}, keep_equal=True)
+    return new, {**note, "decision": decision}
+
+
 def _map_compound_with_strategy(
     *,
     id_source: str,
@@ -11977,8 +12124,12 @@ def map_payload(
     allow_structural_cleanup: bool = True,
     mode: ExportMode = DEFAULT_EXPORT_MODE,
     merge_identity_duplicates: bool = False,
+    paper_text: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Resolve every entity in ``payload`` against PathBank/UniProt/ChEBI.
+
+    ``paper_text`` (VIS-19): the run's paper. A compound named by an abbreviation the paper defines ("glucose (Glu)")
+    is then judged by that full name (:func:`_apply_full_name`); ``None``, the default, maps exactly as before.
 
     ``mode`` selects the export policy. ``"research"`` only makes *name handling*
     lenient: a ``:`` in an unhinted entity name stops being read as PathWhiz
@@ -12075,6 +12226,11 @@ def map_payload(
     taxon_memo: Dict[str, Optional[Dict[str, Any]]] = {}
     enzyme_reactions = _enzyme_reaction_signatures(mapped)
     evidence_quotes = _payload_evidence_quotes(mapped)
+    paper_lexicon = None
+    if isinstance(paper_text, str) and paper_text.strip() and db is not None and db.available():
+        from t2pw.pipeline.paper_lexicon import PaperLexicon  # function-local: layering
+
+        paper_lexicon = PaperLexicon(paper_text)
 
     def _identity_context(row: Any, row_name: str, row_organism: str) -> Dict[str, Any]:
         return {
@@ -12795,8 +12951,21 @@ def map_payload(
             }
             _with_resolution(result, "unresolved", issue="compound_row_is_complex")
 
+        full_name = _paper_full_name(name, paper_lexicon) if route["route"] == "compound" else ""
+        full_name_note: Dict[str, Any] = {}
+        if full_name:
+            result, full_name_note = _apply_full_name(compound, result, full_name, db)
+        # The full name's row was confirmed by name or PathBank synonym (compound_confirm), which is stricter than the
+        # lexical name gate: "glutamate" -> L-Glutamic acid shares no token, PDEA's phosphodimethylethanolamine neither.
+        full_name_chosen = full_name_note.get("decision") in ("added", "changed")
+
         compound.setdefault("mapping_meta", {})
         compound["mapping_meta"]["query"] = {"name": name}
+        if full_name:
+            compound["mapping_meta"]["query"]["full_name"] = full_name
+            compound["mapping_meta"]["full_name"] = full_name_note
+        else:
+            compound["mapping_meta"].pop("full_name", None)
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:
             # Repair round 1, B3: a rerouted compound borrows like a protein, so it records
@@ -12818,7 +12987,7 @@ def map_payload(
             if result.get("pathbank_compound_id"):
                 compound["pathbank_compound_id"] = int(result["pathbank_compound_id"])
                 compound["mapping_meta"]["pathbank_compound_id"] = int(result["pathbank_compound_id"])
-            identity_report = _enforce_shipped_identity_names(
+            identity_report = {"rejected": False} if full_name_chosen else _enforce_shipped_identity_names(
                 compound,
                 result,
                 kind=gate_kind,
