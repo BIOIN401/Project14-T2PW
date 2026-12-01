@@ -59,7 +59,15 @@ ROWS = [
     _row(1099, "Coenzyme A", "CoA", "HMDB0001423", "C00010", "1146900", "Coa;Coenzyme a"),
     _row(14804, "(S)-2-Methylbutanoic acid", "SAM", "HMDB0033742", "", "38655"),
     _row(921, "S-Adenosylmethionine", "SAMe", "HMDB0001185", "C00019", "15414", "S-adenosyl-L-methionine;SAM"),
-    _row(109175, "S-Adenosyl-L-methionine", "", "", "", "15414"),  # a non-curated duplicate of 921 (same ChEBI)
+    _row(109175, "S-Adenosyl-L-methionine", "", "", "", "CHEBI:15414 67040"),  # a non-curated duplicate of 921: live PathBank holds TWO ChEBI ids in one cell (VIS-22)
+    # VIS-22: made-up ids (never a real PathBank row). N1: ZQA's short-name row is weak; the full name "zetaquinol amide"
+    # names an id-less duplicate (990022, exact) and a row with ids whose name differs only by a trailing space (990023, fuzzy only).
+    # (N2, a keep-the-base-row rule for shared ids, was dropped in review round 1: different compounds share ids.)
+    _row(990021, "Quux acid", "ZQA", "", "C99001", "99001"),
+    _row(990022, "Zetaquinol amide"),
+    _row(990023, "Zetaquinol amide ", "", "HMDB0099023", "C99023", "99023"),
+    _row(990041, "Quux acid", "ZQB", "", "C99041", "99041"),
+    _row(990042, "Zetaquinol bromide"),
     _row(80, "Glutathione", "GSH", "HMDB0000125", "C00051", "16856", "Gsh;Glutathione;Reduced glutathione"),
 ]
 
@@ -309,3 +317,24 @@ def test_the_full_name_is_one_of_our_names_at_export() -> None:
     rec = {"name": "Glu", "mapping_meta": {"query": {"name": "Glu", "full_name": "glucose"}}}
     assert confirm_candidate(rec, {"pathbank_compound_id": 77, "name": "D-Glucose"})
     assert not confirm_candidate({"name": "Glu"}, {"pathbank_compound_id": 77, "name": "D-Glucose"})
+
+
+# ---- VIS-22: N1 (an id-less duplicate row is not taken when a row with ids has the name) and N2 (a duplicate of the
+# ---- mapped row does not overrule it). The ids are made up.
+
+def test_vis22_an_idless_row_gives_way_to_a_row_with_ids(tmp_path) -> None:
+    row = _map(["ZQA"], "The enzyme makes zetaquinol amide (ZQA) from quux.", tmp_path)["ZQA"]
+    assert _pid(row) == 990023 and _decision(row) == "changed", (_pid(row), _decision(row))
+
+
+def test_vis22_an_idless_row_stays_when_nothing_has_ids(tmp_path) -> None:
+    row = _map(["ZQB"], "The enzyme makes zetaquinol bromide (ZQB) from quux.", tmp_path)["ZQB"]
+    assert _pid(row) == 990042 and _decision(row) == "changed", (_pid(row), _decision(row))
+
+
+def test_vis22_a_cell_with_two_ids_counts_both() -> None:
+    """VIS-22: row 109175 holds "CHEBI:15414 67040" in one cell: both are ids (so it is 921's duplicate through F4);
+    a bare word without a digit ("CHEBI 15414" has the token "CHEBI") is no id."""
+    from t2pw.mapping.compound_confirm import _row_ids
+    assert _row_ids({"mapped_ids": {"chebi": "CHEBI:15414 67040"}}) == {("chebi", "15414"), ("chebi", "67040")}
+    assert _row_ids({"mapped_ids": {"chebi": "CHEBI 15414"}}) == {("chebi", "15414")}

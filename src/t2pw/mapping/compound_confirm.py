@@ -259,6 +259,17 @@ def abbreviation_strength(abbreviation: str, candidate: Dict[str, Any]) -> int:
     return 1 if why == "short-name" and pid in (_short_name_lists() or {}).get("curated", frozenset()) else 0
 
 
+def _row_ids(c: Dict[str, Any]) -> set:
+    ids = c.get("mapped_ids") if isinstance(c.get("mapped_ids"), dict) else {}
+    # a PathBank id cell may hold several ids ("CHEBI:15414 67040", row 109175): each token with a digit is one id (a bare word such as CHEBI is none)
+    return {(k, _plain_id(t)) for k in _ID_TYPES for t in re.split(r"[\s;,|]+", str(ids.get(k) or "")) if re.search(r"\d", _plain_id(t))}
+
+
+def has_database_id(c: Dict[str, Any]) -> bool:
+    """VIS-22: the candidate row carries a KEGG / ChEBI / HMDB id."""
+    return bool(_row_ids(c))
+
+
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
     confirms for the full name count; a non-curated row that shares a KEGG / ChEBI id with a curated one drops out (its
@@ -275,8 +286,7 @@ def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Option
             by_id[pid] = c
 
     def shared(pid: int) -> set:
-        ids = by_id[pid].get("mapped_ids") if isinstance(by_id[pid].get("mapped_ids"), dict) else {}
-        return {(k, _plain_id(ids.get(k))) for k in ("kegg", "chebi") if _plain_id(ids.get(k))}
+        return {x for x in _row_ids(by_id[pid]) if x[0] in ("kegg", "chebi")}
 
     # Review round 1 (F4): a non-curated row sharing a KEGG / ChEBI id with a curated one is that row's duplicate
     # (104603 "Dimethylallyl diphosphate " / 874; 109175 S-Adenosyl-L-methionine / 921): the curated row stands for both.
