@@ -5,6 +5,8 @@ means ("glucose" for Glu), the label may stay short. Branch `vis/full-name-match
 webserver/refactor `ef0c8c65` (includes VIS-18). Design: `evidence/VIS-19/DESIGN.md` (copied from `C:/t/vis19-design`).
 Working files `C:/t/vis19-work/`. Evidence `docs/webserver/evidence/VIS-19/`.
 
+**Review round 1 (section 8) supersedes the decisions below where they differ; its code (`d4ab072f`) is committed but NOT yet tested (RAM: no job got the 4 GB floor in 120 minutes).**
+
 **Summary.** With the run's paper text (server path), an abbreviation the paper defines is matched on its full name,
 judged by VIS-18's confirmation step; no paper text maps exactly as before. Remap replay of the 97-PWML corpus + 9
 showcases through real `map_payload` on base `ef0c8c65` and head, same DB answers: 104 PWMLs on both sides, 94
@@ -293,3 +295,46 @@ eye-audited, an unconfirmable gain not written; (6) no doubtful -> doubtful chan
    (`vis19-related`, log `C:/t/vis19-work/logs/related.log`). Options: (a) the reviewer reads that log when it lands
    (expected: the same 4 fail at base); (b) block the merge until it lands. Recommendation: (b): it costs one queued
    job (under a minute of test time once RAM allows).
+
+## 8. Review round 1 fixes (verdict CHANGES_REQUESTED; code `d4ab072f`, tests `0f2f2f46`)
+
+Review: `C:/t/rev-vis19-out/REVIEW.md` (ws-reviewer). Where this section and sections 1-7 differ, this section holds.
+
+**F1 [blocking] cofactors defined loosely lost or changed their id.** "reduced nicotinamide adenine dinucleotide
+phosphate (NADPH)": Schwartz-Hearst keeps the shortest long form, so NADPH's full name became NADP's name and 146 NADPH was
+changed to 143 NADP (or refused on a tie). Fix: before anything else, if the abbreviation itself names the mapped id
+strongly (VIS-18 `confirm_candidate({"name": abbreviation}, row)`: the row's own name, a PathBank synonym, or a short name
+the VIS-13/16 keep rule keeps), the result is kept as it is (decision `kept`). Only a weak id (a short-name hit on a row
+that does not list it and is not curated: SAM -> 14804, alpha-KG -> 6344, DHB -> Treosulfan), an ambiguous tie, or no id
+can be changed or refused.
+
+**F2 [blocking] refusal when the full name names nothing.** "The phosphatase releases inorganic phosphate (Pi)": the
+long form confirms no PathBank row, which emptied Pi's candidates. Fix: refuse only when the full name confirms at least
+one row in the pool (the abbreviation's candidates, the full name's exact / synonym / fuzzy rows) and the mapped id is not
+one of them; a full name that confirms no row leaves the base result unchanged (decision `none`; RESULT question 8,
+option chosen). PMEA and CDG now keep the base result (VIS-13 / VIS-18 judge them at export, as before VIS-19).
+
+**F3 [blocking, process] the 4 related failures, base vs head.** Not measured yet. The base-vs-head job `vis19-related` (`scripts/related_ab.sh`: the related set on `C:/t/vis19` and on the base worktree `C:/t/vis19-base` at `ef0c8c65`, `-rf` failure lines) has been queued since 03:35 and never got the lock (free RAM 1-3 GB against the 4 GB floor). It stays queued; log `C:/t/vis19-work/logs/related.log`. Until it lands the 4 failures are unclassified: a failure new on head is blocking.
+
+**F4 [note] duplicate rows.** `full_name_choice` now drops a non-curated candidate that shares a KEGG or ChEBI id with a
+curated one (its duplicate): DMAPP corpus/123 -> 874 (not 104603); "S-adenosyl-L-methionine" -> 921 (not 109175).
+
+**F5 [note] the Moco rows apply with or without paper text.** The two reviewed `different` rows (molybdenum cofactor ->
+44506 / 1491) are read by `confirm_candidate` on every path: any record whose name or synonym is "molybdenum cofactor"
+(or, with paper text, whose full name is) is refused 44506 / 1491. So "no paper text: byte-identical" holds for
+`map_payload`, not for the export: an export of a record named "molybdenum cofactor" with a fallback to 1491 / 44506
+writes no PathBank id now. The stored corpus has no such record (VIS-18 head replay: no 1491 / 44506 compound). Q6
+stays open (44506's ChEBI 2137 / InChIKey and 57878 as Moco's row were not re-checked against the live DB).
+
+**F8 [note] reviewer's cofactor probe.** Queued (`vis19-revprobe`, `scripts/revprobe.sh` on the head tree, output `C:/t/vis19-work/out/revprobe_head.txt`); not measured: queued at 06:17, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/revprobe.log`.
+
+**F9 [note]** from round 1 on, code, tests and data are in separate commits (`d4ab072f` code, `0f2f2f46` tests; no data
+change this round).
+
+**F10 [note]** a deoxy-prefix pair ("adenosine (dA)") is not a full name (test).
+
+**Focused tests (`r1f1`):** `tests/test_vis19_full_name_match.py` now 28 tests (new: 8 cofactor cases NADPH x2 / NADH / NADP+ / PPi / ATP / CoA / GSH, Pi x2, SAM (weak short-name row -> 921, duplicate 109175 dropped), a full name with no row takes nothing away (L-OPS), DHB refused only when the full name names other rows, the deoxy pair). Run `r1f1` not measured: queued at 06:16, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/r1f1.log`.
+
+**Remap replay, head re-run (`remap-r1`, base unchanged):** head re-archived at `d4ab072f`, base and DB memo unchanged; `remap-r1` not measured: queued at 06:31, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/remap-r1.log`. Expected by code reading, not measured: PMEA keeps 9193 and CDG keeps its candidates (base result; VIS-18 / VIS-13 judge them at export as before), Moco unchanged (the reviewed rows refuse 1491 at export through the full name), DMAPP corpus/123 -> 874 instead of 104603, the other gains as in section 3.
+
+**Gates (`chain2`):** `chain2` (`scripts/chain19.sh`: focused, related, all `test_pwml_*`, suite2) not measured: queued at 06:31, still waiting on the 4 GB free-RAM floor at 08:31 (free RAM 1 GB all round, the user's own apps); the job stays queued, log `C:/t/vis19-work/logs/chain2.log`. **No round-1 code has been tested yet; the 120-minute limit for suite2 passed at 08:31.**
