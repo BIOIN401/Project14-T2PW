@@ -59,7 +59,7 @@ ROWS = [
     _row(1099, "Coenzyme A", "CoA", "HMDB0001423", "C00010", "1146900", "Coa;Coenzyme a"),
     _row(14804, "(S)-2-Methylbutanoic acid", "SAM", "HMDB0033742", "", "38655"),
     _row(921, "S-Adenosylmethionine", "SAMe", "HMDB0001185", "C00019", "15414", "S-adenosyl-L-methionine;SAM"),
-    _row(109175, "S-Adenosyl-L-methionine", "", "", "", "15414"),  # a non-curated duplicate of 921 (same ChEBI)
+    _row(109175, "S-Adenosyl-L-methionine", "", "", "", "CHEBI:15414 67040"),  # a non-curated duplicate of 921: live PathBank holds TWO ChEBI ids in one cell (VIS-22)
     # VIS-22: made-up ids (never a real PathBank row). N1: ZQA's short-name row is weak; the full name "zetaquinol amide"
     # names an id-less duplicate (990022, exact) and a row with ids whose name differs only by a trailing space (990023, fuzzy only). N2: QZT's weak row
     # 990031 and the row the full name names (990032) share a KEGG id (duplicates).
@@ -337,3 +337,11 @@ def test_vis22_an_idless_row_stays_when_nothing_has_ids(tmp_path) -> None:
 def test_vis22_the_chosen_row_that_duplicates_the_mapped_row_keeps_the_mapped_row(tmp_path) -> None:
     row = _map(["QZT"], "The enzyme uses quuxzeta tartrate (QZT) as the donor.", tmp_path)["QZT"]
     assert _pid(row) == 990031 and _decision(row) == "kept", (_pid(row), _decision(row))
+
+
+def test_vis22_a_cell_with_two_ids_counts_both() -> None:
+    """VIS-22: row 109175 holds "CHEBI:15414 67040" in one cell; sharing 15414 with 921 makes it 921's duplicate."""
+    from t2pw.mapping.compound_confirm import shares_kegg_or_chebi
+    a = {"mapped_ids": {"chebi": "CHEBI:15414 67040"}}
+    assert shares_kegg_or_chebi(a, {"mapped_ids": {"chebi": "CHEBI:15414", "kegg": "C00019"}})
+    assert not shares_kegg_or_chebi(a, {"mapped_ids": {"chebi": "CHEBI:15415"}})
