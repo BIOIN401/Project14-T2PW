@@ -61,17 +61,21 @@ def name_variants(value: Any) -> List[str]:
 
 _ACID = re.compile(r"(ate|ic acid)$")
 _ALPHA = re.compile(r"^(?:α|alpha)-")
+_PARA = re.compile(r"^p-")  # lower-case only: "P-" is not para (and "m-" can mean meso, "o-"/"O-" an O-substituent)
+_P_SUFFIX = re.compile(r"[- ]p$")
 
 
-def _acid_spellings(name: str) -> List[str]:
-    """An acid name's other spellings: "alpha-X" / "2-X" (the alpha carbon of a carboxylic acid is C2) and "keto" /
-    "oxo" (the same C=O group): alpha-ketopantoate = 2-ketopantoate = 2-oxopantoate."""
-    text = name.casefold().strip()
-    if not _ACID.search(text):
-        return []
-    forms = {text, _ALPHA.sub("2-", text)}
-    forms |= {f.replace("keto", "oxo") for f in forms} | {f.replace("oxo", "keto") for f in forms}
-    return sorted(forms - {text})
+def _spellings(name: str) -> List[str]:
+    """A name and its equivalent spellings: for an acid name "alpha-X" / "2-X" (the alpha carbon of a carboxylic acid is
+    C2) and "keto" / "oxo" (the same C=O group): alpha-ketopantoate = 2-ketopantoate = 2-oxopantoate; a leading "p-"
+    (para) / "4-": p-coumaroyl-CoA = 4-coumaroyl-CoA; PathBank's trailing "-P" / "-phosphate"."""
+    text = name.strip()
+    forms = {text, _PARA.sub("4-", text)}
+    forms |= {_P_SUFFIX.sub("-phosphate", f.casefold()) for f in forms}
+    if _ACID.search(text.casefold()):
+        forms |= {_ALPHA.sub("2-", f.casefold()) for f in forms}
+        forms |= {f.casefold().replace("keto", "oxo") for f in forms} | {f.casefold().replace("oxo", "keto") for f in forms}
+    return sorted(forms)
 
 
 def _split_names(value: Any) -> List[str]:
@@ -139,11 +143,9 @@ def confirm_candidate(record: Dict[str, Any], candidate: Dict[str, Any]) -> Opti
     if any(r and r["verdict"] == "different" for r in reviewed):
         return None
     theirs = [candidate.get("name")] + _split_names(candidate.get("synonyms"))
-    theirs = [t for t in theirs if isinstance(t, str) and t.strip()]
-    for o in ours:
-        for spelling in [o] + _acid_spellings(o):
-            if any(same_compound_name(spelling, t) for t in theirs):
-                return "name"
+    theirs = {f for t in theirs if isinstance(t, str) and t.strip() for f in _spellings(t)}
+    if any(same_compound_name(f, t) for o in ours for f in _spellings(o) for t in theirs):
+        return "name"
     held = _record_ids(record)
     cand_ids = candidate.get("mapped_ids") if isinstance(candidate.get("mapped_ids"), dict) else {}
     for kind in _ID_TYPES:

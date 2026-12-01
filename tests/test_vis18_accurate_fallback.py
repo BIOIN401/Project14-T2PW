@@ -58,6 +58,8 @@ WRONG = [
     ("compound 2", 12406, "Endrin", {"chebi": "CHEBI:165416", "hmdb": "HMDB0031211"}, {"kegg": "C03122", "chebi": "5611"}),
     ("tubercidin", 41481, "S-Tubercidinylhomocysteine", {}, {"chebi": "48267"}),
     ("calycosin", 19661, "Calycosin 7-galactoside", {"hmdb": "HMDB0038821"}, {"kegg": "C01562", "chebi": "17793"}),
+    ("alanine", 40, "β-Alanine", {"kegg": "C00099", "hmdb": "HMDB0000056"}, {}),  # corpus 13 (SBML only): a synonym tie
+    ("hexadecenal", 16618, "Phytal", {"hmdb": "HMDB0035654"}, {"kegg": "C06123", "chebi": "17585"}),  # corpus 115
 ]
 RIGHT = [
     ("isochorismate", 40741, "isochorismate", {"kegg": "C00885", "chebi": "CHEBI:29780"}, {"kegg": "C00885", "chebi": "29780"}),
@@ -66,6 +68,9 @@ RIGHT = [
     ("2,3-dihydro-2,3-dihydroxybenzoate (DHB)", 40770, "(2S,3S)-2,3-dihydroxy-2,3-dihydrobenzoate",
      {"kegg": "C04171", "chebi": "CHEBI:15941"}, {}),  # reviewed (the long part)
     ("UDP", 201, "Uridine 5'-diphosphate", {"kegg": "C00015", "hmdb": "HMDB0000295"}, {}),  # reviewed
+    ("CoA", 1099, "Coenzyme A", {"kegg": "C00010", "hmdb": "HMDB0001423"}, {}),  # reviewed (corpus 75, SBML only)
+    ("p-coumaroyl-CoA", 41476, "4-Coumaroyl-CoA", {"chebi": "CHEBI:15499"}, {}),  # para = 4- (corpus 112, SBML only)
+    ("3,4-dihydroxy-2-butanone-4-phosphate (DHBP)", 41129, "3,4-Dihydroxy-2-butanone-4-P", {"chebi": "CHEBI:50606"}, {}),  # -P
 ]
 
 
@@ -133,6 +138,8 @@ def test_new_run_candidates_confirm_by_pathbank_synonyms(no_reviewed_rows) -> No
     assert compound_confirm.confirm_candidate({"name": "α-ketopantoate"}, {"name": "2-dehydropantoate"}) is None  # stored shape
     assert compound_confirm.confirm_candidate({"name": "beta-alanine"}, {"name": "alanine"}) is None
     assert compound_confirm.confirm_candidate({"name": "alpha-alanine"}, {"name": "2-alanine"}) is None  # not an acid name
+    assert compound_confirm.confirm_candidate({"name": "O-acetylserine"}, {"name": "2-acetylserine"}) is None  # O- is not ortho
+    assert compound_confirm.confirm_candidate({"name": "m-DAP"}, {"name": "3-DAP"}) is None  # m- can be meso
 
 
 def test_a_reviewed_different_row_refuses_even_a_synonym_match() -> None:
