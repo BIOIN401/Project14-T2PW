@@ -45,3 +45,21 @@ Removed, by kind: PubChem CID 254 rdf (+136 `t2pw:id`; KEGG SIDs, incl. heme 333
 ## 6. Gates (code `99f0705c`, head `08fb0ae7` = evidence commit, clean tree, `chain17`, BW_EXIT=0, 0 survivors)
 
 Focused (new + VIS-13/15/16 + writer + clean-model SBML + render) 141 passed; process_normalizer (build_sbml) 49; SMOKE 511; golden seams 2 / 8 / 4 / 24; equivalence run 8 / app-vs-service 14 / default 6; vision 370 + 1 skip; web 85. No existing test or fixture edited; no pin moved. Log `evidence/VIS-17/logs/chain17.log`.
+
+## Review verdict and merge (orchestrator, 2026-11-30)
+
+- An independent ws-reviewer (opus) gave `cd8ba277` **APPROVE WITH NOTES** in one round.
+- The reviewer re-ran the A/B from a `git archive` of `99f0705c` through the queue (BW_EXIT 0, 0 survivors). This closes F4: the implementer's A/B had run on an uncommitted tree.
+  - PWML: 97/97 corpus files are byte-identical.
+  - SBML: all 304 files match.
+  - Removals: all 434 non-species-id removals were re-derived. 371 are KEGG SIDs and 63 are refused-row ids; none is an id the guard keeps.
+  - Reverse check: no SID or refused-row id is left in any head SBML.
+  - Integrity: 0 dangling species references, 0 duplicate species ids.
+- Merged as `2061c993` = webserver/refactor `bad46d27` + `vis/sbml-id-guards` `cd8ba277`, with no conflicts.
+  - `git diff 08fb0ae7 2061c993 -- . ':!docs'` is empty, so the merged code equals the tested tree: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370 + 1 skipped, web 85, BW_EXIT 0, 0 survivors.
+- Reviewer notes (follow-ups, not blocking):
+  - F1: `compound_id_guards._pathbank_id` re-implements the writer's `first_int` closure. It differs on edge inputs such as "41234.0" and 0. Fix: move `first_int` to module level and import it.
+  - F2: the 29000+ local-id counter for refused compounds, like the existing 20000+ one, sits inside real PathBank compound-id space. This is a PO question.
+  - F3: 116 of the 445 removals sit in corpus runs whose PWML export fails on both sides. The reviewer's guard re-derivation covers them.
+  - F5: rows that shared only a refused id or SID are no longer merged by `_dedupe_entity_rows`. This is a correction, with 0 cases in the corpus.
+  - F6: `layer_elems` provenance (`dbvalue`, `conflict`, `suggestion`, `candidate`) is not guarded. Open question 2 stands.
