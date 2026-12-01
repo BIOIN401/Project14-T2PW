@@ -61,7 +61,7 @@ ROWS = [
     _row(921, "S-Adenosylmethionine", "SAMe", "HMDB0001185", "C00019", "15414", "S-adenosyl-L-methionine;SAM"),
     _row(109175, "S-Adenosyl-L-methionine", "", "", "", "CHEBI:15414 67040"),  # a non-curated duplicate of 921: live PathBank holds TWO ChEBI ids in one cell (VIS-22)
     # VIS-22: made-up ids (never a real PathBank row). N1: ZQA's short-name row is weak; the full name "zetaquinol amide"
-    # names an id-less duplicate (990022, exact) and a row with ids whose name differs only by a trailing space (990023, fuzzy only). N2: QZT's weak row
+    # names an id-less duplicate (990022, exact) and a row with ids whose name differs only by a trailing space (990023, fuzzy only).
     # (N2, a keep-the-base-row rule for shared ids, was dropped in review round 1: different compounds share ids.)
     _row(990021, "Quux acid", "ZQA", "", "C99001", "99001"),
     _row(990022, "Zetaquinol amide"),
