@@ -343,20 +343,24 @@ def big_from_run(run_dir, *, paper_meta: Optional[Dict[str, Any]] = None) -> Dic
 def grounded_ids(row: Dict[str, Any]) -> set:
     # VIS-20: no id the PWML writer refuses for this compound counts as grounding it.
     from t2pw.pwml.compound_id_guards import _KEYS, REFUSED_FLAG, _pathbank_id, clean_compound_row
-    from t2pw.pwml.ir import _entity_record
+    from t2pw.pwml.ir import _entity_record, _to_int
 
     orig = row
     try:
         row = clean_compound_row(orig)
-    except Exception:  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
+    except (TypeError, AttributeError, KeyError, ValueError):  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
         return set()
     refused = bool(row.get(REFUSED_FLAG))
     # VIS-21: hide only the refused PathBank id, not an unrelated one a mapped_ids key may carry
-    pid = str(_pathbank_id(_entity_record(orig, "cmp_1", _KEYS, "pathbank_compound_id"))) if refused else None
+    pid = _pathbank_id(_entity_record(orig, "cmp_1", _KEYS, "pathbank_compound_id")) if refused else None
+
+    def _other_pathbank_id(v) -> bool:  # fail closed: kept only if it parses (prefix stripped) to a different int
+        n = _to_int(str(v).rsplit(":", 1)[-1])
+        return n is not None and pid is not None and n != pid
     pairs = [(f, row.get(f)) for f in ID_FIELDS]
     if isinstance(row.get("mapped_ids"), dict):
         pairs += [(k, v) for k, v in row["mapped_ids"].items()
-                  if not (refused and k in _KEYS and str(v).strip() == pid)]
+                  if not (refused and k in _KEYS and not _other_pathbank_id(v))]
     out = set()
     for field, value in pairs:
         ns = ID_FIELDS.get(field, field).lower()

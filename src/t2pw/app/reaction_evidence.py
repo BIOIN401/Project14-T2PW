@@ -515,7 +515,7 @@ def _mapping(name: str, entity: Mapping[str, Any], borrowed: str = "") -> str:
 
     try:
         entity = clean_compound_row(dict(entity))
-    except Exception:  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
+    except (TypeError, AttributeError, KeyError, ValueError):  # VIS-21: a row the guard cannot read shows no ids (fail closed, never the raw row's)
         entity = {k: v for k, v in entity.items() if k not in _ID_FIELDS}
     ids = [f"{key}={_text(entity[key])}" for key in _ID_FIELDS if _text(entity.get(key))]
     parts.append(", ".join(ids) or "no identifier recorded")

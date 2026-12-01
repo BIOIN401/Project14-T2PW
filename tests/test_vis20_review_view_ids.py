@@ -54,6 +54,7 @@ def _bad_row() -> dict:
 
 
 def test_a_row_the_guard_cannot_read_shows_no_ids_and_does_not_raise() -> None:
+    """VIS-21 F2."""
     row = _with_top_level_ids(_bad_row())
     assert grounded_ids(row) == set()
     text = _mapping("noreugenin", row)
@@ -62,8 +63,31 @@ def test_a_row_the_guard_cannot_read_shows_no_ids_and_does_not_raise() -> None:
 
 
 def test_only_the_refused_pathbank_id_is_hidden_from_mapped_ids() -> None:
+    """VIS-21 F1."""
     row = _amb(*NOREUGENIN)
     row["mapped_ids"]["pathbank_compound_id"] = "99999"
     ids = grounded_ids(row)
     assert ("pathbank_compound", "99999") in ids and not any(v == "21430" for _, v in ids)
     assert ("kegg", "c20462") in ids
+
+
+import pytest
+
+
+@pytest.mark.parametrize("key", ["pathbank_compound_id", "pw_compound_id", "pathwhiz_id"])
+@pytest.mark.parametrize("spelling", ["pathbank_compound:21430", "PATHBANK_COMPOUND:21430", "21430.0", 21430.0, "021430",
+                                      "PW_C021430", 21430, " 21430 "])
+def test_vis21_every_spelling_of_the_refused_id_stays_hidden(key: str, spelling) -> None:
+    """VIS-21 review F1: a refused id hidden in any spelling, under any PathBank key; an unparsable value fails closed."""
+    row = _amb(*NOREUGENIN)
+    row["mapped_ids"][key] = spelling
+    ids = grounded_ids(row)
+    assert not any("21430" in v for _, v in ids), ids
+    assert ("kegg", "c20462") in ids
+
+
+def test_vis21_a_different_pathbank_id_in_another_spelling_still_shows() -> None:
+    """VIS-21 review F1: the narrowing keeps a parsable id that differs from the refused one."""
+    row = _amb(*NOREUGENIN)
+    row["mapped_ids"]["pathbank_compound_id"] = "pathbank_compound:99999"
+    assert ("pathbank_compound", "99999") in grounded_ids(row)
