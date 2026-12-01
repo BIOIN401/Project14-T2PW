@@ -7754,8 +7754,8 @@ def _apply_full_name(
     """VIS-19: judge an abbreviation's PathBank result by the full name the paper gives it. Returns the result to use
     and a note for ``mapping_meta.full_name``. Decisions:
     - ``confirmed``: the full name confirms the mapped id (``compound_confirm``): the result is unchanged;
-    - ``kept``: the abbreviation itself names the mapped id strongly (one of the row's own names / PathBank synonyms, or a
-      short name the VIS-13/16 keep rule keeps: NADPH 146, Pi 1104, ATP 414): the result is unchanged, whatever the full
+    - ``kept``: the abbreviation itself names the mapped id strongly (``compound_confirm.abbreviation_strength`` 2: the row's own
+      name or a reviewed row, NADPH 146; or 1, a PathBank synonym / curated short name, Pi 1104, ATP 414, when the full name picks no ONE other row): the result is unchanged, whatever the full
       name says (review round 1, F1: Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine
       dinucleotide phosphate (NADPH)" gives NADP's name);
     - ``added`` / ``changed``: the full name names one PathBank row (``compound_confirm.full_name_choice`` over the
@@ -7768,7 +7768,7 @@ def _apply_full_name(
       non-PathBank result, is left as it is (``not_checked``).
     A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
     so do ids that disagree with the chosen row (``_clear_row_ids``)."""
-    from t2pw.mapping.compound_confirm import confirm_candidate, full_name_choice
+    from t2pw.mapping.compound_confirm import abbreviation_strength, confirm_candidate, full_name_choice
 
     record = {"name": full_name}
     cands = [c for c in _safe_list(result.get("candidates")) if isinstance(c, dict)]
@@ -7784,7 +7784,8 @@ def _apply_full_name(
         return result, {**note, "decision": "not_checked"}
     if w is not None and confirm_candidate(record, w):
         return result, {**note, "decision": "confirmed"}
-    if w is not None and confirm_candidate({"name": str(row.get("name") or "")}, w):
+    strength = abbreviation_strength(str(row.get("name") or ""), w) if w is not None else 0
+    if strength == 2:
         return result, {**note, "decision": "kept"}
     pool = list(cands)
     for lookup in (db._map_compound_exact_name, db._map_compound_synonym):
@@ -7792,6 +7793,8 @@ def _apply_full_name(
     if not any(confirm_candidate(record, c) for c in pool):
         pool += [c for c in _safe_list(db.map_compound(full_name).get("candidates")) if isinstance(c, dict)]
     chosen = full_name_choice(full_name, pool)
+    if strength and chosen is None:
+        return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row
     kept = [c for c in cands if confirm_candidate(record, c)]
     if chosen is not None:
         pid = int(chosen["pathbank_compound_id"])

@@ -244,6 +244,21 @@ def confirm_candidate(record: Dict[str, Any], candidate: Dict[str, Any]) -> Opti
     return None
 
 
+def abbreviation_strength(abbreviation: str, candidate: Dict[str, Any]) -> int:
+    """VIS-19 review round 1 (F1): how strongly the abbreviation itself names the row. 2: its own name or a reviewed
+    ``same`` row (NADPH 146, PPi 170): never changed by a full name. 1: a PathBank synonym, or its short name on a row
+    PathBank's curated pathways draw (Pi 1104, ATP 414): kept unless the full name picks ONE other row (DHB is a synonym of
+    22765 Treosulfan, "2,3-dihydroxybenzoate (DHB)" names another row). 0: a short-name hit on a non-curated row (SAM ->
+    14804, MPT -> 282340): the full name may change or refuse it."""
+    why = confirm_candidate({"name": abbreviation}, candidate)
+    if why in ("name", "reviewed"):
+        return 2
+    if why == "pathbank-synonym":
+        return 1
+    pid = _to_int(candidate.get("pathbank_compound_id"))
+    return 1 if why == "short-name" and pid in (_short_name_lists() or {}).get("curated", frozenset()) else 0
+
+
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
     confirms for the full name count; a non-curated row that shares a KEGG / ChEBI id with a curated one drops out (its
