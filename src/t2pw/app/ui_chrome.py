@@ -364,7 +364,7 @@ def render_top_nav(
         f"""
         <header class="t2pw-topnav" role="banner">
           <a class="t2pw-topnav__brand" href="/" title="Home">
-            T2PW<span>Text to PathWhiz</span>
+            T2PW<span>Text to Pathways</span>
           </a>
           <input type="checkbox" id="t2pw-nav-cb" class="t2pw-nav-cb" aria-hidden="true">
           <label for="t2pw-nav-cb" class="t2pw-nav-burger" aria-label="Open menu">
@@ -387,12 +387,11 @@ def render_landing_hero() -> None:
         """
         <section class="t2pw-hero" aria-label="T2PW">
           <div class="t2pw-hero__inner">
-            <p class="eyebrow">Text to PathWhiz</p>
+            <p class="eyebrow">Text to Pathways</p>
             <h1>T2PW</h1>
             <p class="expand">
               <span class="t">T</span>ext to
-              <span class="p">P</span>ath
-              <span class="w">W</span>hiz
+              <span class="p">P</span>athways
             </p>
             <p class="lead">
               Turn pathway descriptions from the literature into draft PathWhiz PWML —

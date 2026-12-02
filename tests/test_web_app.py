@@ -100,7 +100,7 @@ def site(tmp_path):
 
 
 def test_each_public_page_renders(site):
-    for path, needle in (("/", "Text to PathWhiz"), ("/submit", "Build a pathway"),
+    for path, needle in (("/", "Text to Pathways"), ("/submit", "Build a pathway"),
                          ("/history", "Submission history"), ("/examples", "Examples"),
                          ("/help", "Help"), ("/about", "How to cite")):
         r = site.client.get(path)

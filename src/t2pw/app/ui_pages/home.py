@@ -24,7 +24,7 @@ st.markdown(
     <div class="t2pw-intro">
       <h2>About Text to Pathways</h2>
       <p>
-        T2PW (Text to PathWhiz) reads scientific papers and drafts a metabolic or
+        T2PW (Text to Pathways) reads scientific papers and drafts a metabolic or
         signalling pathway in PWML, the file format PathWhiz uses. Give a pathway
         description or PDF files; the pipeline returns a draft for a curator to review.
       </p>
