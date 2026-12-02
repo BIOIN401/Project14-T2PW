@@ -33,3 +33,18 @@ First focused run included tests/test_c055_rag_loop_wiring.py (AppTest file): it
 
 ## Open questions
 None blocking. Optional: if repeated re-requests of closed-access papers become a rate-limit concern on the public server, a short-TTL negative cache (e.g. 1 hour) would bound it. Cost: ~15 lines and a clock-dependent test; benefit: fewer requests. Not done.
+
+
+## Review verdict and merge (orchestrator, 2026-12-01)
+
+- **Review** (ws-reviewer opus/high, head `b6664a7e`, code `ee836eab`): **APPROVE WITH NOTES**, nothing blocking. The reviewer has no write access, so its verdict is recorded here.
+  - F1: correct. Also, `refresh=True` with a failed fetch no longer overwrites a good entry with "".
+  - F2 (follow-up, pre-existing): any non-empty HTTP 200 body (a maintenance page, or an XML shell with only title and abstract) is still cached. Accepting text only when the XML has a `<body>` needs its own no-regression check.
+  - F3: during an outage each uncached paper costs up to 6 requests and about 90 s per run. Add a per-job memo or a short-TTL negative cache before the public server.
+  - F4: the cache write is not atomic, but it repairs itself. Temp file plus `os.replace` would be cleaner (pre-existing).
+  - F5 (follow-up): comments in `service/driver_bridge.py:178` and `service/inputs.py:210-213` still say empty downloads are cached; the W1 Q3 `use_cache=False` workaround can be revisited.
+  - F6: 2 of the 4 tests fail on base (the other 2 guard the hit and write paths by design).
+  - F7: gates confirmed.
+  - F8: the reviewer's worktrees `C:/t/rev-vis23-out/base` and `head` need removal by the PO.
+- **Merged** as `0b1be0ba` (`--no-ff` of `b6664a7e` onto `8a67305a`). The merge code equals the tested tree `ee836eab`, so suite2 stands: SMOKE 511, golden 2/8/4/24, eq 8/14/6, vision 370+1, web 85, BW_EXIT 0, 0 survivors.
+- **Server redeployed:** `deploy/local` `d89b2a18`.
