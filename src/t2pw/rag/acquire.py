@@ -1018,7 +1018,9 @@ def fetch_full_text(
     if use_cache and not refresh:
         cached = cache.get(key)
         if cached is not None:
-            return str(cached.get("full_text") or "")
+            # VIS-23: an empty entry is a poisoned miss (a past failed fetch), refetch.
+            if str(cached.get("full_text") or "").strip():
+                return str(cached["full_text"])
 
     http = client if client is not None else HttpClient()
     item = _resolve_europepmc_item(http, candidate)
@@ -1027,7 +1029,9 @@ def fetch_full_text(
     except Exception:  # noqa: BLE001
         text = ""
 
-    cache.set(key, {"id": ident, "source": candidate.source, "full_text": text})
+    # VIS-23: never cache a failed/empty fetch (PO: "we shouldnt cache failed downloads").
+    if (text or "").strip():
+        cache.set(key, {"id": ident, "source": candidate.source, "full_text": text})
     return text
 
 
