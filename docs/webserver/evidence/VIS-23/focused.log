@@ -1,0 +1,33 @@
+HEAD ee836eabde9428e99199e8841effc56f7e6528f0
+T2PW: C:\t\vis23\src\t2pw\__init__.py
+..........................................................               [100%]
+58 passed in 3.45s
+EXIT_vis23g=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 8a67305af217e5ef6d86c1543e9b934e8888cdf3  [git, worktree dirty=True]
+label                   : vis23-focused2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused_tree.sh C:/t/vis23 vis23g tests/test_vis23_no_failed_fulltext_cache.py tests/test_rag_acquire.py tests/test_batch_fetch.py tests/test_rag_admission_production_path.py
+cwd                     : c:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 425344 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 4.65 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  409640:bash.exe, 415944:bash.exe, 425672:bash.exe, 425988:bash.exe, 426164:python.exe, 426960:python.exe
+descendants terminated  : 6  409640, 415944, 425672, 425988, 426164, 426960
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis23-work/focused2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=vis23  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
