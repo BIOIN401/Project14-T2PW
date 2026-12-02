@@ -65,6 +65,30 @@ No task branch merges into `webserver/refactor` unless **all** of these hold:
 7. An independent `ws-reviewer` approved the **actual diff**, not the implementer's report.
 8. A RESULT doc exists (`docs/webserver/results/<TASK-ID>.md`) and a LEDGER row was appended.
 
+### Commands
+
+```bash
+# Focused tests / SMOKE: the pinned form, through the wrapper (TEST_MATRIX "Commands" has the
+# SMOKE file list and the chunk-D AppTest runner). PYTHONPATH is required (exit 98 without it);
+# pinned_pytest takes no `--` separator.
+PYTHONPATH=<tree>/src .venv/Scripts/python.exe docs/pwml_recovery_sprint/evidence/bounded_run.py \
+  --label <l> --timeout <s> --json docs/webserver/evidence/<ID>/<l>.json -- \
+  .venv/Scripts/python.exe -u docs/pwml_recovery_sprint/evidence/pinned_pytest.py \
+  --pin-verdict docs/webserver/evidence/<ID>/<l>.pin.json -q --basetemp=C:/t/<short> <tests...>
+
+# Fatal lint (undefined names, syntax errors). Runs automatically on every edited .py file.
+.venv/Scripts/python.exe -m ruff check --select E9,F63,F7,F82 <paths>
+```
+
+Full `ruff check` reports ~12k style findings; they are not a gate, so don't fix them.
+Grep skips `runs*/`, `docs/**/evidence/` and the caches (`.rgignore`); pass a path to search there.
+
+**Hooks enforce part of the rules below** (`.claude/hooks/guard.py`, run its `--selftest` after
+editing it): pytest outside the wrapper or without `--basetemp`, `-n auto`, `taskkill /IM`,
+kill-python-by-name, `nohup`, `python -` on stdin, committing a cache, `.env` or a new
+`*quarantine_report.json`, and biology-path edits on `ws/*` branches. A `[guard.py]` block is
+a rule, not a glitch. Fix the command; never route around the hook.
+
 ### Standing rules (carried over from the PWML recovery sprint, still binding)
 
 - **Every test, benchmark and pipeline command runs through the bounded wrapper**

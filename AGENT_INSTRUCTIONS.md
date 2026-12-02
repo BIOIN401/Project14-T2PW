@@ -223,6 +223,11 @@ After `build_sbml()` runs, check the report JSON for:
 
 ## Pending Work / Known Issues
 
+> **Stale snapshot (2026-08-01).** Several items below were fixed or superseded since. Current
+> state lives in `docs/pwml_recovery_sprint/FINDINGS.md` and `docs/webserver/LEDGER.md`; check
+> there before acting on anything in this section. "Running the Pipeline" below is also the
+> legacy Streamlit path; the public server is described in `docs/webserver/PLAN.md`.
+
 1. **`pathwhiz:species_id` may be missing** if MySQL is not connected or the queried organism's proteins are not in PathWhiz. Check `pathwhiz_id_stats` in the report after each run.
 
 2. **`promote_interaction_enzymes` name matching** uses exact then fuzzy (substring) matching on reaction names. If the LLM uses very different names for interactions vs reactions, some enzymes may not be promoted. The `qa_graph.py` fix (using `resolve_kind`) provides a safety net so the gate still passes.
