@@ -1,42 +1,24 @@
 {
   "permissions": {
-    "allow": [
-      "Bash(.venv/Scripts/python.exe -m src.json_to_sbml --in tmp_sbml_real_check/grounded_output.mapped/in.json --out tmp_sbml_real_check/grounded_output.mapped/model.sbml --report-json tmp_sbml_real_check/grounded_output.mapped/report.json --report-txt tmp_sbml_real_check/grounded_output.mapped/report.txt)",
-      "Bash(echo \"EXIT_CODE: $?\")",
-      "Bash(.venv/Scripts/python.exe -m src.json_to_sbml --in tmp_sbml_check/in.json --out tmp_sbml_check/model.sbml --report-json tmp_sbml_check/report.json --report-txt tmp_sbml_check/report.txt)",
-      "Bash(.venv/Scripts/python.exe -m src.json_to_sbml --in tmp/post_pipeline_22ba7e997f1549fb971d8b6e34a900b4/final.json --out tmp_sbml_real_check/grounded_output.mapped/model.sbml --report-json tmp_sbml_real_check/grounded_output.mapped/report.json --report-txt tmp_sbml_real_check/grounded_output.mapped/report.txt)",
-      "Bash(.venv/Scripts/python.exe -m pytest tests/ -q)",
-      "Bash(wc -l \"c:/Users/Angad/Desktop/Project14-T2PW/PW012926 \\(1\\).sbml\")",
-      "Bash(python -c \"import ast, sys; ast.parse\\(open\\(''/c/Users/Angad/Desktop/Project14-T2PW/src/sbml_add_pathwhiz_layout.py''\\).read\\(\\)\\); print\\(''sbml_add_pathwhiz_layout.py: OK''\\)\")",
-      "Bash(python -c \"import ast; ast.parse\\(open\\(''src/sbml_add_pathwhiz_layout.py''\\).read\\(\\)\\); print\\(''layout OK''\\)\")",
-      "Bash(python -c \"import ast; ast.parse\\(open\\(''src/json_to_sbml.py''\\).read\\(\\)\\); print\\(''json_to_sbml OK''\\)\")",
-      "Bash(python -c \"import ast; ast.parse\\(open\\(''src/sbml_render_pathwhiz_like.py''\\).read\\(\\)\\); print\\(''renderer OK''\\)\")",
-      "Bash(python -c \"import ast; ast.parse\\(open\\(''src/json_to_sbml.py''\\).read\\(\\)\\); print\\(''OK''\\)\")",
-      "Bash(python -c \"import ast; ast.parse\\(open\\(''src/sbml_add_pathwhiz_layout.py''\\).read\\(\\)\\); print\\(''OK''\\)\")",
-      "Bash(python -c \":*)",
-      "Bash(sort find:*)",
-      "Bash(mv \"PW000001.pwml\" \"PW012926.pwml\" \"PW1.pwml\" \"PW176888.pwml\" \"PW687775.pwml\" \"PW741182.pwml\" reference/)",
-      "Bash(mv \"PW000004 \\(1\\).sbml\" \"PW012926 \\(1\\).sbml\" \"PW144250.sbml\" reference/)",
-      "Bash(mv \"PW012926 \\(1\\).sbml.png\" reference/)",
-      "Bash(mv tmp_sbml_check tmp_sbml_real_check tmp/)",
-      "Bash(mv out/enrichment_dump.json outputs/)",
-      "Bash(rmdir out:*)",
-      "Bash(wc -l \"/c/Users/Angad/Desktop/Project14-T2PW/outputs/pathway.render_ready.sbml\" \"/c/Users/Angad/Desktop/Project14-T2PW/reference/PW000004 \\(1\\).sbml\" \"/c/Users/Angad/Desktop/Project14-T2PW/reference/PW012926 \\(1\\).sbml\" \"/c/Users/Angad/Desktop/Project14-T2PW/reference/PW144250.sbml\")",
-      "Read(//c/Users/Angad/Downloads/**)",
-      "Read(//c/Users/Angad/Desktop/Project14-T2PW/=== compartments total /**)",
-      "Read(//c/Users/Angad/Desktop/Project14-T2PW/=== species total /**)",
-      "Read(//c/Users/Angad/Desktop/Project14-T2PW/=== reactions total /**)",
-      "Read(//c/Users/Angad/Desktop/Project14-T2PW/**)",
-      "Read(//c/Users/Angad/Desktop/Project14-T2PW/=== species with/**)",
-      "Bash(python3 -c \":*)",
-      "Bash(ls -la /c/Users/Angad/OneDrive/Desktop/Project14-T2PW/src/*.py)",
-      "Bash(ls -1 /c/Users/Angad/OneDrive/Desktop/Project14-T2PW/src/*.py)",
-      "Bash(find /c/Users/Angad/OneDrive/Desktop/Project14-T2PW/tests -type f -name *.py)",
-      "Bash(python -c \"import json; json.loads\\(open\\(''c:/Users/Angad/OneDrive/Desktop/Project14-T2PW/data/enrichment_cache.json'', encoding=''utf-8''\\).read\\(\\)\\); print\\(''enrichment_cache: valid JSON''\\)\")",
-      "Bash(git add *)",
-      "Bash(git commit -q -m 'docs: contract-compliance audit of RAG vs PWML pipeline contracts *)",
-      "Bash(git commit -q -m 'chore: update local settings allowlist from session *)",
-      "Bash(git commit -q -m 'docs: add proposed fix designs \\(clash-checked\\) to contract audit *)"
+    "additionalDirectories": [
+      "C:/t",
+      "C:/Users/Angad/Desktop/SummerBIOIN/smpdb"
+    ],
+    "deny": [
+      "Bash(git -C *smpdb* commit*)",
+      "Bash(git -C *smpdb* merge*)",
+      "Bash(git -C *smpdb* rebase*)",
+      "Bash(git -C *smpdb* cherry-pick*)",
+      "Bash(git -C *smpdb* push*)",
+      "Bash(cd *smpdb* && git commit*)",
+      "Bash(cd *smpdb*; git commit*)",
+      "PowerShell(git -C *smpdb* commit*)",
+      "PowerShell(cd *smpdb*; git commit*)",
+      "Bash(git push * *:main)",
+      "Bash(docker system prune*)",
+      "Bash(docker volume prune*)",
+      "Bash(docker image prune*)",
+      "PowerShell(docker system prune*)"
     ]
   }
 }

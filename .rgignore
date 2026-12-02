@@ -1,0 +1,10 @@
+# Keeps Grep (ripgrep) out of ~20k evidence/run artifacts and 35-50 MB caches.
+# Not access control: pass a path explicitly to search these, e.g. Grep path=docs/webserver/evidence.
+runs/
+runs_*/
+docs/**/evidence/
+data/*cache*.json
+out/
+outputs/
+tmp/
+UsersAngadAppDataLocalTemp*/
