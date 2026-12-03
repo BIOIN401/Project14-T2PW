@@ -13,6 +13,7 @@ from xml.sax.saxutils import escape
 from PIL import ImageFont
 
 from t2pw.vision.currency import CURRENCY, is_currency  # noqa: F401  one list with checks/layout_metrics
+from t2pw.vision.diagram.variants import group_classes
 
 
 def _font(size):
@@ -214,8 +215,39 @@ def build(ir):
 
     P = ir.get("processes", {})
     pw_name = ((ir.get("pathway") or {}).get("name") or "").lower()
+
+    def step_sig(r):
+        return (frozenset((x["entity_type"], x["entity_key"]) for x in r["left"]),
+                frozenset((x["entity_type"], x["entity_key"]) for x in r["right"]), cof(r.get("biological_state_key")),
+                r.get("direction") or ">")
+
+    # restated steps (variants.py): one representative class per group is drawn, the others are stacked behind it
+    vskip, vgroups = set(), []
+    classes = {}
+    for r in P.get("reactions", []):
+        classes.setdefault(step_sig(r), []).append(r)
+    cls_list = list(classes.values())
+    nm = lambda x: (ent.get((x["entity_type"], x["entity_key"])) or {}).get("name") or ""  # noqa: E731
+
+    def fam(r):
+        n = re.sub(r"\s+", " ", comps[cof(r.get("biological_state_key"))]["name"].strip().lower())
+        return SYNONYM_FAMILY.get(n, n)
+    for g in group_classes(cls_list, nm, fam):
+        members = [cls_list[i] for i in g]
+        ingroup = {r["key"] for c in members for r in c}
+        outside = Counter((x["entity_type"], x["entity_key"]) for r in P.get("reactions", []) if r["key"] not in ingroup
+                          for x in r["left"] + r["right"])
+        outside.update((el["entity_type"], el["entity_key"]) for t in P.get("transports", []) for el in t.get("transport_elements", []))
+
+        def score(c):  # most enzymes stated first, then the best connected to the rest of the drawing, then data order
+            r = c[0]
+            return (-len(r.get("enzymes", [])), -sum(1 for x in r["left"] + r["right"] if outside[(x["entity_type"], x["entity_key"])]))
+        rep = min(range(len(members)), key=lambda i: (score(members[i]), i))
+        vgroups.append((step_sig(members[rep][0]), [r for i, c in enumerate(members) if i != rep for r in c], sum(len(c) for c in members)))
+        vskip |= {r["key"] for i, c in enumerate(members) if i != rep for r in c}
     uses = Counter((x["entity_type"], x["entity_key"], cof(r.get("biological_state_key")))
-                   for r in P.get("reactions", []) for x in {(y["entity_type"], y["entity_key"]): y for y in r["left"] + r["right"]}.values())
+                   for r in P.get("reactions", []) if r["key"] not in vskip
+                   for x in {(y["entity_type"], y["entity_key"]): y for y in r["left"] + r["right"]}.values())
     # transport cargo keeps its single drawing in each compartment it moves between: a local copy would cut the link
     # between the transport and the reactions that use what it delivers (H+ pumped into the matrix, then used there)
     cargo = {(el["entity_type"], el["entity_key"], cof(el.get(side)))
@@ -225,12 +257,13 @@ def build(ir):
     # reactions
     msig = {}
     for i, r in enumerate(P.get("reactions", [])):
+        if r["key"] in vskip:  # a restated step: stacked behind its representative below
+            continue
         ck = cof(r.get("biological_state_key"))
         tag = "R" + re.sub(r"\D", "", r["key"])
         # I3: identical steps (same compartment, same substrates and products, same direction) are drawn once;
         # every enzyme of every copy is kept and the data is untouched.
-        ms = (frozenset((x["entity_type"], x["entity_key"]) for x in r["left"]),
-              frozenset((x["entity_type"], x["entity_key"]) for x in r["right"]), ck, r.get("direction") or ">")
+        ms = step_sig(r)
         J0 = msig.get(ms)
         if J0 is not None:
             for x in r.get("enzymes", []):
@@ -278,6 +311,19 @@ def build(ir):
         m.procs.append(dict(tag=tag, kind="reaction", name=r.get("name", ""), where=comps[ck]["name"], node=J,
                             spont=r.get("spontaneous"), det=" + ".join(s.label for s in subs) + " → " + " + ".join(p.label for p in prods),
                             enz=[z.label for z in enz]))
+    for sig, vrs, total in vgroups:
+        J = msig[sig]
+        J.vcards = []
+        for r in vrs:
+            refs = lambda xs: " ".join(f'{x["entity_type"]}:{x["entity_key"]}' for x in xs)  # noqa: E731
+            lst = lambda xs: " + ".join(nm(x) for x in xs) or "none"  # noqa: E731
+            cname = comps[cof(r.get("biological_state_key"))]["name"]
+            vt = "R" + re.sub(r"\D", "", r["key"])
+            J.vcards.append(dict(tag=vt, key=r["key"], comp=cname,
+                                 vs=refs(r["left"]), vp=refs(r["right"]), ve=refs(r.get("enzymes", [])),
+                                 tip=f'{vt}, stated again in the data: {lst(r["left"])} → {lst(r["right"])}'
+                                     f'; in {cname}; enzymes: {", ".join(nm(x) for x in r.get("enzymes", [])) or "none stated"}'))
+        J.var_note = f"{total} variants in data"
     # transports
     for t in P.get("transports", []):
         tag = "T" + re.sub(r"\D", "", t["key"])
@@ -1622,16 +1668,25 @@ def node_svg(n, style, m=None):
         if n.jkind == "reaction" and len(merged) > 1:
             names = list(dict.fromkeys(z.label for z in n.enz))
             tipt += f"  |  {len(merged)} identical steps in the data ({', '.join(n.mtags)}); enzymes: " + (", ".join(names) or "none stated")
+        if getattr(n, "vcards", None):
+            tipt += f"  |  {n.var_note}; the stack behind this step holds the others: " + " || ".join(v["tip"] for v in n.vcards)
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
         if n.jkind == "transport":
             s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>' \
                 f'<rect class="inner" x="{x - w / 2 + 3:.1f}" y="{y - h / 2 + 3:.1f}" width="{w - 6:.1f}" height="{h - 6:.1f}" rx="7"/>'
         else:
-            s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>'
+            s = f'<g class="{cls}"{da}>{tip}'
+            # restated steps: one stacked card per variant behind the step, each with its own ids and a tooltip
+            for i, v in enumerate(reversed(getattr(n, "vcards", []))):
+                off = min(len(n.vcards) - i, 2) * 3
+                s += (f'<g class="vjn" data-p="{escape(v["tag"])}" data-k="{escape(v["key"])}" data-vof="{escape(n.label)}" '
+                      f'data-comp="{escape(v["comp"])}" data-vs="{escape(v["vs"])}" data-vp="{escape(v["vp"])}" data-ve="{escape(v["ve"])}">'
+                      f'<title>{escape(v["tip"])}</title><rect x="{x - w / 2 + off:.1f}" y="{y - h / 2 - off:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/></g>')
+            s += f'<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>'
         s += f'<text x="{x:.1f}" y="{y + 3.6:.1f}" text-anchor="middle">{escape(n.label)}</text>'
         py = y + h / 2 + 1
-        for bt, bc in ((n.merge_note, " merged"), (n.note, "")):
+        for bt, bc in ((getattr(n, "var_note", ""), " variants"), (n.merge_note, " merged"), (n.note, "")):
             if bt:
                 s += f'<g class="badge{bc}"><rect x="{x - w / 2:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
                      f'<text x="{x - w / 2 + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
@@ -1817,6 +1872,10 @@ def _sym(kind, x, y):
                 f'width="22" height="10" rx="5"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">T#</text></g>')
     if kind == "merged":
         return f'<g class="badge"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">×N</text></g>'
+    if kind == "variants":
+        return (f'<g class="jn reaction"><g class="vjn"><rect x="{x + 4}" y="{y - 11}" width="28" height="16" rx="8"/></g>'
+                f'<g class="vjn"><rect x="{x + 2}" y="{y - 9.5}" width="28" height="16" rx="8"/></g>'
+                f'<rect x="{x}" y="{y - 8}" width="28" height="16" rx="8"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">R#</text></g>')
     if kind == "same":
         return f'<g class="badge"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">same</text></g>'
     if kind == "xcap":
@@ -1864,6 +1923,8 @@ def legend_plan(m, lay):
         items.append(("wh", "paler = in the text, withheld from the PWML export"))
     if any(getattr(n, "merge_note", "") for n in m.nodes.values()):
         items.append(("merged", "×N in data = N identical steps drawn once"))
+    if any(getattr(n, "var_note", "") for n in m.nodes.values()):
+        items.append(("variants", "stacked step = the data states it N times in other words (hover for each)"))
     if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges):
         items.append(("same", "same as R# = same molecules, listed as a separate step"))
     if any(getattr(n, "cur", False) for n in m.nodes.values()):

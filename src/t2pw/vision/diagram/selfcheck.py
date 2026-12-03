@@ -35,7 +35,7 @@ def scan(view):
     jn, edges, nodes = {}, [], []
     for el in view.iter():
         c = _cls(el)
-        if el.tag == NS + "g" and "jn" in c and el.get("data-k"):
+        if el.tag == NS + "g" and ("jn" in c or "vjn" in c) and el.get("data-k"):
             jn.setdefault(el.get("data-p"), []).append(el)
         elif el.tag == NS + "g" and "n" in c and el.get("data-ent"):
             nodes.append(el)
@@ -79,8 +79,27 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             issues.append(f'{label}: reaction {r["key"]} ({r.get("name")}) not drawn')
             continue
         tag, el = hit
-        merged.setdefault(tag, []).append(r)
         comp = cn.get(r.get("biological_state_key"), "unplaced (no state)")
+        if "vjn" in _cls(el):
+            # a restated step, stacked behind its representative: the card must name every molecule of the step (no
+            # edges are drawn for it), its compartment, and the representative step must be drawn with the variants badge
+            rep = el.get("data-vof")
+            rep_g = next((g for g in view.iter(NS + "g") if "jn" in _cls(g) and g.get("data-p") == rep), None)
+            if rep_g is None:
+                issues.append(f'{label}: reaction {r["key"]} is stacked behind {rep}, which is not drawn')
+            elif not re.search(r"\d+ variants in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == rep for t in g.itertext())):
+                issues.append(f'{label}: {rep} has stacked variants but no variants badge')
+            if (el.get("data-comp") or "") != comp:
+                issues.append(f'{label}: reaction {r["key"]} stacked card names compartment {el.get("data-comp")!r}, the data says {comp!r}')
+            for attr, side, what in (("data-vs", r["left"], "substrate"), ("data-vp", r["right"], "product"), ("data-ve", r.get("enzymes", []), "enzyme")):
+                have = (el.get(attr) or "").split()
+                for x in side:
+                    if _ref(x) not in have:
+                        issues.append(f'{label}: reaction {r["key"]} {what}: {_ref(x)} missing on its stacked card')
+            if len(r.get("left", [])) == 0 or len(r.get("right", [])) == 0:
+                issues.append(f'{label}: reaction {r["key"]} has an empty side in the IR')
+            continue
+        merged.setdefault(tag, []).append(r)
         for x in r["left"]:
             need(tag, "sub", _ref(x), comp, f'reaction {r["key"]} substrate')
         for x in r["right"]:
