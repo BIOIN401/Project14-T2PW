@@ -45,3 +45,23 @@ Focused `tests/test_vision_diagram.py` + `tests/test_vision_layout.py`: 40 passe
 ## Open questions for the PO
 1. Empty-cell target 40%: keep it? Option A: accept ~51% (cost: none, readability is fine in the PNGs). Option B: size sparse bands to their content width and let neighbouring bands share a row (cost: a layout change in band geometry, likely 1-2 days, risk to crossings and cross-band transport routing). The metric itself may reward a different layout than a reader would prefer.
 2. Column gap 47 px (was 56) tightens every drawing slightly. Accept, or keep 56 and take lipid-a at 3145 px?
+
+
+## Review round 1 (commit 0f267ef1, kit label vis29a-4)
+Reviewer findings and what was done:
+1. **Band order.** With membrane bands in the drawing, only the anatomical order competes in `_draw` (the flow order is dropped). lipid-a now reads outer membrane, periplasm, inner membrane leaflets, membrane, cytoplasm from the top.
+2. **x alignment.** The per-band packing was replaced by one packed column grid shared by all bands (still packed by row conflicts, so nodes of other lanes/rows never push each other), with tiers cut by layer for every band. A step is in the same column in every band. Transports sit in the column of their own layer, so no separate anchoring was needed. Ceramide T1 now drops straight into the Golgi band (no ~1000 px right-to-left line); chlorophyll R8/R10 are in tier 1 above R19/R9, in the same columns as their flow neighbours; sour-taste bands crossings 8 -> 1.
+3. **"(continued)"** is set only for a lane already drawn in an earlier tier (`t > 0 and any(n.tier < t ...)`).
+4. **No-op loops** stay on the canvas (top clamped, later loops wider, not higher).
+5. **Tests added** (all in `tests/test_vision_diagram.py`): wrapped tiers have no backward product arrow and one "(continued)"; "(continued)" only on a lane drawn earlier; the no-op loop (one loop pair, caption, on canvas, selfcheck OK in all 3 styles); one-line lane alias with the full list in the tooltip.
+
+Tests: 44 passed, BW_EXIT=0, 0 survivors (`docs/webserver/evidence/VIS-29a/focused-tests-r1.log`). The fixture sha pin did not change (0b5bb6bb...).
+
+Numbers (base1203 -> vis29a-4): auto totals crossings 70 -> 67, backward 24 -> 4/118, overlaps 1/36, selfcheck 36/36, empty_mean 50.8 -> 49.1%, jargon 14 -> 8, truncated 6 -> 0, currency_main 2. Bands style totals (9 pathways): crossings 69 -> 73 (round 0 was 79), backward 23 -> 4. Cell style 82 -> 81, spine 168 -> 146.
+Per pathway auto: menaquinone 1 / 57.8%; enterobactin 10 (was 7) / 41.7%; lipid-a 19 (was 17) / 62.9%, 3150 px; ceramide 7 / 56.1%; chlorophyll 6 / 44.4%; coenzyme-a 13 / 43.2%; sour-taste 1 / 40.0%; furochromone 8 / 45.5%; ent-item6 2 / 50.0%. Full tables: `table-r1.md`, `summary-r1.txt`.
+
+Targets now: truncated 0 met; backward in wrapped drawings 0 met; "(continued)" met; auto crossings not up met (67 vs 70); **lipid-a width 3150 px: not met any more** (was 2983 with the per-band packing; the shared grid cannot pack below the dense band; 3000 would need column gap ~38 px, which I judged too tight; base 4145); **empty cells <= 40%: still not met** (mean 49.1%); **bands-style crossings are +4 over base (73 vs 69)**: enterobactin +3, lipid-a +2, furochromone +1, sour-taste +1, offset by ent-item6 -3 and others.
+
+Eye check (auto and bands, PNGs `*_r1.png` pairs in C:/t/vis-runs/out/VIS-29a/): lipid-a reads in anatomical order and the long T-transport lines are in the left columns; the inner-membrane R20-R29 chain sits far right under the cytoplasm chain (flow alignment), leaving a wide empty middle (this is the 62.9%). Ceramide: plasma membrane, Golgi, ER, lysosome, medial Golgi, steps aligned to the ER chain. Chlorophyll: 2 tiers, thylakoid steps above the matching plastid steps, one long wrap connector. Sour-taste bands: 1 crossing, no-op loop captioned at the top of the canvas.
+
+Open questions added: (3) Lipid-a width 3150 vs 3000: accept, or tighten the column gap to ~38 px for every drawing (cost: little arrow room, likely more crossings)? (4) Should a membrane-only anatomical order also be forced for cell/spine styles? Not needed today (they do not use band order).
