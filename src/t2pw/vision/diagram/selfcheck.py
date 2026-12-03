@@ -4,7 +4,10 @@ Moved from the v2 prototype; the batch CLI was dropped."""
 import re
 import xml.etree.ElementTree as ET
 
+from t2pw.vision.diagram.variants import comp_family, spell
+
 NS = "{http://www.w3.org/2000/svg}"
+DROP = {"complex", "chloroplastic"}
 DRAWABLE = ("compound", "protein", "protein_complex", "nucleic_acid")
 
 
@@ -44,6 +47,45 @@ def scan(view):
     return jn, edges, nodes
 
 
+def check_stacked(ir, view, label, r, el, ents, cn, pe, nodes, issues):
+    """A restated step is stacked behind a representative. Re-derived from the IR (not from what the card says): same
+    direction, compartment family and cell type, and every substrate, product and enzyme of the stacked step is drawn on the
+    representative by spelling (in a compartment of the same family). The representative must carry the variants badge."""
+    key = r["key"]
+    rep = el.get("data-vof")
+    rg = next((g for g in view.iter(NS + "g") if "jn" in _cls(g) and g.get("data-p") == rep and g.get("data-k")), None)
+    if rg is None:
+        issues.append(f"{label}: reaction {key} is stacked behind {rep}, which is not drawn")
+        return
+    if not re.search(r"\d+ variants in data", " ".join(rg.itertext())):
+        issues.append(f"{label}: {rep} has stacked variants but no variants badge")
+    reps = [x for x in ir["processes"]["reactions"] if x["key"] == rg.get("data-k").split()[0]]
+    states = {s["key"]: s for s in ir.get("biological_states", [])}
+    rr = reps[0] if reps else None
+    if rr is None:
+        issues.append(f"{label}: {key}: representative {rep} is not a reaction of the IR")
+        return
+    fam = lambda x: (comp_family(cn.get(x.get("biological_state_key"), "unplaced (no state)")),  # noqa: E731
+                     (states.get(x.get("biological_state_key")) or {}).get("cell_type_key"))
+    if (r.get("direction") or ">") != (rr.get("direction") or ">"):
+        issues.append(f"{label}: reaction {key} is stacked behind {rep} but runs the other way")
+    if fam(r) != fam(rr):
+        issues.append(f"{label}: reaction {key} is stacked behind {rep} but is in another compartment or cell type")
+    name = lambda ref: spell((ents.get(ref.split(":", 1)[1]) or {}).get("name"), DROP)  # noqa: E731
+    drawn = {}
+    for n in nodes:
+        if rep in (n.get("data-p") or "").split():
+            drawn.setdefault(name(n.get("data-ent")), set()).add(comp_family(n.get("data-comp") or ""))
+    for edge_kind, side, what in (("sub", r["left"], "substrate"), ("prod", r["right"], "product"), ("cat", r.get("enzymes", []), "enzyme")):
+        on_edges = {name(e) for e in pe.get((rep, edge_kind), [])}
+        for x in side:
+            k = name(_ref(x))
+            if k not in on_edges or comp_family(cn.get(r.get("biological_state_key"), "")) not in drawn.get(k, ()):
+                issues.append(f'{label}: reaction {key} {what} {_ref(x)} is not drawn on {rep} (stacked steps may only repeat what it draws)')
+    if not r.get("left") or not r.get("right"):
+        issues.append(f"{label}: reaction {key} has an empty side in the IR")
+
+
 def check_view(ir, root, view, label, hidden_keys, issues):
     P = ir["processes"]
     ents = {}
@@ -72,7 +114,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             issues.append(f"{label}: {what}: {ref} not drawn in compartment {comp!r} for {tag}")
 
     # reactions: substrates, products, every enzyme of every copy, in the reaction's compartment
-    merged = {}
+    merged, stacked = {}, set()
     for r in P.get("reactions", []):
         hit = by_key.get(r["key"])
         if hit is None:
@@ -81,23 +123,8 @@ def check_view(ir, root, view, label, hidden_keys, issues):
         tag, el = hit
         comp = cn.get(r.get("biological_state_key"), "unplaced (no state)")
         if "vjn" in _cls(el):
-            # a restated step, stacked behind its representative: the card must name every molecule of the step (no
-            # edges are drawn for it), its compartment, and the representative step must be drawn with the variants badge
-            rep = el.get("data-vof")
-            rep_g = next((g for g in view.iter(NS + "g") if "jn" in _cls(g) and g.get("data-p") == rep), None)
-            if rep_g is None:
-                issues.append(f'{label}: reaction {r["key"]} is stacked behind {rep}, which is not drawn')
-            elif not re.search(r"\d+ variants in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == rep for t in g.itertext())):
-                issues.append(f'{label}: {rep} has stacked variants but no variants badge')
-            if (el.get("data-comp") or "") != comp:
-                issues.append(f'{label}: reaction {r["key"]} stacked card names compartment {el.get("data-comp")!r}, the data says {comp!r}')
-            for attr, side, what in (("data-vs", r["left"], "substrate"), ("data-vp", r["right"], "product"), ("data-ve", r.get("enzymes", []), "enzyme")):
-                have = (el.get(attr) or "").split()
-                for x in side:
-                    if _ref(x) not in have:
-                        issues.append(f'{label}: reaction {r["key"]} {what}: {_ref(x)} missing on its stacked card')
-            if len(r.get("left", [])) == 0 or len(r.get("right", [])) == 0:
-                issues.append(f'{label}: reaction {r["key"]} has an empty side in the IR')
+            stacked.add(r["key"])
+            check_stacked(ir, view, label, r, el, ents, cn, pe, nodes, issues)
             continue
         merged.setdefault(tag, []).append(r)
         for x in r["left"]:
@@ -149,7 +176,8 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     # compartments of every state a process refers to
     used = set()
     for r in P.get("reactions", []):
-        used.add(r.get("biological_state_key"))
+        if r["key"] not in stacked:  # a stacked step's compartment is checked against its representative's
+            used.add(r.get("biological_state_key"))
     for t in P.get("transports", []):
         for x in t.get("transport_elements", []):
             used.update((x.get("left_biological_state_key"), x.get("right_biological_state_key")))

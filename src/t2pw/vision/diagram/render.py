@@ -13,7 +13,7 @@ from xml.sax.saxutils import escape
 from PIL import ImageFont
 
 from t2pw.vision.currency import CURRENCY, is_currency  # noqa: F401  one list with checks/layout_metrics
-from t2pw.vision.diagram.variants import group_classes
+from t2pw.vision.diagram.variants import comp_family, group_classes
 
 
 def _font(size):
@@ -229,22 +229,13 @@ def build(ir):
     cls_list = list(classes.values())
     nm = lambda x: (ent.get((x["entity_type"], x["entity_key"])) or {}).get("name") or ""  # noqa: E731
 
-    def fam(r):
-        n = re.sub(r"\s+", " ", comps[cof(r.get("biological_state_key"))]["name"].strip().lower())
-        return SYNONYM_FAMILY.get(n, n)
-    for g in group_classes(cls_list, nm, fam):
-        members = [cls_list[i] for i in g]
-        ingroup = {r["key"] for c in members for r in c}
-        outside = Counter((x["entity_type"], x["entity_key"]) for r in P.get("reactions", []) if r["key"] not in ingroup
-                          for x in r["left"] + r["right"])
-        outside.update((el["entity_type"], el["entity_key"]) for t in P.get("transports", []) for el in t.get("transport_elements", []))
-
-        def score(c):  # most enzymes stated first, then the best connected to the rest of the drawing, then data order
-            r = c[0]
-            return (-len(r.get("enzymes", [])), -sum(1 for x in r["left"] + r["right"] if outside[(x["entity_type"], x["entity_key"])]))
-        rep = min(range(len(members)), key=lambda i: (score(members[i]), i))
-        vgroups.append((step_sig(members[rep][0]), [r for i, c in enumerate(members) if i != rep for r in c], sum(len(c) for c in members)))
-        vskip |= {r["key"] for i, c in enumerate(members) if i != rep for r in c}
+    def fam(r):  # compartment family and cell type
+        ck = cof(r.get("biological_state_key"))
+        return (comp_family(comps[ck]["name"]), comps[ck]["group"])
+    for rep, stacked in group_classes(cls_list, nm, fam):
+        srs = [r for i in stacked for r in cls_list[i]]
+        vgroups.append((step_sig(cls_list[rep][0]), srs, len(cls_list[rep]) + len(srs)))
+        vskip |= {r["key"] for r in srs}
     uses = Counter((x["entity_type"], x["entity_key"], cof(r.get("biological_state_key")))
                    for r in P.get("reactions", []) if r["key"] not in vskip
                    for x in {(y["entity_type"], y["entity_key"]): y for y in r["left"] + r["right"]}.values())

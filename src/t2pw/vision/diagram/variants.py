@@ -1,78 +1,55 @@
-"""Restated steps ("variants"): reactions of the data that say the same step in other words. Display only: the data is
-untouched, the renderer draws one representative per group and stacks the others behind it (see render.node_svg).
+"""Restated steps ("variants"): reactions of the data that state the same step with other spellings. Display only: the data
+is untouched, the renderer draws the first of a group as the representative and stacks the others behind it.
 
-Two step classes (reactions with the same substrates, products, compartment and direction) are variants of each other when
-ALL of these hold:
+Two step classes (reactions with the same substrates, products, compartment and direction by entity key) are one group only
+when ALL of these hold after display-name normalisation (case, punctuation, "0" for "o", whitespace, stereo letters d/r/l/s
+and "alpha"; "beta" is kept):
   1. same direction;
-  2. same compartment, or two names of one SYNONYM_FAMILY (cytoplasm = cytosol ...); a different compartment never groups;
-  3. enzymes: the two sets are equal (name tokens, "complex"/"chloroplastic" ignored), or one of them states none. Two
-     different stated enzyme sets never group;
-  4. substrates and products (currency molecules left out): on one side every molecule pairs with the other side's by
-     spelling (tokens of 2+ characters equal), and on the other side the molecules overlap (token Jaccard >= 0.6 per
-     molecule, at least half of the union paired);
-  5. a group is a clique: a class joins a group only when it is a variant of every member.
-Anything else (a different main product, another enzyme, another compartment) stays a separate step."""
+  2. same compartment family (same name or a SYNONYM_FAMILY synonym such as cytoplasm = cytosol) and same cell type;
+  3. identical substrates, identical products and identical enzyme sets, name for name.
+A step that lacks or adds a participant or an enzyme is NOT grouped, and distinct molecules are never merged (similar is not
+the same). Every molecule of the data therefore stays drawn on the representative."""
 import re
 
-from t2pw.vision.currency import is_currency
-
-DROP = {"complex", "chloroplastic"}
+STEREO = {"d", "r", "l", "s", "alpha"}
 
 
-def _toks(name, drop=(), minlen=1):
-    return frozenset(w for w in re.findall(r"[a-z0-9]+", (name or "").lower()) if w not in drop and len(w) >= minlen)
+def spell(name, drop=()):
+    """Spelling key of a molecule or enzyme name."""
+    t = re.sub("α", " alpha ", (name or "").lower())
+    t = re.sub("β", " beta ", t)
+    return frozenset("o" if w == "0" else w for w in re.findall(r"[a-z0-9]+", t) if w not in STEREO and w not in drop)
 
 
-def _jac(a, b):
-    return len(a & b) / len(a | b) if a | b else 0.0
+def comp_family(name):
+    from t2pw.vision.diagram.render import SYNONYM_FAMILY
+    n = re.sub(r"\s+", " ", (name or "").strip().lower())
+    return SYNONYM_FAMILY.get(n, n)
 
 
-def _side(names):
-    keep = [n for n in names if not is_currency(n)]
-    return keep or list(names)
+def info(r, name_of, comp_key):
+    drop = {"complex", "chloroplastic"}
+    return dict(S=frozenset(spell(name_of(x)) for x in r["left"]), P=frozenset(spell(name_of(x)) for x in r["right"]),
+                E=frozenset(spell(name_of(x), drop) for x in r.get("enzymes", [])),
+                comp=comp_key(r), dir=r.get("direction") or ">")
 
 
-def _exact(A, B):
-    return bool(A) and {_toks(a, minlen=2) for a in A} == {_toks(b, minlen=2) for b in B}
-
-
-def _similar(A, B):
-    if not A or not B:
-        return False
-    tb = [_toks(b) for b in B]
-    m = sum(1 for a in A if any(_jac(_toks(a), t) >= 0.6 for t in tb))
-    return m / (len(A) + len(B) - m) >= 0.5
-
-
-def related(a, b):
-    """a, b: dict(S=[names], P=[names], E=frozenset of enzyme token sets, comp=family key, dir=str)."""
-    if a["dir"] != b["dir"] or a["comp"] != b["comp"]:
-        return False
-    if a["E"] and b["E"] and a["E"] != b["E"]:
-        return False
-    sa, sb, pa, pb = a["S"], b["S"], a["P"], b["P"]
-    return _similar(sa, sb) and _similar(pa, pb)
-
-
-def info(r, name_of, comp_family):
-    return dict(S=_side([name_of(x) for x in r["left"]]), P=_side([name_of(x) for x in r["right"]]),
-                E=frozenset(_toks(name_of(x), DROP) for x in r.get("enzymes", [])),
-                comp=comp_family(r), dir=r.get("direction") or ">")
-
-
-def group_classes(classes, name_of, comp_family):
-    """classes: lists of reactions (one list per step class, data order). Returns index groups of size >= 2."""
-    return group([info(c[0], name_of, comp_family) for c in classes])
+def same_step(m, rep):
+    return all(m[k] == rep[k] for k in ("S", "P", "E", "comp", "dir"))
 
 
 def group(infos):
-    """infos: list of info dicts (one per step class, in data order). Returns lists of indices, size >= 2 only."""
-    groups = []
-    for i, a in enumerate(infos):
-        for g in groups:
-            if all(related(a, infos[j]) for j in g):
-                g.append(i)
-                break
-        else:
-            groups.append([i])
-    return [g for g in groups if len(g) > 1]
+    """Returns [(representative index, [stacked indexes])]; the representative is the first in data order."""
+    out, done = [], set()
+    for i in range(len(infos)):
+        if i not in done:
+            mem = [j for j in range(i + 1, len(infos)) if j not in done and same_step(infos[j], infos[i])]
+            if mem:
+                done.update(mem)
+                out.append((i, mem))
+    return out
+
+
+def group_classes(classes, name_of, comp_key):
+    """classes: lists of reactions (one list per step class, data order). Returns [(rep index, [stacked indexes])]."""
+    return group([info(c[0], name_of, comp_key) for c in classes])
