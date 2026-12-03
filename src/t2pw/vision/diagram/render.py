@@ -30,6 +30,8 @@ def _font(size):
     return ImageFont.load_default(size)
 
 
+PROTO = {}  # VIS-24 prototype styles (proto.py fills it): name -> object with prep(m), layout(m), background(m, lay)
+
 _FONT = _font(12)
 _FONT_S = _font(10)
 
@@ -754,6 +756,8 @@ def make_pills(m, ent_lookup):
 
 def layout(m, style, tiers=1, order="flow"):
     """Returns canvas dict with regions, boxes, size. Mutates node x,y."""
+    if style in PROTO:
+        PROTO[style].prep(m)
     place_transports(m, style)
     # attach transporter pill nodes
     ent = m._ent
@@ -780,6 +784,8 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.layer = n.layer
     # reaction junction compartments / enzymes stay with their reaction compartment
     # collect region membership
+    if style in PROTO:
+        return PROTO[style].layout(m)
     if style == "spine":
         return layout_spine(m, tiers)
     if style == "bands":
@@ -1386,6 +1392,9 @@ def draw_view(m, lay, vcls):
             x0, y0 = n.x, n.y - n.h / 2
             e.pts = [(x0 + n.w / 4, y0), (x0 + n.w / 4, y0 - 16), (x0 - n.w / 4, y0 - 16), (x0 - n.w / 4, y0)]
             continue
+        if getattr(e, "fixed", None):  # prototype styles draw some links themselves (curves), after the grid snap
+            e.pts, e.d = e.fixed()
+            continue
         p = R.route(e.a, e.b, None)
         if p is None:
             nfail += 1
@@ -1475,6 +1484,8 @@ def draw_view(m, lay, vcls):
         for r in m.regions:
             if r.kind == "iface":
                 out.append(f'<text class="rlabel ifacelbl" x="{r.x + 22:.1f}" y="{r.y + r.h / 2 - 5:.1f}">{escape(r.label)}</text>')
+    elif style in PROTO:
+        out.append(PROTO[style].background(m, lay))
     else:
         ch = getattr(m, "chain", [])
         for k, sy in enumerate(lay["spine_rows"] if ch else []):
@@ -1511,7 +1522,7 @@ def draw_view(m, lay, vcls):
             da = f' data-p="{escape(jn.label)}" data-ek="{e.kind}" data-e="{mol.et}:{mol.ent}"'
         else:
             da = f' data-ik="{escape(getattr(e, "key", ""))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="{e.b.et}:{e.b.ent}"'
-        out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
+        out.append(f'<path class="{cls}"{da} d="{getattr(e, "d", None) or path_d(e.pts)}"{mk}>{tip}</path>')
         if e.badge:
             segs = list(zip(e.pts[:-1], e.pts[1:]))
             (p0, p1) = max(segs, key=lambda sg: math.dist(*sg))
@@ -1868,7 +1879,7 @@ def legend_plan(m, lay):
         items.append(("same", "same as R# = same molecules, listed as a separate step"))
     if any(getattr(n, "cur", False) for n in m.nodes.values()):
         items.append(("cur", "dashed = local copy of a common molecule (H+, water, ATP ...)"))
-    if lay["kind"] == "spine" and "transport" in jk:
+    if (lay["kind"] == "spine" or lay.get("xcap")) and "transport" in jk:
         items.append(("xcap", "compartments a transport joins"))
     rows, x, y, row_h = [], 16, 0, LEG_ROW
     pos = []
@@ -1940,6 +1951,7 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
     def make(hide):
         m = build(ir)
         m._ent = ent
+        m._pw = ((ir.get("pathway") or {}).get("name") or "").lower()
         m.reg = hide_regulation(m) if hide else None
         return m
 

@@ -5,6 +5,7 @@ from html import escape as _esc
 from importlib import resources
 
 from . import metrics as _M
+from . import proto as _P
 from . import render as _R
 from .selfcheck import check_svg
 
@@ -25,6 +26,9 @@ def _draw(ir, style=None, ident="b"):
     that bring the drawing near 2.5:1, scored by the readability gate; the lowest score wins (ties: the old auto-pick
     first). Deterministic: same IR, same drawing."""
     from t2pw.vision.checks.layout_metrics import layout_score, svg_layout_metrics
+    if style in _P.STYLES:  # VIS-24 prototype styles, only when asked for by name
+        svg, m, lay = _R.render(ir, style, ident)
+        return style, svg, m, lay
     k = _R.metrics(ir)
     first = _R.pick_style(k)[0]
     big = k["n_nodes"] > BIG
