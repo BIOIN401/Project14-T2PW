@@ -1,6 +1,8 @@
 # VIS-27 (R3): side molecules (D7)
 
-Branch `vis/r3-side` (from d84b1a2b), code commit 6029be72. STATUS: code done, queue gates NOT run (see "Not done").
+Branch `vis/r3-side` (from d84b1a2b), code commits 6029be72 and cc3bfc17 (row pitch +8, sha pin). STATUS: done; focused tests
+green (40 passed, BW_EXIT=0, evidence/VIS-27/tests-green.log), kit run vis27-2 (compare vs base1203 in evidence/VIS-27/table.md).
+The "Numbers" and "Not done" sections below the kit results are superseded by "Final results".
 
 ## What changed
 - `src/t2pw/vision/currency.py`: side molecules are recognised by ChEBI id, KEGG id and name (case, hyphens, spaces and
@@ -55,3 +57,23 @@ update the constant from the first test run. Commands used are in `C:/t/vis-runs
    kit metric (name-only `is_currency`) counts it, so the kit will show currency_main=1, not 0. Options: (a) accept 1 (cost none);
    (b) drop CoA names from the name-only list (cost: layout_metrics duplicate-name and reading-order checks lose CoA).
 2. Row pitch +16 px with stubs makes tall pathways taller (lipid-a H 2620 -> ~3070). Option: shrink to +8 and shorten pair legs.
+
+## Final results (kit vis27-2, HEAD cc3bfc17, base1203 = d84b1a2b)
+Totals (auto): crossings 70 -> 64; backward 24/118 same; overlaps 1/36 same; selfcheck 36/36; empty mean 50.8 -> 49.8%;
+jargon 14, truncated 6 (unchanged); currency_main 2 -> 1; currency_named_main 2 -> 0; duplicate_names 44 -> 42.
+Per pathway crossings (auto): enterobactin 7->5, ent-item6 6->2, furochromone 7->7, chlorophyll 6->6, others unchanged.
+Edge length (kit, auto): total 74203 -> 74041 (-0.2%): the -10% target is NOT met. Furochromone -12% (6091->5368) and
+ent-item6 -4% (5668->5452), but lipid-a +3% (23630->24316; UMP stub added, taller rows) and enterobactin +0.4%.
+Overlaps: node_overlaps 0 on all but the one base overlap. Tests: 40 passed (test_vision_diagram + test_vision_layout).
+Pin: `test_reaction_transport_fixture_counts_and_pin` changed e6d9bc34... -> ca879222... because the fixture has side
+molecules (stubs, labels and geometry); deliberate, in cc3bfc17.
+Row pitch: +8 px (was +16) with legs 4 px under the step; the NADH -> NAD+ arrow in ent-item6 still reads clearly and
+lipid-a is 2844 px high (was 2620 base; 3068 with +16), so +8 kept.
+Eye check (kit pairs in C:/t/vis-runs/out/VIS-27/): enterobactin (ATP, PPi stubs over R5, AMP over R6), ent-item6 (NADH/NAD+
+curved arrow over R7, ATP over R5), chlorophyll (SAM, Mg2 stubs; Mg2 at R8 beside the enzyme link), furochromone (SAM, MgCl2).
+
+## Open question 1, resolved
+currency_main=1 is coenzyme-a's CoA-SH, the pathway's own product (accepted by the sub-orchestrator): the kit metric is
+name-only. Not run: suite2 (not requested for this lane).
+Gap: edge length -10% target missed (-0.2% total). Cost to close: re-run the stub rows in lipid-a with a compaction rule
+(R2/R5 territory), not a currency change.
