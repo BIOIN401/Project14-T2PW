@@ -1,0 +1,57 @@
+# VIS-27 (R3): side molecules (D7)
+
+Branch `vis/r3-side` (from d84b1a2b), code commit 6029be72. STATUS: code done, queue gates NOT run (see "Not done").
+
+## What changed
+- `src/t2pw/vision/currency.py`: side molecules are recognised by ChEBI id, KEGG id and name (case, hyphens, spaces and
+  "(2+)" brackets folded). New `family()`, `is_currency(name, chebi=, kegg=)`, `pair_group()`, `is_subject()`.
+  `norm`, `is_currency(name)` and `CURRENCY` keep their old meaning for render, layout_metrics, extend, bench.
+  Name wins; an id is used only when the name says nothing. A molecule the pathway is named after (CoA in "Coenzyme A
+  biosynthesis") is never a side molecule (`is_subject`).
+- `render.py`: every side molecule becomes a small dashed copy on each step that uses it (the old `uses > 1` hub rule is
+  gone); transport cargo keeps its single shared drawing (test `test_transported_currency_keeps_its_link...` logic kept).
+  Copies hang half a row above/below their step, side by side, on a side the enzymes leave free (shifted right of the enzyme
+  link when both sides have enzymes; whole rows only when no half-row spot is free). A cofactor pair on one step
+  (ATP/ADP/AMP, NADH/NAD+, SAM/SAH, ...) is drawn as ONE small curved arrow (in label at the tail, out label at the head);
+  both molecules stay drawn with data-ent/data-p, and both edges keep data-ek, so selfcheck counts them.
+  Row pitch +16 px when any step has side stubs. Older single-use-source stub rule kept unchanged for non-currency molecules.
+  Legend: dashed row reworded (side molecule on each step that uses it) and a "curved arrow = cofactor pair" row.
+- `diagram.css`: `.n.side` 10.5 px text, `.e.pair` thinner.
+
+## Currency treated as side molecules (names / ChEBI / KEGG)
+ATP 15422,30616 C00002; ADP 16761,456216 C00008; AMP 16027,456215 C00020; GTP 15996,37565 C00044; GDP 17552,58189 C00035;
+GMP 17345,58115 C00144; UTP 15713,46398 C00075; UDP 17659,58223 C00015; UMP 16695,57865 C00105; CTP 17677,37563 C00063;
+CDP 17239,58069 C00112; CMP 17361,60377 C00055; NAD+ 15846,57540 C00003; NADH 16908,57945 C00004; NADP+ 18009,58349 C00006;
+NADPH 16474,57783 C00005; NAD(P)(H) spellings; FAD 16238,57692 C00016; FADH2 17877,58307 C01352; H2O 15377 C00001;
+H+ 15378,24636 C00080; CO2 16526 C00011; O2 15379 C00007; NH3/NH4+ 16134,28938 C00014; Pi 18367,26078,43474 C00009;
+PPi 18361,33019 C00013; CoA 15346,57287 C00010; SAM 15414,59789 C00019; SAH 16680,57856 C00021; Mg2+ 18420 C00305;
+MgCl2 6636 C07755; Ca2+ 29108 C00076; Na+ 29101 C01330; K+ 29103 C00238; Fe2+ 29033 C14818; Fe3+ 29034 C14819;
+Zn2+ 29105 C00038; Mn2+ 29035 C00034; Cu2+ 29036 C00070; Cl- 17996.
+Names: the usual symbols plus long forms, e.g. "Adenosine triphosphate", "S-adenosyl L-methionine", "Mg2", "MgCl2",
+"Hydrogen Ion", "Ca++", "Pyrophosphate", "Adenosine monophosphate" (full list in `_F` in currency.py).
+Not side molecules: UDP-Glc, UDP-GlcNAc, acyl-CoAs (malonyl-CoA, palmitoyl-CoA), DMAPP, singlet oxygen.
+
+## Numbers (my own quick runs, auto style, light script; kit comparison NOT available)
+Crossings (base -> now): menaquinone 1->1, enterobactin 7->5, lipid-a 17->17, ceramide 7->7, chlorophyll 6->4,
+coenzyme-a 19->19, sour-taste 0->0, furochromone 7->7, ent-item6 6->2. Total 70 -> 62. Selfcheck 36/36 (9 pathways x 4 styles).
+Side molecules now drawn as stubs: ATP, AMP, PPi (enterobactin); NADH/NAD+ pair, ATP (ent-item6); SAM, Mg2 (chlorophyll);
+SAM, MgCl2 (furochromone); UMP (lipid-a). Eyed: enterobactin, ent-item6 (pair arrow), chlorophyll (SAM, Mg2 shifted beside the
+enzyme link at R8), furochromone (SAM, MgCl2).
+
+## Not done (blocked)
+The queue gate (queue.sh) waited more than 3 hours (another session's `research-platform-*` container kept it in the docker
+wait): focused tests, the kit redraw (edge length, overlaps, empty%, currency_main), the compare table and the sha256 pin
+update in `test_reaction_transport_fixture_counts_and_pin` are NOT run. The pin WILL change (labels and geometry changed);
+update the constant from the first test run. Commands used are in `C:/t/vis-runs/scratch/vis27/runtests.sh` (tests) and
+`kit/redraw.sh C:/t/vr-r3 vis27-1` (both still queued if not cancelled; their output lands in logs/vis27-t1.log and out/draw/vis27-1).
+
+## Dead ends
+- Whole-row stubs: the collision walk pushed stubs far away when neighbouring steps share the column (long ugly edges).
+  Replaced by half-row slots.
+- Removing the older single-use-source stubs changed menaquinone (1->4 crossings); restored for non-currency molecules.
+
+## Open questions
+1. currency_main target 0: coenzyme-a's CoA-SH is the pathway product, so it stays a main node by the brief's own rule, but the
+   kit metric (name-only `is_currency`) counts it, so the kit will show currency_main=1, not 0. Options: (a) accept 1 (cost none);
+   (b) drop CoA names from the name-only list (cost: layout_metrics duplicate-name and reading-order checks lose CoA).
+2. Row pitch +16 px with stubs makes tall pathways taller (lipid-a H 2620 -> ~3070). Option: shrink to +8 and shorten pair legs.
