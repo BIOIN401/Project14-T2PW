@@ -63,6 +63,27 @@ def test_same_as_chip_needs_the_same_move():
     assert R.build(same).dups == [["T1", "T2"]] and "same as T1" in dg.render_svg(same)
 
 
+def test_opposite_moves_and_same_place_moves_get_no_boundary_or_chip():
+    cp = [("h", "H+")]
+    back = _tiny(["a side", "b side"], cp, transports=[("tr_1", "h", "bs_0", "bs_1"), ("tr_2", "h", "bs_1", "bs_0")])
+    assert R.build(back).dups == []
+    noop = _tiny(["cell", "extracellular"], cp, transports=[("tr_1", "h", "bs_0", "bs_0")])
+    m = R.build(noop)
+    R.place_transports(m, "cell")
+    assert m.nodes[("J", "T1")].iface is None  # one place on both sides: no boundary is invented
+
+
+def test_cell_boundary_is_the_outermost_line_of_the_cell():
+    ir = _tiny(["cytosol", "nucleus", "extracellular"], [("x", "cargo")], transports=[
+        ("tr_1", "x", "bs_2", "bs_0"), ("tr_2", "x", "bs_0", "bs_1")])
+    assert dg.selfcheck(ir, R.render(ir, "cell", "b")[0])["failures"] == []
+    m = R.build(ir)
+    m._ent = {("compound", "x"): {"key": "x", "name": "cargo"}}
+    R.layout(m, "cell")
+    iface = {r.key[1]: r.y for r in m.regions if r.kind == "iface"}
+    assert set(iface) == {"cell", "in"} and iface["cell"] < iface["in"]
+
+
 def test_selfcheck_flags_cytoplasm_organelle_and_foreign_membrane():
     ir = _tiny(["cytosol", "inner membrane", "periplasm"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_1")])
     svg = R.render(ir, "bands", "b")[0]
