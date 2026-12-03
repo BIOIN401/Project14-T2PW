@@ -12,7 +12,7 @@ from xml.sax.saxutils import escape
 
 from PIL import ImageFont
 
-from t2pw.vision.currency import CURRENCY, is_currency  # noqa: F401  one list with checks/layout_metrics
+from t2pw.vision.currency import CURRENCY, family, is_currency, is_subject, pair_group  # noqa: F401  one list with checks/layout_metrics
 
 
 def _font(size):
@@ -38,13 +38,13 @@ def tw(s, small=False):
     return (_FONT_S if small else _FONT).getlength(s) * 1.06  # 6% safety for other fonts
 
 
-def wrap(text, maxw, maxlines=3):
+def wrap(text, maxw, maxlines=3, small=False):
     """Greedy wrap on spaces and hyphens. Returns (lines, truncated)."""
     toks = re.findall(r"[^\s-]+-?|\s+", text.strip())
     toks = [t for t in re.split(r"(?<=[ -])", text.strip()) if t != ""]
     lines, cur = [], ""
     for t in toks:
-        if cur and tw((cur + t).rstrip()) > maxw:
+        if cur and tw((cur + t).rstrip(), small) > maxw:
             lines.append(cur.rstrip())
             cur = t
         else:
@@ -128,6 +128,9 @@ class Node:
         self.et = ""
         self.merge_note = ""
         self.truncated = False
+        self.side, self.fam, self.pair_role, self.mate = False, None, None, None
+        self.shift = False
+        self.slot, self.slot_side = None, 0 # side stubs: the group drawn side by side beside one step, and above (-1) or below (+1) it
         self.measure()
 
     def measure(self):
@@ -143,6 +146,13 @@ class Node:
         pad = {"compound": 24, "protein": 18, "complex": 34, "nucleic": 36}[self.kind]
         self.w = lw + pad
 
+    def make_side(self, fam):
+        """A side molecule (cofactor, water, ion ...): a small stub drawn on its own step, in a smaller type."""
+        self.side, self.cur, self.fam = True, True, fam
+        self.lines, self.truncated = wrap(self.label, 260, 2, True)
+        self.h = 12 * len(self.lines) + 10
+        self.w = max(tw(l, True) for l in self.lines) + 14
+
     def rect(self, pad=0):
         return (self.x - self.w / 2 - pad, self.y - self.h / 2 - pad, self.x + self.w / 2 + pad, self.y + self.h / 2 + pad)
 
@@ -155,6 +165,16 @@ class Edge:
 
 class Model:
     pass
+
+
+def ent_family(e, pathway_name):
+    """Currency family of a compound entity (None = not a side molecule). The name decides first; the ChEBI or KEGG id
+    only when the name says nothing. A molecule the pathway is about (CoA in a CoA pathway) is never a side molecule."""
+    if not e:
+        return None
+    mi = e.get("mapped_ids") or {}
+    fam = family(e.get("name")) or family(None, e.get("chebi_id") or mi.get("chebi"), e.get("kegg_id") or mi.get("kegg"))
+    return None if is_subject(fam, pathway_name) else fam
 
 
 def build(ir):
@@ -201,6 +221,8 @@ def build(ir):
         cls = e.get("class") or e.get("type") or ""
         n = Node(key, KIND[etype], name, ck, ekey, cls if etype == "compound" else "")
         n.et = etype
+        if etype == "compound":
+            n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
         comps[ck]["nodes"].append(n)
         return n
@@ -214,8 +236,6 @@ def build(ir):
 
     P = ir.get("processes", {})
     pw_name = ((ir.get("pathway") or {}).get("name") or "").lower()
-    uses = Counter((x["entity_type"], x["entity_key"], cof(r.get("biological_state_key")))
-                   for r in P.get("reactions", []) for x in {(y["entity_type"], y["entity_key"]): y for y in r["left"] + r["right"]}.values())
     # transport cargo keeps its single drawing in each compartment it moves between: a local copy would cut the link
     # between the transport and the reactions that use what it delivers (H+ pumped into the matrix, then used there)
     cargo = {(el["entity_type"], el["entity_key"], cof(el.get(side)))
@@ -249,17 +269,16 @@ def build(ir):
         J.merge_note = ""
         msig[ms] = J
         J.proc = r
-        # currency molecules (H+, water, ATP, CoA ...) get a local copy per reaction, as curated maps draw them
-        def cur(x):  # CoA in a CoA pathway is the story, not currency
-            nm = (ent.get(("compound", x["entity_key"])) or {}).get("name") or ""
-            return (x["entity_type"] == "compound" and is_currency(nm) and nm.strip().lower() not in pw_name
-                    and uses[(x["entity_type"], x["entity_key"], ck)] > 1  # only a hub needs local copies
+        # side molecules (H+, water, ATP, NAD(P)H, SAM, ions ...) always get a small local copy on the step that uses them,
+        # as curated maps draw them, however often they are used; a molecule the pathway is about stays a main node
+        def cur(x):
+            return (x["entity_type"] == "compound" and ent_family(ent.get(("compound", x["entity_key"])), pw_name) is not None
                     and (x["entity_type"], x["entity_key"], ck) not in cargo)
         subs = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x) else None) for x in r["left"]]
         prods = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x) else None) for x in r["right"]]
         for n in subs + prods:
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
-                n.cur = True
+                n.make_side(n.fam)
         # I2: one enzyme drawing per catalysed reaction (suffix = the reaction key), so it sits beside its reaction
         enz = [inst(x["entity_type"], x["entity_key"], ck, r["key"]) for x in r.get("enzymes", [])]
         subs, prods = [n for n in subs if n], [n for n in prods if n]
@@ -511,17 +530,37 @@ def assign_layers(m, style=None):
     for n in nodes:
         n.layer = layer[n.id]
         n.stub_of = None
-    # side substrates (a source used only by this step, e.g. a cofactor or a local currency copy) are short stubs beside
-    # their step, in its column, on a side its enzymes leave free
+    # side molecules (cofactors, water, ions: the local copies build() made) are short stubs on their own step, in its
+    # column, on rows beside it that its enzymes leave free; never on a main row, substrate or product
     src = {n.id for n in nodes if not pred_of[n.id]}
+    for j in nodes:
+        j.stubs, j.pair, j.slots = [], None, None
     for j in nodes:
         if j.kind != "junction" or j.jkind != "reaction":
             continue
-        side = [s for s in j.subs if s.id in src and len(succ[s.id]) == 1 and s.kind == "compound"]
-        main = [s for s in j.subs if s not in side] or [s for s in side if not getattr(s, "cur", False)][:1] or side[:1]
-        slots = {0: 2, 1: 1}.get(len(j.enz), 0)
-        j.stubs = [s for s in side if s not in main][:slots]
-        for s in j.stubs:
+        side = list(dict.fromkeys(s for s in j.subs + j.prods if s.side))
+        # one cofactor pair (ATP in / ADP out, NADH in / NAD+ out, SAM in / SAH out) is ONE small curved arrow
+        pair = None
+        for a in (s for s in j.subs if s.side):
+            for b in (p for p in j.prods if p.side):
+                ga = pair_group(a.fam)
+                if ga and ga == pair_group(b.fam) and a is not b and (a.fam != b.fam or a.label != b.label):
+                    pair = (a, b)
+                    break
+            if pair:
+                break
+        if pair:
+            a, b = pair
+            a.pair_role, b.pair_role, a.mate, b.mate = "in", "out", b, a
+            j.pair = pair
+            side = [a, b] + [s for s in side if s is not a and s is not b]
+        # (older rule, unchanged) a source used only by this step is a short stub on a whole row beside it
+        old = [s for s in j.subs if s.id in src and len(succ[s.id]) == 1 and s.kind == "compound" and not s.side]
+        mainsub = [s for s in j.subs if s not in old and not s.side] or [s for s in old][:1]
+        old = [s for s in old if s not in mainsub][:{0: 2, 1: 1}.get(len(j.enz), 0)]
+        side = side + old
+        j.stubs = side
+        for s in side:
             s.stub_of = j
             s.layer = j.layer
     for _ in range(3):
@@ -689,6 +728,13 @@ def path_d(pts, rad=9):
 
 # --------------------------------------------------------------------------- regions / layout
 ROWGAP, COLGAP, TIERGAP = 22, 56, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40)
+SLOT_GAP = 16  # between side stubs sharing a slot beside one step
+
+
+def row_height(nodes):
+    """Row pitch: the tallest node plus a gap; wider when side stubs hang half a row off their steps, so their legs have room."""
+    nodes = list(nodes)
+    return max(n.h for n in nodes) + ROWGAP + (16 if any(getattr(n, "slots", None) for n in nodes) else 0)
 
 
 class Region:
@@ -808,12 +854,25 @@ def order_key(c):
     return (c["rank"], c["group"] or "", c["name"])
 
 
+def cw_of(n):
+    """Width a node asks of its column. The side stubs of one step sit side by side in one slot, so the first asks for all."""
+    if n.slot:
+        if n is not n.slot[0]:
+            return 0
+        return slot_width(n.slot) if not n.stub_of.shift else 2 * (14 + slot_width(n.slot))
+    return n.w
+
+
+def slot_width(mem):
+    return sum(s.w for s in mem) + SLOT_GAP * (len(mem) - 1)
+
+
 def scope_columns(nodes_by_region, x0):
     layers = sorted({n.layer for ns in nodes_by_region for n in ns})
     colw = {}
     for ns in nodes_by_region:
         for n in ns:
-            colw[n.layer] = max(colw.get(n.layer, 0), n.w)
+            colw[n.layer] = max(colw.get(n.layer, 0), cw_of(n))
     cx = {}
     x = x0
     for L in layers:
@@ -917,6 +976,37 @@ def region_rows(m, nodes, pred_list, pinned=()):
     def alt(k):
         return (k // 2 + 1) * (-1 if k % 2 == 0 else 1)
 
+    socc = set()  # half-row spots (layer, 2 * row + side) taken by side stubs
+
+    def assign_slots(j):
+        """Side stubs of step j sit side by side in a spot half a row above or below it, on a side its enzymes leave free.
+        A cofactor pair goes first, alone if a second side is free. No free side: the stubs take whole rows instead."""
+        enz_sides = {1: 0, -1: 0}
+        for z in j.enz:
+            if z.row is not None and z.id in rs:
+                enz_sides[1 if z.row > j.row else -1] += 1
+        free = [s for s in (1, -1) if not enz_sides[s] and (j.layer, 2 * j.row + s) not in socc]
+        j.slots, j.shift = {}, False
+        if not free:  # enzymes on both sides: hang the stubs just right of the enzyme link, on the side with fewer
+            both = [s for s in (1, -1) if (j.layer, 2 * j.row + s) not in socc]
+            if both:
+                free, j.shift = [min(both, key=lambda s: enz_sides[s])], True
+        if not free:
+            j.pair = None
+            for s in j.stubs:
+                s.pair_role = s.mate = s.slot = None
+            return
+        groups = ([list(j.pair)] if j.pair else []) + [[s] for s in j.stubs if s.side and not (j.pair and s in j.pair)]
+        slots = {s: [] for s in free}
+        for k, g in enumerate(groups):
+            slots[free[k] if k < len(free) else min(free, key=lambda s: len(slots[s]))] += g
+        for side, mem in slots.items():
+            if mem:
+                socc.add((j.layer, 2 * j.row + side))
+                j.slots[side] = mem
+                for s in mem:
+                    s.slot, s.slot_side = mem, side
+
     for n in order:
         if n.id in pinned:
             continue
@@ -927,8 +1017,14 @@ def region_rows(m, nodes, pred_list, pinned=()):
         if att is not None and att.row is not None and att.id in rs:
             pref = att.row + alt(att.pillnodes.index(n))
         elif stub is not None and stub.row is not None and stub.id in rs:
+            if stub.slots is None:
+                assign_slots(stub)
+            if n.slot:  # half a row above or below its step; nothing else takes that spot
+                n.row = stub.row + 0.5 * n.slot_side
+                continue
             taken = {alt(k) for k in range(len(stub.enz))}
-            pref = stub.row + [d for d in (1, -1, 2, -2, 3, -3) if d not in taken][stub.stubs.index(n)]
+            free = [d for d in (1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6) if d not in taken]
+            pref = stub.row + free[[s for s in stub.stubs if not s.slot].index(n)]
         elif sat is not None and sat.row is not None and sat.id in rs:
             pref = sat.row + alt(sat_count[sat.id])
             sat_count[sat.id] += 1
@@ -1165,7 +1261,7 @@ def layout_bands(m, tiers=1, order="flow"):
         for L in b["lanes"]:
             region_rows(m, L.nodes, pred)
     refine_rows(m, [L.nodes for b in bands for L in b["lanes"]])
-    rowh = max(n.h for n in m.nodes.values()) + ROWGAP
+    rowh = row_height(m.nodes.values())
     GUT = 190
     alln = [n for b in bands for L in b["lanes"] for n in L.nodes]
     tier, span = place_tiers(alln, tiers, GUT + 50)
@@ -1209,7 +1305,7 @@ def place_tiers(nodes, tiers, x0):
     of the next one, as curated maps wrap long chains). Sets n.x; returns ({layer: tier}, widest run)."""
     colw = {}
     for n in nodes:
-        colw[n.layer] = max(colw.get(n.layer, 0), n.w)
+        colw[n.layer] = max(colw.get(n.layer, 0), cw_of(n))
     layers = sorted(colw)
     total = sum(colw[L] + COLGAP for L in layers) or 1
     tier, acc = {}, 0.0
@@ -1282,7 +1378,7 @@ def layout_cell(m):
     for r in regs.values():
         region_rows(m, r.nodes, pred)
     refine_rows(m, [r.nodes for r in sorted(regs.values(), key=lambda r: -0.5 if r.kind == "iface" else m.comps[r.key]["rank"])])
-    rowh = max(n.h for n in m.nodes.values()) + ROWGAP
+    rowh = row_height(m.nodes.values())
     # group into cells
     named = {m.comps[k]["group"] for k in regs if k[0] != "iface" and m.comps[k]["role"] not in ("extra", "auto") and m.comps[k]["group"]}
     def grp(r):
@@ -1429,7 +1525,8 @@ def layout_spine(m, tiers=1):
                 p.row = 0
                 pin.add(p.id)
     if chain:
-        for n in ([x for x in ins[chain[0].id] if getattr(x, "stub_of", None) is None][:1] + outs[chain[-1].id][:1]):
+        for n in ([x for x in ins[chain[0].id] if getattr(x, "stub_of", None) is None][:1]
+                  + [x for x in outs[chain[-1].id] if getattr(x, "stub_of", None) is None][:1]):
             n.row = 0
             pin.add(n.id)
     # no repeated captions: the compartment most molecules are in is named once, in the main-chain label; only
@@ -1443,7 +1540,7 @@ def layout_spine(m, tiers=1):
             n.w = max(n.w, tw(n.chip, True) + 10)
     region_rows(m, nodes, pred, pinned=pin)
     refine_rows(m, [nodes], pinned=pin)
-    rowh = max(n.h for n in nodes) + ROWGAP
+    rowh = row_height(nodes)
     tier, span = place_tiers(nodes, tiers, 100)
     y, spine_rows = 46, []
     for t in range(tiers):
@@ -1556,6 +1653,18 @@ def route_edges(order, W, H, rects, ports):
         R.add_rect(r)
     nfail = 0
     for e in order:
+        j, s = (e.b, e.a) if e.kind == "sub" else (e.a, e.b) if e.kind == "prod" else (None, None)
+        if j is not None and s.slot and s.stub_of is j:
+            # a side stub hangs off its step by a short leg; stubs sharing a slot leave the step side by side, and a cofactor
+            # pair's two legs meet under the step as ONE small curved arrow (in-label at the tail, out-label at the head)
+            k, i, sy = len(s.slot), s.slot.index(s), s.slot_side
+            off = 6 + i * 8 if j.shift else (i - (k - 1) / 2) * 8
+            jy, yb = j.y + sy * j.h / 2, j.y + sy * (j.h / 2 + 6)
+            se = s.y - sy * (s.h / 2 + (1 if e.kind == "sub" else 3))
+            pts = simplify([(j.x + off, jy), (j.x + off, yb), (s.x, yb), (s.x, se)] if k > 1 or j.shift else [(j.x, jy), (j.x, se)])
+            e.pts = pts[::-1] if e.kind == "sub" else pts
+            e.pairleg = bool(s.pair_role)
+            continue
         if e.a is e.b:  # an interaction of a molecule with itself: a small loop over the node
             n = e.a
             x0, y0 = n.x, n.y - n.h / 2
@@ -1635,6 +1744,18 @@ def draw_view(m, lay, vcls):
     W, H = lay["W"], lay["H"]
     style = lay["kind"]
     nodes = list(m.nodes.values())
+    for j in nodes:  # side stubs of one step: side by side under (or over) it, what goes in first along the flow
+        for side, mem in (getattr(j, "slots", None) or {}).items():
+            fw = [p.x - j.x for p in j.prods if not p.side] or [1]
+            bw = [p.x - j.x for p in j.subs if not p.side] or [-1]
+            sg = 1 if sum(fw) / len(fw) >= sum(bw) / len(bw) else -1
+            mem.sort(key=lambda s: (0 if s.pair_role else 1, 0 if s in j.subs else 1))  # a pair first, in before out
+            if sg < 0:
+                mem.reverse()
+            x = j.x + 14 if j.shift else j.x - slot_width(mem) / 2
+            for s in mem:
+                s.x = x + s.w / 2
+                x += s.w + SLOT_GAP
     for n in nodes:  # snap centres to the routing grid so edges meet nodes orthogonally
         n.x = math.floor(n.x / CELL) * CELL + CELL / 2
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
@@ -1739,7 +1860,7 @@ def draw_view(m, lay, vcls):
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
-        cls = f"e {e.kind}" + (" wh" if e.withheld else "")
+        cls = f"e {e.kind}" + (" wh" if e.withheld else "") + (" pair" if getattr(e, "pairleg", False) else "")
         mk = ""
         if e.kind in ("prod", "xout"):
             mk = ' marker-end="url(#arr)"'
@@ -1895,7 +2016,8 @@ def node_svg(n, style, m=None):
     cx0 = y - h / 2 + body_h / 2
     shape = ""
     if n.kind == "compound":
-        cl = "n compound" + (" small" if n.cls in ("ion", "cofactor") else "") + (" cur" if getattr(n, "cur", False) else "")
+        cl = ("n compound" + (" small" if n.cls in ("ion", "cofactor") or n.fam else "") + (" cur" if getattr(n, "cur", False) else "")
+              + (" side" if n.side else ""))
         shape = f'<rect x="{x - w / 2:.1f}" y="{by:.1f}" width="{w:.1f}" height="{body_h:.1f}" rx="{body_h / 2:.1f}"/>'
     elif n.kind == "protein":
         cl = "n protein"
@@ -1914,9 +2036,10 @@ def node_svg(n, style, m=None):
         shape = f'<polygon points="{pts}"/>'
     cname = getattr(n, "stated", None) or (m.comps[n.comp]["name"] if (m is not None and n.comp in m.comps) else "")
     s = f'<g class="{cl}" data-ent="{n.et}:{n.ent}" data-comp="{escape(cname)}" data-p="{n.pids}">{tip}{shape}'
-    ly = cx0 - (len(n.lines) - 1) * 7 + 4
+    lh = 12 if n.side else 14
+    ly = cx0 - (len(n.lines) - 1) * lh / 2 + 4
     for i, l in enumerate(n.lines):
-        s += f'<text x="{x:.1f}" y="{ly + i * 14:.1f}" text-anchor="middle">{escape(l)}</text>'
+        s += f'<text x="{x:.1f}" y="{ly + i * lh:.1f}" text-anchor="middle">{escape(l)}</text>'
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
     return s + "</g>"
@@ -2054,7 +2177,10 @@ def _sym(kind, x, y):
     if kind == "compound":
         return f'<g class="n compound"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
     if kind == "cur":
-        return f'<g class="n compound cur"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
+        return f'<g class="n compound small cur"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
+    if kind == "pair":
+        return (f'<path class="e prod" d="M{x + 3},{y + 6} V{y - 1} Q{x + 3},{y - 5} {x + 8},{y - 5} H{x + SYM_W - 13} '
+                f'Q{x + SYM_W - 8},{y - 5} {x + SYM_W - 8},{y - 1} V{y + 4}" marker-end="url(#arr)"/>')
     if kind == "protein":
         return f'<g class="n protein"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="3"/></g>'
     if kind == "complex":
@@ -2118,7 +2244,9 @@ def legend_plan(m, lay):
     if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges):
         items.append(("same", "same as R# = same molecules, listed as a separate step"))
     if any(getattr(n, "cur", False) for n in m.nodes.values()):
-        items.append(("cur", "dashed = local copy of a common molecule (H+, water, ATP ...)"))
+        items.append(("cur", "dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)"))
+    if any(getattr(n, "pair", None) for n in m.nodes.values()):
+        items.append(("pair", "curved arrow = cofactor pair: in at its start, out at its end"))
     if lay["kind"] == "spine" and "transport" in jk:
         items.append(("xcap", "compartments a transport joins"))
     rows, x, y, row_h = [], 16, 0, LEG_ROW
