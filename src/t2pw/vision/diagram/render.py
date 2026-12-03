@@ -241,6 +241,25 @@ def build(ir):
     cargo = {(el["entity_type"], el["entity_key"], cof(el.get(side)))
              for t in P.get("transports", []) for el in t.get("transport_elements", [])
              for side in ("left_biological_state_key", "right_biological_state_key")}
+    def fam_of(x):
+        return ent_family(ent.get(("compound", x["entity_key"])), pw_name) if x["entity_type"] == "compound" else None
+
+    def all_side(items):  # a side of a step with no molecule but side molecules: they ARE its substrates or products
+        return all(fam_of(x) for x in items)
+
+    # a side molecule one step makes and another uses (UMP -> UDP -> UTP, SAM / SAH in a methionine cycle) is a link of the
+    # chain when the step making it has nothing else on that side, or the step using it nothing else on its side: it
+    # then stays one main drawing, never a stub on each step
+    made, used = defaultdict(list), defaultdict(list)
+    for i, r in enumerate(P.get("reactions", [])):
+        ck = cof(r.get("biological_state_key"))
+        for x in r["right"]:
+            if fam_of(x):
+                made[(x["entity_key"], ck)].append((i, all_side(r["right"])))
+        for x in r["left"]:
+            if fam_of(x):
+                used[(x["entity_key"], ck)].append((i, all_side(r["left"])))
+    linked = {k for k in made if any(a != b and (pa or pb) for a, pa in made[k] for b, pb in used.get(k, []))}
     sigs = defaultdict(list)
     # reactions
     msig = {}
@@ -271,11 +290,13 @@ def build(ir):
         J.proc = r
         # side molecules (H+, water, ATP, NAD(P)H, SAM, ions ...) always get a small local copy on the step that uses them,
         # as curated maps draw them, however often they are used; a molecule the pathway is about stays a main node
-        def cur(x):
-            return (x["entity_type"] == "compound" and ent_family(ent.get(("compound", x["entity_key"])), pw_name) is not None
-                    and (x["entity_type"], x["entity_key"], ck) not in cargo)
-        subs = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x) else None) for x in r["left"]]
-        prods = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x) else None) for x in r["right"]]
+        sideall = {"left": all_side(r["left"]), "right": all_side(r["right"])}
+
+        def cur(x, side):
+            return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
+                    and not sideall[side] and (x["entity_key"], ck) not in linked)
+        subs = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None) for x in r["left"]]
+        prods = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None) for x in r["right"]]
         for n in subs + prods:
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
                 n.make_side(n.fam)
@@ -542,7 +563,7 @@ def assign_layers(m, style=None):
         # one cofactor pair (ATP in / ADP out, NADH in / NAD+ out, SAM in / SAH out) is ONE small curved arrow
         pair = None
         for a in (s for s in j.subs if s.side):
-            for b in (p for p in j.prods if p.side):
+            for b in sorted((p for p in j.prods if p.side), key=lambda p: p.fam in ("ppi", "pi")):  # ATP -> ADP before Pi
                 ga = pair_group(a.fam)
                 if ga and ga == pair_group(b.fam) and a is not b and (a.fam != b.fam or a.label != b.label):
                     pair = (a, b)
@@ -593,6 +614,7 @@ class Router:
         self.block = bytearray(self.gw * self.gh)
         self.uh = defaultdict(int)
         self.uv = defaultdict(int)
+        self.own_h, self.own_v = defaultdict(set), defaultdict(set)  # ids of the molecules whose edges use a cell
 
     def add_rect(self, r, val=1):
         x0, y0, x1, y1 = r
@@ -613,6 +635,7 @@ class Router:
                 for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
                     allowed.add((gx, gy))
         blk = self.block
+        mine = {a.id, b.id}
         start = (sx, sy, sp[2] if sp else -1)
         pq = [(0, 0, start)]
         best = {start: 0}
@@ -641,9 +664,9 @@ class Router:
                 if d != -1 and d != nd:
                     c += 5
                 if dy == 0 and self.uh.get((nx, ny)):
-                    c += 3
+                    c += 3 if self.own_h[(nx, ny)] & mine else 40  # a line laid over another edge's looks like a shared path
                 if dx == 0 and self.uv.get((nx, ny)):
-                    c += 3
+                    c += 3 if self.own_v[(nx, ny)] & mine else 40
                 if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
                     c += XCOST
                 if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
@@ -667,9 +690,13 @@ class Router:
             if y0 == y1:
                 self.uh[(x1, y1)] += 1
                 self.uh[(x0, y0)] += 1
+                self.own_h[(x1, y1)] |= mine
+                self.own_h[(x0, y0)] |= mine
             else:
                 self.uv[(x1, y1)] += 1
                 self.uv[(x0, y0)] += 1
+                self.own_v[(x1, y1)] |= mine
+                self.own_v[(x0, y0)] |= mine
         pts = [(c[0] * CELL + CELL / 2, c[1] * CELL + CELL / 2) for c in cells]
         return simplify(pts)
 
@@ -1024,7 +1051,7 @@ def region_rows(m, nodes, pred_list, pinned=()):
                 continue
             taken = {alt(k) for k in range(len(stub.enz))}
             free = [d for d in (1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6) if d not in taken]
-            pref = stub.row + free[[s for s in stub.stubs if not s.slot].index(n)]
+            pref = stub.row + free[min([s for s in stub.stubs if not s.slot].index(n), len(free) - 1)]  # collision walk does the rest
         elif sat is not None and sat.row is not None and sat.id in rs:
             pref = sat.row + alt(sat_count[sat.id])
             sat_count[sat.id] += 1

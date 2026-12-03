@@ -55,7 +55,7 @@ _F = {
     "cl-": (("cl-", "chloride", "chloride ion"), ("17996",), ()),
 }
 # families whose members are the two ends of one textbook cofactor arrow (in at the tail, out at the head)
-_PAIR = {"atp": "adenylate", "adp": "adenylate", "amp": "adenylate", "gtp": "guanylate", "gdp": "guanylate", "gmp": "guanylate",
+_PAIR = {"atp": "adenylate", "adp": "adenylate", "amp": "adenylate", "ppi": "adenylate", "pi": "adenylate", "gtp": "guanylate", "gdp": "guanylate", "gmp": "guanylate",
          "utp": "uridylate", "udp": "uridylate", "ump": "uridylate", "ctp": "cytidylate", "cdp": "cytidylate", "cmp": "cytidylate",
          "nad+": "nad", "nadh": "nad", "nadp+": "nadp", "nadph": "nadp", "nad(p)": "nad(p)", "fad": "fad", "fadh2": "fad",
          "sam": "sam", "sah": "sam"}
@@ -83,9 +83,21 @@ CURRENCY = frozenset({norm(s) for names, _, _ in _F.values() for s in names} | s
 def family(name=None, chebi=None, kegg=None):
     """Currency family key ('atp', 'h2o', 'mg2+' ...) of a molecule by id first (ChEBI, KEGG), then by name; None if it is
     not a currency molecule. Ids may carry the 'CHEBI:' prefix."""
+    by_name = _BY_NAME.get(fold(name))
+    if by_name:
+        return by_name
     c = re.sub(r"^chebi:", "", str(chebi or "").strip(), flags=re.I)
     k = str(kegg or "").strip().upper()
-    return _BY_CHEBI.get(c) or _BY_KEGG.get(k) or _BY_NAME.get(fold(name))
+    fam = _BY_CHEBI.get(c) or _BY_KEGG.get(k)
+    # a wrong id (the data has some) must not turn a real intermediate into a side molecule: an id alone counts only when
+    # the name also holds one of the family's spellings as whole words ("ATP(4-)", "Mg(2+)", "NADH2")
+    if fam and name:
+        toks = re.findall(r"[a-z0-9]+", norm(name))
+        grams = {" ".join(toks[i:j]) for i in range(len(toks)) for j in range(i + 1, len(toks) + 1)}
+        if any(" ".join(re.findall(r"[a-z0-9]+", fold(s))) in grams for s in _F[fam][0]):
+            return fam
+        return None
+    return fam
 
 
 def is_currency(name, chebi=None, kegg=None) -> bool:
