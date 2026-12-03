@@ -767,7 +767,7 @@ def path_d(pts, rad=9):
 
 
 # --------------------------------------------------------------------------- regions / layout
-ROWGAP, COLGAP, TIERGAP = 22, 56, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40)
+ROWGAP, COLGAP, TIERGAP = 22, 47, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40); VIS-29a: 56 -> 47 so lipid-a fits 3000 px
 SLOT_GAP = 16  # between side stubs sharing a slot beside one step
 
 
