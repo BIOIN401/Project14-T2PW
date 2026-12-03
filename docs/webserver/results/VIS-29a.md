@@ -1,0 +1,47 @@
+# VIS-29a: compaction, wrap, labels, legend, no-op transport (R5a)
+
+Branch `vis/r5-compact` (from d84b1a2b). Boundary: `src/t2pw/vision/diagram/**` + `tests/test_vision_diagram.py`. Drawing only; data untouched.
+
+## What changed (D5, D6, D10, D11, D14)
+- D5 wrap: every tier reads left to right; cut chosen where the fewest product arrows jump to the next run; a repeated band is titled "<name> (continued)"; a band with nothing in a tier is not drawn.
+- D6 compaction: each band packs its own columns (columns pack by row conflicts, so a wide enzyme above/below a step does not push the next molecule away); a band wraps only if wider than widest/tiers; `_draw` adds a width penalty over 3000 px and also tries `ceil(W/3000)` tiers. Column gap 56 -> 47 px (needed for lipid-a: 3145 px at 56, 2983 at 47).
+- D10: a long label first gets a wider node (up to +260 px), then a 4th line; cut only past that. Full name stays in `<title>`.
+- D11: legend row "small white = ion or cofactor"; lane alias list capped to one line ("= x, +N spellings"), full list in a `<title>` tooltip.
+- D14: a transport with from == to is drawn as a small loop on the molecule, captioned "<T#> · same place on both sides"; still one drawn transport for selfcheck.
+
+## Numbers (base1203 -> vis29a-3, kit redraw, 9 pathways x 4 styles)
+TOTALS crossings 70 -> 65, backward 24 -> 4 /118, overlaps 1/36 (same), selfcheck 36/36, empty_mean 50.8% -> 51.4%, jargon 14 -> 10, truncated 6 -> 0, currency_main 2 (same).
+
+| pathway (auto) | cross | backward | empty % | W px | truncated |
+|---|---|---|---|---|---|
+| menaquinone | 1 | 0 | 56.7 -> 57.8 | 2929 -> 2849 | 1 -> 0 |
+| enterobactin | 7 | 0 | 52.7 -> 60.0 | 2140 -> 2050 | 0 |
+| lipid-a | 17 -> 20 | 1 | 64.3 -> 65.7 | 4145 -> 2983 | 5 -> 0 |
+| ceramide | 7 | 3 | 55.6 -> 53.0 | 2975 -> 2043 | 0 |
+| chlorophyll | 6 -> 5 | 9 -> 0 | 53.6 -> 53.7 | 3248 -> 2332 | 0 |
+| coenzyme-a | 19 -> 13 | 5 -> 0 | 30.0 -> 43.2 | 1502 -> 2083 | 0 |
+| sour-taste | 0 -> 1 | 0 | 37.5 -> 40.0 | 1106 -> 874 | 0 |
+| furochromone | 7 -> 8 | 6 -> 0 | 42.9 -> 45.5 | 1352 -> 2073 | 0 |
+| ent-item6 | 6 -> 3 | 0 | 63.6 -> 43.8 | 2195 -> 1588 | 0 |
+
+Full table: `docs/webserver/evidence/VIS-29a/table.md`; kit summary: `summary.txt`.
+
+## Targets
+- lipid-a auto width <= 3000: met (2983). truncated 0: met. Backward arrows in wrapped drawings 0: met (the 4 left are unwrapped lipid-a x1 and ceramide x3; same as base). No repeated band title without "(continued)": met (eye check chlorophyll). Crossings not up in total: met (65 vs 70); per pathway lipid-a 17 -> 20 and furochromone/sour-taste +1 each.
+- **Empty cells <= 40% per pathway: NOT met.** Mean 51.4% (base 50.8%); only sour-taste (40.0), coenzyme-a (43.2, was 30.0), ent-item6 (43.8), furochromone (45.5) are near. The metric counts 200 px cells with no node or edge; the large empties are the full-width cell/band backgrounds with one or two nodes (lipid-a membrane bands, ceramide lower bands, etioplast in chlorophyll). Packing columns per band shortens these bands but the band rectangle still spans the drawing width, and the metric also punishes the added white gutter. Meeting 40% would need band heights/widths sized per band (not full-width) or merging sparse bands into one row; I judged that a larger layout change than this task, and it would risk crossings.
+
+## Eye check (PNGs in C:/t/vis-runs/out/VIS-29a/)
+lipid-a: one tier, cytoplasm dense, lower membrane bands mostly empty on the right (the 65.7%). chlorophyll: 2 tiers read left to right, "plastid (continued)", one long wrap connector across the gap (readable). ceramide: lower bands now short; T1 line long. sour-taste: no-op T5 loop with caption drawn. furochromone: single wide row, no truncated labels. Legend small-white row and one-line aliases visible.
+
+## Tests, pin
+Focused `tests/test_vision_diagram.py` + `tests/test_vision_layout.py`: 40 passed, BW_EXIT=0, 0 survivors (`docs/webserver/evidence/VIS-29a/focused-tests.log`). First run (before the pin) was 39 passed, 1 failed: only `test_reaction_transport_fixture_counts_and_pin`. The sha256 pin was updated twice, deliberately, because the fixture drawing changed (packed columns, labels, legend, lane aliases; then the column gap 56 -> 47): now `0b5bb6bb...bd77`. No other assertion touched. Fatal ruff clean.
+
+## What failed / dead ends / notes
+- The previous worker was cut off by the usage limit; commits ee3dada2 + 338055e3 were kept as is.
+- `queue.sh` waits forever while another project's `research-platform-backend` container runs, so the runs went through `bw.sh` directly (same heavy lock and RAM gate), as the brief allowed.
+- Killing a wrapped job strands `C:/t/heavylock`; I removed my own stale holder file twice (holder was my own dead PID). The kit's draw step takes ~15 min under the wrapper with lipid-a looking silent; it was not hung.
+- WIDE_COST raised to 0.3 does not make lipid-a pick 2 tiers (2 tiers: 1932 x 3572, 3 tiers 1347 x 3976: too tall), so the width was cut by the column gap instead. COLGAP 46 gave crossings 71 (over base); 47 gives 65.
+
+## Open questions for the PO
+1. Empty-cell target 40%: keep it? Option A: accept ~51% (cost: none, readability is fine in the PNGs). Option B: size sparse bands to their content width and let neighbouring bands share a row (cost: a layout change in band geometry, likely 1-2 days, risk to crossings and cross-band transport routing). The metric itself may reward a different layout than a reader would prefer.
+2. Column gap 47 px (was 56) tightens every drawing slightly. Accept, or keep 56 and take lipid-a at 3145 px?
