@@ -70,12 +70,20 @@ def norm_name(s):
     return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") else w for w in s.split())
 
 
+# shown (and written to data-comp) for a state with no place; selfcheck.py spells the same string
+NOT_STATED = "location unknown"
+
+
 def comp_role(name, auto=False):
-    n = name.lower()
+    n = re.sub(r"\s+", " ", name.lower().strip())
     if auto:
         return "auto", -1.0
     if n in ("cell", "whole cell"):
         return "cell", 3.6
+    if SYNONYM_FAMILY.get(n) == "cytoplasm":  # cytoplasm, cytosol, intracellular ...: the cell interior, never an organelle
+        return "cytosol", 4.0
+    if re.search(r"\bsynapses?\b", n):  # the gap between two cells; "synaptic vesicle" is not matched and stays an organelle
+        return "extra", 0.0
     if "membrane" in n or "leaflet" in n:
         if "outer" in n:
             return "membrane", 1.0
@@ -193,18 +201,18 @@ def build(ir):
     comps = {}
     state2comp = {}
     for s in ir.get("biological_states", []):
-        auto = s["name"].startswith("__auto")
-        lname = loc.get(s.get("subcellular_location_key"), s["name"])
+        # an auto state that names a location is drawn in that location; only one without a place is "unknown"
+        auto = s["name"].startswith("__auto") and s.get("subcellular_location_key") not in loc
+        lname = NOT_STATED if auto else loc.get(s.get("subcellular_location_key"), s["name"])
         role, rank = comp_role(lname, auto)
         grp = ctype.get(s.get("cell_type_key"))
         ck = ("auto",) if auto else (s.get("subcellular_location_key"), s.get("cell_type_key"))
         if ck not in comps:
-            comps[ck] = dict(key=ck, name="unplaced (auto state)" if auto else lname, role=role, rank=rank, group=grp,
-                             nodes=[], states=[])
+            comps[ck] = dict(key=ck, name=lname, role=role, rank=rank, group=grp, nodes=[], states=[])
         comps[ck]["states"].append(s["key"])
         state2comp[s["key"]] = ck
     if ("none",) not in comps:
-        comps[("none",)] = dict(key=("none",), name="unplaced (no state)", role="auto", rank=-1.0, group=None, nodes=[], states=[])
+        comps[("none",)] = dict(key=("none",), name=NOT_STATED, role="auto", rank=-1.0, group=None, nodes=[], states=[])
     m.comps, m.state2comp = comps, state2comp
     m.nodes, m.edges, m.procs = {}, [], []
     m.skipped = 0
@@ -359,7 +367,9 @@ def build(ir):
                 m.edges += [ein, eout]
         J.trn_ents = [(x["entity_type"], x["entity_key"], cof(x.get("biological_state_key"))) for x in trs]
         sigs[("tr", frozenset(norm_name(ent[(e[0], e[1])]["name"]) for e in J.trn_ents if (e[0], e[1]) in ent),
-              frozenset(norm_name(s.label) for s in J.srcs)) ].append(J)
+              # same move = same cargo from the same place to the same place (opposite directions are different moves)
+              frozenset((norm_name((ent.get((el["entity_type"], el["entity_key"])) or {}).get("name") or el["entity_key"]), a, b)
+                        for el, a, b in pairs))].append(J)
         m.procs.append(dict(tag=tag, kind="transport", name=t.get("name", ""),
                             where=" | ".join(f"{comps[a]['name']} \u2192 {comps[b]['name']}" for _, a, b in pairs), node=J,
                             det=", ".join(s.label for s in J.srcs),
@@ -787,19 +797,19 @@ class Region:
 
 
 def membrane_for(m, ca, cb):
-    """Pick a membrane compartment for a transport between compartments ca and cb, or None."""
+    """The membrane a transport between compartments ca and cb is drawn in: only one named for an end of the move
+    (never an unrelated membrane of the pathway), else None and the move is a plain crossing."""
     A, B = m.comps[ca], m.comps[cb]
     for c in (B, A):
         if c["role"] == "membrane":
             return c["key"]
-    groups = {c["group"] for c in (A, B) if c["role"] not in ("extra", "auto")}
-    cands = [c for c in m.comps.values() if c["role"] == "membrane" and c["nodes"] is not None
-             and (c["group"] in groups or not groups)]
-    if cands:
-        lo, hi = sorted((A["rank"], B["rank"]))
-        btw = [c for c in cands if lo <= c["rank"] <= hi]
-        return (btw or cands)[0]["key"]
     return None
+
+
+def same_place(A, B):
+    """Two compartments that display_family names as spellings of one place (same cell type)."""
+    fa = display_family(A["name"], A["role"])
+    return fa[0] == "syn" and fa == display_family(B["name"], B["role"]) and A["group"] == B["group"]
 
 
 def place_transports(m, style):
@@ -817,6 +827,8 @@ def place_transports(m, style):
         ca, cb = pairs[0][1], pairs[0][2]
         home = membrane_for(m, ca, cb)
         n.iface = None
+        if home is None and (ca == cb or same_place(m.comps[ca], m.comps[cb])):
+            home = ca  # one place on both sides, or two spellings of it (cytoplasm / intracellular): no boundary
         if home is None:
             # boundary glyph: an interface band (no compartment is invented, it is only a crossing line)
             A, B = m.comps[ca], m.comps[cb]
@@ -1239,7 +1251,7 @@ def layout_bands(m, tiers=1, order="flow"):
     regs = {}
     for ck, ns in used.items():
         if isinstance(ck, tuple) and ck and ck[0] == "iface":
-            regs[ck] = Region(ck, "boundary (no membrane compartment recorded)", "iface", kind="iface")
+            regs[ck] = Region(ck, "membrane (not named)", "iface", kind="iface")
         else:
             c = m.comps[ck]
             sub = f"{c['group']}" if c["group"] else ""
@@ -1454,12 +1466,34 @@ def layout_cell(m):
     for ck, ns in used.items():
         if ck and ck[0] == "iface":
             kind_ = ck[1]
-            label = "cell boundary" if kind_ == "cell" else "organelle boundary"
+            label = "cell boundary" if kind_ == "cell" else ""  # an inner crossing is a plain line: no organelle is assumed
             regs[ck] = Region(ck, label, "iface", kind="iface")
         else:
             c = m.comps[ck]
             regs[ck] = Region(ck, c["name"], c["role"], c["group"] or "")
+            regs[ck].names = [c["name"]]
         regs[ck].nodes = ns
+    # spellings of one place (cytoplasm / intracellular / cytosol) are one box; every name is listed on it
+    first = {}
+    for ck in list(regs):
+        r = regs[ck]
+        if r.kind == "iface":
+            continue
+        c = m.comps[ck]
+        f = display_family(c["name"], c["role"])
+        if f[0] != "syn":
+            continue
+        k = (f, c["group"])
+        if k in first:
+            h = regs[first[k]]
+            h.nodes = h.nodes + r.nodes
+            h.names += r.names
+            del regs[ck]
+        else:
+            first[k] = ck
+    for r in regs.values():
+        if r.kind != "iface" and len(r.names) > 1:
+            r.label = r.names[0] + " = " + ", ".join(r.names[1:])
     for r in regs.values():
         region_rows(m, r.nodes, pred)
     refine_rows(m, [r.nodes for r in sorted(regs.values(), key=lambda r: -0.5 if r.kind == "iface" else m.comps[r.key]["rank"])])
@@ -1496,7 +1530,7 @@ def layout_cell(m):
         return span
     def rank_of(r):
         if r.kind == "iface":
-            return -0.5
+            return -0.6 if r.key[1] == "cell" else -0.5  # the cell boundary stays the outermost line, above unlabelled inner ones
         return m.comps[r.key]["rank"]
     LABEL_W = 0
     boxes = []
@@ -1712,12 +1746,14 @@ def text_boxes(m, lay, style, nodes):
     elif style == "cell":
         for r in getattr(m, "regions", []):
             if r.kind == "iface":
+                if not r.label:
+                    continue
                 y = r.y + r.h / 2 - 5
                 out.append((r.x + 22, y - 10, r.x + 22 + tw(r.label, True) + 4, y + 3))
             else:
                 out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label, True) + 16, r.y + (36 if r.role == "membrane" else 26)))
         for cb in m.cell_boxes:
-            t = "cell \u00b7 " + (cb["name"] if cb["name"] != "cell" else "cell type not stated")
+            t = "cell \u00b7 " + cb["name"] if cb["name"] != "cell" else "cell"
             out.append((cb["x"] + 34, cb["y"] + 16, cb["x"] + 34 + tw(t, True) * 1.15 + 8, cb["y"] + 34))
     else:
         for r in getattr(m, "regions", []):
@@ -1896,7 +1932,7 @@ def draw_view(m, lay, vcls):
         for b in m.bands:
             ls, y0, h = b["lanes"], b["y"], b["h"]
             mt = membrane_type(" ".join(n for L in ls for n in L.names))
-            out.append(f'<g class="band {b["role"]}{" " + mt if mt else ""}" data-comp="{escape(ls[0].names[0])}">'
+            out.append(f'<g class="band {b["role"]}{" " + mt if mt else ""}" data-role="{b["role"]}" data-comp="{escape(ls[0].names[0])}">'
                        f'<rect class="bg" x="0" y="{y0:.1f}" width="{W:.1f}" height="{h:.1f}"/>')
             if b["role"] == "membrane":
                 out.append(f'<rect x="0" y="{y0:.1f}" width="{W:.1f}" height="14" fill="url(#lipidTop)"/>')
@@ -1913,7 +1949,7 @@ def draw_view(m, lay, vcls):
             out.append("</g>")
             if len(ls) > 1:
                 for k, L in enumerate(ls):
-                    out.append(f'<g class="lane" data-comp="{escape(L.names[0])}"><rect class="bg" x="0" y="{L.y:.1f}" width="{W:.1f}" height="{L.h:.1f}"/>'
+                    out.append(f'<g class="lane" data-role="{L.role}" data-comp="{escape(L.names[0])}"><rect class="bg" x="0" y="{L.y:.1f}" width="{W:.1f}" height="{L.h:.1f}"/>'
                                + (f'<line class="lanesep" x1="{gut}" x2="{W:.1f}" y1="{L.y:.1f}" y2="{L.y:.1f}"/>' if k else "")
                                + labels(L, L.y, L.h) + "</g>")
         out.append(f'<line class="gutline" x1="{gut}" x2="{gut}" y1="0" y2="{lay.get("Hc", H):.0f}"/>')
@@ -1927,7 +1963,7 @@ def draw_view(m, lay, vcls):
                 continue
             if r.role == "organelle":
                 mt = membrane_type(r.label)
-                out.append(f'<rect class="orgblob {mt}" x="{r.x:.1f}" y="{r.y:.1f}" width="{r.w:.1f}" height="{r.h:.1f}" rx="26"/>')
+                out.append(f'<rect class="orgblob {mt}" data-role="organelle" data-comp="{escape(r.names[0])}" x="{r.x:.1f}" y="{r.y:.1f}" width="{r.w:.1f}" height="{r.h:.1f}" rx="26"/>')
                 if mt in DOUBLE:
                     out.append(f'<rect class="orgline2 {mt}" x="{r.x + 4:.1f}" y="{r.y + 4:.1f}" width="{r.w - 8:.1f}" height="{r.h - 8:.1f}" rx="22"/>')
             elif r.role == "membrane":
@@ -1940,7 +1976,7 @@ def draw_view(m, lay, vcls):
                 out.append(f'<g class="band {r.role}"><rect class="bg" x="{r.x + 10:.1f}" y="{r.y:.1f}" width="{r.w - 20:.1f}" height="{r.h:.1f}" rx="10"/></g>')
         for cb in m.cell_boxes:
             out.append(f'<rect class="cellline" x="{cb["x"]:.1f}" y="{cb["y"]:.1f}" width="{cb["w"]:.1f}" height="{cb["h"]:.1f}" rx="34"/>')
-            out.append(f'<text class="celltitle" x="{cb["x"] + 34:.1f}" y="{cb["y"] + 30:.1f}">cell \u00b7 {escape(cb["name"] if cb["name"] != "cell" else "cell type not stated")}</text>')
+            out.append(f'<text class="celltitle" x="{cb["x"] + 34:.1f}" y="{cb["y"] + 30:.1f}">{escape("cell \u00b7 " + cb["name"] if cb["name"] != "cell" else "cell")}</text>')
         for r in m.regions:
             if r.kind == "iface":
                 continue
@@ -1949,7 +1985,7 @@ def draw_view(m, lay, vcls):
             if r.sub and r.role in ("extra",):
                 pass
         for r in m.regions:
-            if r.kind == "iface":
+            if r.kind == "iface" and r.label:
                 out.append(f'<text class="rlabel ifacelbl" x="{r.x + 22:.1f}" y="{r.y + r.h / 2 - 5:.1f}">{escape(r.label)}</text>')
     else:
         ch = getattr(m, "chain", [])
@@ -2100,6 +2136,8 @@ def node_svg(n, style, m=None):
             tipt += f"  |  {len(merged)} identical steps in the data ({', '.join(n.mtags)}); enzymes: " + (", ".join(names) or "none stated")
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
+        if n.jkind == "transport" and m is not None and n.comp in m.comps and m.comps[n.comp]["role"] == "membrane":
+            da += f' data-mem="{escape(m.comps[n.comp]["name"])}"'  # the membrane it is drawn in (selfcheck: named for an end)
         if n.jkind == "transport":
             s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>' \
                 f'<rect class="inner" x="{x - w / 2 + 3:.1f}" y="{y - h / 2 + 3:.1f}" width="{w - 6:.1f}" height="{h - 6:.1f}" rx="7"/>'
