@@ -43,3 +43,37 @@ Eye check: lipid-a, ceramide, furochromone before/after looked clean (badges leg
 ## Open questions for the PO
 1. Chlorophyll Mg-chelatase once with a badge needs a looser rule: allow nested enzyme sets (one a subset) and plastid containing thylakoid membrane as the same compartment. Cost: a stack member could then name another compartment or an extra enzyme only in its tooltip; risk of also grouping composite steps (LpxL vs LpxL+LpxM). Option B: leave as two steps. Recommend B until a visible compartment/enzyme note on the badge exists.
 2. Should variant-only molecules be visible without hover (a small "+ molecules" line under the badge)? Cost: extra clutter on lipid-a.
+
+## Review round 1 (supersedes the rule, groups and numbers above)
+
+Opus review REJECTED the first version: token-similarity grouped different molecules (C10 hydroxydecanoyl vs C14
+hydroxymyristoyl acyl chains; 2,3-diacylglucosamine vs its 1-phosphate "lipid X"; "Kdo-lipid A (LpxL product)" vs "Kdo-lipid A"),
+so molecules vanished from the drawing, and selfcheck only checked that the renderer had copied refs. PO ruling then fixed the rule.
+
+Changes (commit 646d97e4):
+- variants.py rule is now: group only steps with identical substrates, products and enzyme sets, same direction, same compartment
+  family AND same cell type, after display-name normalisation (case, punctuation, 0 vs o, whitespace, stereo letters d/r/l/s,
+  "alpha"; "beta" kept). A step that lacks or adds a participant or an enzyme is not grouped. No similarity, no subsets.
+  Representative = first in data order (no connectivity scoring). Every molecule stays drawn on the representative.
+- selfcheck: for every stacked step it re-derives from the IR (never from the card): direction, compartment family and cell type
+  equal to the representative's; every substrate, product and enzyme drawn on the representative (edge and node, spelling, in the
+  same compartment family); badge present. A card's data-comp no longer counts as a drawn compartment; a stacked step's state is
+  excluded from the "compartment represented" check (it is verified through the representative).
+- Tests: C10 vs C14, molecule vs its phosphate, another compartment, another product, lacking/adding a participant, enzyme sets
+  (identical only), and selfcheck rejects a stack whose molecule the representative does not draw. 48 passed, BW_EXIT=0
+  (log C:/t/vis-runs/logs/vis29b-t5.log); sha pin unchanged from round 0 (01e0a263...).
+
+Groups now formed (all 9 pathways), one only:
+- lipid-a: R24 <- R25 (LpxD, cytoplasm; both turn UDP-3-O-(R-3-hydroxymyristoyl)-glucosamine into UDP-N2,O3-bis[(R)-3-hydroxymyristoyl]-D-glucosamine; R24 spells the substrate "UDP-3-0-[(R)-3-...]-alpha-D-glucosamine", a pure spelling variant).
+No other pathway forms a group (the earlier R3/R10, R4/R11, R5/R12, R9/R2, R13/R6, R14/R30, R16/R23, ceramide R14/R10 and furochromone R2/R10 groups are gone:
+each differs in a molecule or enzyme). Exact copies still merge as before (menaquinone 13 -> 11).
+
+Numbers base1203 -> vis29b-2 (auto, 9 x 4 styles): crossings 70->64, backward 24/118->24/117, overlaps 1/36, selfcheck 36/36, empty 50.8->50.9%,
+jargon 14, truncated 6->5, currency_main 2. lipid-a: 30 reactions, 29 drawn (28 steps drawn in the model count plus the exact merges), crossings 17->11,
+score 215.8->187.9. Honest count: lipid-a does NOT reach ~9 steps; the restated steps differ in molecule, enzyme or compartment, and
+the PO ruling is that they stay separate. Targets chlorophyll Mg-chelatase once, ceramide R10/R14, furochromone R2/R10: not met, by the same ruling.
+Eye check: lipid-a before/after viewed: only the small R24 stack changed, nothing disappeared. Table: evidence/VIS-29b/table-r1.md, summary-r1.txt;
+pair C:/t/vis-runs/out/VIS-29b/lipid-a_auto_r1.png.
+
+Open question kept: if the PO wants the lipid-a pathway to read as ~9 steps, that needs a curation decision on which restated steps are the
+same biology (C10 vs C14, lipid X path vs direct, enzyme-less steps); this display layer will not decide it.
