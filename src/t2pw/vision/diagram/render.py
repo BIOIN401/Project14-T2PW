@@ -545,6 +545,7 @@ def assign_layers(m, style=None):
 
 # --------------------------------------------------------------------------- routing (grid A*)
 CELL = 10
+XCOST = 12
 
 
 class Router:
@@ -560,19 +561,20 @@ class Router:
             for gy in range(max(0, int(y0 // CELL)), min(self.gh, int(y1 // CELL) + 1)):
                 self.block[gy * self.gw + gx] += val
 
-    def route(self, a, b, own):
-        """a, b nodes; own = rects (cell ranges) allowed to be crossed."""
+    def route(self, a, b, own, sp=None, tp=None):
+        """a, b nodes; own = rects (cell ranges) allowed to be crossed. sp / tp = (x, y, dir) of a port cell just outside
+        a / b (sp: dir leaves the node, tp: dir enters it); without them the route runs centre to centre."""
         gw, gh = self.gw, self.gh
-        sx, sy = int(a.x // CELL), int(a.y // CELL)
-        tx, ty = int(b.x // CELL), int(b.y // CELL)
-        allowed = set()
+        sx, sy = int((sp or (a.x, a.y))[0] // CELL), int((sp or (a.x, a.y))[1] // CELL)
+        tx, ty = int((tp or (b.x, b.y))[0] // CELL), int((tp or (b.x, b.y))[1] // CELL)
+        allowed = {(sx, sy), (tx, ty)}
         for n in (a, b):
             x0, y0, x1, y1 = n.rect(7)
             for gx in range(int(x0 // CELL), int(x1 // CELL) + 1):
                 for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
                     allowed.add((gx, gy))
         blk = self.block
-        start = (sx, sy, -1)
+        start = (sx, sy, sp[2] if sp else -1)
         pq = [(0, 0, start)]
         best = {start: 0}
         prev = {}
@@ -584,7 +586,7 @@ class Router:
             if g > best.get(s, 1e18):
                 continue
             x, y, d = s
-            if (x, y) == (tx, ty):
+            if (x, y) == (tx, ty) and (tp is None or d == tp[2]):
                 goal = s
                 break
             n_exp += 1
@@ -603,6 +605,10 @@ class Router:
                     c += 3
                 if dx == 0 and self.uv.get((nx, ny)):
                     c += 3
+                if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
+                    c += XCOST
+                if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
+                    c += XCOST
                 ng = g + c
                 ns = (nx, ny, nd)
                 if ng < best.get(ns, 1e18):
@@ -942,6 +948,147 @@ def region_rows(m, nodes, pred_list, pinned=()):
         n.row = r
 
 
+def refine_rows(m, groups, pinned=(), sweeps=4):
+    """Crossing reduction over the rows region_rows gave (Sugiyama style). groups = node lists of the regions in the order
+    they stack. Rows are swapped only between units of the same shape (a node with its own enzyme / stub / pill rows in
+    the same layer), so every occupied row stays occupied, pinned rows stay put and enzymes stay beside their reaction.
+    A sweep orders each (region, layer) by the barycentre of its neighbours, then tries adjacent swaps; a change is kept
+    only if the straight-line crossings of the lines it touches go down (or stay and get shorter). Deterministic."""
+    base, reg, off = 0, {}, {}
+    for gi, ns in enumerate(groups):
+        if not ns:
+            continue
+        lo, hi = min(n.row for n in ns), max(n.row for n in ns)
+        off[gi] = base - lo
+        base += hi - lo + 2
+        for n in ns:
+            reg[n.id] = gi
+    edges = [e for e in m.edges if e.a is not e.b and e.a.id in reg and e.b.id in reg]
+    if not edges:
+        return
+    ypos = lambda n: off[reg[n.id]] + n.row  # noqa: E731
+    span = [(min(e.a.layer, e.b.layer), max(e.a.layer, e.b.layer)) for e in edges]
+    cand = [[j for j, (l0, l1) in enumerate(span) if j != i and l0 <= span[i][1] and span[i][0] <= l1 and
+             e.a is not edges[j].a and e.a is not edges[j].b and e.b is not edges[j].a and e.b is not edges[j].b]
+            for i, e in enumerate(edges)]
+    inc = defaultdict(list)
+    for i, e in enumerate(edges):
+        inc[e.a.id].append(i)
+        inc[e.b.id].append(i)
+
+    def seg(i):
+        e = edges[i]
+        return (e.a.layer, ypos(e.a)), (e.b.layer, ypos(e.b))
+
+    def cross(p1, p2, q1, q2):
+        d1 = (p2[0] - p1[0]) * (q1[1] - p1[1]) - (p2[1] - p1[1]) * (q1[0] - p1[0])
+        d2 = (p2[0] - p1[0]) * (q2[1] - p1[1]) - (p2[1] - p1[1]) * (q2[0] - p1[0])
+        d3 = (q2[0] - q1[0]) * (p1[1] - q1[1]) - (q2[1] - q1[1]) * (p1[0] - q1[0])
+        d4 = (q2[0] - q1[0]) * (p2[1] - q1[1]) - (q2[1] - q1[1]) * (p2[0] - q1[0])
+        return d1 * d2 < 0 and d3 * d4 < 0
+
+    def cost(ids):
+        """(crossings, total vertical run) of the lines in ids against every line."""
+        ids, n_x, dy = set(ids), 0, 0.0
+        for i in sorted(ids):
+            p1, p2 = seg(i)
+            dy += abs(p1[1] - p2[1])
+            for j in cand[i]:
+                if j in ids and j < i:
+                    continue
+                if cross(p1, p2, *seg(j)):
+                    n_x += 1
+        return n_x, dy
+
+    # units: a head node with the satellites that sit beside it
+    parent, ids = {}, defaultdict(set)
+    for gi, ns in enumerate(groups):
+        for n in ns:
+            ids[gi].add(n.id)
+    for gi, ns in enumerate(groups):
+        for n in ns:
+            q = getattr(n, "attached", None)
+            if q is None:
+                q = getattr(n, "stub_of", None)
+            if q is None:
+                q = getattr(n, "sat", None)
+            if q is None:
+                for j in sorted(getattr(n, "cat_of", []), key=lambda j: (j.layer, str(j.id))):
+                    if hasattr(j, "enz") and n in j.enz and j.id in ids[gi]:
+                        q = j
+                        break
+            if q is not None and q.id in ids[gi]:
+                parent[n.id] = q
+    kids = defaultdict(list)
+    for gi, ns in enumerate(groups):
+        for n in ns:
+            if n.id in parent:
+                kids[parent[n.id].id].append(n)
+    keyed = defaultdict(list)  # (region, layer, shape) -> units
+    for gi, ns in enumerate(groups):
+        for n in ns:
+            if n.id in parent or n.row is None:
+                continue
+            mem = [n] + kids.get(n.id, [])
+            if any(k.id in kids or k.layer != n.layer or k.id in pinned or k.row is None for k in mem[1:]) or n.id in pinned:
+                continue
+            keyed[(gi, n.layer, tuple(sorted(k.row - n.row for k in mem)))].append(mem)
+    for us in keyed.values():
+        us.sort(key=lambda u: u[0].row)
+    layers = sorted({k[1] for k in keyed})
+    nbrs = defaultdict(list)
+    for e in edges:
+        nbrs[e.a.id].append(e.b)
+        nbrs[e.b.id].append(e.a)
+
+    def place(order, anchors):
+        for u, a in zip(order, anchors):
+            d = a - u[0].row
+            for k in u:
+                k.row += d
+
+    def touched(us):
+        return {i for u in us for k in u for i in inc[k.id]}
+
+    for sw in range(sweeps):
+        fwd = sw % 2 == 0
+        for L in (layers if fwd else reversed(layers)):
+            for key in [k for k in keyed if k[1] == L]:
+                us = keyed[key]
+                if len(us) < 2:
+                    continue
+                anchors = [u[0].row for u in us]
+                inside = {k.id for u in us for k in u}
+
+                def bary(u):
+                    ns_ = [o for k in u for o in nbrs[k.id] if o.id not in inside]
+                    pref = [o for o in ns_ if (o.layer < L if fwd else o.layer > L)] or ns_
+                    return sum(ypos(o) for o in pref) / len(pref) if pref else ypos(u[0])
+                order = sorted(us, key=lambda u: (bary(u), u[0].row, str(u[0].id)))
+                if order != us:
+                    ti = touched(us)
+                    before = cost(ti)
+                    place(order, anchors)
+                    if cost(ti) < before:
+                        us[:] = order
+                    else:
+                        place(us, anchors)
+                for _ in range(2):
+                    moved = False
+                    for i in range(len(us) - 1):
+                        pair = [us[i], us[i + 1]]
+                        ti = touched(pair)
+                        before = cost(ti)
+                        place(pair[::-1], [anchors[i], anchors[i + 1]])
+                        if cost(ti) < before:
+                            us[i], us[i + 1] = us[i + 1], us[i]
+                            moved = True
+                        else:
+                            place(pair, [anchors[i], anchors[i + 1]])
+                    if not moved:
+                        break
+
+
 def finish_region(reg, rowh, pad_top, pad_bot):
     rows = [n.row for n in reg.nodes]
     reg.minrow = min(rows) if rows else 0
@@ -1017,6 +1164,7 @@ def layout_bands(m, tiers=1, order="flow"):
     for b in bands:
         for L in b["lanes"]:
             region_rows(m, L.nodes, pred)
+    refine_rows(m, [L.nodes for b in bands for L in b["lanes"]])
     rowh = max(n.h for n in m.nodes.values()) + ROWGAP
     GUT = 190
     alln = [n for b in bands for L in b["lanes"] for n in L.nodes]
@@ -1133,6 +1281,7 @@ def layout_cell(m):
         regs[ck].nodes = ns
     for r in regs.values():
         region_rows(m, r.nodes, pred)
+    refine_rows(m, [r.nodes for r in sorted(regs.values(), key=lambda r: -0.5 if r.kind == "iface" else m.comps[r.key]["rank"])])
     rowh = max(n.h for n in m.nodes.values()) + ROWGAP
     # group into cells
     named = {m.comps[k]["group"] for k in regs if k[0] != "iface" and m.comps[k]["role"] not in ("extra", "auto") and m.comps[k]["group"]}
@@ -1293,6 +1442,7 @@ def layout_spine(m, tiers=1):
             n.h += 14
             n.w = max(n.w, tw(n.chip, True) + 10)
     region_rows(m, nodes, pred, pinned=pin)
+    refine_rows(m, [nodes], pinned=pin)
     rowh = max(n.h for n in nodes) + ROWGAP
     tier, span = place_tiers(nodes, tiers, 100)
     y, spine_rows = 46, []
@@ -1353,6 +1503,132 @@ def main_chain(m):
     return chain
 
 
+# --------------------------------------------------------------------------- obstacles and ports
+def text_boxes(m, lay, style, nodes):
+    """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
+    labels, cell titles, spine captions. Node labels and chips are inside the node rectangles already."""
+    out = []
+    for n in nodes:
+        if n.kind != "junction":
+            continue
+        py = n.y + n.h / 2 + 1
+        for bt in (n.merge_note, n.note):
+            if bt:
+                out.append((n.x - n.w / 2, py, n.x - n.w / 2 + tw(bt, True) + 10, py + 14))
+                py += 15
+        cross = getattr(n, "cross", "")
+        if cross:
+            cw = tw(cross, True) / 2 + 3
+            out.append((n.x - cw, py - 1, n.x + cw, py + 11))
+    if style == "bands":
+        for b in m.bands:
+            ls = b["lanes"]
+            for L, y0, h in ([(ls[0], b["y"], b["h"])] if len(ls) == 1 else [(L, L.y, L.h) for L in ls]):
+                ty = y0 + h / 2 - (len(L.text) - 1) * 8 + 4
+                for i, (t, _) in enumerate(L.text):
+                    out.append((18, ty + i * 16 - 12, 18 + tw(t, True) + 4, ty + i * 16 + 4))
+    elif style == "cell":
+        for r in getattr(m, "regions", []):
+            if r.kind == "iface":
+                y = r.y + r.h / 2 - 5
+                out.append((r.x + 22, y - 10, r.x + 22 + tw(r.label, True) + 4, y + 3))
+            else:
+                out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label, True) + 16, r.y + (36 if r.role == "membrane" else 26)))
+        for cb in m.cell_boxes:
+            t = "cell \u00b7 " + (cb["name"] if cb["name"] != "cell" else "cell type not stated")
+            out.append((cb["x"] + 34, cb["y"] + 16, cb["x"] + 34 + tw(t, True) * 1.15 + 8, cb["y"] + 34))
+    else:
+        for r in getattr(m, "regions", []):
+            out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label, True) + 16, r.y + (36 if r.role == "membrane" else 26)))
+        out.append((10, 8, 10 + 260, 24))  # "all in <compartment> unless labelled"
+        for sy in lay.get("spine_rows", [])[:1]:
+            out.append((10, sy - lay["rowh"] / 2 + 2, 10 + 80, sy - lay["rowh"] / 2 + 18))  # "main chain"
+    return out
+
+
+ARROW_END = ("prod", "xout", "act", "inh", "assoc", "enz")
+
+
+def route_edges(order, W, H, rects, ports):
+    """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port."""
+    R = Router(W, H)
+    for r in rects:
+        R.add_rect(r)
+    nfail = 0
+    for e in order:
+        if e.a is e.b:  # an interaction of a molecule with itself: a small loop over the node
+            n = e.a
+            x0, y0 = n.x, n.y - n.h / 2
+            e.pts = [(x0 + n.w / 4, y0), (x0 + n.w / 4, y0 - 16), (x0 - n.w / 4, y0 - 16), (x0 - n.w / 4, y0)]
+            continue
+        ps, pt = (ports or {}).get((id(e), 0)), (ports or {}).get((id(e), 1))
+        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0])
+        if p is None and (ps or pt):
+            ps = pt = None
+            p = R.route(e.a, e.b, None)
+        if p is None:
+            nfail += 1
+            p = [(e.a.x, e.a.y), (e.a.x, e.b.y), (e.b.x, e.b.y)] if e.a.x != e.b.x and e.a.y != e.b.y else [(e.a.x, e.a.y), (e.b.x, e.b.y)]
+        else:
+            p = ([ps[1]] if ps else []) + p + ([pt[1]] if pt else [])
+        p = simplify(p)
+        if not ps:
+            p = clip_start(p, e.a.rect(1))
+        if not pt:
+            p = clip_end(p, e.b.rect(3 if e.kind in ARROW_END else 1))
+        e.pts = p
+        e.raw = p if ports is None else getattr(e, "raw", p)
+    return nfail
+
+
+def plan_ports(order):
+    """Hub nodes: where two or more lines meet one side of a node (as routed centre to centre), give each its own port
+    along that side, ordered by where the line comes from so ports do not cross. {(id(edge), end): ((x, y, dir), (bx, by))}
+    with (x, y, dir) the grid cell just outside the side and (bx, by) the point on the side where the line is drawn."""
+    groups = defaultdict(list)
+    for e in order:
+        p = getattr(e, "raw", None)
+        if e.a is e.b or not p or len(p) < 2:
+            continue
+        for end, n, u, v in ((0, e.a, p[0], p[1]), (1, e.b, p[-1], p[-2])):
+            dx, dy = v[0] - u[0], v[1] - u[1]
+            if dx and dy:
+                continue
+            side = ("R" if dx > 0 else "L") if abs(dx) > abs(dy) else ("B" if dy > 0 else "T")
+            groups[(n.id, side)].append((e, end, n))
+    ports = {}
+    for (_, side), lst in groups.items():
+        k, n = len(lst), lst[0][2]
+        if k < 2 or (side in "LR" and n.kind in ("complex", "nucleic")):
+            continue
+        lim = (n.h if side in "LR" else n.w - (26 if n.kind in ("complex", "nucleic") else 0)) / 2 - 3
+        for step in (20, 10):
+            offs = [(i - (k - 1) / 2) * step if step == 20 or k % 2 else (i - k // 2) * step for i in range(k)]
+            if max(abs(o) for o in offs) <= lim:
+                break
+        else:
+            continue
+        horiz = side in "LR"
+        lst.sort(key=lambda t: ((t[0].b if t[1] == 0 else t[0].a).y if horiz else (t[0].b if t[1] == 0 else t[0].a).x,
+                                str((t[0].b if t[1] == 0 else t[0].a).id)))
+        for off, (e, end, _) in zip(offs, lst):
+            clr = 3 if (end == 1 and e.kind in ARROW_END) else 1
+            if side == "R":
+                bx = n.x + n.w / 2
+                cell, bp, d = (int((bx + 8) // CELL) * CELL + CELL / 2, n.y + off, 0), (bx + clr, n.y + off), (0, 1)
+            elif side == "L":
+                bx = n.x - n.w / 2
+                cell, bp, d = (int((bx - 8) // CELL) * CELL + CELL / 2, n.y + off, 1), (bx - clr, n.y + off), (1, 0)
+            elif side == "B":
+                by = n.y + n.h / 2
+                cell, bp, d = (n.x + off, int((by + 8) // CELL) * CELL + CELL / 2, 2), (n.x + off, by + clr), (2, 3)
+            else:
+                by = n.y - n.h / 2
+                cell, bp, d = (n.x + off, int((by - 8) // CELL) * CELL + CELL / 2, 3), (n.x + off, by - clr), (3, 2)
+            ports[(id(e), end)] = ((cell[0], cell[1], d[0] if end == 0 else d[1]), bp)
+    return ports
+
+
 # --------------------------------------------------------------------------- drawing
 def draw_view(m, lay, vcls):
     """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
@@ -1362,39 +1638,16 @@ def draw_view(m, lay, vcls):
     for n in nodes:  # snap centres to the routing grid so edges meet nodes orthogonally
         n.x = math.floor(n.x / CELL) * CELL + CELL / 2
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
-    R = Router(W, H)
-    obstacles = []
     for n in nodes:
-        R.add_rect(n.rect(4))
-        obstacles.append(n)
-    # region labels (cell/bands): reserve
-    labels = []
-    if style == "bands":
-        pass
-    else:
-        for r in getattr(m, "regions", []):
-            lw = tw(r.label, True) + 16
-            labels.append((r.x + 14, r.y + 4, r.x + 14 + lw, r.y + (36 if r.role == "membrane" else 26)))
-        for lb in labels:
-            R.add_rect(lb)
+        if style == "spine" and n.kind == "junction" and n.jkind == "transport":
+            n.cross = cross_caption(m, n)
+    rects = [n.rect(4) for n in nodes] + text_boxes(m, lay, style, nodes)
     # route short edges first
     order = sorted(m.edges, key=lambda e: abs(e.a.x - e.b.x) + abs(e.a.y - e.b.y))
-    nfail = 0
-    for e in order:
-        if e.a is e.b:  # an interaction of a molecule with itself: a small loop over the node
-            n = e.a
-            x0, y0 = n.x, n.y - n.h / 2
-            e.pts = [(x0 + n.w / 4, y0), (x0 + n.w / 4, y0 - 16), (x0 - n.w / 4, y0 - 16), (x0 - n.w / 4, y0)]
-            continue
-        p = R.route(e.a, e.b, None)
-        if p is None:
-            nfail += 1
-            p = [(e.a.x, e.a.y), (e.a.x, e.b.y), (e.b.x, e.b.y)] if e.a.x != e.b.x and e.a.y != e.b.y else [(e.a.x, e.a.y), (e.b.x, e.b.y)]
-        p = [(e.a.x, e.a.y)] + p[1:-1] + [(e.b.x, e.b.y)] if len(p) >= 2 else p
-        p = simplify(p)
-        p = clip_start(p, e.a.rect(1))
-        p = clip_end(p, e.b.rect(3 if e.kind in ("prod", "xout", "act", "inh", "assoc", "enz") else 1))
-        e.pts = p
+    nfail = route_edges(order, W, H, rects, None)
+    ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
+    if ports:
+        nfail = route_edges(order, W, H, rects, ports)
     m.route_fail = nfail
     # which steps each molecule drawing belongs to (hover highlight)
     pids = defaultdict(list)
@@ -1405,8 +1658,6 @@ def draw_view(m, lay, vcls):
                 pids[id(mol)].append(jn.label)
     for n in nodes:
         n.pids = " ".join(pids.get(id(n), []))
-        if style == "spine" and n.kind == "junction" and n.jkind == "transport":
-            n.cross = cross_caption(m, n)
     out = [f'<g class="{vcls}">']
     out.append(f'<rect class="canvas" x="0" y="0" width="{W:.0f}" height="{H:.0f}"/>')
     # regions
