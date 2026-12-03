@@ -1303,21 +1303,18 @@ def layout_bands(m, tiers=1, order="flow"):
     refine_rows(m, [L.nodes for b in bands for L in b["lanes"]])
     rowh = row_height(m.nodes.values())
     GUT = 190
-    # D5/D6: every band packs its own columns (a sparse band does not keep the columns of a dense one) and a band wraps
-    # only if it is wider than the widest band divided by the tier count; wrapped runs read left to right
-    bw = {id(b): columns_width([n for L in b["lanes"] for n in L.nodes]) for b in bands}
-    limit = max(bw.values(), default=0) / tiers if tiers > 1 else None
-    span, ntiers = 0.0, 1
+    # D5/D6: one packed column grid shared by all bands (a step stays in the same column in every band, so no arrow runs
+    # against the flow), packed by row conflicts (nodes of other lanes/rows never meet); tiers are cut by layer for
+    # every band; wrapped runs read left to right
+    alln = [n for b in bands for L in b["lanes"] for n in L.nodes]
     for b in bands:
-        bn = [n for L in b["lanes"] for n in L.nodes]
         for L in b["lanes"]:
             for n in L.nodes:
                 n.lanekey = id(L)
-        tb, sp = place_tiers(bn, tiers, GUT + 50, m.edges, limit)
-        for n in bn:
-            n.tier = tb[n.layer]
-        span = max(span, sp)
-        ntiers = max(ntiers, max(tb.values(), default=0) + 1)
+    tb, span = place_tiers(alln, tiers, GUT + 50, m.edges)
+    for n in alln:
+        n.tier = tb[n.layer]
+    ntiers = max(tb.values(), default=0) + 1
     W = GUT + 50 + span + 60
     y = 20
     m.bands, m.regions = [], []
@@ -1330,7 +1327,7 @@ def layout_bands(m, tiers=1, order="flow"):
                 if ns:
                     L = Region(L0.key, L0.label, L0.role, L0.sub, kind=L0.kind)
                     L.names, L.nodes = L0.names, ns
-                    L.cont = t > 0
+                    L.cont = t > 0 and any(n.tier < t for n in L0.nodes)  # only a lane already drawn in an earlier tier
                     ls.append(L)
             if not ls:
                 continue
@@ -1351,14 +1348,6 @@ def layout_bands(m, tiers=1, order="flow"):
             m.regions += ls
     H = y + 20
     return dict(W=W, H=H, kind="bands", gut=GUT, tiers=ntiers, order=order)
-
-
-def columns_width(nodes):
-    """Width of ``nodes`` laid out as one run of packed columns (each column as wide as its widest node)."""
-    colw = {}
-    for n in nodes:
-        colw[n.layer] = max(colw.get(n.layer, 0), n.w)
-    return sum(colw.values()) + COLGAP * max(0, len(colw) - 1)
 
 
 def place_tiers(nodes, tiers, x0, edges=(), limit=None):
@@ -1870,11 +1859,13 @@ def draw_view(m, lay, vcls):
             j = e.b if e.kind == "xin" else e.a
             loops = n.__dict__.setdefault("loops", {})
             k = loops.setdefault(j.label, len(loops))
-            y0, up = n.y - n.h / 2, 16 + 12 * k
+            y0 = n.y - n.h / 2
+            ytop = max(y0 - 16 - 12 * k, min(30, y0 - 8))  # stacked loops stay on the canvas, with room for the caption
+            dx = n.w / 4 + 6 * k  # wider loops for later transports, so clamped ones do not lie on each other
             if e.kind == "xin":
-                e.pts = [(n.x + n.w / 4, y0), (n.x + n.w / 4, y0 - up), (n.x, y0 - up)]
+                e.pts = [(n.x + dx, y0), (n.x + dx, ytop), (n.x, ytop)]
             else:
-                e.pts = [(n.x, y0 - up), (n.x - n.w / 4, y0 - up), (n.x - n.w / 4, y0)]
+                e.pts = [(n.x, ytop), (n.x - dx, ytop), (n.x - dx, y0)]
                 e.badge = f"{j.label} · same place on both sides"
             continue
     nfail = route_edges(order, W, H, rects, None)

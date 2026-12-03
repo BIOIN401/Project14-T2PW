@@ -156,3 +156,47 @@ def test_chained_transports_in_one_membrane_keep_flow_order():
     assert t2.layer < t10.layer  # different columns, in flow order
     for style in ("bands", "cell"):
         assert dg.selfcheck(ir, dg._R.render(ir, style, "b")[0])["failures"] == []
+
+
+# --------------------------------------------------------------------------- VIS-29a (compaction, wrap, labels, no-op)
+def _chain(n, state="bs_0", locs=("cytosol",)):
+    cpds = [("c%d" % i, "mol%d" % i) for i in range(n + 1)]
+    return _tiny(list(locs), cpds, reactions=[("rxn_%d" % i, state, ["c%d" % i], ["c%d" % (i + 1)]) for i in range(n)])
+
+
+def test_wrapped_tiers_read_left_to_right_and_repeat_titles_with_continued():
+    ir = _chain(10)
+    svg, m, lay = dg._R.render(ir, "bands", "b", tiers=2)
+    assert lay["tiers"] == 2 and dg.selfcheck(ir, svg)["failures"] == []
+    prod = [e for e in m.edges if e.kind in ("prod", "xout")]
+    assert prod and all(e.pts[-1][0] >= e.pts[0][0] - 30 for e in prod)  # no product arrow runs backwards in a tier
+    assert svg.count("(continued)") == 1
+    assert "(continued)" not in dg._R.render(ir, "bands", "b", tiers=1)[0]
+
+
+def test_continued_only_for_a_lane_already_drawn_in_an_earlier_tier():
+    for ir in (_chain(10), _chain(10, state="bs_1", locs=("cytosol", "nucleus"))):
+        m = dg._R.render(ir, "bands", "b", tiers=2)[1]
+        for r in m.regions:
+            earlier = any(o.key == r.key and o.y < r.y for o in m.regions if o is not r)
+            assert bool(getattr(r, "cont", False)) is earlier
+
+
+def test_noop_transport_is_one_small_loop_with_caption():
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    for style in ("bands", "cell", "spine"):
+        svg, m, _ = dg._R.render(ir, style, "b")
+        assert dg.selfcheck(ir, svg)["failures"] == [], style
+        assert "same place on both sides" in svg
+        loops = [e for e in m.edges if getattr(e, "noop", False)]
+        assert len(loops) == 2 and all(min(y for _, y in e.pts) >= 0 for e in loops)  # drawn on the canvas
+
+
+def test_lane_alias_list_is_one_line_with_the_full_text_in_a_tooltip():
+    R = dg._R
+    L = R.Region("k", "cytosol", "cytosol", "")
+    L.names = ["cytosol", "cytoplasm", "intracellular space", "cell cytosol"]
+    out = R.lane_text(L, 154)
+    alias = [l for l, c in out if l.startswith("= ")]
+    assert len(alias) == 1 and "+2 spellings" in alias[0] and R.tw(alias[0]) <= 154
+    assert all(s in L.alias_tip for s in ("cytoplasm", "intracellular space", "cell cytosol"))

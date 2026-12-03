@@ -37,7 +37,9 @@ def _draw(ir, style=None, ident="b"):
         while tiers:
             t = tiers.pop(0)
             svg, m, lay = _R.render(ir, s, ident, tiers=t, order=order)
-            q = svg_layout_metrics(svg)
+            if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
+                break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
+            q =svg_layout_metrics(svg)
             sc = layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE)
             if best is None or sc < best[0]:
                 best = (sc, s, svg, m, lay)
