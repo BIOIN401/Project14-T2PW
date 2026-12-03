@@ -734,7 +734,7 @@ SLOT_GAP = 16  # between side stubs sharing a slot beside one step
 def row_height(nodes):
     """Row pitch: the tallest node plus a gap; wider when side stubs hang half a row off their steps, so their legs have room."""
     nodes = list(nodes)
-    return max(n.h for n in nodes) + ROWGAP + (16 if any(getattr(n, "slots", None) for n in nodes) else 0)
+    return max(n.h for n in nodes) + ROWGAP + (8 if any(getattr(n, "slots", None) for n in nodes) else 0)
 
 
 class Region:
@@ -1659,7 +1659,7 @@ def route_edges(order, W, H, rects, ports):
             # pair's two legs meet under the step as ONE small curved arrow (in-label at the tail, out-label at the head)
             k, i, sy = len(s.slot), s.slot.index(s), s.slot_side
             off = 6 + i * 8 if j.shift else (i - (k - 1) / 2) * 8
-            jy, yb = j.y + sy * j.h / 2, j.y + sy * (j.h / 2 + 6)
+            jy, yb = j.y + sy * j.h / 2, j.y + sy * (j.h / 2 + 4)
             se = s.y - sy * (s.h / 2 + (1 if e.kind == "sub" else 3))
             pts = simplify([(j.x + off, jy), (j.x + off, yb), (s.x, yb), (s.x, se)] if k > 1 or j.shift else [(j.x, jy), (j.x, se)])
             e.pts = pts[::-1] if e.kind == "sub" else pts
