@@ -1310,6 +1310,9 @@ def layout_bands(m, tiers=1, order="flow"):
     span, ntiers = 0.0, 1
     for b in bands:
         bn = [n for L in b["lanes"] for n in L.nodes]
+        for L in b["lanes"]:
+            for n in L.nodes:
+                n.lanekey = id(L)
         tb, sp = place_tiers(bn, tiers, GUT + 50, m.edges, limit)
         for n in bn:
             n.tier = tb[n.layer]
@@ -1393,14 +1396,27 @@ def place_tiers(nodes, tiers, x0, edges=(), limit=None):
     tier = {}
     for L in layers:
         tier[L] = sum(1 for c in cuts if pos[L] >= c)
+    # a column starts where the nodes of its own rows end, not where the widest node of the previous column ends: a wide
+    # enzyme above or below a step does not push the next molecule of the main row away (nodes of other rows never meet)
+    by_layer = defaultdict(list)
+    for n in nodes:
+        by_layer[n.layer].append(n)
     cx, span = {}, 0.0
     for t in range(len(cuts) + 1):
-        x = x0
-        mine = [L for L in layers if tier[L] == t]
-        for L in mine:
-            cx[L] = x + colw[L] / 2
-            x += colw[L] + COLGAP
-        span = max(span, x - COLGAP - x0 if mine else 0)
+        right, prevx = {}, None
+        for L in (L for L in layers if tier[L] == t):
+            x = max(x0 + n.w / 2 for n in by_layer[L])
+            if prevx is not None:
+                x = max(x, prevx + 60)
+            for n in by_layer[L]:
+                r = right.get((getattr(n, "lanekey", None), n.row))
+                if r is not None:
+                    x = max(x, r + COLGAP + n.w / 2)
+            cx[L] = prevx = x
+            for n in by_layer[L]:
+                k = (getattr(n, "lanekey", None), n.row)
+                right[k] = max(right.get(k, 0), x + n.w / 2)
+        span = max(span, max(right.values(), default=x0) - x0)
     for n in nodes:
         n.x = cx[n.layer]
     return tier, span
