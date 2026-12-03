@@ -77,3 +77,26 @@ currency_main=1 is coenzyme-a's CoA-SH, the pathway's own product (accepted by t
 name-only. Not run: suite2 (not requested for this lane).
 Gap: edge length -10% target missed (-0.2% total). Cost to close: re-run the stub rows in lipid-a with a compaction rule
 (R2/R5 territory), not a currency change.
+
+## Review round 1 (kit vis27-3, code HEAD 4522339b, base1203 = d84b1a2b)
+Fixed: B1 (a side molecule that links steps of the chain stays one main node; an id counts as currency only when the name
+also holds a family spelling, so a wrong ChEBI/KEGG id no longer demotes an intermediate), B2 (router charges 40 for sharing a
+cell owned by an unrelated edge; own edges stay cheap), IndexError guard on slot choice. ATP -> PPi (and ATP -> Pi) now pair
+into one curved arrow (ppi and pi added to the adenylate group). The pair arrow was already the arch form; no further port.
+Every leg ends on its molecule and its step (pair legs are built from the step to the stub; selfcheck 36/36).
+New tests: tests/test_vision_side.py (4). Focused tests: 44 passed, BW_EXIT=0 (evidence/VIS-27/tests-green-r1.log).
+Pin: test_reaction_transport_fixture_counts_and_pin now caeec90d... (deliberate display change).
+
+Totals (auto): crossings 70 -> 66; backward 24/118; overlaps 1/36; selfcheck 36/36; empty mean 50.8 -> 49.8%; jargon 14;
+truncated 6; currency_main 2 -> 1 (coenzyme-a's own CoA-SH, accepted); currency_named_main 2 -> 0; duplicate_names 44 -> 42.
+Edge length (auto): 74203 -> 74031 (-0.2%). The -10% target is still NOT met (furochromone -12%, ent-item6 -4%, lipid-a +3%).
+Crossings per pathway (auto): enterobactin 7->5, ent-item6 6->3, lipid-a 17->18, others unchanged. Overlaps not above base.
+
+Corrections and caveats:
+- CURRENCY is now a superset of the old spellings, so layout_metrics answers that use this module change. extend, bench and
+  faithfulness use payload.is_currency, not this module, and are unaffected.
+- Spine style (not the default): backward arrows 0->4 enterobactin, 0->6 furochromone, 0->3 ent-item6; lipid-a spine crossings 57->64.
+- is_subject matches family spellings as whole words in the pathway name: "phosphate" in a pathway name makes Pi the subject
+  (stays a main node). Intended, documented here.
+- The AMP stub leg at enterobactin R6 is crossed by another edge.
+Eye check: kit pairs in C:/t/vis-runs/out/VIS-27/r1/ (enterobactin, ent-item6 viewed: stubs sit on their own step, NADH/NAD+ one arrow).
