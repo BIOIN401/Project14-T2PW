@@ -133,10 +133,17 @@ def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict
     return r.payload
 
 
-def _sbml(v: Dict[str, Any], meta: Dict[str, Any]) -> str:
+def _sbml(v: Dict[str, Any], meta: Dict[str, Any], run_dir=None) -> str:
     from t2pw.clean_model.builder import build_from_payload
     from t2pw.clean_model.export.sbml import sbml_text
-    return sbml_text(build_from_payload(v, meta))
+    return sbml_text(build_from_payload(v, meta, run_dir))
+
+
+def report_key(run_dir) -> str:
+    """Cache-key part for the one run file the SBML reads besides the payload (removed_entity_report.json): the hash of its
+    bytes. "" without a run dir or without that file, so those keys stay what they were."""
+    p = Path(run_dir) / "removed_entity_report.json" if run_dir else None
+    return "." + hashlib.sha256(p.read_bytes()).hexdigest()[:8] if p is not None and p.is_file() else ""
 
 
 def _kgml(v: Dict[str, Any], meta: Dict[str, Any]) -> str:
@@ -147,7 +154,7 @@ def _kgml(v: Dict[str, Any], meta: Dict[str, Any]) -> str:
 
 def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml", *,
              cache_dir=None, export: Optional[Dict[str, Any]] = None, meta: Optional[Dict[str, Any]] = None,
-             offline: bool = True) -> bytes:
+             offline: bool = True, run_dir=None) -> bytes:
     """One format of one scoped view, as bytes.
 
     ``offline=True`` (default): the quarantine and the PWML export run with the PathBank DB variables blanked and the
@@ -160,6 +167,8 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     cache key next to the view hash, so a different control never returns another control's bytes.
     SBML, KGML and SBGN are built from the graph the PWML export keeps (the strict quarantine decision under the same
     controls), so no format shows a reaction PWML drops; "json" is the view itself, before that decision.
+    ``run_dir``: the run folder; SBML reads its ``removed_entity_report.json`` for the omission notes. The report's hash is
+    part of the SBML cache key only; with ``run_dir=None`` every key and every output is what it was.
     Raises GenerateError, with the PWML export's own message, when that export refuses the view: every format but json
     needs it, so a refused view produces no format at all. Also raised when the quarantine boundary refuses the view.
     """
@@ -174,7 +183,7 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         env["offline"] = False  # a DB-backed export is not the offline one; the default key is unchanged
     vh, oh = _sha(_canon(v)), _sha(_canon([opts, meta, env]))[:8]
     cache = Path(cache_dir) if cache_dir else None
-    hit = cache / ("%s.%s.%s" % (vh, oh, fmt)) if cache else None
+    hit = cache / ("%s.%s%s.%s" % (vh, oh, report_key(run_dir) if fmt == "sbml" else "", fmt)) if cache else None
     if hit is not None and hit.exists():
         return hit.read_bytes()
 
@@ -203,7 +212,7 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         if fmt == "pwml":
             out = xml
         elif fmt == "sbml":
-            out = _sbml(kept(), meta).encode("utf-8")
+            out = _sbml(kept(), meta, run_dir).encode("utf-8")
         elif fmt == "kgml":
             out = _kgml(kept(), meta).encode("utf-8")
         elif fmt == "sbgn":
@@ -236,7 +245,8 @@ def main(argv=None) -> int:
     else:
         big = load_big_payload(src)
     try:
-        data = generate(big, parse_scope(a.scope), a.fmt, cache_dir=a.cache, export=export, meta=meta)
+        data = generate(big, parse_scope(a.scope), a.fmt, cache_dir=a.cache, export=export, meta=meta,
+                        run_dir=str(src) if src.is_dir() else None)
     except GenerateError as e:
         print("generate: %s" % e, file=sys.stderr)
         return 2

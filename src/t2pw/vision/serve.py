@@ -137,7 +137,7 @@ def _child(run_dir: str, scope: str, out_dir: str) -> int:
     spec, slug = G.parse_scope(scope), fs_slug(scope)
     for fmt in PUBLIC_FORMATS:  # one process: the PWML export memo is shared by every format
         try:
-            data = G.generate(big, spec, fmt, export=export, meta=meta, offline=False)
+            data = G.generate(big, spec, fmt, export=export, meta=meta, offline=False, run_dir=str(src))
         except G.GenerateError as e:
             msg = " ".join(str(e).split())
             if not msg.startswith(_GENUINE):  # not an export verdict: report, remember nothing

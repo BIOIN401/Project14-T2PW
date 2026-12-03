@@ -123,6 +123,30 @@ def _fill_pathway(model: CleanModel, meta: Dict[str, Any], src: str) -> None:
         pw.extras["header_after_doi"] = meta["header_after_doi"]
 
 
+_FPP_VALID = {"pmid": re.compile(r"\d+"), "pmcid": re.compile(r"PMC\d+")}  # a malformed value is not carried over
+
+
+def _fill_from_final_payload(model: CleanModel, fpp: Any) -> None:
+    """VIS-30 rule 5: title / pmid / pmcid / doi / authors / year from the payload's ``final_payload_pathway`` records
+    (``{value, source, match_type, retrieved}``) where the run metadata lacks them or only guessed the pmid. Label: a value
+    the run input gave (match_type paper / source "run input") is ``paper``; every database value (NCBI) is ``db``."""
+    if not isinstance(fpp, dict):
+        return
+    pw = model.pathway
+    for key in ("title", "pmid", "pmcid", "doi", "authors", "year"):
+        rec, cur = fpp.get(key), getattr(pw, key)
+        if not isinstance(rec, dict) or rec.get("value") in (None, "", [], "(unknown)"):
+            continue
+        if not (cur.absent or cur.prov.label == "inferred"):
+            continue
+        if key in _FPP_VALID and not _FPP_VALID[key].fullmatch(str(rec["value"]).strip()):
+            continue
+        src = rec.get("source") or "unknown"
+        label = "paper" if rec.get("match_type") == "paper" or str(src).casefold() == "run input" else "db"
+        setattr(pw, key, frozen(rec["value"], label, source="final_payload_pathway: %s" % src, match_type=rec.get("match_type"),
+                                retrieved=rec.get("retrieved"), accession=str(rec["value"]) if key in ("pmid", "pmcid", "doi") else None))
+
+
 # ---- derived views ------------------------------------------------------------------------------------------------
 
 def _state_locations(model: CleanModel) -> Dict[str, str]:
@@ -268,6 +292,7 @@ def build_from_payload(payload: Dict[str, Any], meta: Optional[Dict[str, Any]] =
             if payload["metadata"].get(k) not in (None, "", "(unknown)"):
                 meta.setdefault(k, payload["metadata"][k])
     _fill_pathway(m, meta, meta.get("source") or "run folder")
+    _fill_from_final_payload(m, payload.get("final_payload_pathway"))
     return m
 
 
