@@ -1,5 +1,6 @@
 """Pathway diagram from a PWML IR dict. Moved as-is from the v2 prototype (render.py); screenshots and the batch/page
 drivers are not part of the package."""
+import math
 import re
 from html import escape as _esc
 from importlib import resources
@@ -16,6 +17,7 @@ def _css():
 
 
 STYLES = ("bands", "cell", "spine")
+WIDE, WIDE_COST = 3000, 0.04  # D6: a drawing wider than WIDE px is read by scrolling; each px over costs this much score
 BIG = 150  # molecule drawings; above this only the auto-picked style (and its wraps) is rendered: each candidate costs a
 # full route plus an O(texts^2) score, so a very large pathway would take ten times as long for a small gain
 
@@ -36,12 +38,12 @@ def _draw(ir, style=None, ident="b"):
             t = tiers.pop(0)
             svg, m, lay = _R.render(ir, s, ident, tiers=t, order=order)
             q = svg_layout_metrics(svg)
-            sc = layout_score(q)
+            sc = layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE)
             if best is None or sc < best[0]:
                 best = (sc, s, svg, m, lay)
-            if t == 1 and s != "cell" and (q["aspect_ratio"] or 0) > 2.5:
-                r = (q["aspect_ratio"] / 2.5) ** 0.5
-                tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1))})
+            if t == 1 and s != "cell" and ((q["aspect_ratio"] or 0) > 2.5 or lay["W"] > WIDE):
+                r = ((q["aspect_ratio"] or 0) / 2.5) ** 0.5
+                tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1)), min(6, max(2, math.ceil(lay["W"] / WIDE)))})
     return best[1:]
 
 
