@@ -1928,11 +1928,20 @@ def draw_view(m, lay, vcls):
                 rects.append((min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3))
             if e.badge:
                 mx, my, bw = badge_pos(e)
-                for dy in (0, -18, -36, 18, 36, -54):  # the caption keeps off every box and text already placed
-                    box = (mx - bw / 2, my + dy - 8, mx + bw / 2, my + dy + 8)
-                    if box[1] >= 2 and not any(box[0] < r[2] and r[0] < box[2] and box[1] < r[3] and r[1] < box[3] for r in rects):
-                        my += dy
-                        break
+                best = None  # the caption takes the nearest spot that overlaps nothing placed; if none is free, the least overlap
+                for ddx in (0, -(bw / 2 + 24), bw / 2 + 24):
+                    for dy in (0, -18, -36, 18, 36, -54):
+                        box = (mx + ddx - bw / 2, my + dy - 8, mx + ddx + bw / 2, my + dy + 8)
+                        if box[1] < 2 or box[0] < 0 or box[2] > W:
+                            continue
+                        jr = j.rect(2)  # never on the transport junction it names
+                        if box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]:
+                            continue
+                        area = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects)
+                        if best is None or (area, abs(ddx) + abs(dy)) < best[0]:
+                            best = ((area, abs(ddx) + abs(dy)), ddx, dy)
+                if best:
+                    mx, my = mx + best[1], my + best[2]
                 e.badge_at = (mx, my, bw)
                 rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
     nfail = route_edges(order, W, H, rects, None)

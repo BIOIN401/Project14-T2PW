@@ -232,3 +232,17 @@ def test_noop_loop_and_caption_are_router_obstacles():
             assert (min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3) in seen[0], style
     finally:
         dg._R.route_edges = real
+
+
+def test_noop_caption_never_sits_on_its_own_transport_junction():
+    # VIS-26 review B1: sour-taste bands drew the T5 junction over its own "same place on both sides" caption
+    ir = json.loads((Path(__file__).parent / "data" / "vision" / "nit" / "ir_sour_taste.json").read_text(encoding="utf-8"))
+    for style in ("bands", "cell", "spine"):
+        m = dg._R.render(ir, style, "b")[1]
+        caps = [e for e in m.edges if getattr(e, "noop", False) and e.badge]
+        assert caps, style
+        for e in caps:
+            mx, my, bw = e.badge_at
+            box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+            jr = e.a.rect(0)  # the transport junction
+            assert not (box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]), (style, e.a.label)
