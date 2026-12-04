@@ -192,6 +192,18 @@ def test_noop_transport_is_one_small_loop_with_caption():
         assert len(loops) == 2 and all(min(y for _, y in e.pts) >= 0 for e in loops)  # drawn on the canvas
 
 
+def test_noop_transport_loop_is_not_rerouted_by_the_port_router():
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    for style in ("bands", "cell", "spine"):
+        m = dg._R.render(ir, style, "b")[1]
+        loops = [e for e in m.edges if getattr(e, "noop", False)]
+        assert len(loops) == 2, style
+        for e in loops:
+            assert not hasattr(e, "raw"), style  # route_edges never touched it
+            ys = [y for _, y in e.pts]
+            assert len(ys) == 3 and ys.count(min(ys)) == 2, style  # the loop shape: up, across or across, down
+
+
 def test_lane_alias_list_is_one_line_with_the_full_text_in_a_tooltip():
     R = dg._R
     L = R.Region("k", "cytosol", "cytosol", "")

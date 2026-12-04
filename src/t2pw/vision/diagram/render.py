@@ -1350,12 +1350,11 @@ def layout_bands(m, tiers=1, order="flow"):
     return dict(W=W, H=H, kind="bands", gut=GUT, tiers=ntiers, order=order)
 
 
-def place_tiers(nodes, tiers, x0, edges=(), limit=None):
+def place_tiers(nodes, tiers, x0, edges=()):
     """Packed columns for ``nodes`` from x0 (a column is as wide as its widest node). With tiers > 1 the columns are cut
     into that many consecutive runs of about equal width, stacked top to bottom; EVERY run reads left to right (a carriage
     return, no mirrored snake), so no arrow is drawn backwards inside a run. The cut sits where the fewest product
-    arrows (step -> product, transport -> cargo) would have to jump to the next run. ``limit``: use only as many runs as
-    the width needs to stay under it. Sets n.x; returns ({layer: tier}, widest run)."""
+    arrows (step -> product, transport -> cargo) would have to jump to the next run. Sets n.x; returns ({layer: tier}, widest run)."""
     colw = {}
     for n in nodes:
         colw[n.layer] = max(colw.get(n.layer, 0), cw_of(n))
@@ -1365,8 +1364,6 @@ def place_tiers(nodes, tiers, x0, edges=(), limit=None):
     for L in layers:
         cum.append(cum[-1] + colw[L] + COLGAP)
     total = cum[-1] or 1
-    if limit:
-        tiers = max(1, min(tiers, math.ceil((total - COLGAP) / limit - 1e-6)))
     ids = {n.id for n in nodes}
     jump = [0] * (len(layers) + 1)  # jump[i]: product arrows between a column before i and one from i on
     for e in edges:
@@ -1753,6 +1750,8 @@ def route_edges(order, W, H, rects, ports):
             e.pts = pts[::-1] if e.kind == "sub" else pts
             e.pairleg = bool(s.pair_role)
             continue
+        if getattr(e, "noop", False):  # drawn as a loop by draw_view
+            continue
         if e.a is e.b:  # an interaction of a molecule with itself: a small loop over the node
             n = e.a
             x0, y0 = n.x, n.y - n.h / 2
@@ -1785,7 +1784,7 @@ def plan_ports(order):
     groups = defaultdict(list)
     for e in order:
         p = getattr(e, "raw", None)
-        if e.a is e.b or not p or len(p) < 2:
+        if e.a is e.b or getattr(e, "noop", False) or not p or len(p) < 2:
             continue
         for end, n, u, v in ((0, e.a, p[0], p[1]), (1, e.b, p[-1], p[-2])):
             dx, dy = v[0] - u[0], v[1] - u[1]
