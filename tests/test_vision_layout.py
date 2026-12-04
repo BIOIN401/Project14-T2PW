@@ -215,3 +215,54 @@ def test_svg_readability_counts_hand_made():
     assert m["edge_overlaps"] == 0
     on_top = SVG.replace('<path class="e prod" d="M50,0 L50,100"/>', '<path class="e prod" d="M50,0 L50,100"/><path class="e prod" d="M30,50 L90,50"/>')
     assert LM.svg_layout_metrics(on_top)["edge_overlaps"] == 1  # 60 px on top of the first line, no end node in common
+
+
+# --------------------------------------------------------------------------- VIS-26: reading direction and clutter counts
+def _band(name, y):
+    return (f'<g class="band cytosol" data-comp="{name}"><rect class="bg" x="0" y="{y}" width="1000" height="100"/>'
+            f'<text class="blabel" x="18" y="{y + 50}">{name}</text></g>')
+
+
+def _node(ent, x, y):
+    return f'<g class="n compound" data-ent="compound:{ent}"><rect x="{x}" y="{y}" width="40" height="20"/><text x="{x + 20}" y="{y + 14}">{ent}</text></g>'
+
+
+def _vis26(edges, nodes, bands="", vb="0 0 400 100"):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}"><g class="view-core">{bands}<g class="edges">{edges}</g>'
+            f'<g class="nodes">{nodes}</g></g></svg>')
+
+
+def test_vis26_backward_products_and_pileups():
+    nodes = _node("A", 0, 40) + _node("B", 200, 40) + _node("C", 300, 40)
+    fwd = LM.svg_layout_metrics(_vis26('<path class="e prod" d="M40,50 L200,50"/>', nodes))
+    back = LM.svg_layout_metrics(_vis26('<path class="e prod" d="M300,50 L240,50"/>', nodes))
+    short = LM.svg_layout_metrics(_vis26('<path class="e prod" d="M300,50 L280,50"/>', nodes))  # 20 px left: not "backward"
+    assert (fwd["backward_products"], back["backward_products"], short["backward_products"]) == (0, 1, 0)
+    assert back["score"] > fwd["score"]
+    pile = '<path class="e prod" d="M40,50 L200,45"/><path class="e xout" d="M40,50 L200,55"/>'  # two tips 10 px apart on B
+    apart = '<path class="e prod" d="M40,50 L200,42"/><path class="e prod" d="M40,50 L200,58"/>'  # 16 px apart
+    assert LM.svg_layout_metrics(_vis26(pile, nodes))["arrow_pileups"] == 1
+    assert LM.svg_layout_metrics(_vis26(apart, nodes))["arrow_pileups"] == 0
+
+
+def test_vis26_band_labels_crossband_empty_cells_and_jargon():
+    nodes = _node("A", 10, 10) + _node("B", 10, 110)
+    bands = _band("cytosol", 0) + _band("nucleus", 100) + _band("cytosol", 200)
+    vb = "0 0 1000 300"
+    m = LM.svg_layout_metrics(_vis26('<path class="e sub" d="M30,30 L30,120"/>', nodes, bands, vb))
+    assert m["repeated_band_labels"] == 1 and m["crossband"] == 1
+    t = LM.svg_layout_metrics(_vis26('<path class="e xin" d="M30,30 L30,120"/>', nodes, bands, vb))
+    assert t["crossband"] == 0  # a transport crosses bands on purpose
+    assert LM.svg_layout_metrics(_vis26('<path class="e sub" d="M30,30 L30,120"/>', nodes))["crossband"] == 0  # no bands drawn
+    # 1000x300 viewBox = 6 x 2 cells; the nodes and the line touch cell (0,0) only
+    assert m["empty_cell_share"] == round(1 - 1 / 12, 3)
+    assert m["jargon_text"] == 0
+    bad = _vis26('', nodes.replace(">A</text>", ">unplaced (auto state)</text>"), vb=vb)
+    assert LM.svg_layout_metrics(bad)["jargon_text"] == 1
+
+
+def test_vis26_unwrapped_candidate_of_every_style_is_always_offered():
+    ir = json.loads(sorted(DATA.glob("*.json"))[0].read_text(encoding="utf-8"))
+    seen = {(s, o, t) for s, o, t, *_ in dg.candidates(ir)}
+    assert {s for s, o, t in seen if t == 1} == set(dg.STYLES)  # every style has its tiers=1 drawing
+    assert ("bands", "anat", 1) in seen and ("bands", "flow", 1) in seen
