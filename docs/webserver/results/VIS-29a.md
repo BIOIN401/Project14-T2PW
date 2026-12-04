@@ -65,3 +65,30 @@ Targets now: truncated 0 met; backward in wrapped drawings 0 met; "(continued)" 
 Eye check (auto and bands, PNGs `*_r1.png` pairs in C:/t/vis-runs/out/VIS-29a/): lipid-a reads in anatomical order and the long T-transport lines are in the left columns; the inner-membrane R20-R29 chain sits far right under the cytoplasm chain (flow alignment), leaving a wide empty middle (this is the 62.9%). Ceramide: plasma membrane, Golgi, ER, lysosome, medial Golgi, steps aligned to the ER chain. Chlorophyll: 2 tiers, thylakoid steps above the matching plastid steps, one long wrap connector. Sour-taste bands: 1 crossing, no-op loop captioned at the top of the canvas.
 
 Open questions added: (3) Lipid-a width 3150 vs 3000: accept, or tighten the column gap to ~38 px for every drawing (cost: little arrow room, likely more crossings)? (4) Should a membrane-only anatomical order also be forced for cell/spine styles? Not needed today (they do not use band order).
+
+
+## Rebase onto render int (1c3b8a1e, VIS-27 merged)
+
+Rebased vis/r5-compact (7 commits) onto origin/vis/render-1203 1c3b8a1e, which contains VIS-28 (ports, refine_rows) and VIS-27 (side stubs).
+
+Conflicts and resolution:
+- `layout_spine`: VIS-27 `row_height(nodes)` kept, with this branch `place_tiers(nodes, tiers, 100, m.edges)`.
+- COLGAP: VIS-27 added `SLOT_GAP` and `row_height` next to the constants; kept both, COLGAP stays 47 (this branch).
+- `route_edges`: VIS-27 stub-leg block kept at the top of the loop (its own `continue`), then the new no-op skip, both before the port logic.
+- `draw_view`: the D14 no-op loop is a pre-loop over `order`, before `route_edges` / `plan_ports`.
+- sha pin re-pinned at the end: e3726306d4cadd28898f658c86be5cc32eef713c2b2e9b41ca16fb9fdba1555d.
+
+No-op guard: `route_edges` and `plan_ports` skip `e.noop` edges, so the port router never overwrites the loop. Test `test_noop_transport_loop_is_not_rerouted_by_the_port_router` (bands, cell, spine) fails without the guard. Nits: unused `limit` path of `place_tiers` deleted; `q = svg_layout_metrics` spacing fixed.
+
+Tests (diagram, layout, view, side): 60 passed, BW_EXIT=0, 0 survivors (C:/t/vis-runs/logs/vis29a-rb-4.log).
+
+Redraw vis29a-6 totals (auto): crossings=34 backward=2/118 overlaps=2/36 selfcheck=36/36 empty_mean=51.6% jargon=10 truncated=0 currency_main=1.
+- vs base1203: crossings 70 -> 34, backward 24 -> 2, truncated 6 -> 0, jargon 14 -> 10, currency_main 2 -> 1, overlaps 1 -> 2.
+- vs vis27-4: crossings 38 -> 34, backward 24 -> 2, overlaps 1 -> 2, truncated 6 -> 0.
+- vs vis29a-4 (old base): crossings 67 -> 34, backward 4 -> 2, overlaps 1 -> 2, currency_main 2 -> 1.
+
+Open items:
+- Overlaps 2/36 (gate: not above base 1/36). The new one is ent-item6 cell style (0 in vis27-4 and vis29a-4); menaquinone spine overlap is the old base one. The PNG shows no visible overlap and a node-box check finds none, so it is probably a text-box or stub clash flagged by the kit metric. Not fixed here; needs a decision whether a follow-up is wanted.
+- chlorophyll auto is 4267 px wide (base 3248): the wrapped rows now use the shared column grid and stub pitch; the diagram reads fine but is wide.
+
+PNGs looked at: sour-taste auto (T5 no-op loop drawn with caption), enterobactin auto (R6 corner busy but readable), chlorophyll auto, ent-item6 cell. sour-taste other styles and lipid-a were not opened.
