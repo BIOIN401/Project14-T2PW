@@ -130,3 +130,18 @@ def test_selfcheck_flags_cytoplasm_organelle_and_foreign_membrane():
     far = _tiny(["cytosol", "inner membrane", "periplasm"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_2")])
     bad = R.render(far, "bands", "b")[0].replace('<g class="jn transport"', '<g class="jn transport" data-mem="inner membrane"', 1)
     assert any("not named for either end" in f for f in dg.selfcheck(far, bad)["failures"])
+
+
+def test_cell_view_counts_cell_types_like_eff_group():
+    # VIS-26 nit: a cell type named only on an outside (extracellular) place still counts, so the untyped nucleus does not join Type A's cell
+    ir = _tiny(["cytosol", "nucleus", "extracellular"], [("a", "alpha"), ("b", "beta"), ("c", "gamma")], reactions=[
+        ("rxn_1", "bs_0", ["a"], ["a"]), ("rxn_2", "bs_1", ["b"], ["b"]), ("rxn_3", "bs_2", ["c"], ["c"])])
+    ir["cell_types"] = [{"key": "ct_1", "name": "Type A"}, {"key": "ct_2", "name": "Type B"}]
+    ir["biological_states"][0]["cell_type_key"] = "ct_1"
+    ir["biological_states"][2]["cell_type_key"] = "ct_2"
+    m = R.build(ir)
+    m._ent = {("compound", k): {"key": k, "name": n} for k, n in [("a", "alpha"), ("b", "beta"), ("c", "gamma")]}
+    R.layout(m, "cell")
+    beta = next(n for n in m.nodes.values() if n.kind != "junction" and n.label == "beta")
+    inside = [cb for cb in m.cell_boxes if cb["x"] <= beta.x <= cb["x"] + cb["w"] and cb["y"] <= beta.y <= cb["y"] + cb["h"]]
+    assert inside and all(cb["name"] != "Type A" for cb in inside)
