@@ -451,15 +451,17 @@ class _Exporter:
             paras.append("Context stated for this location: " + "; ".join(ctx) + ".")
         ids, extra, more = _Ids(), [], []
         kinds: set = set()
-        for j, lo in enumerate(los):
-            nm = c["name"] if j == 0 else _str(lo.name)
-            ids = self.ids_for("location", nm, lo, ids if j else None)
+        for nm in dict.fromkeys(_str(lo.name) for lo in los if _str(lo.name)):  # layer items are filed under the record's own name
             extra += self.layer_elems("location", nm)
+        parents: set = set()
+        for j, lo in enumerate(los):
+            ids = self.ids_for("location", _str(lo.name), lo, ids if j else None)
             if _str(lo.kind) and _str(lo.kind) not in kinds:
                 kinds.add(_str(lo.kind))
                 extra.append(El("t2pw:kind", _prov_attrs(lo.kind.prov), text=_str(lo.kind)))
             par = _str(lo.parent)
-            if par and self.ck(par) in self.comps and self.ck(par) != k:
+            if par and par not in parents and self.ck(par) in self.comps and self.ck(par) != k:
+                parents.add(par)
                 more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(par)]["id"]))
                 extra.append(El("t2pw:parent", _prov_attrs(lo.parent.prov), text=par))
         dim = 2 if any(re.search(r"membrane|leaflet", n, re.I) for n in [c["name"]] + c["also"]) else 3

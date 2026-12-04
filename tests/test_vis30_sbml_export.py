@@ -250,3 +250,28 @@ def test_vis30fix_merged_group_keeps_every_location_records_evidence():
     ids = [c.get("id") for c in root.iter(SB + "compartment")]
     assert len(ids) == len(set(ids))
     assert len([c for c in root.iter(SB + "compartment") if c.get("name") == "cytoplasm"]) == 1
+
+
+def test_vis30fix2_layer_items_filed_under_each_records_own_name_once():
+    from t2pw.clean_model.model import Field, Prov
+
+    def sug(name, cand):
+        return {"kind": "location", "entity": name, "field": "go_id", "candidates": [cand], "prov": {"label": "inferred", "source": "GO"}}
+    p = _merge_payload()
+    p["processes"]["transports"] = []
+    p["entities"]["subcellular_locations"] = [{"name": "nucleus"}, {"name": "cytosol"}, {"name": "cytoplasm"}, {"name": "cell"}]
+    m = build_from_payload(p, {"pmcid": "PMC1"})
+    slots = {"nucleus": {"parent": "cytoplasm"}, "cytosol": {"go_id": "GO:0005829", "kind": "lumen", "parent": "cell"}}
+    for lo in m.locations:  # the fill step names nucleus's parent "cytoplasm" before cytoplasm's own record is reached
+        for attr, v in slots.get(lo.name.value, {}).items():
+            setattr(lo, attr, Field(v, Prov(label="db", source="GO", match_type="exact")))
+    m.db_layer = {"items": [], "conflicts": [], "refused": [],
+                  "suggestions": [sug("cytoplasm", "CAND-CYTOPLASM"), sug("cytosol", "CAND-CYTOSOL")]}
+    root = ET.fromstring(X.sbml_text(m).encode())
+    comp = [c for c in root.iter(SB + "compartment") if c.get("name") == "cytoplasm"][0]
+    cands = [k.text for k in comp.iter(TW + "candidate")]
+    assert sorted(cands) == ["\"CAND-CYTOPLASM\"", "\"CAND-CYTOSOL\""] or sorted(c.strip('"') for c in cands) == ["CAND-CYTOPLASM", "CAND-CYTOSOL"]
+    blob = ET.tostring(comp, encoding="unicode")
+    assert "0005829" in blob  # the second spelling's GO id is written
+    assert [k.text for k in comp.iter(TW + "kind")] == ["lumen"]
+    assert [k.text for k in comp.iter(TW + "parent")] == ["cell"]  # once
