@@ -4,7 +4,7 @@ Moved from the v2 prototype; the batch CLI was dropped."""
 import re
 import xml.etree.ElementTree as ET
 
-from t2pw.vision.diagram.variants import comp_family, spell
+from t2pw.vision.diagram.variants import comp_family, same_names, spell
 
 NS = "{http://www.w3.org/2000/svg}"
 DROP = {"complex", "chloroplastic"}
@@ -48,9 +48,11 @@ def scan(view):
 
 
 def check_stacked(ir, view, label, r, el, ents, cn, pe, nodes, issues):
-    """A restated step is stacked behind a representative. Re-derived from the IR (not from what the card says): same
-    direction, compartment family and cell type, and every substrate, product and enzyme of the stacked step is drawn on the
-    representative by spelling (in a compartment of the same family). The representative must carry the variants badge."""
+    """A restated step is stacked behind a representative. Its card must carry the step's exact entity refs and compartment
+    name (as in the data); and, re-derived from the IR, the stacked step and the representative are the same step: same
+    direction, compartment family and cell type, and every substrate, product and enzyme matches one-to-one (spelling keys
+    that keep stereo descriptors and word order) in both directions: the representative draws nothing the stacked step lacks
+    and the stacked step has nothing the representative does not draw. The representative must carry the variants badge."""
     key = r["key"]
     rep = el.get("data-vof")
     rg = next((g for g in view.iter(NS + "g") if "jn" in _cls(g) and g.get("data-p") == rep and g.get("data-k")), None)
@@ -59,12 +61,18 @@ def check_stacked(ir, view, label, r, el, ents, cn, pe, nodes, issues):
         return
     if not re.search(r"\d+ variants in data", " ".join(rg.itertext())):
         issues.append(f"{label}: {rep} has stacked variants but no variants badge")
-    reps = [x for x in ir["processes"]["reactions"] if x["key"] == rg.get("data-k").split()[0]]
-    states = {s["key"]: s for s in ir.get("biological_states", [])}
-    rr = reps[0] if reps else None
+    comp = cn.get(r.get("biological_state_key"), "unplaced (no state)")
+    if (el.get("data-comp") or "") != comp:
+        issues.append(f'{label}: reaction {key} stacked card names compartment {el.get("data-comp")!r}, the data says {comp!r}')
+    for attr, side, what in (("data-vs", r["left"], "substrate"), ("data-vp", r["right"], "product"), ("data-ve", r.get("enzymes", []), "enzyme")):
+        have = (el.get(attr) or "").split()
+        if sorted(have) != sorted(_ref(x) for x in side):
+            issues.append(f'{label}: reaction {key} {what}s on its stacked card {have} are not the data: {sorted(_ref(x) for x in side)}')
+    rr = next((x for x in ir["processes"]["reactions"] if x["key"] == rg.get("data-k").split()[0]), None)
     if rr is None:
         issues.append(f"{label}: {key}: representative {rep} is not a reaction of the IR")
         return
+    states = {s["key"]: s for s in ir.get("biological_states", [])}
     fam = lambda x: (comp_family(cn.get(x.get("biological_state_key"), "unplaced (no state)")),  # noqa: E731
                      (states.get(x.get("biological_state_key")) or {}).get("cell_type_key"))
     if (r.get("direction") or ">") != (rr.get("direction") or ">"):
@@ -75,13 +83,15 @@ def check_stacked(ir, view, label, r, el, ents, cn, pe, nodes, issues):
     drawn = {}
     for n in nodes:
         if rep in (n.get("data-p") or "").split():
-            drawn.setdefault(name(n.get("data-ent")), set()).add(comp_family(n.get("data-comp") or ""))
+            drawn.setdefault(n.get("data-ent"), set()).add(comp_family(n.get("data-comp") or ""))
     for edge_kind, side, what in (("sub", r["left"], "substrate"), ("prod", r["right"], "product"), ("cat", r.get("enzymes", []), "enzyme")):
-        on_edges = {name(e) for e in pe.get((rep, edge_kind), [])}
-        for x in side:
-            k = name(_ref(x))
-            if k not in on_edges or comp_family(cn.get(r.get("biological_state_key"), "")) not in drawn.get(k, ()):
-                issues.append(f'{label}: reaction {key} {what} {_ref(x)} is not drawn on {rep} (stacked steps may only repeat what it draws)')
+        on_edges = list(dict.fromkeys(pe.get((rep, edge_kind), [])))
+        mine = [_ref(x) for x in side]
+        if not same_names([name(e) for e in on_edges], [name(e) for e in mine]):
+            issues.append(f"{label}: reaction {key} {what}s {mine} are not the {what}s the representative {rep} draws {on_edges}")
+        for e in on_edges:
+            if comp_family(cn.get(r.get("biological_state_key"), "")) not in drawn.get(e, ()):
+                issues.append(f"{label}: reaction {key}: {e} is not drawn on {rep} in the stacked step's compartment")
     if not r.get("left") or not r.get("right"):
         issues.append(f"{label}: reaction {key} has an empty side in the IR")
 
@@ -176,8 +186,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     # compartments of every state a process refers to
     used = set()
     for r in P.get("reactions", []):
-        if r["key"] not in stacked:  # a stacked step's compartment is checked against its representative's
-            used.add(r.get("biological_state_key"))
+        used.add(r.get("biological_state_key"))  # a stacked card carries its own data-comp (checked equal to the data's)
     for t in P.get("transports", []):
         for x in t.get("transport_elements", []):
             used.update((x.get("left_biological_state_key"), x.get("right_biological_state_key")))

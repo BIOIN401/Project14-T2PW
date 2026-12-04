@@ -232,7 +232,8 @@ def build(ir):
     def fam(r):  # compartment family and cell type
         ck = cof(r.get("biological_state_key"))
         return (comp_family(comps[ck]["name"]), comps[ck]["group"])
-    for rep, stacked in group_classes(cls_list, nm, fam):
+    tr_refs = {(el["entity_type"], el["entity_key"]) for t in P.get("transports", []) for el in t.get("transport_elements", [])}
+    for rep, stacked in group_classes(cls_list, nm, fam, tr_refs):
         srs = [r for i in stacked for r in cls_list[i]]
         vgroups.append((step_sig(cls_list[rep][0]), srs, len(cls_list[rep]) + len(srs)))
         vskip |= {r["key"] for r in srs}
