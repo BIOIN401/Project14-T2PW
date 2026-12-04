@@ -238,7 +238,7 @@ def test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_tw
     assert src != dst  # not the same species on both sides
     sp = {s.get("id"): s for s in root.iter(SB + "species")}
     comp_name = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
-    assert comp_name[sp[src].get("compartment")] == "cytosol" and comp_name[sp[dst].get("compartment")] == "intracellular"
+    assert comp_name[sp[src].get("compartment")] == "cytoplasm" and comp_name[sp[dst].get("compartment")] == "intracellular"  # cytosol joins cytoplasm; intracellular stays apart
 
 
 def test_vis30fix_merged_group_keeps_every_location_records_evidence():
