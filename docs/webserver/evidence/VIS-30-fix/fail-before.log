@@ -1,0 +1,56 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_two_compartments _
+
+    def test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_two_compartments():
+        root = ET.fromstring(X.sbml_text(build_from_payload(_merge_payload(), {"pmcid": "PMC1"})).encode())
+        t1 = [r for r in root.iter(SB + "reaction") if r.get("name") == "t1"][0]
+        src, dst = [r.get("species") for r in t1.iter(SB + "speciesReference")]
+>       assert src != dst  # not the same species on both sides
+        ^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 's_1_cytoplasm' != 's_1_cytoplasm'
+
+tests\test_vis30_sbml_export.py:238: AssertionError
+______ test_vis30fix_merged_group_keeps_every_location_records_evidence _______
+
+    def test_vis30fix_merged_group_keeps_every_location_records_evidence():
+        p = _merge_payload()
+        p["processes"]["transports"] = []  # no move: cytoplasm, cytosol and intracellular merge into one compartment
+        t = X.sbml_text(build_from_payload(p, {"pmcid": "PMC1"}))
+>       assert "EVID-CYTOPLASM" in t and "EVID-CYTOSOL" in t
+E       assert ('EVID-CYTOPLASM' in '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...      </speciesReference>\n        </listOfProducts>\n      </reaction>\n    </listOfReactions>\n  </model>\n</sbml>\n' and 'EVID-CYTOSOL' in '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...      </speciesReference>\n        </listOfProducts>\n      </reaction>\n    </listOfReactions>\n  </model>\n</sbml>\n')
+
+tests\test_vis30_sbml_export.py:248: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis30_sbml_export.py::test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_two_compartments
+FAILED tests/test_vis30_sbml_export.py::test_vis30fix_merged_group_keeps_every_location_records_evidence
+2 failed, 8 deselected in 0.46s
+EXIT_before=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 898fbdc880fdc71648d37376cbe5c52362281add  [git, worktree dirty=True]
+label                   : b5fix-before2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/b5/fix/before.sh
+cwd                     : C:\t\vis-b5fix
+root PID / process group: 106808 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 1.74 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  102596:bash.exe, 107052:bash.exe, 104908:python.exe, 105912:bash.exe, 107756:bash.exe, 75400:python.exe
+descendants terminated  : 6  75400, 102596, 104908, 105912, 107052, 107756
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/b5fix-before2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=b5fix  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

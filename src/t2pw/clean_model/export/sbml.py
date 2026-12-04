@@ -296,10 +296,15 @@ class _Exporter:
         # VIS-30 rule 4: spellings of one place merge, by the renderer's own tables (SYNONYM_FAMILY, order-free name_tokens).
         # Not display_family's membrane branch: that would join the two leaflets of a membrane, which are different places.
         from t2pw.vision.diagram.render import display_family
+        moves = {frozenset((_lkey(_str(t.from_location)), _lkey(_str(t.to_location)))) for t in self.m.transports or []
+                 if _str(t.from_location) and _str(t.to_location)}  # a transport's two sides are two places: never one compartment
         groups: Dict[Any, List[str]] = {}
         for k, n in names.items():  # insertion order = first seen in the data
             fam = display_family(n, None)
-            groups.setdefault(fam if fam[1] else ("raw", k), []).append(k)  # no a-z0-9 token (non-ASCII name): never merged
+            gk = fam if fam[1] else ("raw", k)  # no a-z0-9 token (non-ASCII name): never merged
+            if any(frozenset((x, k)) in moves for x in groups.get(gk, ())):
+                gk = ("apart", k)
+            groups.setdefault(gk, []).append(k)
         self.canon: Dict[str, str] = {k: ks[0] for ks in groups.values() for k in ks}
         self.comps: Dict[str, Dict[str, Any]] = {}
         used: set = set()
@@ -310,11 +315,11 @@ class _Exporter:
             while cid in used or cid == UNSPEC_ID:
                 cid, i = "%s_%d" % (base, i), i + 1
             used.add(cid)
-            self.comps[k] = {"id": cid, "name": names[k], "obj": None, "also": [names[x] for x in ks[1:]]}
+            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": [names[x] for x in ks[1:]]}
         for lo in self.m.locations or []:
             n = _str(lo.name)
-            if n and self.comps[self.ck(n)]["obj"] is None:
-                self.comps[self.ck(n)]["obj"] = lo
+            if n:
+                self.comps[self.ck(n)]["objs"].append(lo)  # every spelling's record; the first is primary
 
     def ck(self, name: Any) -> str:
         """Canonical (merged) compartment key of a location name."""
@@ -352,8 +357,8 @@ class _Exporter:
             return st == IDENTITY_VERIFIED
         return True
 
-    def ids_for(self, kind: str, name: Optional[str], obj: Any) -> _Ids:
-        ids = _Ids()
+    def ids_for(self, kind: str, name: Optional[str], obj: Any, ids: Optional[_Ids] = None) -> _Ids:
+        ids = ids or _Ids()
         ids.confirmed = self._confirmed(kind, obj)
         guard = _compound_guard(obj) if kind == "compound" and obj is not None else None  # VIS-17: the PWML writer's refusals
         for fld in OBJ_FIELDS.get(kind, ()):
@@ -433,25 +438,30 @@ class _Exporter:
                                       "spatialDimensions": 3},  # a pseudo-compartment is not a place: no SBO term
                       [notes(["The paper did not state a location for the entities placed here."])])
         c = self.comps[k]
-        lo = c["obj"]
+        los = c["objs"]
         paras = ["Location name as written in the paper: %s." % c["name"]]
         if c["also"]:
             paras.append("Also written in the source as: %s. These spellings name the same place and are one compartment here." % "; ".join(c["also"]))
-        if lo is not None and _str(lo.evidence):
-            paras.append('Evidence: "%s"' % _str(lo.evidence))
+        for ev in dict.fromkeys(_str(lo.evidence) for lo in los if _str(lo.evidence)):
+            paras.append('Evidence: "%s"' % ev)
         ctx = sorted({"%s%s%s" % (_str(s.species) or "", (", cell type " + _str(s.cell_type)) if _str(s.cell_type) else "",
                                   (", tissue " + _str(s.tissue)) if _str(s.tissue) else "")
                       for n, s in self.state_ctx.items() if self.ck(self.sloc.get(n) or "") == k and (_str(s.species) or _str(s.cell_type) or _str(s.tissue))})
         if ctx:
             paras.append("Context stated for this location: " + "; ".join(ctx) + ".")
         ids, extra, more = _Ids(), [], []
-        if lo is not None:
-            ids = self.ids_for("location", c["name"], lo)
-            extra = self.layer_elems("location", c["name"])
-            if _str(lo.kind):
+        kinds: set = set()
+        for nm in dict.fromkeys(_str(lo.name) for lo in los if _str(lo.name)):  # layer items are filed under the record's own name
+            extra += self.layer_elems("location", nm)
+        parents: set = set()
+        for j, lo in enumerate(los):
+            ids = self.ids_for("location", _str(lo.name), lo, ids if j else None)
+            if _str(lo.kind) and _str(lo.kind) not in kinds:
+                kinds.add(_str(lo.kind))
                 extra.append(El("t2pw:kind", _prov_attrs(lo.kind.prov), text=_str(lo.kind)))
             par = _str(lo.parent)
-            if par and self.ck(par) in self.comps and self.ck(par) != k:
+            if par and par not in parents and self.ck(par) in self.comps and self.ck(par) != k:
+                parents.add(par)
                 more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(par)]["id"]))
                 extra.append(El("t2pw:parent", _prov_attrs(lo.parent.prov), text=par))
         dim = 2 if any(re.search(r"membrane|leaflet", n, re.I) for n in [c["name"]] + c["also"]) else 3
