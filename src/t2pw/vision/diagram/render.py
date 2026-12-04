@@ -140,7 +140,12 @@ class Node:
             self.w, self.h = max(30, tw_), 20
             return
         maxw = 150 if self.kind != "compound" else 128
-        self.lines, self.truncated = wrap(self.label, maxw)
+        # D10: a long name gets a wider node first, then a fourth line; it is cut only past a very wide node (the full
+        # name is always in the node's <title>)
+        for extra, nl in ((0, 3), (30, 3), (60, 4), (120, 4), (180, 4), (260, 4)):
+            self.lines, self.truncated = wrap(self.label, maxw + extra, nl)
+            if not self.truncated:
+                break
         lw = max(tw(l) for l in self.lines)
         self.h = 14 * len(self.lines) + 14
         pad = {"compound": 24, "protein": 18, "complex": 34, "nucleic": 36}[self.kind]
@@ -349,8 +354,9 @@ def build(ir):
             if s and d:
                 J.srcs.append(s)
                 J.dsts.append(d)
-                m.edges.append(Edge(s, J, "xin"))
-                m.edges.append(Edge(J, d, "xout"))
+                ein, eout = Edge(s, J, "xin"), Edge(J, d, "xout")
+                ein.noop = eout.noop = s is d  # D14: the cargo is on the same place on both sides
+                m.edges += [ein, eout]
         J.trn_ents = [(x["entity_type"], x["entity_key"], cof(x.get("biological_state_key"))) for x in trs]
         sigs[("tr", frozenset(norm_name(ent[(e[0], e[1])]["name"]) for e in J.trn_ents if (e[0], e[1]) in ent),
               frozenset(norm_name(s.label) for s in J.srcs)) ].append(J)
@@ -761,7 +767,7 @@ def path_d(pts, rad=9):
 
 
 # --------------------------------------------------------------------------- regions / layout
-ROWGAP, COLGAP, TIERGAP = 22, 56, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40)
+ROWGAP, COLGAP, TIERGAP = 22, 47, 40  # DRAW-RENDERER: more room so arrows run straight (was 16, 40); VIS-29a: 56 -> 47 so lipid-a fits 3000 px
 SLOT_GAP = 16  # between side stubs sharing a slot beside one step
 
 
@@ -1297,20 +1303,31 @@ def layout_bands(m, tiers=1, order="flow"):
     refine_rows(m, [L.nodes for b in bands for L in b["lanes"]])
     rowh = row_height(m.nodes.values())
     GUT = 190
+    # D5/D6: one packed column grid shared by all bands (a step stays in the same column in every band, so no arrow runs
+    # against the flow), packed by row conflicts (nodes of other lanes/rows never meet); tiers are cut by layer for
+    # every band; wrapped runs read left to right
     alln = [n for b in bands for L in b["lanes"] for n in L.nodes]
-    tier, span = place_tiers(alln, tiers, GUT + 50)
+    for b in bands:
+        for L in b["lanes"]:
+            for n in L.nodes:
+                n.lanekey = id(L)
+    tb, span = place_tiers(alln, tiers, GUT + 50, m.edges)
+    for n in alln:
+        n.tier = tb[n.layer]
+    ntiers = max(tb.values(), default=0) + 1
     W = GUT + 50 + span + 60
     y = 20
     m.bands, m.regions = [], []
-    for t in range(tiers):  # a wrapped drawing repeats only the bands that hold something in that tier
+    for t in range(ntiers):  # a wrapped drawing repeats only the bands that hold something in that tier
         y += TIERGAP if t else 0
         for b0 in bands:
             ls = []
             for L0 in b0["lanes"]:
-                ns = [n for n in L0.nodes if tier[n.layer] == t]
+                ns = [n for n in L0.nodes if n.tier == t]
                 if ns:
                     L = Region(L0.key, L0.label, L0.role, L0.sub, kind=L0.kind)
                     L.names, L.nodes = L0.names, ns
+                    L.cont = t > 0 and any(n.tier < t for n in L0.nodes)  # only a lane already drawn in an earlier tier
                     ls.append(L)
             if not ls:
                 continue
@@ -1330,34 +1347,62 @@ def layout_bands(m, tiers=1, order="flow"):
             m.bands.append(b)
             m.regions += ls
     H = y + 20
-    return dict(W=W, H=H, kind="bands", gut=GUT, tiers=tiers, order=order)
+    return dict(W=W, H=H, kind="bands", gut=GUT, tiers=ntiers, order=order)
 
 
-def place_tiers(nodes, tiers, x0):
-    """Shared columns for ``nodes`` from x0; with tiers > 1 the columns are cut into that many consecutive runs of about
-    equal width, stacked top to bottom as a snake (every second run reads right to left, so a run ends above the start
-    of the next one, as curated maps wrap long chains). Sets n.x; returns ({layer: tier}, widest run)."""
+def place_tiers(nodes, tiers, x0, edges=()):
+    """Packed columns for ``nodes`` from x0 (a column is as wide as its widest node). With tiers > 1 the columns are cut
+    into that many consecutive runs of about equal width, stacked top to bottom; EVERY run reads left to right (a carriage
+    return, no mirrored snake), so no arrow is drawn backwards inside a run. The cut sits where the fewest product
+    arrows (step -> product, transport -> cargo) would have to jump to the next run. Sets n.x; returns ({layer: tier}, widest run)."""
     colw = {}
     for n in nodes:
         colw[n.layer] = max(colw.get(n.layer, 0), cw_of(n))
     layers = sorted(colw)
-    total = sum(colw[L] + COLGAP for L in layers) or 1
-    tier, acc = {}, 0.0
+    pos = {L: i for i, L in enumerate(layers)}
+    cum = [0.0]  # cum[i] = width of the columns before layers[i]
     for L in layers:
-        tier[L] = min(tiers - 1, int((acc + (colw[L] + COLGAP) / 2) * tiers / total))
-        acc += colw[L] + COLGAP
+        cum.append(cum[-1] + colw[L] + COLGAP)
+    total = cum[-1] or 1
+    ids = {n.id for n in nodes}
+    jump = [0] * (len(layers) + 1)  # jump[i]: product arrows between a column before i and one from i on
+    for e in edges:
+        if e.kind in ("prod", "xout") and e.a.id in ids and e.b.id in ids and pos[e.a.layer] < pos[e.b.layer]:
+            for i in range(pos[e.a.layer] + 1, pos[e.b.layer] + 1):
+                jump[i] += 1
+    cuts, prev = [], 0
+    for k in range(1, tiers):
+        target = total * k / tiers
+        lo = [i for i in range(prev + 1, len(layers)) if abs(cum[i] - target) <= 0.25 * total / tiers]
+        lo = lo or [i for i in range(prev + 1, len(layers))]
+        if not lo:
+            break
+        prev = min(lo, key=lambda i: (jump[i], abs(cum[i] - target)))
+        cuts.append(prev)
+    tier = {}
+    for L in layers:
+        tier[L] = sum(1 for c in cuts if pos[L] >= c)
+    # a column starts where the nodes of its own rows end, not where the widest node of the previous column ends: a wide
+    # enzyme above or below a step does not push the next molecule of the main row away (nodes of other rows never meet)
+    by_layer = defaultdict(list)
+    for n in nodes:
+        by_layer[n.layer].append(n)
     cx, span = {}, 0.0
-    for t in range(tiers):
-        x = x0
-        mine = [L for L in layers if tier[L] == t]
-        for L in mine:
-            cx[L] = x + colw[L] / 2
-            x += colw[L] + COLGAP
-        w = x - COLGAP - x0 if mine else 0
-        if t % 2:
-            for L in mine:
-                cx[L] = x0 + w - (cx[L] - x0)
-        span = max(span, w)
+    for t in range(len(cuts) + 1):
+        right, prevx = {}, None
+        for L in (L for L in layers if tier[L] == t):
+            x = max(x0 + n.w / 2 for n in by_layer[L])
+            if prevx is not None:
+                x = max(x, prevx + 60)
+            for n in by_layer[L]:
+                r = right.get((getattr(n, "lanekey", None), n.row))
+                if r is not None:
+                    x = max(x, r + COLGAP + n.w / 2)
+            cx[L] = prevx = x
+            for n in by_layer[L]:
+                k = (getattr(n, "lanekey", None), n.row)
+                right[k] = max(right.get(k, 0), x + n.w / 2)
+        span = max(span, max(right.values(), default=x0) - x0)
     for n in nodes:
         n.x = cx[n.layer]
     return tier, span
@@ -1388,9 +1433,15 @@ def display_family(name, role):
 
 def lane_text(L, maxw):
     """Gutter lines of one lane: its first name, then every other spelling ('= …'), then the cell type."""
-    out = [(l, "blabel") for l in wrap(L.names[0], maxw, 3)[0]]
-    for nm in L.names[1:]:
-        out += [(l, "bsub") for l in wrap("= " + nm, maxw, 3)[0]]
+    out = [(l, "blabel") for l in wrap(L.names[0] + (" (continued)" if getattr(L, "cont", False) else ""), maxw, 3)[0]]
+    others = list(dict.fromkeys(nm for nm in L.names[1:] if nm != L.names[0]))
+    if others:  # D11: one line, however many spellings; the full list is the tooltip (L.alias_tip)
+        L.alias_tip = "also spelled: " + "; ".join(others)
+        tail = f", +{len(others) - 1} spellings" if len(others) > 1 else ""
+        head = others[0]
+        while len(head) > 1 and tw("= " + head + tail) > maxw:
+            head = head.rstrip("…")[:-1].rstrip() + "…"
+        out.append(("= " + head + tail, "bsub"))
     if L.sub:
         out += [(l, "bsub") for l in wrap(L.sub, maxw, 2)[0]]
     return out
@@ -1575,7 +1626,7 @@ def layout_spine(m, tiers=1):
     region_rows(m, nodes, pred, pinned=pin)
     refine_rows(m, [nodes], pinned=pin)
     rowh = row_height(nodes)
-    tier, span = place_tiers(nodes, tiers, 100)
+    tier, span = place_tiers(nodes, tiers, 100, m.edges)
     y, spine_rows = 46, []
     for t in range(tiers):
         ns = [n for n in nodes if tier[n.layer] == t]
@@ -1699,6 +1750,8 @@ def route_edges(order, W, H, rects, ports):
             e.pts = pts[::-1] if e.kind == "sub" else pts
             e.pairleg = bool(s.pair_role)
             continue
+        if getattr(e, "noop", False):  # drawn as a loop by draw_view
+            continue
         if e.a is e.b:  # an interaction of a molecule with itself: a small loop over the node
             n = e.a
             x0, y0 = n.x, n.y - n.h / 2
@@ -1731,7 +1784,7 @@ def plan_ports(order):
     groups = defaultdict(list)
     for e in order:
         p = getattr(e, "raw", None)
-        if e.a is e.b or not p or len(p) < 2:
+        if e.a is e.b or getattr(e, "noop", False) or not p or len(p) < 2:
             continue
         for end, n, u, v in ((0, e.a, p[0], p[1]), (1, e.b, p[-1], p[-2])):
             dx, dy = v[0] - u[0], v[1] - u[1]
@@ -1799,6 +1852,21 @@ def draw_view(m, lay, vcls):
     rects = [n.rect(4) for n in nodes] + text_boxes(m, lay, style, nodes)
     # route short edges first
     order = sorted(m.edges, key=lambda e: abs(e.a.x - e.b.x) + abs(e.a.y - e.b.y))
+    for e in order:
+        if getattr(e, "noop", False):  # D14: a transport whose cargo is the same drawing on both sides: a small loop on it
+            n = e.a if e.kind == "xin" else e.b
+            j = e.b if e.kind == "xin" else e.a
+            loops = n.__dict__.setdefault("loops", {})
+            k = loops.setdefault(j.label, len(loops))
+            y0 = n.y - n.h / 2
+            ytop = max(y0 - 16 - 12 * k, min(30, y0 - 8))  # stacked loops stay on the canvas, with room for the caption
+            dx = n.w / 4 + 6 * k  # wider loops for later transports, so clamped ones do not lie on each other
+            if e.kind == "xin":
+                e.pts = [(n.x + dx, y0), (n.x + dx, ytop), (n.x, ytop)]
+            else:
+                e.pts = [(n.x, ytop), (n.x - dx, ytop), (n.x - dx, y0)]
+                e.badge = f"{j.label} · same place on both sides"
+            continue
     nfail = route_edges(order, W, H, rects, None)
     ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
     if ports:
@@ -1821,7 +1889,9 @@ def draw_view(m, lay, vcls):
 
         def labels(L, y0, h):
             ty = y0 + h / 2 - (len(L.text) - 1) * 8 + 4
-            return "".join(f'<text class="{c}" x="18" y="{ty + i * 16:.1f}">{escape(l)}</text>' for i, (l, c) in enumerate(L.text))
+            tip = getattr(L, "alias_tip", "")
+            return "".join((f'<g><title>{escape(tip)}</title>' if tip and c == "bsub" and l.startswith("= ") else "<g>")
+                           + f'<text class="{c}" x="18" y="{ty + i * 16:.1f}">{escape(l)}</text></g>' for i, (l, c) in enumerate(L.text))
 
         for b in m.bands:
             ls, y0, h = b["lanes"], b["y"], b["h"]
@@ -2210,6 +2280,8 @@ def _sym(kind, x, y):
     """Small legend drawing, left edge x, vertical centre y."""
     if kind == "compound":
         return f'<g class="n compound"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
+    if kind == "small":
+        return f'<g class="n compound small"><rect x="{x + 3}" y="{y - 6}" width="20" height="12" rx="6"/></g>'
     if kind == "cur":
         return f'<g class="n compound small cur"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
     if kind == "pair":
@@ -2249,6 +2321,8 @@ def legend_plan(m, lay):
     items = []
     if "compound" in kinds:
         items.append(("compound", "molecule"))
+    if any(n.kind == "compound" and n.cls in ("ion", "cofactor") for n in m.nodes.values()):
+        items.append(("small", "small white = ion or cofactor"))
     if "protein" in kinds:
         items.append(("protein", "protein / enzyme"))
     if "complex" in kinds:
