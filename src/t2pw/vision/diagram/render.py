@@ -814,9 +814,11 @@ def same_place(A, B):
 
 def eff_group(m, c):
     """Cell type of a compartment for display: a state with no cell type takes the cell type of the one same-named
-    compartment that has one (the data is untouched)."""
+    compartment that has one, and only when the pathway names exactly one cell type (the data is untouched)."""
     if c["group"] or c["role"] in ("extra", "auto"):
         return c["group"]
+    if len({d["group"] for d in m.comps.values() if d["group"]}) != 1:
+        return None
     tok = name_tokens(c["name"])
     same = {d["group"] for d in m.comps.values() if d["group"] and name_tokens(d["name"]) == tok}
     return next(iter(same)) if len(same) == 1 else None

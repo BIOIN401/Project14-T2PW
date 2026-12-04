@@ -60,6 +60,25 @@ def test_no_cell_type_state_joins_the_named_cell_type_lane():
     assert len(cells) == 1 and cells[0].sub == "Type III cells"  # one lane, cell type under the title
 
 
+def test_no_cell_type_state_stays_out_when_two_cell_types_are_named():
+    ir = _tiny(["cytosol", "nucleus", "cytosol"], [("a", "alpha"), ("b", "beta"), ("c", "gamma")], reactions=[
+        ("rxn_1", "bs_0", ["a"], ["a"]), ("rxn_2", "bs_1", ["c"], ["c"]), ("rxn_3", "bs_2", ["b"], ["b"])])
+    ir["cell_types"] = [{"key": "ct_1", "name": "Type A"}, {"key": "ct_2", "name": "Type B"}]
+    ir["biological_states"][0]["cell_type_key"] = "ct_1"
+    ir["biological_states"][1]["cell_type_key"] = "ct_2"
+    ent = {("compound", k): {"key": k, "name": n} for k, n in [("a", "alpha"), ("b", "beta"), ("c", "gamma")]}
+    for style in ("bands", "cell"):
+        m = R.build(ir)
+        m._ent = ent
+        R.layout(m, style)
+        beta = next(n for n in m.nodes.values() if n.kind != "junction" and n.label == "beta")
+        inside = [r for r in m.regions if r.x <= beta.x <= r.x + r.w and r.y <= beta.y <= r.y + r.h]
+        if style == "cell":  # drawn outside both cell boxes
+            assert inside == []
+        else:  # its own lane, no cell-type subtitle
+            assert [r.sub for r in inside] == [""]
+
+
 def test_unknown_place_and_unnamed_cell_use_plain_words():
     ir = _tiny(["cell"], [("a", "alpha"), ("b", "beta")], reactions=[("rxn_1", "bs_0", ["a"], ["b"])])
     ir["biological_states"].append({"key": "bs_9", "name": "__auto_state__", "subcellular_location_key": None, "cell_type_key": None})
