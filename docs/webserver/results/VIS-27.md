@@ -100,3 +100,43 @@ Corrections and caveats:
   (stays a main node). Intended, documented here.
 - The AMP stub leg at enterobactin R6 is crossed by another edge.
 Eye check: kit pairs in C:/t/vis-runs/out/VIS-27/r1/ (enterobactin, ent-item6 viewed: stubs sit on their own step, NADH/NAD+ one arrow).
+
+## Review round 2
+
+Code commit 32c5e61a (on top of the rebase onto origin/vis/render-1203, tip 496fd635, which holds VIS-28).
+
+Rebase conflicts, all in render.py and the sha pin: Router.route keeps VIS-28's XCOST crossing charge and port-cell
+starts plus VIS-27's `mine` owner set (+40 for a line laid over an unrelated owner's, +3 same owner). VIS-27's stub-leg
+handling moved to the top of VIS-28's `route_edges` loop (before the self-loop and port logic; stub legs are not
+ported or routed). `refine_rows` kept next to `row_height` in the three layout paths. Sha pin re-taken at the end.
+
+B3: `ent_family` makes ONE `family(name, chebi, kegg)` call, so the id-name guard runs. Test
+`test_main_chain_compound_with_a_wrong_id_stays_main` rewritten (A+NADH->B+NAD+, B+H2O->C, B "lauroyl-lipid A" with an
+ATP id); it fails on the unfixed code and asserts B is one main node linking R1 and R2.
+
+N1: `linked` is per step (entity, compartment, step index). A step counts only when both ends are all-side, or the
+all-side end faces the sole user/maker. Catalase + two unrelated H2O users: one main H2O on R1, two stubs. ATP/ADP/Pi
+cycle stays main. New test `test_a_side_molecule_is_main_only_on_the_steps_that_link_it` fails on the unfixed code.
+
+Tests: 45 passed, BW_EXIT=0, 0 survivors (evidence/VIS-27/r2/focused-tests.log). New sha d97ba9cd... (segoeui).
+
+Numbers (auto style, 9 pathways), vis27-4:
+| | base1203 | vis28-1 (VIS-28 alone) | vis27-4 |
+|---|---|---|---|
+| crossings | 70 | 32 | 38 |
+| backward | 24/118 | 24/118 | 24/118 |
+| overlaps | 1/36 | 1/36 | 1/36 |
+| selfcheck | 36/36 | 36/36 | 36/36 |
+| currency_main | 2 | 2 | 1 |
+| currency_named_main | 2 | 2 | 0 |
+| empty_mean % | 50.8 | 48.5 | 49.8 |
+| jargon / truncated | 14 / 6 | 12 / 6 | 12 / 6 |
+Per pathway tables: evidence/VIS-27/r2/table-vs-*.md. Against VIS-28 alone VIS-27 costs +6 crossings (lipid-a +3,
+enterobactin -1, others) because stubs take row space; against base it is still -32.
+
+Eye check (auto PNGs in C:/t/vis-runs/out/VIS-27/r2/): ent-item6 stubs sit on R7/R5, L-serine is a main node whose line
+runs under R4/R5 toward R6; I could not tell from the picture alone that it is clearly not read as feeding R5 (open,
+see N2). Enterobactin, furochromone (SAM stubs on R6/R7, MgCl2 on R10) and coenzyme-a (unchanged from vis28-1) look
+correct; the AMP stub leg at enterobactin R6 is still crossed by an edge.
+
+Open: N2 stub legs are not routed (they can be crossed); N3 furochromone SAM stub placement on R7 is awkward.
