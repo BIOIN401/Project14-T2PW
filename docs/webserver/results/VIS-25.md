@@ -40,3 +40,37 @@ All from sour-taste (0 -> 3 in auto, 1 -> 10 in cell style). The base drawing ha
 1. Sour-taste draws "cell" twice (the Type III cell state and an auto state named "cell" with no cell type) and "synaptic vesicle(s)"/cell vs cytosol stay separate (D13). Option A: merge a "cell" with no cell type into the single named cell type (display only; fewer lanes, likely fewer crossings, but asserts the auto state belongs to Type III cells). Option B: leave (current). Cost of A: ~15 lines plus a biology judgment.
 2. Ceramide ER to Golgi transfer: with no membrane named at either end it is a "membrane (not named)" band between them. Option: label it "transfer" or draw no band at all (a crossing glyph on the lane border). Cost: one more layout case.
 3. Crossings +3: accept, or hold R1 until R4 recovers them.
+
+## Review round 1 (opus review: REJECT, one blocking fix; addendum from the R0 prototype verdict)
+Branch rebased onto integration tip 3629474e (VIS-28 R4, VIS-27 R3, VIS-29a R5a). Commits: b42ff698 code, 402841b5 docs, 13aa8ab9 review fixes, f69986ec addendum.
+
+Findings and what changed:
+- BLOCKING, cell boundary drawn inside the cell below the unlabelled inner crossings (empty label sorted before "cell boundary", all at rank -0.5): `rank_of` returns -0.6 for the cell-boundary iface. New test: cell boundary y is above the inner crossing.
+- SHOULD-FIX, a transport whose two ends are the same compartment (sour-taste T5) got a boundary: `place_transports` homes it in that compartment (`ca == cb or same_place`). New test.
+- NIT, the transport signature joined cargo names and (from, to) pairs separately: it is now a set of (cargo, from, to) per element, so opposite-direction moves of the same cargo are not chipped. New test.
+- Addendum: `eff_group()` lets a state with no cell type join the same-named place of the one named cell type (display only; data untouched), so sour-taste shows one "cell" lane with "Type III cells" under the title, in bands and in cell style. A bands crossing band between two places with no membrane is titled with the move ("cytosol -> periplasm", "endoplasmic reticulum -> Golgi apparatus") instead of "membrane (not named)". Unknown place stays "location unknown" because the kit regex flags "not stated".
+- text_boxes (R4) skips empty iface labels and uses the drawn cell title text (my change had left "cell type not stated" there).
+- Not done: drawing the crossing ON the lane boundary with no band of its own (the prototype rule). It needs a layout change in `layout_bands` (junction straddling two lanes) and a router check; kept as the captioned thin band. Open question below.
+
+Gates (clean committed tree f69986ec): focused diagram, layout, labels, view, side = 69 passed, BW_EXIT=0, log C:/t/vis-runs/logs/vis25-t7.log. Sha pin: the rebased pin line already matches the new output (pin test passes, no further change after the rebase).
+
+Redraw vis25-3 (evidence: summary-vis25-3.txt, table-base1203-vs-vis25-3.md, table-vis29a-6-vs-vis25-3.md):
+| totals (auto) | base1203 | vis29a-6 (integration) | vis25-3 |
+|---|---|---|---|
+| crossings | 70 | 34 | 32 |
+| backward | 24/118 | 2/118 | 4/118 |
+| overlaps | 1/36 | 2/36 | 1/36 |
+| selfcheck | 36/36 | 36/36 | 36/36 |
+| empty mean | 50.8% | 51.6% | 55.2% |
+| jargon | 14 | 10 | 0 |
+| truncated | 6 | 0 | 0 |
+| currency_main | 2 | 1 | 1 |
+Against vis29a-6 the only worse number is backward arrows in ceramide (1 -> 3): the ER -> Golgi crossing is now an own band in the anatomical order and the later flow reads backwards across it. Empty cells +3.6 points against vis29a-6 (captioned crossing bands are mostly empty rows).
+
+Eye check (C:/t/vis-runs/out/VIS-25/r1-*.png, pairs vis29a-6 left, vis25-3 right): menaquinone (bands: cytoplasm and intracellular lanes in one band, no organelle, "intracellular -> extracellular" crossing band); ceramide (CERT in its own captioned crossing band, not the plasma membrane); sour-taste bands (synapse outside next to saliva; one "cell" lane; the T5 no-op chip "same place on both sides" overlaps the T5 junction in its row, a drawing nit from VIS-29a's loop chip, not fixed here); enterobactin unchanged apart from the labels.
+
+coenzyme-a bands now wraps right-to-left in the first round (backward 0 -> 5, crossings 18 -> 21 against base); on the current integration tip coenzyme-a auto is 0 backward.
+
+Open questions (added):
+4. Draw a crossing between two places with no membrane ON their shared boundary (no band of its own), as the R0 prototype does? Cost: layout_bands needs a straddling junction row and a router check, about half a day; gain: removes the mostly-empty bands (empty cells -3 to -4 points) and the ceramide backward arrows.
+5. The T5 no-op chip overlaps its junction: move the chip under the loop (VIS-29a code) or drop the chip text to "same place". Cost: small, in VIS-29a's area.
