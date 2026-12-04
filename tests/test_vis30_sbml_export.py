@@ -3,7 +3,10 @@ compartments, metadata, run_dir, units. Small synthetic payloads; stdlib XML onl
 import json
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
+from t2pw.vision.payload import build_big_payload
+from t2pw.vision.view import DEFAULT
 from t2pw.clean_model import build_from_payload
 from t2pw.clean_model.export import sbml as X
 from t2pw.vision import generate as G
@@ -136,7 +139,8 @@ def test_rule4_synonym_compartments_merge_by_the_renderer_tables_and_leaflets_st
     r2 = [r for r in root.iter(SB + "reaction") if r.get("name") == "r2"][0]
     cid = comps["cytoplasm"].get("id")
     assert {species_.get("compartment") for species_ in root.iter(SB + "species") if species_.get("name") == "Good"} >= {cid}
-    assert r2 is not None
+    r2_in = [root.find(".//s:species[@id='%s']" % r.get("species"), NS) for r in r2.iter(SB + "speciesReference")][0]
+    assert r2_in.get("name") == "Good" and r2_in.get("compartment") == cid  # the reaction's own reactant sits in the merged cytoplasm
     assert len([s for s in root.iter(SB + "species") if s.get("name") == "Good" and s.get("compartment") == cid]) == 1  # collapsed
 
 
@@ -158,6 +162,11 @@ def test_rule5_title_is_the_model_name_and_pmid_is_described_by():
     p4 = payload()
     p4["final_payload_pathway"] = {"pmid": {"value": "not-a-pmid", "source": "NCBI"}}
     assert build_from_payload(p4, {}).pathway.pmid.absent
+    p5 = payload()
+    p5["final_payload_pathway"] = {"pmid": {"value": "39194188"}}  # no source: never labelled db, so never isDescribedBy
+    m5 = build_from_payload(p5, {})
+    assert m5.pathway.pmid.prov.label == "inferred"
+    assert "pubmed/39194188" not in X.sbml_text(m5)
 
 
 def test_rule5_guessed_pmid_loses_to_the_database_value():
@@ -177,6 +186,17 @@ def test_rule6_run_dir_carries_the_removed_entity_report_and_enters_the_cache_ke
     assert oms(doc(run_dir=str(a)))["Ghost"] == "removed_entity_report.removed_entities" and "Ghost" not in oms(doc())
     assert G._sbml(payload(), {}, str(a)) != G._sbml(payload(), {}, str(b)) and G._sbml(payload(), {}) == G._sbml(payload(), {}, str(tmp_path / "none"))
     assert G.report_key(str(a)) != G.report_key(str(b)) and G.report_key(None) == "" and G.report_key(str(tmp_path)) == ""
+    # the cache filename generate() builds: the report hash sits between the view/options hashes and the extension
+    fx = Path(__file__).parent / "data" / "vision" / "generate" / "run39_final_mapped.json"
+    big = build_big_payload(json.loads(fx.read_text(encoding="utf-8")))
+    names = {}
+    for tag, rd in (("a", a), ("b", b), ("none", None), ("nofile", tmp_path)):
+        cache = tmp_path / ("c_" + tag)
+        G.generate(big, DEFAULT, "sbml", cache_dir=cache, run_dir=str(rd) if rd else None)
+        (names[tag],) = [p.name for p in cache.glob("*.sbml")]
+    base = names["none"]
+    assert names["nofile"] == base and len(base.split(".")) == 3  # no report file: the key is what it always was
+    assert names["a"] == base.replace(".sbml", G.report_key(str(a)) + ".sbml") != names["b"]
 
 
 def test_rule7_units_dimensions_no_initial_values_no_sbo_on_pseudo_compartment():

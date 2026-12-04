@@ -142,7 +142,8 @@ def _fill_from_final_payload(model: CleanModel, fpp: Any) -> None:
         if key in _FPP_VALID and not _FPP_VALID[key].fullmatch(str(rec["value"]).strip()):
             continue
         src = rec.get("source") or "unknown"
-        label = "paper" if rec.get("match_type") == "paper" or str(src).casefold() == "run input" else "db"
+        # a record with no source is "inferred": it stays in t2pw:meta and never reaches isDescribedBy
+        label = "paper" if rec.get("match_type") == "paper" or str(src).casefold() == "run input" else ("db" if rec.get("source") else "inferred")
         setattr(pw, key, frozen(rec["value"], label, source="final_payload_pathway: %s" % src, match_type=rec.get("match_type"),
                                 retrieved=rec.get("retrieved"), accession=str(rec["value"]) if key in ("pmid", "pmcid", "doi") else None))
 
