@@ -18,9 +18,9 @@ Source: independent opus read, `C:/t/vis-runs/scratch/sm-s/verify31/ANSWER.md` (
 
 | Layer | Direction / reversible | Participant coefficient | Evidence |
 |---|---|---|---|
-| Stage-1 prompt and schema | not asked; no field (`llm/prompts/pwml_system.txt:313-335`, `pipeline/payload_models.py:355-367`) | not asked; participants are bare strings (`pwml_system.txt:282`). Schema accepts dict participants with `stoichiometry`/`coefficient` (`payload_models.py:327-342`) and any extra key (`:63-64`) | 0 keys in stage1 and merged payloads, all 9 |
+| Stage-1 prompt and schema | not asked; no field (`llm/prompts/pwml_system.txt:313-335`, `pipeline/payload_models.py:355-367`) | not asked; participants are bare strings (reaction inputs/outputs `pwml_system.txt:316-317`; complex components `:282`). Schema accepts dict participants with `stoichiometry`/`coefficient` (`payload_models.py:327-342`) and any extra key (`:63-64`) | 0 keys in stage1 and merged payloads, all 9 |
 | RAG prose extractor | asks `reversible` true only if stated, else false (`rag/extract.py:59-64`); missing becomes False (`:249`) | asks a coefficient only if stated (`extract.py:174-205`) | `reversible` 24 times, all False; one stoichiometry 3 (enterobactin "DHB molecules"), rejected `no_local_evidence_span` |
-| RAG synthesize | `_reaction_row` never writes `reversible` (`rag/synthesize.py:1620-1666`; intent at `:1934-1940`) | keeps counts other than 1 (`:1608-1611`) | 2 admitted rows, both reversible False, no coefficient. lipid-a: 13 reversible=True candidates, all rejected |
+| RAG synthesize | `_reaction_row` never writes `reversible` (`rag/synthesize.py:1620-1666`; intent at `:1934-1940`) | keeps counts other than 1 (`:1608-1611`) | 2 admitted rows, both reversible False, no coefficient. lipid-a: 13 reversible=True candidates among the shown rows, all rejected (a lower bound: 2389 of 2589 report rows are not shown) |
 | final_payload.json | 0 reaction/transport keys `direction`, `reversible` | 0 `stoichiometry`/`coefficient` on reactions or transports; 0 numeric-prefix participants | all 9. The only `stoichiometry` keys are on complex components, always 1 (code default: `mapping/map_ids.py:1206-1210` and others) |
 | PWML / pwml_ir | `direction` is the IR default `>` everywhere (`pwml/ir.py:988-994`, read at `:2211`); writer Right | `1` default (`ir.py:1004`, `:1016-1017`); nil in coenzyme-a for 6 components (`ir.py:1751-1757`) | all 9 |
 | Clean model | `reversible`/`direction` payload keys land in `Reaction.extras` (`clean_model/model.py:112-113`, `:385-387`) | participant `stoichiometry` relabelled "default" or "inferred", never "paper" (`model.py:163-164`) | nothing reaches label "paper" |
@@ -80,8 +80,13 @@ PWML, KGML and SBGN bytes are identical to the VIS-30 after files in all 9. Evid
 **Q2. When direction is unstated, write `reversible="false"` (today) or `"true"`?** `reversible` is required in L3V2, so a
 value must be written. `false` matches the drawn arrow and PWML Right but asserts irreversibility to flux/constraint tools.
 `true` is the weaker claim (does not forbid reverse flux) but contradicts the arrow and would make every reaction look
-reversible. Either way `t2pw:directionStated=false` and the note stay. Cost to change: one line in `_direction` plus test
-updates (`tests/test_clean_model_sbml.py`), and all served SBMLs regenerate. No PWML effect.
+reversible. Either way `t2pw:directionStated=false` and the note stay. Cost to change (corrected after review):
+`_direction` in `export/sbml.py` is also used by the KGML exporter (`export/kgml.py:202`, reaction type written at
+`:178`), so KGML bytes would flip too unless KGML keeps its own default; transports are hard-coded `reversible=False`
+(`export/sbml.py:642`) and need the same change; the placeholder texts (`export/sbml.py:598`, `:645`, `:743-744`) and the
+comment at `kgml.py:172` must be reworded; tests in `tests/test_clean_model_sbml.py` and `tests/test_vis31_stated_counts.py`
+update, and all served SBML (and KGML) files regenerate. No PWML effect (PWML is written by `pwml/`, which this does not
+touch).
 
 **Q3. Is a passage the RAG path retrieved from another paper "stated" (label "paper")?** Currently a `rag_retrieval`
 lineage would be labelled "inferred" and never written. Calling it "paper" means SBML would assert another paper's direction
@@ -97,3 +102,11 @@ as "db". `curation/audit_json_llm.py:603-661` reads counts from evidence ("2 sub
 - First queue attempt of the test job lost a lock race to my own regeneration job (BW_EXIT 95); queue.sh retried.
 - No upstream source states direction or a participant coefficient in these 9 pathways, so no served value could be improved
   without a biology change (out of this track).
+
+## Review
+
+Opus review 1 (`C:/t/vis-runs/scratch/sm-s/review31/REVIEW.md`): APPROVE WITH NITS. Fixed here (docs): the Q2 cost
+claim (KGML shares `_direction`; transports hard-coded), the `pwml_system.txt` line refs, and the lipid-a lower-bound note.
+Not fixed (latent, no caller today): `_Exporter.cnt` is set in `__init__`, so calling `build()` twice on one exporter
+doubles the counts (the existing `omissions` list behaves the same); the test has no Unknown-participant or no-cargo
+transport case (the code skips both before counting).
