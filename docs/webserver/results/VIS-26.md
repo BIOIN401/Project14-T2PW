@@ -123,7 +123,8 @@ recomputed by `docs/webserver/evidence/VIS-26/p2-tune.py` from `p2-enum.json` (p
 | ceramide | bands/flow/1 | 81.97 | 81.97 |
 | sour-taste | spine/flow/1 (4 captions) | 38.43 | 54.43 |
 | sour-taste | bands/flow/1 | 47.90 | 47.90 |
-Lipid-a and chlorophyll are "big" (more than 150 nodes), so only their first style (bands) is offered; the tune script lists the other styles for information only.
+Correction of the phase 1 wording: lipid-a and chlorophyll are not "bands only" by rule. `candidates()` offers cell, spine and the anatomical band order for them too; bands still wins on score. The tune script also lists wrapped counts (3 or 4 tiers) that the real tree never generates for chlorophyll (its tier set from aspect and width is only 2 tiers), which is why the offline table can show a 3-tier chlorophyll while the redraw shows the unwrapped one.
+For chlorophyll, bands against spine is a toss-up by eye (both are 4265 px wide; bands shows the rows, spine is more compact); I kept bands, which is what the gate offers anyway.
 
 ## Totals, vis25-4 (integration tip) -> vis26-2, auto style (`p2-table-vs-vis25-4.md`; vs base1203 in `p2-table-vs-base1203.md`)
 | metric | base1203 | vis25-4 | vis26-2 |
@@ -153,8 +154,16 @@ Focused `tests/test_vision_diagram.py tests/test_vision_layout.py tests/test_vis
 ## What failed / dead ends
 - My first attempt to edit the tree while the baseline redraw (vis26-rb) was still queued would have mixed code; I stashed the edits until it finished.
 - Raising crossings or backward weights did not help ceramide and sour-taste (spine and bands move together); only the caption term separates them.
-- Offline tuning ignored the BIG-pathway style gate at first (it showed a 3-tier chlorophyll as best); the real tree offers only bands/flow for big pathways and picks unwrapped, as the kit redraw confirms.
+- Offline tuning enumerates 1..4 tiers for every style, but the real tree only generates the tiers its aspect/width rule gives, so for chlorophyll the offline best (3 tiers) is not a real candidate; the real pick is unwrapped bands, as the kit redraw confirms. It does not change any pick.
 
 ## Open questions for the PO
-1. **Ceramide: show the cycle with 3 backward arrows (bands) or the 1-backward spine?** My eye says bands (every compartment is a visible row). Option A: keep bands (now). Option B: raise `backward_products` to about 12, which flips ceramide back to the spine (costs: spine hides the compartments and sends T1 around the figure). Cost of A: two more arrows pointing left on one pathway.
+1. **Ceramide: show the cycle with 3 backward arrows (bands) or the 1-backward spine?** My eye says bands (every compartment is a visible row). Option A: keep bands (now). Option B: raise `backward_products` to about 18 (with `repeated_captions` 5; checked offline), which flips ceramide back to the spine (costs: spine hides the compartments and sends T1 around the figure). Cost of A: two more arrows pointing left on one pathway.
 2. **Chlorophyll is 4267 px wide.** Unchanged since phase 1; R5 wrap with a visible connector is the real fix, not another weight.
+
+## Review round 1 (Opus REJECT, blocker B1) and the fix, commit `8178d117`
+Blocker: the no-op caption search kept its natural spot when none of the six vertical offsets was free, so on sour-taste BANDS (the auto pick) the T5 junction was drawn over its own caption.
+Fix: the search also tries two horizontal spots (plus or minus half the caption width plus 24 px), never takes a spot that touches the transport junction it names, and when no spot is free takes the one with the least overlap.
+Test `test_noop_caption_never_sits_on_its_own_transport_junction` uses the real sour-taste IR (`tests/data/vision/nit/ir_sour_taste.json`, 22 KB, its own folder so the fixture globs of the other tests do not pick it up). It fails on the previous commit (bands) and passes now.
+Looked at sour-taste auto/bands/cell/spine (vis26-3): in bands the chip now sits left of T5 on its row and is readable; spine chip is clear of the junction. In cell the chip is still about 145 px above T5 (near T6, because the loop is drawn on the molecule and T5 is the transport below it); moving it next to T5 would need the loop itself moved, not done (open point for the reviewer).
+Numbers vis26-2 -> vis26-3 (auto): crossings 32 -> 30 (sour-taste bands 2 -> 0), backward 4/118, overlaps 1/36, selfcheck 36/36, empty 57.1 %, jargon 0, truncated 0, unchanged otherwise; auto still matches the eye on 9 of 9. Compare: `p2-table-vs-vis26-2.md`.
+Focused tests on the clean committed tree: 76 passed, BW_EXIT=0 (log `C:/t/vis-runs/logs/vis26-p2-b2.log`).
