@@ -212,3 +212,37 @@ def test_lane_alias_list_is_one_line_with_the_full_text_in_a_tooltip():
     alias = [l for l, c in out if l.startswith("= ")]
     assert len(alias) == 1 and "+2 spellings" in alias[0] and R.tw(alias[0]) <= 154
     assert all(s in L.alias_tip for s in ("cytoplasm", "intracellular space", "cell cytosol"))
+
+
+def test_noop_loop_and_caption_are_router_obstacles():
+    # VIS-26 nit: the D14 loop and its caption are in `rects` before route_edges, so other lines route around them
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    seen = []
+    real = dg._R.route_edges
+    dg._R.route_edges = lambda order, W, H, rects, ports: (seen.append(list(rects)), real(order, W, H, rects, ports))[1]
+    try:
+        for style in ("bands", "cell", "spine"):
+            seen.clear()
+            m = dg._R.render(ir, style, "b")[1]
+            loop = next(e for e in m.edges if getattr(e, "noop", False) and e.badge)
+            mx, my, bw = loop.badge_at
+            box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+            assert seen and box in seen[0], style
+            (xa, ya), (xb, yb) = loop.pts[0], loop.pts[1]
+            assert (min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3) in seen[0], style
+    finally:
+        dg._R.route_edges = real
+
+
+def test_noop_caption_never_sits_on_its_own_transport_junction():
+    # VIS-26 review B1: sour-taste bands drew the T5 junction over its own "same place on both sides" caption
+    ir = json.loads((Path(__file__).parent / "data" / "vision" / "nit" / "ir_sour_taste.json").read_text(encoding="utf-8"))
+    for style in ("bands", "cell", "spine"):
+        m = dg._R.render(ir, style, "b")[1]
+        caps = [e for e in m.edges if getattr(e, "noop", False) and e.badge]
+        assert caps, style
+        for e in caps:
+            mx, my, bw = e.badge_at
+            box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+            jr = e.a.rect(0)  # the transport junction
+            assert not (box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]), (style, e.a.label)

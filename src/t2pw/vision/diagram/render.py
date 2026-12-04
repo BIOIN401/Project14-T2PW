@@ -1514,7 +1514,7 @@ def layout_cell(m):
     refine_rows(m, [r.nodes for r in sorted(regs.values(), key=lambda r: -0.5 if r.kind == "iface" else m.comps[r.key]["rank"])])
     rowh = row_height(m.nodes.values())
     # group into cells
-    named = {m.comps[k]["group"] for k in regs if k[0] != "iface" and m.comps[k]["role"] not in ("extra", "auto") and m.comps[k]["group"]}
+    named = {d["group"] for d in m.comps.values() if d["group"]}  # counted like eff_group: every compartment, drawn or not
     def grp(r):
         if r.kind == "iface":
             g0 = r.key[2] if r.key[1] == "cell" else m.comps[r.key[2]]["group"]
@@ -1877,6 +1877,13 @@ def plan_ports(order):
 
 
 # --------------------------------------------------------------------------- drawing
+def badge_pos(e):
+    """(x, y, width) of the caption pill on an edge: the middle of its longest segment."""
+    (p0, p1) = max(zip(e.pts[:-1], e.pts[1:]), key=lambda sg: math.dist(*sg))
+    mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+    return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
+
+
 def draw_view(m, lay, vcls):
     """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
     W, H = lay["W"], lay["H"]
@@ -1917,7 +1924,26 @@ def draw_view(m, lay, vcls):
             else:
                 e.pts = [(n.x, ytop), (n.x - dx, ytop), (n.x - dx, y0)]
                 e.badge = f"{j.label} · same place on both sides"
-            continue
+            for (xa, ya), (xb, yb) in zip(e.pts[:-1], e.pts[1:]):  # the loop and its caption are obstacles for the other lines
+                rects.append((min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3))
+            if e.badge:
+                mx, my, bw = badge_pos(e)
+                best = None  # the caption takes the nearest spot that overlaps nothing placed; if none is free, the least overlap
+                for ddx in (0, -(bw / 2 + 24), bw / 2 + 24):
+                    for dy in (0, -18, -36, 18, 36, -54):
+                        box = (mx + ddx - bw / 2, my + dy - 8, mx + ddx + bw / 2, my + dy + 8)
+                        if box[1] < 2 or box[0] < 0 or box[2] > W:
+                            continue
+                        jr = j.rect(2)  # never on the transport junction it names
+                        if box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]:
+                            continue
+                        area = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects)
+                        if best is None or (area, abs(ddx) + abs(dy)) < best[0]:
+                            best = ((area, abs(ddx) + abs(dy)), ddx, dy)
+                if best:
+                    mx, my = mx + best[1], my + best[2]
+                e.badge_at = (mx, my, bw)
+                rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
     nfail = route_edges(order, W, H, rects, None)
     ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
     if ports:
@@ -2040,14 +2066,8 @@ def draw_view(m, lay, vcls):
             da = f' data-ik="{escape(getattr(e, "key", ""))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="{e.b.et}:{e.b.ent}"'
         out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
         if e.badge:
-            segs = list(zip(e.pts[:-1], e.pts[1:]))
-            (p0, p1) = max(segs, key=lambda sg: math.dist(*sg))
-            mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-            if p0[1] == p1[1]:
-                mid = (mid[0], mid[1] - 13)
-            else:
-                mid = (mid[0] + 22, mid[1])
-            bw = tw(e.badge, True) + 10
+            bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
+            mid = (bx, by_)
             out.append(f'<g class="badge"><rect x="{mid[0] - bw / 2:.1f}" y="{mid[1] - 8:.1f}" width="{bw:.1f}" height="16" rx="8"/><text x="{mid[0]:.1f}" y="{mid[1] + 3.5:.1f}" text-anchor="middle">{escape(e.badge)}</text></g>')
     out.append("</g>")
     out.append(hops_svg(m, lay))

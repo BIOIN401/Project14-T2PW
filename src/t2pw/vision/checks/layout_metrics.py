@@ -384,7 +384,7 @@ def svg_layout_metrics(svg: str) -> Dict[str, Any]:
         jn = min(jx, key=lambda j: _dist_to_rect(ends[1 - k], j[2]))
         d.append(math.dist(en[3], jn[3]))
     vb = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", root.get("viewBox") or "")]
-    res = dict(**_core(vb, edges, ents, d, nodes, view), **_quality(view, edges, nodes))
+    res = dict(**_core(vb, edges, ents, d, nodes, view), **_quality(view, edges, nodes), **_extras(root, view, edges, nodes))
     res["score"] = layout_score(res)
     return res
 
@@ -548,15 +548,82 @@ def _quality(view, edges, nodes) -> Dict[str, Any]:
                 repeated_captions=sum(n - 1 for n in chips.values()), hops=hops, edge_overlaps=edge_overlaps)
 
 
+BACK_PX = 30  # a product arrow whose tip is this far left of its start reads backwards
+PILE_PX = 12  # two arrowheads closer than this on one node are one blob
+GRID = 200  # px, the empty-cell grid
+JARGON = re.compile(r"unplaced|auto state|recorded|not stated|organelle boundary", re.I)  # builder words, not biology
+
+
+def _extras(root, view, edges, nodes) -> Dict[str, Any]:
+    """Reading-direction and clutter counts (assessment RS-0 extra.py / ink.py definitions); new keys only.
+
+    backward_products     product edges whose tip lies more than BACK_PX left of their start
+    repeated_band_labels  band / lane labels drawn again after their first appearance
+    arrow_pileups         pairs of product / export arrowheads within PILE_PX of each other on one node
+    empty_cell_share      share (0..1) of GRID x GRID cells holding no node box and no edge point
+    crossband             non-transport edges whose two ends lie in different bands
+    jargon_text           text elements containing builder jargon (JARGON)
+    """
+    cls = lambda e: (e.attr.get("class") or "").split()  # noqa: E731
+    back = sum(1 for e in edges if "prod" in cls(e) and e.pts[-1][0] < e.pts[0][0] - BACK_PX)
+    tips = defaultdict(list)
+    for e in edges:
+        if "prod" in cls(e) or "xout" in cls(e):
+            for i, n in enumerate(nodes):
+                if _dist_to_rect(e.pts[-1], n[2]) <= 6:
+                    tips[i].append(e.pts[-1])
+    pile = sum(1 for ps in tips.values() for a, b in combinations(ps, 2) if math.dist(a, b) < PILE_PX)
+    seen, repeats, boxes = set(), 0, []
+    for g in view.iter():
+        cl = _classes(g)
+        if _local(g) != "g" or not ("band" in cl or "lane" in cl) or "nolane" in cl:
+            continue
+        r = next((s for s in g if _local(s) == "rect" and "bg" in _classes(s)), None)
+        if r is not None:
+            x, y, w, h = (float(r.get(k) or 0) for k in ("x", "y", "width", "height"))
+            boxes.append((x, y, x + w, y + h))
+        t = next((s for s in g if _local(s) == "text" and "blabel" in _classes(s) and s.text), None)
+        if t is not None:
+            repeats += _norm(t.text) in seen
+            seen.add(_norm(t.text))
+
+    def band_of(p):
+        return next((k for k, b in enumerate(boxes) if b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]), None)
+    cross = sum(1 for e in edges if boxes and not ({"xin", "xout"} & set(cls(e))) and band_of(e.pts[0]) != band_of(e.pts[-1]))
+    vb = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", root.get("viewBox") or "")]
+    share = 0.0
+    if len(vb) == 4 and vb[2] > 0 and vb[3] > 0:
+        occ = set()
+        for n in nodes:
+            b = n[2]
+            occ.update((x, y) for x in range(int(b[0] // GRID), int(b[2] // GRID) + 1) for y in range(int(b[1] // GRID), int(b[3] // GRID) + 1))
+        for e in edges:
+            for (x0, y0), (x1, y1) in zip(e.pts, e.pts[1:]):
+                k = int(max(abs(x1 - x0), abs(y1 - y0)) // 50) + 1
+                occ.update((int((x0 + (x1 - x0) * i / k) // GRID), int((y0 + (y1 - y0) * i / k) // GRID)) for i in range(k + 1))
+        cells = int(vb[2] // GRID + 1) * int(vb[3] // GRID + 1)
+        share = max(0.0, 1 - len(occ) / cells)
+    jargon = sum(1 for t in root.iter() if _local(t) == "text" and JARGON.search(" ".join("".join(t.itertext()).split())))
+    return dict(backward_products=back, repeated_band_labels=repeats, arrow_pileups=pile, empty_cell_share=round(share, 3),
+                crossband=cross, jargon_text=jargon)
+
+
+# Weights of layout_score, in one table. Judgement calls: one crossing costs about as much as 1.5 extra long edges;
+# never compare scores across pathways. The VIS-26 block is tuned so the auto pick matches the by-eye pick
+# (docs/webserver/results/VIS-26.md); "empty_cell_share" is per 100 % of empty 200 px cells. repeated_captions=5 (phase 2): a
+# spine that names the compartment under many nodes is harder to read than rows or boxes; the pick is stable for 4..6.
+SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisions=2, edges_through_labels=1, long_edges=4,
+         edge_length=1 / 500, non_straight=0.5, empty_bands=6, sparse_bands=1.5, duplicate_names=2, repeated_captions=5,
+         node_overlaps=10,
+         backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
+
+
 def layout_score(m: Dict[str, Any]) -> float:
-    """One number for ranking candidate drawings of the SAME pathway (lower is better). Weights are judgement calls,
-    tuned so that one crossing costs about as much as 1.5 extra long edges; never compare scores across pathways."""
+    """One number for ranking candidate drawings of the SAME pathway (lower is better); weights in SCORE_W. Metrics dicts
+    without the VIS-26 keys (hand-made) score those terms as 0."""
     a = m.get("aspect_ratio") or 1.0
     shape = 10 * max(0.0, a - 2.5) + 20 * max(0.0, a - 3.5) + 4 * max(0.0, 1 / a - 1.25)  # wider than 4:1 is unreadable at page width
-    return round(3 * m["crossings"] + 3 * m["edge_overlaps"] + 4 * m["node_edge_overlaps"] + 2 * m["label_collisions"] + m["edges_through_labels"]
-                 + 4 * m["long_edges"] + m["edge_length"] / 500 + 0.5 * m["non_straight"] + 6 * m["empty_bands"]
-                 + 1.5 * m["sparse_bands"] + 2 * m["duplicate_names"] + 0.25 * m["repeated_captions"]
-                 + 10 * m["node_overlaps"] + shape, 2)
+    return round(sum(w * (m.get(k) or 0) for k, w in SCORE_W.items()) + shape, 2)
 
 
 # --------------------------------------------------------------------------- the 97 runs
