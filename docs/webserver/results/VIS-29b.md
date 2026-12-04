@@ -77,3 +77,31 @@ pair C:/t/vis-runs/out/VIS-29b/lipid-a_auto_r1.png.
 
 Open question kept: if the PO wants the lipid-a pathway to read as ~9 steps, that needs a curation decision on which restated steps are the
 same biology (C10 vs C14, lipid X path vs direct, enzyme-less steps); this display layer will not decide it.
+
+## Review round 2 (code 658d02f9)
+
+Blocking findings fixed:
+1. variants.py no longer drops stereo or geometry descriptors. Names compare as ORDERED word tuples (locants keep their place), with
+   d, l, r, s and alpha held apart as an ordered descriptor tuple. Two names match only if the words are equal and the descriptors
+   are equal or one is a subsequence of the other (a name with no descriptor may match one stating one; D vs L, (R) vs (S),
+   alpha vs beta never match). (2R)-style forms and beta, cis, trans, e, z stay ordinary words and must match exactly. A class whose
+   own copies differ in names is not grouped. selfcheck uses the same key (same_names/spell).
+2. selfcheck: each stacked card again has to carry the exact entity refs (data-vs/vp/ve equal the reaction's refs) and the data's
+   compartment name (data-comp), as in round 0. On top, re-derived from the IR: the representative and the stacked step match
+   one-to-one on substrates, products and enzymes in BOTH directions (the representative draws nothing the stacked step lacks).
+   A stacked step's compartment is counted in the "compartment represented" check again (no skip).
+Nit: the representative is the variant whose molecules are drawn elsewhere most (fewest orphan nodes), tie to first in data order.
+lipid-a now draws R25 as the representative with R24 stacked behind it (cmp_14 is produced by R8/R17).
+
+Tests (tests/test_vision_variants.py): must-not-group pyruvate -> L- vs D-lactate, alanine racemase L->D vs D->L,
+(R)- vs (S)-3-hydroxybutanoyl-CoA, 3-methyl-2-oxo vs 2-methyl-3-oxobutanoate, L- vs D-serine, alpha- vs beta-D-glucose; serine
+may group with L-serine; selfcheck fails on a D/L stack and on cards with wrong refs or compartment; representative choice.
+Run against the round-1 code first: 8 of the 18 tests failed (5 must-not-group cases, D/L selfcheck, wrong-card selfcheck,
+representative choice); on the fix all pass. Focused run (diagram, layout, variants): 58 passed, BW_EXIT=0, 0 survivors
+(logs vis29b-r2-t2.log). The sha pin did not change.
+
+Groups across the 9 pathways: one (lipid-a, R25 with R24 stacked): R24/R25 still group under the subsequence rule.
+Numbers base1203 -> vis29b-3 (auto, 9 x 4): crossings 70->67, backward 24/118->24/117, overlaps 1/36, selfcheck 36/36,
+empty 50.8->50.5%, jargon 14, truncated 6->5, currency_main 2. lipid-a crossings 17->14, products 30->29, H 2620->2464.
+Eye check lipid-a auto PNG: R25 carries the "2 variants in data" stack, no orphan nodes, nothing missing.
+Evidence: summary-r2.txt, table-r2.md. Pair: C:/t/vis-runs/out/VIS-29b/lipid-a_auto_r2.png.
