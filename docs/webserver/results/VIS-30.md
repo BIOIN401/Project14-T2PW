@@ -66,3 +66,19 @@ Using `display_family(name, "membrane")` for merging: rejected, it joins leaflet
 (g) N4: a merged compartment keeps only the first Location object's evidence and GO id; the merged-away spellings' evidence is not carried (their names are in the note). Option: union the evidence. Cost: small, but it changes which GO id a merged compartment shows when the spellings disagree.
 (h) N5: `intracellular` merges into `cytoplasm` through SYNONYM_FAMILY (menaquinone). Right for a bacterium; for a eukaryotic paper "intracellular" can also mean any organelle. Option: leave as the table says, or take `intracellular` out of the family for SBML only.
 (i) The cross-format check does not know the SBML-side merge: after it, SBML shows `intracellular` where SBGN still shows `cytoplasm` (menaquinone, 3), and lipid-a's leaflet spellings differ the same way (4), so `compartment_placement_differs:sbml_vs_sbgn` rises by those counts. Option: make `consistency.py` fold the same synonyms (one `display_family` call), or accept the rise as the visible cost of the merge.
+
+## Review and second reader
+
+- Opus review 1 (`C:/t/vis-runs/scratch/sm-s/review30/REVIEW.md`): REJECT on 2a8cde1c (B1 test target no longer a species;
+  B2 `consistency.parse_sbml` read `hasPart` ids; B2b unused entities had no compartment). Fixed in 8f11d79a.
+- Opus re-review (`C:/t/vis-runs/scratch/sm-s/review30b/REVIEW.md`): APPROVE WITH NITS on 076db1d9. Open nits: a
+  `final_payload_pathway` record with any non-empty source other than "run input" is labelled `db` (none of the 9 is
+  affected); menaquinone's merged compartment keeps the first spelling "intracellular" rather than "cytoplasm" (add to (h));
+  the cross-check reports `compartment_placement_differs:sbml_vs_sbgn` for spellings SBML merged (menaquinone 0->3,
+  lipid-a 7->11): a cross-check limitation, see (i).
+- Second reader (`C:/t/vis-runs/scratch/sm-s/reader30/RESULT.md`): python-libsbml 5.21.2 (C:/t/fmt-venv) reads all 9 with
+  0 errors; sbmlnetwork 0.5.12 `load()` opens all 9 and sees the same reactions as libsbml. Its species count is 1-9 higher
+  than libsbml on 6 files, and also on the pre-VIS-30 control file, so it is the reader's own counting, not a VIS-30
+  change (cause not investigated).
+- Interim position accepted by the manager: the <=10 warnings target is measured excluding 80601 (and 80501 stays
+  within it); 80601 remains open question (b) for the PO.
