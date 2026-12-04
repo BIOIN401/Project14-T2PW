@@ -91,7 +91,11 @@ def test_no_initial_amount_no_unknown_species():
 
 
 def test_all_unknown_complex_is_a_complex_without_members_or_accession():
-    text, root = parsed()
+    # VIS-30: only species a reaction uses are declared, so the two complexes catalyse a reaction here
+    p = payload()
+    p["processes"]["reactions"].append({"name": "cx", "inputs": ["A"], "outputs": ["B"], "biological_state": "cyto",
+                                        "enzymes": [{"entity": "Mystery complex"}, {"entity": "XY complex"}]})
+    root = _doc(p)
     sp = species(root, "Mystery complex")
     assert sp.get("sboTerm") == "SBO:0000253"
     flat = "".join(sp.itertext()).lower()
@@ -219,6 +223,7 @@ def test_plain_modifier_is_sbo_modifier_catalyst_stays_catalyst():
 
 def test_ensembl_protein_is_gene_and_transcript_ids_are_encoded_by():
     m = model()
+    m.proteins[0].identity_status = frozen("verified", "inferred")  # VIS-30: bqbiol:is needs a verified identity
     prov = {"label": "db", "source": "UniProt", "accession": "P0A6A3", "match_type": "cross_reference", "retrieved": "2026-11-10"}
     m.db_layer["items"] += [{"kind": "protein", "entity": "EntX", "field": f, "value": v, "prov": prov} for f, v in (
         ("ensembl", "ENSP00000269305"), ("ensembl_gene", "ENST00000269305"), ("ensembl_gene", "ENSG00000141510"),
@@ -233,7 +238,8 @@ def test_ensembl_protein_is_gene_and_transcript_ids_are_encoded_by():
 
 def test_drugbank_from_mapped_ids_written_as_db_labelled_annotation():
     p = payload()
-    p["entities"]["compounds"].append({"name": "DrugX", "mapped_ids": {"drugbank": "DB03246"}, "class": "cofactor"})
+    p["entities"]["compounds"].append({"name": "DrugX", "mapped_ids": {"drugbank": "DB03246"}, "class": "cofactor", "db_status": "matched"})
+    p["processes"]["reactions"].append({"name": "dx", "inputs": ["DrugX"], "outputs": ["B"], "biological_state": "cyto"})  # VIS-30: used species only
     root = _doc(p)
     sp = species(root, "DrugX")
     assert "https://identifiers.org/drugbank/DB03246" in _qualified(sp)["is"]

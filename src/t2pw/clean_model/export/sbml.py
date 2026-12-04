@@ -2,7 +2,10 @@
 
 Nothing is invented: no initial amounts, no "Unknown" species, stoichiometry only when the model says the paper stated
 it, `reversible` is a labelled placeholder unless the paper stated the direction. `bqbiol:is` carries only ids
-labelled paper/db; inferred values, suggestions and conflicts stay in the t2pw annotation. KEGG ids appear only if
+labelled paper/db AND confirmed by what the row records (VIS-30: compound db_status matched, protein identity verified,
+never a legacy_pathwhiz_id_unverified match); other ids are `bqbiol:isRelatedTo`. Inferred values, suggestions and
+conflicts stay in the t2pw annotation. Only species a reaction or transport uses are declared; the rest are listed in
+`t2pw:unusedEntities`. KEGG ids appear only if
 the model already holds them. Interactions have no SBML core object and are written in the model annotation.
 """
 
@@ -13,6 +16,8 @@ import re
 import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
 
+from t2pw.pipeline.entity_identity import IDENTITY_VERIFIED
+
 from ..builder import _is_sentinel
 from ..model import CleanModel, Field
 from . import sbo as S
@@ -21,6 +26,8 @@ SBML_NS = "http://www.sbml.org/sbml/level3/version2/core"
 T2PW_NS = "urn:t2pw:clean-model:1"
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 UNSPEC_ID = "c_unspecified_location"
+LEGACY_MATCH = "legacy_pathwhiz_id_unverified"  # compound_resolution.py: a PathBank id carried over without a name check
+CONFIRMED_DB_STATUS = frozenset({"matched", "matched_offline_name_index"})  # compound row's db_status; PO question in VIS-30.md
 _BAD_XML = re.compile("[^\t\n\r -퟿-�\U00010000-\U0010ffff]")
 
 
@@ -161,6 +168,8 @@ class _Ids:
         self.valid: List[Tuple[str, str, Dict[str, Any]]] = []  # (idtype, id, prov attrs)
         self.invalid: List[Tuple[str, str, Dict[str, Any]]] = []
         self.inferred: List[Tuple[str, Any, Dict[str, Any]]] = []
+        self.related: set = set()  # (idtype, id) of valid ids written as isRelatedTo, not is (VIS-30 rule 1); `valid` is unchanged
+        self.confirmed = True  # the owning row's identity is confirmed by what the data records
         self._seen: set = set()
 
     def add(self, idtype: str, raw: Any, prov: Any, field: str, guard: Any = None) -> None:
@@ -179,7 +188,10 @@ class _Ids:
             if key in self._seen:
                 continue
             self._seen.add(key)
-            (self.valid if norm else self.invalid).append((idtype, norm or str(v), _prov_attrs(prov)))
+            pa = _prov_attrs(prov)
+            if norm and IDTYPES[idtype][2] == "bqbiol:is" and (not self.confirmed or pa["matchType"] == LEGACY_MATCH):
+                self.related.add(key)
+            (self.valid if norm else self.invalid).append((idtype, norm or str(v), pa))
 
 
 # ---- exporter -----------------------------------------------------------------------------------------------------
@@ -204,9 +216,10 @@ class _Exporter:
         self.sloc = {_str(s.name): _str(s.location) for s in (model.states or []) if _str(s.name) and _str(s.location)}
         self.state_ctx = {_str(s.name): s for s in (model.states or []) if _str(s.name)}
         self.layer = {k: list((model.db_layer or {}).get(k) or []) for k in ("items", "suggestions", "conflicts", "refused")}
+        self._compartments()  # before _entities: placement keys are canonical (merged) compartment keys
         self._entities()
-        self._compartments()
         self.species: Dict[Tuple[int, Optional[str]], Dict[str, Any]] = {}
+        self.live: set = set()  # entity numbers that have a declared species (set by build())
 
     # entities -------------------------------------------------------------------------------------------------
     def _entities(self) -> None:
@@ -237,8 +250,9 @@ class _Exporter:
                 loc = self.sloc.get(_str(pl.state))
                 if e is not None and loc:
                     ks = self.placed.setdefault(e.n, [])
-                    if _lkey(loc) not in ks:
-                        ks.append(_lkey(loc))
+                    ck = self.ck(loc)
+                    if ck not in ks:
+                        ks.append(ck)
 
     def _register(self, e: _Ent) -> None:
         e.n = len(self.ents) + 1
@@ -278,19 +292,33 @@ class _Exporter:
         for t in self.m.transports or []:
             seen(_str(t.from_location))
             seen(_str(t.to_location))
+        # VIS-30 rule 4: spellings of one place merge, by the renderer's own tables (SYNONYM_FAMILY, order-free name_tokens).
+        # Not display_family's membrane branch: that would join the two leaflets of a membrane, which are different places.
+        from t2pw.vision.diagram.render import display_family
+        groups: Dict[Any, List[str]] = {}
+        for k, n in names.items():  # insertion order = first seen in the data
+            fam = display_family(n, None)
+            groups.setdefault(fam if fam[1] else ("raw", k), []).append(k)  # no a-z0-9 token (non-ASCII name): never merged
+        self.canon: Dict[str, str] = {k: ks[0] for ks in groups.values() for k in ks}
         self.comps: Dict[str, Dict[str, Any]] = {}
         used: set = set()
-        for k in sorted(names):
+        for ks in sorted(groups.values(), key=lambda g: g[0]):
+            k = ks[0]
             cid = "c_" + slug(names[k])
             base, i = cid, 2
             while cid in used or cid == UNSPEC_ID:
                 cid, i = "%s_%d" % (base, i), i + 1
             used.add(cid)
-            self.comps[k] = {"id": cid, "name": names[k], "obj": None}
+            self.comps[k] = {"id": cid, "name": names[k], "obj": None, "also": [names[x] for x in ks[1:]]}
         for lo in self.m.locations or []:
             n = _str(lo.name)
-            if n and self.comps[_lkey(n)]["obj"] is None:
-                self.comps[_lkey(n)]["obj"] = lo
+            if n and self.comps[self.ck(n)]["obj"] is None:
+                self.comps[self.ck(n)]["obj"] = lo
+
+    def ck(self, name: Any) -> str:
+        """Canonical (merged) compartment key of a location name."""
+        k = _lkey(name)
+        return self.canon.get(k, k)
 
     # species --------------------------------------------------------------------------------------------------
     def pick(self, e: _Ent, hint: Optional[str]) -> Optional[str]:
@@ -300,6 +328,7 @@ class _Exporter:
         return locs[0] if len(locs) == 1 else None
 
     def sp(self, e: _Ent, lk: Optional[str]) -> Dict[str, Any]:
+        lk = self.canon.get(lk, lk) if lk else None
         key = (e.n, lk)
         if key not in self.species:
             cid = self.comps[lk]["id"] if lk else UNSPEC_ID
@@ -307,8 +336,24 @@ class _Exporter:
         return self.species[key]
 
     # annotation pieces ----------------------------------------------------------------------------------------
+    @staticmethod
+    def _confirmed(kind: str, obj: Any) -> bool:
+        """VIS-30 rule 1: only what the row already records. Compound: resolution matched it. Protein: identity verified.
+        Other kinds keep their qualifier (a legacy match type still demotes an id, in _Ids.add)."""
+        if obj is None:
+            return True
+        if kind == "compound":
+            return _str(obj.db_status) in CONFIRMED_DB_STATUS
+        if kind == "protein":
+            st = _str(obj.identity_status)
+            if st is None and not obj.mapping.absent and isinstance(obj.mapping.value, dict):
+                st = obj.mapping.value.get("identity_status")
+            return st == IDENTITY_VERIFIED
+        return True
+
     def ids_for(self, kind: str, name: Optional[str], obj: Any) -> _Ids:
         ids = _Ids()
+        ids.confirmed = self._confirmed(kind, obj)
         guard = _compound_guard(obj) if kind == "compound" and obj is not None else None  # VIS-17: the PWML writer's refusals
         for fld in OBJ_FIELDS.get(kind, ()):
             f = getattr(obj, fld, None) if obj is not None else None
@@ -342,13 +387,25 @@ class _Exporter:
                               text=json.dumps(it.get("detail"), sort_keys=True, ensure_ascii=False)))
         return out
 
+    @staticmethod
+    def qualifier(ids: _Ids, idtype: str, i: str) -> str:
+        return "bqbiol:isRelatedTo" if (idtype, i) in ids.related else IDTYPES[idtype][2]
+
+    def confirmed_is(self, e: _Ent) -> List[str]:
+        """identifiers.org URIs of the ids this entity is (bqbiol:is): the confirmed ones only."""
+        if e.obj is None or e.kind not in ("compound", "protein"):
+            return []
+        ids = self.ids_for(e.kind, e.name, e.obj)
+        return ["https://identifiers.org/%s/%s" % (IDTYPES[t][0], i) for t, i, _ in ids.valid if self.qualifier(ids, t, i) == "bqbiol:is"]
+
     def annotation(self, metaid: str, ids: Optional[_Ids], extra: List[El], more_rdf: Optional[List[Tuple[str, str]]] = None) -> Optional[El]:
         rdf_items: List[Tuple[str, str]] = list(more_rdf or [])
         t2: List[El] = []
         if ids is not None:
             for t, i, pv in ids.valid:
-                rdf_items.append((IDTYPES[t][2], "https://identifiers.org/%s/%s" % (IDTYPES[t][0], i)))
-                t2.append(El("t2pw:id", dict(pv, qualifier=IDTYPES[t][2], db=t, id=i)))
+                q = self.qualifier(ids, t, i)
+                rdf_items.append((q, "https://identifiers.org/%s/%s" % (IDTYPES[t][0], i)))
+                t2.append(El("t2pw:id", dict(pv, qualifier=q, db=t, id=i)))
             for t, i, pv in ids.invalid:
                 t2.append(El("t2pw:id", dict(pv, db=t, id=i, valid="false", usage="not written as an identifier")))
             for f, v, pv in ids.inferred:
@@ -372,16 +429,18 @@ class _Exporter:
     def compartment_el(self, k: Optional[str]) -> El:
         if k is None:
             return El("compartment", {"id": UNSPEC_ID, "metaid": "m_" + UNSPEC_ID, "name": "unspecified location", "constant": True,
-                                      "sboTerm": "SBO:0000290"},
+                                      "spatialDimensions": 3},  # a pseudo-compartment is not a place: no SBO term
                       [notes(["The paper did not state a location for the entities placed here."])])
         c = self.comps[k]
         lo = c["obj"]
         paras = ["Location name as written in the paper: %s." % c["name"]]
+        if c["also"]:
+            paras.append("Also written in the source as: %s. These spellings name the same place and are one compartment here." % "; ".join(c["also"]))
         if lo is not None and _str(lo.evidence):
             paras.append('Evidence: "%s"' % _str(lo.evidence))
         ctx = sorted({"%s%s%s" % (_str(s.species) or "", (", cell type " + _str(s.cell_type)) if _str(s.cell_type) else "",
                                   (", tissue " + _str(s.tissue)) if _str(s.tissue) else "")
-                      for n, s in self.state_ctx.items() if _lkey(self.sloc.get(n) or "") == k and (_str(s.species) or _str(s.cell_type) or _str(s.tissue))})
+                      for n, s in self.state_ctx.items() if self.ck(self.sloc.get(n) or "") == k and (_str(s.species) or _str(s.cell_type) or _str(s.tissue))})
         if ctx:
             paras.append("Context stated for this location: " + "; ".join(ctx) + ".")
         ids, extra, more = _Ids(), [], []
@@ -391,11 +450,27 @@ class _Exporter:
             if _str(lo.kind):
                 extra.append(El("t2pw:kind", _prov_attrs(lo.kind.prov), text=_str(lo.kind)))
             par = _str(lo.parent)
-            if par and _lkey(par) in self.comps and _lkey(par) != k:
-                more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[_lkey(par)]["id"]))
+            if par and self.ck(par) in self.comps and self.ck(par) != k:
+                more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(par)]["id"]))
                 extra.append(El("t2pw:parent", _prov_attrs(lo.parent.prov), text=par))
-        return El("compartment", {"id": c["id"], "metaid": "m_" + c["id"], "name": c["name"], "constant": True, "sboTerm": "SBO:0000290"},
+        dim = 2 if any(re.search(r"membrane|leaflet", n, re.I) for n in [c["name"]] + c["also"]) else 3
+        return El("compartment", {"id": c["id"], "metaid": "m_" + c["id"], "name": c["name"], "constant": True, "sboTerm": "SBO:0000290",
+                                  "spatialDimensions": dim},
                   [notes(paras), self.annotation("m_" + c["id"], ids, extra, more)])
+
+    def member_els(self, o: Any) -> Tuple[List[El], List[str]]:
+        """(t2pw:member elements, bqbiol:hasPart URIs = the members' confirmed ids) of a complex."""
+        els: List[El] = []
+        parts: List[str] = []
+        for m in o.members or []:
+            if m.unknown or not isinstance(m.entity.value, str):
+                els.append(El("t2pw:member", {"unknown": True}))
+            else:
+                me = self.entity(m.entity.value, create=False)
+                live = me is not None and me.n in self.live  # a member with no species is named only, never a dangling id
+                els.append(El("t2pw:member", {"name": m.entity.value, "entityId": me.eid if live else None}))
+                parts += self.confirmed_is(me) if me is not None else []
+        return els, parts
 
     def species_el(self, s: Dict[str, Any]) -> El:
         e: _Ent = s["ent"]
@@ -405,6 +480,7 @@ class _Exporter:
             paras.append("Named in a process but not declared in the model entities; its type is not stated.")
         if s["lk"] is None:
             paras.append("Location not stated for this species; it sits in the unspecified-location compartment.")
+        parts: List[str] = []  # VIS-30 rule 2: confirmed ids of a complex's members (bqbiol:hasPart)
         extra: List[El] = [El("t2pw:entity", {"entityId": e.eid, "kind": e.kind, "label": o.name.prov.label if o is not None else "paper"})]
         for fld in ("gene_name", "synonyms"):
             v = _val(getattr(o, fld, None)) if o is not None else None
@@ -420,12 +496,8 @@ class _Exporter:
             else:
                 paras.append("Members: %s%s." % (", ".join(m.entity.value for m in known),
                                                  "; %d further member(s) unknown" % (len(members) - len(known)) if len(members) > len(known) else ""))
-            for m in members:
-                if m.unknown or not isinstance(m.entity.value, str):
-                    extra.append(El("t2pw:member", {"unknown": True}))
-                else:
-                    me = self.entity(m.entity.value, create=False)
-                    extra.append(El("t2pw:member", {"name": m.entity.value, "entityId": me.eid if me else None}))
+            els, parts = self.member_els(o)
+            extra += els
         ids = _Ids()
         if e.kind in ("compound", "protein"):
             ids = self.ids_for(e.kind, e.name, o)
@@ -442,7 +514,7 @@ class _Exporter:
         mid = "m_" + s["id"]
         return El("species", {"id": s["id"], "metaid": mid, "name": e.name, "compartment": s["cid"], "hasOnlySubstanceUnits": False,
                               "boundaryCondition": False, "constant": False, "sboTerm": S.ENTITY_SBO[e.kind]},
-                  [notes(paras), self.annotation(mid, ids, extra)])
+                  [notes(paras), self.annotation(mid, ids, extra, [("bqbiol:hasPart", u) for u in parts])])
 
     @staticmethod
     def _stated(f: Any) -> bool:
@@ -585,7 +657,8 @@ class _Exporter:
                                     ('Evidence: "%s"' % q) if q else "") if x)
         if note:
             kids.append(El("t2pw:note", text=note))
-        return El("t2pw:interaction", {"source": es.eid if es else None, "target": et.eid if et else None, "sourceName": s, "targetName": t,
+        live = lambda x: x is not None and x.n in self.live  # noqa: E731  an entity with no species is named only
+        return El("t2pw:interaction", {"source": es.eid if live(es) else None, "target": et.eid if live(et) else None, "sourceName": s, "targetName": t,
                                         "kind": kind, "sign": sign, "sbo": sbo, "relationship": _str(ix.relationship),
                                         "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
                                         "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
@@ -595,15 +668,23 @@ class _Exporter:
         m, pw = self.m, self.m.pathway
         reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1)]
         transports = [x for x in (self.transport_el(i, t) for i, t in enumerate(m.transports or [], 1)) if x is not None]
-        for e in self.ents:  # every declared entity gets at least one species
-            if e.kind == "undeclared" or any(k[0] == e.n for k in self.species):
-                continue
-            locs = self.placed.get(e.n) or [None]
-            for lk in locs:
-                self.sp(e, lk)
+        # VIS-30 rule 3: only a species some reaction or transport uses is declared. The rest are listed, not dropped.
+        self.live = {k[0] for k in self.species}
+        unused: List[El] = []
         for e in self.ents:
-            for lk in self.placed.get(e.n, []):
-                self.sp(e, lk)
+            if e.kind == "undeclared":
+                continue
+            gone = [lk for lk in self.placed.get(e.n, []) if (e.n, lk) not in self.species]
+            if not self.placed.get(e.n) and e.n not in self.live:
+                gone = [None]  # never placed and never used
+            if not gone:
+                continue
+            ids = self.ids_for(e.kind, e.name, e.obj) if e.kind in ("compound", "protein") else _Ids()
+            unused.append(El("t2pw:entity", {"name": e.name, "kind": e.kind, "entityId": e.eid, "hasSpecies": e.n in self.live,
+                                             "unusedIn": "; ".join(self.comps[lk]["name"] if lk else "unspecified location" for lk in gone)},
+                             [El("t2pw:id", dict(pv, qualifier=self.qualifier(ids, t, i), db=t, id=i)) for t, i, pv in ids.valid]
+                             + [El("t2pw:id", dict(pv, db=t, id=i, valid="false", usage="not written as an identifier")) for t, i, pv in ids.invalid]
+                             + (self.member_els(e.obj)[0] if e.kind == "complex" else [])))  # membership of a dropped complex stays
         sps = sorted(self.species.values(), key=lambda s: (s["ent"].n, s["cid"]))
         used_unspec = any(s["lk"] is None for s in sps)
         comp_els = [self.compartment_el(k) for k in sorted(self.comps)]
@@ -644,17 +725,26 @@ class _Exporter:
         extra = meta + [El("t2pw:licence", text=x) for x in lic]
         extra.append(El("t2pw:omissions", {"count": len(omis)}, omis))
         extra.append(El("t2pw:interactions", {"count": len(ixs), "note": "SBML core has no interaction object; these are not reactions"}, ixs))
+        if unused:
+            extra.append(El("t2pw:unusedEntities", {"count": len(unused), "note": "entities no reaction or transport uses as a species; not declared as SBML species"}, unused))
         mid = "m_model"
         pcs = [
             "Exported from the T2PW clean model. Values the paper did not state are omitted or marked unstated, never filled with defaults.",
             "No initial amount or concentration is given: the paper states none.",
+            "Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.",
+            ("%d entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments)." % len(unused)) if unused else "",
             "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.",
             "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object.",
         ]
         pcs += ["Database attribution: " + x for x in lic] or ["No database attribution lines are recorded in the model."]
         model_name = title or pmc
-        model = El("model", {"id": "t2pw_" + (slug(pmc) if pmc else "model"), "metaid": mid, "name": model_name},
+        sq_metre = El("unitDefinition", {"id": "u_metre2", "name": "square metre"},
+                      [El("listOfUnits", kids=[El("unit", {"kind": "metre", "exponent": 2, "scale": 0, "multiplier": 1})])])
+        model = El("model", {"id": "t2pw_" + (slug(pmc) if pmc else "model"), "metaid": mid, "name": model_name,
+                             "substanceUnits": "mole", "timeUnits": "second", "volumeUnits": "litre", "areaUnits": "u_metre2",
+                             "extentUnits": "mole"},
                    [notes(pcs), self.annotation(mid, None, extra, rdf),
+                    El("listOfUnitDefinitions", kids=[sq_metre]),
                     El("listOfCompartments", kids=comp_els), El("listOfSpecies", kids=sp_els) if sp_els else None,
                     El("listOfReactions", kids=reactions + transports) if reactions or transports else None])
         return El("sbml", {"xmlns": SBML_NS, "xmlns:t2pw": T2PW_NS, "level": 3, "version": 2}, [model])
