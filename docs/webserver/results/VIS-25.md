@@ -74,3 +74,11 @@ coenzyme-a bands now wraps right-to-left in the first round (backward 0 -> 5, cr
 Open questions (added):
 4. Draw a crossing between two places with no membrane ON their shared boundary (no band of its own), as the R0 prototype does? Cost: layout_bands needs a straddling junction row and a router check, about half a day; gain: removes the mostly-empty bands (empty cells -3 to -4 points) and the ceramide backward arrows.
 5. The T5 no-op chip overlaps its junction: move the chip under the loop (VIS-29a code) or drop the chip text to "same place". Cost: small, in VIS-29a's area.
+
+## Review round 2 (opus review: one blocking fix)
+
+`eff_group` gave a state with no cell type the cell type of the one cell type that has a same-named place, without checking that the pathway names only one cell type. With two named cell types where only A has "cytosol", a no-cell-type cytosol was moved into A (cell-view merge, bands lane subtitle). Fix: `eff_group` returns None unless the pathway has exactly one named cell type (`render.py`, code `abc1bdda`, test follow-up `e9040da2`).
+
+Test `test_no_cell_type_state_stays_out_when_two_cell_types_are_named` (tests/test_vision_labels.py): two named cell types, a no-cell-type cytosol state with a node; in bands and cell style the node's box has no cell-type subtitle and sits in neither named cell. It failed before the fix (bands: subtitle "Type A") and passes after.
+
+Checks: focused tests (diagram, layout, labels, view, side) 70 passed, BW_EXIT=0, log vis25-r2-focus2.log. Sha pin unchanged (none of the 9 pathways has two cell types). Kit redraw vis25-4 vs vis25-3: every number identical on all 9 pathways x 4 styles (crossings 32, backward 4/118, overlaps 1/36, selfcheck 36/36).
