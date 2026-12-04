@@ -220,6 +220,7 @@ class _Exporter:
         self._entities()
         self.species: Dict[Tuple[int, Optional[str]], Dict[str, Any]] = {}
         self.live: set = set()  # entity numbers that have a declared species (set by build())
+        self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0}  # VIS-31: counted as written
 
     # entities -------------------------------------------------------------------------------------------------
     def _entities(self) -> None:
@@ -526,6 +527,8 @@ class _Exporter:
             st = float(ref.stoichiometry.value)
         else:
             kids.append(El("annotation", kids=[El("t2pw:stoichiometry", {"state": "unstated"})]))
+        self.cnt["speciesReferences"] += 1
+        self.cnt["stoichiometryStated"] += st is not None
         return El(tag, {"species": sp["id"], "stoichiometry": st, "constant": True}, kids)
 
     def _modifier(self, sp: Dict[str, Any], ref: Any, seen: set, default: str = "modifier") -> Optional[El]:
@@ -584,6 +587,8 @@ class _Exporter:
             if m is not None:
                 mods.append(m)
         rev, rev_stated = self._direction(rx)
+        self.cnt["reactions"] += 1
+        self.cnt["directionStated"] += rev_stated
         spon = "true" if self._stated(rx.spontaneous) and rx.spontaneous.value is True else "false" if self._stated(rx.spontaneous) and rx.spontaneous.value is False else "unstated"
         mid = "m_" + rid
         ids = self.ids_for("reaction", _str(rx.name), rx)
@@ -632,6 +637,7 @@ class _Exporter:
                 m.attrs["sboTerm"] = "SBO:0000013"
                 mods.append(m)
         tid, mid = "t_%d" % i, "m_t_%d" % i
+        self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         plain = _Plain()
         return El("reaction", {"id": tid, "metaid": mid, "name": name, "reversible": False, "sboTerm": "SBO:0000655"},
                   [notes(paras),
@@ -723,6 +729,7 @@ class _Exporter:
                                       "source": "db_layer"}) for r in self.layer["refused"]]
         ixs = [self.interaction_el(ix) for ix in m.interactions or []]
         extra = meta + [El("t2pw:licence", text=x) for x in lic]
+        extra.append(El("t2pw:statedCounts", dict(self.cnt)))
         extra.append(El("t2pw:omissions", {"count": len(omis)}, omis))
         extra.append(El("t2pw:interactions", {"count": len(ixs), "note": "SBML core has no interaction object; these are not reactions"}, ixs))
         if unused:
@@ -734,6 +741,8 @@ class _Exporter:
             "Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.",
             ("%d entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments)." % len(unused)) if unused else "",
             "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.",
+            "Direction stated for %d of %d reactions and transports; stoichiometry stated for %d of %d participant references. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible=\"false\" and flagged t2pw:directionStated=false." % (
+                self.cnt["directionStated"], self.cnt["reactions"], self.cnt["stoichiometryStated"], self.cnt["speciesReferences"]),
             "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object.",
         ]
         pcs += ["Database attribution: " + x for x in lic] or ["No database attribution lines are recorded in the model."]
