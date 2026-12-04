@@ -1,0 +1,59 @@
+        from t2pw.clean_model.model import Field, Prov
+    
+        def sug(name, cand):
+            return {"kind": "location", "entity": name, "field": "go_id", "candidates": [cand], "prov": {"label": "inferred", "source": "GO"}}
+        p = _merge_payload()
+        p["processes"]["transports"] = []
+        p["entities"]["subcellular_locations"] = [{"name": "nucleus"}, {"name": "cytosol"}, {"name": "cytoplasm"}, {"name": "cell"}]
+        m = build_from_payload(p, {"pmcid": "PMC1"})
+        slots = {"nucleus": {"parent": "cytoplasm"}, "cytosol": {"go_id": "GO:0005829", "kind": "lumen", "parent": "cell"}}
+        for lo in m.locations:  # the fill step names nucleus's parent "cytoplasm" before cytoplasm's own record is reached
+            for attr, v in slots.get(lo.name.value, {}).items():
+                setattr(lo, attr, Field(v, Prov(label="db", source="GO", match_type="exact")))
+        m.db_layer = {"items": [], "conflicts": [], "refused": [],
+                      "suggestions": [sug("cytoplasm", "CAND-CYTOPLASM"), sug("cytosol", "CAND-CYTOSOL")]}
+        root = ET.fromstring(X.sbml_text(m).encode())
+        comp = [c for c in root.iter(SB + "compartment") if c.get("name") == "cytoplasm"][0]
+        cands = [k.text for k in comp.iter(TW + "candidate")]
+>       assert sorted(cands) == ["\"CAND-CYTOPLASM\"", "\"CAND-CYTOSOL\""] or sorted(c.strip('"') for c in cands) == ["CAND-CYTOPLASM", "CAND-CYTOSOL"]
+E       assert (['"CAND-CYTOP...D-CYTOPLASM"'] == ['"CAND-CYTOP...AND-CYTOSOL"']
+E         
+E         At index 1 diff: '"CAND-CYTOPLASM"' != '"CAND-CYTOSOL"'
+E         Use -v to get more diff or ['CAND-CYTOPL...ND-CYTOPLASM'] == ['CAND-CYTOPL...CAND-CYTOSOL']
+E         
+E         At index 1 diff: 'CAND-CYTOPLASM' != 'CAND-CYTOSOL'
+E         Use -v to get more diff)
+
+tests\test_vis30_sbml_export.py:273: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis30_sbml_export.py::test_vis30fix2_layer_items_filed_under_each_records_own_name_once
+1 failed, 10 deselected in 0.48s
+EXIT_before=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 898fbdc880fdc71648d37376cbe5c52362281add  [git, worktree dirty=True]
+label                   : b5fix-before3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/b5/fix/before2.sh
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 206604 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 2.18 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 7  206636:bash.exe, 206700:bash.exe, 205868:bash.exe, 205924:git.exe, 202312:python.exe, 206132:bash.exe, 206372:python.exe
+descendants terminated  : 7  202312, 205868, 205924, 206132, 206372, 206636, 206700
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/b5fix-before3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=b5fix  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

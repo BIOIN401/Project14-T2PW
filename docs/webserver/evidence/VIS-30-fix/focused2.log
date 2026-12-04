@@ -1,0 +1,35 @@
+HEAD ffcbad005dd33b99ea22e785f8ab8a064b9cf960
+T2PW: C:\t\vis-b5fix\src\t2pw\__init__.py
+........................................................................ [ 40%]
+..........................................s........s.................... [ 80%]
+....................................                                     [100%]
+178 passed, 2 skipped in 17.21s
+EXIT_b5fix-t2=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 898fbdc880fdc71648d37376cbe5c52362281add  [git, worktree dirty=True]
+label                   : b5fix-t2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused_tree.sh C:/t/vis-b5fix b5fix-t2 tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_clean_model_sbml.py tests/test_clean_model_builder.py tests/test_sbml_vis17_id_guards.py tests/test_vision_generate.py tests/test_vision_web.py tests/test_clean_model_kgml.py tests/test_vision_checks.py tests/test_clean_model_model.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 225112 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 18.85 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  226500:bash.exe, 227080:bash.exe, 218952:python.exe, 224060:python.exe, 227084:bash.exe, 227928:git.exe
+descendants terminated  : 6  218952, 224060, 226500, 227080, 227084, 227928
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/b5fix-t2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=b5fix  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

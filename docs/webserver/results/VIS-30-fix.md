@@ -38,3 +38,16 @@ new code; also my first test expectation (cytosol compartment) was wrong because
      small table change in render.py (out of this boundary).
 2. When a transport joins two spellings, the earlier-seen one wins the merged group and the later one stands alone, so which
    spelling is "apart" depends on data order. Is that acceptable, or should the transport's from-side always take the group?
+
+## Round 2 (Opus re-review of 06e2a9fc: REJECT on one point)
+Finding: `nm = c["name"] if j == 0 else _str(lo.name)` fetched the first record's layer items under the group's first-seen spelling,
+but the fill step files them under the record's own name. When that spelling was first seen as another record's parent, one
+spelling's `t2pw:suggestion` was dropped and the other's appeared twice. Same-spelling duplicate records wrote layer elements and
+`t2pw:parent` twice.
+Fix (`sbml.py`): `ids_for` uses each record's own name; `layer_elems` runs once per distinct record name; `t2pw:parent` (and its
+isPartOf) deduped by text like `kinds`. Test `test_vis30fix2_layer_items_filed_under_each_records_own_name_once` (P7 ordering, a
+suggestion on each spelling; each candidate exactly once, second spelling's GO id, kind and parent written once).
+- Fail-before: FAILS on 06e2a9fc sbml.py in an isolated tree (`fail-before2.log`, 1 failed); passes after.
+- Focused (same 10 files) at `ffcbad00`: 178 passed, 2 skipped, survivors 0, BW_EXIT=0 (`focused2.log`).
+- Regen: vs the previous served set .pwml/.kgml/.sbgn 9/9 SAME, SBML 8/9 SAME (menaquinone = the round-1 change); vs the round-1 fix
+  output all 37 files SAME (SBML 9/9, so normal-case output is unchanged). SBML errors 0 on 9/9 (`validate2.json`, `same_diff2.txt`).
