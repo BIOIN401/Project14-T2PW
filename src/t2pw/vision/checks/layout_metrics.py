@@ -610,9 +610,10 @@ def _extras(root, view, edges, nodes) -> Dict[str, Any]:
 
 # Weights of layout_score, in one table. Judgement calls: one crossing costs about as much as 1.5 extra long edges;
 # never compare scores across pathways. The VIS-26 block is tuned so the auto pick matches the by-eye pick
-# (docs/webserver/results/VIS-26.md); "empty_cell_share" is per 100 % of empty 200 px cells.
+# (docs/webserver/results/VIS-26.md); "empty_cell_share" is per 100 % of empty 200 px cells. repeated_captions=5 (phase 2): a
+# spine that names the compartment under many nodes is harder to read than rows or boxes; the pick is stable for 4..6.
 SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisions=2, edges_through_labels=1, long_edges=4,
-         edge_length=1 / 500, non_straight=0.5, empty_bands=6, sparse_bands=1.5, duplicate_names=2, repeated_captions=1,
+         edge_length=1 / 500, non_straight=0.5, empty_bands=6, sparse_bands=1.5, duplicate_names=2, repeated_captions=5,
          node_overlaps=10,
          backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
 
