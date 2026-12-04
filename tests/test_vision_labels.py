@@ -38,7 +38,26 @@ def test_transport_membrane_is_one_named_for_an_end_else_a_plain_crossing():
     ended = _tiny(["cytosol", "inner membrane", "periplasm"], base, transports=[("tr_1", "x", "bs_0", "bs_1")])
     svg = R.render(ended, "bands", "b")[0]
     assert 'data-mem="inner membrane"' in svg and dg.selfcheck(ended, svg)["failures"] == []
-    assert "membrane (not named)" in R.render(mid, "bands", "b")[0]
+    assert "cytosol → periplasm" in R.render(mid, "bands", "b")[0]  # the crossing is captioned with the move
+
+
+def test_no_cell_type_state_joins_the_named_cell_type_lane():
+    ir = _tiny(["cell"], [("a", "alpha"), ("b", "beta")], reactions=[("rxn_1", "bs_0", ["a"], ["b"])])
+    ir["cell_types"] = [{"key": "ct_1", "name": "Type III cells"}]
+    ir["subcellular_locations"].append({"key": "scl_1", "name": "cell"})
+    ir["biological_states"][0]["cell_type_key"] = "ct_1"
+    ir["biological_states"].append({"key": "bs_1", "name": "cell state", "subcellular_location_key": "scl_1", "cell_type_key": None})
+    ir["processes"]["reactions"].append({"key": "rxn_2", "name": "r2", "biological_state_key": "bs_1", "direction": ">",
+                                         "left": [{"entity_type": "compound", "entity_key": "b"}],
+                                         "right": [{"entity_type": "compound", "entity_key": "a"}], "enzymes": []})
+    for style in ("bands", "cell"):
+        svg = R.render(ir, style, "b")[0]
+        assert dg.selfcheck(ir, svg)["failures"] == []
+    m = R.build(ir)
+    m._ent = {("compound", "a"): {"key": "a", "name": "alpha"}, ("compound", "b"): {"key": "b", "name": "beta"}}
+    R.layout(m, "bands")
+    cells = [r for r in m.regions if r.label == "cell"]
+    assert len(cells) == 1 and cells[0].sub == "Type III cells"  # one lane, cell type under the title
 
 
 def test_unknown_place_and_unnamed_cell_use_plain_words():

@@ -812,6 +812,16 @@ def same_place(A, B):
     return fa[0] == "syn" and fa == display_family(B["name"], B["role"]) and A["group"] == B["group"]
 
 
+def eff_group(m, c):
+    """Cell type of a compartment for display: a state with no cell type takes the cell type of the one same-named
+    compartment that has one (the data is untouched)."""
+    if c["group"] or c["role"] in ("extra", "auto"):
+        return c["group"]
+    tok = name_tokens(c["name"])
+    same = {d["group"] for d in m.comps.values() if d["group"] and name_tokens(d["name"]) == tok}
+    return next(iter(same)) if len(same) == 1 else None
+
+
 def place_transports(m, style):
     """Give every transport junction (and its transporter pills) a home compartment or an interface band."""
     m.ifaces = {}
@@ -1251,10 +1261,13 @@ def layout_bands(m, tiers=1, order="flow"):
     regs = {}
     for ck, ns in used.items():
         if isinstance(ck, tuple) and ck and ck[0] == "iface":
-            regs[ck] = Region(ck, "membrane (not named)", "iface", kind="iface")
+            # a crossing between two places with no membrane of their own: captioned with the move, not a membrane name
+            caps = list(dict.fromkeys(f"{m.comps[a]['name']} → {m.comps[b]['name']}" for n in ns
+                                      if n.kind == "junction" and n.jkind == "transport" for _, a, b in n.pairs[:1]))
+            regs[ck] = Region(ck, "; ".join(caps) or "boundary", "iface", kind="iface")
         else:
             c = m.comps[ck]
-            sub = f"{c['group']}" if c["group"] else ""
+            sub = f"{eff_group(m, c)}" if eff_group(m, c) else ""
             regs[ck] = Region(ck, c["name"], c["role"], sub)
         regs[ck].nodes = ns
     # order bands
@@ -1293,7 +1306,8 @@ def layout_bands(m, tiers=1, order="flow"):
             lk = fk = r.key
         else:
             c = m.comps[r.key]
-            lk, fk = (name_tokens(c["name"]), c["group"]), (display_family(c["name"], c["role"]), c["group"])
+            g = eff_group(m, c)
+            lk, fk = (name_tokens(c["name"]), g), (display_family(c["name"], c["role"]), g)
         if lk not in lanes:
             lanes[lk] = Region(lk, r.label, r.role, r.sub, kind=r.kind)
             lanes[lk].names, lanes[lk].ranks = [], []
@@ -1474,20 +1488,19 @@ def layout_cell(m):
             regs[ck].names = [c["name"]]
         regs[ck].nodes = ns
     # spellings of one place (cytoplasm / intracellular / cytosol) are one box; every name is listed on it
+    # (a state with no cell type joins the same-named place of the one named cell type)
     first = {}
-    for ck in list(regs):
+    for ck in sorted((k for k in regs if regs[k].kind != "iface"), key=lambda k: m.comps[k]["group"] is None):
         r = regs[ck]
-        if r.kind == "iface":
-            continue
         c = m.comps[ck]
         f = display_family(c["name"], c["role"])
-        if f[0] != "syn":
+        if f[0] not in ("syn", "lane"):
             continue
-        k = (f, c["group"])
+        k = (f, eff_group(m, c))
         if k in first:
             h = regs[first[k]]
             h.nodes = h.nodes + r.nodes
-            h.names += r.names
+            h.names += [x for x in r.names if x not in h.names]
             del regs[ck]
         else:
             first[k] = ck
