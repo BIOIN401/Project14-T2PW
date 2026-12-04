@@ -73,10 +73,7 @@ def test_no_cell_type_state_stays_out_when_two_cell_types_are_named():
         R.layout(m, style)
         beta = next(n for n in m.nodes.values() if n.kind != "junction" and n.label == "beta")
         inside = [r for r in m.regions if r.x <= beta.x <= r.x + r.w and r.y <= beta.y <= r.y + r.h]
-        if style == "cell":  # drawn outside both cell boxes
-            assert inside == []
-        else:  # its own lane, no cell-type subtitle
-            assert [r.sub for r in inside] == [""]
+        assert [r.sub for r in inside] == [""]  # its own box (bands: lane), in neither named cell type, no subtitle
 
 
 def test_unknown_place_and_unnamed_cell_use_plain_words():
