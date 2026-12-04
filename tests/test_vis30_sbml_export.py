@@ -216,3 +216,37 @@ def test_rule7_units_dimensions_no_initial_values_no_sbo_on_pseudo_compartment()
         else:
             assert c.get("sboTerm") == "SBO:0000290"
     assert X.UNSPEC_ID in {c.get("id") for c in root.iter(SB + "compartment")}
+
+
+def _merge_payload():
+    return {
+        "biological_states": [
+            {"name": "a", "species": "E. coli", "subcellular_location": "cytoplasm"},
+            {"name": "b", "species": "E. coli", "subcellular_location": "cytosol"},
+            {"name": "c", "species": "E. coli", "subcellular_location": "intracellular"}],
+        "entities": {"subcellular_locations": [{"name": "cytoplasm", "evidence": "EVID-CYTOPLASM"}, {"name": "cytosol", "evidence": "EVID-CYTOSOL"}],
+                     "compounds": [{"name": "A"}, {"name": "B"}], "proteins": [], "protein_complexes": []},
+        "processes": {"reactions": [{"name": "r1", "inputs": ["A"], "outputs": ["B"], "biological_state": "a"}],
+                      "transports": [{"name": "t1", "cargo": "A", "from_biological_state": "b", "to_biological_state": "c"}]},
+    }
+
+
+def test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_two_compartments():
+    root = ET.fromstring(X.sbml_text(build_from_payload(_merge_payload(), {"pmcid": "PMC1"})).encode())
+    t1 = [r for r in root.iter(SB + "reaction") if r.get("name") == "t1"][0]
+    src, dst = [r.get("species") for r in t1.iter(SB + "speciesReference")]
+    assert src != dst  # not the same species on both sides
+    sp = {s.get("id"): s for s in root.iter(SB + "species")}
+    comp_name = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
+    assert comp_name[sp[src].get("compartment")] == "cytosol" and comp_name[sp[dst].get("compartment")] == "intracellular"
+
+
+def test_vis30fix_merged_group_keeps_every_location_records_evidence():
+    p = _merge_payload()
+    p["processes"]["transports"] = []  # no move: cytoplasm, cytosol and intracellular merge into one compartment
+    t = X.sbml_text(build_from_payload(p, {"pmcid": "PMC1"}))
+    assert "EVID-CYTOPLASM" in t and "EVID-CYTOSOL" in t
+    root = ET.fromstring(t.encode())
+    ids = [c.get("id") for c in root.iter(SB + "compartment")]
+    assert len(ids) == len(set(ids))
+    assert len([c for c in root.iter(SB + "compartment") if c.get("name") == "cytoplasm"]) == 1
