@@ -43,14 +43,37 @@ def test_sam_sah_stay_main_in_a_methionine_cycle():
 
 
 def test_main_chain_compound_with_a_wrong_id_stays_main():
-    ir = _tiny(["cytosol"], [("a", "alpha"), ("b", "lauroyl-lipid A"), ("c", "gamma")],
-               [("rxn_1", "bs_0", ["a"], ["b"]), ("rxn_2", "bs_0", ["b"], ["c"])])
-    ir["entities"]["compounds"][1]["chebi_id"] = "15422"  # ATP, wrongly mapped
-    ir["entities"]["compounds"][1]["kegg_id"] = "C00002"
+    cpds = [("a", "alpha"), ("q", "NADH"), ("b", "lauroyl-lipid A"), ("r", "NAD+"), ("s", "H2O"), ("c", "gamma")]
+    ir = _tiny(["cytosol"], cpds, [("rxn_1", "bs_0", ["a", "q"], ["b", "r"]), ("rxn_2", "bs_0", ["b", "s"], ["c"])])
+    ir["entities"]["compounds"][2]["chebi_id"] = "15422"  # ATP, wrongly mapped
+    ir["entities"]["compounds"][2]["kegg_id"] = "C00002"
+    assert R.ent_family(ir["entities"]["compounds"][2], "test pathway") is None
+    m = _build(ir)  # one main node, linking both steps (not a stub on each)
+    assert [e.b.label for e in m.edges if e.kind == "sub" and e.a.ent == "b"] == ["R2"]
+    assert [e.a.label for e in m.edges if e.kind == "prod" and e.b.ent == "b"] == ["R1"]
     assert cur.family("lauroyl-lipid A", "15422", "C00002") is None
     assert cur.family("ATP(4-)", "30616") == "atp"  # an id still counts when the name holds the spelling
     assert cur.family(None, "15422") == "atp"
     assert [n.side for n in _drawn(ir, "b")] == [False]
+
+
+def test_a_side_molecule_is_main_only_on_the_steps_that_link_it():
+    # catalase makes water from nothing but side molecules; two unrelated steps merely use water: stubs, not one hub
+    cpds = [("h2o2", "hydrogen peroxide"), ("o2", "O2"), ("h2o", "H2O"), ("a", "alpha"), ("b", "beta"), ("c", "gamma"),
+            ("d", "delta")]
+    rx = [("rxn_1", "bs_0", ["h2o2"], ["o2", "h2o"]), ("rxn_2", "bs_0", ["a", "h2o"], ["b"]),
+          ("rxn_3", "bs_0", ["c", "h2o"], ["d"])]
+    m = _build(_tiny(["cytosol"], cpds, rx))
+    mains = [n for n in m.nodes.values() if n.kind == "compound" and n.ent == "h2o" and not n.side]
+    assert len(mains) == 1  # catalase's own product side (nothing but side molecules) is drawn as is
+    assert {e.a.label for e in m.edges if e.kind == "prod" and e.b is mains[0]} == {"R1"}
+    assert not [e for e in m.edges if e.kind == "sub" and e.a is mains[0]]  # and feeds no other step
+    assert sum(1 for n in m.nodes.values() if n.kind == "compound" and n.ent == "h2o" and n.side) == 2
+    # a step made only of side molecules does link: ATP + H2O -> ADP + Pi, then ADP + Pi -> ATP stay main
+    cpds = [("atp", "ATP"), ("adp", "ADP"), ("h2o", "H2O"), ("pi", "phosphate")]
+    rx = [("rxn_1", "bs_0", ["atp", "h2o"], ["adp", "pi"]), ("rxn_2", "bs_0", ["adp", "pi"], ["atp"])]
+    m = _build(_tiny(["cytosol"], cpds, rx))
+    assert [n.side for n in m.nodes.values() if n.kind == "compound" and n.ent == "adp"] == [False]
 
 
 def test_side_molecules_get_a_stub_on_their_own_step_and_a_pair_one_arrow():

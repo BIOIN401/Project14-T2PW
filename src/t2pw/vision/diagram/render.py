@@ -173,7 +173,7 @@ def ent_family(e, pathway_name):
     if not e:
         return None
     mi = e.get("mapped_ids") or {}
-    fam = family(e.get("name")) or family(None, e.get("chebi_id") or mi.get("chebi"), e.get("kegg_id") or mi.get("kegg"))
+    fam = family(e.get("name"), e.get("chebi_id") or mi.get("chebi"), e.get("kegg_id") or mi.get("kegg"))  # one call: the id-name guard needs the name
     return None if is_subject(fam, pathway_name) else fam
 
 
@@ -259,7 +259,14 @@ def build(ir):
         for x in r["left"]:
             if fam_of(x):
                 used[(x["entity_key"], ck)].append((i, all_side(r["left"])))
-    linked = {k for k in made if any(a != b and (pa or pb) for a, pa in made[k] for b, pb in used.get(k, []))}
+    # only the steps that form the link stay main, and a step with other molecules on its side counts only when it is the
+    # sole maker / user: catalase making water must not turn water into one hub for every step that uses it
+    linked = set()
+    for k in made:
+        for a, pa in made[k]:
+            for b, pb in used.get(k, []):
+                if a != b and (pa and pb or pa and len(used[k]) == 1 or pb and len(made[k]) == 1):
+                    linked |= {(k[0], k[1], a), (k[0], k[1], b)}
     sigs = defaultdict(list)
     # reactions
     msig = {}
@@ -294,7 +301,7 @@ def build(ir):
 
         def cur(x, side):
             return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
-                    and not sideall[side] and (x["entity_key"], ck) not in linked)
+                    and not sideall[side] and (x["entity_key"], ck, i) not in linked)
         subs = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None) for x in r["left"]]
         prods = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None) for x in r["right"]]
         for n in subs + prods:
