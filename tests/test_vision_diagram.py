@@ -54,7 +54,7 @@ def test_reaction_transport_fixture_counts_and_pin():
     assert {g.get("data-ent").split(":")[0] for g in drawn} >= {"compound", "protein_complex"}
     assert dg.selfcheck(ir, svg)["failures"] == []
     if "segoeui" in Path(str(getattr(dg._R._FONT, "path", ""))).name.lower():  # layout depends on the measuring font
-        assert hashlib.sha256(svg.encode()).hexdigest() == "e6d9bc348ea6ed7dfa955c546c65c95efe99a0cf0ab325f278367eed32568656"
+        assert hashlib.sha256(svg.encode()).hexdigest() == "e3726306d4cadd28898f658c86be5cc32eef713c2b2e9b41ca16fb9fdba1555d"
 
 
 def test_bad_font_env_falls_through(tmp_path):
@@ -156,3 +156,93 @@ def test_chained_transports_in_one_membrane_keep_flow_order():
     assert t2.layer < t10.layer  # different columns, in flow order
     for style in ("bands", "cell"):
         assert dg.selfcheck(ir, dg._R.render(ir, style, "b")[0])["failures"] == []
+
+
+# --------------------------------------------------------------------------- VIS-29a (compaction, wrap, labels, no-op)
+def _chain(n, state="bs_0", locs=("cytosol",)):
+    cpds = [("c%d" % i, "mol%d" % i) for i in range(n + 1)]
+    return _tiny(list(locs), cpds, reactions=[("rxn_%d" % i, state, ["c%d" % i], ["c%d" % (i + 1)]) for i in range(n)])
+
+
+def test_wrapped_tiers_read_left_to_right_and_repeat_titles_with_continued():
+    ir = _chain(10)
+    svg, m, lay = dg._R.render(ir, "bands", "b", tiers=2)
+    assert lay["tiers"] == 2 and dg.selfcheck(ir, svg)["failures"] == []
+    prod = [e for e in m.edges if e.kind in ("prod", "xout")]
+    assert prod and all(e.pts[-1][0] >= e.pts[0][0] - 30 for e in prod)  # no product arrow runs backwards in a tier
+    assert svg.count("(continued)") == 1
+    assert "(continued)" not in dg._R.render(ir, "bands", "b", tiers=1)[0]
+
+
+def test_continued_only_for_a_lane_already_drawn_in_an_earlier_tier():
+    for ir in (_chain(10), _chain(10, state="bs_1", locs=("cytosol", "nucleus"))):
+        m = dg._R.render(ir, "bands", "b", tiers=2)[1]
+        for r in m.regions:
+            earlier = any(o.key == r.key and o.y < r.y for o in m.regions if o is not r)
+            assert bool(getattr(r, "cont", False)) is earlier
+
+
+def test_noop_transport_is_one_small_loop_with_caption():
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    for style in ("bands", "cell", "spine"):
+        svg, m, _ = dg._R.render(ir, style, "b")
+        assert dg.selfcheck(ir, svg)["failures"] == [], style
+        assert "same place on both sides" in svg
+        loops = [e for e in m.edges if getattr(e, "noop", False)]
+        assert len(loops) == 2 and all(min(y for _, y in e.pts) >= 0 for e in loops)  # drawn on the canvas
+
+
+def test_noop_transport_loop_is_not_rerouted_by_the_port_router():
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    for style in ("bands", "cell", "spine"):
+        m = dg._R.render(ir, style, "b")[1]
+        loops = [e for e in m.edges if getattr(e, "noop", False)]
+        assert len(loops) == 2, style
+        for e in loops:
+            assert not hasattr(e, "raw"), style  # route_edges never touched it
+            ys = [y for _, y in e.pts]
+            assert len(ys) == 3 and ys.count(min(ys)) == 2, style  # the loop shape: up, across or across, down
+
+
+def test_lane_alias_list_is_one_line_with_the_full_text_in_a_tooltip():
+    R = dg._R
+    L = R.Region("k", "cytosol", "cytosol", "")
+    L.names = ["cytosol", "cytoplasm", "intracellular space", "cell cytosol"]
+    out = R.lane_text(L, 154)
+    alias = [l for l, c in out if l.startswith("= ")]
+    assert len(alias) == 1 and "+2 spellings" in alias[0] and R.tw(alias[0]) <= 154
+    assert all(s in L.alias_tip for s in ("cytoplasm", "intracellular space", "cell cytosol"))
+
+
+def test_noop_loop_and_caption_are_router_obstacles():
+    # VIS-26 nit: the D14 loop and its caption are in `rects` before route_edges, so other lines route around them
+    ir = _tiny(["cytosol"], [("x", "cargo")], transports=[("tr_1", "x", "bs_0", "bs_0")])
+    seen = []
+    real = dg._R.route_edges
+    dg._R.route_edges = lambda order, W, H, rects, ports: (seen.append(list(rects)), real(order, W, H, rects, ports))[1]
+    try:
+        for style in ("bands", "cell", "spine"):
+            seen.clear()
+            m = dg._R.render(ir, style, "b")[1]
+            loop = next(e for e in m.edges if getattr(e, "noop", False) and e.badge)
+            mx, my, bw = loop.badge_at
+            box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+            assert seen and box in seen[0], style
+            (xa, ya), (xb, yb) = loop.pts[0], loop.pts[1]
+            assert (min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3) in seen[0], style
+    finally:
+        dg._R.route_edges = real
+
+
+def test_noop_caption_never_sits_on_its_own_transport_junction():
+    # VIS-26 review B1: sour-taste bands drew the T5 junction over its own "same place on both sides" caption
+    ir = json.loads((Path(__file__).parent / "data" / "vision" / "nit" / "ir_sour_taste.json").read_text(encoding="utf-8"))
+    for style in ("bands", "cell", "spine"):
+        m = dg._R.render(ir, style, "b")[1]
+        caps = [e for e in m.edges if getattr(e, "noop", False) and e.badge]
+        assert caps, style
+        for e in caps:
+            mx, my, bw = e.badge_at
+            box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+            jr = e.a.rect(0)  # the transport junction
+            assert not (box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]), (style, e.a.label)

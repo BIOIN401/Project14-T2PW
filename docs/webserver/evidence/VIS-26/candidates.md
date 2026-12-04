@@ -1,0 +1,119 @@
+| pathway | candidate (style/order/tiers) | score | cross | back | rep.labels | pile-ups | empty cells | crossband | aspect |
+|---|---|---|---|---|---|---|---|---|---|
+| menaquinone | cell|flow|1 **auto** | 47.8 | 1 | 0 | 0 | 0 | 57% | 0 | 2.52 |
+| menaquinone | bands|flow|1 | 68.1 | 3 | 0 | 1 | 0 | 54% | 0 | 3.31 |
+| menaquinone | bands|anat|1 | 68.5 | 3 | 0 | 1 | 0 | 55% | 0 | 3.31 |
+| menaquinone | bands|flow|3 | 85.6 | 3 | 2 | 3 | 0 | 45% | 2 | 0.86 |
+| menaquinone | bands|flow|2 | 87.7 | 2 | 4 | 2 | 0 | 46% | 1 | 1.38 |
+| menaquinone | bands|anat|3 | 89.9 | 3 | 2 | 3 | 0 | 39% | 2 | 0.86 |
+| menaquinone | bands|anat|2 | 92.2 | 3 | 4 | 2 | 0 | 43% | 1 | 1.38 |
+| menaquinone | bands|flow|4 | 120.6 | 4 | 5 | 5 | 1 | 46% | 4 | 0.58 |
+| menaquinone | spine|flow|2 | 124.5 | 7 | 4 | 0 | 0 | 32% | 0 | 1.87 |
+| menaquinone | spine|flow|3 | 124.5 | 7 | 3 | 0 | 0 | 31% | 0 | 1.01 |
+| menaquinone | bands|anat|4 | 128.4 | 5 | 5 | 5 | 0 | 48% | 4 | 0.58 |
+| menaquinone | spine|flow|4 | 154.6 | 11 | 5 | 0 | 1 | 14% | 0 | 0.66 |
+| menaquinone | spine|flow|1 | 169.7 | 6 | 0 | 0 | 0 | 35% | 0 | 5.57 |
+| enterobactin | cell|flow|1 **auto** | 71.4 | 7 | 0 | 0 | 1 | 53% | 0 | 2.49 |
+| enterobactin | bands|anat|1 | 73.4 | 7 | 0 | 0 | 1 | 44% | 0 | 3.14 |
+| enterobactin | bands|flow|1 | 78.0 | 7 | 0 | 0 | 2 | 46% | 0 | 3.14 |
+| enterobactin | spine|flow|1 | 91.3 | 13 | 0 | 0 | 1 | 46% | 0 | 3.13 |
+| enterobactin | spine|flow|3 | 96.9 | 11 | 1 | 0 | 1 | 18% | 0 | 0.63 |
+| enterobactin | spine|flow|4 | 116.0 | 12 | 4 | 0 | 2 | 14% | 0 | 0.41 |
+| enterobactin | spine|flow|2 | 121.2 | 14 | 5 | 0 | 1 | 29% | 0 | 1.11 |
+| enterobactin | bands|anat|2 | 138.8 | 11 | 6 | 3 | 3 | 51% | 1 | 0.99 |
+| enterobactin | bands|flow|2 | 139.1 | 10 | 6 | 3 | 3 | 49% | 1 | 0.99 |
+| enterobactin | bands|anat|3 | 141.7 | 9 | 3 | 4 | 1 | 36% | 8 | 0.57 |
+| enterobactin | bands|flow|3 | 144.3 | 10 | 3 | 4 | 1 | 36% | 8 | 0.57 |
+| enterobactin | bands|flow|4 | 186.7 | 12 | 8 | 5 | 3 | 50% | 8 | 0.41 |
+| enterobactin | bands|anat|4 | 194.0 | 15 | 8 | 5 | 1 | 46% | 8 | 0.41 |
+| lipid-a | bands|anat|1 **auto** | 233.2 | 17 | 1 | 1 | 1 | 64% | 0 | 1.58 |
+| lipid-a | bands|flow|1 | 237.5 | 21 | 1 | 0 | 1 | 66% | 0 | 1.58 |
+| lipid-a | cell|flow|1 | 280.8 | 27 | 1 | 0 | 1 | 69% | 0 | 1.09 |
+| lipid-a | bands|anat|2 | 342.9 | 20 | 14 | 3 | 2 | 51% | 3 | 0.63 |
+| lipid-a | bands|flow|2 | 359.1 | 26 | 14 | 2 | 1 | 41% | 3 | 0.63 |
+| lipid-a | bands|anat|3 | 363.5 | 22 | 9 | 5 | 4 | 43% | 8 | 0.36 |
+| lipid-a | bands|flow|3 | 374.9 | 24 | 9 | 4 | 4 | 36% | 8 | 0.36 |
+| lipid-a | spine|flow|1 | 377.7 | 57 | 1 | 0 | 4 | 54% | 0 | 2.31 |
+| lipid-a | spine|flow|2 | 478.7 | 60 | 14 | 0 | 4 | 39% | 0 | 0.82 |
+| lipid-a | bands|anat|4 | 479.4 | 39 | 14 | 6 | 2 | 37% | 16 | 0.3 |
+| lipid-a | spine|flow|3 | 532.6 | 76 | 11 | 0 | 2 | 29% | 0 | 0.47 |
+| lipid-a | spine|flow|4 | 613.8 | 87 | 14 | 0 | 4 | 33% | 0 | 0.3 |
+| lipid-a | bands|flow|4 | 643.9 | 56 | 14 | 5 | 2 | 34% | 16 | 0.3 |
+| ceramide-sphingolipid | bands|flow|1 **auto** | 105.5 | 7 | 3 | 0 | 3 | 56% | 0 | 2.55 |
+| ceramide-sphingolipid | bands|anat|1 | 109.8 | 7 | 3 | 0 | 3 | 56% | 0 | 2.55 |
+| ceramide-sphingolipid | bands|flow|2 | 146.7 | 6 | 9 | 1 | 3 | 46% | 2 | 1.15 |
+| ceramide-sphingolipid | bands|anat|2 | 155.7 | 7 | 9 | 1 | 3 | 47% | 2 | 1.15 |
+| ceramide-sphingolipid | cell|flow|1 | 164.2 | 7 | 3 | 0 | 3 | 64% | 0 | 4.85 |
+| ceramide-sphingolipid | spine|flow|3 | 195.7 | 19 | 9 | 0 | 0 | 35% | 0 | 0.93 |
+| ceramide-sphingolipid | spine|flow|2 | 209.4 | 27 | 8 | 0 | 1 | 31% | 0 | 2.03 |
+| ceramide-sphingolipid | spine|flow|1 | 209.9 | 17 | 3 | 0 | 1 | 31% | 0 | 5.56 |
+| ceramide-sphingolipid | bands|anat|3 | 219.6 | 19 | 6 | 4 | 1 | 52% | 9 | 0.58 |
+| ceramide-sphingolipid | bands|flow|3 | 225.9 | 24 | 6 | 4 | 0 | 55% | 9 | 0.58 |
+| ceramide-sphingolipid | bands|anat|4 | 257.9 | 24 | 8 | 5 | 3 | 44% | 11 | 0.44 |
+| ceramide-sphingolipid | spine|flow|4 | 264.1 | 36 | 9 | 0 | 2 | 12% | 0 | 0.62 |
+| ceramide-sphingolipid | bands|flow|4 | 267.6 | 31 | 8 | 5 | 1 | 44% | 11 | 0.44 |
+| chlorophyll | bands|anat|1 **auto** | 102.0 | 5 | 0 | 0 | 0 | 67% | 0 | 4.68 |
+| chlorophyll | bands|flow|1 | 102.2 | 5 | 0 | 0 | 0 | 68% | 0 | 4.68 |
+| chlorophyll | bands|anat|3 | 115.3 | 5 | 6 | 3 | 0 | 51% | 2 | 1.02 |
+| chlorophyll | bands|flow|3 | 115.8 | 5 | 6 | 3 | 0 | 54% | 2 | 1.02 |
+| chlorophyll | bands|anat|2 | 122.8 | 6 | 9 | 1 | 0 | 54% | 1 | 1.84 |
+| chlorophyll | bands|flow|2 | 123.0 | 6 | 9 | 1 | 0 | 54% | 1 | 1.84 |
+| chlorophyll | cell|flow|1 | 127.0 | 5 | 0 | 0 | 0 | 65% | 0 | 5.46 |
+| chlorophyll | bands|anat|4 | 127.6 | 5 | 8 | 3 | 0 | 35% | 3 | 0.76 |
+| chlorophyll | spine|flow|3 | 130.7 | 10 | 6 | 0 | 0 | 33% | 0 | 1.12 |
+| chlorophyll | bands|flow|4 | 132.6 | 5 | 8 | 3 | 0 | 36% | 3 | 0.76 |
+| chlorophyll | spine|flow|2 | 148.3 | 11 | 9 | 0 | 0 | 47% | 0 | 1.96 |
+| chlorophyll | spine|flow|4 | 151.8 | 11 | 8 | 0 | 0 | 29% | 0 | 0.75 |
+| chlorophyll | spine|flow|1 | 173.1 | 11 | 0 | 0 | 0 | 61% | 0 | 5.94 |
+| coenzyme-a | spine|flow|1 **auto** | 110.9 | 13 | 0 | 0 | 0 | 47% | 0 | 4.19 |
+| coenzyme-a | bands|flow|1 | 118.8 | 18 | 0 | 0 | 0 | 45% | 0 | 3.64 |
+| coenzyme-a | cell|flow|1 | 122.1 | 20 | 0 | 0 | 1 | 54% | 0 | 2.97 |
+| coenzyme-a | bands|anat|1 | 128.4 | 20 | 0 | 0 | 0 | 57% | 0 | 3.64 |
+| coenzyme-a | spine|flow|2 | 130.1 | 19 | 5 | 0 | 0 | 30% | 0 | 1.8 |
+| coenzyme-a | spine|flow|3 | 145.5 | 15 | 4 | 0 | 1 | 17% | 0 | 0.81 |
+| coenzyme-a | bands|flow|2 | 154.1 | 21 | 5 | 1 | 0 | 41% | 3 | 1.55 |
+| coenzyme-a | bands|anat|2 | 155.8 | 21 | 5 | 1 | 0 | 52% | 3 | 1.55 |
+| coenzyme-a | bands|flow|4 | 167.1 | 13 | 7 | 3 | 2 | 30% | 7 | 0.65 |
+| coenzyme-a | bands|flow|3 | 167.8 | 19 | 4 | 2 | 1 | 29% | 8 | 0.88 |
+| coenzyme-a | spine|flow|4 | 170.9 | 22 | 7 | 0 | 0 | 30% | 0 | 0.6 |
+| coenzyme-a | bands|anat|4 | 176.7 | 17 | 7 | 3 | 2 | 32% | 7 | 0.65 |
+| coenzyme-a | bands|anat|3 | 183.0 | 25 | 4 | 2 | 1 | 33% | 8 | 0.88 |
+| sour-taste | bands|flow|1 **auto** | 35.9 | 0 | 0 | 0 | 0 | 38% | 0 | 1.61 |
+| sour-taste | bands|anat|1 | 35.9 | 0 | 0 | 0 | 0 | 38% | 0 | 1.61 |
+| sour-taste | cell|flow|1 | 46.1 | 1 | 0 | 0 | 0 | 28% | 0 | 1.08 |
+| sour-taste | spine|flow|1 | 69.2 | 11 | 0 | 0 | 0 | 33% | 0 | 0.67 |
+| sour-taste | bands|flow|4 | 77.9 | 0 | 0 | 6 | 0 | 50% | 0 | 0.35 |
+| sour-taste | bands|anat|4 | 77.9 | 0 | 0 | 6 | 0 | 50% | 0 | 0.35 |
+| sour-taste | bands|flow|2 | 79.3 | 3 | 0 | 4 | 0 | 29% | 0 | 0.61 |
+| sour-taste | bands|anat|2 | 79.3 | 3 | 0 | 4 | 0 | 29% | 0 | 0.61 |
+| sour-taste | bands|flow|3 | 85.2 | 4 | 0 | 5 | 0 | 38% | 0 | 0.44 |
+| sour-taste | bands|anat|3 | 85.2 | 4 | 0 | 5 | 0 | 38% | 0 | 0.44 |
+| sour-taste | spine|flow|2 | 204.6 | 34 | 0 | 0 | 0 | 17% | 0 | 0.34 |
+| sour-taste | spine|flow|3 | 274.9 | 40 | 0 | 0 | 0 | 17% | 0 | 0.17 |
+| sour-taste | spine|flow|4 | 274.9 | 40 | 0 | 0 | 0 | 17% | 0 | 0.17 |
+| furochromone | cell|flow|1 **auto** | 65.9 | 8 | 0 | 0 | 0 | 43% | 0 | 3.42 |
+| furochromone | spine|flow|1 | 70.1 | 11 | 0 | 0 | 0 | 40% | 0 | 3.27 |
+| furochromone | bands|flow|1 | 78.7 | 8 | 0 | 0 | 0 | 52% | 0 | 3.87 |
+| furochromone | bands|anat|1 | 78.7 | 8 | 0 | 0 | 0 | 52% | 0 | 3.87 |
+| furochromone | bands|flow|2 | 101.5 | 7 | 6 | 1 | 0 | 43% | 2 | 1.35 |
+| furochromone | bands|anat|2 | 101.5 | 7 | 6 | 1 | 0 | 43% | 2 | 1.35 |
+| furochromone | spine|flow|2 | 108.3 | 14 | 6 | 0 | 0 | 34% | 0 | 1.24 |
+| furochromone | spine|flow|3 | 115.2 | 17 | 3 | 0 | 0 | 26% | 0 | 0.64 |
+| furochromone | bands|flow|3 | 115.8 | 11 | 3 | 2 | 0 | 58% | 6 | 0.71 |
+| furochromone | bands|anat|3 | 115.8 | 11 | 3 | 2 | 0 | 58% | 6 | 0.71 |
+| furochromone | spine|flow|4 | 161.5 | 21 | 6 | 0 | 1 | 31% | 0 | 0.42 |
+| furochromone | bands|flow|4 | 174.5 | 17 | 6 | 3 | 0 | 44% | 10 | 0.48 |
+| furochromone | bands|anat|4 | 174.5 | 17 | 6 | 3 | 0 | 44% | 10 | 0.48 |
+| ent-item6 | bands|flow|1 **auto** | 57.0 | 5 | 0 | 0 | 0 | 54% | 0 | 3.21 |
+| ent-item6 | cell|flow|1 | 58.2 | 6 | 0 | 0 | 0 | 64% | 0 | 2.55 |
+| ent-item6 | bands|anat|1 | 59.3 | 6 | 0 | 0 | 0 | 46% | 0 | 3.21 |
+| ent-item6 | spine|flow|1 | 102.0 | 12 | 0 | 0 | 1 | 48% | 0 | 4.06 |
+| ent-item6 | spine|flow|3 | 110.4 | 14 | 4 | 0 | 0 | 0% | 0 | 0.83 |
+| ent-item6 | spine|flow|2 | 117.5 | 16 | 3 | 0 | 1 | 11% | 0 | 1.39 |
+| ent-item6 | bands|flow|2 | 124.2 | 7 | 6 | 3 | 0 | 47% | 3 | 1.0 |
+| ent-item6 | bands|anat|2 | 130.4 | 9 | 6 | 3 | 0 | 47% | 3 | 1.0 |
+| ent-item6 | spine|flow|4 | 133.4 | 15 | 4 | 0 | 0 | 25% | 0 | 0.53 |
+| ent-item6 | bands|anat|3 | 152.9 | 14 | 5 | 4 | 0 | 52% | 6 | 0.6 |
+| ent-item6 | bands|anat|4 | 153.9 | 13 | 5 | 5 | 0 | 52% | 7 | 0.44 |
+| ent-item6 | bands|flow|4 | 155.8 | 12 | 5 | 5 | 0 | 54% | 7 | 0.44 |
+| ent-item6 | bands|flow|3 | 156.7 | 13 | 5 | 4 | 0 | 54% | 6 | 0.6 |

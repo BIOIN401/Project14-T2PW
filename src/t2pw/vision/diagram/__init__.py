@@ -1,5 +1,6 @@
 """Pathway diagram from a PWML IR dict. Moved as-is from the v2 prototype (render.py); screenshots and the batch/page
 drivers are not part of the package."""
+import math
 import re
 from html import escape as _esc
 from importlib import resources
@@ -16,32 +17,42 @@ def _css():
 
 
 STYLES = ("bands", "cell", "spine")
+WIDE, WIDE_COST = 3000, 0.04  # D6: a drawing wider than WIDE px is read by scrolling; each px over costs this much score
 BIG = 150  # molecule drawings; above this only the auto-picked style (and its wraps) is rendered: each candidate costs a
 # full route plus an O(texts^2) score, so a very large pathway would take ten times as long for a small gain
 
 
-def _draw(ir, style=None, ident="b"):
-    """Best of several (DRAW-RENDERER): every style (or the one asked for), unwrapped and wrapped into the tier counts
-    that bring the drawing near 2.5:1, scored by the readability gate; the lowest score wins (ties: the old auto-pick
-    first). Deterministic: same IR, same drawing."""
+def candidates(ir, style=None, ident="b"):
+    """Every drawing _draw ranks: (style, order, tiers, svg, model, layout, svg metrics, score). For each style and band
+    order the UNWRAPPED drawing (tiers=1) is always a candidate; wrapped ones (2..6 tiers, bands and spine only) are
+    added next to it when it is wider than 2.5:1. A wrap never replaces the unwrapped drawing, it competes with it."""
     from t2pw.vision.checks.layout_metrics import layout_score, svg_layout_metrics
     k = _R.metrics(ir)
     first = _R.pick_style(k)[0]
     big = k["n_nodes"] > BIG
     styles = [style] if style else [first] if big else [first] + [s for s in STYLES if s != first]
-    best = None
     for s, order in [(s, o) for s in styles for o in (("flow", "anat") if s == "bands" and not big else ("flow",))]:
         tiers = [1]
         while tiers:
             t = tiers.pop(0)
             svg, m, lay = _R.render(ir, s, ident, tiers=t, order=order)
+            if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
+                break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
-            sc = layout_score(q)
-            if best is None or sc < best[0]:
-                best = (sc, s, svg, m, lay)
-            if t == 1 and s != "cell" and (q["aspect_ratio"] or 0) > 2.5:
-                r = (q["aspect_ratio"] / 2.5) ** 0.5
-                tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1))})
+            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE)
+            if t == 1 and s != "cell" and ((q["aspect_ratio"] or 0) > 2.5 or lay["W"] > WIDE):
+                r = ((q["aspect_ratio"] or 0) / 2.5) ** 0.5
+                tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1)), min(6, max(2, math.ceil(lay["W"] / WIDE)))})
+
+
+def _draw(ir, style=None, ident="b"):
+    """Best of several (DRAW-RENDERER): every style (or the one asked for), unwrapped and wrapped, scored by the
+    readability gate (layout_metrics.layout_score, weights in SCORE_W); the lowest score wins (ties: the old auto-pick
+    first). Deterministic: same IR, same drawing."""
+    best = None
+    for s, order, t, svg, m, lay, q, sc in candidates(ir, style, ident):
+        if best is None or sc < best[0]:
+            best = (sc, s, svg, m, lay)
     return best[1:]
 
 

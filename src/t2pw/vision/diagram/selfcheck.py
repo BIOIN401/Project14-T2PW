@@ -16,11 +16,17 @@ def _ref(x):
     return f'{x["entity_type"]}:{x["entity_key"]}'
 
 
+NOT_STATED = "location unknown"  # the renderer's name for a state with no place (render.NOT_STATED)
+# spellings of the cell interior: never an organelle (render.SYNONYM_FAMILY, cytoplasm members)
+CYTOPLASM = {"cytoplasm", "cytosol", "intracellular", "cytoplasmic", "intracellular space"}
+
+
 def comp_names(ir):
     loc = {l["key"]: l["name"] for l in ir.get("subcellular_locations", [])}
     out = {}
     for s in ir.get("biological_states", []):
-        out[s["key"]] = "unplaced (auto state)" if s["name"].startswith("__auto") else loc.get(s.get("subcellular_location_key"), s["name"])
+        k = s.get("subcellular_location_key")
+        out[s["key"]] = NOT_STATED if s["name"].startswith("__auto") and k not in loc else loc.get(k, s["name"])
     return out
 
 
@@ -80,7 +86,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             continue
         tag, el = hit
         merged.setdefault(tag, []).append(r)
-        comp = cn.get(r.get("biological_state_key"), "unplaced (no state)")
+        comp = cn.get(r.get("biological_state_key"), NOT_STATED)
         for x in r["left"]:
             need(tag, "sub", _ref(x), comp, f'reaction {r["key"]} substrate')
         for x in r["right"]:
@@ -102,10 +108,15 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             continue
         tag, el = hit
         for x in t.get("transport_elements", []):
-            ca = cn.get(x.get("left_biological_state_key"), "unplaced (no state)")
-            cb = cn.get(x.get("right_biological_state_key"), "unplaced (no state)")
+            ca = cn.get(x.get("left_biological_state_key"), NOT_STATED)
+            cb = cn.get(x.get("right_biological_state_key"), NOT_STATED)
             need(tag, "xin", _ref(x), ca, f'transport {t["key"]} cargo (from)')
             need(tag, "xout", _ref(x), cb, f'transport {t["key"]} cargo (to)')
+        ends = {cn.get(x.get(f), NOT_STATED) for x in t.get("transport_elements", [])
+                for f in ("left_biological_state_key", "right_biological_state_key")}
+        mem = el.get("data-mem")  # the membrane the junction is drawn in; absent for a plain crossing
+        if mem and mem not in ends:
+            issues.append(f'{label}: transport {t["key"]} drawn in membrane {mem!r}, which is not named for either end')
         for x in t.get("transporters", []):
             if _ref(x) not in pe.get((tag, "cat"), []):
                 issues.append(f'{label}: transport {t["key"]} transporter {_ref(x)} not drawn')
@@ -139,9 +150,12 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     for it in P.get("interactions", []):
         if label == "full" or it["key"] not in hidden_keys:
             used.add(it.get("biological_state_key"))
+    for g in view.iter():
+        if g.get("data-role") == "organelle" and re.sub(r"\s+", " ", (g.get("data-comp") or "").strip().lower()) in CYTOPLASM:
+            issues.append(f'{label}: {g.get("data-comp")!r} is the cell interior but is drawn as an organelle')
     texts = {t.strip() for t in view.itertext() if t.strip()}
     for s in used:
-        name = cn.get(s, "unplaced (no state)")
+        name = cn.get(s, NOT_STATED)
         if name not in node_comps and not any(name == (g.get("data-comp") or "") for g in view.iter(NS + "g")):
             issues.append(f"{label}: compartment {name!r} (state {s}) not represented")
 
