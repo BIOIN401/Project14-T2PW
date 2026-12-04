@@ -79,3 +79,82 @@ pathway where the pick still disagrees with my eye). Before/after pairs: `C:/t/v
 1. **coenzyme-a: spine (13 crossings, compartments as captions) or bands (18 crossings, compartments as rows)?** My eye says bands; the numbers say spine by 8 points. Option A: add a "compartment shown only by caption" penalty for the spine style when a pathway has transports (a style-level term, about 10 points; costs: it will also disfavour the spine on pathways where it is the best picture, e.g. single-compartment ones, so it must be gated on transport count). Option B: accept the miss (8/9 meets the target). Cost of A: one more weight to re-tune in phase 2.
 2. **Is 4.7:1 acceptable for chlorophyll?** Unwrapped is easier to follow in direction but needs scrolling. If you want a width cap, R5's wrap (with a visible connector instead of an implicit snake) is the real fix; I did not widen the gate.
 3. Ties (enterobactin, ent-item6, cell vs bands): I counted either as a match. If you want cell for every bacterial envelope pathway, say so and I will weight the "membrane inside the cell" structure.
+
+
+---
+
+# Phase 2: rebased onto the integration tip, re-tuned, judged per pathway
+
+Rebased `vis/r2-auto` onto `origin/vis/render-1203` (4d8a7e33: VIS-28 crossings, VIS-27 side molecules, VIS-29a compaction, VIS-25 labels).
+Code commits: `de2adfd1` (three render nits, below), `ee62dc35` (weight), phase 1 code `e40edb6b` (rebased). Phase 1 sha pin: unchanged
+(the pin fixture has no no-op transport and the choice code does not change its drawing).
+
+## Rebase conflict
+One conflict, `src/t2pw/vision/diagram/__init__.py`, the ranking loop. VIS-29a added `WIDE_COST` to the score and a second wrap trigger
+(`W > WIDE`, third tier count `ceil(W/WIDE)`); phase 1 turned the loop into the `candidates()` generator. Resolved by keeping VIS-29a exactly
+as it was inside `candidates()`: the yielded score is `layout_score(q) + WIDE_COST * max(0, W - WIDE)`, and the wrap trigger and tier set are VIS-29a's.
+Phase 1 extra score terms stay in `layout_score` / `SCORE_W`. The unwrapped drawing of every style is still always offered.
+
+## What changed in phase 2
+- `SCORE_W["repeated_captions"]` 1 -> 5 (one number, in the one table). After the VIS-25/27/28/29a drawings, the spine style still won ceramide
+  (81.3 vs bands 82.0) and sour-taste (38.4 vs bands 47.9) by a few points although it only names the compartment as small captions under 6 and 4 nodes.
+  With weight 5 the pick is the same for every weight from 4 to 6 (checked offline over all 117 candidates per pathway with `p2-tune.py`), so it is not on a knife edge.
+- No other weight moved. Targets held: crossings 32 (cap 34), backward 4 (cap 4), overlaps 1/36, selfcheck 36/36.
+
+## Eye picks, reason, auto pick (all 4 PNGs of all 9 looked at, vis26-rb = rebased tree with phase 1 weights; vis26-2 = final)
+| pathway | eye pick | why it is easiest to follow | auto before (vis26-rb) | auto now (vis26-2) | match |
+|---|---|---|---|---|---|
+| menaquinone | bands | the chain runs left to right in the intracellular row, cytoplasm above and extracellular below, one transport line drops out; cell has the same chain but the T2 line cuts across it; spine tangles the catalysts | bands, 1 cross | bands, 1 cross | yes |
+| enterobactin | cell | envelope shown as a box, import on the left and export on the right, 4 crossings; bands has a product arrow pointing back up to the left (ferric complex); spine is a knot at R4/R6 | cell, 4 | cell, 4 | yes |
+| lipid-a | bands | the only style where each of the many membrane leaflets is a labelled row; cell repeats ten empty membrane rows, spine is a 27-crossing tangle. Still tall and sparse (63 % empty) | bands, 12 | bands, 12 | yes |
+| ceramide | bands | five stacked compartments (ER, ER to Golgi, Golgi, lysosome, medial Golgi): every step visibly sits in its compartment and the one transport (T1) is a single drop. Spine hides the compartment in captions and sends T1 around the whole figure; cell is 4.8:1 | spine (wrapped 2 tiers), 2 cross, 1 back | bands, 2 cross, 3 back | yes (was no) |
+| chlorophyll | bands unwrapped | plastid, etioplast and thylakoid rows, one reading direction, 1 crossing; 4267 px wide (R5 wrap is the proper fix for width). Spine is as wide and shows the compartment only as captions | bands, 1 | bands, 1 | yes |
+| coenzyme-a | spine | after VIS-25 the main chain is one straight row with 3 crossings and the few outside items captioned; bands needs 10 crossings and a tangle in the cytoplasm row, cell the same | spine, 3 | spine, 3 | yes |
+| sour-taste | bands | seven compartments as rows; each transport is a vertical line from its source row to its target row and the caption names from and to. Spine is a stack of unrelated rows, cell crosses its own boxes | spine, 2 cross | bands, 2 cross | yes (was no) |
+| furochromone | bands | one compartment, one labelled row, main chain straight; cell repeats the title "cell" twice inside the box; spine is the same picture without a place label | bands, 5 | bands, 5 | yes |
+| ent-item6 | cell | same layout as enterobactin, fewer long lines than bands | cell, 2 | cell, 2 | yes |
+
+Auto matches the eye on **9 of 9** (7 of 9 before the weight change). Per-pathway candidate scores (all styles, orders and 1..4 tiers, final weights) are
+recomputed by `docs/webserver/evidence/VIS-26/p2-tune.py` from `p2-enum.json` (produced by `p2-enum.py`). The two pathways that moved:
+
+| pathway | candidate | before (rcap 1) | after (rcap 5) |
+|---|---|---|---|
+| ceramide | spine/flow/2 (6 captions) | 81.27 | 105.27 |
+| ceramide | bands/flow/1 | 81.97 | 81.97 |
+| sour-taste | spine/flow/1 (4 captions) | 38.43 | 54.43 |
+| sour-taste | bands/flow/1 | 47.90 | 47.90 |
+Lipid-a and chlorophyll are "big" (more than 150 nodes), so only their first style (bands) is offered; the tune script lists the other styles for information only.
+
+## Totals, vis25-4 (integration tip) -> vis26-2, auto style (`p2-table-vs-vis25-4.md`; vs base1203 in `p2-table-vs-base1203.md`)
+| metric | base1203 | vis25-4 | vis26-2 |
+|---|---|---|---|
+| crossings | 70 | 32 | 32 |
+| backward product arrows | 24/118 | 4/118 | 4/118 |
+| node overlaps | 1/36 | 1/36 | 1/36 |
+| selfcheck | 36/36 | 36/36 | 36/36 |
+| empty-cell share (mean) | 50.8 % | 55.2 % | 57.1 % |
+| jargon / truncated | 14 / 6 | 0 / 0 | 0 / 0 |
+| currency on main row | 2 | 1 | 1 |
+
+Backward arrows stay at 4 (ceramide 3, lipid-a 1), not 0. Ceramide R10/R14 return sphingomyelin breakdown to ceramide in the ER: that cycle is in the data, and the only
+0-backward ceramide drawings are 3 to 4 tier wraps with 15 to 24 crossings (far above the cap of 34 in total). So the cycle is drawn back inside the ER band, as a cycle.
+The ceramide pick costs two more backward arrows than the spine did (1 -> 3) and the empty share rose 1.9 points; both are the price of showing every compartment as a row.
+
+## The three render nits (code commit `de2adfd1`)
+a. `draw_view` now computes the D14 no-op loop points and caption box first and appends them (loop segments padded 3 px, caption box) to `rects` before `route_edges`, so other lines route around them. Test: `test_noop_loop_and_caption_are_router_obstacles`.
+b. The no-op caption pill is moved up or down (offsets 0, -18, -36, +18, +36, -54 px) to the first spot that overlaps no node box or text. In sour-taste cell the T5 chip is now readable (looked at the PNG). Same function, same test.
+c. Cell view `grp()` counts named cell types over every compartment, exactly like `eff_group`. Test: `test_cell_view_counts_cell_types_like_eff_group` (an untyped nucleus no longer joins "Type A" when an outside place names "Type B").
+Side effect to know: routing around the loop adds one crossing to sour-taste spine (2 -> 3) and two to sour-taste cell (3 -> 5); neither is the auto pick, so auto totals are unchanged.
+
+## Tests
+Focused `tests/test_vision_diagram.py tests/test_vision_layout.py tests/test_vision_labels.py tests/test_vision_view.py tests/test_vision_side.py` on the clean committed tree (HEAD `ee62dc35`):
+**75 passed, BW_EXIT=0**, log `C:/t/vis-runs/logs/vis26-p2-a3.log` (earlier runs a1, a2 identical). Fatal ruff clean on every changed file.
+
+## What failed / dead ends
+- My first attempt to edit the tree while the baseline redraw (vis26-rb) was still queued would have mixed code; I stashed the edits until it finished.
+- Raising crossings or backward weights did not help ceramide and sour-taste (spine and bands move together); only the caption term separates them.
+- Offline tuning ignored the BIG-pathway style gate at first (it showed a 3-tier chlorophyll as best); the real tree offers only bands/flow for big pathways and picks unwrapped, as the kit redraw confirms.
+
+## Open questions for the PO
+1. **Ceramide: show the cycle with 3 backward arrows (bands) or the 1-backward spine?** My eye says bands (every compartment is a visible row). Option A: keep bands (now). Option B: raise `backward_products` to about 12, which flips ceramide back to the spine (costs: spine hides the compartments and sends T1 around the figure). Cost of A: two more arrows pointing left on one pathway.
+2. **Chlorophyll is 4267 px wide.** Unchanged since phase 1; R5 wrap with a visible connector is the real fix, not another weight.
