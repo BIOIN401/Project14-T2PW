@@ -4,9 +4,10 @@
 IR (entities keyed ``cmp_N/prot_N/pc_N`` in payload order, states, locations, reactions, transports, interactions, the
 pathway name), but needs no database id, no pathway id and no PWML export: a payload the PWML exporter refuses still draws.
 
-What it does NOT do (phase 1b ports these four IR rules; until then a PWML IR, when there is one, stays the drawing source):
-a generated "X complex" for an enzyme stated as a bare protein, the PathBank create-default renames of locations, the
-activator/inhibitor modifier interactions of a reaction, and the withheld-interaction marking.
+This is the only drawing source (VIS-37 phase 1b): the drawing is ours and carries no PWML convention. It does not
+generate an "X complex" for an enzyme stated as a bare protein and does not rename locations the way PathBank create
+defaults do. Places come from ``vision.locations`` (tissue > cell type > subcellular location; spelling variants merged and
+listed in ``location_merges``).
 
 Same-name rows fold: the first row of a ``pwml.ir._norm`` group survives, as in the IR, and each later row folds into it.
 Every fold is listed in ``report["merged_named_rows"]`` and in ``dup_rows`` on the survivor, and the node says so. Folded rows
@@ -19,6 +20,7 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from t2pw.pwml.ir import _norm  # the reference key the quarantine and the IR use
+from t2pw.vision import locations as L
 
 # (payload bucket, entity_type, key prefix): the IR's entity order, which is also its tie-break for an unqualified name
 KINDS = (("compounds", "compound", "cmp"), ("proteins", "protein", "prot"), ("nucleic_acids", "nucleic_acid", "na"),
@@ -157,18 +159,21 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         return cands[0]
 
     # --- locations, cell types, states ----------------------------------------------------------------------------
+    # One location model (vision.locations): a state's place is tissue > cell type > subcellular location, and spellings that
+    # differ only in case, spacing or singular / plural are one term. Each merge is listed, like the row folds.
+    reg = L.Registry().scan(kept)
     comp: Dict[str, Dict[str, dict]] = {"subcellular_locations": {}, "cell_types": {}}
-    for bucket, prefix in (("subcellular_locations", "scl"), ("cell_types", "ct")):
+    for bucket, prefix, kind in (("subcellular_locations", "scl", "location"), ("cell_types", "ct", "cell type")):
         for row in _list(entities.get(bucket)):
-            name = _c(row.get("name")) if isinstance(row, dict) else ""
-            if name and _norm(name) not in comp[bucket]:
+            name = reg.name(kind, row.get("name")) if isinstance(row, dict) else ""
+            if name and L.fold(name) not in comp[bucket]:
                 rec = {"key": "%s_%d" % (prefix, len(dm[bucket]) + 1), "name": name}
                 dm[bucket].append(rec)
                 for al in [name, *_list(row.get("aliases"))]:
-                    comp[bucket].setdefault(_norm(al), rec)
+                    comp[bucket].setdefault(L.fold(al), rec)
 
     def component(bucket: str, value: Any, prefix: str) -> Optional[str]:
-        n = _norm(value)
+        n = L.fold(value)
         if not n:
             return None
         if n not in comp[bucket]:  # a state names a place the entity list does not: draw it under its own name
@@ -183,12 +188,13 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     by_loc: Dict[str, set] = {}
     for i, raw in enumerate(raw_states):
         name = _c(raw.get("name")) or "State %d" % (i + 1)
-        loc_text = raw.get("subcellular_location") or raw.get("subcellular-location") or raw.get("compartment") or raw.get("compartment_canonical")
-        lk = component("subcellular_locations", loc_text, "scl")
-        if not lk and _norm(name) in comp["subcellular_locations"]:
-            lk = comp["subcellular_locations"][_norm(name)]["key"]
+        loc_text = L.sub_text(raw)
+        pl = reg.place(raw)
+        lk = component("subcellular_locations", pl.draw_loc if pl else "", "scl")
+        if not lk and L.fold(name) in comp["subcellular_locations"]:
+            lk = comp["subcellular_locations"][L.fold(name)]["key"]
         st = {"key": "bs_%d" % (i + 1), "name": name, "subcellular_location_key": lk,
-              "cell_type_key": component("cell_types", raw.get("cell_type"), "ct")}
+              "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else ""}
         dm["biological_states"].append(st)
         earlier = state_by_name.get(_norm(name))
         if not (earlier and all(earlier[c] == st[c] for c in ("subcellular_location_key", "cell_type_key"))):
@@ -301,4 +307,5 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         rec.pop("_ids", None)
         rec.pop("_diff", None)
     dm["folded_rows"] = report["merged_named_rows"]
+    dm["location_merges"] = report["location_merges"] = reg.merges()
     return dm, report

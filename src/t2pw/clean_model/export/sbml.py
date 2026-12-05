@@ -213,7 +213,7 @@ class _Exporter:
         self.omissions: List[Dict[str, Any]] = []
         self.sentinel_names: set = set()  # names of flagged Unknown objects: never an entity, however referenced
         self.sentinel_refs: Dict[str, int] = {}
-        self.sloc = {_str(s.name): _str(s.location) for s in (model.states or []) if _str(s.name) and _str(s.location)}
+        self._places()  # VIS-37: a state's place is tissue > cell type > subcellular location (vision.locations)
         self.state_ctx = {_str(s.name): s for s in (model.states or []) if _str(s.name)}
         self.layer = {k: list((model.db_layer or {}).get(k) or []) for k in ("items", "suggestions", "conflicts", "refused")}
         self._compartments()  # before _entities: placement keys are canonical (merged) compartment keys
@@ -242,14 +242,21 @@ class _Exporter:
         self.ents: List[_Ent] = []
         self.by_name: Dict[str, _Ent] = {}
         self.by_fold: Dict[str, _Ent] = {}
-        seen = set()
+        seen: Dict[Tuple[str, str], _Ent] = {}
         for e in raw:
             k = (e.kind, _lkey(e.name))
-            if k in seen:  # VIS-37: a second row of one (kind, name) is the same entity (lookups already return the first): not its own entity or "unused" entry
+            if k in seen:  # VIS-37: a second row of one (kind, name) is the same entity: not its own entity or "unused" entry ...
+                a, b = self._row_ids(seen[k]), self._row_ids(e)
+                if not (any(x in b and b[x] != v for x, v in a.items()) or any(x in a and a[x] != v for x, v in b.items())):
+                    self.omissions.append({"kind": e.kind, "name": e.name, "source": "sbml_export",
+                                           "reason": "row repeats the name of an earlier row of the same kind; the two rows are one entity (the first is kept)"})
+                    continue
+                # ... unless the two rows carry different ids: then it stays its own, visible entity (as before) and both id sets are named
                 self.omissions.append({"kind": e.kind, "name": e.name, "source": "sbml_export",
-                                       "reason": "row repeats the name of an earlier row of the same kind; the two rows are one entity (the first is kept)"})
-                continue
-            seen.add(k)
+                                       "reason": "row repeats the name of an earlier row of the same kind but with different ids; kept as its own entity. ids of the earlier row: %s; ids of this row: %s" % (
+                                           json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True))})
+            else:
+                seen[k] = e
             self._register(e)
         self.placed: Dict[int, List[str]] = {}  # entity n -> location keys in placement order
         for rows in self.m.placements.values():
@@ -261,6 +268,15 @@ class _Exporter:
                     ck = self.ck(loc)
                     if ck not in ks:
                         ks.append(ck)
+
+    @staticmethod
+    def _row_ids(e: _Ent) -> Dict[str, str]:
+        """The database ids a row states (the drawing model's rule for 'different ids')."""
+        from t2pw.vision.drawing_model import _ids
+        raw = e.obj.to_raw()
+        ids = _ids(raw)
+        ids.update({k: str(raw[k]) for k in e.obj.IDS if raw.get(k) not in (None, "")})
+        return ids
 
     def _register(self, e: _Ent) -> None:
         e.n = len(self.ents) + 1
@@ -281,6 +297,36 @@ class _Exporter:
             self._register(e)
         return e
 
+    def _places(self) -> None:
+        """VIS-37 one location model. ``sloc``: state name -> the name of its place (a tissue, a cell type, an organelle of a cell
+        type, or a plain subcellular location), so two cell types never share one cytosol and a transport between two tissues
+        joins two compartments. ``self.place_of``: place name key -> Place. A payload with no tissue and no cell type gets the
+        subcellular locations it always had (spelling variants of one term merged)."""
+        from t2pw.vision import locations as L
+        ex = self.m.extras.get("entities") if isinstance(self.m.extras.get("entities"), dict) else {}
+        states = [{"name": _str(s.name), "tissue": _str(s.tissue), "cell_type": _str(s.cell_type), "subcellular_location": _str(s.location)}
+                  for s in (self.m.states or []) if _str(s.name)]
+        self.reg = L.Registry().scan({"biological_states": states, "entities": {
+            "tissues": ex.get("tissues"), "cell_types": ex.get("cell_types"),
+            "subcellular_locations": [{"name": _str(lo.name)} for lo in self.m.locations or []]}})
+        self.sloc, self.place_of, self.parent_of = {}, {}, {}
+        for s in states:
+            pl = self.reg.place(s)
+            if pl is not None:
+                self.sloc[s["name"]] = pl.name
+                self.place_of.setdefault(_lkey(pl.name), pl)
+                while pl is not None:  # the chain of places the data names: organelle > cell type > tissue
+                    up = self.reg.parent(pl)
+                    if up is None or _lkey(pl.name) in self.parent_of:
+                        break
+                    self.parent_of[_lkey(pl.name)] = up.name
+                    self.place_of.setdefault(_lkey(up.name), up)
+                    pl = up
+
+    def _at(self, f: Any, state: Any) -> Optional[str]:
+        """A reaction side's or transport end's location: the place of the state it was derived from, else the field itself."""
+        return self.sloc.get(_str(state)) or _str(f)
+
     # compartments ---------------------------------------------------------------------------------------------
     def _compartments(self) -> None:
         names: Dict[str, str] = {}
@@ -290,25 +336,30 @@ class _Exporter:
                 names.setdefault(_lkey(n), re.sub(r"\s+", " ", n).strip())
 
         for lo in self.m.locations or []:
-            seen(_str(lo.name))
+            seen(self.reg.name("location", _str(lo.name)))  # spelling variants of one location are one name
             seen(_str(lo.parent))
-        for v in self.sloc.values():
+        for v in list(self.sloc.values()) + list(self.parent_of.values()):
             seen(v)
         for rx in self.m.reactions or []:
             for r in (rx.reactants or []) + (rx.products or []):
-                seen(_str(r.location))
+                seen(self._at(r.location, rx.state))
         for t in self.m.transports or []:
-            seen(_str(t.from_location))
-            seen(_str(t.to_location))
+            seen(self._at(t.from_location, t.from_state))
+            seen(self._at(t.to_location, t.to_state))
         # VIS-30 rule 4: spellings of one place merge, by the renderer's own tables (SYNONYM_FAMILY, order-free name_tokens).
         # Not display_family's membrane branch: that would join the two leaflets of a membrane, which are different places.
+        # VIS-37: an organelle of a cell type merges only with the same cell type's organelle ("cytosol" / "cytoplasm" of one cell type).
         from t2pw.vision.diagram.render import display_family
-        moves = {frozenset((_lkey(_str(t.from_location)), _lkey(_str(t.to_location)))) for t in self.m.transports or []
-                 if _str(t.from_location) and _str(t.to_location)}  # a transport's two sides are two places: never one compartment
+        ends = [(self._at(t.from_location, t.from_state), self._at(t.to_location, t.to_state)) for t in self.m.transports or []]
+        moves = {frozenset((_lkey(a), _lkey(b))) for a, b in ends if a and b}  # a transport's two sides are two places: never one compartment
         groups: Dict[Any, List[str]] = {}
         for k, n in names.items():  # insertion order = first seen in the data
-            fam = display_family(n, None)
+            pl = self.place_of.get(k)
+            sub_of_ct = pl is not None and pl.level == "sub" and pl.cell_type
+            fam = display_family(pl.sub if sub_of_ct else n, None)
             gk = fam if fam[1] else ("raw", k)  # no a-z0-9 token (non-ASCII name): never merged
+            if sub_of_ct and fam[1]:
+                gk = (_lkey(pl.cell_type), fam)
             if any(frozenset((x, k)) in moves for x in groups.get(gk, ())):
                 gk = ("apart", k)
             groups.setdefault(gk, []).append(k)
@@ -322,9 +373,9 @@ class _Exporter:
             while cid in used or cid == UNSPEC_ID:
                 cid, i = "%s_%d" % (base, i), i + 1
             used.add(cid)
-            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": [names[x] for x in ks[1:]]}
+            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": [names[x] for x in ks[1:]], "members": ks}
         for lo in self.m.locations or []:
-            n = _str(lo.name)
+            n = self.reg.name("location", _str(lo.name))
             if n:
                 self.comps[self.ck(n)]["objs"].append(lo)  # every spelling's record; the first is primary
 
@@ -457,6 +508,17 @@ class _Exporter:
         if ctx:
             paras.append("Context stated for this location: " + "; ".join(ctx) + ".")
         ids, extra, more = _Ids(), [], []
+        pl = next((self.place_of[x] for x in c["members"] if x in self.place_of), None)
+        if pl is not None and (pl.level in ("tissue", "cell_type") or pl.cell_type):  # VIS-37: the place the states name, tissue > cell type > subcellular location
+            paras.append("Place: %s." % " > ".join(x for x in ([pl.tissue] if pl.level == "tissue" else [pl.cell_type, pl.sub]) if x))
+        for mg in self.reg.merges():  # a term written more than one way is one term here; each spelling is listed
+            if pl is not None and mg["kept"] in (pl.tissue, pl.cell_type, pl.sub):
+                paras.append("The %s %s is written in the source as %s. These spellings differ only in case, spacing or singular / plural and are one term here." % (
+                    mg["kind"], mg["kept"], "; ".join(mg["merged"])))
+        up = next((self.parent_of[x] for x in c["members"] if x in self.parent_of), None)
+        if up and self.ck(up) in self.comps and self.ck(up) != k:
+            more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(up)]["id"]))
+            extra.append(El("t2pw:parent", {"label": "inferred", "source": "tissue > cell type > subcellular location of the biological states"}, text=up))
         kinds: set = set()
         for nm in dict.fromkeys(_str(lo.name) for lo in los if _str(lo.name)):  # layer items are filed under the record's own name
             extra += self.layer_elems("location", nm)
@@ -589,7 +651,8 @@ class _Exporter:
                 if e is None or ("unknown_sentinel" in (e.obj.flags if e.obj is not None else [])):
                     paras.append("A participant was named only as Unknown or not at all; it is not written.")
                     continue
-                lk = _lkey(ref.location.value) if _val(ref.location) else (_lkey(hint) if hint else None)
+                at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
+                lk = _lkey(at) if at else None
                 els.append(self._spref("speciesReference", self.sp(e, lk if lk else self.pick(e, None)), ref))
             parts[tag] = els
         mods, seen = [], set()
@@ -630,7 +693,7 @@ class _Exporter:
         if cargo is None:
             self.omissions.append({"kind": "transport", "name": name, "reason": "no cargo stated", "source": "sbml_export"})
             return None
-        fr, to = _str(t.from_location), _str(t.to_location)
+        fr, to = self._at(t.from_location, t.from_state), self._at(t.to_location, t.to_state)
         paras = []
         if _str(t.evidence):
             paras.append('Evidence: "%s"' % _str(t.evidence))

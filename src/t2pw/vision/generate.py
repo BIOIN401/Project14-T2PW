@@ -2,8 +2,8 @@
 
 ``generate(big, scope, fmt)`` builds ``view(big, scope)`` once. PWML is exported with the production path the
 replays use (``service.postpipeline.run_pwml_export``, layout v2, offline); the PWML IR that export returns is
-what the SVG/HTML diagram and the SBGN coordinates use, so the formats cannot disagree. Pure over its inputs:
-no DB, no network, no LLM.
+what the SBGN coordinates use. The SVG/HTML diagram is drawn from the kept payload (``drawing_model``), and SBML draws its
+places from the same location model (``vision.locations``). Pure over its inputs: no DB, no network, no LLM.
 
     python -m t2pw.vision.generate <run_dir | big_payload.json> --scope paper|default|full|hops:N --fmt pwml --out f
 """
@@ -142,16 +142,17 @@ def _sbml(v: Dict[str, Any], meta: Dict[str, Any], run_dir=None) -> str:
     return sbml_text(build_from_payload(v, meta, run_dir))
 
 
-def _fallback_drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> str:
-    """SVG or HTML drawn from the kept payload (``drawing_model``) when PWML refused. The rows folded into one node are named
-    in a ``<metadata>`` element of the SVG (inside the page for html), so the drawing says what it merged."""
+def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> str:
+    """SVG or HTML drawn from the kept payload (``drawing_model``), the only drawing source. The rows folded into one node and
+    the place spellings drawn as one are named in a ``<metadata>`` element of the SVG (inside the page for html), so the
+    drawing says what it merged."""
     import html
     from t2pw.service.final_payload import effective_pathway_name
     from t2pw.vision import diagram
     from t2pw.vision.drawing_model import from_payload
     dm, rep = from_payload(kept_payload, effective_pathway_name(kept_payload, opts.get("pathway_name", "Generated Pathway")))
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
-    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"],
+    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"],
             "actors_not_proteins": rep["actors_not_proteins"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}
     tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
@@ -191,7 +192,7 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     Raises GenerateError, with the PWML export's own message, when "pwml" is asked and that export refuses the view. When the
     PWML exporter ALONE refused (``refusal.pwml_only_refusal``: PWML_IR_ codes, "PWML IR validation failed") the other formats
     are still built (VIS-37): SBML and KGML from the kept payload, SBGN uses the PWML IR only when PWML exported, and SVG/HTML
-    are drawn from the IR when PWML exported and from the kept payload (``drawing_model``) when not. Any other PWML-step
+    are always drawn from the kept payload (``drawing_model``), never from the PWML IR. Any other PWML-step
     refusal (quarantine, Stage-3 revalidation, controls changed, required-field gate, pre-freeze ...) raises for every
     format but json.
     """
@@ -244,12 +245,8 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         elif fmt == "sbgn":
             from t2pw.vision.export_sbgn import sbgn_text
             out = sbgn_text(kept(), ir=ir if xml is not None else None).encode("utf-8")  # the IR's coordinates only when PWML exported
-        else:
-            from t2pw.vision import diagram
-            if xml is not None:  # PWML exported: the drawing comes from its IR, as it always did
-                out = (diagram.render_svg(ir) if fmt == "svg" else diagram.render_html(ir)).encode("utf-8")
-            else:  # only the PWML exporter refused: the same drawing, from the kept payload
-                out = _fallback_drawing(kept(), fmt, opts).encode("utf-8")
+        else:  # the drawing is ours: always from the kept payload, never from the PWML IR
+            out = _drawing(kept(), fmt, opts).encode("utf-8")
     if hit is not None:
         cache.mkdir(parents=True, exist_ok=True)
         tmp = hit.with_name("%s.%d.tmp" % (hit.name, os.getpid()))

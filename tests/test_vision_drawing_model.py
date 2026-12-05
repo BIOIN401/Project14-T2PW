@@ -185,10 +185,16 @@ def test_a_folded_rows_synonym_resolves_a_name_and_an_enzyme_that_is_a_compound_
     assert [(a["role"], a["name"]) for a in rep["actors_not_proteins"]] == [("enzyme", "beta"), ("transporter", "gamma")]
 
 
-def test_exported_pwml_still_draws_from_its_ir_and_the_fallback_is_not_used(monkeypatch):
+def test_exported_pwml_draws_from_the_payload_too_the_ir_is_never_the_drawing_source(monkeypatch):
+    """VIS-37 phase 1b: one drawing source. Even when PWML exported, svg and html come from the payload adapter."""
     b = big()
-    monkeypatch.setattr(G, "_fallback_drawing", lambda *a: pytest.fail("the IR is the drawing source when PWML exported"))
-    assert gen(b, "svg").lstrip().startswith(b"<svg") and b"t2pw-drawing" not in gen(b, "svg")
+    assert gen(b, "pwml")  # PWML exported
+    seen = []
+    real = G._drawing
+    monkeypatch.setattr(G, "_drawing", lambda *a: seen.append(a[1]) or real(*a))
+    svg = gen(b, "svg")
+    gen(b, "html")
+    assert seen == ["svg", "html"] and svg.lstrip().startswith(b"<svg") and b"t2pw-drawing" in svg
 
 
 @pytest.mark.parametrize("dup,different", [({"mapped_ids": {}}, False), ({"db_id": 222222}, True)])

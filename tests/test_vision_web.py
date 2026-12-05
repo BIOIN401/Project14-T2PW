@@ -502,6 +502,10 @@ def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refuse
     sid = _failed_job(site, "pwml_export")
     page = site.client.get("/job/%s/0" % sid)
     assert 'hx-get="/job/%s/0/vision"' % sid in page.text
+    # the page itself: a PWML-only refusal is not shown as a failed run
+    for bad in ("Failed", "Could not build", "did not pass", "No PWML was produced", 'role="alert"'):
+        assert bad not in page.text, bad
+    assert "Drawing and files ready" in page.text
     panel = site.client.get("/job/%s/0/vision" % sid)
     assert "PWML: not available for this run" in panel.text and "PWML_IR_DUPLICATE_NAMED_ROW" in panel.text
     assert "download/pwml" not in panel.text and "No file for this view" not in panel.text, "no error banner"
@@ -513,6 +517,8 @@ def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refuse
 
 def test_a_run_that_failed_earlier_than_the_pwml_export_gets_no_panel(site):
     sid = _failed_job(site, "extraction")
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "Could not build this pathway" in page and "Failed" in page  # a real failure keeps its page
     assert site.client.get("/job/%s/0/vision" % sid).text == ""
     assert site.client.get("/job/%s/0/view" % sid).status_code == 404
 

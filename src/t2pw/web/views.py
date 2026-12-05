@@ -159,6 +159,8 @@ def _badge_for(item: Dict[str, Any]) -> Tuple[str, Optional[str]]:
         return "failed", "Diagnostic only"
     if res.get("status") == STATUS_PASS:
         return "done", None
+    if pwml_only_result(res):
+        return "done", "No PWML"
     if res.get("status") in (STATUS_FAIL, STATUS_TIMEOUT, STATUS_ERROR, STATUS_SCOPE_CONFLICT):
         return res["status"], None
     return "failed", None
@@ -300,6 +302,9 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
     elif res.get("status") == STATUS_PASS:
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
+    elif view["pwml_refused"]:  # VIS-37: only the PWML exporter refused; the drawing and the other formats are fine
+        view["headline"] = "Drawing and files ready"
+        view["detail"] = "No PWML file could be written for this run. The drawing and the other formats below are built from the same pathway data."
     else:
         view["failed"] = True
         view["headline"] = "Could not build this pathway"
@@ -325,6 +330,8 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         else:
             outcome = {"pass": "Passed", "fail": "Failed", "timeout": "Timed out",
                        "error": "Error", "scope_conflict": "Scope conflict"}.get(h["status"], "Ended")
+            if view["pwml_refused"] and h is history[-1] and h["status"] == STATUS_FAIL:
+                outcome = "Finished without PWML"
             if h["will_retry"] or h["retried"]:
                 outcome += ", retried"
             if h["status"] != STATUS_PASS and h.get("failure_kind"):
