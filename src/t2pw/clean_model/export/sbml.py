@@ -312,6 +312,8 @@ class _Exporter:
             "tissues": ex.get("tissues"), "cell_types": ex.get("cell_types"),
             "subcellular_locations": [{"name": _str(lo.name)} for lo in self.m.locations or []]}})
         self.sloc, self.place_of, self.parent_of, self.sloc_all = {}, {}, {}, {}
+        p0 = self.reg.place(states[0]) if states else None
+        self.default_place = p0.name if p0 else None  # the drawing's default state is the first one
         for s in states:
             pl = self.reg.place(s)
             if pl is not None:
@@ -395,23 +397,27 @@ class _Exporter:
             out.append(self.ck(self.parent_of[out[-1]]))
         return out
 
-    def pick(self, e: _Ent, hint: Optional[str], near: Any = ()) -> Optional[str]:
-        """The place of a reference with no location of its own. One stated placement: that one. Several (VIS-41): the one
-        the step's other participants (``near``) share; else the place all of them lie in; else the first stated one. The choice
-        is written in the species' notes, so it is never silent and never "unspecified location" when the data states a place."""
+    def pick(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+        """The place of a reference with no location of its own. One stated placement: that one. Several (VIS-41), in order:
+        the place of the step's own state (``rplace``) if it is one of them; the one the step's other participants (``near``)
+        share; the place all of them lie in; else none: unspecified, with a note listing them. Every choice is in the notes."""
         if hint:
             return _lkey(hint)
         locs = self.placed.get(e.n, [])
         if len(locs) <= 1:
             return locs[0] if locs else None
         shared = [k for k in locs if k in near]
-        if len(shared) == 1:
+        if rplace in locs:  # rule 1: the place of the step's own state, as the drawing reads it
+            pick, how = rplace, "the place of the step's biological state"
+        elif len(shared) == 1:
             pick, how = shared[0], "the place of the other participants of this step"
         else:
             common = next((x for x in self._chain(locs[0]) if all(x in self._chain(k) for k in locs[1:])), None)
-            pick, how = (common, "the place all of them lie in") if common else (locs[0], "the first of them in the data (no shared place)")
-        self.ambig[(e.n, pick)] = "Placed in %s in the data; a step with no location of its own uses %s: %s." % (
-            " and ".join(self.comps[k]["name"] for k in locs), how, self.comps[pick]["name"])
+            pick, how = (common, "the place all of them lie in") if common else (None, "")
+        names = " and ".join(self.comps[k]["name"] for k in locs)
+        self.ambig[(e.n, pick)] = ("Placed in %s in the data; a step with no location of its own uses %s: %s." % (names, how, self.comps[pick]["name"])
+                                   if pick else "Placed in %s in the data and nothing in the data decides which one this step uses; "
+                                   "it sits in the unspecified-location compartment." % names)
         return pick
 
     def _near(self, refs: Any, rx: Any) -> set:
@@ -685,6 +691,9 @@ class _Exporter:
         parts = {}
         rec: Dict[str, list] = {"reactants": [], "products": [], "mods": []}
         near = self._near(list(rx.reactants or []) + list(rx.products or []), rx)
+        # the step's state as the drawing reads it: the stated one, else the payload's first state (drawing_model's default)
+        rp = self.sloc_all.get(st, []) if st else [self.default_place] if self.default_place else []
+        rplace = self.ck(rp[0]) if len(rp) == 1 else None
         for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
             els = []
             for ref in lst or []:
@@ -694,7 +703,7 @@ class _Exporter:
                     continue
                 at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
                 lk = _lkey(at) if at else None
-                s = self.sp(e, lk if lk else self.pick(e, None, near))
+                s = self.sp(e, lk if lk else self.pick(e, None, near, rplace))
                 els.append(self._spref("speciesReference", s, ref))
                 rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
@@ -707,7 +716,7 @@ class _Exporter:
                 continue
             if _str(ref.evidence) and ref.evidence.value != _str(rx.evidence):
                 paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
-            s = self.sp(e, self.pick(e, hint, near))
+            s = self.sp(e, self.pick(e, hint, near, rplace))
             m = self._modifier(s, ref, seen, dflt)
             if m is not None:
                 mods.append(m)

@@ -29,9 +29,15 @@ def test_same_name_states_at_two_places_the_step_siblings_decide():
     assert sp["B"][0] == "cytosol" and "Placed in cytosol and nucleus" in sp["B"][1]  # base: nucleus (the last state of that name), no note
 
 
-def test_genuinely_ambiguous_is_visible_and_never_unspecified():
-    sp = run([st("S", "cytosol"), st("S", "nucleus")], [("B", "S")])
-    assert sp["B"][0] != "unspecified location" and "no shared place" in sp["B"][1]
+def test_no_decision_stays_unspecified_with_a_note_listing_the_candidates():
+    sp = run([st("other", "mitochondrion"), st("S", "cytosol"), st("S", "nucleus")], [("B", "S")])
+    assert sp["B"][0] == "unspecified location" and "Placed in cytosol and nucleus" in sp["B"][1] and "nothing in the data decides" in sp["B"][1]
+
+
+def test_the_steps_own_state_place_comes_first_as_the_drawing_reads_it():
+    # no stated step state: the drawing uses the first state (n, nucleus); the sibling A (cytosol) must not outrank it
+    sp = run([st("n", "nucleus"), st("c", "cytosol")], [("A", "c"), ("B", "n"), ("B", "c")])
+    assert sp["B"][0] == "nucleus" and "the place of the step's biological state" in sp["B"][1]
 
 
 def test_same_name_states_at_one_place_are_unchanged():
