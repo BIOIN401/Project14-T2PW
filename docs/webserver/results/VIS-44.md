@@ -59,3 +59,19 @@ Exactly one merge, probe `probe_lipida.py` on the lipid-a payload:
 3. A merged note shows the surviving row's name. Which name should win (the id-bearing one, or the first row) is the same open question as VIS-37's SBML duplicate rows.
 
 Rule slips: none (no `python -`, no heredocs; probes ran through `bounded_run.py` without the heavy lock, under 2 minutes).
+
+
+# Lipid-a waiver (manager ruling 2026-12-05, recorded by SM-R2)
+
+**Ruling:** option (a). The 4 lipid-a cells (auto, bands, cell, spine) that score slightly worse than VIS-37 9fac29c4 are
+waived for VIS-44.
+
+**Reason:**
+- Crossings, overlaps and backward arrows are unchanged in all 4 styles. Only the layout score moves, by about +1%
+  (204.68 -> 207.02), and the width grows by 49 px.
+- The one merge is biologically right. The row "2,3-diacylglucosamine" carries KEGG C04824, which is lipid X, i.e.
+  2,3-diacylglucosamine 1-phosphate. Its own synonym list names "2,3-Diacylglucosamine 1-phosphate", which is exactly the name
+  of the id-less row. So both rows are the same molecule, and drawing them as one node is truthful.
+- Options (b) and (c) were not taken. Option (b), allowing absorption only when the listing row has no ids, would shape the
+  rule to the metric rather than the biology. Option (c) is a render.py layout re-rank, which is SM-R3's area. Option (d) is
+  the upstream duplicate rows, already with the PO.
