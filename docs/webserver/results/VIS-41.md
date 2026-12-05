@@ -33,8 +33,8 @@ Same root cause for all four (multi-placement); each unspecified species contrad
 - Per file base -> after: artemisinin 25 -> 25, ceramide 35 -> 34, irinotecan 29 -> 30, sour-taste 28 -> 28. All deltas are warning 80601 (a
   species with no initial amount): ceramide loses one species (-1), irinotecan gains one (+1). The first run's 501 and the later 503 differ
   because the rule order changed which species exist, not because of any new kind of warning.
-- Focused tests on 33f22550: 134 passed, 1 skipped, 0 survivors. New test file: 7 tests, all pass; on the base tree 5 of 7 fail
-  (the same-place test and the rule-two test that the base also happens to satisfy pass there). The case-difference test fails on 4d679c8e.
+- Focused tests on 33f22550: 134 passed, 1 skipped, 0 survivors. New test file: 7 tests, all pass; on the base tree 6 of 7 fail
+  (only the same-place test passes there, as it should). The case-difference test fails on 4d679c8e.
 
 ## Drawing agreement
 - Artemisinin agrees with the drawing (reactions in "glandular trichomes").
