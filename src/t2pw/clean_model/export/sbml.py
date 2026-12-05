@@ -311,7 +311,8 @@ class _Exporter:
         self.reg = L.Registry().scan({"biological_states": states, "entities": {
             "tissues": ex.get("tissues"), "cell_types": ex.get("cell_types"),
             "subcellular_locations": [{"name": _str(lo.name)} for lo in self.m.locations or []]}})
-        self.sloc, self.place_of, self.parent_of, self.sloc_all = {}, {}, {}, {}
+        from t2pw.pwml.ir import _norm
+        self.sloc, self.place_of, self.parent_of, self.sloc_all, self.sloc_norm = {}, {}, {}, {}, {}
         p0 = self.reg.place(states[0]) if states else None
         self.default_place = p0.name if p0 else None  # the drawing's default state is the first one
         for s in states:
@@ -320,6 +321,8 @@ class _Exporter:
                 self.sloc[s["name"]] = pl.name
                 if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_all.setdefault(s["name"], [])]:
                     self.sloc_all[s["name"]].append(pl.name)
+                if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_norm.setdefault(_norm(s["name"]), [])]:
+                    self.sloc_norm[_norm(s["name"])].append(pl.name)  # VIS-41: a step names its state as the drawing reads it (case, spacing)
                 self.place_of.setdefault(_lkey(pl.name), pl)
                 while pl is not None:  # the chain of places the data names: organelle > cell type > tissue
                     up = self.reg.parent(pl)
@@ -601,7 +604,7 @@ class _Exporter:
         paras = ["%s: %s (provenance of the name: %s)." % (e.kind.replace("_", " "), e.name, o.name.prov.label if o is not None else "paper")]
         if e.kind == "undeclared":
             paras.append("Named in a process but not declared in the model entities; its type is not stated.")
-        if s["lk"] is None:
+        if s["lk"] is None and (e.n, None) not in self.ambig:
             paras.append("Location not stated for this species; it sits in the unspecified-location compartment.")
         if (e.n, s["lk"]) in self.ambig:
             paras.append(self.ambig[(e.n, s["lk"])])
@@ -692,7 +695,8 @@ class _Exporter:
         rec: Dict[str, list] = {"reactants": [], "products": [], "mods": []}
         near = self._near(list(rx.reactants or []) + list(rx.products or []), rx)
         # the step's state as the drawing reads it: the stated one, else the payload's first state (drawing_model's default)
-        rp = self.sloc_all.get(st, []) if st else [self.default_place] if self.default_place else []
+        from t2pw.pwml.ir import _norm
+        rp = self.sloc_norm.get(_norm(st), self.sloc_all.get(st, [])) if st else [self.default_place] if self.default_place else []
         rplace = self.ck(rp[0]) if len(rp) == 1 else None
         for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
             els = []
