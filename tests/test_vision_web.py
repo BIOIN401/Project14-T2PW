@@ -480,3 +480,37 @@ def test_real_child_process(tmp_path):
             assert (serve.cache_dir(run) / ("default." + f)).stat().st_size > 0
         assert serve.run_generate(run, "default", "svg").read_bytes().lstrip().startswith(b"<svg")
     assert dict(os.environ) == before
+
+
+# -- a run that failed only at the PWML export (VIS-37) -----------------------------------------------------
+
+def _failed_job(site, stage):
+    r = site.client.post("/submit", data={"mode": "name", "name_1": "biotin", "organism_1": "Homo sapiens", "consent": "1"})
+    sid = SID_RX.search(r.headers["location"]).group(1)
+    st = JobStore(site.db)
+    item = st.claim_next(3600)
+    out = site.work / ("item-%d" % item["id"]) / "attempt-1" / "out"
+    out.mkdir(parents=True)
+    (out / "final_mapped.json").write_bytes(FIXTURE.read_bytes())
+    st.finish(item["id"], 1, result_to_dict(PathwayResult(
+        status="fail", stage=stage, failure_kind="contract", message="PWML export failed: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows")), 0)
+    st.close()
+    return sid
+
+
+def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refused(site):
+    sid = _failed_job(site, "pwml_export")
+    page = site.client.get("/job/%s/0" % sid)
+    assert 'hx-get="/job/%s/0/vision"' % sid in page.text
+    panel = site.client.get("/job/%s/0/vision" % sid)
+    assert "PWML refused: " in panel.text and "the other files are built from the same payload" in panel.text
+    assert "download/pwml" not in panel.text and "PWML: not made, refused" in panel.text
+    for f in ("sbml", "sbgn", "kgml", "svg", "html"):
+        assert "/job/%s/0/download/%s?scope=default" % (sid, f) in panel.text
+    assert site.client.get("/job/%s/0/download/svg" % sid).status_code == 200
+
+
+def test_a_run_that_failed_earlier_than_the_pwml_export_gets_no_panel(site):
+    sid = _failed_job(site, "extraction")
+    assert site.client.get("/job/%s/0/vision" % sid).text == ""
+    assert site.client.get("/job/%s/0/view" % sid).status_code == 404

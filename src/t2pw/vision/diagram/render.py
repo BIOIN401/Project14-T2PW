@@ -234,6 +234,8 @@ def build(ir):
         cls = e.get("class") or e.get("type") or ""
         n = Node(key, KIND[etype], name, ck, ekey, cls if etype == "compound" else "")
         n.et = etype
+        if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
+            n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n

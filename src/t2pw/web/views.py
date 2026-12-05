@@ -264,6 +264,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         "badge": badge, "badge_label": badge_label,
         "attempt": item["attempt"], "max_attempts": MAX_ATTEMPTS,
         "review_required": rs == "review_required",
+        "pwml_refused": res.get("status") == "fail" and res.get("stage") == "pwml_export",  # VIS-37: the vision panel still applies
         "message": scrub(res.get("message")) if res else "",
         "warnings": [scrub(w) for w in res.get("warnings", [])] if res else [],
         "review_why": review_why(res) if rs == "review_required" and state == "finished" else None,

@@ -1,0 +1,295 @@
+"""The drawing model, built straight from the quarantine-kept payload (VIS-37 phase 1a).
+
+``from_payload(kept, pathway_name)`` returns ``(dm, report)``. ``dm`` has the shape ``diagram.render.build`` reads from a PWML
+IR (entities keyed ``cmp_N/prot_N/pc_N`` in payload order, states, locations, reactions, transports, interactions, the
+pathway name), but needs no database id, no pathway id and no PWML export: a payload the PWML exporter refuses still draws.
+
+What it does NOT do (phase 1b ports these four IR rules; until then a PWML IR, when there is one, stays the drawing source):
+a generated "X complex" for an enzyme stated as a bare protein, the PathBank create-default renames of locations, the
+activator/inhibitor modifier interactions of a reaction, and the withheld-interaction marking.
+
+Same-name rows fold: the first row of a ``pwml.ir._norm`` group survives, as in the IR, and each later row folds into it.
+Every fold is listed in ``report["merged_named_rows"]`` and in ``dup_rows`` on the survivor, and the node says so. Folded rows
+that carry different non-empty ids are named as such, never folded silently.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, List, Optional, Tuple
+
+from t2pw.pwml.ir import _norm  # the reference key the quarantine and the IR use
+
+# (payload bucket, entity_type, key prefix): the IR's entity order, which is also its tie-break for an unqualified name
+KINDS = (("compounds", "compound", "cmp"), ("proteins", "protein", "prot"), ("nucleic_acids", "nucleic_acid", "na"),
+         ("element_collections", "element_collection", "ec"), ("protein_complexes", "protein_complex", "pc"))
+_ORDER = {"reaction_member": ["compound", "nucleic_acid", "element_collection", "protein_complex", "protein"],
+          "enzyme": ["protein_complex", "protein"], "transporter": ["protein_complex", "protein"],
+          "interaction": ["protein", "protein_complex", "compound", "nucleic_acid", "element_collection"]}
+_ID_KEYS = ("db_id", "pathwhiz_id", "pathbank_compound_id", "pathbank_protein_id", "pathbank_complex_id", "chebi_id", "kegg_id")
+DIFFERENT_IDS = "rows with different ids drawn as one node"
+
+
+def _c(v: Any) -> str:
+    return re.sub(r"\s+", " ", str(v or "").strip())
+
+
+def _list(v: Any) -> list:
+    return v if isinstance(v, list) else []
+
+
+def _ids(row: dict) -> Dict[str, str]:
+    out = {"mapped:" + str(k): str(v) for k, v in (row.get("mapped_ids") or {}).items()
+           if isinstance(row.get("mapped_ids"), dict) and v not in (None, "", "Unknown")}
+    out.update({k: str(row[k]) for k in _ID_KEYS if row.get(k) not in (None, "")})
+    return out
+
+
+def _conflict(a: Dict[str, str], b: Dict[str, str]) -> bool:
+    return any(k in b and b[k] != v for k, v in a.items())
+
+
+def _direction(v: Any) -> str:
+    t = _c(v).casefold()
+    return "<" if t in ("<", "left", "reverse") else "<>" if t in ("<>", "<=>", "both", "reversible") else ">"
+
+
+def _participants(v: Any) -> List[str]:
+    out = []
+    for it in _list(v):
+        n = _c(it if isinstance(it, str) else next((it.get(k) for k in (
+            "name", "compound", "protein", "protein_complex", "element", "entity") if isinstance(it, dict) and it.get(k)), ""))
+        if n:
+            out.append(n)
+    return out
+
+
+def _actor(it: Any) -> Tuple[str, str, str]:
+    """(name, entity type hint, role) of an enzyme or transporter row."""
+    if isinstance(it, str):
+        return _c(it), "", ""
+    if not isinstance(it, dict):
+        return "", "", ""
+    role = _c(it.get("role")).lower()
+    for f, hint in (("protein_complex", "protein_complex"), ("protein-complex", "protein_complex"), ("protein", "protein"),
+                    ("entity", _c(it.get("entity_type")).lower()), ("name", _c(it.get("entity_type")).lower())):
+        if _c(it.get(f)):
+            return _c(it.get(f)), hint, role
+    return "", "", role
+
+
+def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """The drawing model of one payload, and the report of what had to be decided on the way. ``kept`` is not mutated."""
+    entities = kept.get("entities") if isinstance(kept.get("entities"), dict) else {}
+    processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
+    report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
+                              "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": []}
+    dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
+                          "subcellular_locations": [], "biological_states": [],
+                          "processes": {"reactions": [], "transports": [], "interactions": []}, "drawing_source": "payload"}
+
+    # --- entities: one record per _norm group, first row wins, later rows fold into it -----------------------------
+    by_name: Dict[str, List[dict]] = {}   # _norm(name) -> records (name match)
+    by_alias: Dict[str, List[dict]] = {}  # _norm(alias) -> records (alias match, used only when no name matches)
+    by_key: Dict[str, dict] = {}
+    for bucket, etype, prefix in KINDS:
+        seen: Dict[str, dict] = {}
+        for idx, row in enumerate(_list(entities.get(bucket))):
+            name = _c(row.get("name")) if isinstance(row, dict) else ""
+            if not name:
+                continue
+            n, ptr = _norm(name), "/entities/%s/%d" % (bucket, idx)
+            if n in seen:
+                rec = seen[n]
+                a, b = rec["_ids"], _ids(row)
+                diff = _conflict(a, b) or _conflict(b, a)
+                rec["dup_rows"].append({"pointer": ptr, "ids": b, "different_ids": diff})
+                rec["_diff"] = rec["_diff"] or diff
+                continue
+            rec = {"key": "%s_%d" % (prefix, len(dm["entities"][bucket]) + 1), "name": name, "entity_type": etype,
+                   "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False}
+            for k in ("mapped_ids", "chebi_id", "kegg_id"):
+                if row.get(k):
+                    rec[k] = row[k]
+            seen[n] = rec
+            dm["entities"][bucket].append(rec)
+            by_key[rec["key"]] = rec
+            by_name.setdefault(n, []).append(rec)
+            for al in [row.get("raw_name"), row.get("short_name"), row.get("common_name"), *_list(row.get("synonyms"))]:
+                if _norm(al) and rec not in by_alias.setdefault(_norm(al), []):
+                    by_alias[_norm(al)].append(rec)
+    for rec in by_key.values():
+        if rec["dup_rows"]:
+            k = 1 + len(rec["dup_rows"])
+            note = "%d rows in data share this name" % k + ("; " + DIFFERENT_IDS if rec["_diff"] else "")
+            rec["fold_note"] = note
+            report["merged_named_rows"].append({
+                "name": rec["name"], "entity_type": rec["entity_type"], "kept": rec["pointer"], "key": rec["key"],
+                "folded": [d["pointer"] for d in rec["dup_rows"]], "different_ids": rec["_diff"], "note": note,
+                "ids": [rec["_ids"]] + [d["ids"] for d in rec["dup_rows"]]})
+
+    def resolve(name: Any, role: str, hint: str = "", *, make: bool = True) -> Optional[dict]:
+        """Name first, then alias; a hint or the role's type order picks among several. A name nothing carries becomes a
+        compound drawn under its written name (listed in the report) when ``make``: a step is not dropped for a typo."""
+        n = _norm(name)
+        if not n:
+            return None
+        cands = by_name.get(n) or by_alias.get(n) or []
+        if not cands:
+            if not make:
+                return None
+            rec = {"key": "cmp_%d" % (len(dm["entities"]["compounds"]) + 1), "name": _c(name), "entity_type": "compound", "class": "",
+                   "pointer": "", "dup_rows": [], "_ids": {}, "_diff": False, "fold_note": "name not in the entity list"}
+            dm["entities"]["compounds"].append(rec)
+            by_key[rec["key"]] = rec
+            by_name[n] = [rec]
+            report["unresolved_names"].append({"name": _c(name), "role": role, "key": rec["key"]})
+            return rec
+        for want in ([hint] if hint else []) + _ORDER.get(role, []):
+            for c in cands:
+                if c["entity_type"] == want:
+                    return c
+        return cands[0]
+
+    # --- locations, cell types, states ----------------------------------------------------------------------------
+    comp: Dict[str, Dict[str, dict]] = {"subcellular_locations": {}, "cell_types": {}}
+    for bucket, prefix in (("subcellular_locations", "scl"), ("cell_types", "ct")):
+        for row in _list(entities.get(bucket)):
+            name = _c(row.get("name")) if isinstance(row, dict) else ""
+            if name and _norm(name) not in comp[bucket]:
+                rec = {"key": "%s_%d" % (prefix, len(dm[bucket]) + 1), "name": name}
+                dm[bucket].append(rec)
+                for al in [name, *_list(row.get("aliases"))]:
+                    comp[bucket].setdefault(_norm(al), rec)
+
+    def component(bucket: str, value: Any, prefix: str) -> Optional[str]:
+        n = _norm(value)
+        if not n:
+            return None
+        if n not in comp[bucket]:  # a state names a place the entity list does not: draw it under its own name
+            rec = {"key": "%s_%d" % (prefix, len(dm[bucket]) + 1), "name": _c(value)}
+            dm[bucket].append(rec)
+            comp[bucket][n] = rec
+        return comp[bucket][n]["key"]
+
+    raw_states = [s for s in _list(kept.get("biological_states")) if isinstance(s, dict)] or [{"name": "__auto_state__"}]
+    state_by_name: Dict[str, dict] = {}
+    alias_state: Dict[str, dict] = {}
+    by_loc: Dict[str, set] = {}
+    for i, raw in enumerate(raw_states):
+        name = _c(raw.get("name")) or "State %d" % (i + 1)
+        loc_text = raw.get("subcellular_location") or raw.get("subcellular-location") or raw.get("compartment") or raw.get("compartment_canonical")
+        lk = component("subcellular_locations", loc_text, "scl")
+        if not lk and _norm(name) in comp["subcellular_locations"]:
+            lk = comp["subcellular_locations"][_norm(name)]["key"]
+        st = {"key": "bs_%d" % (i + 1), "name": name, "subcellular_location_key": lk,
+              "cell_type_key": component("cell_types", raw.get("cell_type"), "ct")}
+        dm["biological_states"].append(st)
+        earlier = state_by_name.get(_norm(name))
+        if not (earlier and all(earlier[c] == st[c] for c in ("subcellular_location_key", "cell_type_key"))):
+            state_by_name[_norm(name)] = st
+            if _norm(loc_text):
+                by_loc.setdefault(_norm(loc_text), set()).add(st["key"])
+        for al in _list(raw.get("aliases")):
+            alias_state.setdefault(_norm(al), st)
+    default_bs = dm["biological_states"][0]["key"]
+
+    def state(value: Any, *, withhold: bool = False) -> Optional[str]:
+        """The state key ``value`` names: by name, by alias, then the one state of a location of that name. Nothing stated:
+        the default state. A name nothing carries: the default state, listed (``withhold``: None, the caller drops its row)."""
+        n = _norm(value)
+        if not n:
+            return default_bs
+        hit = state_by_name.get(n) or alias_state.get(n)
+        if hit:
+            return hit["key"]
+        cand = set(by_loc.get(n, set()))
+        if _norm("%s state" % _c(value)) in state_by_name:
+            cand.add(state_by_name[_norm("%s state" % _c(value))]["key"])
+        if len(cand) == 1:
+            return next(iter(cand))
+        if withhold:
+            return None
+        report["states_defaulted"].append(_c(value))
+        return default_bs
+
+    # --- processes -------------------------------------------------------------------------------------------------
+    def ref(rec: dict) -> dict:
+        return {"entity_type": rec["entity_type"], "entity_key": rec["key"]}
+
+    for ridx, raw in enumerate(_list(processes.get("reactions"))):
+        if not isinstance(raw, dict):
+            continue
+        r = {"key": "rxn_%d" % (len(dm["processes"]["reactions"]) + 1), "type": "reaction", "payload_index": ridx,
+             "name": _c(raw.get("name")) or "Reaction %d" % (len(dm["processes"]["reactions"]) + 1),
+             "direction": _direction(raw.get("direction")), "biological_state_key": state(raw.get("biological_state")),
+             "left": [], "right": [], "enzymes": [], "spontaneous": False}
+        for side, f in (("left", "inputs"), ("right", "outputs")):
+            r[side] = [ref(e) for e in (resolve(n, "reaction_member") for n in _participants(raw.get(f))) if e]
+        for eidx, actor in enumerate(_list(raw.get("enzymes")) + [m for m in _list(raw.get("modifiers"))
+                                                                  if isinstance(m, dict) and _c(m.get("role")).lower() in ("catalyst", "enzyme")]):
+            name, hint, role = _actor(actor)
+            if role not in ("", "catalyst", "enzyme"):
+                report["modifiers_not_drawn"] += 1  # an activator / inhibitor: phase 1b draws it as an interaction
+                continue
+            e = resolve(name, "enzyme", hint) if name else None
+            if e and e["entity_type"] in ("protein", "protein_complex") and ref(e) not in r["enzymes"]:
+                r["enzymes"].append(ref(e))
+        dm["processes"]["reactions"].append(r)
+
+    for tidx, raw in enumerate(_list(processes.get("transports"))):
+        if not isinstance(raw, dict):
+            continue
+        t = {"key": "tr_%d" % (len(dm["processes"]["transports"]) + 1), "type": "transport", "payload_index": tidx,
+             "name": _c(raw.get("name")) or "Transport %d" % (len(dm["processes"]["transports"]) + 1),
+             "transport_elements": [], "transporters": []}
+        items = _list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
+                                                          if _c(raw.get("cargo") or raw.get("cargo_complex")) else [])
+        failed = []
+        for it in items:
+            it = {"element": it} if isinstance(it, str) else it
+            if not isinstance(it, dict):
+                continue
+            e = resolve(it.get("element") or it.get("cargo") or it.get("name"), "reaction_member")
+            if not e:
+                continue
+            sides = {}
+            for side, keys, f in (("left", ("left_biological_state", "from_biological_state"), "from_biological_state"),
+                                  ("right", ("right_biological_state", "to_biological_state"), "to_biological_state")):
+                v = next((it.get(k) for k in keys if it.get(k)), None) or raw.get(f)
+                sides[side] = state(v, withhold=True)
+                if sides[side] is None:
+                    failed.append({"element": e["name"], "side": side, "biological_state": _c(v)})
+            t["transport_elements"].append(dict(ref(e), left_biological_state_key=sides["left"], right_biological_state_key=sides["right"]))
+        if failed:  # a side that names no state would be drawn in the wrong place: this transport only is left out, and listed
+            report["withheld_transports"].append({"name": t["name"], "payload_index": tidx, "failed_sides": failed})
+            continue
+        for actor in _list(raw.get("transporters")):
+            name, hint, _ = _actor(actor)
+            e = resolve(name, "transporter", hint) if name else None
+            bs = state(actor.get("biological_state") if isinstance(actor, dict) else "", withhold=True)
+            if e and bs is None:
+                report["withheld_transporters"].append({"transport": t["name"], "transporter": e["name"], "payload_index": tidx})
+            elif e and e["entity_type"] in ("protein", "protein_complex") and not any(
+                    (x["entity_key"], x["biological_state_key"]) == (e["key"], bs) for x in t["transporters"]):
+                t["transporters"].append(dict(ref(e), biological_state_key=bs))
+        dm["processes"]["transports"].append(t)
+
+    for iidx, raw in enumerate(_list(processes.get("interactions"))):
+        if not isinstance(raw, dict):
+            continue
+        a = resolve(raw.get("left") or raw.get("entity_1") or raw.get("source"), "interaction", make=False)
+        b = resolve(raw.get("right") or raw.get("entity_2") or raw.get("target"), "interaction", make=False)
+        if not a or not b or a is b:
+            report["interactions_skipped"].append({"payload_index": iidx, "name": _c(raw.get("name"))})
+            continue
+        dm["processes"]["interactions"].append({
+            "key": "int_%d" % (len(dm["processes"]["interactions"]) + 1), "type": "interaction", "payload_index": iidx,
+            "name": _c(raw.get("name")), "interaction_type": _c(raw.get("interaction_type") or raw.get("relationship") or raw.get("class") or "interaction"),
+            "biological_state_key": state(raw.get("biological_state")), "left": ref(a), "right": ref(b)})
+
+    for rec in by_key.values():  # the private id bookkeeping stays out of the model
+        rec.pop("_ids", None)
+        rec.pop("_diff", None)
+    dm["folded_rows"] = report["merged_named_rows"]
+    return dm, report

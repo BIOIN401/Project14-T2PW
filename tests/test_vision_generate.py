@@ -121,10 +121,13 @@ def test_cache_key_includes_env_switches(tmp_path, monkeypatch):
 
 
 def test_refused_export_produces_no_format(monkeypatch):
+    """VIS-37 contract: a refused PWML export refuses PWML alone; the other five formats are built from the kept payload."""
     monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, "refused by the exporter"))
-    for fmt in ("pwml", "sbml", "sbgn", "kgml", "svg", "html"):
-        with pytest.raises(G.GenerateError, match="refused by the exporter"):
-            gen(big(), DEFAULT, fmt)
+    with pytest.raises(G.GenerateError, match="refused by the exporter"):
+        gen(big(), DEFAULT, "pwml")
+    for fmt in ("sbml", "sbgn", "kgml", "svg", "html"):
+        out = gen(big(), DEFAULT, fmt)
+        assert isinstance(out, bytes) and out, fmt
     assert json.loads(gen(big(), DEFAULT, "json"))  # json is the view itself, no export involved
 
 
