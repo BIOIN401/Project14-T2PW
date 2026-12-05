@@ -22,6 +22,14 @@ BIG = 150  # molecule drawings; above this only the auto-picked style (and its w
 # full route plus an O(texts^2) score, so a very large pathway would take ten times as long for a small gain
 
 
+def model_cost(m):
+    """VIS-43 (score, band order units) of a drawn model: bands of one kind coming back / a cell type's bands split apart
+    (first tier only). Cheap: no extra draw."""
+    from t2pw.vision.checks import layout_metrics as LM
+    b = LM.band_order_cost([(x["role"], x["key"][1]) for x in getattr(m, "bands", []) if not x.get("tier") and x["role"] != "iface"])
+    return LM.BAND_W * b, b
+
+
 def candidates(ir, style=None, ident="b"):
     """Every drawing _draw ranks: (style, order, tiers, svg, model, layout, svg metrics, score). For each style and band
     order the UNWRAPPED drawing (tiers=1) is always a candidate; wrapped ones (2..6 tiers, bands and spine only) are
@@ -39,7 +47,7 @@ def candidates(ir, style=None, ident="b"):
             if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
                 break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
-            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE)
+            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE) + model_cost(m)[0]
             if t == 1 and s != "cell" and ((q["aspect_ratio"] or 0) > 2.5 or lay["W"] > WIDE):
                 r = ((q["aspect_ratio"] or 0) / 2.5) ** 0.5
                 tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1)), min(6, max(2, math.ceil(lay["W"] / WIDE)))})
