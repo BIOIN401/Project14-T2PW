@@ -67,6 +67,24 @@ def test_render_styles_carry_role_type_and_id_lists(sbml):
     assert any(a(s, "typeList") == "TEXTGLYPH" for s in styles)
 
 
+def test_undrawn_compartment_gets_its_members_box_plus_padding_and_children_first():
+    from t2pw.clean_model.export.sbml_layout import PAD, _auto_boxes
+    held = {"a": [(10.0, 20.0, 30.0, 40.0), (100.0, 50.0, 10.0, 10.0)]}
+    assert _auto_boxes(["a"], held, {}, []) == [("a", (10.0 - PAD, 20.0 - PAD, 100.0 + 2 * PAD, 40.0 + 2 * PAD), "molecules")]
+    out = _auto_boxes(["p", "k"], {"k": [(0.0, 0.0, 10.0, 10.0)]}, {"k": "p"}, [])  # p holds nothing itself: it wraps its child k
+    assert [o[0] for o in out] == ["k", "p"] and out[1][2] == "nested"
+    kx, ky, kw, kh = out[0][1]
+    px, py, pw, ph = out[1][1]
+    assert px <= kx and py <= ky and px + pw >= kx + kw and py + ph >= ky + kh
+
+
+def test_empty_compartment_has_no_glyph_and_a_drawn_box_is_left_alone():
+    from t2pw.clean_model.export.sbml_layout import _auto_boxes
+    drawn = [("d", (1.0, 2.0, 3.0, 4.0), "compartment-cellbox", "d")]
+    assert _auto_boxes(["empty"], {}, {}, drawn) == []
+    assert _auto_boxes([], {}, {}, drawn) == []  # nothing to do: the drawn glyph stays as it was
+
+
 def test_curve_rounds_a_corner_into_a_cubic_between_lines():
     el = curve([(0, 0), (100, 0), (100, 100)])
     assert [s.attrs["xsi:type"] for s in el.kids[0].kids] == ["LineSegment", "CubicBezier", "LineSegment"]
