@@ -618,6 +618,25 @@ SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisi
          backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
 
 
+# VIS-43: a term that needs the drawing's model, not just its SVG; diagram.candidates adds them to layout_score.
+BAND_W = 36.0  # per band-order unit (see band_order_cost)
+
+
+def band_order_cost(bands) -> int:
+    """Bands drawn as (role, cell type or None) in top-to-bottom order, first tier only, interface bands left out (they
+    sit between compartments by design). Units: each time the same kind of
+    compartment (role) comes back after another kind (mitochondrion, cytosol, mitochondrion ...), plus, for each cell
+    type, the bands of other cell types that sit between its first and its last band (its organelles split apart).
+    0 for a single band, one band per kind, or each cell type's bands in one block with one role per block."""
+    roles = [r for r, _ in bands if r != "membrane"]  # a cell envelope (outer membrane, periplasm, inner membrane ...) is read outside to inside
+    runs = sum(1 for i, r in enumerate(roles) if i == 0 or r != roles[i - 1])
+    cost = runs - len(set(roles))
+    for g in {g for _, g in bands if g}:
+        at = [i for i, (_, h) in enumerate(bands) if h == g]
+        cost += sum(1 for i in range(at[0], at[-1] + 1) if bands[i][1] != g)
+    return cost
+
+
 def layout_score(m: Dict[str, Any]) -> float:
     """One number for ranking candidate drawings of the SAME pathway (lower is better); weights in SCORE_W. Metrics dicts
     without the VIS-26 keys (hand-made) score those terms as 0."""
