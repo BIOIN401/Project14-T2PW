@@ -1269,7 +1269,7 @@ def layout_bands(m, tiers=1, order="flow"):
             regs[ck] = Region(ck, "; ".join(caps) or "boundary", "iface", kind="iface")
         else:
             c = m.comps[ck]
-            sub = f"{eff_group(m, c)}" if eff_group(m, c) else ""
+            sub = c["group"] or ""  # caption: only the cell type this state itself has (never one borrowed for placement)
             regs[ck] = Region(ck, c["name"], c["role"], sub)
         regs[ck].nodes = ns
     # order bands
@@ -1315,6 +1315,8 @@ def layout_bands(m, tiers=1, order="flow"):
             lanes[lk].names, lanes[lk].ranks = [], []
             band_of[lk] = fk
         L = lanes[lk]
+        if not L.sub:  # the caption takes a cell type some drawn state of the lane has
+            L.sub = r.sub
         L.nodes = L.nodes + r.nodes
         L.names.append(r.label)
         L.ranks.append(okey(r))
@@ -1488,6 +1490,7 @@ def layout_cell(m):
             c = m.comps[ck]
             regs[ck] = Region(ck, c["name"], c["role"], c["group"] or "")
             regs[ck].names = [c["name"]]
+            regs[ck].owng = {c["group"]} - {None}
         regs[ck].nodes = ns
     # spellings of one place (cytoplasm / intracellular / cytosol) are one box; every name is listed on it
     # (a state with no cell type joins the same-named place of the one named cell type)
@@ -1503,6 +1506,7 @@ def layout_cell(m):
             h = regs[first[k]]
             h.nodes = h.nodes + r.nodes
             h.names += [x for x in r.names if x not in h.names]
+            h.owng |= r.owng
             del regs[ck]
         else:
             first[k] = ck
@@ -1561,7 +1565,8 @@ def layout_cell(m):
         joint = len(cells) == 1 and bool(top)  # one cell: the outside strip shares its columns, so transports run straight
         span = lay_scope(stack + (top if joint else []), 0) if stack or joint else 0
         # organelles: own scope each
-        info = dict(name=g, stack=stack, orgs=orgs, span=span)
+        # the title names a cell type only when a drawn state of this cell has it (the grouping key g is unchanged)
+        info = dict(name=g if any(g in getattr(r, "owng", ()) for r in rs) else "cell", stack=stack, orgs=orgs, span=span)
         cellinfo.append(info)
     # vertical sizes
     y = 24
@@ -2022,6 +2027,8 @@ def draw_view(m, lay, vcls):
             if r.kind == "iface":
                 continue
             lab = r.label
+            if r.role not in ("organelle", "membrane") and lab == "cell" and all(cb["name"] == "cell" for cb in m.cell_boxes):
+                continue  # the cell outline already says "cell": no second, identical heading inside it
             out.append(f'<text class="rlabel {r.role}" x="{r.x + 16:.1f}" y="{r.y + (17 if r.role not in ("organelle", "membrane") else 21 if r.role == "organelle" else 31):.1f}">{escape(lab)}</text>')
             if r.sub and r.role in ("extra",):
                 pass
