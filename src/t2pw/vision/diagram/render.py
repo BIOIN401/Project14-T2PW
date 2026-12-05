@@ -426,6 +426,28 @@ def finalize_comps(m):
 
 
 # --------------------------------------------------------------------------- layering
+def return_steps(m):
+    """Ids of the reaction steps that are the exact reverse of another step (A -> B drawn, B -> A stated again) and
+    whose product feeds nothing else, while the forward step's product does: the forward one leads on to the end
+    product, the other is the way back. Pairs where both or neither lead on are left alone."""
+    subs, prods, uses = defaultdict(set), defaultdict(set), defaultdict(set)
+    for e in m.edges:
+        if e.kind == "sub" and not e.a.side:
+            subs[e.b.id].add(e.a.id)
+            uses[e.a.id].add(e.b.id)
+        elif e.kind == "prod" and not e.b.side:
+            prods[e.a.id].add(e.b.id)
+    js = sorted((j for j in subs if subs[j] and prods[j]), key=str)
+    back = set()
+    for i, a in enumerate(js):
+        for b in js[i + 1:]:
+            if subs[a] == prods[b] and prods[a] == subs[b] and subs[a] != prods[a]:
+                lead = [any(u not in (a, b) for p in prods[j] for u in uses[p]) for j in (a, b)]
+                if lead[0] != lead[1]:
+                    back.add(b if lead[0] else a)
+    return back
+
+
 def assign_layers(m, style=None):
     nodes = list(m.nodes.values())
     cons = []  # (u, v, gap)
@@ -445,8 +467,14 @@ def assign_layers(m, style=None):
                 if (p.kind in ("protein", "complex") and p.id not in has_proc and p.sat is None
                         and (q.kind == "compound" or q.id in has_proc) and q.kind != "nucleic"):
                     p.sat = q
+    back = return_steps(m)
     for e in m.edges:
         if e.kind == "cat":
+            continue
+        if e.kind in ("sub", "prod") and (e.a if e.kind == "prod" else e.b).id in back:
+            # the return step of an exact reverse pair is laid out as the forward step's mirror (its product first), so
+            # its arrows run back along the main flow instead of its end turning the flow around
+            cons.append((e.b, e.a, 1))
             continue
         if e.kind in ("assoc", "enz") and (e.a.sat is e.b or e.b.sat is e.a):
             continue
