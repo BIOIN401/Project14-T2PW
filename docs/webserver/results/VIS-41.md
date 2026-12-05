@@ -1,65 +1,71 @@
 # VIS-41: SBML species placed in several places go to "unspecified location"
 
-Branch `vis/vis41-dup-state-names-1205`, base 8235439b. Code commits: 06161ab9 (first fix), 4d679c8e (rule order), 33f22550 (state-name lookup, notes), 1369c30a (stated step state decides).
+Branch `vis/vis41-dup-state-names-1205`, base 8235439b. Code commits: 06161ab9 (first fix), 4d679c8e (rule order), 33f22550 (state-name lookup, notes),
+1369c30a (stated step state decides), 25bef521 (the step's state is read once, as the drawing reads it; final).
 File boundary kept: `src/t2pw/clean_model/export/sbml.py` and `tests/test_vis41_dup_state_names.py` only.
 
 ## Root cause
 The VIS-34 assessment (N4) blamed two states of one name. That is not what happens for artemisinin: both "glandular trichome state"
-rows resolve to the same place name. The cause is `_Exporter.pick`: an entity with two or more stated placements, used by a step that
-gives it no location, got `None` and so the unspecified-location compartment. Artemisinin is placed in "glandular trichomes" and
-"cell line". Separately, a repeated state name kept only its last place (`sloc`), so the other places of such a name were lost.
+rows resolve to the same place name. Two defects in `sbml.py`:
+1. `_Exporter.pick`: an entity with two or more stated placements, used by a step that gives it no location, got `None` and so the
+   unspecified-location compartment (artemisinin: placed in "glandular trichomes" and "cell line").
+2. A step's state name was matched to a place by exact string only, while the drawing reads it with `pwml.ir._norm` and also by location
+   name and "<name> state". A state spelled "Lysosome state" for "lysosome state" (ceramide r_11), or "Synaptic vesicle state" (sour-taste
+   t_6), resolved to nothing in the SBML but to a place in the drawing. A repeated state name also kept only its last place.
 
-## Rule order (final)
-For a reaction participant with no location of its own and several placements (single-placement entities and transports are unchanged):
-1. the step's STATED biological state decides, even when its place is not among the placements (the reaction happens there and the drawing
-   draws it there); the state is looked up with the drawing's own key `t2pw.pwml.ir._norm`, so case and spacing do not matter; the species
-   note says "Placed by its step's stated state X; the paper also places it in Y, Z";
-   with no stated state, the payload's first state (the drawing's default) decides only when its place is one of the placements;
-2. the place the step's other participants share;
+## Final rule
+The step's state is resolved ONCE (`_Exporter._one`): exact name, else the drawing's `_norm` key, else the one state at a location of that name,
+else "<name> state"; None when it gives nothing or several places. That single result feeds the participants' sides (`_at`, used by reactions
+and transports), the modifier hint and the reaction note, so the reactants, products and enzymes of a step share one place. For a participant with
+several placements and no place of its own (`pick`):
+1. when the step states no state, the payload's first state (the drawing's default) decides if its place is one of the placements;
+2. the place the step's other participants share (skipped when the step states a state that resolves to nothing);
 3. the place all the placements lie in (the parent chain);
-4. otherwise unspecified, with one species note listing the candidate places (no "location not stated" note beside it).
-Every place a repeated state name stands for counts as a placement and has a compartment.
-Steps whose state name matches exactly already took that state's place before `pick` ran (participant hint), so they never changed.
+4. otherwise unspecified, with one species note listing the candidate places.
+A stated state that resolves to nothing is visible: the reaction note says it matches no state of the paper's list.
+Every place a repeated state name stands for counts as a placement and has a compartment. Single-placement participants are unchanged.
 
-## Changed SBMLs (4 of 13 compared; the other 9 SBMLs and all 66 non-SBML files are byte-identical)
-| pathway | before | after | data reason | rule |
-|---|---|---|---|---|
-| artemisinin | artemisinin in unspecified | glandular trichomes | the step state (first state) is one of its two placements; the drawing draws these reactions there | 1 (default state) |
-| ceramide-sphingolipid | ceramide in unspecified | ER (r_3, r_6, r_10, r_13, r_14), Golgi apparatus (r_7, r_8), lysosome (r_11) | placed in ER and Golgi; r_11 states "Lysosome state", where the drawing puts it | 1 (stated), 2 |
-| sour-taste | OTOP1 in unspecified | Type III cells | both placements (apical, apical membrane) lie in Type III cells | 3 |
-| irinotecan | irinotecan, SN-38, SN-38G in unspecified | irinotecan in blood for r_3 and r_4 (sibling APC is in blood); r_1, r_6, r_7, r_8 and SN-38, SN-38G stay unspecified with a candidate note | those steps state no biological state; the drawing uses the first state (liver), which is not among the compounds' placements (blood, bile, gut lumen) | 2, 4 |
-
-Same root cause for all four (multi-placement); each unspecified species contradicted a stated placement, so the change is a correction.
+## What changed (4 SBMLs of 13 compared; the other 9 SBMLs and all 66 non-SBML files are byte-identical)
+Changed reactions and species, from the diffs (`evidence/VIS-41/changes.md`):
+| pathway | changed | before -> after | data reason |
+|---|---|---|---|
+| artemisinin | r_9 (artemisinin product) | unspecified -> glandular trichomes | no stated state: the first state is one of its two placements; the drawing draws the reactions there |
+| ceramide-sphingolipid | r_10, r_13, r_14 (ceramide) | unspecified -> endoplasmic reticulum | first (default) state is ER, one of its placements |
+| | r_11 glucosylceramide hydrolysis (ceramide and glucosylceramide) | ceramide unspecified, glucosylceramide Golgi -> both lysosome; note "Location (from the paper's biological state Lysosome state): lysosome." | the step states "Lysosome state" (state list: "lysosome state"); the drawing puts both in lysosome |
+| sour-taste | OTOP1 as modifier on t_1, t_3, t_5 (transports) | unspecified -> Type III cells | both placements (apical, apical membrane) lie in Type III cells (rule 3); the transport's own state is Type III cells |
+| | t_6 5-HT release (from side) | unspecified -> synaptic vesicles (Type III cells) | the transport's from_biological_state is "Synaptic vesicle state" (the list has "synaptic vesicle state"); t_4 already uses that state; the drawing resolves it case-insensitively |
+| irinotecan | r_3, r_4 (irinotecan) | unspecified -> blood | sibling APC is in blood (rule 2); r_1, r_6, r_7, r_8 and SN-38, SN-38G stay unspecified with a candidate note |
+Same root cause for ceramide r_11, sour-taste t_6 (state name read differently from the drawing) and for the rest (multi-placement). Each is a correction of an
+"unspecified" that contradicted stated placements or a stated state. Transports: `_at` serves transports too, so a transport that names its state by
+case or location name now resolves the drawing's way (sour-taste t_6); transports whose state names match exactly do not change.
 
 ## Numbers
-- libsbml (package checks): 0 errors on every after-SBML, 504 warnings over 77 files (chain log).
-- Per file base -> after: artemisinin 25 -> 25, ceramide 35 -> 35, irinotecan 29 -> 30, sour-taste 28 -> 28. Every delta is warning 80601 (a species
-  with no initial amount, one per species): irinotecan gains one species (+1). Ceramide loses the unspecified species and gains the lysosome one (net 0).
-  The chain totals 501 -> 503 -> 504 differ between runs only because the rule order changed which species exist; no new kind of warning.
-  The +1 of the last run (503 -> 504) is ceramide's new lysosome species (file ceramide-sphingolipid.sbml, id 80601).
-- Focused tests on 1369c30a: 136 passed, 1 skipped, 0 survivors. New test file: 9 tests, all pass; on the base tree 6 of the first 7 fail
-  (only the same-place test passes there). The case-difference test fails on 4d679c8e.
+- libsbml (package checks): 0 errors on every after-SBML. Warnings over the 13 SBMLs: base 503, after 503 (net 0).
+- Per file base -> after: artemisinin 25 -> 25; ceramide 35 -> 36 (+1 warning 80601: the lysosome species for glucosylceramide); irinotecan 29 -> 30 (+1,
+  80601: the blood species); sour-taste 28 -> 26 (-1 80601, -1 80501: the unspecified species and the unspecified compartment are gone).
+  The earlier totals (501, 503, 504) came from intermediate rules; they are not a regression.
+- Focused tests on 25bef521: 137 passed, 1 skipped, 0 survivors. The new test file has 10 tests, all pass; on the previous code the three
+  stated-state tests fail; on the base tree all but the same-place test fail.
 
 ## Drawing agreement
-- Artemisinin agrees (reactions in "glandular trichomes"). Ceramide r_11 now agrees (lysosome, with the stated-state note). Ceramide's other steps,
-  and sour-taste, were not compared against the drawing's state places.
-- Irinotecan does NOT agree and is left so on purpose: the drawing puts its steps in liver (first-state default), the compounds are not placed
-  in liver, and the steps state no biological state. The SBML says only what the compounds' own placements say: blood for r_3 and r_4 (rule 2),
-  unspecified with a candidate note for r_1, r_6, r_7, r_8 (and for SN-38, SN-38G).
+- Artemisinin r_9, ceramide r_10, r_11, r_13, r_14, sour-taste OTOP1 (t_1, t_3, t_5) and t_6 agree with the drawing.
+- Irinotecan does NOT agree and is left so on purpose (open question 1).
 
 ## Dead ends
-- 06161ab9 fell back to "the first stated place" when nothing decided. The review caught it: blood over bile for irinotecan, "cell line" over the
-  drawing's glandular trichomes for artemisinin. Removed in 4d679c8e.
-- 33f22550 made the state lookup case-insensitive (review B1) but left r_11 in Golgi, because lysosome is not one of ceramide's placements;
-  only 1369c30a (stated state decides outside the placements) moved it.
+- 06161ab9 fell back to "the first stated place" when nothing decided (blood over bile for irinotecan, "cell line" over the drawing's glandular
+  trichomes for artemisinin). Removed in 4d679c8e.
+- 33f22550 made only the placement rule case-insensitive, and 1369c30a added a "stated state decides outside the placements" branch to `pick`.
+  Both left the reaction's other participants reading the exact name (glucosylceramide stayed in Golgi, the note still said "not stated").
+  Replaced in 25bef521 by one reading of the state for every use; that branch was dead and is deleted.
 
 ## Out of scope
 N6 (complexes and enzymes with no placement at all stay unspecified: nothing to pick from) and N7 (duplicate evidence notes).
+Known nit (N4 of the review, unchanged): `ambig` is keyed (entity, place), so a second note for the same species in the same place overwrites the first.
 
 ## Open questions
-1. Steps with no stated biological state, whose default (first) state place is not among the participant's placements (irinotecan: drawing says
-   liver; compounds placed in blood, bile, gut lumen). Option A (recommended, now): stay unspecified with a candidate note; honest, cheap, but the SBML
-   differs from the drawing for 4 steps. Option B: let the default state decide there too; matches the drawing, but the default is a drawing fallback,
-   not data the paper stated for that step, so it needs a product ruling and would also move other pathways with a default-only first state.
-2. Clean-model reactions lose their `biological_state` (empty for artemisinin): the SBML reads the payload's first state as the drawing does.
-   Carrying the state through `builder.py` would be cleaner but touches more files.
+1. Steps with no stated biological state, whose default (first) state place is not among a participant's placements (irinotecan: the drawing says liver;
+   the compounds are placed in blood, bile, gut lumen). Option A (recommended, now): stay unspecified with a candidate note; honest and cheap, but the
+   SBML differs from the drawing for r_1, r_6, r_7, r_8. Option B: let the default state decide there too; matches the drawing, but the default is a
+   drawing fallback, not data the paper stated for that step, so it needs a product ruling and would also move other pathways with a default-only first state.
+2. The clean-model reaction carries no `biological_state` for artemisinin because the payload reaction states none (nothing is lost); the SBML reads the
+   payload's first state as the drawing does. Carrying a "default state" through `builder.py` would make that explicit but touches more files.
