@@ -59,4 +59,15 @@ def test_a_step_names_its_state_in_another_case_and_rule_one_still_reads_it():
     # drawing reads state names case-insensitively; the sibling A (golgi) must not win over the step's own state (lysosome)
     sp = run([st("other", "mitochondrion"), st("lysosome state", "lysosome"), st("golgi state", "Golgi apparatus")],
              [("A", "golgi state"), ("B", "golgi state"), ("B", "lysosome state")], rstate="Lysosome State")
-    assert sp["B"][0] == "lysosome" and "the step's biological state" in sp["B"][1]
+    assert sp["B"][0] == "lysosome" and "stated state Lysosome State" in sp["B"][1]
+
+
+def test_a_stated_step_state_outside_the_placements_decides_and_the_note_lists_the_others():
+    sp = run([st("other", "mitochondrion"), st("lyso", "lysosome"), st("n", "nucleus"), st("c", "cytosol")],
+             [("A", "n"), ("B", "n"), ("B", "c")], rstate="LYSO")
+    assert sp["B"][0] == "lysosome" and "stated state LYSO; the paper also places it in nucleus, cytosol" in sp["B"][1]
+
+
+def test_a_default_state_outside_the_placements_falls_to_the_other_participants():
+    sp = run([st("lyso", "lysosome"), st("n", "nucleus"), st("c", "cytosol")], [("A", "n"), ("B", "n"), ("B", "c")])
+    assert sp["B"][0] == "nucleus" and "other participants" in sp["B"][1]

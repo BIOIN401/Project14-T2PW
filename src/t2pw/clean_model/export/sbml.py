@@ -400,7 +400,7 @@ class _Exporter:
             out.append(self.ck(self.parent_of[out[-1]]))
         return out
 
-    def pick(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+    def pick(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None, rstated: Optional[str] = None) -> Optional[str]:
         """The place of a reference with no location of its own. One stated placement: that one. Several (VIS-41), in order:
         the place of the step's own state (``rplace``) if it is one of them; the one the step's other participants (``near``)
         share; the place all of them lie in; else none: unspecified, with a note listing them. Every choice is in the notes."""
@@ -410,7 +410,11 @@ class _Exporter:
         if len(locs) <= 1:
             return locs[0] if locs else None
         shared = [k for k in locs if k in near]
-        if rplace in locs:  # rule 1: the place of the step's own state, as the drawing reads it
+        if rplace and rstated:  # rule 1: a stated step state is data, the reaction happens there (and the drawing draws it there)
+            self.ambig[(e.n, rplace)] = "Placed by its step's stated state %s; the paper also places it in %s." % (
+                rstated, ", ".join(self.comps[k]["name"] for k in locs if k != rplace) or "no other place")
+            return rplace
+        if rplace in locs:  # the payload's first state (the drawing's default) counts only when it is one of the placements
             pick, how = rplace, "the place of the step's biological state"
         elif len(shared) == 1:
             pick, how = shared[0], "the place of the other participants of this step"
@@ -698,6 +702,7 @@ class _Exporter:
         from t2pw.pwml.ir import _norm
         rp = self.sloc_norm.get(_norm(st), self.sloc_all.get(st, [])) if st else [self.default_place] if self.default_place else []
         rplace = self.ck(rp[0]) if len(rp) == 1 else None
+        rstated = st if st and rplace else None  # the step states its own state (not the default fallback)
         for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
             els = []
             for ref in lst or []:
@@ -707,7 +712,7 @@ class _Exporter:
                     continue
                 at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
                 lk = _lkey(at) if at else None
-                s = self.sp(e, lk if lk else self.pick(e, None, near, rplace))
+                s = self.sp(e, lk if lk else self.pick(e, None, near, rplace, rstated))
                 els.append(self._spref("speciesReference", s, ref))
                 rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
@@ -720,7 +725,7 @@ class _Exporter:
                 continue
             if _str(ref.evidence) and ref.evidence.value != _str(rx.evidence):
                 paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
-            s = self.sp(e, self.pick(e, hint, near, rplace))
+            s = self.sp(e, self.pick(e, hint, near, rplace, rstated))
             m = self._modifier(s, ref, seen, dflt)
             if m is not None:
                 mods.append(m)
