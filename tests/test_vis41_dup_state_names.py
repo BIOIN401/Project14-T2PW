@@ -24,7 +24,7 @@ def run(states, placements, rstate=None):
     return sp
 
 
-def test_same_name_states_at_two_places_the_step_siblings_decide():
+def test_same_name_states_at_two_places_the_default_state_decides():
     sp = run([st("cyt", "cytosol"), st("S", "cytosol"), st("S", "nucleus")], [("A", "cyt"), ("B", "S")])
     assert sp["B"][0] == "cytosol" and "Placed in cytosol and nucleus" in sp["B"][1]  # base: nucleus (the last state of that name), no note
 
@@ -34,7 +34,7 @@ def test_no_decision_stays_unspecified_with_a_note_listing_the_candidates():
     assert sp["B"][0] == "unspecified location" and "Placed in cytosol and nucleus" in sp["B"][1] and "nothing in the data decides" in sp["B"][1]
 
 
-def test_the_steps_own_state_place_comes_first_as_the_drawing_reads_it():
+def test_the_default_state_place_comes_before_a_sibling():
     # no stated step state: the drawing uses the first state (n, nucleus); the sibling A (cytosol) must not outrank it
     sp = run([st("n", "nucleus"), st("c", "cytosol")], [("A", "c"), ("B", "n"), ("B", "c")])
     assert sp["B"][0] == "nucleus" and "the place of the step's biological state" in sp["B"][1]
@@ -45,7 +45,7 @@ def test_same_name_states_at_one_place_are_unchanged():
     assert sp["B"][0] == "cytosol" and "Placed in" not in sp["B"][1]
 
 
-def test_two_differently_named_states_use_the_other_participants_place():
+def test_two_differently_named_states_use_the_default_states_place():
     sp = run([st("n", "nucleus"), st("c", "cytosol")], [("A", "n"), ("B", "n"), ("B", "c")])
     assert sp["B"][0] == "nucleus" and sp["A"][0] == "nucleus"  # base: unspecified location
 
@@ -55,17 +55,26 @@ def test_rule_two_decides_when_the_steps_state_is_not_one_of_the_placements():
     assert sp["B"][0] == "nucleus" and "the place of the other participants of this step" in sp["B"][1]
 
 
-def test_a_step_names_its_state_in_another_case_and_rule_one_still_reads_it():
-    # drawing reads state names case-insensitively; the sibling A (golgi) must not win over the step's own state (lysosome)
-    sp = run([st("other", "mitochondrion"), st("lysosome state", "lysosome"), st("golgi state", "Golgi apparatus")],
-             [("A", "golgi state"), ("B", "golgi state"), ("B", "lysosome state")], rstate="Lysosome State")
-    assert sp["B"][0] == "lysosome" and "stated state Lysosome State" in sp["B"][1]
+SL = [st("other", "mitochondrion"), st("lysosome state", "lysosome"), st("golgi state", "Golgi apparatus")]
+PL = [("A", "golgi state"), ("B", "golgi state"), ("B", "lysosome state")]  # A only in golgi, B in golgi and lysosome
 
 
-def test_a_stated_step_state_outside_the_placements_decides_and_the_note_lists_the_others():
+def test_a_stated_state_is_read_once_as_the_drawing_reads_it_for_every_participant():
+    # exact, another case, and the state's location name: the drawing puts both A and B in lysosome for all three
+    for rs in ("lysosome state", "Lysosome State", "lysosome"):
+        sp = run(SL, PL, rstate=rs)
+        assert sp["A"][0] == "lysosome" and sp["B"][0] == "lysosome", rs
+
+
+def test_a_stated_state_outside_the_placements_decides_for_every_participant():
     sp = run([st("other", "mitochondrion"), st("lyso", "lysosome"), st("n", "nucleus"), st("c", "cytosol")],
              [("A", "n"), ("B", "n"), ("B", "c")], rstate="LYSO")
-    assert sp["B"][0] == "lysosome" and "stated state LYSO; the paper also places it in nucleus, cytosol" in sp["B"][1]
+    assert sp["A"][0] == "lysosome" and sp["B"][0] == "lysosome"
+
+
+def test_a_stated_state_that_resolves_to_nothing_never_lets_the_siblings_decide():
+    sp = run(SL, PL, rstate="no such state")
+    assert sp["B"][0] == "unspecified location" and "nothing in the data decides" in sp["B"][1]  # not Golgi by the sibling A
 
 
 def test_a_default_state_outside_the_placements_falls_to_the_other_participants():
