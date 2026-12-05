@@ -110,3 +110,16 @@ def test_spine_catalysis_line_does_not_run_along_a_product_line():
         pytest.skip("pwml_ir.json not available")
     ir = json.loads(IRS["artemisinin"].read_text(encoding="utf-8"))
     assert _shared_cat_segments(D._draw(ir, "spine")[1]) == 0
+
+
+def _catalysis_route(owner):
+    rt = R.Router(300, 100)
+    rt.uh[(7, 5)] = 1  # one cell of a horizontal line laid across the way, owned by `owner`
+    rt.own_h[(7, 5)] = {owner}
+    node = lambda i, x: NS(id=i, x=x, y=55, rect=lambda pad=0, x=x: (x - 4 - pad, 51 - pad, x + 4 + pad, 59 + pad))  # noqa: E731
+    return rt.route(node("enz", 25), node("J", 125), None, mine={"enz", ("cat", "J")}, step="J")
+
+
+def test_catalysis_line_overlaps_only_its_own_step_cheaply():
+    assert len({y for _, y in _catalysis_route("J")}) == 1  # along the step's own line: straight on
+    assert len({y for _, y in _catalysis_route("other")}) > 1  # along an unrelated line: goes round

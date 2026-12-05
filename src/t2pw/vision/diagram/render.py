@@ -645,7 +645,7 @@ class Router:
             for gy in range(max(0, int(y0 // CELL)), min(self.gh, int(y1 // CELL) + 1)):
                 self.block[gy * self.gw + gx] += val
 
-    def route(self, a, b, own, sp=None, tp=None, limit=60000, mine=None):
+    def route(self, a, b, own, sp=None, tp=None, limit=60000, mine=None, step=None):
         """a, b nodes; own = rects (cell ranges) allowed to be crossed. sp / tp = (x, y, dir) of a port cell just outside
         a / b (sp: dir leaves the node, tp: dir enters it); without them the route runs centre to centre."""
         gw, gh = self.gw, self.gh
@@ -658,7 +658,6 @@ class Router:
                 for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
                     allowed.add((gx, gy))
         blk = self.block
-        oc = 40 if mine is None else 7 # a catalysis line (mine given) lies along its step's other lines only at a small price
         mine = mine or {a.id, b.id}
         start = (sx, sy, sp[2] if sp else -1)
         pq = [(0, 0, start)]
@@ -688,9 +687,11 @@ class Router:
                 if d != -1 and d != nd:
                     c += 5
                 if dy == 0 and self.uh.get((nx, ny)):
-                    c += 3 if self.own_h[(nx, ny)] & mine else oc  # a line laid over another edge's looks like a shared path
+                    o = self.own_h[(nx, ny)]  # a line laid over another edge's looks like a shared path: 40; over the lines of
+                    c += 3 if o & mine else 7 if step in o else 40  # the step it catalyses (a catalysis line, spine): 7
                 if dx == 0 and self.uv.get((nx, ny)):
-                    c += 3 if self.own_v[(nx, ny)] & mine else oc
+                    o = self.own_v[(nx, ny)]
+                    c += 3 if o & mine else 7 if step in o else 40
                 if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
                     c += XCOST
                 if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
@@ -1893,10 +1894,11 @@ def route_edges(order, W, H, rects, ports, nodes=None, apart=False):
         ps, pt = (ports or {}).get((id(e), 0)), (ports or {}).get((id(e), 1))
         # VIS-38: a catalysis line is not "its junction's own": it must not run along that step's substrate / product lines
         mn = {e.a.id, ("cat", e.b.id)} if apart and e.kind == "cat" else None  # spine only: elsewhere it costs more crossings than it saves
-        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0], mine=mn)
+        sj = e.b.id if mn else None
+        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0], mine=mn, step=sj)
         if p is None and (ps or pt):
             ps = pt = None
-            p = R.route(e.a, e.b, None, mine=mn)
+            p = R.route(e.a, e.b, None, mine=mn, step=sj)
         if p is None and nodes:  # VIS-38: boxed in by captions and margins: retry among the bare node boxes only, never straight through a node
             if R2 is None:
                 R2 = Router(W, H)
