@@ -47,6 +47,18 @@ def _ids(row: dict) -> Dict[str, str]:
     return out
 
 
+def _primary(row: dict) -> Dict[str, str]:
+    """The primary identifiers a row states (ChEBI, KEGG, HMDB), upper-cased and without a ``CHEBI:`` prefix; the basis of the id merge."""
+    mi = row.get("mapped_ids") if isinstance(row.get("mapped_ids"), dict) else {}
+    out = {}
+    for k in ("chebi", "kegg", "hmdb"):
+        v = row.get(k + "_id")
+        v = mi.get(k) if v in (None, "") else v
+        if v not in (None, "", "Unknown"):
+            out[k] = re.sub(r"^CHEBI:", "", str(v).strip().upper())
+    return out
+
+
 def _conflict(a: Dict[str, str], b: Dict[str, str]) -> bool:
     return any(k in b and b[k] != v for k, v in a.items())
 
@@ -86,7 +98,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
     report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
                               "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": [],
-                              "actors_not_proteins": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
+                              "actors_not_proteins": [], "merged_by_id": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
     dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
                           "subcellular_locations": [], "biological_states": [],
                           "processes": {"reactions": [], "transports": [], "interactions": []}, "drawing_source": "payload"}
@@ -116,7 +128,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 add_aliases(rec, row)  # a name only the folded row's synonym carries still resolves to the survivor
                 continue
             rec = {"key": "%s_%d" % (prefix, len(dm["entities"][bucket]) + 1), "name": name, "entity_type": etype,
-                   "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False}
+                   "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False,
+                   "_prim": _primary(row)}
             for k in ("mapped_ids", "chebi_id", "kegg_id"):
                 if row.get(k):
                     rec[k] = row[k]
@@ -134,6 +147,37 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 "name": rec["name"], "entity_type": rec["entity_type"], "kept": rec["pointer"], "key": rec["key"],
                 "folded": [d["pointer"] for d in rec["dup_rows"]], "different_ids": rec["_diff"], "note": note,
                 "ids": [rec["_ids"]] + [d["ids"] for d in rec["dup_rows"]]})
+
+    # Compounds written twice under different names that carry the SAME database id are one molecule: one node (the first row's name
+    # on it, the other names in its note and as synonyms). Never by name, never across kinds, never when ids conflict: a ChEBI, KEGG or
+    # HMDB id that both rows carry with different values keeps them apart even if another id is shared. A compound is drawn once per
+    # location anyway, so rows in different locations never share a node.
+    groups: List[List[dict]] = []
+    for rec in dm["entities"]["compounds"]:
+        p = rec["_prim"]
+        home = next((g for g in groups if p and any(set(p.items()) & set(m["_prim"].items()) for m in g)
+                     and not any(k in m["_prim"] and m["_prim"][k] != v for m in g for k, v in p.items())), None)
+        if home is None:
+            groups.append([rec])
+        else:
+            home.append(rec)
+    for g in groups:
+        keep = g[0]
+        for m in g[1:]:
+            shared = {k: v for k, v in m["_prim"].items() if keep["_prim"].get(k) == v}
+            dm["entities"]["compounds"].remove(m)
+            by_key.pop(m["key"], None)
+            for d in (by_name, by_alias):  # every name and synonym of the merged row now resolves to the surviving row
+                for lst in d.values():
+                    lst[:] = [keep if x is m else x for x in lst]
+                    lst[:] = [x for i, x in enumerate(lst) if all(x is not y for y in lst[:i])]
+            keep.setdefault("id_merged", []).append({"name": m["name"], "pointer": m["pointer"], "shared_ids": shared})
+            report["merged_by_id"].append({"kept": keep["name"], "kept_pointer": keep["pointer"], "merged": m["name"],
+                                           "merged_pointer": m["pointer"], "shared_ids": shared})
+        if len(g) > 1:
+            common = sorted(kv for kv in keep["_prim"].items() if all(m["_prim"].get(kv[0]) == kv[1] for m in g[1:]))
+            note = "same compound as %s (shared %s); drawn as one node" % (", ".join(m["name"] for m in g[1:]), ", ".join("%s %s" % kv for kv in common) or "ids")
+            keep["fold_note"] = (keep["fold_note"] + "; " if keep.get("fold_note") else "") + note
 
     def resolve(name: Any, role: str, hint: str = "", *, make: bool = True) -> Optional[dict]:
         """Name first, then alias; a hint or the role's type order picks among several. A name nothing carries becomes a
@@ -306,6 +350,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     for rec in by_key.values():  # the private id bookkeeping stays out of the model
         rec.pop("_ids", None)
         rec.pop("_diff", None)
+        rec.pop("_prim", None)
     dm["folded_rows"] = report["merged_named_rows"]
     dm["location_merges"] = report["location_merges"] = reg.merges()
     return dm, report
