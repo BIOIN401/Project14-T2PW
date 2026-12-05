@@ -1,0 +1,160 @@
+{
+ "tree": "C:/t/vr2-37/src",
+ "formats": {
+  "pwml": {
+   "error": "GenerateError(\"PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and '7-keto-8-aminopelargonic acid' (key=<unassigned>, pointer=/entities/compounds/7). The PWML exporter runs after the canonical freeze, so it may not choose between them, drop one, or mer"
+  },
+  "sbml": {
+   "bytes": 59658
+  },
+  "kgml": {
+   "bytes": 8078
+  },
+  "sbgn": {
+   "bytes": 13955
+  },
+  "svg": {
+   "bytes": 27343
+  },
+  "html": {
+   "bytes": 27973
+  }
+ },
+ "sbml_read_errors": [],
+ "sbml_errors": 0,
+ "sbml_error_msgs": [],
+ "unused_listed": {
+  "kapa": false,
+  "dethiobiotin": false,
+  "7-keto-8-aminopelargonic": false
+ },
+ "unusedEntities_present": true,
+ "unused_snippet": "    <p>5 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>\n        <p>Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.</p>\n        <p>Direction stated for 0 of 13 reactions and transports; stoichiometry stated for 0 of 27 participant references. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible=\"false\" and flagged t2pw:directionStated=false.</p>\n        <p>Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object.</p>\n        <p>No database attribution lines are recorded in the model.</p>\n      </body>\n    </notes>\n    <annotation>\n      <rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\" xmlns:bqbiol=\"http://biomodels.net/biology-qualifiers/\" xmlns:bqmodel=\"http://biomodels.net/model-qualifiers/\">\n        <rdf:Description rdf:about=\"#m_model\">\n          <bqmodel:isDescribedBy>\n            <rdf:Bag>\n              <rdf:li rdf:resource=\"https://identifiers.org/pub",
+ "folds": [
+  {
+   "name": "7-keto-8-aminopelargonic acid",
+   "entity_type": "compound",
+   "kept": "/entities/compounds/2",
+   "key": "cmp_3",
+   "folded": [
+    "/entities/compounds/7"
+   ],
+   "different_ids": false,
+   "note": "2 rows in data share this name",
+   "ids": [
+    {},
+    {}
+   ]
+  },
+  {
+   "name": "dethiobiotin",
+   "entity_type": "compound",
+   "kept": "/entities/compounds/4",
+   "key": "cmp_5",
+   "folded": [
+    "/entities/compounds/8"
+   ],
+   "different_ids": false,
+   "note": "2 rows in data share this name",
+   "ids": [
+    {
+     "mapped:hmdb": "HMDB0003581",
+     "mapped:kegg": "C01909",
+     "mapped:chebi": "42280",
+     "mapped:pubchem": "445027",
+     "mapped:cas": "533-48-2",
+     "mapped:chemspider": "392787",
+     "mapped:drugbank": "DB03775",
+     "mapped:pathbank_compound_id": "1932",
+     "db_id": "1932",
+     "pathwhiz_id": "1932",
+     "pathbank_compound_id": "1932",
+     "chebi_id": "42280",
+     "kegg_id": "C01909"
+    },
+    {
+     "mapped:hmdb": "HMDB0003581",
+     "mapped:kegg": "C01909",
+     "mapped:chebi": "42280",
+     "mapped:pubchem": "445027",
+     "mapped:cas": "533-48-2",
+     "mapped:chemspider": "392787",
+     "mapped:drugbank": "DB03775",
+     "mapped:pathbank_compound_id": "1932",
+     "db_id": "1932",
+     "pathwhiz_id": "1932",
+     "pathbank_compound_id": "1932",
+     "chebi_id": "42280",
+     "kegg_id": "C01909"
+    }
+   ]
+  }
+ ],
+ "report": {
+  "unresolved_names": [],
+  "states_defaulted": [],
+  "withheld_transports": [],
+  "withheld_transporters": [],
+  "modifiers_not_drawn": 0,
+  "interactions_skipped": []
+ },
+ "counts": {
+  "entities": {
+   "compounds": 7,
+   "proteins": 4,
+   "nucleic_acids": 0,
+   "element_collections": 0,
+   "protein_complexes": 5
+  },
+  "reactions": 9,
+  "transports": 4,
+  "interactions": 0
+ },
+ "styles": {
+  "auto": {
+   "drawn": "spine",
+   "svg_bytes": 17003,
+   "W": 1483,
+   "H": 712,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "bands": {
+   "drawn": "bands",
+   "svg_bytes": 17683,
+   "W": 1575,
+   "H": 816,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "cell": {
+   "drawn": "cell",
+   "svg_bytes": 17116,
+   "W": 1732,
+   "H": 944,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "spine": {
+   "drawn": "spine",
+   "svg_bytes": 17003,
+   "W": 1483,
+   "H": 712,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  }
+ },
+ "selfcheck_generate_svg": {
+  "ok": true,
+  "failures": []
+ },
+ "svg_has_metadata": true
+}

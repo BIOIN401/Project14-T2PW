@@ -15,7 +15,10 @@ public format of one scoped view into ``<run_dir>/vision_cache/``, then returns 
   is reported and retried next time.
 * The child imports postpipeline (which loads .env with override=True) first, then re-applies the env it was passed.
 * SINGLE-WORKER ASSUMPTION: ``_LOCK`` is per process. Run the server with one worker process (or add a lock file).
-* A refused export is recorded as ``<scope>.refused`` (the export's own message) and raises ``Refused``; no file.
+* A refusal that stops every format (the quarantine refused the whole view) is recorded as ``<scope>.refused`` (the
+  export's own message) and raises ``Refused``; no file. A refusal of some formats (PWML alone, when its exporter refuses
+  a payload the other formats can still build) is recorded per format as ``<scope>.<fmt>.refused``: that format raises
+  ``Refused``, the others are served (VIS-37). ``refusals(run_dir, scope)`` lists them for the page.
 
     python -m t2pw.vision.serve <run_dir> <scope> <out_dir>      (child entry; scope is the canonical slug)
 """
@@ -31,7 +34,10 @@ from typing import Dict, Optional
 
 PUBLIC_FORMATS = ("pwml", "sbml", "sbgn", "kgml", "svg", "html")
 CACHE_DIR = "vision_cache"
-CACHE_VERSION = "1"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+CACHE_VERSION = "5"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+# "5" (VIS-44): the drawing changed (synonym-merged compounds)
+# "4" (VIS-37 phase 2): the SBML carries Layout + Render, the coordinates of the served drawing
+# "2" (VIS-37): a PWML refusal no longer refuses every format, so the old scope-wide .refused markers of such views are dropped
 TIMEOUT_S = 900.0
 LOCK_WAIT_S = 30.0
 _LOCK = threading.Lock()  # ponytail: one process; several uvicorn workers would need a file lock
@@ -39,7 +45,8 @@ _LOCK = threading.Lock()  # ponytail: one process; several uvicorn workers would
 # remembered; any other message is an error (a DB outage, a deployment fault) and is retried on the next request.
 # ponytail: a prefix whitelist; the upgrade is a structured error kind from run_pwml_export.
 _GENUINE = ("PWML export stopped", "quarantine boundary refused", "PWML required-field gate failed",
-            "PWML IR validation failed", "Hard-gate validation failed", "Pre-freeze canonicalization failed")
+            "PWML IR validation failed", "Hard-gate validation failed", "Pre-freeze canonicalization failed",
+            "PWML_IR_")  # the IR's own contract refusals (PWML_IR_DUPLICATE_NAMED_ROW, PWML_IR_COMPOUND_VERDICT_MISSING, ...)
 
 
 class ServeError(RuntimeError):
@@ -79,10 +86,12 @@ def run_generate(run_dir, scope: str, fmt: str, *, timeout: float = TIMEOUT_S) -
         raise ValueError("fmt must be one of %s" % ", ".join(PUBLIC_FORMATS))
     cache = cache_dir(run_dir)
     target, refused = cache / ("%s.%s" % (fs_slug(scope), fmt)), cache / (fs_slug(scope) + ".refused")
+    fmt_refused = cache / ("%s.%s.refused" % (fs_slug(scope), fmt))  # this format alone refused (the others were made)
 
     def cached() -> Optional[Path]:
-        if refused.exists():
-            raise Refused(refused.read_text(encoding="utf-8"))
+        for marker in (refused, fmt_refused):
+            if marker.exists():
+                raise Refused(marker.read_text(encoding="utf-8"))
         return target if target.exists() else None
 
     if (hit := cached()) is not None:
@@ -104,6 +113,8 @@ def run_generate(run_dir, scope: str, fmt: str, *, timeout: float = TIMEOUT_S) -
         _LOCK.release()
     if p.returncode == 2:
         raise Refused(refused.read_text(encoding="utf-8") if refused.exists() else "the export refused this view")
+    if p.returncode == 0 and fmt_refused.exists():
+        raise Refused(fmt_refused.read_text(encoding="utf-8"))
     if p.returncode != 0 or not target.exists():
         raise ServeError("the view could not be generated (exit %d): %s" % (
             p.returncode, (p.stderr.strip().splitlines() or ["no output"])[-1][:300]))
@@ -135,6 +146,7 @@ def _child(run_dir: str, scope: str, out_dir: str) -> int:
     big = load_big_payload(stored) if stored.is_file() else big_from_run(src)
     export, meta = G.export_options_from_run(src), read_run_meta(str(src))
     spec, slug = G.parse_scope(scope), fs_slug(scope)
+    refusals: Dict[str, str] = {}
     for fmt in PUBLIC_FORMATS:  # one process: the PWML export memo is shared by every format
         try:
             data = G.generate(big, spec, fmt, export=export, meta=meta, offline=False, run_dir=str(src))
@@ -143,11 +155,26 @@ def _child(run_dir: str, scope: str, out_dir: str) -> int:
             if not msg.startswith(_GENUINE):  # not an export verdict: report, remember nothing
                 print("error: %s" % msg, file=sys.stderr)
                 return 3
-            _write_atomic(out / (slug + ".refused"), msg.encode("utf-8"))
-            print("refused: %s" % msg, file=sys.stderr)
-            return 2
+            refusals[fmt] = msg
+            print("refused %s: %s" % (fmt, msg), file=sys.stderr)
+            continue
         _write_atomic(out / ("%s.%s" % (slug, fmt)), data)
+    if len(refusals) == len(PUBLIC_FORMATS):  # nothing could be made (the quarantine refused the whole view): one scope marker
+        _write_atomic(out / (slug + ".refused"), next(iter(refusals.values())).encode("utf-8"))
+        return 2
+    for fmt, msg in refusals.items():  # only some formats refused (PWML alone, when its exporter refuses a payload that draws)
+        _write_atomic(out / ("%s.%s.refused" % (slug, fmt)), msg.encode("utf-8"))
     return 0
+
+
+def refusals(run_dir, scope: str) -> Dict[str, str]:
+    """The per-format refusals recorded for a view: {fmt: message}. A scope-wide refusal names every format."""
+    cache, slug = cache_dir(run_dir), fs_slug(scope)
+    if (cache / (slug + ".refused")).exists():
+        msg = (cache / (slug + ".refused")).read_text(encoding="utf-8")
+        return {f: msg for f in PUBLIC_FORMATS}
+    return {f: (cache / ("%s.%s.refused" % (slug, f))).read_text(encoding="utf-8") for f in PUBLIC_FORMATS
+            if (cache / ("%s.%s.refused" % (slug, f))).exists()}
 
 
 if __name__ == "__main__":

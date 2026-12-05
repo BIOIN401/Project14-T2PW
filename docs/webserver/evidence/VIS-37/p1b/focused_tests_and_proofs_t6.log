@@ -1,0 +1,51 @@
+HEAD 26711456018371ab05a0963ec73179ad6c504a45 dirty=0
+Traceback (most recent call last):
+  File "C:\t\vis-runs\scratch\sm-r2\vis37\p1b\compare_metrics.py", line 33, in <module>
+    rows.append("| %s | %s | %s | %s | %s |" % (s, name, " | ".join(cells), sc + " | " + v))
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: not enough arguments for format string
+sour-taste.sbml compartments base 9 after 15
+  removed: ['synaptic vesicles']
+  added: ['Type III cells', 'apical (Type III cells)', 'apical membrane (Type III cells)', 'cytosol (Type III cells)', 'synapse (Type III cells)', 'synaptic vesicle (Type III cells)', 'taste bud']
+irinotecan.png 1028 x 1610
+urea_cycle.png 2339 x 2776
+biotin.png 1483 x 712
+HEAD 26711456018371ab05a0963ec73179ad6c504a45
+T2PW: C:\t\vr2-37\src\t2pw\__init__.py
+........................................................................ [ 19%]
+.....................................s.................................. [ 38%]
+........................................................................ [ 57%]
+......................s................................................. [ 77%]
+........................................................................ [ 96%]
+..............                                                           [100%]
+372 passed, 2 skipped in 42.02s
+EXIT_sm-r2/vis37-t6=0
+HEAD_AFTER 26711456018371ab05a0963ec73179ad6c504a45 dirty=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ b60a487b92ec3edeb14a17356a1a2545a218685b  [git, worktree dirty=True]
+label                   : vis37-t6
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/sm-r2/vis37/p1b/proofs2.sh
+cwd                     : C:\t\vr2-37
+root PID / process group: 439140 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 49.57 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 31  435104:bash.exe, 438428:bash.exe, 363980:bash.exe, 437168:git.exe, 438308:bash.exe, 438964:bash.exe, 348052:python.exe, 424480:bash.exe, 437208:tail.exe, 438792:bash.exe, 438932:python.exe, 330272:bash.exe, 417160:python.exe, 437608:cut.exe, 438784:python.exe, 439232:bash.exe, 421996:bash.exe, 423044:python.exe, 436564:python.exe, 436348:node.exe, 436932:chrome-headless-shell.exe, 338308:chrome-headless-shell.exe, 436484:chrome-headless-shell.exe, 439332:chrome-headless-shell.exe, 439588:chrome-headless-shell.exe, 439800:chrome-headless-shell.exe, 439648:git.exe, 439876:bash.exe, 429904:git.exe, 438884:bash.exe, 438904:bash.exe
+descendants terminated  : 31  330272, 338308, 348052, 363980, 417160, 421996, 423044, 424480, 429904, 435104, 436348, 436484, 436564, 436932, 437168, 437208, 437608, 438308, 438428, 438784, 438792, 438884, 438904, 438932, 438964, 439232, 439332, 439588, 439648, 439800, 439876
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-t6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

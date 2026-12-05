@@ -1,0 +1,48 @@
+HEAD 26711456018371ab05a0963ec73179ad6c504a45 dirty=0
+menaquinone {'auto': (2, 0, 46.05), 'bands': (2, 0, 46.05), 'cell': (2, 0, 48.81), 'spine': (7, 1, 105.15)}
+enterobactin {'auto': (4, 0, 57.17), 'bands': (6, 0, 57.51), 'cell': (4, 0, 57.17), 'spine': (9, 0, 75.91)}
+lipid-a {'auto': (12, 0, 204.68), 'bands': (12, 0, 204.68), 'cell': (12, 0, 235.39), 'spine': (27, 0, 360.43)}
+ceramide-sphingolipid {'auto': (3, 0, 83.48), 'bands': (3, 0, 83.48), 'cell': (5, 0, 142.9), 'spine': (3, 0, 121.52)}
+chlorophyll {'auto': (1, 0, 42.24), 'bands': (1, 0, 42.24), 'cell': (2, 0, 99.81), 'spine': (4, 0, 125.96)}
+coenzyme-a {'auto': (3, 0, 57.43), 'bands': (10, 0, 85.52), 'cell': (10, 0, 89.31), 'spine': (3, 0, 57.43)}
+sour-taste {'auto': (0, 0, 37.87), 'bands': (0, 0, 37.87), 'cell': (5, 0, 71.23), 'spine': (1, 0, 65.48)}
+furochromone {'auto': (5, 0, 37.33), 'bands': (5, 0, 37.33), 'cell': (6, 0, 45.92), 'spine': (8, 0, 45.96)}
+ent-item6 {'auto': (2, 0, 41.32), 'bands': (4, 0, 48.24), 'cell': (2, 0, 41.32), 'spine': (3, 0, 65.26)}
+tally over 36 cells: {'better': 0, 'same': 28, 'worse': 8}
+('menaquinone', 'auto', 'worse')
+('menaquinone', 'bands', 'worse')
+('menaquinone', 'cell', 'worse')
+('menaquinone', 'spine', 'worse')
+('ceramide-sphingolipid', 'auto', 'worse')
+('ceramide-sphingolipid', 'bands', 'worse')
+('ceramide-sphingolipid', 'cell', 'worse')
+('ceramide-sphingolipid', 'spine', 'worse')
+TABLE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ b60a487b92ec3edeb14a17356a1a2545a218685b  [git, worktree dirty=True]
+label                   : vis37-m3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/sm-r2/vis37/p1b/proofs4.sh
+cwd                     : C:\t\vr2-37
+root PID / process group: 441884 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 88.29 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 15  419968:bash.exe, 442104:bash.exe, 446476:bash.exe, 446500:bash.exe, 446528:bash.exe, 446536:git.exe, 446576:wc.exe, 446732:bash.exe, 446764:python.exe, 446776:python.exe, 446804:bash.exe, 446856:tail.exe, 435376:python.exe, 445980:bash.exe, 447436:python.exe
+descendants terminated  : 15  419968, 435376, 442104, 445980, 446476, 446500, 446528, 446536, 446576, 446732, 446764, 446776, 446804, 446856, 447436
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-m3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
