@@ -62,7 +62,8 @@ def test_the_drawing_merges_the_variants_lists_them_and_keeps_kupffer_and_macrop
     states = [state("s1", cell_type="hepatocytes", sub="cytosol"), state("s2", cell_type="hepatocyte", sub="cytosol"),
               state("s3", cell_type="macrophage", sub="cytosol"), state("s4", cell_type="Kupffer cell", sub="cytosol"),
               state("s5", cell_type="macrophages", sub="cytosol")]
-    dm, rep = from_payload(payload(states), "x")
+    rx = [{"name": "r%d" % i, "inputs": ["drug"], "outputs": ["metab"], "biological_state": s["name"]} for i, s in enumerate(states)]
+    dm, rep = from_payload(payload(states, reactions=rx), "x")
     assert sorted(c["name"] for c in dm["cell_types"]) == ["Kupffer cell", "hepatocyte", "macrophage"]
     assert [s["cell_type_key"] for s in dm["biological_states"]][0] == [s["cell_type_key"] for s in dm["biological_states"]][1]
     assert {m["kept"] for m in rep["location_merges"]} == {"hepatocyte", "macrophage"} and dm["location_merges"] == rep["location_merges"]
@@ -113,7 +114,8 @@ def test_no_cytosol_is_shared_by_two_cell_types_in_sbml():
     root = sbml_root(payload(CT_STATES, reactions=rx))
     sp, comps = compartment_of_species(root)
     drug_places = sorted(c for sid, c in sp.items() if sid.startswith("s_1_"))  # the first compound, one species per place
-    assert drug_places == ["cytosol (hepatic stellate cell)", "cytosol (hepatocyte)", "cytosol (macrophage)"]  # the 2 hepatocyte spellings are one
+    # the 2 hepatocyte spellings are one; "hepatic stellate cells" is written only in the plural here, so that spelling is kept
+    assert drug_places == ["cytoplasm (hepatic stellate cells)", "cytosol (hepatocyte)", "cytosol (macrophage)"]
     by_name = {c.get("name"): c for c in root.iter("{%s}compartment" % X.SBML_NS)}
     # nesting: organelle in its cell type, cell type in its tissue (SBML L3 has no `outside`: bqbiol:isPartOf and t2pw:parent)
     ann = ET.tostring(by_name["cytosol (hepatocyte)"], encoding="unicode")
