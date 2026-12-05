@@ -255,10 +255,9 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
             if up and ex.ck(up) in ex.comps and ex.ck(up) != k:
                 parent[c["id"]] = ex.comps[ex.ck(up)]["id"]
     held: Dict[str, List[Tuple[float, float, float, float]]] = defaultdict(list)
-    for n in nodes:
-        cid = comp_id(n["comp"])
-        if cid:
-            held[cid].append(box(n))
+    sp_cid = {s["id"]: s["cid"] for s in ex.species.values()}
+    for ni, sid in sg:  # members are the drawn species glyphs, by the species' own SBML compartment (an unplaced node still holds its species)
+        held[sp_cid[sid]].append(box(nodes[ni]))
     for cid, b, kind in _auto_boxes([c for c in sorted(cids) if c not in {x[0] for x in cg}], held, parent, cg):
         cg.append((cid, b, "compartment-auto", ""))
         stats["compartments"][kind] += 1

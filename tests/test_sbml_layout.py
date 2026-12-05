@@ -59,7 +59,24 @@ def test_every_species_and_reaction_has_a_glyph_and_only_empty_compartments_go_w
     assert gl["compartment"] <= ids["compartment"]  # no glyph points at a compartment that does not exist
     holding = {e.get("compartment") for e in root.iter("{%s}species" % S)}
     assert holding <= gl["compartment"]  # every compartment that holds a species has a glyph
-    assert not (ids["compartment"] - gl["compartment"]) & holding  # a compartment without a glyph holds no species (VIS-46)
+
+
+def test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph():
+    from types import SimpleNamespace as NS
+    from t2pw.clean_model.export.sbml_layout import PAD, _one
+    ent = NS(n=7, name="x")
+    sp = {"id": "s_7_1", "ent": ent, "lk": "k", "cid": "c_1"}
+    ex = NS(comps={"k": {"id": "c_1", "members": []}}, parent_of={}, species={(7, None): sp}, rxrec={}, ck=lambda s: s,
+            entity=lambda name, create=False: ent)
+    node = {"kind": "compound", "label": "x", "name": "x", "comp": None, "et": "compound", "ent": "x", "side": False,
+            "x": 100.0, "y": 200.0, "w": 50.0, "h": 20.0}  # a spine-style node: no drawing compartment, so no region and no box
+    g = {"nodes": [node], "comps": [], "edges": [], "regions": [], "cell_boxes": [], "W": 1000, "H": 800, "style": "spine", "palette": {}}
+    lay = _one(ex, g, 1)
+    cgs = [e for lst in lay.kids if lst is not None and lst.tag == "layout:listOfCompartmentGlyphs" for e in lst.kids]
+    assert [e.attrs["layout:compartment"] for e in cgs] == ["c_1"]
+    assert ex.layout_stats["compartments"]["molecules"] == 1
+    pos = cgs[0].kids[0].kids[0].attrs
+    assert (float(pos["layout:x"]), float(pos["layout:y"])) == (100.0 - PAD, 200.0 - PAD)
 
 
 def test_render_styles_carry_role_type_and_id_lists(sbml):
