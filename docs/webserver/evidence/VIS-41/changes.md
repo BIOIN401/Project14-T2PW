@@ -2,7 +2,7 @@ FILES_TOTAL=77
 SBML_CHANGED=artemisinin.sbml,ceramide-sphingolipid.sbml,irinotecan.sbml,sour-taste.sbml
 NON_SBML_CHANGED=
 LIBSBML_ERRORS=0
-LIBSBML_WARNINGS=503
+LIBSBML_WARNINGS=504
 
 | artemisinin.html | identical |
 | artemisinin.kgml | identical |
@@ -83,7 +83,7 @@ LIBSBML_WARNINGS=503
 | urea_cycle.svg | identical |
 | libsbml artemisinin.sbml | read_errors=0 errors=0 warnings=25 |
 | libsbml biotin.sbml | read_errors=0 errors=0 warnings=20 |
-| libsbml ceramide-sphingolipid.sbml | read_errors=0 errors=0 warnings=34 |
+| libsbml ceramide-sphingolipid.sbml | read_errors=0 errors=0 warnings=35 |
 | libsbml chlorophyll.sbml | read_errors=0 errors=0 warnings=71 |
 | libsbml coenzyme-a.sbml | read_errors=0 errors=0 warnings=33 |
 | libsbml ent-item6.sbml | read_errors=0 errors=0 warnings=29 |
@@ -108,40 +108,22 @@ LIBSBML_WARNINGS=503
     +          <speciesReference species="s_5_glandular_trichomes" constant="true">
     -          <layout:speciesGlyph layout:id="g_s_20" layout:species="s_5_unspecified_location" render:objectRole="compound">
     +          <layout:speciesGlyph layout:id="g_s_20" layout:species="s_5_glandular_trichomes" render:objectRole="compound">
-### ceramide-sphingolipid.sbml: 165 differing lines
+### ceramide-sphingolipid.sbml: 147 differing lines
     +            <p>Placed in endoplasmic reticulum and Golgi apparatus in the data; a step with no location of its own uses the place of the step's biological state: endoplasmic reticulum.</p>
-    +            <p>Placed in endoplasmic reticulum and Golgi apparatus in the data; a step with no location of its own uses the place of the other participants of this step: Golgi apparatus.</p>
-    -              <bqbiol:isRelatedTo>
-    -                <rdf:Bag>
-    -                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:17761"/>
-    -                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00195"/>
-    -                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/3495"/>
-    -                </rdf:Bag>
-    -              </bqbiol:isRelatedTo>
-    -            </rdf:Description>
-    -          </rdf:RDF>
-    -          <t2pw:info>
-    -            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:17761"/>
-    -            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00195"/>
-    -            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="3495"/>
-    -            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
-    -          </t2pw:info>
-    -        </annotation>
-    -      </species>
+    -      <species id="s_2_medial_golgi" metaid="m_s_2_medial_golgi" name="ceramide" compartment="c_medial_golgi" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+    +      <species id="s_2_lysosome" metaid="m_s_2_lysosome" name="ceramide" compartment="c_lysosome" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+    +            <p>Placed by its step's stated state Lysosome state; the paper also places it in endoplasmic reticulum, Golgi apparatus.</p>
+    -            <rdf:Description rdf:about="#m_s_2_medial_golgi">
+    +            <rdf:Description rdf:about="#m_s_2_lysosome">
     -      <species id="s_2_unspecified_location" metaid="m_s_2_unspecified_location" name="ceramide" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
-    -        <notes>
-    -          <body xmlns="http://www.w3.org/1999/xhtml">
-    -            <p>compound: ceramide (provenance of the name: paper).</p>
+    +      <species id="s_2_medial_golgi" metaid="m_s_2_medial_golgi" name="ceramide" compartment="c_medial_golgi" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
     -            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
-    -          </body>
-    -        </notes>
-    -        <annotation>
-    -          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
     -            <rdf:Description rdf:about="#m_s_2_unspecified_location">
+    +            <rdf:Description rdf:about="#m_s_2_medial_golgi">
     -          <speciesReference species="s_2_unspecified_location" constant="true">
     +          <speciesReference species="s_2_endoplasmic_reticulum" constant="true">
     -          <speciesReference species="s_2_unspecified_location" constant="true">
-    +          <speciesReference species="s_2_golgi_apparatus" constant="true">
+    +          <speciesReference species="s_2_lysosome" constant="true">
     -          <speciesReference species="s_2_unspecified_location" constant="true">
     +          <speciesReference species="s_2_endoplasmic_reticulum" constant="true">
     -          <speciesReference species="s_2_unspecified_location" constant="true">
@@ -149,6 +131,24 @@ LIBSBML_WARNINGS=503
     -          <layout:speciesGlyph layout:id="g_s_19" layout:species="s_2_unspecified_location" render:objectRole="compound">
     -            <layout:boundingBox>
     -              <layout:position layout:x="1217.2" layout:y="211.0"/>
+    -              <layout:dimensions layout:width="75.6" layout:height="28.0"/>
+    -            </layout:boundingBox>
+    -          </layout:speciesGlyph>
+    -          <layout:speciesGlyph layout:id="g_s_20" layout:species="s_5_golgi_apparatus" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_19" layout:species="s_5_golgi_apparatus" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_21" layout:species="s_2_unspecified_location" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_20" layout:species="s_2_lysosome" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_22" layout:species="s_2_medial_golgi" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_21" layout:species="s_2_medial_golgi" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_23" layout:species="s_8_medial_golgi" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_22" layout:species="s_8_medial_golgi" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_24" layout:species="s_11_medial_golgi" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_23" layout:species="s_11_medial_golgi" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_25" layout:species="s_27_medial_golgi" render:objectRole="complex">
+    +          <layout:speciesGlyph layout:id="g_s_24" layout:species="s_27_medial_golgi" render:objectRole="complex">
+    -          <layout:speciesGlyph layout:id="g_s_26" layout:species="s_4_unspecified_location" render:objectRole="compound">
+    +          <layout:speciesGlyph layout:id="g_s_25" layout:species="s_4_unspecified_location" render:objectRole="compound">
+    -          <layout:speciesGlyph layout:id="g_s_27" layout:species="s_22_unspecified_location" render:objectRole="complex">
 ### irinotecan.sbml: 410 differing lines
     -        <p>13 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>
     +        <p>12 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>

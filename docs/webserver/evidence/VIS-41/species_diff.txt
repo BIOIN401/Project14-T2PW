@@ -1,12 +1,7 @@
-species_diff_probe.py on the base vs after SBMLs (code commit 33f22550): species that differ, and libsbml warning-id deltas.
+species_diff_probe.py and reaction_places_probe.py on the base vs after SBMLs (code commit 1369c30a).
 
-== artemisinin
-   artemisinin: unspecified -> glandular trichomes (rule 1). Warnings 25 -> 25, errors 0.
-== ceramide-sphingolipid
-   ceramide: unspecified species removed; steps use endoplasmic reticulum (r_3, r_6, r_10, r_13, r_14) or Golgi apparatus (r_7, r_8, r_11). Warnings 35 -> 34 (80601 -1), errors 0.
-== irinotecan
-   irinotecan: blood for r_3 and r_4 (rule 2); unspecified kept for r_1, r_6, r_7, r_8 with a candidate note.
-   SN-38 (blood, bile, gut lumen) and SN-38G (bile, gut lumen): unspecified with a candidate note. Warnings 29 -> 30 (80601 +1), errors 0.
-== sour-taste
-   OTOP1: unspecified -> Type III cells (rule 3). Warnings 28 -> 28, errors 0.
-Chain: 77 files compared, libsbml 0 errors, 503 warnings in total on the after files.
+== artemisinin: artemisinin unspecified -> glandular trichomes (rule 1, default state). Warnings 25 -> 25, errors 0.
+== ceramide-sphingolipid: unspecified species removed; ER (r_3, r_6, r_10, r_13, r_14), Golgi apparatus (r_7, r_8), lysosome (r_11, note "Placed by its step's stated state Lysosome state; the paper also places it in endoplasmic reticulum, Golgi apparatus."). Warnings 35 -> 35, errors 0.
+== irinotecan: irinotecan in blood for r_3 and r_4; unspecified kept for r_1, r_6, r_7, r_8 and for SN-38, SN-38G, each with a candidate note. Warnings 29 -> 30 (80601 +1), errors 0.
+== sour-taste: OTOP1 unspecified -> Type III cells (rule 3). Warnings 28 -> 28, errors 0.
+Chain: 77 files compared, libsbml 0 errors, 504 warnings on the after files.
