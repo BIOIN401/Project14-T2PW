@@ -14,7 +14,7 @@ def payload(compounds, reactions=None, proteins=None, complexes=None):
     return {"entities": ents,
             "biological_states": [{"name": "cyto", "subcellular_location": "cytoplasm"},
                                   {"name": "out", "subcellular_location": "extracellular"}],
-            "processes": {"reactions": reactions or [{"name": "r", "inputs": ["DMK"], "outputs": ["other"], "enzymes": ["EnzA"],
+            "processes": {"reactions": reactions or [{"name": "r", "inputs": ["other"], "outputs": ["other"], "enzymes": [],
                                                       "biological_state": "cyto"}], "transports": [], "interactions": []}}
 
 
