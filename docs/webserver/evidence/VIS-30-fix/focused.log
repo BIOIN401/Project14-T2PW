@@ -1,0 +1,35 @@
+HEAD 97ee14b51ca359e74761c3faf8c35cecf3ddced3
+T2PW: C:\t\vis-b5fix\src\t2pw\__init__.py
+........................................................................ [ 40%]
+.........................................s........s..................... [ 80%]
+...................................                                      [100%]
+177 passed, 2 skipped in 17.28s
+EXIT_b5fix-t1=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 898fbdc880fdc71648d37376cbe5c52362281add  [git, worktree dirty=True]
+label                   : b5fix-t1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused_tree.sh C:/t/vis-b5fix b5fix-t1 tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_clean_model_sbml.py tests/test_clean_model_builder.py tests/test_sbml_vis17_id_guards.py tests/test_vision_generate.py tests/test_vision_web.py tests/test_clean_model_kgml.py tests/test_vision_checks.py tests/test_clean_model_model.py
+cwd                     : C:\t\vis-b5fix
+root PID / process group: 134848 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 18.77 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  134868:bash.exe, 134992:bash.exe, 135024:python.exe, 135048:python.exe, 134184:git.exe
+descendants terminated  : 5  134184, 134868, 134992, 135024, 135048
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/json/b5fix-t1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=b5fix  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

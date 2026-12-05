@@ -182,11 +182,18 @@ def parse_sbml(data: bytes) -> Model:
     sp: Dict[str, int] = {}
     by_name: Dict[str, int] = {}
     for s in [c for l in _kids(model, "listOfSpecies") for c in l]:
-        ids = [(m_.group(1), m_.group(2)) for li in s.iter() if _local(li) == "li"
+        ids = [(m_.group(1), m_.group(2)) for li in s.iter()
+               if _local(li) == "li" and _local(li.getparent().getparent()) in ("is", "isRelatedTo")  # not hasPart: a complex is not its members
                for m_ in [re.search(r"identifiers\.org/([^/]+)/(?:CHEBI:)?([^/]+)$", li.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}resource") or "")] if m_]
         i = m.ent(s.get("name") or s.get("id"), _ids(ids), comp_name.get(s.get("compartment"), s.get("compartment")))
         sp[s.get("id")] = i
         by_name.setdefault(norm(s.get("name") or ""), i)
+    for e in root.iter():  # VIS-30: entities no reaction uses are listed, not declared as species: still in the SBML
+        if _local(e) == "entity" and _local(e.getparent()) == "unusedEntities":
+            ids = [(c.get("db"), re.sub(r"^CHEBI:", "", c.get("id") or "")) for c in e if _local(c) == "id" and c.get("valid") != "false"]
+            i = m.ent(e.get("name"), _ids(ids), None)
+            m.ents[i]["comps"] = {c.strip() for c in (e.get("unusedIn") or "").split(";") if c.strip()}  # names as the exporter writes them
+            by_name.setdefault(norm(e.get("name") or ""), i)
     for rx in [c for l in _kids(model, "listOfReactions") for c in l]:
         refs = lambda tag: [sp[c.get("species")] for l in _kids(rx, tag) for c in l if c.get("species") in sp]  # noqa: E731
         mods = [c for l in _kids(rx, "listOfModifiers") for c in l if c.get("species") in sp]

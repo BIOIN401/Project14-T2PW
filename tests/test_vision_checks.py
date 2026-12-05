@@ -127,8 +127,10 @@ def test_payload_formats_that_disagree_on_a_name_fail(run):
 def test_missing_entity_in_one_format_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    cut = re.sub(r'<species id="s_3_mitochondrial_matrix".*?</species>', "", sbml, count=1, flags=re.S)  # heme, only in an interaction
-    assert cut != sbml
+    # heme, only in an interaction: VIS-30 lists it under t2pw:unusedEntities (no species); remove it from there too
+    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", sbml, count=1, flags=re.S)
+    assert cut != sbml and 'name="heme"' not in cut.split("unusedEntities")[1]
+    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # listed = present
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert "entity_missing_in_sbml" in classes(rep)
     # SBGN does not draw heme (only in an interaction): known class b, not a failure
@@ -201,7 +203,7 @@ def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
     sbml = outs["sbml"].decode("utf-8")
     plus = sbml.replace('<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013"/>',
                         '<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013"/>'
-                        '<modifierSpeciesReference species="s_3_mitochondrial_matrix" sboTerm="SBO:0000459"/>', 1)
+                        '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>', 1)
     assert plus != sbml  # an SBML regulator SBGN has no arc for
     bad = consistency.cross_format(dict(outs, sbml=plus.encode("utf-8")), pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" in classes(bad)
