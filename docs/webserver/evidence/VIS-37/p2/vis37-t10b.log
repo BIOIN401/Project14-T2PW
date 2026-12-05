@@ -1,0 +1,53 @@
+HEAD c3229ef330439c1dc653635eb910e8bd329d7fb2
+T2PW: C:\t\vr2-37\src\t2pw\__init__.py
+...F.................................................................... [ 18%]
+...............................................s........................ [ 37%]
+........................................................................ [ 56%]
+................................s....................................... [ 75%]
+........................................................................ [ 93%]
+........................                                                 [100%]
+================================== FAILURES ===================================
+_______________ test_render_styles_carry_role_type_and_id_lists _______________
+
+sbml = '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...n        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n'
+
+    def test_render_styles_carry_role_type_and_id_lists(sbml):
+        root = ET.fromstring(sbml)
+        styles = list(root.iter("{%s}style" % R))
+>       assert styles and all(s.get("roleList") and s.get("typeList") and s.get("idList") for s in styles if s.get("idList") != "")
+E       AssertionError: assert ([<Element '{http://www.sbml.org/sbml/level3/version1/render/version1}style' at 0x000001FA77029B70>, <Element '{http://...001FA77029850>, <Element '{http://www.sbml.org/sbml/level3/version1/render/version1}style' at 0x000001FA770297B0>, ...] and False)
+E        +  where False = all(<generator object test_render_styles_carry_role_type_and_id_lists.<locals>.<genexpr> at 0x000001FA705E76B0>)
+
+tests\test_sbml_layout.py:64: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_sbml_layout.py::test_render_styles_carry_role_type_and_id_lists
+1 failed, 381 passed, 2 skipped in 50.74s
+EXIT_sm-r2/vis37-t10b=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 02ccac240a44d5ec9c50e52fc0b68ce896ff0e58  [git, worktree dirty=True]
+label                   : vis37-t10b
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused_tree.sh C:/t/vr2-37 sm-r2/vis37-t10b tests/test_sbml_layout.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vision_drawing_model.py tests/test_vis37_sbml_repeated_rows.py tests/test_vision_generate.py tests/test_vision_web.py tests/test_vision_diagram.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_side.py tests/test_clean_model_sbml.py tests/test_vis30_sbml_export.py tests/test_vision_checks.py tests/test_clean_model_kgml.py tests/test_web_app.py tests/test_web_postrun.py tests/test_web_diagram_viewer.py tests/test_web_review_reasons.py tests/test_web_svg_result.py tests/test_web_browser_fixes.py tests/test_web_design_system.py tests/test_web_jobs.py tests/test_sbml_vis17_id_guards.py tests/test_sbml_render_pathwhiz_like.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 576688 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1800 s
+duration                : 53.45 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 19  572056:bash.exe, 575028:bash.exe, 577320:mkdir.exe, 562268:tail.exe, 575288:python.exe, 576260:bash.exe, 576348:bash.exe, 576612:python.exe, 577544:git.exe, 576812:python.exe, 577088:python.exe, 572540:python.exe, 575992:python.exe, 566276:python.exe, 577016:python.exe, 576112:python.exe, 576428:python.exe, 552672:python.exe, 576724:python.exe
+descendants terminated  : 19  552672, 562268, 566276, 572056, 572540, 575028, 575288, 575992, 576112, 576260, 576348, 576428, 576612, 576724, 576812, 577016, 577088, 577320, 577544
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-t10b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
