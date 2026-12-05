@@ -740,6 +740,12 @@ class Router:
             path.append(prev[path[-1]])
         path.reverse()
         cells = [(p[0], p[1]) for p in path]
+        self.mark(cells, mine)
+        pts = [(c[0] * CELL + CELL / 2, c[1] * CELL + CELL / 2) for c in cells]
+        return simplify(pts)
+
+    def mark(self, cells, mine):
+        """Record a routed line (consecutive grid cells) as used, owned by the molecule ids ``mine``."""
         for i in range(1, len(cells)):
             (x0, y0), (x1, y1) = cells[i - 1], cells[i]
             if y0 == y1:
@@ -752,8 +758,17 @@ class Router:
                 self.uv[(x0, y0)] += 1
                 self.own_v[(x1, y1)] |= mine
                 self.own_v[(x0, y0)] |= mine
-        pts = [(c[0] * CELL + CELL / 2, c[1] * CELL + CELL / 2) for c in cells]
-        return simplify(pts)
+
+    def mark_pts(self, pts, mine):
+        """``mark`` for a line given by its corner points (cell centres, as ``route`` returns it)."""
+        cells = [(int(x // CELL), int(y // CELL)) for x, y in pts]
+        full = cells[:1]
+        for (x0, y0), (x1, y1) in zip(cells, cells[1:]):
+            dx, dy = (x1 > x0) - (x1 < x0), (y1 > y0) - (y1 < y0)
+            while (x0, y0) != (x1, y1):
+                x0, y0 = x0 + dx, y0 + dy
+                full.append((x0, y0))
+        self.mark(full, mine)
 
 
 def simplify(pts):
@@ -1327,10 +1342,22 @@ def layout_bands(m, tiers=1, order="flow"):
         for k, j in enumerate(chain):
             first.setdefault(j.comp, k)
         main = max(cnt, key=lambda c: (cnt[c], -first[c]))
-    def fkey(r):
+    def fkey0(r):
         if not flow or order == "anat":  # anat: outside to inside, so a transport crosses into the neighbouring band
             return (0, 0, okey(r))
         return (0 if r.key == main else 1 if r.key in flow else 2, flow.get(r.key, 0) if r.key != main else 0, okey(r))
+    # VIS-45: with two or more cell types each cell type's lanes sit together (its organelles next to its cytosol), the
+    # cell types in the order their first lane gets by the rule above; every lane without a cell type (outside lanes and
+    # untyped intracellular ones alike) goes first, above all cell types.
+    def gof(r):
+        return eff_group(m, m.comps[r.key[1] if r.kind == "iface" else r.key])
+    multi = len({gof(r) for r in regs.values()} - {None}) >= 2
+    gpos = {}
+    for r in sorted(regs.values(), key=fkey0) if multi else ():
+        if gof(r) is not None:
+            gpos.setdefault(gof(r), len(gpos))
+    def fkey(r):
+        return (gpos.get(gof(r), -1),) + fkey0(r) if multi else fkey0(r)
     # DRAW-RENDERER (PO-approved display grouping): spellings of one compartment share a lane, and the leaflets of one
     # membrane (or near-synonyms such as cytoplasm / intracellular) are lanes of one band. Every verbatim name stays on
     # the drawing and in each node's data-comp; nothing is merged in the data.
@@ -1592,7 +1619,9 @@ def layout_cell(m):
     joint = False
     for g in sorted(cells, key=lambda g: min(n.layer for r in cells[g] for n in r.nodes) if any(r.nodes for r in cells[g]) else 0):
         rs = cells[g]
-        stack = sorted([r for r in rs if r.role != "organelle"], key=lambda r: (rank_of(r), r.label))
+        # VIS-45: a line between the cytosol and an organelle (iface "in") is the last lane of the stack, next to the organelle row
+        org_line = lambda r: r.kind == "iface" and r.key[1] == "in" and m.comps[r.key[2]]["role"] == "organelle"  # noqa: E731
+        stack = sorted([r for r in rs if r.role != "organelle"], key=lambda r: (99 if org_line(r) else rank_of(r), r.label))
         orgs = sorted([r for r in rs if r.role == "organelle"], key=lambda r: r.label)
         joint = len(cells) == 1 and bool(top)  # one cell: the outside strip shares its columns, so transports run straight
         span = lay_scope(stack + (top if joint else []), 0) if stack or joint else 0
@@ -1943,6 +1972,8 @@ def route_edges(order, W, H, rects, ports):
                     R2.add_rect(n.rect(1))
             p = R2.route(e.a, e.b, None, limit=150000)
             ps = pt = None
+            if p is not None:  # the main grid must know this line too, or later lines lie on it at no cost
+                R.mark_pts(p, {e.a.id, e.b.id})
         if p is None:
             nfail += 1
             p = [(e.a.x, e.a.y), (e.a.x, e.b.y), (e.b.x, e.b.y)] if e.a.x != e.b.x and e.a.y != e.b.y else [(e.a.x, e.a.y), (e.b.x, e.b.y)]
@@ -2190,7 +2221,7 @@ def draw_view(m, lay, vcls):
             if r.kind == "iface":
                 continue
             lab = r.label
-            if r.role not in ("organelle", "membrane") and lab == "cell" and all(cb["name"] == "cell" for cb in m.cell_boxes):
+            if r.role not in ("organelle", "membrane") and lab == "cell" and m.cell_boxes and all(cb["name"] == "cell" for cb in m.cell_boxes):
                 continue  # the cell outline already says "cell": no second, identical heading inside it
             out.append(f'<text class="rlabel {r.role}" x="{r.x + 16:.1f}" y="{r.y + (17 if r.role not in ("organelle", "membrane") else 21 if r.role == "organelle" else 31):.1f}">{escape(lab)}</text>')
             if r.sub and r.role in ("extra",):
