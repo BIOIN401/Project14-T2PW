@@ -20,9 +20,14 @@ Branch `vis/vis46-empty-comp-glyphs-1205`, base ca2df65c. Code commits 59cd77e4 
 ## Numbers (vis46-p1 on 59cd77e4, src unchanged since; evidence `changes.md`)
 - `FILES_TOTAL=77` files compared (13 pathways, six formats; one file fewer than 13 x 6): non-SBML changed = none; SBML model part (listOfLayouts stripped) changed = none (13/13 identical).
 - libsbml with package checks: 0 errors, 503 warnings (same class as before).
-- Compartment glyphs 86: 70 drawn, 16 auto, 0 page-size, 0 glyph problems (every auto glyph encloses its direct members). 3 auto glyphs have no direct members (they wrap children).
-- 60 of 141 compartments have no glyph (empty, undrawn).
+- SUPERSEDED by review F1: the first version took members from the drawing node's compartment, which left drawn species in an unglyphed
+  compartment on 6 of 13 files. Members now come from the species glyphs by species SBML compartment. Numbers below are PLACEHOLDERS until
+  the rerun of vis46-p1 on the new HEAD: COMP_GLYPHS=TBD, DRAWN=TBD, AUTO=TBD, PAGESIZE=TBD, EMPTY_BUT_HOLDS_SPECIES=TBD (must be 0),
+  COMPARTMENTS_WITHOUT_GLYPH=TBD. The Layout of the 6 files whose base had page-size glyphs for those compartments changes (intended); the
+  model part stays identical.
 - Tests vis46-t2 on 3b9837f5: 140 passed, 1 skipped, 0 survivors.
+
+The test counts above and the render section below are from 59cd77e4 / 3b9837f5 and must be refreshed after the F1 rerun.
 
 ## SBMLNetwork render (0.5.12), checked by eye
 - `urea_cycle.png`: no page-size box. The large grey box is `c_liver` (wraps hepatocyte, macrophage, hepatic stellate cell), 18,38 4366.7x1538 on a 4418.7x1752 canvas; byte-identical to base, which already sized it from its children.
@@ -34,7 +39,9 @@ replaced on purpose by the rule above. It is now `test_every_species_and_reactio
 species and reaction glyph ids equal their SBML ids; every compartment glyph points at a real compartment; every compartment holding a species
 has a glyph; a compartment without a glyph holds no species.
 The manager's clause "a compartment containing a child compartment that has a glyph has a glyph" is NOT asserted on the SBML: the served SBML has no
-parent link to read. It is covered only by the `_auto_boxes` unit test (parent wraps child).
+parent link to read. It is covered only by the `_auto_boxes` unit test (parent wraps child). Review F2 added a test with an unplaced node whose species sits in an SBML compartment (it must
+get a glyph around its species glyph) and dropped a duplicated assertion. The claim "a compartment without a glyph holds no species" is now
+checked by the proof script (`EMPTY_BUT_HOLDS_SPECIES`), not asserted in the fixture test.
 
 ## Dead ends
 The first focused run (59cd77e4) failed 1 test, the old all-compartments-have-a-glyph equality, exactly as expected; fixed in 3b9837f5.
