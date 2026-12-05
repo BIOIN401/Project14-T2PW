@@ -51,11 +51,15 @@ def test_libsbml_reads_it_with_no_consistency_error(sbml):
     assert d.getModel().getPlugin("layout").getNumLayouts() >= 1
 
 
-def test_every_species_reaction_and_compartment_has_a_glyph_and_none_dangles(sbml):
+def test_every_species_and_reaction_has_a_glyph_and_only_empty_compartments_go_without(sbml):
     root = ET.fromstring(sbml)
     ids = {t: {e.get("id") for e in root.iter("{%s}%s" % (S, t))} for t in ("species", "reaction", "compartment")}
     gl = {t: {e.get("{%s}%s" % (L, t)) for e in root.iter("{%s}%sGlyph" % (L, t))} for t in ids}
-    assert ids["species"] and ids == gl
+    assert ids["species"] and ids["species"] == gl["species"] and ids["reaction"] == gl["reaction"]
+    assert gl["compartment"] <= ids["compartment"]  # no glyph points at a compartment that does not exist
+    holding = {e.get("compartment") for e in root.iter("{%s}species" % S)}
+    assert holding <= gl["compartment"]  # every compartment that holds a species has a glyph
+    assert not (ids["compartment"] - gl["compartment"]) & holding  # a compartment without a glyph holds no species (VIS-46)
 
 
 def test_render_styles_carry_role_type_and_id_lists(sbml):
