@@ -9,7 +9,7 @@ from . import metrics as _M
 from . import render as _R
 from .selfcheck import check_svg
 
-__all__ = ["render_svg", "render_html", "diagram_metrics", "selfcheck"]
+__all__ = ["render_svg", "render_html", "diagram_metrics", "selfcheck", "drawing_geometry"]
 
 
 def _css():
@@ -20,6 +20,14 @@ STYLES = ("bands", "cell", "spine")
 WIDE, WIDE_COST = 3000, 0.04  # D6: a drawing wider than WIDE px is read by scrolling; each px over costs this much score
 BIG = 150  # molecule drawings; above this only the auto-picked style (and its wraps) is rendered: each candidate costs a
 # full route plus an O(texts^2) score, so a very large pathway would take ten times as long for a small gain
+
+
+def model_cost(m):
+    """VIS-43 (score, band order units) of a drawn model: bands of one kind coming back / a cell type's bands split apart
+    (first tier only). Cheap: no extra draw."""
+    from t2pw.vision.checks import layout_metrics as LM
+    b = LM.band_order_cost([(x["role"], x["key"][1]) for x in getattr(m, "bands", []) if not x.get("tier") and x["role"] != "iface"])
+    return LM.BAND_W * b, b
 
 
 def candidates(ir, style=None, ident="b"):
@@ -39,7 +47,7 @@ def candidates(ir, style=None, ident="b"):
             if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
                 break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
-            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE)
+            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE) + model_cost(m)[0]
             if t == 1 and s != "cell" and ((q["aspect_ratio"] or 0) > 2.5 or lay["W"] > WIDE):
                 r = ((q["aspect_ratio"] or 0) / 2.5) ** 0.5
                 tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1)), min(6, max(2, math.ceil(lay["W"] / WIDE)))})
@@ -71,6 +79,28 @@ def render_html(ir: dict, *, title: str | None = None, style: str | None = None)
             f"<title>{t}</title><style>{_css()}\nbody{{background:var(--bg);color:var(--ink);margin:0;padding:16px;font-family:system-ui,sans-serif}}"
             f"h1{{font-size:1.2rem}}.scroll{{overflow:auto;background:var(--canvas)}}.scroll svg{{max-width:none}}</style></head>"
             f'<body><h1>{t}</h1><div class="scroll">{svg}</div></body></html>')
+
+
+def _palette() -> dict:
+    """The renderer's light palette: the variables of the first ``:root`` block of diagram.css, {name: "#rrggbb"}."""
+    block = re.search(r":root\{(.*?)\}", _css(), re.S)
+    return dict(re.findall(r"--([a-z-]+):\s*(#[0-9A-Fa-f]{6})", block.group(1))) if block else {}
+
+
+def drawing_geometry(ir: dict, *, style: str | None = None) -> dict:
+    """The coordinates of the drawing ``render_svg`` serves for this model (same ``_draw`` choice), for the SBML layout (VIS-37 phase 2):
+    ``render.geometry`` of the default (core) view, each compartment given the ``place`` its states name (the drawing model's own
+    state -> place table), and the palette. The SVG is not changed."""
+    chosen, _svg, m, lay = _draw(ir, style)
+    g = _R.geometry(m, lay)
+    if getattr(m, "full", None) is not None:  # the view with the regulation links shown (it can hold molecules only a link names)
+        g["full"] = _R.geometry(m.full, m.lay_full)
+    place = {s["key"]: s.get("place") or "" for s in ir.get("biological_states", [])}
+    for v in [g] + ([g["full"]] if "full" in g else []):
+        for c in v["comps"]:
+            c["place"] = next((place[k] for k in c["states"] if place.get(k)), "")
+        v["palette"] = _palette()
+    return g
 
 
 def diagram_metrics(ir: dict, *, style: str | None = None) -> dict:

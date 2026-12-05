@@ -1,0 +1,49 @@
+45 / 45 files byte-identical (pwml, kgml, sbgn, svg, html)
+
+| pathway | format | bytes | sha256 (first 16) | phase 1b == phase 2 |
+|---|---|---|---|---|
+| menaquinone | pwml | 128014 | 3ab54ce389d9c4e3 | identical |
+| menaquinone | kgml | 12389 | b4027acf5413fbaf | identical |
+| menaquinone | sbgn | 20190 | 13462230386bb019 | identical |
+| menaquinone | svg | 56669 | f1db7cada0915e30 | identical |
+| menaquinone | html | 57319 | 39e320d7d9d73273 | identical |
+| enterobactin | pwml | 129348 | d8b27ec186017074 | identical |
+| enterobactin | kgml | 10979 | 2515069de08bd4ee | identical |
+| enterobactin | sbgn | 15249 | 19736e45fd736c61 | identical |
+| enterobactin | svg | 58059 | 3345668f52ff617e | identical |
+| enterobactin | html | 58737 | 3167eaca1c8b1fca | identical |
+| lipid-a | pwml | 326151 | da499642e7b64d99 | identical |
+| lipid-a | kgml | 30165 | c24cc6e65fe0bb77 | identical |
+| lipid-a | sbgn | 53776 | dd5b187b7690a3b9 | identical |
+| lipid-a | svg | 140879 | 7a6c5296b088fb7f | identical |
+| lipid-a | html | 141353 | 181a410c2d79b4c6 | identical |
+| ceramide-sphingolipid | pwml | 134854 | aecf4ef4b9260f34 | identical |
+| ceramide-sphingolipid | kgml | 12749 | 7bb1a6ea2cf0b675 | identical |
+| ceramide-sphingolipid | sbgn | 22947 | f3016e42c0b154bd | identical |
+| ceramide-sphingolipid | svg | 35405 | 2e516c8ec816d3d2 | identical |
+| ceramide-sphingolipid | html | 36061 | 49b98cc263519638 | identical |
+| chlorophyll | pwml | 314246 | e8a075f8ef279874 | identical |
+| chlorophyll | kgml | 32650 | 675f02039274d100 | identical |
+| chlorophyll | sbgn | 39182 | 711501b4a1bcfa9a | identical |
+| chlorophyll | svg | 108224 | 07cc9708802f4317 | identical |
+| chlorophyll | html | 108780 | c4aa262cb69f5789 | identical |
+| coenzyme-a | pwml | 137749 | a1021616ad70b0ef | identical |
+| coenzyme-a | kgml | 14364 | 12a59ab53070fa0c | identical |
+| coenzyme-a | sbgn | 21017 | edabc5c0018d8dd5 | identical |
+| coenzyme-a | svg | 55386 | 150b9e99a5968664 | identical |
+| coenzyme-a | html | 56026 | 38a326fa53392672 | identical |
+| sour-taste | pwml | 50834 | 905f5f5b6e34b11a | identical |
+| sour-taste | kgml | 4820 | 945434c5823bfc74 | identical |
+| sour-taste | sbgn | 8551 | 75bd120b0e6806ad | identical |
+| sour-taste | svg | 24315 | 8fb6bf39213f1202 | identical |
+| sour-taste | html | 24815 | 0c108185c7a6af8b | identical |
+| furochromone | pwml | 94070 | 8f4239ed57eaf7a1 | identical |
+| furochromone | kgml | 8444 | 2e4e55910f39fa9c | identical |
+| furochromone | sbgn | 14576 | 4d9fc3a6a41a83c0 | identical |
+| furochromone | svg | 29457 | ab0b1a2f11156737 | identical |
+| furochromone | html | 30103 | 91805e37a92033bd | identical |
+| ent-item6 | pwml | 121485 | f8b6bbf3daae9651 | identical |
+| ent-item6 | kgml | 10923 | 20874cb53db97a20 | identical |
+| ent-item6 | sbgn | 16453 | 84abebdb13898fd7 | identical |
+| ent-item6 | svg | 52875 | 953038827401ffaa | identical |
+| ent-item6 | html | 53553 | 02f504bb93d75fe9 | identical |

@@ -3,7 +3,8 @@
 ``generate(big, scope, fmt)`` builds ``view(big, scope)`` once. PWML is exported with the production path the
 replays use (``service.postpipeline.run_pwml_export``, layout v2, offline); the PWML IR that export returns is
 what the SBGN coordinates use. The SVG/HTML diagram is drawn from the kept payload (``drawing_model``), and SBML draws its
-places from the same location model (``vision.locations``). Pure over its inputs: no DB, no network, no LLM.
+places from the same location model (``vision.locations``). The SBML also carries that same drawing's coordinates as Layout v1 +
+Render v1 (VIS-37 phase 2; ``_geometry``). Pure over its inputs: no DB, no network, no LLM.
 
     python -m t2pw.vision.generate <run_dir | big_payload.json> --scope paper|default|full|hops:N --fmt pwml --out f
 """
@@ -136,10 +137,23 @@ def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict
     return r.payload
 
 
-def _sbml(v: Dict[str, Any], meta: Dict[str, Any], run_dir=None) -> str:
+def _sbml(v: Dict[str, Any], meta: Dict[str, Any], run_dir=None, layout: Optional[Dict[str, Any]] = None) -> str:
     from t2pw.clean_model.builder import build_from_payload
     from t2pw.clean_model.export.sbml import sbml_text
-    return sbml_text(build_from_payload(v, meta, run_dir))
+    return sbml_text(build_from_payload(v, meta, run_dir), layout=layout)
+
+
+def _dm(kept_payload: Dict[str, Any], opts: Dict[str, Any]):
+    """(drawing model, report) of the kept payload: the one input of the SVG, the HTML and the SBML layout."""
+    from t2pw.service.final_payload import effective_pathway_name
+    from t2pw.vision.drawing_model import from_payload
+    return from_payload(kept_payload, effective_pathway_name(kept_payload, opts.get("pathway_name", "Generated Pathway")))
+
+
+def _geometry(kept_payload: Dict[str, Any], opts: Dict[str, Any]) -> Dict[str, Any]:
+    """The coordinates of the drawing the SVG shows (same model, same style choice), for the SBML Layout + Render (VIS-37 phase 2)."""
+    from t2pw.vision import diagram
+    return diagram.drawing_geometry(_dm(kept_payload, opts)[0])
 
 
 def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> str:
@@ -147,10 +161,8 @@ def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> st
     the place spellings drawn as one are named in a ``<metadata>`` element of the SVG (inside the page for html), so the
     drawing says what it merged."""
     import html
-    from t2pw.service.final_payload import effective_pathway_name
     from t2pw.vision import diagram
-    from t2pw.vision.drawing_model import from_payload
-    dm, rep = from_payload(kept_payload, effective_pathway_name(kept_payload, opts.get("pathway_name", "Generated Pathway")))
+    dm, rep = _dm(kept_payload, opts)
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
     meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
             "actors_not_proteins": rep["actors_not_proteins"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
@@ -239,7 +251,8 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         if xml is None and not pwml_only_refusal(err):
             raise GenerateError(err)  # the payload itself is refused (quarantine, Stage 3, required fields ...): no format
         if fmt == "sbml":
-            out = _sbml(kept(), meta, run_dir).encode("utf-8")  # from the kept payload alone: a PWML-only refusal does not block it
+            kp = kept()  # from the kept payload alone (a PWML-only refusal does not block it); the layout is the drawing the svg shows
+            out = _sbml(kp, meta, run_dir, _geometry(kp, opts)).encode("utf-8")
         elif fmt == "kgml":
             out = _kgml(kept(), meta).encode("utf-8")
         elif fmt == "sbgn":

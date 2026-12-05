@@ -34,7 +34,9 @@ from typing import Dict, Optional
 
 PUBLIC_FORMATS = ("pwml", "sbml", "sbgn", "kgml", "svg", "html")
 CACHE_DIR = "vision_cache"
-CACHE_VERSION = "4"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+CACHE_VERSION = "5"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+# "5" (VIS-44): the drawing changed (synonym-merged compounds)
+# "4" (VIS-37 phase 2): the SBML carries Layout + Render, the coordinates of the served drawing
 # "2" (VIS-37): a PWML refusal no longer refuses every format, so the old scope-wide .refused markers of such views are dropped
 TIMEOUT_S = 900.0
 LOCK_WAIT_S = 30.0
