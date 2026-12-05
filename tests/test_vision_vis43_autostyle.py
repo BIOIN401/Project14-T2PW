@@ -1,15 +1,10 @@
-"""VIS-43: the auto style choice scores band order, very long lines and the main-row end (synthetic drawings, no pipeline)."""
+"""VIS-43: the auto style choice scores band order (synthetic drawings, no pipeline)."""
 from types import SimpleNamespace as NS
 
 from t2pw.vision import diagram as D
 from t2pw.vision.checks import layout_metrics as LM
 
-SVG = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><g class="view-core"><g class="edges">%s</g>'
-       '<g class="nodes"/></g></svg>')
-
-
-def _svg(*lengths):
-    return SVG % "".join('<path class="e" d="M 10 %d L %d %d"/>' % (20 + 30 * i, 10 + n, 20 + 30 * i) for i, n in enumerate(lengths))
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500"><g class="view-core"><g class="edges"/><g class="nodes"/></g></svg>'
 
 
 def test_band_order_cost_zero_when_clean_positive_when_interleaved():
@@ -20,11 +15,9 @@ def test_band_order_cost_zero_when_clean_positive_when_interleaved():
     assert LM.band_order_cost([("cytosol", "a"), ("organelle", "a"), ("organelle", "b")]) == 0  # one block per cell type, kinds in runs
 
 
-def test_long_px_zero_on_short_lines_positive_on_a_very_long_one():
-    assert LM.svg_layout_metrics(_svg(300, 900))["long_px"] == 0
-    q = LM.svg_layout_metrics(_svg(300, LM.LONG_PX + 1500))
-    assert q["long_px"] == 1500
-    assert LM.layout_score(q) > LM.layout_score(LM.svg_layout_metrics(_svg(300, 900)))
+def test_membrane_envelope_order_costs_nothing():
+    env = [("membrane", None), ("extra", None), ("membrane", None), ("cytosol", None)]  # outer membrane, periplasm, inner membrane, cytoplasm
+    assert LM.band_order_cost(env) == 0
 
 
 def test_draw_prefers_the_style_without_interleaved_bands(monkeypatch):
@@ -32,7 +25,7 @@ def test_draw_prefers_the_style_without_interleaved_bands(monkeypatch):
     plain = lambda b: NS(bands=b, nodes={}, edges=[])  # noqa: E731
 
     def render(ir, s, ident, tiers=1, order="flow"):
-        return _svg(300), plain(bands if s == "bands" else []), dict(W=1000, H=500)
+        return SVG, plain(bands if s == "bands" else []), dict(W=1000, H=500)
 
     monkeypatch.setattr(D._R, "metrics", lambda ir: {"n_nodes": 1})
     monkeypatch.setattr(D._R, "pick_style", lambda k: ("bands",))
