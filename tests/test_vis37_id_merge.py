@@ -50,12 +50,15 @@ def test_rows_in_different_locations_never_share_a_node():
     assert len({k[2] for k in serine_nodes}) == 2  # ... drawn once per location, never one node across the two
 
 
-def test_rows_without_ids_stay_apart_even_when_one_lists_the_other_as_a_synonym():
+def test_rows_without_ids_merge_only_through_a_synonym_link():
+    # VIS-44 contract change: a row's own synonym list naming the other row now merges the pair (by synonym, not by id).
     p = payload([{"name": "serine"}, {"name": "L-serine", "synonyms": ["serine"]}, {"name": "other"}])
     dm, rep = from_payload(p, "x")
-    assert names(dm) == ["serine", "L-serine", "other"] and rep["merged_by_id"] == []
-    p = payload([{"name": "serine"}, {"name": "L-serine", "chebi_id": "17115"}, {"name": "other"}])  # an id on one side only: still apart
-    assert names(from_payload(p, "x")[0]) == ["serine", "L-serine", "other"]
+    assert names(dm) == ["serine", "other"] and rep["merged_by_id"] == [] and len(rep["merged_by_synonym"]) == 1
+    # no synonym link and an id on one side only: still apart
+    p = payload([{"name": "serine"}, {"name": "L-serine", "chebi_id": "17115"}, {"name": "other"}])
+    dm, rep = from_payload(p, "x")
+    assert names(dm) == ["serine", "L-serine", "other"] and rep["merged_by_synonym"] == []
 
 
 def test_a_protein_with_the_same_uniprot_id_is_not_merged():

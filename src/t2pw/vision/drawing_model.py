@@ -98,7 +98,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
     report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
                               "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": [],
-                              "actors_not_proteins": [], "merged_by_id": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
+                              "actors_not_proteins": [], "merged_by_id": [], "merged_by_synonym": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
     dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
                           "subcellular_locations": [], "biological_states": [],
                           "processes": {"reactions": [], "transports": [], "interactions": []}, "drawing_source": "payload"}
@@ -126,13 +126,15 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 rec["dup_rows"].append({"pointer": ptr, "ids": b, "different_ids": diff})
                 rec["_diff"] = rec["_diff"] or diff
                 add_aliases(rec, row)  # a name only the folded row's synonym carries still resolves to the survivor
+                rec["_syn"] |= {_norm(s) for s in _list(row.get("synonyms"))}
                 continue
             rec = {"key": "%s_%d" % (prefix, len(dm["entities"][bucket]) + 1), "name": name, "entity_type": etype,
                    "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False,
-                   "_prim": _primary(row)}
+                   "_prim": _primary(row), "_syn": set()}
             for k in ("mapped_ids", "chebi_id", "kegg_id"):
                 if row.get(k):
                     rec[k] = row[k]
+            rec["_syn"] = {_norm(s) for s in _list(row.get("synonyms"))} - {""}  # the row's OWN synonym list (not raw_name or short_name)
             seen[n] = rec
             dm["entities"][bucket].append(rec)
             by_key[rec["key"]] = rec
@@ -161,16 +163,20 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             groups.append([rec])
         else:
             home.append(rec)
+    def absorb(keep: dict, m: dict) -> None:
+        """Row ``m`` is drawn as ``keep``: out of the entity list, and every name and synonym of it resolves to ``keep`` now."""
+        dm["entities"]["compounds"].remove(m)
+        by_key.pop(m["key"], None)
+        for d in (by_name, by_alias):
+            for lst in d.values():
+                lst[:] = [keep if x is m else x for x in lst]
+                lst[:] = [x for i, x in enumerate(lst) if all(x is not y for y in lst[:i])]
+
     for g in groups:
         keep = g[0]
         for m in g[1:]:
             shared = {k: v for k, v in m["_prim"].items() if keep["_prim"].get(k) == v}
-            dm["entities"]["compounds"].remove(m)
-            by_key.pop(m["key"], None)
-            for d in (by_name, by_alias):  # every name and synonym of the merged row now resolves to the surviving row
-                for lst in d.values():
-                    lst[:] = [keep if x is m else x for x in lst]
-                    lst[:] = [x for i, x in enumerate(lst) if all(x is not y for y in lst[:i])]
+            absorb(keep, m)
             keep.setdefault("id_merged", []).append({"name": m["name"], "pointer": m["pointer"], "shared_ids": shared})
             report["merged_by_id"].append({"kept": keep["name"], "kept_pointer": keep["pointer"], "merged": m["name"],
                                            "merged_pointer": m["pointer"], "shared_ids": shared})
@@ -178,6 +184,35 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             common = sorted(kv for kv in keep["_prim"].items() if all(m["_prim"].get(kv[0]) == kv[1] for m in g[1:]))
             note = "same compound as %s (shared %s); drawn as one node" % (", ".join(m["name"] for m in g[1:]), ", ".join("%s %s" % kv for kv in common) or "ids")
             keep["fold_note"] = (keep["fold_note"] + "; " if keep.get("fold_note") else "") + note
+            for m in g[1:]:
+                for k, v in m["_prim"].items():
+                    keep["_prim"].setdefault(k, v)  # the group's ids, for the synonym merge below
+
+    # VIS-44: a compound row whose OWN synonym list names another compound row's name is that molecule written twice. One node, when the
+    # ChEBI, KEGG and HMDB ids do not conflict (a type both rows carry with different values keeps them apart). Other id differences
+    # (PathBank compound id, PubChem ...) do not, and the note names them. Pairs only, in payload order: a row takes part in at most one
+    # synonym merge, so a third row that lists both names does not chain them into one (ponytail: pairs, groups if the data needs them).
+    # Compounds only, like the id merge; a complex and a protein never meet. Rows are drawn once per location, so a pair that sits in
+    # different locations is still two nodes.
+    used: set = set()
+    for i, a in enumerate(list(dm["entities"]["compounds"])):
+        for b in list(dm["entities"]["compounds"])[i + 1:]:
+            if id(a) in used or id(b) in used or _conflict(a["_prim"], b["_prim"]) or _conflict(b["_prim"], a["_prim"]):
+                continue
+            if not (_norm(b["name"]) in a["_syn"] or _norm(a["name"]) in b["_syn"]):
+                continue
+            lister, listed = (a, b) if _norm(b["name"]) in a["_syn"] else (b, a)
+            diff = {k: [a["_ids"][k], b["_ids"][k]] for k in sorted(a["_ids"]) if k in b["_ids"] and a["_ids"][k] != b["_ids"][k]
+                    and re.split(r"[:_]", k)[-1 if k.startswith("mapped:") else 0] not in ("chebi", "kegg", "hmdb")}  # the primary ids agree already
+            absorb(a, b)
+            used.update((id(a), id(b)))
+            note = "same compound as %s (%s lists it as a synonym)%s; drawn as one node" % (
+                b["name"], lister["name"], "; ids differ: " + ", ".join("%s %s vs %s" % (k, *v) for k, v in diff.items()) if diff else "")
+            a["fold_note"] = (a["fold_note"] + "; " if a.get("fold_note") else "") + note
+            a.setdefault("synonym_merged", []).append({"name": b["name"], "pointer": b["pointer"], "listed_by": lister["name"], "id_differences": diff})
+            report["merged_by_synonym"].append({"kept": a["name"], "kept_pointer": a["pointer"], "merged": b["name"], "merged_pointer": b["pointer"],
+                                                "listed_by": lister["name"], "listed_name": listed["name"], "id_differences": diff, "note": note})
+            break
 
     def resolve(name: Any, role: str, hint: str = "", *, make: bool = True) -> Optional[dict]:
         """Name first, then alias; a hint or the role's type order picks among several. A name nothing carries becomes a
@@ -351,6 +386,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         rec.pop("_ids", None)
         rec.pop("_diff", None)
         rec.pop("_prim", None)
+        rec.pop("_syn", None)
     dm["folded_rows"] = report["merged_named_rows"]
     dm["location_merges"] = report["location_merges"] = reg.merges()
     return dm, report

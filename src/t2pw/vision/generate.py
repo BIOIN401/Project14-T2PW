@@ -164,7 +164,7 @@ def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> st
     from t2pw.vision import diagram
     dm, rep = _dm(kept_payload, opts)
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
-    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"],
+    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
             "actors_not_proteins": rep["actors_not_proteins"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}
     tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
