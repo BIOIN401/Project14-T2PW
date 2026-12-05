@@ -27,6 +27,7 @@ from starlette.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from t2pw.vision import serve
 from t2pw.vision.generate import parse_scope
+from t2pw.vision.refusal import pwml_only_result
 from t2pw.vision.scope import MAX_HOPS, rescope
 from t2pw.vision.view import ScopeSpec
 
@@ -74,9 +75,13 @@ def scope_arg(text: Optional[str]) -> str:
 
 def run_dir_of(work_root, item) -> Optional[Path]:
     """The output directory of the item's last attempt when it has a stored payload and was released, else None.
-    The same release gate as the PWML download; the payload must resolve inside the item's own directory."""
-    rs = ((item.get("result") or {}).get("release_status") or {}).get("status")
-    if item.get("state") != "finished" or rs not in ("release_ready", "review_required"):
+    The same release gate as the PWML download, plus (VIS-37, open question 1 default) a run where the PWML exporter alone
+    refused (``refusal.pwml_only_result``; a quarantine, Stage-3 or required-field failure at that stage does not count):
+    ``final_mapped.json`` is then the payload the other formats are built from.
+    The payload must resolve inside the item's own directory."""
+    res = item.get("result") or {}
+    rs = (res.get("release_status") or {}).get("status")
+    if item.get("state") != "finished" or (rs not in ("release_ready", "review_required") and not pwml_only_result(res)):
         return None
     base = (Path(work_root) / ("item-%s" % item["id"])).resolve()
     out = base / ("attempt-%s" % item["attempt"]) / "out"
@@ -102,11 +107,14 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
             raise HTTPError(404)  # nothing stored for this job (not finished, not released, or no payload)
         return view, run_dir
 
-    def _panel(view, slug: str, message: str = "", preview: bool = False) -> dict:
+    def _panel(view, slug: str, message: str = "", preview: bool = False, run_dir=None) -> dict:
         base = view["href"]
+        refused = serve.refusals(run_dir, slug) if run_dir is not None else {}  # per format, once the view has been made
+        if view.get("pwml_refused"):
+            refused.setdefault("pwml", view.get("message") or "the PWML export refused this payload")
         files = [] if message else [
-            dict(label=lbl, href="%s/download/%s?scope=%s" % (base, f, slug), name="pathway-%d-%s.%s" % (
-                view["number"], serve.fs_slug(slug), ext)) for f, (lbl, _, ext) in FORMATS.items()]
+            dict(fmt=f, label=lbl, href="%s/download/%s?scope=%s" % (base, f, slug), name="pathway-%d-%s.%s" % (
+                view["number"], serve.fs_slug(slug), ext), refused=scrub(refused.get(f, "")[:300])) for f, (lbl, _, ext) in FORMATS.items()]
         return dict(scope=slug, label=label_of(slug), message=message, files=files, scopes=SCOPES,
                     view_href="%s/view?scope=%s" % (base, slug), maxlen=MAX_MESSAGE,
                     preview="%s/download/svg?scope=%s&inline=1" % (base, slug) if preview and not message else "")
@@ -116,7 +124,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
         view, run_dir = _find(request, sid, pos)
         if run_dir is None:
             return HTMLResponse("")  # nothing stored for this job: the loader on the result page just goes away
-        return page(request, "_vision_panel.html", it=view, vp=_panel(view, "default"))
+        return page(request, "_vision_panel.html", it=view, vp=_panel(view, "default", run_dir=run_dir))
 
     @app.get("/job/{sid}/{pos}/view", response_class=HTMLResponse)
     def vision_view(request: Request, sid: str, pos: str, scope: Optional[str] = None):
@@ -128,7 +136,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
             message = "The PWML export refused this view, so no file was made for it: %s" % e
         except serve.ServeError as e:
             message = "This view could not be generated: %s" % e
-        return page(request, "result.html", sid=sid, it=view, vp=_panel(view, slug, message, preview=True))
+        return page(request, "result.html", sid=sid, it=view, vp=_panel(view, slug, message, preview=True, run_dir=run_dir))
 
     @app.get("/job/{sid}/{pos}/download/{fmt}")
     def vision_download(request: Request, sid: str, pos: str, fmt: str, scope: Optional[str] = None,

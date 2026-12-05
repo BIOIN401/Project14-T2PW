@@ -1,0 +1,724 @@
+{
+ "irinotecan": {
+  "bytes": {
+   "pwml": 135888,
+   "sbml": 90910,
+   "kgml": 12435,
+   "sbgn": 18815,
+   "svg": 60055,
+   "html": 60731
+  },
+  "location_merges": [],
+  "states_place": {
+   "liver state": [
+    "liver",
+    null
+   ],
+   "intestine state": [
+    "intestine",
+    null
+   ],
+   "blood state": [
+    "cell",
+    null
+   ],
+   "Blood": [
+    "blood",
+    null
+   ],
+   "Bile": [
+    "bile",
+    null
+   ],
+   "Gut lumen": [
+    "gut lumen",
+    null
+   ]
+  },
+  "cell_types_drawn": [],
+  "transport_sides": [
+   [
+    "biliary excretion of irinotecan",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "bile",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "biliary excretion of SN-38",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "bile",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "biliary excretion of SN-38G",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "bile",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "Biliary excretion of CPT-11",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "gut lumen",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "Biliary excretion of SN-38",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "gut lumen",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "Biliary excretion of SN-38G",
+    [
+     [
+      [
+       "liver",
+       null
+      ],
+      [
+       "gut lumen",
+       null
+      ]
+     ]
+    ]
+   ]
+  ],
+  "self_loop_transports": [],
+  "styles": {
+   "auto": {
+    "drawn": "bands",
+    "W": 1028,
+    "H": 1610,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "bile",
+     "gut lumen",
+     "liver"
+    ],
+    "same_place_badges": 0,
+    "same_as": 0
+   },
+   "bands": {
+    "drawn": "bands",
+    "W": 1028,
+    "H": 1610,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "bile",
+     "gut lumen",
+     "liver"
+    ],
+    "same_place_badges": 0,
+    "same_as": 0
+   },
+   "cell": {
+    "drawn": "cell",
+    "W": 1162,
+    "H": 1716,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "bile",
+     "gut lumen",
+     "liver"
+    ],
+    "same_place_badges": 0,
+    "same_as": 0
+   },
+   "spine": {
+    "drawn": "spine",
+    "W": 1090,
+    "H": 1272,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "bile",
+     "gut lumen",
+     "liver"
+    ],
+    "same_place_badges": 0,
+    "same_as": 0
+   }
+  },
+  "svg_has_PWML": false,
+  "svg_metadata_location_merges": true,
+  "sbml": {
+   "read_errors": 0,
+   "errors": 0,
+   "msgs": [],
+   "compartments": [
+    "bile",
+    "blood",
+    "cell",
+    "gut lumen",
+    "intestine",
+    "liver",
+    "unspecified location"
+   ],
+   "transports": [
+    [
+     "biliary excretion of irinotecan",
+     [
+      "liver"
+     ],
+     [
+      "bile"
+     ],
+     false
+    ],
+    [
+     "biliary excretion of SN-38",
+     [
+      "liver"
+     ],
+     [
+      "bile"
+     ],
+     false
+    ],
+    [
+     "biliary excretion of SN-38G",
+     [
+      "liver"
+     ],
+     [
+      "bile"
+     ],
+     false
+    ],
+    [
+     "Biliary excretion of CPT-11",
+     [
+      "liver"
+     ],
+     [
+      "gut lumen"
+     ],
+     false
+    ],
+    [
+     "Biliary excretion of SN-38",
+     [
+      "liver"
+     ],
+     [
+      "gut lumen"
+     ],
+     false
+    ],
+    [
+     "Biliary excretion of SN-38G",
+     [
+      "liver"
+     ],
+     [
+      "gut lumen"
+     ],
+     false
+    ]
+   ],
+   "transports_same_compartment": [],
+   "isPartOf": 0
+  }
+ },
+ "urea_cycle": {
+  "bytes": {
+   "pwml": 322623,
+   "sbml": 214821,
+   "kgml": 24547,
+   "sbgn": 43701,
+   "svg": 126387,
+   "html": 126971
+  },
+  "location_merges": [
+   {
+    "kind": "cell type",
+    "kept": "hepatocyte",
+    "merged": [
+     "hepatocytes"
+    ],
+    "note": "cell type spellings drawn as one: hepatocytes; hepatocyte"
+   },
+   {
+    "kind": "cell type",
+    "kept": "hepatic stellate cell",
+    "merged": [
+     "hepatic stellate cells"
+    ],
+    "note": "cell type spellings drawn as one: hepatic stellate cells; hepatic stellate cell"
+   },
+   {
+    "kind": "cell type",
+    "kept": "Kupffer cell",
+    "merged": [
+     "Kupffer cells"
+    ],
+    "note": "cell type spellings drawn as one: Kupffer cells; Kupffer cell"
+   },
+   {
+    "kind": "cell type",
+    "kept": "macrophage",
+    "merged": [
+     "macrophages"
+    ],
+    "note": "cell type spellings drawn as one: macrophages; macrophage"
+   }
+  ],
+  "states_place": {
+   "mitochondrial matrix state": [
+    "mitochondrial matrix",
+    "hepatocyte"
+   ],
+   "cytosolic state": [
+    "cytosol",
+    "hepatocyte"
+   ],
+   "hepatocyte mitochondrial matrix state": [
+    "mitochondrial matrix",
+    "hepatocyte"
+   ],
+   "hepatocyte cytosol state": [
+    "cytosol",
+    "hepatocyte"
+   ],
+   "hepatocyte mitochondrial matrix": [
+    "mitochondrial matrix",
+    null
+   ],
+   "hepatocyte cytosol": [
+    "cytosol",
+    null
+   ],
+   "hepatocyte": [
+    "cell",
+    "hepatocyte"
+   ],
+   "hepatic macrophage": [
+    "cell",
+    "macrophage"
+   ],
+   "liver tissue": [
+    "liver",
+    null
+   ],
+   "HSC mitochondrial matrix state": [
+    "mitochondrial matrix",
+    "hepatic stellate cell"
+   ],
+   "HSC cytosol state": [
+    "cytosol",
+    "hepatic stellate cell"
+   ],
+   "macrophage cytosol state": [
+    "cytosol",
+    "macrophage"
+   ]
+  },
+  "cell_types_drawn": [
+   "hepatic stellate cell",
+   "hepatocyte",
+   "macrophage"
+  ],
+  "transport_sides": [
+   [
+    "citrulline transport from mitochondrial matrix state to cytosolic state",
+    [
+     [
+      [
+       "mitochondrial matrix",
+       "hepatocyte"
+      ],
+      [
+       "cytosol",
+       "hepatocyte"
+      ]
+     ]
+    ]
+   ],
+   [
+    "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+    [
+     [
+      [
+       "mitochondrial matrix",
+       "hepatocyte"
+      ],
+      [
+       "cytosol",
+       "hepatocyte"
+      ]
+     ]
+    ]
+   ]
+  ],
+  "self_loop_transports": [],
+  "styles": {
+   "auto": {
+    "drawn": "bands",
+    "W": 2339,
+    "H": 2776,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell / macrophage",
+     "cytosol",
+     "cytosol / hepatic stellate cell",
+     "cytosol / hepatocyte",
+     "cytosol / macrophage",
+     "mitochondrial matrix",
+     "mitochondrial matrix / hepatocyte"
+    ],
+    "same_place_badges": 0,
+    "same_as": 6
+   },
+   "bands": {
+    "drawn": "bands",
+    "W": 2339,
+    "H": 2776,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell / macrophage",
+     "cytosol",
+     "cytosol / hepatic stellate cell",
+     "cytosol / hepatocyte",
+     "cytosol / macrophage",
+     "mitochondrial matrix",
+     "mitochondrial matrix / hepatocyte"
+    ],
+    "same_place_badges": 0,
+    "same_as": 6
+   },
+   "cell": {
+    "drawn": "cell",
+    "W": 4419,
+    "H": 1674,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell / macrophage",
+     "cytosol",
+     "cytosol / hepatic stellate cell",
+     "cytosol / hepatocyte",
+     "cytosol / macrophage",
+     "mitochondrial matrix",
+     "mitochondrial matrix / hepatocyte"
+    ],
+    "same_place_badges": 0,
+    "same_as": 6
+   },
+   "spine": {
+    "drawn": "spine",
+    "W": 2637,
+    "H": 1580,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell / macrophage",
+     "cytosol",
+     "cytosol / hepatic stellate cell",
+     "cytosol / hepatocyte",
+     "cytosol / macrophage",
+     "mitochondrial matrix",
+     "mitochondrial matrix / hepatocyte"
+    ],
+    "same_place_badges": 0,
+    "same_as": 6
+   }
+  },
+  "svg_has_PWML": false,
+  "svg_metadata_location_merges": true,
+  "sbml": {
+   "read_errors": 0,
+   "errors": 0,
+   "msgs": [],
+   "compartments": [
+    "cell",
+    "cytosol",
+    "cytosol (hepatic stellate cell)",
+    "cytosol (hepatocyte)",
+    "cytosol (macrophage)",
+    "hepatic stellate cell",
+    "hepatocyte",
+    "liver",
+    "macrophage",
+    "mitochondrial matrix",
+    "mitochondrial matrix (hepatic stellate cell)",
+    "mitochondrial matrix (hepatocyte)"
+   ],
+   "transports": [
+    [
+     "citrulline transport from mitochondrial matrix state to cytosolic state",
+     [
+      "mitochondrial matrix (hepatocyte)"
+     ],
+     [
+      "cytosol (hepatocyte)"
+     ],
+     false
+    ],
+    [
+     "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+     [
+      "mitochondrial matrix (hepatocyte)"
+     ],
+     [
+      "cytosol (hepatocyte)"
+     ],
+     false
+    ]
+   ],
+   "transports_same_compartment": [],
+   "isPartOf": 16
+  }
+ },
+ "biotin": {
+  "errors": {
+   "pwml": "GenerateError(\"PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and '7-keto-8-aminopelargonic acid' (key=<unassigned>, pointer=/entities/compounds/7). Th"
+  },
+  "bytes": {
+   "sbml": 58842,
+   "kgml": 7685,
+   "sbgn": 13955,
+   "svg": 27398,
+   "html": 28028
+  },
+  "location_merges": [],
+  "states_place": {
+   "S. aureus intracellular": [
+    "cytoplasm",
+    null
+   ],
+   "S. aureus extracellular": [
+    "extracellular",
+    null
+   ],
+   "extracellular": [
+    "cell",
+    null
+   ],
+   "cytoplasmic state": [
+    "cytoplasm",
+    null
+   ],
+   "__auto_state__": [
+    "cell",
+    null
+   ]
+  },
+  "cell_types_drawn": [],
+  "transport_sides": [
+   [
+    "BioY-mediated biotin import",
+    [
+     [
+      [
+       "extracellular",
+       null
+      ],
+      [
+       "cytoplasm",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "biotin import via BioY",
+    [
+     [
+      [
+       "extracellular",
+       null
+      ],
+      [
+       "cytoplasm",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "BioY-mediated biotin uptake",
+    [
+     [
+      [
+       "cell",
+       null
+      ],
+      [
+       "cytoplasm",
+       null
+      ]
+     ]
+    ]
+   ],
+   [
+    "BioY-mediated biotin transport",
+    [
+     [
+      [
+       "cell",
+       null
+      ],
+      [
+       "cytoplasm",
+       null
+      ]
+     ]
+    ]
+   ]
+  ],
+  "self_loop_transports": [],
+  "styles": {
+   "auto": {
+    "drawn": "spine",
+    "W": 1483,
+    "H": 712,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell",
+     "cytoplasm",
+     "extracellular"
+    ],
+    "same_place_badges": 0,
+    "same_as": 5
+   },
+   "bands": {
+    "drawn": "bands",
+    "W": 1575,
+    "H": 816,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell",
+     "cytoplasm",
+     "extracellular"
+    ],
+    "same_place_badges": 0,
+    "same_as": 5
+   },
+   "cell": {
+    "drawn": "cell",
+    "W": 1732,
+    "H": 944,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell",
+     "cytoplasm",
+     "extracellular"
+    ],
+    "same_place_badges": 0,
+    "same_as": 5
+   },
+   "spine": {
+    "drawn": "spine",
+    "W": 1483,
+    "H": 712,
+    "selfcheck": true,
+    "places_with_nodes": [
+     "cell",
+     "cytoplasm",
+     "extracellular"
+    ],
+    "same_place_badges": 0,
+    "same_as": 5
+   }
+  },
+  "svg_has_PWML": false,
+  "svg_metadata_location_merges": true,
+  "sbml": {
+   "read_errors": 0,
+   "errors": 0,
+   "msgs": [],
+   "compartments": [
+    "cell",
+    "cell membrane",
+    "cytoplasm",
+    "extracellular"
+   ],
+   "transports": [
+    [
+     "BioY-mediated biotin import",
+     [
+      "extracellular"
+     ],
+     [
+      "cytoplasm"
+     ],
+     false
+    ],
+    [
+     "biotin import via BioY",
+     [
+      "extracellular"
+     ],
+     [
+      "cytoplasm"
+     ],
+     false
+    ],
+    [
+     "BioY-mediated biotin uptake",
+     [
+      "cell"
+     ],
+     [
+      "cytoplasm"
+     ],
+     false
+    ],
+    [
+     "BioY-mediated biotin transport",
+     [
+      "cell"
+     ],
+     [
+      "cytoplasm"
+     ],
+     false
+    ]
+   ],
+   "transports_same_compartment": [],
+   "isPartOf": 0
+  }
+ }
+}

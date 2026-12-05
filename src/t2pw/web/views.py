@@ -34,6 +34,7 @@ from t2pw.service.pathway import (
     STATUS_TIMEOUT,
 )
 from t2pw.service.driver_bridge import CODE_UNSUPPORTED
+from t2pw.vision.refusal import pwml_only_result
 from t2pw.web.retry import MAX_RETRIES
 
 MAX_ATTEMPTS = MAX_RETRIES + 1
@@ -158,6 +159,8 @@ def _badge_for(item: Dict[str, Any]) -> Tuple[str, Optional[str]]:
         return "failed", "Diagnostic only"
     if res.get("status") == STATUS_PASS:
         return "done", None
+    if pwml_only_result(res):
+        return "done", "No PWML"
     if res.get("status") in (STATUS_FAIL, STATUS_TIMEOUT, STATUS_ERROR, STATUS_SCOPE_CONFLICT):
         return res["status"], None
     return "failed", None
@@ -264,6 +267,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         "badge": badge, "badge_label": badge_label,
         "attempt": item["attempt"], "max_attempts": MAX_ATTEMPTS,
         "review_required": rs == "review_required",
+        "pwml_refused": pwml_only_result(res),  # VIS-37: the PWML exporter alone refused, so the vision panel still applies
         "message": scrub(res.get("message")) if res else "",
         "warnings": [scrub(w) for w in res.get("warnings", [])] if res else [],
         "review_why": review_why(res) if rs == "review_required" and state == "finished" else None,
@@ -298,6 +302,9 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
     elif res.get("status") == STATUS_PASS:
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
+    elif view["pwml_refused"]:  # VIS-37: only the PWML exporter refused; the drawing and the other formats are fine
+        view["headline"] = "Drawing and files ready"
+        view["detail"] = "No PWML file could be written for this run. The drawing and the other formats below are built from the same pathway data."
     else:
         view["failed"] = True
         view["headline"] = "Could not build this pathway"
@@ -323,9 +330,12 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         else:
             outcome = {"pass": "Passed", "fail": "Failed", "timeout": "Timed out",
                        "error": "Error", "scope_conflict": "Scope conflict"}.get(h["status"], "Ended")
+            quiet = view["pwml_refused"] and h is history[-1] and h["status"] == STATUS_FAIL
+            if quiet:  # the panel's wording: the drawing and the other files are fine, only PWML is missing
+                outcome = "PWML: not available for this run (%s)" % " ".join(str(res.get("message") or "the PWML exporter refused").split())[:160]
             if h["will_retry"] or h["retried"]:
                 outcome += ", retried"
-            if h["status"] != STATUS_PASS and h.get("failure_kind"):
+            if not quiet and h["status"] != STATUS_PASS and h.get("failure_kind"):
                 outcome += f" ({_kind_text(h['failure_kind'])})"
         rows.append([str(h["attempt"]), fmt_time(h["started_at"]), fmt_time(h["finished_at"]) or "-",
                      outcome])

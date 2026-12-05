@@ -1,0 +1,37 @@
+HEAD 03f690e1d26fa16abc3da7bd48d6acba919c8332
+T2PW: C:\t\vr2-37\src\t2pw\__init__.py
+........................................................................ [ 24%]
+.............................s.......................................... [ 48%]
+........................................................................ [ 73%]
+..............s......................................................... [ 97%]
+......                                                                   [100%]
+292 passed, 2 skipped in 30.97s
+EXIT_sm-r2/vis37-t3=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ b60a487b92ec3edeb14a17356a1a2545a218685b  [git, worktree dirty=True]
+label                   : vis37-t3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/focused_tree.sh C:/t/vr2-37 sm-r2/vis37-t3 tests/test_vision_drawing_model.py tests/test_vis37_sbml_repeated_rows.py tests/test_vision_generate.py tests/test_vision_web.py tests/test_vision_diagram.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_side.py tests/test_clean_model_sbml.py tests/test_vis30_sbml_export.py tests/test_vision_checks.py tests/test_clean_model_kgml.py tests/test_web_app.py tests/test_web_postrun.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 305684 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 32.98 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 14  297688:bash.exe, 305584:bash.exe, 300500:bash.exe, 302112:python.exe, 304276:python.exe, 306456:git.exe, 306820:python.exe, 306844:python.exe, 290060:python.exe, 306508:python.exe, 286372:python.exe, 306960:python.exe, 303720:python.exe, 306416:python.exe
+descendants terminated  : 14  286372, 290060, 297688, 300500, 302112, 303720, 304276, 305584, 306416, 306456, 306508, 306820, 306844, 306960
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-t3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

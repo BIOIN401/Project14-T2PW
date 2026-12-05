@@ -14,10 +14,10 @@
   {% if vp.message %}
   {% call c.alert("error", title="No file for this view") %}<p>{{ vp.message | scrub }}</p>{% endcall %}
   {% else %}
-  {% if vp.preview %}{{ c.viewer(vp.preview, "Diagram of " ~ it.title ~ ", " ~ vp.label, caption="The view as drawn from its PWML.") }}
+  {% if vp.preview %}{{ c.viewer(vp.preview, "Diagram of " ~ it.title ~ ", " ~ vp.label, caption=("The view as drawn from the pathway data." if it.pwml_refused else "The view as drawn from its PWML.")) }}
   {% else %}<p><a href="{{ vp.view_href }}">Show the diagram of this view</a></p>{% endif %}
   <ul class="plain">
-    {% for f in vp.files %}<li>{{ c.download_link(f.href, "Download " ~ f.label, filename=f.name) }}</li>{% endfor %}
+    {% for f in vp.files %}<li>{% if f.refused and f.fmt == "pwml" %}<span class="muted">{{ f.label }}: not available for this run ({{ f.refused }})</span>{% elif f.refused %}{{ f.label }}: not made, refused ({{ f.refused }}){% else %}{{ c.download_link(f.href, "Download " ~ f.label, filename=f.name) }}{% endif %}</li>{% endfor %}
   </ul>
   <p class="muted">The first request for a view can take a minute: the files are made once and then kept.</p>
   {% endif %}
