@@ -645,7 +645,7 @@ class Router:
             for gy in range(max(0, int(y0 // CELL)), min(self.gh, int(y1 // CELL) + 1)):
                 self.block[gy * self.gw + gx] += val
 
-    def route(self, a, b, own, sp=None, tp=None, limit=60000):
+    def route(self, a, b, own, sp=None, tp=None, limit=60000, mine=None):
         """a, b nodes; own = rects (cell ranges) allowed to be crossed. sp / tp = (x, y, dir) of a port cell just outside
         a / b (sp: dir leaves the node, tp: dir enters it); without them the route runs centre to centre."""
         gw, gh = self.gw, self.gh
@@ -658,7 +658,8 @@ class Router:
                 for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
                     allowed.add((gx, gy))
         blk = self.block
-        mine = {a.id, b.id}
+        oc = 40 if mine is None else 7 # a catalysis line (mine given) lies along its step's other lines only at a small price
+        mine = mine or {a.id, b.id}
         start = (sx, sy, sp[2] if sp else -1)
         pq = [(0, 0, start)]
         best = {start: 0}
@@ -687,9 +688,9 @@ class Router:
                 if d != -1 and d != nd:
                     c += 5
                 if dy == 0 and self.uh.get((nx, ny)):
-                    c += 3 if self.own_h[(nx, ny)] & mine else 40  # a line laid over another edge's looks like a shared path
+                    c += 3 if self.own_h[(nx, ny)] & mine else oc  # a line laid over another edge's looks like a shared path
                 if dx == 0 and self.uv.get((nx, ny)):
-                    c += 3 if self.own_v[(nx, ny)] & mine else 40
+                    c += 3 if self.own_v[(nx, ny)] & mine else oc
                 if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
                     c += XCOST
                 if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
@@ -1766,7 +1767,9 @@ def own_enzyme_rows(nodes, pin):
             cur -= len(seq)
         moved = {n.id: new.get(n.id, n.row) for n in ns}
         whole = [moved[n.id] for n in ns if float(moved[n.id]).is_integer()]
-        if len(whole) != len(set(whole)):  # a half-row leftover would collide: leave the column as it was
+        # whole rows are checked for collisions; half-row nodes are only ever a stub riding with its moved step (same offset), so a
+        # half-row node that is not one (it would now sit between rows other nodes took) makes us leave the column as it was
+        if len(whole) != len(set(whole)) or any(n.id not in taken and not float(n.row).is_integer() for n in ns):
             continue
         for n in ns:
             n.row = moved[n.id]
@@ -1859,7 +1862,7 @@ def text_boxes(m, lay, style, nodes):
 ARROW_END = ("prod", "xout", "act", "inh", "assoc", "enz")
 
 
-def route_edges(order, W, H, rects, ports, nodes=None):
+def route_edges(order, W, H, rects, ports, nodes=None, apart=False):
     """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port.
     nodes: the node list, for the last-resort retry of an edge that finds no way round the obstacles (VIS-38)."""
     R = Router(W, H)
@@ -1888,16 +1891,18 @@ def route_edges(order, W, H, rects, ports, nodes=None):
             e.pts = [(x0 + n.w / 4, y0), (x0 + n.w / 4, y0 - 16), (x0 - n.w / 4, y0 - 16), (x0 - n.w / 4, y0)]
             continue
         ps, pt = (ports or {}).get((id(e), 0)), (ports or {}).get((id(e), 1))
-        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0])
+        # VIS-38: a catalysis line is not "its junction's own": it must not run along that step's substrate / product lines
+        mn = {e.a.id, ("cat", e.b.id)} if apart and e.kind == "cat" else None  # spine only: elsewhere it costs more crossings than it saves
+        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0], mine=mn)
         if p is None and (ps or pt):
             ps = pt = None
-            p = R.route(e.a, e.b, None)
+            p = R.route(e.a, e.b, None, mine=mn)
         if p is None and nodes:  # VIS-38: boxed in by captions and margins: retry among the bare node boxes only, never straight through a node
             if R2 is None:
                 R2 = Router(W, H)
                 for n in nodes:
                     R2.add_rect(n.rect(1))
-            p = R2.route(e.a, e.b, None, limit=400000)
+            p = R2.route(e.a, e.b, None, limit=150000)
             ps = pt = None
         if p is None:
             nfail += 1
@@ -2030,10 +2035,10 @@ def draw_view(m, lay, vcls):
                     mx, my = mx + best[1], my + best[2]
                 e.badge_at = (mx, my, bw)
                 rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
-    nfail = route_edges(order, W, H, rects, None, nodes)
+    nfail = route_edges(order, W, H, rects, None, nodes, style == "spine")
     ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
     if ports:
-        nfail = route_edges(order, W, H, rects, ports, nodes)
+        nfail = route_edges(order, W, H, rects, ports, nodes, style == "spine")
     m.route_fail = nfail
     # which steps each molecule drawing belongs to (hover highlight)
     pids = defaultdict(list)
@@ -2199,9 +2204,17 @@ def hops_svg(m, lay):
                 H.append((min(x0, x1), max(x0, x1), y0, e))
             elif abs(x0 - x1) < 0.5 and abs(y0 - y1) > 0.5:
                 V.append((min(y0, y1), max(y0, y1), x0, e))
+    def tips(e):  # where the arrowheads of a line are
+        pts = e.pts
+        return ([pts[-1]] if e.kind in ARROW_END or e.kind == "cat" else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
+
+    heads = [t for e in m.edges if e.pts for t in tips(e)]
     out = []
     for hx0, hx1, hy, he in H:
         for vy0, vy1, vx, ve in V:
+            # VIS-38: no bridge within 22 px of any arrowhead (it would sit on the arrow): a plain crossing there
+            if any(math.dist((vx, hy), t) < 22 for t in heads):
+                continue
             if he is not ve and hx0 + HOP + 1 < vx < hx1 - HOP - 1 and vy0 + HOP < hy < vy1 - HOP:
                 bg = _bg_at(m, lay, vx, hy)
                 out.append(f'<path class="hopgap {bg}" d="M{vx - HOP - 1:.1f},{hy:.1f} L{vx + HOP + 1:.1f},{hy:.1f}"/>'

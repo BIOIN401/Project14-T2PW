@@ -67,3 +67,46 @@ def test_spine_has_no_line_through_a_node_and_no_foreign_enzyme(slug):
     style, svg, m, lay = D._draw(ir, "spine")
     assert m.route_fail == 0
     assert D.selfcheck(ir, svg) == {"ok": True, "failures": []}
+
+
+def _hops(*edges):
+    es = [NS(pts=p, kind=k, rev=False) for p, k in edges]
+    return R.hops_svg(NS(edges=es), {"kind": "spine", "spine_rows": [], "rowh": 50})
+
+
+def test_hop_stays_clear_of_an_arrowhead():
+    far = _hops(([(0, 100), (100, 100)], "prod"), ([(50, 0), (50, 200)], "sub"))
+    assert 'class="hop ' in far  # the crossing is 50 px from the arrow: bridged
+    near = _hops(([(0, 100), (60, 100)], "prod"), ([(50, 0), (50, 200)], "sub"))
+    assert 'class="hop ' not in near  # 10 px from the arrowhead: a plain crossing
+
+
+def _shared_cat_segments(svg):
+    root = ET.fromstring(svg)
+    view = SC.view_of(root, "view-core")
+    by = {}
+    for el in view.iter(SC.NS + "path"):
+        c = SC._cls(el)
+        if "e" in c and el.get("data-p") and len(c) > 1:
+            by.setdefault(el.get("data-p"), []).append((c[1], SC._pts(el.get("d"))))
+
+    def segs(p):
+        for a, b in zip(p, p[1:]):
+            if abs(a[1] - b[1]) < .5 and abs(a[0] - b[0]) > .5:
+                yield "h", a[1], min(a[0], b[0]), max(a[0], b[0])
+            elif abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5:
+                yield "v", a[0], min(a[1], b[1]), max(a[1], b[1])
+    n = 0
+    for lines in by.values():
+        for k, p in lines:
+            for k2, q in lines:
+                if k == "cat" and k2 in ("sub", "prod", "xin", "xout"):
+                    n += sum(1 for a in segs(p) for b in segs(q) if a[0] == b[0] and abs(a[1] - b[1]) < 1 and min(a[3], b[3]) - max(a[2], b[2]) > 8)
+    return n
+
+
+def test_spine_catalysis_line_does_not_run_along_a_product_line():
+    if not IRS["artemisinin"].exists():
+        pytest.skip("pwml_ir.json not available")
+    ir = json.loads(IRS["artemisinin"].read_text(encoding="utf-8"))
+    assert _shared_cat_segments(D._draw(ir, "spine")[1]) == 0
