@@ -221,6 +221,7 @@ class _Exporter:
         self.species: Dict[Tuple[int, Optional[str]], Dict[str, Any]] = {}
         self.live: set = set()  # entity numbers that have a declared species (set by build())
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0}  # VIS-31: counted as written
+        self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
 
     # entities -------------------------------------------------------------------------------------------------
     def _entities(self) -> None:
@@ -644,6 +645,7 @@ class _Exporter:
             paras.append("Location of this reaction not stated.")
         kids: List[El] = []
         parts = {}
+        rec: Dict[str, list] = {"reactants": [], "products": [], "mods": []}
         for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
             els = []
             for ref in lst or []:
@@ -653,8 +655,11 @@ class _Exporter:
                     continue
                 at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
                 lk = _lkey(at) if at else None
-                els.append(self._spref("speciesReference", self.sp(e, lk if lk else self.pick(e, None)), ref))
+                s = self.sp(e, lk if lk else self.pick(e, None))
+                els.append(self._spref("speciesReference", s, ref))
+                rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
+        self.rxrec[rid] = rec
         mods, seen = [], set()
         for ref, dflt in [(r, "catalyst") for r in rx.catalysts or []] + [(r, "modifier") for r in rx.modifiers or []]:
             e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
@@ -663,9 +668,11 @@ class _Exporter:
                 continue
             if _str(ref.evidence) and ref.evidence.value != _str(rx.evidence):
                 paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
-            m = self._modifier(self.sp(e, self.pick(e, hint)), ref, seen, dflt)
+            s = self.sp(e, self.pick(e, hint))
+            m = self._modifier(s, ref, seen, dflt)
             if m is not None:
                 mods.append(m)
+                rec["mods"].append((s, dflt))
         rev, rev_stated = self._direction(rx)
         self.cnt["reactions"] += 1
         self.cnt["directionStated"] += rev_stated
@@ -706,17 +713,20 @@ class _Exporter:
         if est:
             paras.append("Sides not stated in the paper record (%s): %s" % (est[0], est[1]))
         ref_src, ref_dst = self.sp(cargo, _lkey(fr) if fr else None), self.sp(cargo, _lkey(to) if to else None)
-        mods, seen = [], set()
+        mods, seen, tmods = [], set(), []
         for ref in t.transporters or []:
             e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
             if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
                 paras.append("A transporter was named only as Unknown; it is not written.")
                 continue
-            m = self._modifier(self.sp(e, self.pick(e, None)), ref, seen)
+            s = self.sp(e, self.pick(e, None))
+            m = self._modifier(s, ref, seen)
             if m is not None:
                 m.attrs["sboTerm"] = "SBO:0000013"
                 mods.append(m)
+                tmods.append((s, "transporter"))
         tid, mid = "t_%d" % i, "m_t_%d" % i
+        self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         plain = _Plain()
         return El("reaction", {"id": tid, "metaid": mid, "name": name, "reversible": False, "sboTerm": "SBO:0000655"},
@@ -750,7 +760,7 @@ class _Exporter:
                                         "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
 
     # document -------------------------------------------------------------------------------------------------
-    def build(self) -> El:
+    def build(self, layout: Optional[Dict[str, Any]] = None) -> El:
         m, pw = self.m, self.m.pathway
         reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1)]
         transports = [x for x in (self.transport_el(i, t) for i, t in enumerate(m.transports or [], 1)) if x is not None]
@@ -836,11 +846,18 @@ class _Exporter:
                     El("listOfUnitDefinitions", kids=[sq_metre]),
                     El("listOfCompartments", kids=comp_els), El("listOfSpecies", kids=sp_els) if sp_els else None,
                     El("listOfReactions", kids=reactions + transports) if reactions or transports else None])
-        return El("sbml", {"xmlns": SBML_NS, "xmlns:t2pw": T2PW_NS, "level": 3, "version": 2}, [model])
+        attrs: Dict[str, Any] = {"xmlns": SBML_NS, "xmlns:t2pw": T2PW_NS, "level": 3, "version": 2}
+        if layout is not None:  # VIS-37 phase 2: Layout + Render, optional packages; everything they add is one block at the end of the model
+            from .sbml_layout import LAYOUT_NS, RENDER_NS, layout_el
+            model.add(layout_el(self, layout))
+            attrs = {"xmlns": SBML_NS, "xmlns:t2pw": T2PW_NS, "xmlns:layout": LAYOUT_NS, "xmlns:render": RENDER_NS, "level": 3, "version": 2,
+                     "layout:required": False, "render:required": False}
+        return El("sbml", attrs, [model])
 
 
-def sbml_text(model: CleanModel) -> str:
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + _Exporter(model).build().render()
+def sbml_text(model: CleanModel, layout: Optional[Dict[str, Any]] = None) -> str:
+    """``layout``: the drawing's geometry (``vision.diagram.drawing_geometry``). Without it the bytes are exactly what they were."""
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + _Exporter(model).build(layout).render()
 
 
 def write_sbml(model: CleanModel, path: str) -> str:

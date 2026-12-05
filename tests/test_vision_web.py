@@ -506,6 +506,8 @@ def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refuse
     for bad in ("Failed", "Could not build", "did not pass", "No PWML was produced", 'role="alert"'):
         assert bad not in page.text, bad
     assert "Drawing and files ready" in page.text
+    # the attempt row says the same as the panel (VIS-37 phase 2: it used to say "Finished without PWML (... failed the quality checks)")
+    assert "PWML: not available for this run (" in page.text and "Finished without PWML" not in page.text and "quality checks" not in page.text
     panel = site.client.get("/job/%s/0/vision" % sid)
     assert "PWML: not available for this run" in panel.text and "PWML_IR_DUPLICATE_NAMED_ROW" in panel.text
     assert "download/pwml" not in panel.text and "No file for this view" not in panel.text, "no error banner"

@@ -330,11 +330,12 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         else:
             outcome = {"pass": "Passed", "fail": "Failed", "timeout": "Timed out",
                        "error": "Error", "scope_conflict": "Scope conflict"}.get(h["status"], "Ended")
-            if view["pwml_refused"] and h is history[-1] and h["status"] == STATUS_FAIL:
-                outcome = "Finished without PWML"
+            quiet = view["pwml_refused"] and h is history[-1] and h["status"] == STATUS_FAIL
+            if quiet:  # the panel's wording: the drawing and the other files are fine, only PWML is missing
+                outcome = "PWML: not available for this run (%s)" % " ".join(str(res.get("message") or "the PWML exporter refused").split())[:160]
             if h["will_retry"] or h["retried"]:
                 outcome += ", retried"
-            if h["status"] != STATUS_PASS and h.get("failure_kind"):
+            if not quiet and h["status"] != STATUS_PASS and h.get("failure_kind"):
                 outcome += f" ({_kind_text(h['failure_kind'])})"
         rows.append([str(h["attempt"]), fmt_time(h["started_at"]), fmt_time(h["finished_at"]) or "-",
                      outcome])

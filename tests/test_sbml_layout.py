@@ -1,0 +1,70 @@
+"""VIS-37 phase 2: the SBML carries our drawing as Layout v1 + Render v1 (always on, required=false). Offline, stored fixture."""
+from __future__ import annotations
+
+import json
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pytest
+
+from t2pw.clean_model.export.sbml_layout import curve
+from t2pw.vision import generate as G
+from t2pw.vision.payload import build_big_payload
+from t2pw.vision.view import DEFAULT
+
+FIX = Path(__file__).parent / "data" / "vision" / "generate" / "run39_final_mapped.json"
+OPTS = {"strict_db": True, "export_mode": "pathwhiz", "pathway_context": {"key_compounds": [
+    "alas2 aminolevulinic acid synthase 2", "aminolevulinic acid ala", "glycine", "heme", "pyridoxal 5phosphate plp", "succinylcoa"]}}
+S = "http://www.sbml.org/sbml/level3/version2/core"
+L = "http://www.sbml.org/sbml/level3/version1/layout/version1"
+R = "http://www.sbml.org/sbml/level3/version1/render/version1"
+ROOT_ATTRS = [f' xmlns:layout="{L}"', f' xmlns:render="{R}"', ' layout:required="false"', ' render:required="false"']
+
+
+@pytest.fixture(scope="module")
+def sbml():
+    G._MEMO.clear()
+    G._KEPT.clear()
+    return G.generate(build_big_payload(json.loads(FIX.read_text(encoding="utf-8"))), DEFAULT, "sbml", export=OPTS).decode("utf-8")
+
+
+def strip(text):
+    text = re.sub(r"^    <layout:listOfLayouts.*?^    </layout:listOfLayouts>\n", "", text, flags=re.S | re.M)
+    for a in ROOT_ATTRS:
+        text = text.replace(a, "", 1)
+    return text
+
+
+def test_strip_equals_the_layout_less_build(sbml):
+    from t2pw.clean_model.builder import build_from_payload
+    from t2pw.clean_model.export.sbml import sbml_text
+    kept = G._KEPT[next(iter(G._KEPT))]
+    assert strip(sbml) == sbml_text(build_from_payload(kept, {}, None))
+
+
+def test_libsbml_reads_it_with_no_consistency_error(sbml):
+    import libsbml
+    d = libsbml.readSBMLFromString(sbml)
+    d.checkConsistency()
+    assert not [d.getError(i).getMessage() for i in range(d.getNumErrors()) if d.getError(i).getSeverity() >= 2]
+    assert d.getModel().getPlugin("layout").getNumLayouts() >= 1
+
+
+def test_every_species_reaction_and_compartment_has_a_glyph_and_none_dangles(sbml):
+    root = ET.fromstring(sbml)
+    ids = {t: {e.get("id") for e in root.iter("{%s}%s" % (S, t))} for t in ("species", "reaction", "compartment")}
+    gl = {t: {e.get("{%s}%s" % (L, t)) for e in root.iter("{%s}%sGlyph" % (L, t))} for t in ids}
+    assert ids["species"] and ids == gl
+
+
+def test_render_styles_carry_role_type_and_id_lists(sbml):
+    root = ET.fromstring(sbml)
+    styles = list(root.iter("{%s}style" % R))
+    assert styles and all(s.get("roleList") and s.get("typeList") and s.get("idList") for s in styles if s.get("idList") != "")
+
+
+def test_curve_rounds_a_corner_into_a_cubic_between_lines():
+    el = curve([(0, 0), (100, 0), (100, 100)])
+    assert [s.attrs["xsi:type"] for s in el.kids[0].kids] == ["LineSegment", "CubicBezier", "LineSegment"]
+    assert curve([(0, 0)]) is None

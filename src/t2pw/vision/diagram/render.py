@@ -2533,3 +2533,37 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
            f'role="img" aria-labelledby="{ident}-t" {attrs} onmouseover="{HOVER_JS}" onmouseleave="this.classList.remove(\'hl\')">\n'
            f'<title id="{ident}-t">{escape(ident)}</title>\n{DEFS}\n' + "\n".join(views) + "\n</svg>")
     return svg, mc, layc
+
+
+def geometry(m, lay):
+    """Read-only (VIS-37 phase 2): what ``draw_view`` computed for one model, as plain data for the SBML layout. Changes nothing.
+    Boxes are the drawn shapes (x, y = top-left corner); a node's ``h`` is its shape's height, as in the SVG. ``comps`` lists the
+    model's compartments with the state keys they hold; ``regions`` / ``cell_boxes`` are the drawn place boxes; edges carry the
+    routed polyline ``pts`` exactly as the SVG path draws it."""
+    nodes = list(m.nodes.values())
+    nix = {id(n): i for i, n in enumerate(nodes)}
+    cks = list(m.comps)
+    cix = {ck: i for i, ck in enumerate(cks)}
+    ent = getattr(m, "_ent", {})
+    out_nodes = []
+    for n in nodes:
+        d = dict(i=nix[id(n)], kind=n.kind, label=n.label, comp=cix.get(n.comp), x=n.x - n.w / 2, y=n.y - n.h / 2, w=n.w,
+                 h=n.h - (14 if getattr(n, "chip", None) else 0), side=bool(n.side))
+        if n.kind == "junction":
+            d["jkind"] = n.jkind
+            if n.jkind == "reaction":
+                d["members"] = [dict(payload_index=r.get("payload_index"), left=[[x["entity_type"], x["entity_key"]] for x in r["left"]],
+                                     right=[[x["entity_type"], x["entity_key"]] for x in r["right"]],
+                                     enz=[[x["entity_type"], x["entity_key"]] for x in r.get("enzymes", [])]) for r in n.merged]
+            else:
+                d["payload_index"] = n.proc.get("payload_index")
+        else:
+            d.update(et=n.et or "", ent=n.ent, name=(ent.get((n.et, n.ent)) or {}).get("name") or n.label)
+        out_nodes.append(d)
+    return dict(
+        style=lay["kind"], W=lay["W"], H=lay["H"], nodes=out_nodes,
+        comps=[dict(i=i, name=m.comps[ck]["name"], group=m.comps[ck]["group"], role=m.comps[ck]["role"], states=list(m.comps[ck]["states"])) for i, ck in enumerate(cks)],
+        edges=[dict(kind=e.kind, a=nix[id(e.a)], b=nix[id(e.b)], pts=[list(p) for p in (e.pts or [])], withheld=bool(e.withheld)) for e in m.edges],
+        regions=[dict(kind=r.kind, role=r.role, label=r.label, x=r.x, y=r.y, w=r.w, h=r.h, nodes=[nix[id(n)] for n in r.nodes if id(n) in nix])
+                 for r in getattr(m, "regions", [])],
+        cell_boxes=[dict(cb) for cb in getattr(m, "cell_boxes", [])])
