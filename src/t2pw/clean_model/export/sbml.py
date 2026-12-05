@@ -219,6 +219,7 @@ class _Exporter:
         self._compartments()  # before _entities: placement keys are canonical (merged) compartment keys
         self._entities()
         self.species: Dict[Tuple[int, Optional[str]], Dict[str, Any]] = {}
+        self.ambig: Dict[Tuple[int, str], str] = {}  # VIS-41: (entity n, place key) -> the note on a species placed in several places
         self.live: set = set()  # entity numbers that have a declared species (set by build())
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0}  # VIS-31: counted as written
         self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
@@ -263,12 +264,12 @@ class _Exporter:
         for rows in self.m.placements.values():
             for pl in rows:
                 e = self.entity(_str(pl.entity), create=False)
-                loc = self.sloc.get(_str(pl.state))
-                if e is not None and loc:
-                    ks = self.placed.setdefault(e.n, [])
-                    ck = self.ck(loc)
-                    if ck not in ks:
-                        ks.append(ck)
+                for loc in self.sloc_all.get(_str(pl.state), []):  # VIS-41: every place a repeated state name stands for
+                    if e is not None:
+                        ks = self.placed.setdefault(e.n, [])
+                        ck = self.ck(loc)
+                        if ck not in ks:
+                            ks.append(ck)
 
     @staticmethod
     def _row_ids(e: _Ent) -> Dict[str, str]:
@@ -310,11 +311,22 @@ class _Exporter:
         self.reg = L.Registry().scan({"biological_states": states, "entities": {
             "tissues": ex.get("tissues"), "cell_types": ex.get("cell_types"),
             "subcellular_locations": [{"name": _str(lo.name)} for lo in self.m.locations or []]}})
-        self.sloc, self.place_of, self.parent_of = {}, {}, {}
+        from t2pw.pwml.ir import _norm
+        self.sloc, self.place_of, self.parent_of, self.sloc_all, self.sloc_norm = {}, {}, {}, {}, {}
+        p0 = self.reg.place(states[0]) if states else None
+        self.default_place = p0.name if p0 else None  # the drawing's default state is the first one
+        self.state_by_loc: Dict[str, set] = {}  # _norm(location text) -> state keys, for a step that names its state by its location
         for s in states:
             pl = self.reg.place(s)
+            lt = L.sub_text({"subcellular_location": s["subcellular_location"]})
+            if lt and pl is not None:
+                self.state_by_loc.setdefault(_norm(lt), set()).add(_norm(s["name"]))
             if pl is not None:
                 self.sloc[s["name"]] = pl.name
+                if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_all.setdefault(s["name"], [])]:
+                    self.sloc_all[s["name"]].append(pl.name)
+                if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_norm.setdefault(_norm(s["name"]), [])]:
+                    self.sloc_norm[_norm(s["name"])].append(pl.name)  # VIS-41: a step names its state as the drawing reads it (case, spacing)
                 self.place_of.setdefault(_lkey(pl.name), pl)
                 while pl is not None:  # the chain of places the data names: organelle > cell type > tissue
                     up = self.reg.parent(pl)
@@ -324,9 +336,26 @@ class _Exporter:
                     self.place_of.setdefault(_lkey(up.name), up)
                     pl = up
 
+    def _one(self, state: Any) -> Optional[str]:
+        """The place a step's state name stands for, read once the way the drawing reads it (``drawing_model.state``): the exact name,
+        else its ``_norm`` key (case, spacing), else the one state at a location of that name, else "<name> state"; None when it
+        resolves to nothing or to several places."""
+        from t2pw.pwml.ir import _norm
+        name = state if isinstance(state, str) else _str(state)
+        if not name:
+            return None
+        if name in self.sloc:
+            return self.sloc[name]
+        n = _norm(name)
+        keys = {n} if n in self.sloc_norm else {k for k in self.state_by_loc.get(n, ()) if k in self.sloc_norm}
+        if not keys and _norm("%s state" % name) in self.sloc_norm:
+            keys = {_norm("%s state" % name)}
+        places = {_lkey(p): p for k in keys for p in self.sloc_norm[k]}
+        return next(iter(places.values())) if len(places) == 1 else None
+
     def _at(self, f: Any, state: Any) -> Optional[str]:
         """A reaction side's or transport end's location: the place of the state it was derived from, else the field itself."""
-        return self.sloc.get(_str(state)) or _str(f)
+        return self._one(state) or _str(f)
 
     # compartments ---------------------------------------------------------------------------------------------
     def _compartments(self) -> None:
@@ -339,7 +368,7 @@ class _Exporter:
         for lo in self.m.locations or []:
             seen(self.reg.name("location", _str(lo.name)))  # spelling variants of one location are one name
             seen(_str(lo.parent))
-        for v in list(self.sloc.values()) + list(self.parent_of.values()):
+        for v in [x for xs in self.sloc_all.values() for x in xs] + list(self.parent_of.values()):
             seen(v)
         for rx in self.m.reactions or []:
             for r in (rx.reactants or []) + (rx.products or []):
@@ -386,11 +415,48 @@ class _Exporter:
         return self.canon.get(k, k)
 
     # species --------------------------------------------------------------------------------------------------
-    def pick(self, e: _Ent, hint: Optional[str]) -> Optional[str]:
+    def _chain(self, k: str) -> List[str]:
+        out = [k]
+        while out[-1] in self.parent_of and self.ck(self.parent_of[out[-1]]) not in out:
+            out.append(self.ck(self.parent_of[out[-1]]))
+        return out
+
+    def pick(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+        """The place of a reference with no location of its own. One stated placement: that one. Several (VIS-41), in order:
+        the place of the step's own state (``rplace``) if it is one of them; the one the step's other participants (``near``)
+        share; the place all of them lie in; else none: unspecified, with a note listing them. Every choice is in the notes."""
         if hint:
             return _lkey(hint)
         locs = self.placed.get(e.n, [])
-        return locs[0] if len(locs) == 1 else None
+        if len(locs) <= 1:
+            return locs[0] if locs else None
+        shared = [k for k in locs if k in near]
+        if rplace in locs:  # the payload's first state (the drawing's default) counts only when it is one of the placements
+            pick, how = rplace, "the place of the step's biological state"
+        elif len(shared) == 1:
+            pick, how = shared[0], "the place of the other participants of this step"
+        else:
+            common = next((x for x in self._chain(locs[0]) if all(x in self._chain(k) for k in locs[1:])), None)
+            pick, how = (common, "the place all of them lie in") if common else (None, "")
+        names = " and ".join(self.comps[k]["name"] for k in locs)
+        self.ambig[(e.n, pick)] = ("Placed in %s in the data; a step with no location of its own uses %s: %s." % (names, how, self.comps[pick]["name"])
+                                   if pick else "Placed in %s in the data and nothing in the data decides which one this step uses; "
+                                   "it sits in the unspecified-location compartment." % names)
+        return pick
+
+    def _near(self, refs: Any, rx: Any) -> set:
+        """Canonical location keys of a step's participants whose place is already known (their own, or one stated placement)."""
+        out = set()
+        for ref in refs:
+            e = self.entity(ref.entity.value, create=False) if isinstance(ref.entity.value, str) and not ref.unknown else None
+            if e is None:
+                continue
+            at = self._at(ref.location, rx.state)
+            locs = self.placed.get(e.n, [])
+            k = _lkey(at) if at else locs[0] if len(locs) == 1 else None
+            if k:
+                out.add(self.canon.get(k, k))
+        return out
 
     def sp(self, e: _Ent, lk: Optional[str]) -> Dict[str, Any]:
         lk = self.canon.get(lk, lk) if lk else None
@@ -559,8 +625,10 @@ class _Exporter:
         paras = ["%s: %s (provenance of the name: %s)." % (e.kind.replace("_", " "), e.name, o.name.prov.label if o is not None else "paper")]
         if e.kind == "undeclared":
             paras.append("Named in a process but not declared in the model entities; its type is not stated.")
-        if s["lk"] is None:
+        if s["lk"] is None and (e.n, None) not in self.ambig:
             paras.append("Location not stated for this species; it sits in the unspecified-location compartment.")
+        if (e.n, s["lk"]) in self.ambig:
+            paras.append(self.ambig[(e.n, s["lk"])])
         parts: List[str] = []  # VIS-30 rule 2: confirmed ids of a complex's members (bqbiol:hasPart)
         extra: List[El] = [El("t2pw:entity", {"entityId": e.eid, "kind": e.kind, "label": o.name.prov.label if o is not None else "paper"})]
         for fld in ("gene_name", "synonyms"):
@@ -632,7 +700,7 @@ class _Exporter:
     def reaction_el(self, i: int, rx: Any) -> El:
         rid = "r_%d" % i
         st = _str(rx.state)
-        hint = self.sloc.get(st) if st else None
+        hint = self._one(st) if st else None  # the same single reading for the hint, the sides (_at) and the placement rule
         paras: List[str] = []
         if _str(rx.evidence):
             paras.append('Evidence: "%s"' % _str(rx.evidence))
@@ -641,11 +709,17 @@ class _Exporter:
             paras.append("Location (biological state %s, not stated in the paper record; %s): %s." % (st, est[0], hint))
         elif hint:
             paras.append("Location (from the paper's biological state %s): %s." % (st, hint))
+        elif st:
+            paras.append("The step names the biological state %s, which matches no state of the paper's list; its location is not resolved." % st)
         else:
             paras.append("Location of this reaction not stated.")
         kids: List[El] = []
         parts = {}
         rec: Dict[str, list] = {"reactants": [], "products": [], "mods": []}
+        # a stated state that resolves to nothing never lets the siblings decide: it goes to rule 3/4 with its note
+        near = self._near(list(rx.reactants or []) + list(rx.products or []), rx) if not st or hint else set()
+        # the payload's first state (drawing_model's default) when the step states none
+        rplace = self.ck(self.default_place) if not st and self.default_place else None
         for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
             els = []
             for ref in lst or []:
@@ -655,7 +729,7 @@ class _Exporter:
                     continue
                 at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
                 lk = _lkey(at) if at else None
-                s = self.sp(e, lk if lk else self.pick(e, None))
+                s = self.sp(e, lk if lk else self.pick(e, None, near, rplace))
                 els.append(self._spref("speciesReference", s, ref))
                 rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
@@ -668,7 +742,7 @@ class _Exporter:
                 continue
             if _str(ref.evidence) and ref.evidence.value != _str(rx.evidence):
                 paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
-            s = self.sp(e, self.pick(e, hint))
+            s = self.sp(e, self.pick(e, hint, near, rplace))
             m = self._modifier(s, ref, seen, dflt)
             if m is not None:
                 mods.append(m)

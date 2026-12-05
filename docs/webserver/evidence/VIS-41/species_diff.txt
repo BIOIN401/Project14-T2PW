@@ -1,0 +1,7 @@
+species_diff_probe.py and reaction_places_probe.py on the base vs after SBMLs (code commit 25bef521).
+
+artemisinin: r_9 artemisinin unspecified -> glandular trichomes. Warnings 25 -> 25.
+ceramide-sphingolipid: ceramide ER (r_3, r_6, r_10, r_13, r_14), Golgi (r_7, r_8), lysosome (r_11); glucosylceramide in r_11 Golgi -> lysosome; reaction note "Location (from the paper's biological state Lysosome state): lysosome." Warnings 35 -> 36 (80601 +1).
+irinotecan: irinotecan blood for r_3 and r_4; unspecified kept for r_1, r_6, r_7, r_8 and SN-38, SN-38G with candidate notes. Warnings 29 -> 30 (80601 +1).
+sour-taste: OTOP1 unspecified -> Type III cells (t_1, t_3, t_5); t_6 5-HT from side unspecified -> synaptic vesicles (Type III cells), state "Synaptic vesicle state". Warnings 28 -> 26 (80601 -1, 80501 -1).
+Totals over the 13 SBMLs: base 503, after 503, 0 errors (totals.py). Chain: 77 files compared, 0 libsbml errors.
