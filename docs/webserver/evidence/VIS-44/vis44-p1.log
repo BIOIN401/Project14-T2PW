@@ -1,0 +1,82 @@
+HEAD e5d016b33b2d342189fe32cea878ebdd14623e15 dirty=0
+ent-item6 svg ERR GenerateError('no reference PWML under C:\\t\\vis-runs\\scratch\\sm-r2\\vis44\\base\\reference')
+ent-item6 html ERR GenerateError('no reference PWML under C:\\t\\vis-runs\\scratch\\sm-r2\\vis44\\base\\reference')
+ent-item6 svg 52900
+ent-item6 html 53578
+Traceback (most recent call last):
+  File "C:\t\vis-runs\scratch\sm-r2\vis37\p1a-fix\compare9.py", line 15, in <module>
+    a, b = (base / ("%s.%s" % (s, f))).read_bytes(), (after / ("%s.%s" % (s, f))).read_bytes()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python313\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Python313\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\t\\vis-runs\\scratch\\sm-r2\\vis44\\base9\\menaquinone.pwml'
+menaquinone {'auto': (44, 2, 0, 46.05), 'bands': (44, 2, 0, 46.05), 'cell': (44, 2, 0, 48.81), 'spine': (44, 7, 1, 105.15)} []
+enterobactin {'auto': (33, 4, 0, 57.17), 'bands': (33, 6, 0, 57.51), 'cell': (33, 4, 0, 57.17), 'spine': (33, 9, 0, 75.91)} []
+lipid-a {'auto': (115, 12, 0, 204.68), 'bands': (115, 12, 0, 204.68), 'cell': (115, 12, 0, 235.39), 'spine': (115, 27, 0, 360.43)} []
+ceramide-sphingolipid {'auto': (44, 2, 0, 81.97), 'bands': (44, 2, 0, 81.97), 'cell': (44, 4, 0, 142.82), 'spine': (44, 2, 0, 105.27)} []
+chlorophyll {'auto': (81, 1, 0, 42.24), 'bands': (81, 1, 0, 42.24), 'cell': (81, 2, 0, 99.81), 'spine': (81, 4, 0, 125.96)} []
+coenzyme-a {'auto': (43, 3, 0, 57.43), 'bands': (43, 10, 0, 85.52), 'cell': (43, 10, 0, 89.31), 'spine': (43, 3, 0, 57.43)} []
+sour-taste {'auto': (21, 0, 0, 37.87), 'bands': (21, 0, 0, 37.87), 'cell': (21, 5, 0, 71.23), 'spine': (21, 1, 0, 65.48)} []
+furochromone {'auto': (36, 5, 0, 37.33), 'bands': (36, 5, 0, 37.33), 'cell': (36, 6, 0, 45.92), 'spine': (36, 8, 0, 45.96)} []
+ent-item6 {'auto': (35, 2, 0, 41.32), 'bands': (35, 4, 0, 48.24), 'cell': (35, 2, 0, 41.32), 'spine': (35, 3, 0, 65.26)} []
+irinotecan {'auto': (35, 6, 0, 84.43), 'bands': (35, 6, 0, 84.43), 'cell': (35, 6, 0, 93.93), 'spine': (35, 4, 0, 86.79)} []
+urea_cycle {'auto': (107, 9, 0, 164.18), 'bands': (107, 9, 0, 164.18), 'cell': (107, 7, 0, 159.26), 'spine': (107, 28, 0, 581.06)} []
+biotin {'auto': (25, 2, 0, 27.63), 'bands': (25, 3, 0, 54.18), 'cell': (25, 2, 0, 60.46), 'spine': (25, 2, 0, 27.63)} []
+menaquinone {'auto': (41, 1, 0, 35.71), 'bands': (41, 1, 0, 35.71), 'cell': (41, 1, 0, 46.68), 'spine': (41, 5, 1, 93.06)} [{'kept': 'DMK', 'merged': 'demethylmenaquinone', 'id_differences': {'db_id': ['41675', '41547'], 'pathbank_compound_id': ['41675', '41547'], 'pathwhiz_id': ['41675', '41547']}}]
+enterobactin {'auto': (33, 4, 0, 57.17), 'bands': (33, 6, 0, 57.51), 'cell': (33, 4, 0, 57.17), 'spine': (33, 9, 0, 75.91)} []
+lipid-a {'auto': (114, 12, 0, 207.02), 'bands': (114, 12, 0, 207.02), 'cell': (114, 12, 0, 237.53), 'spine': (114, 27, 0, 361.88)} [{'kept': '2,3-diacylglucosamine-1-phosphate', 'merged': '2,3-diacylglucosamine', 'id_differences': {}}]
+ceramide-sphingolipid {'auto': (44, 2, 0, 81.97), 'bands': (44, 2, 0, 81.97), 'cell': (44, 4, 0, 142.82), 'spine': (44, 2, 0, 105.27)} []
+chlorophyll {'auto': (81, 1, 0, 42.24), 'bands': (81, 1, 0, 42.24), 'cell': (81, 2, 0, 99.81), 'spine': (81, 4, 0, 125.96)} []
+coenzyme-a {'auto': (43, 3, 0, 57.43), 'bands': (43, 10, 0, 85.52), 'cell': (43, 10, 0, 89.31), 'spine': (43, 3, 0, 57.43)} []
+sour-taste {'auto': (21, 0, 0, 37.87), 'bands': (21, 0, 0, 37.87), 'cell': (21, 5, 0, 71.23), 'spine': (21, 1, 0, 65.48)} []
+furochromone {'auto': (36, 5, 0, 37.33), 'bands': (36, 5, 0, 37.33), 'cell': (36, 6, 0, 45.92), 'spine': (36, 8, 0, 45.96)} []
+ent-item6 {'auto': (35, 2, 0, 41.32), 'bands': (35, 4, 0, 48.24), 'cell': (35, 2, 0, 41.32), 'spine': (35, 3, 0, 65.26)} []
+irinotecan {'auto': (35, 6, 0, 84.43), 'bands': (35, 6, 0, 84.43), 'cell': (35, 6, 0, 93.93), 'spine': (35, 4, 0, 86.79)} []
+urea_cycle {'auto': (107, 9, 0, 164.18), 'bands': (107, 9, 0, 164.18), 'cell': (107, 7, 0, 159.26), 'spine': (107, 28, 0, 581.06)} []
+biotin {'auto': (25, 2, 0, 27.63), 'bands': (25, 3, 0, 54.18), 'cell': (25, 2, 0, 60.46), 'spine': (25, 2, 0, 27.63)} []
+tally over 48 cells: {'better': 4, 'same': 40, 'worse': 4}
+('lipid-a', 'auto', 'worse')
+('lipid-a', 'bands', 'worse')
+('lipid-a', 'cell', 'worse')
+('lipid-a', 'spine', 'worse')
+('menaquinone', 'auto', 'worse')
+('menaquinone', 'bands', 'worse')
+('menaquinone', 'cell', 'worse')
+('menaquinone', 'spine', 'worse')
+('lipid-a', 'auto', 'worse')
+('lipid-a', 'bands', 'worse')
+('lipid-a', 'cell', 'worse')
+('lipid-a', 'spine', 'worse')
+HEAD_AFTER e5d016b33b2d342189fe32cea878ebdd14623e15 dirty=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 02ccac240a44d5ec9c50e52fc0b68ce896ff0e58  [git, worktree dirty=True]
+label                   : vis44-p1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/sm-r2/vis44/proofs.sh
+cwd                     : C:\t\vr2-44
+root PID / process group: 581292 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 268.17 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 31  581304:bash.exe, 581312:bash.exe, 547088:git.exe, 571884:bash.exe, 581404:bash.exe, 581416:bash.exe, 580696:bash.exe, 581528:python.exe, 581584:python.exe, 580924:bash.exe, 581380:python.exe, 581396:python.exe, 583288:bash.exe, 583316:bash.exe, 583324:python.exe, 583356:head.exe, 583368:python.exe, 583528:bash.exe, 583576:bash.exe, 583584:python.exe, 583608:bash.exe, 583616:grep.exe, 583628:python.exe, 550880:bash.exe, 582092:python.exe, 582600:python.exe, 583800:bash.exe, 582500:bash.exe, 555304:bash.exe, 580164:bash.exe, 582716:git.exe
+descendants terminated  : 31  547088, 550880, 555304, 571884, 580164, 580696, 580924, 581304, 581312, 581380, 581396, 581404, 581416, 581528, 581584, 582092, 582500, 582600, 582716, 583288, 583316, 583324, 583356, 583368, 583528, 583576, 583584, 583608, 583616, 583628, 583800
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis44-p1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis44  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
