@@ -50,6 +50,81 @@ def scan(view):
     return jn, edges, nodes
 
 
+def _pts(d):
+    """Vertices of an edge path as render.path_d writes it: M p0, per bend `L a Q vertex b`, then `L last`."""
+    cmds = [(c, [float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", v)]) for c, v in re.findall(r"([MLQ])([^MLQ]*)", d or "")]
+    return [(v[0], v[1]) for i, (c, v) in enumerate(cmds)
+            if len(v) >= 2 and not (c == "L" and i + 1 < len(cmds) and cmds[i + 1][0] == "Q")]
+
+
+def _box(g):
+    for s in g:
+        if s.tag == NS + "rect":
+            x, y, w, h = (float(s.get(k) or 0) for k in ("x", "y", "width", "height"))
+            return (x, y, x + w, y + h)
+        if s.tag == NS + "polygon":
+            p = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", s.get("points") or "")]
+            return (min(p[0::2]), min(p[1::2]), max(p[0::2]), max(p[1::2])) if p else None
+    return None
+
+
+def _near(p, b, d=8):
+    return max(b[0] - p[0], 0, p[0] - b[2]) ** 2 + max(b[1] - p[1], 0, p[1] - b[3]) ** 2 <= d * d
+
+
+def check_geometry(view, spine, label, issues):
+    """VIS-38. (a) an edge runs through a node box it does not end at; (b) spine only: an enzyme stands directly above or
+    below a step it does not catalyse (nearest node in its column, a step, not one of the enzyme's own steps)."""
+    boxes = []  # (g, box)
+    for g in view.iter(NS + "g"):
+        c = _cls(g)
+        if ("jn" in c or ("n" in c and g.get("data-ent"))) and _box(g):
+            boxes.append((g, _box(g)))
+    seen = set()
+    for e in view.iter(NS + "path"):
+        if "e" not in _cls(e) or not (e.get("data-p") or e.get("data-ik") is not None):
+            continue
+        p = _pts(e.get("d"))
+        for g, b in boxes:
+            if _near(p[0], b) or _near(p[-1], b):
+                continue
+            x0, y0, x1, y1 = b[0] + 3, b[1] + 3, b[2] - 3, b[3] - 3  # touching a rim is not a crossing
+            for (ax, ay), (bx, by) in zip(p, p[1:]):
+                if min(ax, bx) < x1 and x0 < max(ax, bx) and min(ay, by) < y1 and y0 < max(ay, by):
+                    nm = next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node"
+                    key = (e.get("data-p"), e.get("data-ek"), e.get("data-e"), nm)
+                    if key not in seen:
+                        seen.add(key)
+                        issues.append(f'{label}: line {e.get("data-p") or e.get("data-ik")} {e.get("data-ek") or ""} {e.get("data-e") or ""}'.replace("  ", " ")
+                                      + f" runs through {nm[:40]!r}, which it does not end at")
+                    break
+    if not spine:
+        return
+    steps = [(g, b) for g, b in boxes if "jn" in _cls(g)]
+    for g, b in boxes:
+        c = _cls(g)
+        if "jn" in c or not ({"protein", "complex"} & set(c)):
+            continue
+        own = set((g.get("data-p") or "").split())
+        if not own:
+            continue
+        cx = (b[0] + b[2]) / 2
+        adj = []
+        for sd in (-1, 1):  # nearest node in the column above / below
+            best = None
+            for h, hb in boxes:
+                if h is g or not (hb[0] < cx < hb[2]):
+                    continue
+                gap = hb[1] - b[3] if sd > 0 else b[1] - hb[3]
+                if 0 <= gap <= 90 and (best is None or gap < best[0]):
+                    best = (gap, h)
+            if best and "jn" in _cls(best[1]):
+                adj.append(best[1].get("data-p"))
+        if adj and not own & set(adj):
+            nm = next((t.text for t in g if t.tag == NS + "title"), "") or "an enzyme"
+            issues.append(f"{label}: enzyme {nm[:40]!r} stands next to step {adj[0]}, which it does not catalyse")
+
+
 def check_view(ir, root, view, label, hidden_keys, issues):
     P = ir["processes"]
     ents = {}
@@ -174,11 +249,15 @@ def check_svg(ir, svg):
     hidden = [k for k in (root.get("data-hidden") or "").split() if k]
     if core is None:
         return ["svg has no view-core group (old renderer output)"] + issues
+    sp = root.get("data-style") == "spine"
     if full is None:
         check_view(ir, root, core, "plain", set(), issues)
+        check_geometry(core, sp, "plain", issues)
     else:
         check_view(ir, root, full, "full", set(), issues)
         check_view(ir, root, core, "core", set(hidden), issues)
+        check_geometry(full, sp, "full", issues)
+        check_geometry(core, sp, "core", issues)
         for k in hidden:
             if k not in {i["key"] for i in P.get("interactions", [])}:
                 issues.append(f"hidden list names {k}, which is not an interaction of the IR")

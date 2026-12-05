@@ -673,7 +673,7 @@ class Router:
             for gy in range(max(0, int(y0 // CELL)), min(self.gh, int(y1 // CELL) + 1)):
                 self.block[gy * self.gw + gx] += val
 
-    def route(self, a, b, own, sp=None, tp=None):
+    def route(self, a, b, own, sp=None, tp=None, limit=60000, mine=None, step=None):
         """a, b nodes; own = rects (cell ranges) allowed to be crossed. sp / tp = (x, y, dir) of a port cell just outside
         a / b (sp: dir leaves the node, tp: dir enters it); without them the route runs centre to centre."""
         gw, gh = self.gw, self.gh
@@ -686,7 +686,7 @@ class Router:
                 for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
                     allowed.add((gx, gy))
         blk = self.block
-        mine = {a.id, b.id}
+        mine = mine or {a.id, b.id}
         start = (sx, sy, sp[2] if sp else -1)
         pq = [(0, 0, start)]
         best = {start: 0}
@@ -703,7 +703,7 @@ class Router:
                 goal = s
                 break
             n_exp += 1
-            if n_exp > 60000:
+            if n_exp > limit:
                 break
             for nd, (dx, dy) in enumerate(dirs):
                 nx, ny = x + dx, y + dy
@@ -715,9 +715,11 @@ class Router:
                 if d != -1 and d != nd:
                     c += 5
                 if dy == 0 and self.uh.get((nx, ny)):
-                    c += 3 if self.own_h[(nx, ny)] & mine else 40  # a line laid over another edge's looks like a shared path
+                    o = self.own_h[(nx, ny)]  # a line laid over another edge's looks like a shared path: 40; over the lines of
+                    c += 3 if o & mine else 7 if step in o else 40  # the step it catalyses (a catalysis line, spine): 7
                 if dx == 0 and self.uv.get((nx, ny)):
-                    c += 3 if self.own_v[(nx, ny)] & mine else 40
+                    o = self.own_v[(nx, ny)]
+                    c += 3 if o & mine else 7 if step in o else 40
                 if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
                     c += XCOST
                 if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
@@ -1685,15 +1687,22 @@ def layout_spine(m, tiers=1):
             outs[e.a.id].append(e.b)
         if e.kind in ("sub", "xin"):
             ins[e.b.id].append(e.a)
+    taken = {(j.layer, 0) for j in chain}
     for k, j in enumerate(chain):
         if k + 1 < len(chain):
             link = [p for p in outs[j.id] if any(q is chain[k + 1] for q in [e.b for e in m.edges if e.kind in ("sub", "xin") and e.a is p])]
             for p in link[:1]:
+                if (p.layer, 0) in taken:  # VIS-38: two pinned nodes never share one spot (they were drawn on top of each other)
+                    continue
+                taken.add((p.layer, 0))
                 p.row = 0
                 pin.add(p.id)
     if chain:
         for n in ([x for x in ins[chain[0].id] if getattr(x, "stub_of", None) is None][:1]
                   + [x for x in outs[chain[-1].id] if getattr(x, "stub_of", None) is None][:1]):
+            if (n.layer, 0) in taken and n.id not in pin:
+                continue
+            taken.add((n.layer, 0))
             n.row = 0
             pin.add(n.id)
     # no repeated captions: the compartment most molecules are in is named once, in the main-chain label; only
@@ -1707,6 +1716,7 @@ def layout_spine(m, tiers=1):
             n.w = max(n.w, tw(n.chip, True) + 10)
     region_rows(m, nodes, pred, pinned=pin)
     refine_rows(m, [nodes], pinned=pin)
+    own_enzyme_rows(nodes, pin)
     rowh = row_height(nodes)
     tier, span = place_tiers(nodes, tiers, 100, m.edges)
     y, spine_rows = 46, []
@@ -1726,6 +1736,77 @@ def layout_spine(m, tiers=1):
     m.regions = []
     return dict(W=W, H=H, kind="spine", rowh=rowh, spine_rows=spine_rows, tiers=tiers,
                 main_comp=m.comps[m.main_comp]["name"] if m.main_comp else "")
+
+
+def own_enzyme_rows(nodes, pin):
+    """VIS-38: when several steps share one column, an enzyme can land next to a step it does not catalyse (it reads as that
+    step's enzyme). In such a column only, each step takes its own enzymes (and stubs) as one block, blocks stack one after
+    another around the anchor step (the main-chain one if any), so the nearest step to every enzyme is its own."""
+    by = defaultdict(list)
+    for n in nodes:
+        by[n.layer].append(n)
+    for ns in by.values():
+        js = sorted([n for n in ns if n.kind == "junction"], key=lambda n: n.row)
+        if len(js) < 2:
+            continue
+        own = {j.id: [z for z in ns if z.kind in ("protein", "complex") and z.cat_of == [j]] for j in js}
+        bad = False
+        for j in js:
+            for z in own[j.id]:  # a step on the row above / below the enzyme, and none of them its own
+                adj = [k for k in ns if k is not z and k.kind == "junction" and abs(k.row - z.row) <= 1 and
+                       not any(q is not z and q is not k and min(k.row, z.row) < q.row < max(k.row, z.row) for q in ns)]
+                bad = bad or (adj and j not in adj and abs(j.row - z.row) > 1)  # its own step one row off (stub between) is fine
+        if not bad:
+            continue
+        anchor = next((j for j in js if j.id in pin), js[0])
+        if any(n.id in pin and n is not anchor for n in ns):  # a second pinned node: its row must stay
+            continue
+        blocks, taken = [], set()  # (row it had, nodes top to bottom, its step or None, nodes that ride along at half rows)
+        for j in js:
+            kids = [k for k in ns if k is not j and k not in own[j.id] and
+                    (getattr(k, "stub_of", None) is j or getattr(k, "attached", None) is j or getattr(k, "sat", None) is j)]
+            zs = sorted(own[j.id], key=lambda z: (z.row, str(z.id)))
+            whole = sorted([k for k in kids if float(k.row).is_integer()], key=lambda k: (k.row, str(k.id)))
+            k_up = len(zs) // 2  # half above, half below: an outer enzyme is never the only thing between two steps
+            seq = zs[:k_up] + [j] + zs[k_up:] + whole  # whole-row stubs trail the enzymes
+            blocks.append((j.row, seq, j, [k for k in kids if k not in whole]))
+            taken.update(k.id for k in seq + blocks[-1][3])
+        for n in ns:  # whatever else stands on a whole row keeps its place in the order
+            if n.id not in taken and float(n.row).is_integer():
+                blocks.append((n.row, [n], None, []))
+        blocks.sort(key=lambda b: (b[0], str(b[1][0].id)))
+        kind = lambda n: "J" if n.kind == "junction" else "E" if n.kind in ("protein", "complex") else "C"  # noqa: E731
+        spare = lambda x, y: {kind(x), kind(y)} == {"J", "E"}  # noqa: E731  an enzyme touching a step that is not its own
+        ia = next(i for i, b in enumerate(blocks) if b[2] is anchor)
+        new = {}
+        cur = anchor.row - blocks[ia][1].index(anchor)
+        for i in range(ia, len(blocks)):  # the anchor's block and every block below it
+            _, seq, j, kids = blocks[i]
+            if i > ia and spare(blocks[i - 1][1][-1], seq[0]):
+                cur += 1
+            for r, z in enumerate(seq):
+                new[z.id] = cur + r
+            for k in kids:
+                new[k.id] = k.row + (new[j.id] - j.row)
+            cur += len(seq)
+        cur = anchor.row - blocks[ia][1].index(anchor) - 1
+        for i in range(ia - 1, -1, -1):  # the blocks above it, nearest first
+            _, seq, j, kids = blocks[i]
+            if spare(seq[-1], blocks[i + 1][1][0]):
+                cur -= 1
+            for r, z in enumerate(reversed(seq)):
+                new[z.id] = cur - r
+            for k in kids:
+                new[k.id] = k.row + (new[j.id] - j.row)
+            cur -= len(seq)
+        moved = {n.id: new.get(n.id, n.row) for n in ns}
+        whole = [moved[n.id] for n in ns if float(moved[n.id]).is_integer()]
+        # whole rows are checked for collisions; half-row nodes are only ever a stub riding with its moved step (same offset), so a
+        # half-row node that is not one (it would now sit between rows other nodes took) makes us leave the column as it was
+        if len(whole) != len(set(whole)) or any(n.id not in taken and not float(n.row).is_integer() for n in ns):
+            continue
+        for n in ns:
+            n.row = moved[n.id]
 
 
 def main_chain(m):
@@ -1816,10 +1897,14 @@ ARROW_END = ("prod", "xout", "act", "inh", "assoc", "enz")
 
 
 def route_edges(order, W, H, rects, ports):
-    """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port."""
+    """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port.
+    VIS-38: draw_view sets e.nodes_all (every node, for the last-resort retry of an edge that finds no way round the
+    obstacles) and e.apart (a spine catalysis line, kept off its step's other lines) on the edges."""
+    nodes = order[0].nodes_all if order and hasattr(order[0], "nodes_all") else None
     R = Router(W, H)
     for r in rects:
         R.add_rect(r)
+    R2 = None
     nfail = 0
     for e in order:
         j, s = (e.b, e.a) if e.kind == "sub" else (e.a, e.b) if e.kind == "prod" else (None, None)
@@ -1842,10 +1927,20 @@ def route_edges(order, W, H, rects, ports):
             e.pts = [(x0 + n.w / 4, y0), (x0 + n.w / 4, y0 - 16), (x0 - n.w / 4, y0 - 16), (x0 - n.w / 4, y0)]
             continue
         ps, pt = (ports or {}).get((id(e), 0)), (ports or {}).get((id(e), 1))
-        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0])
+        # VIS-38: a catalysis line is not "its junction's own": it must not run along that step's substrate / product lines
+        mn = {e.a.id, ("cat", e.b.id)} if getattr(e, "apart", False) else None  # spine only: elsewhere it costs more crossings than it saves
+        sj = e.b.id if mn else None
+        p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0], mine=mn, step=sj)
         if p is None and (ps or pt):
             ps = pt = None
-            p = R.route(e.a, e.b, None)
+            p = R.route(e.a, e.b, None, mine=mn, step=sj)
+        if p is None and nodes:  # VIS-38: boxed in by captions and margins: retry among the bare node boxes only, never straight through a node
+            if R2 is None:
+                R2 = Router(W, H)
+                for n in nodes:
+                    R2.add_rect(n.rect(1))
+            p = R2.route(e.a, e.b, None, limit=150000)
+            ps = pt = None
         if p is None:
             nfail += 1
             p = [(e.a.x, e.a.y), (e.a.x, e.b.y), (e.b.x, e.b.y)] if e.a.x != e.b.x and e.a.y != e.b.y else [(e.a.x, e.a.y), (e.b.x, e.b.y)]
@@ -1859,6 +1954,28 @@ def route_edges(order, W, H, rects, ports):
         e.pts = p
         e.raw = p if ports is None else getattr(e, "raw", p)
     return nfail
+
+
+def cat_shares(order):
+    """Number of places where a catalysis line runs along (more than 8 px of) one of its own step's substrate / product lines."""
+    def segs(p):
+        for a, b in zip(p, p[1:]):
+            if abs(a[1] - b[1]) < .5 and abs(a[0] - b[0]) > .5:
+                yield "h", a[1], min(a[0], b[0]), max(a[0], b[0])
+            elif abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5:
+                yield "v", a[0], min(a[1], b[1]), max(a[1], b[1])
+    by = defaultdict(list)
+    for e in order:
+        if e.pts and e.kind in PROC_KINDS:
+            by[id(e.b if e.b.kind == "junction" else e.a)].append(e)
+    n = 0
+    for es in by.values():
+        for c in es:
+            if c.kind == "cat":
+                for o in es:
+                    if o.kind != "cat":
+                        n += sum(1 for a in segs(c.pts) for b in segs(o.pts) if a[0] == b[0] and abs(a[1] - b[1]) < 1 and min(a[3], b[3]) - max(a[2], b[2]) > 8)
+    return n
 
 
 def plan_ports(order):
@@ -1977,10 +2094,26 @@ def draw_view(m, lay, vcls):
                     mx, my = mx + best[1], my + best[2]
                 e.badge_at = (mx, my, bw)
                 rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
+    for e in order:
+        e.nodes_all, e.apart = nodes, False
     nfail = route_edges(order, W, H, rects, None)
     ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
     if ports:
         nfail = route_edges(order, W, H, rects, ports)
+    if style == "spine" and cat_shares(order):  # VIS-38: a catalysis line along its step's own lines: route again keeping them apart
+        old = [(e.pts, getattr(e, "raw", None)) for e in order], nfail, cat_shares(order)
+        for e in order:
+            e.apart = e.kind == "cat"
+        nfail = route_edges(order, W, H, rects, None)
+        ports = plan_ports(order)
+        if ports:
+            nfail = route_edges(order, W, H, rects, ports)
+        if cat_shares(order) >= old[2] or nfail > old[1]:  # no better: keep the first drawing
+            for e, (pts, raw) in zip(order, old[0]):
+                e.pts = pts
+                if raw is not None:
+                    e.raw = raw
+            nfail = old[1]
     m.route_fail = nfail
     # which steps each molecule drawing belongs to (hover highlight)
     pids = defaultdict(list)
@@ -2148,9 +2281,17 @@ def hops_svg(m, lay):
                 H.append((min(x0, x1), max(x0, x1), y0, e))
             elif abs(x0 - x1) < 0.5 and abs(y0 - y1) > 0.5:
                 V.append((min(y0, y1), max(y0, y1), x0, e))
+    def tips(e):  # where the arrowheads of a line are
+        pts = e.pts
+        return ([pts[-1]] if e.kind in ARROW_END or e.kind == "cat" else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
+
+    heads = [t for e in m.edges if e.pts for t in tips(e)]
     out = []
     for hx0, hx1, hy, he in H:
         for vy0, vy1, vx, ve in V:
+            # VIS-38: no bridge within 22 px of any arrowhead (it would sit on the arrow): a plain crossing there
+            if any(math.dist((vx, hy), t) < 22 for t in heads):
+                continue
             if he is not ve and hx0 + HOP + 1 < vx < hx1 - HOP - 1 and vy0 + HOP < hy < vy1 - HOP:
                 bg = _bg_at(m, lay, vx, hy)
                 out.append(f'<path class="hopgap {bg}" d="M{vx - HOP - 1:.1f},{hy:.1f} L{vx + HOP + 1:.1f},{hy:.1f}"/>'
