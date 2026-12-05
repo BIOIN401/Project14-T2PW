@@ -1722,7 +1722,7 @@ def own_enzyme_rows(nodes, pin):
             for z in own[j.id]:  # a step on the row above / below the enzyme, and none of them its own
                 adj = [k for k in ns if k is not z and k.kind == "junction" and abs(k.row - z.row) <= 1 and
                        not any(q is not z and q is not k and min(k.row, z.row) < q.row < max(k.row, z.row) for q in ns)]
-                bad = bad or (adj and j not in adj)
+                bad = bad or (adj and j not in adj and abs(j.row - z.row) > 1)  # its own step one row off (stub between) is fine
         if not bad:
             continue
         anchor = next((j for j in js if j.id in pin), js[0])
@@ -1863,9 +1863,11 @@ def text_boxes(m, lay, style, nodes):
 ARROW_END = ("prod", "xout", "act", "inh", "assoc", "enz")
 
 
-def route_edges(order, W, H, rects, ports, nodes=None, apart=False):
+def route_edges(order, W, H, rects, ports):
     """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port.
-    nodes: the node list, for the last-resort retry of an edge that finds no way round the obstacles (VIS-38)."""
+    VIS-38: draw_view sets e.nodes_all (every node, for the last-resort retry of an edge that finds no way round the
+    obstacles) and e.apart (a spine catalysis line, kept off its step's other lines) on the edges."""
+    nodes = order[0].nodes_all if order and hasattr(order[0], "nodes_all") else None
     R = Router(W, H)
     for r in rects:
         R.add_rect(r)
@@ -1893,7 +1895,7 @@ def route_edges(order, W, H, rects, ports, nodes=None, apart=False):
             continue
         ps, pt = (ports or {}).get((id(e), 0)), (ports or {}).get((id(e), 1))
         # VIS-38: a catalysis line is not "its junction's own": it must not run along that step's substrate / product lines
-        mn = {e.a.id, ("cat", e.b.id)} if apart and e.kind == "cat" else None  # spine only: elsewhere it costs more crossings than it saves
+        mn = {e.a.id, ("cat", e.b.id)} if getattr(e, "apart", False) else None  # spine only: elsewhere it costs more crossings than it saves
         sj = e.b.id if mn else None
         p = R.route(e.a, e.b, None, ps and ps[0], pt and pt[0], mine=mn, step=sj)
         if p is None and (ps or pt):
@@ -1919,6 +1921,28 @@ def route_edges(order, W, H, rects, ports, nodes=None, apart=False):
         e.pts = p
         e.raw = p if ports is None else getattr(e, "raw", p)
     return nfail
+
+
+def cat_shares(order):
+    """Number of places where a catalysis line runs along (more than 8 px of) one of its own step's substrate / product lines."""
+    def segs(p):
+        for a, b in zip(p, p[1:]):
+            if abs(a[1] - b[1]) < .5 and abs(a[0] - b[0]) > .5:
+                yield "h", a[1], min(a[0], b[0]), max(a[0], b[0])
+            elif abs(a[0] - b[0]) < .5 and abs(a[1] - b[1]) > .5:
+                yield "v", a[0], min(a[1], b[1]), max(a[1], b[1])
+    by = defaultdict(list)
+    for e in order:
+        if e.pts and e.kind in PROC_KINDS:
+            by[id(e.b if e.b.kind == "junction" else e.a)].append(e)
+    n = 0
+    for es in by.values():
+        for c in es:
+            if c.kind == "cat":
+                for o in es:
+                    if o.kind != "cat":
+                        n += sum(1 for a in segs(c.pts) for b in segs(o.pts) if a[0] == b[0] and abs(a[1] - b[1]) < 1 and min(a[3], b[3]) - max(a[2], b[2]) > 8)
+    return n
 
 
 def plan_ports(order):
@@ -2037,10 +2061,26 @@ def draw_view(m, lay, vcls):
                     mx, my = mx + best[1], my + best[2]
                 e.badge_at = (mx, my, bw)
                 rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
-    nfail = route_edges(order, W, H, rects, None, nodes, style == "spine")
+    for e in order:
+        e.nodes_all, e.apart = nodes, False
+    nfail = route_edges(order, W, H, rects, None)
     ports = plan_ports(order)  # hubs: one port per line on the side it arrived at, so arrowheads never pile up
     if ports:
-        nfail = route_edges(order, W, H, rects, ports, nodes, style == "spine")
+        nfail = route_edges(order, W, H, rects, ports)
+    if style == "spine" and cat_shares(order):  # VIS-38: a catalysis line along its step's own lines: route again keeping them apart
+        old = [(e.pts, getattr(e, "raw", None)) for e in order], nfail, cat_shares(order)
+        for e in order:
+            e.apart = e.kind == "cat"
+        nfail = route_edges(order, W, H, rects, None)
+        ports = plan_ports(order)
+        if ports:
+            nfail = route_edges(order, W, H, rects, ports)
+        if cat_shares(order) >= old[2] or nfail > old[1]:  # no better: keep the first drawing
+            for e, (pts, raw) in zip(order, old[0]):
+                e.pts = pts
+                if raw is not None:
+                    e.raw = raw
+            nfail = old[1]
     m.route_fail = nfail
     # which steps each molecule drawing belongs to (hover highlight)
     pids = defaultdict(list)
