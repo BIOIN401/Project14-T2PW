@@ -1,0 +1,258 @@
+menaquinone kgml 12389
+menaquinone sbgn 20190
+menaquinone svg 52140
+menaquinone html 52790
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+enterobactin sbml 70198
+enterobactin pwml 129348
+enterobactin kgml 10979
+enterobactin sbgn 15249
+enterobactin svg 58060
+enterobactin html 58738
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 4 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['Kdo-lipid A', 'Kdo-lipid IVA', 'myristoyl-ACP', '2,3-diacylglucosamine']; species=['Escherichia coli', 'Arabidopsis thaliana']
+lipid-a sbml 170158
+lipid-a pwml 326151
+lipid-a kgml 30165
+lipid-a sbgn 53776
+lipid-a svg 140835
+lipid-a html 141309
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+ceramide-sphingolipid sbml 91424
+ceramide-sphingolipid pwml 134854
+ceramide-sphingolipid kgml 12749
+ceramide-sphingolipid sbgn 22947
+ceramide-sphingolipid svg 34922
+ceramide-sphingolipid html 35578
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Arabidopsis thaliana']
+chlorophyll sbml 173571
+chlorophyll pwml 314246
+chlorophyll kgml 32650
+chlorophyll sbgn 39182
+chlorophyll svg 108235
+chlorophyll html 108791
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Bacillus subtilis']
+coenzyme-a sbml 87369
+coenzyme-a pwml 137749
+coenzyme-a kgml 14364
+coenzyme-a sbgn 21017
+coenzyme-a svg 54945
+coenzyme-a html 55585
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Mus musculus']
+sour-taste sbml 47377
+sour-taste pwml 50834
+sour-taste kgml 4820
+sour-taste sbgn 8551
+sour-taste svg 23894
+sour-taste html 24394
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 4 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['5-O-methylvisamminol', 'cimifugin', 'prim-O-glucosylcimifugin', 'MgCl2']; species=['Saposhnikovia divaricata', 'Arabidopsis thaliana']
+furochromone sbml 52811
+furochromone pwml 94070
+furochromone kgml 8444
+furochromone sbgn 14576
+furochromone svg 29270
+furochromone html 29916
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+ent-item6 sbml 70397
+ent-item6 pwml 121485
+ent-item6 kgml 10923
+ent-item6 sbgn 16453
+ent-item6 svg 52875
+ent-item6 html 53553
+REGEN_EXIT=0
+Traceback (most recent call last):
+  File "C:\t\vis-runs\scratch\sm-r2\vis37\p1a-fix\compare9.py", line 27, in <module>
+    print("\n".join(out[:1] + diffs))
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2192' in position 6962: character maps to <undefined>
+   "bytes": 7685
+  },
+  "sbgn": {
+   "bytes": 13955
+  },
+  "svg": {
+   "bytes": 27355
+  },
+  "html": {
+   "bytes": 27985
+  }
+ },
+ "sbml_read_errors": [],
+ "sbml_errors": 0,
+ "sbml_error_msgs": [],
+ "unused_listed": {
+  "kapa": false,
+  "dethiobiotin": false,
+  "7-keto-8-aminopelargonic": false
+ },
+ "unusedEntities_present": true,
+ "folds": [
+  {
+   "name": "7-keto-8-aminopelargonic acid",
+   "entity_type": "compound",
+   "kept": "/entities/compounds/2",
+   "key": "cmp_3",
+   "folded": [
+    "/entities/compounds/7"
+   ],
+   "different_ids": false,
+   "note": "2 rows in data share this name",
+   "ids": [
+    {},
+    {}
+   ]
+  },
+  {
+   "name": "dethiobiotin",
+   "entity_type": "compound",
+   "kept": "/entities/compounds/4",
+   "key": "cmp_5",
+   "folded": [
+    "/entities/compounds/8"
+   ],
+   "different_ids": false,
+   "note": "2 rows in data share this name",
+   "ids": [
+    {
+     "mapped:hmdb": "HMDB0003581",
+     "mapped:kegg": "C01909",
+     "mapped:chebi": "42280",
+     "mapped:pubchem": "445027",
+     "mapped:cas": "533-48-2",
+     "mapped:chemspider": "392787",
+     "mapped:drugbank": "DB03775",
+     "mapped:pathbank_compound_id": "1932",
+     "db_id": "1932",
+     "pathwhiz_id": "1932",
+     "pathbank_compound_id": "1932",
+     "chebi_id": "42280",
+     "kegg_id": "C01909"
+    },
+    {
+     "mapped:hmdb": "HMDB0003581",
+     "mapped:kegg": "C01909",
+     "mapped:chebi": "42280",
+     "mapped:pubchem": "445027",
+     "mapped:cas": "533-48-2",
+     "mapped:chemspider": "392787",
+     "mapped:drugbank": "DB03775",
+     "mapped:pathbank_compound_id": "1932",
+     "db_id": "1932",
+     "pathwhiz_id": "1932",
+     "pathbank_compound_id": "1932",
+     "chebi_id": "42280",
+     "kegg_id": "C01909"
+    }
+   ]
+  }
+ ],
+ "report": {
+  "unresolved_names": [],
+  "states_defaulted": [],
+  "withheld_transports": [],
+  "withheld_transporters": [],
+  "modifiers_not_drawn": 0,
+  "interactions_skipped": [],
+  "actors_not_proteins": []
+ },
+ "counts": {
+  "entities": {
+   "compounds": 7,
+   "proteins": 4,
+   "nucleic_acids": 0,
+   "element_collections": 0,
+   "protein_complexes": 5
+  },
+  "reactions": 9,
+  "transports": 4,
+  "interactions": 0
+ },
+ "styles": {
+  "auto": {
+   "drawn": "spine",
+   "svg_bytes": 17003,
+   "W": 1483,
+   "H": 712,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "bands": {
+   "drawn": "bands",
+   "svg_bytes": 17683,
+   "W": 1575,
+   "H": 816,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "cell": {
+   "drawn": "cell",
+   "svg_bytes": 17116,
+   "W": 1732,
+   "H": 944,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  },
+  "spine": {
+   "drawn": "spine",
+   "svg_bytes": 17003,
+   "W": 1483,
+   "H": 712,
+   "selfcheck": {
+    "ok": true,
+    "failures": []
+   }
+  }
+ },
+ "selfcheck_generate_svg": {
+  "ok": true,
+  "failures": []
+ },
+ "svg_has_metadata": true
+}
+BIOTIN_EXIT=0
+HEAD 03f690e1d26fa16abc3da7bd48d6acba919c8332
+T2PW: C:\t\vr2-37\src\t2pw\__init__.py
+........................................................................ [ 19%]
+.............................s.......................................... [ 39%]
+........................................................................ [ 59%]
+..............s......................................................... [ 79%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+359 passed, 2 skipped in 33.92s
+EXIT_sm-r2/vis37-t4=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ b60a487b92ec3edeb14a17356a1a2545a218685b  [git, worktree dirty=True]
+label                   : vis37-t4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/sm-r2/vis37/p1a-fix/proofs.sh
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 307252 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 111.53 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 12  300924:bash.exe, 307324:bash.exe, 307548:python.exe, 307632:python.exe, 302748:bash.exe, 284332:python.exe, 301244:python.exe, 308812:bash.exe, 308884:python.exe, 308932:python.exe, 308612:python.exe, 308796:bash.exe
+descendants terminated  : 12  284332, 300924, 301244, 302748, 307324, 307548, 307632, 308612, 308796, 308812, 308884, 308932
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-t4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
