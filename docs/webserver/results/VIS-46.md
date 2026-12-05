@@ -54,5 +54,11 @@ parent link to read. It is covered only by the `_auto_boxes` unit test (parent w
   dropped, and an `EMPTY_BUT_HOLDS_SPECIES` check in the proof script. The Layout of the affected files changes (the base's page-size glyphs become
   member boxes); the model part stays identical.
 
+## Round-2 review: APPROVE WITH NOTES
+Full review: `C:/t/vis-runs/scratch/sm-r2/review46/REVIEW.md`. The verdict also accepts the test edit as a contract change.
+- N1: existing auto boxes also moved, because members are now the species glyphs by species compartment. irinotecan's `c_liver` went from height
+  912 to 52 (1466 to 52 in the second layout); `c_gut_lumen` went from 525 to 522.
+- N2: some member boxes overlap in artemisinin and irinotecan. The members' bounding-box rule makes this unavoidable.
+
 ## Open questions
 None.
