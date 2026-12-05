@@ -1,4 +1,4 @@
-tally over 36 cells: {'better': 0, 'same': 28, 'worse': 8}
+tally over 36 cells: {'better': 0, 'same': 32, 'worse': 4}
 
 | pathway | style | crossings | backward | overlaps | W | H | score | selfcheck | verdict |
 |---|---|---|---|---|---|---|---|---|---|
@@ -14,10 +14,10 @@ tally over 36 cells: {'better': 0, 'same': 28, 'worse': 8}
 | lipid-a | bands | 12 | 1 | 0 | 3040 | 2834 | 204.68 | ok | same |
 | lipid-a | cell | 12 | 1 | 0 | 3845 | 3964 | 235.39 | ok | same |
 | lipid-a | spine | 27 | 1 | 0 | 3030 | 1962 | 360.43 | ok | same |
-| ceramide-sphingolipid | auto | 2 -> 3 | 3 | 0 | 2131 -> 2109 | 1152 -> 1230 | 81.97 -> 83.48 | ok | worse |
-| ceramide-sphingolipid | bands | 2 -> 3 | 3 | 0 | 2131 -> 2109 | 1152 -> 1230 | 81.97 -> 83.48 | ok | worse |
-| ceramide-sphingolipid | cell | 4 -> 5 | 3 | 0 | 4080 -> 4117 | 854 -> 932 | 142.82 -> 142.9 | ok | worse |
-| ceramide-sphingolipid | spine | 2 -> 3 | 1 | 0 | 1260 | 878 -> 1112 | 105.27 -> 121.52 | ok | worse |
+| ceramide-sphingolipid | auto | 2 | 3 | 0 | 2131 | 1152 | 81.97 | ok | same |
+| ceramide-sphingolipid | bands | 2 | 3 | 0 | 2131 | 1152 | 81.97 | ok | same |
+| ceramide-sphingolipid | cell | 4 | 3 | 0 | 4080 | 854 | 142.82 | ok | same |
+| ceramide-sphingolipid | spine | 2 | 1 | 0 | 1260 | 878 | 105.27 | ok | same |
 | chlorophyll | auto | 1 | 0 | 0 | 4267 | 1424 | 42.24 | ok | same |
 | chlorophyll | bands | 1 | 0 | 0 | 4267 | 1424 | 42.24 | ok | same |
 | chlorophyll | cell | 2 | 0 | 0 | 6031 | 1236 | 99.81 | ok | same |
@@ -39,4 +39,4 @@ tally over 36 cells: {'better': 0, 'same': 28, 'worse': 8}
 | ent-item6 | cell | 2 | 0 | 0 | 2113 | 852 | 41.32 | ok | same |
 | ent-item6 | spine | 3 | 0 | 0 | 1867 | 610 | 65.26 | ok | same |
 
-worse or mixed: [('menaquinone', 'auto', 'worse'), ('menaquinone', 'bands', 'worse'), ('menaquinone', 'cell', 'worse'), ('menaquinone', 'spine', 'worse'), ('ceramide-sphingolipid', 'auto', 'worse'), ('ceramide-sphingolipid', 'bands', 'worse'), ('ceramide-sphingolipid', 'cell', 'worse'), ('ceramide-sphingolipid', 'spine', 'worse')]
+worse or mixed: [('menaquinone', 'auto', 'worse'), ('menaquinone', 'bands', 'worse'), ('menaquinone', 'cell', 'worse'), ('menaquinone', 'spine', 'worse')]

@@ -1,0 +1,60 @@
+HEAD d1577874e79210bfe22e412cb42b2ee5a07a0b36 dirty=0
+ent-item6 sbgn 16453
+ent-item6 svg 52875
+ent-item6 html 53553
+Traceback (most recent call last):
+  File "C:\t\vis-runs\scratch\sm-r2\vis37\p1a-fix\compare9.py", line 27, in <module>
+sour-taste.sbml compartments base 9 after 15
+  removed: ['synaptic vesicles']
+  added: ['Type III cells', 'apical (Type III cells)', 'apical membrane (Type III cells)', 'cytosol (Type III cells)', 'synapse (Type III cells)', 'synaptic vesicle (Type III cells)', 'taste bud']
+   },
+
+furochromone {'auto': (5, 0, 37.33), 'bands': (5, 0, 37.33), 'cell': (6, 0, 45.92), 'spine': (8, 0, 45.96)}
+ent-item6 {'auto': (2, 0, 41.32), 'bands': (4, 0, 48.24), 'cell': (2, 0, 41.32), 'spine': (3, 0, 65.26)}
+tally over 36 cells: {'better': 0, 'same': 32, 'worse': 4}
+('menaquinone', 'auto', 'worse')
+('menaquinone', 'bands', 'worse')
+('menaquinone', 'cell', 'worse')
+('menaquinone', 'spine', 'worse')
+irinotecan.png 1028 x 1610
+urea_cycle.png 2339 x 2776
+biotin.png 1483 x 712
+HEAD d1577874e79210bfe22e412cb42b2ee5a07a0b36
+T2PW: C:\t\vr2-37\src\t2pw\__init__.py
+........................................................................ [ 18%]
+..........................................s............................. [ 37%]
+........................................................................ [ 56%]
+...........................s............................................ [ 75%]
+........................................................................ [ 94%]
+...................                                                      [100%]
+377 passed, 2 skipped in 38.10s
+EXIT_sm-r2/vis37-t7=0
+HEAD_AFTER d1577874e79210bfe22e412cb42b2ee5a07a0b36 dirty=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ b60a487b92ec3edeb14a17356a1a2545a218685b  [git, worktree dirty=True]
+label                   : vis37-t7
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/sm-r2/vis37/p1b/proofs6.sh
+cwd                     : C:\t\vr2-37
+root PID / process group: 456712 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 264.65 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 45  424700:git.exe, 452760:bash.exe, 460712:bash.exe, 335756:git.exe, 455048:bash.exe, 457420:bash.exe, 458892:wc.exe, 459804:bash.exe, 457644:tail.exe, 458656:bash.exe, 459472:python.exe, 460428:bash.exe, 460660:python.exe, 461204:bash.exe, 461232:python.exe, 461240:bash.exe, 461276:python.exe, 461316:head.exe, 461352:bash.exe, 460252:bash.exe, 461452:bash.exe, 461456:python.exe, 461476:python.exe, 462040:bash.exe, 462140:bash.exe, 462152:python.exe, 462148:python.exe, 380644:python.exe, 435340:bash.exe, 435808:bash.exe, 437300:python.exe, 414176:mkdir.exe, 435820:bash.exe, 434288:bash.exe, 435024:python.exe, 436628:python.exe, 435240:node.exe, 359288:chrome-headless-shell.exe, 423896:chrome-headless-shell.exe, 436112:chrome-headless-shell.exe, 436128:chrome-headless-shell.exe, 451188:chrome-headless-shell.exe, 462164:chrome-headless-shell.exe, 462132:bash.exe, 462296:bash.exe
+descendants terminated  : 45  335756, 359288, 380644, 414176, 423896, 424700, 434288, 435024, 435240, 435340, 435808, 435820, 436112, 436128, 436628, 437300, 451188, 452760, 455048, 457420, 457644, 458656, 458892, 459472, 459804, 460252, 460428, 460660, 460712, 461204, 461232, 461240, 461276, 461316, 461352, 461452, 461456, 461476, 462040, 462132, 462140, 462148, 462152, 462164, 462296
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/sm-r2/vis37-t7.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=sm-r2-vis37  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

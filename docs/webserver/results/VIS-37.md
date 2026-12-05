@@ -221,8 +221,8 @@ Opus review of 03f690e1 rejected it (one blocking item). All four items fixed. E
 
 # Phase 1b result (R2-10, code commits fd7629ee and 26711456)
 
-Tree `C:/t/vr2-37`, branch `vis/vis37-payload-first-1204`. Evidence: `docs/webserver/evidence/VIS-37/p1b/`. **Status: STOP on the quality gate
-(menaquinone and ceramide-sphingolipid draw worse than the PWML-IR drawing); everything else is met. See "Quality on the 9".**
+Tree `C:/t/vr2-37`, branch `vis/vis37-payload-first-1204`. Evidence: `docs/webserver/evidence/VIS-37/p1b/`. **Status: superseded by "Phase 1b id round" at the end of this file (8 worse cells reduced to 4, menaquinone only; still a STOP on the quality gate).
+The text between here and that section is the first round and is kept as the record.**
 
 ## What changed
 | file | change |
@@ -306,3 +306,34 @@ payload with no tissue/cell type keeps its compartments, id rule C01092 vs C0099
 2. **`blood state` vs `Blood`** (irinotecan): two places for what the paper says is one. Merging needs a rule on state names (not a spelling variant); default: left apart.
 3. **Cell types with no tissue given** are not nested in a tissue (only a unique stated tissue is used). Default kept.
 4. **Later polish (noted, not done):** irinotecan repeats the same enzymes per step (CYP3A4/3A5 x3); the UGT1A1 detour.
+
+# Phase 1b id round (R2-10 follow-up, code commit d1577874)
+
+Code HEAD tested: `d1577874e79210bfe22e412cb42b2ee5a07a0b36`, clean tree before and after (`vis37-t7`). Evidence: `docs/webserver/evidence/VIS-37/p1b/` (`metrics_table.md`, `metrics_adapter.json`, `identity_54.md`, `accept.json`, PNGs, `focused_tests_t7.log`, `diag4.py`, `diag5.py`).
+
+## Why the alias-first attempt hurt lipid-a (dead end, reverted)
+Rule tried: a participant name that another row lists as a synonym resolves to that row. The name maps span all kinds. In lipid-a, 5 participants are `protein_complex`
+wrappers whose name is a synonym of a bare protein row with a UniProt id (chlorophyll 3, ceramide 1 the same way); alias-first redirected each wrapper to the bare protein, so enzymes lost their complex
+node and the layout gained crossings (cell 12 -> 15, spine 27 -> 28). Probe: `diag4.py` (all buckets). Alias resolution therefore must not cross kinds, and for compounds it needs more than a synonym match.
+
+## The id merge rule (adapter only, `drawing_model.py`; no import of `pwml/ir.py`)
+Compounds only. Primary ids: ChEBI, KEGG, HMDB (UniProt for proteins is deliberately not merged). Two rows are one node when they share a (type, value) pair AND no primary id type
+is present in both with different values (so C01092 vs C00999 stays apart even with a shared ChEBI). Never by name, never across kinds. The kept row records `id_merged`; the
+merge is listed in `fold_note`, `report["merged_by_id"]` and the SVG metadata. Nodes were already drawn once per location. This fixed ceramide-sphingolipid (L-serine/serine share an id).
+Tests (`tests/test_vis37_id_merge.py`): shared-id merge, conflicting-id case, different-location case, id-less case, protein UniProt not merged.
+
+## Quality on the 9 (36 cells): better 0, same 32, worse 4
+Worse: menaquinone only, all 4 styles (auto/bands crossings 1 -> 2, score 35.06 -> 46.05; cell 1 -> 2; spine 5 -> 7 with 1 overlap). Cause: the payload carries each molecule twice and the IR merges
+steps R11/R12 through its alias rules. DMK (no ids) / demethylmenaquinone (ChEBI 48455) cannot be merged by id; MK (ChEBI 6619, KEGG C11239) / menaquinone (ChEBI 16374, KEGG C00828) carry conflicting ids.
+**0 worse is unreachable under the manager's conflict rule, so this is the stop condition.** Options:
+(a) waive menaquinone (+1 crossing): no cost; (b) an alias rule that ignores conflicting ids: breaks the conflict rule and merges rows with dubious enrichment ("MK 571", "Verlukast"), about half a day;
+(c) merge only the id-less side (DMK): fixes R11 not R12, partial; (d) fix the duplicate rows upstream in the mapper: outside this track.
+
+## Acceptance (HEAD d1577874)
+- irinotecan: 6 transports each join two different places and two different SBML compartments; 0 self-loops; 0 badges, 0 chips; 3 places; selfcheck ok in 4 styles; libsbml 0 errors.
+- urea_cycle: 4 variant pairs merged and listed; Kupffer cell stays apart from macrophage; cell types hepatocyte, hepatic stellate cell, macrophage (+ none), 7 places; no cytosol shared by two cell types; SBML 0 errors, isPartOf x16.
+- biotin: 4 styles, selfcheck ok, 5 formats, libsbml 0 errors.
+- pwml/kgml/sbgn: 27 of 27 identical on the 9. SBML identical on 8; sour-taste differs only through the location model (compartments 9 -> 15, as listed above). svg/html differ (new source).
+- Tests (`vis37-t7`): 377 passed, 2 skipped, 0 failed, EXIT=0, BW_EXIT=0, survivors 0, HEAD d1577874 clean before and after.
+- Corrections to the first round: the "8 worse, ceramide worse" figures are superseded by the table above.
+- Rule slips this round: none beyond the earlier ones (one `python3 -` blocked by the hook; one append heredoc in the test file).
