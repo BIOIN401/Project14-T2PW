@@ -61,7 +61,10 @@ def test_every_species_reaction_and_compartment_has_a_glyph_and_none_dangles(sbm
 def test_render_styles_carry_role_type_and_id_lists(sbml):
     root = ET.fromstring(sbml)
     styles = list(root.iter("{%s}style" % R))
-    assert styles and all(s.get("roleList") and s.get("typeList") and s.get("idList") for s in styles if s.get("idList") != "")
+    a = lambda s, k: s.get("{%s}%s" % (R, k))  # noqa: E731  render attributes are namespaced
+    shape = [s for s in styles if a(s, "typeList") != "TEXTGLYPH"]  # the one text style is by type alone
+    assert shape and all(a(s, "roleList") and a(s, "typeList") and a(s, "idList") for s in shape)
+    assert any(a(s, "typeList") == "TEXTGLYPH" for s in styles)
 
 
 def test_curve_rounds_a_corner_into_a_cubic_between_lines():
