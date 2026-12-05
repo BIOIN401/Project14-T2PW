@@ -350,7 +350,10 @@ now, option (b) as follow-up task VIS-44, and option (d) as an open question for
   - `DMK`: PathBank compound 41675; no ChEBI, KEGG or HMDB; its own synonyms are ["demethylmenaquinone", "DMK"].
   - `demethylmenaquinone`: PathBank 41547, ChEBI 48455, PubChem 5376004.
 - Two rows for menaquinone, `MK` and `menaquinone`, with conflicting ChEBI and KEGG ids (6619/C11239 vs 16374/C00828). Review
-  R2-12 notes that MK's ids are those of the drug MK-571, so the rows are not provably the same compound.
+  R2-12 (correction accepted by the reviewer): by name these are the same molecule (in this paper MK abbreviates menaquinone,
+  and MK's own synonyms list "menaquinone"), but MK was mis-enriched to the drug MK-571 ("MK 571", "Verlukast"). An id-based
+  merge is therefore correctly refused, and the wrong ids are part of the upstream defect (option d). Also, the two DMK rows have
+  different PathBank ids (41675 vs 41547), so VIS-44 must state which ids count; it counts only ChEBI, KEGG and HMDB.
 - Two copies of each step:
   - "MenA-catalyzed conversion ... to DMK" and "MenA reaction -> demethylmenaquinone".
   - "MenG-catalyzed demethylation of DMK to MK" and "MenG reaction: demethylmenaquinone -> menaquinone".
@@ -433,7 +436,10 @@ Looked at by eye: the node positions match our drawing.
 The failure was `tests/test_sbml_layout.py::test_render_styles_carry_role_type_and_id_lists`, and the test was wrong, not the code: it read
 `roleList`, `typeList` and `idList` without the render namespace, so it saw none. Fixed in `e4612e87`: it reads the namespaced attributes, requires
 all three lists on every shape style, and requires the one text style (by type alone, `TEXTGLYPH`) to exist. The check was not weakened.
-Final focused-run numbers: pending SM-R2 rerun on `e4612e87`.
+Final focused-run numbers (SM-R2 rerun `vis37-t10c` on d9df4f21 = e4612e87 code + docs, clean tree): 382 passed,
+2 skipped, 0 failed, EXIT=0, BW_EXIT=0, 0 survivors. Log `C:/t/vis-runs/logs/sm-r2/vis37-t10c.log`. The first run `vis37-t10b`
+on c3229ef3 gave 1 failed, 381 passed (a test reading render attributes without their namespace, fixed in e4612e87).
+Proofs `vis37-t11b` on c3229ef3: BW_EXIT=0, 0 survivors.
 Edited tests: `tests/test_vision_web.py` (one added assertion for the nit below); no golden-seam file touched.
 
 **Phase-1b review nits**
