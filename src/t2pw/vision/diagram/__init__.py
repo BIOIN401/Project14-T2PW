@@ -23,12 +23,11 @@ BIG = 150  # molecule drawings; above this only the auto-picked style (and its w
 
 
 def model_cost(m):
-    """VIS-43 (score, band order units, end-row flag) of a drawn model: bands of one kind coming back / a cell type's bands
-    split apart (first tier only), and the pathway's end product off the main row. Cheap: no extra draw."""
+    """VIS-43 (score, band order units) of a drawn model: bands of one kind coming back / a cell type's bands split apart
+    (first tier only). Cheap: no extra draw."""
     from t2pw.vision.checks import layout_metrics as LM
     b = LM.band_order_cost([(x["role"], x["key"][1]) for x in getattr(m, "bands", []) if not x.get("tier") and x["role"] != "iface"])
-    e = LM.end_row_cost(m.nodes.values(), m.edges)
-    return LM.BAND_W * b + LM.END_W * e, b, e
+    return LM.BAND_W * b, b
 
 
 def candidates(ir, style=None, ident="b"):

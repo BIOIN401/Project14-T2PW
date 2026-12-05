@@ -27,19 +27,6 @@ def test_long_px_zero_on_short_lines_positive_on_a_very_long_one():
     assert LM.layout_score(q) > LM.layout_score(LM.svg_layout_metrics(_svg(300, 900)))
 
 
-def _model(end_y):
-    n = lambda id, kind, y, layer=0: NS(id=id, kind=kind, y=y, layer=layer)  # noqa: E731
-    nodes = [n("j1", "junction", 100), n("j2", "junction", 100), n("c1", "compound", 100, 1), n("c2", "compound", end_y, 2)]
-    edges = [NS(a=nodes[0], b=nodes[2], kind="prod"), NS(a=nodes[2], b=nodes[1], kind="sub"), NS(a=nodes[1], b=nodes[3], kind="prod")]
-    return nodes, edges
-
-
-def test_end_row_cost_zero_on_the_main_row_positive_off_it():
-    assert LM.end_row_cost(*_model(100)) == 0
-    assert LM.end_row_cost(*_model(170)) == 1
-    assert LM.end_row_cost([], []) == 0  # nothing to judge
-
-
 def test_draw_prefers_the_style_without_interleaved_bands(monkeypatch):
     bands = [dict(role=r, key=("f", g), tier=0) for r, g in (("cytosol", "a"), ("organelle", "b"), ("cytosol", "b"), ("organelle", "a"))]
     plain = lambda b: NS(bands=b, nodes={}, edges=[])  # noqa: E731

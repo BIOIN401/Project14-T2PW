@@ -621,8 +621,8 @@ SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisi
          backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
 
 
-# VIS-43: two terms that need the drawing's model, not just its SVG; diagram.candidates adds them to layout_score.
-BAND_W, END_W = 36.0, 5.0  # per band-order unit (see band_order_cost) / when the pathway's end product is off the main row
+# VIS-43: a term that needs the drawing's model, not just its SVG; diagram.candidates adds them to layout_score.
+BAND_W = 36.0  # per band-order unit (see band_order_cost)
 
 
 def band_order_cost(bands) -> int:
@@ -638,22 +638,6 @@ def band_order_cost(bands) -> int:
         at = [i for i, (_, h) in enumerate(bands) if h == g]
         cost += sum(1 for i in range(at[0], at[-1] + 1) if bands[i][1] != g)
     return cost
-
-
-def end_row_cost(nodes, edges, row_tol: float = 6.0) -> int:
-    """1 when the pathway's end product is not on the main row, else 0. nodes: objects with kind, id, y, layer, side
-    (compound / junction); edges: a, b, kind (the renderer's model). End products = compounds (not side molecules) that
-    are made (prod / xout) and never used (sub / xin); the furthest downstream layer counts. The main row = the y
-    holding the most junctions (spine: the pinned chain). 0 when there is no end product or no junction."""
-    used = {e.a.id for e in edges if e.kind in ("sub", "xin")}
-    made = {e.b.id for e in edges if e.kind in ("prod", "xout")}
-    ends = [n for n in nodes if n.kind == "compound" and not getattr(n, "side", False) and n.id in made and n.id not in used]
-    ys = Counter(round(n.y) for n in nodes if n.kind == "junction")
-    if not ends or not ys:
-        return 0
-    top = max(n.layer for n in ends)
-    main = max(ys.items(), key=lambda kv: (kv[1], -kv[0]))[0]
-    return 0 if any(abs(n.y - main) <= row_tol for n in ends if n.layer == top) else 1
 
 
 def layout_score(m: Dict[str, Any]) -> float:
