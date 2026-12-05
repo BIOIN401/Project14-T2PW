@@ -47,3 +47,16 @@ Queue note: a research-platform container (PO's other repo) made the queue wait 
 
 ## Candidate VIS tasks
 (none yet)
+
+## FINAL (2026-12-05 00:10)
+- ifn_lambda leg: FAIL timeout at post_pipeline (audit + DB mapping) 5352 s, 22:29-23:58; files final_mapped + merged_payload, no pwml_ir. Option: rerun --timeout 7200.
+- Committed docs-only 0236721f on vis/vis34-1204 (ff to b434b767 first), pushed to origin. RESULT docs/webserver/results/VIS-34.md, evidence docs/webserver/evidence/VIS-34/.
+- Drawn + assessed: irinotecan (bands), urea_cycle (cell), artemisinin (cell). Biotin waiting for VIS-37. jak_stat replaced; ifn_lambda timed out.
+- Candidate tasks VIS-35, 36, 38-42 (see RESULT section 3). Final report sent to manager.
+
+## 2026-12-05 manager rulings
+- (2) ifn_lambda rerun: --timeout 7200, outer 9000, MINGB 4, script C:/t/vis-runs/v34kit/retry_ifn.sh, log new1203-out/retry_ifn.log, legs/ifn_lambda-r2; owned by SM-V34 (Bash background). If it times out again: stop and report, no third try.
+- (3) 7200 s is this track's per-paper budget for live legs from now on (kit-level only).
+- (4) urea cycle not closing = data; PO note only.
+- (1) biotin superseded by VIS-37 payload-first (SM-R2 draws it).
+- Renumbering: my VIS-35 (tissue/cell type) folded into VIS-37; VIS-36 (auto style) -> VIS-43; VIS-38/39/40/42 -> new SM-R3; VIS-41 -> SM-R2 after VIS-37.

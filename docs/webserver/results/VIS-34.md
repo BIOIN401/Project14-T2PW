@@ -119,3 +119,19 @@ Not a product defect: the kit's "auto picks X" note (from `pick_style(metrics(ir
 - **Seeding:** artemisinin and urea_cycle failed on the first try and were OK on the retry.
 - **Rule slips:** none by the sub-orchestrator. The irinotecan assessor printed one SBML excerpt with an inline
   `python -I -c` (no stdin, no heredoc); every other check ran from script files.
+
+## 6. Addendum 2026-12-05: ifn_lambda retry and manager rulings
+
+- **ifn_lambda retry** (PMC13399965, `--timeout 7200`, outer bound 9000 s, MINGB 4, script `kit/retry_ifn.sh`): FAIL
+  again. Timeout at post_pipeline ("audit and DB mapping ran past the time budget"), 7128 s, 00:01-02:00. Only
+  `merged_payload.json` was written (no `final_mapped`, no `pwml_ir`), so nothing was drawn. BW_EXIT=0. Per the
+  manager, there is no third try: the human-signalling slot stays empty.
+- **Rulings:**
+  - 7200 s is this track's per-paper budget for live legs (kit level only).
+  - The urea cycle not closing is a data matter: a PO note, no action.
+  - Biotin is superseded by VIS-37 (payload-first; SM-R2 draws it).
+- **Renumbering of section 3:**
+  - VIS-35 (tissue / cell type) is folded into VIS-37.
+  - VIS-36 (auto style) becomes VIS-43.
+  - VIS-38, 39, 40 and 42 go to a new SM-R3.
+  - VIS-41 goes to SM-R2 after VIS-37.
