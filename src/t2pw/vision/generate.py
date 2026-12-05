@@ -21,6 +21,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
+from t2pw.vision.refusal import pwml_only_refusal
 from t2pw.vision.view import DEFAULT, FULL, PAPER_ONLY, ScopeSpec, view
 
 FORMATS = ("pwml", "sbml", "sbgn", "kgml", "svg", "html", "json")
@@ -150,8 +151,8 @@ def _fallback_drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, An
     from t2pw.vision.drawing_model import from_payload
     dm, rep = from_payload(kept_payload, effective_pathway_name(kept_payload, opts.get("pathway_name", "Generated Pathway")))
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
-    meta = {"drawing_source": "payload (PWML refused)", "unresolved_names": rep["unresolved_names"],
-            "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
+    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"],
+            "actors_not_proteins": rep["actors_not_proteins"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}
     tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
     return re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + tag, text, count=1)
@@ -187,10 +188,12 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     controls), so no format shows a reaction PWML drops; "json" is the view itself, before that decision.
     ``run_dir``: the run folder; SBML reads its ``removed_entity_report.json`` for the omission notes. The report's hash is
     part of the SBML cache key only; with ``run_dir=None`` every key and every output is what it was.
-    Raises GenerateError, with the PWML export's own message, when "pwml" is asked and that export refuses the view; the other
-    formats do not need it (VIS-37): SBML and KGML are built from the kept payload, SBGN uses the PWML IR only when PWML
-    exported, and SVG/HTML are drawn from the IR when PWML exported and from the kept payload (``drawing_model``) when not.
-    Also raised, for every format but json, when the quarantine boundary refuses the whole view.
+    Raises GenerateError, with the PWML export's own message, when "pwml" is asked and that export refuses the view. When the
+    PWML exporter ALONE refused (``refusal.pwml_only_refusal``: PWML_IR_ codes, "PWML IR validation failed") the other formats
+    are still built (VIS-37): SBML and KGML from the kept payload, SBGN uses the PWML IR only when PWML exported, and SVG/HTML
+    are drawn from the IR when PWML exported and from the kept payload (``drawing_model``) when not. Any other PWML-step
+    refusal (quarantine, Stage-3 revalidation, controls changed, required-field gate, pre-freeze ...) raises for every
+    format but json.
     """
     if fmt not in FORMATS:
         raise ValueError("fmt must be one of %s, got %r" % (", ".join(FORMATS), fmt))
@@ -230,21 +233,23 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         if xml is None:
             raise GenerateError(err)
         out = xml
-    elif fmt == "sbml":
-        out = _sbml(kept(), meta, run_dir).encode("utf-8")  # from the kept payload alone: a PWML refusal does not block it
-    elif fmt == "kgml":
-        out = _kgml(kept(), meta).encode("utf-8")
-    elif fmt == "sbgn":
-        from t2pw.vision.export_sbgn import sbgn_text
-        xml, ir, _err = pwml()
-        out = sbgn_text(kept(), ir=ir if xml is not None else None).encode("utf-8")  # the IR's coordinates only when PWML exported
     else:
-        from t2pw.vision import diagram
-        xml, ir, _err = pwml()
-        if xml is not None:  # PWML exported: the drawing comes from its IR, as it always did
-            out = (diagram.render_svg(ir) if fmt == "svg" else diagram.render_html(ir)).encode("utf-8")
-        else:  # PWML refused: the same drawing, from the kept payload (raises when the quarantine refuses the whole view)
-            out = _fallback_drawing(kept(), fmt, opts).encode("utf-8")
+        xml, ir, err = pwml()
+        if xml is None and not pwml_only_refusal(err):
+            raise GenerateError(err)  # the payload itself is refused (quarantine, Stage 3, required fields ...): no format
+        if fmt == "sbml":
+            out = _sbml(kept(), meta, run_dir).encode("utf-8")  # from the kept payload alone: a PWML-only refusal does not block it
+        elif fmt == "kgml":
+            out = _kgml(kept(), meta).encode("utf-8")
+        elif fmt == "sbgn":
+            from t2pw.vision.export_sbgn import sbgn_text
+            out = sbgn_text(kept(), ir=ir if xml is not None else None).encode("utf-8")  # the IR's coordinates only when PWML exported
+        else:
+            from t2pw.vision import diagram
+            if xml is not None:  # PWML exported: the drawing comes from its IR, as it always did
+                out = (diagram.render_svg(ir) if fmt == "svg" else diagram.render_html(ir)).encode("utf-8")
+            else:  # only the PWML exporter refused: the same drawing, from the kept payload
+                out = _fallback_drawing(kept(), fmt, opts).encode("utf-8")
     if hit is not None:
         cache.mkdir(parents=True, exist_ok=True)
         tmp = hit.with_name("%s.%d.tmp" % (hit.name, os.getpid()))

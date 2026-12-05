@@ -128,7 +128,61 @@ def test_refused_pwml_leaves_every_other_format_intact(monkeypatch):
     svg, html = gen(b, "svg"), gen(b, "html")
     assert svg.lstrip().startswith(b"<svg") and b"<html" in html
     assert b'<metadata id="t2pw-drawing">' in svg and b'<metadata id="t2pw-drawing">' in html
-    assert b"payload (PWML refused)" in svg
+    assert b'"drawing_source": "payload"' in svg
+    assert b"PWML" not in svg and b"PWML" not in html, "no PWML wording in the drawing, its legend or its metadata"
+
+
+@pytest.mark.parametrize("error", [
+    "quarantine boundary refused the view: nothing",
+    "PWML export stopped by the quarantine boundary: nothing",
+    "quarantine decision controls changed between the run and this export",
+    "PWML export stopped by validation-only pre-export Stage 3 revalidation: gate failed",
+    "PWML required-field gate failed: protein without a name",
+    "Pre-freeze canonicalization failed: x",
+    "the review step that unlocks PWML export was not reached",
+    "boom: unexpected exception text",
+])
+def test_a_refusal_that_is_not_the_pwml_exporter_alone_gives_no_format(monkeypatch, error):
+    monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, error))
+    b = big()
+    for f in ("pwml", "sbml", "kgml", "sbgn", "svg", "html"):
+        with pytest.raises(G.GenerateError):
+            gen(b, f)
+    assert json.loads(gen(b, "json"))
+
+
+@pytest.mark.parametrize("error", ["PWML_IR_DUPLICATE_NAMED_ROW: 2 rows", "PWML IR validation failed.",
+                                   "PWML export failed: PWML IR validation failed before serialization: x"])
+def test_a_pwml_ir_refusal_is_the_exporter_alone(monkeypatch, error):
+    from t2pw.vision.refusal import pwml_only_refusal
+    assert pwml_only_refusal(error)
+    monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, error))
+    b = big()
+    for f in ("sbml", "kgml", "sbgn", "svg", "html"):
+        assert gen(b, f), f
+
+
+def test_the_predicate_rejects_everything_else_at_the_pwml_stage():
+    from t2pw.vision.refusal import pwml_only_refusal, pwml_only_result
+    for m in ("", None, "PWML export failed: quarantine decision controls changed", "PWML required-field gate failed: x",
+              "PWML export failed: Pre-freeze canonicalization failed: PWML_IR"):
+        assert not pwml_only_refusal(m), m
+    res = {"status": "fail", "stage": "pwml_export", "message": "PWML export failed: PWML_IR_DUPLICATE_NAMED_ROW: x"}
+    assert pwml_only_result(res)
+    assert not pwml_only_result(dict(res, stage="extraction")) and not pwml_only_result(dict(res, status="pass"))
+    assert not pwml_only_result(dict(res, message="PWML export failed: stopped by validation-only pre-export Stage 3 revalidation"))
+
+
+def test_a_folded_rows_synonym_resolves_a_name_and_an_enzyme_that_is_a_compound_is_reported():
+    p = payload()
+    p["entities"]["compounds"].append({"name": "ALPHA", "synonyms": ["alfa"]})  # folds into "alpha"
+    p["processes"]["reactions"][0]["inputs"] = ["alfa"]
+    p["processes"]["reactions"][0]["enzymes"] = [{"entity": "beta"}]  # a compound named as the enzyme
+    p["processes"]["transports"][0]["transporters"] = [{"name": "gamma"}]
+    dm, rep = from_payload(p, "x")
+    assert rep["unresolved_names"] == [] and dm["processes"]["reactions"][0]["left"][0]["entity_key"] == "cmp_1"
+    assert dm["processes"]["reactions"][0]["enzymes"] == []
+    assert [(a["role"], a["name"]) for a in rep["actors_not_proteins"]] == [("enzyme", "beta"), ("transporter", "gamma")]
 
 
 def test_exported_pwml_still_draws_from_its_ir_and_the_fallback_is_not_used(monkeypatch):

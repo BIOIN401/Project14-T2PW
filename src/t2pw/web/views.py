@@ -34,6 +34,7 @@ from t2pw.service.pathway import (
     STATUS_TIMEOUT,
 )
 from t2pw.service.driver_bridge import CODE_UNSUPPORTED
+from t2pw.vision.refusal import pwml_only_result
 from t2pw.web.retry import MAX_RETRIES
 
 MAX_ATTEMPTS = MAX_RETRIES + 1
@@ -264,7 +265,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         "badge": badge, "badge_label": badge_label,
         "attempt": item["attempt"], "max_attempts": MAX_ATTEMPTS,
         "review_required": rs == "review_required",
-        "pwml_refused": res.get("status") == "fail" and res.get("stage") == "pwml_export",  # VIS-37: the vision panel still applies
+        "pwml_refused": pwml_only_result(res),  # VIS-37: the PWML exporter alone refused, so the vision panel still applies
         "message": scrub(res.get("message")) if res else "",
         "warnings": [scrub(w) for w in res.get("warnings", [])] if res else [],
         "review_why": review_why(res) if rs == "review_required" and state == "finished" else None,

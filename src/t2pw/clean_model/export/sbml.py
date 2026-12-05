@@ -242,7 +242,14 @@ class _Exporter:
         self.ents: List[_Ent] = []
         self.by_name: Dict[str, _Ent] = {}
         self.by_fold: Dict[str, _Ent] = {}
+        seen = set()
         for e in raw:
+            k = (e.kind, _lkey(e.name))
+            if k in seen:  # VIS-37: a second row of one (kind, name) is the same entity (lookups already return the first): not its own entity or "unused" entry
+                self.omissions.append({"kind": e.kind, "name": e.name, "source": "sbml_export",
+                                       "reason": "row repeats the name of an earlier row of the same kind; the two rows are one entity (the first is kept)"})
+                continue
+            seen.add(k)
             self._register(e)
         self.placed: Dict[int, List[str]] = {}  # entity n -> location keys in placement order
         for rows in self.m.placements.values():

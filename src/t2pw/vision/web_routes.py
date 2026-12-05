@@ -27,6 +27,7 @@ from starlette.responses import FileResponse, HTMLResponse, RedirectResponse
 
 from t2pw.vision import serve
 from t2pw.vision.generate import parse_scope
+from t2pw.vision.refusal import pwml_only_result
 from t2pw.vision.scope import MAX_HOPS, rescope
 from t2pw.vision.view import ScopeSpec
 
@@ -72,19 +73,15 @@ def scope_arg(text: Optional[str]) -> str:
     return slug_of(parse_scope(t))
 
 
-def pwml_refused(res: dict) -> bool:
-    """The run failed at the PWML export stage and nowhere earlier (the stage is set by the pipeline, not by a user)."""
-    return res.get("status") == "fail" and res.get("stage") == "pwml_export"
-
-
 def run_dir_of(work_root, item) -> Optional[Path]:
     """The output directory of the item's last attempt when it has a stored payload and was released, else None.
-    The same release gate as the PWML download, plus (VIS-37, open question 1 default) a run that failed only at the PWML
-    export: its Stage-3 gate passed and ``final_mapped.json`` is the payload the other formats are built from.
+    The same release gate as the PWML download, plus (VIS-37, open question 1 default) a run where the PWML exporter alone
+    refused (``refusal.pwml_only_result``; a quarantine, Stage-3 or required-field failure at that stage does not count):
+    ``final_mapped.json`` is then the payload the other formats are built from.
     The payload must resolve inside the item's own directory."""
     res = item.get("result") or {}
     rs = (res.get("release_status") or {}).get("status")
-    if item.get("state") != "finished" or (rs not in ("release_ready", "review_required") and not pwml_refused(res)):
+    if item.get("state") != "finished" or (rs not in ("release_ready", "review_required") and not pwml_only_result(res)):
         return None
     base = (Path(work_root) / ("item-%s" % item["id"])).resolve()
     out = base / ("attempt-%s" % item["attempt"]) / "out"
@@ -116,7 +113,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
         if view.get("pwml_refused"):
             refused.setdefault("pwml", view.get("message") or "the PWML export refused this payload")
         files = [] if message else [
-            dict(label=lbl, href="%s/download/%s?scope=%s" % (base, f, slug), name="pathway-%d-%s.%s" % (
+            dict(fmt=f, label=lbl, href="%s/download/%s?scope=%s" % (base, f, slug), name="pathway-%d-%s.%s" % (
                 view["number"], serve.fs_slug(slug), ext), refused=scrub(refused.get(f, "")[:300])) for f, (lbl, _, ext) in FORMATS.items()]
         return dict(scope=slug, label=label_of(slug), message=message, files=files, scopes=SCOPES,
                     view_href="%s/view?scope=%s" % (base, slug), maxlen=MAX_MESSAGE,

@@ -83,7 +83,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     entities = kept.get("entities") if isinstance(kept.get("entities"), dict) else {}
     processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
     report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
-                              "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": []}
+                              "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": [],
+                              "actors_not_proteins": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
     dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
                           "subcellular_locations": [], "biological_states": [],
                           "processes": {"reactions": [], "transports": [], "interactions": []}, "drawing_source": "payload"}
@@ -92,6 +93,11 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     by_name: Dict[str, List[dict]] = {}   # _norm(name) -> records (name match)
     by_alias: Dict[str, List[dict]] = {}  # _norm(alias) -> records (alias match, used only when no name matches)
     by_key: Dict[str, dict] = {}
+    def add_aliases(rec: dict, row: dict) -> None:
+        for al in [row.get("raw_name"), row.get("short_name"), row.get("common_name"), *_list(row.get("synonyms"))]:
+            if _norm(al) and rec not in by_alias.setdefault(_norm(al), []):
+                by_alias[_norm(al)].append(rec)
+
     for bucket, etype, prefix in KINDS:
         seen: Dict[str, dict] = {}
         for idx, row in enumerate(_list(entities.get(bucket))):
@@ -105,6 +111,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 diff = _conflict(a, b) or _conflict(b, a)
                 rec["dup_rows"].append({"pointer": ptr, "ids": b, "different_ids": diff})
                 rec["_diff"] = rec["_diff"] or diff
+                add_aliases(rec, row)  # a name only the folded row's synonym carries still resolves to the survivor
                 continue
             rec = {"key": "%s_%d" % (prefix, len(dm["entities"][bucket]) + 1), "name": name, "entity_type": etype,
                    "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False}
@@ -115,9 +122,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             dm["entities"][bucket].append(rec)
             by_key[rec["key"]] = rec
             by_name.setdefault(n, []).append(rec)
-            for al in [row.get("raw_name"), row.get("short_name"), row.get("common_name"), *_list(row.get("synonyms"))]:
-                if _norm(al) and rec not in by_alias.setdefault(_norm(al), []):
-                    by_alias[_norm(al)].append(rec)
+            add_aliases(rec, row)
     for rec in by_key.values():
         if rec["dup_rows"]:
             k = 1 + len(rec["dup_rows"])
@@ -233,8 +238,11 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 report["modifiers_not_drawn"] += 1  # an activator / inhibitor: phase 1b draws it as an interaction
                 continue
             e = resolve(name, "enzyme", hint) if name else None
-            if e and e["entity_type"] in ("protein", "protein_complex") and ref(e) not in r["enzymes"]:
-                r["enzymes"].append(ref(e))
+            if e and e["entity_type"] in ("protein", "protein_complex"):
+                if ref(e) not in r["enzymes"]:
+                    r["enzymes"].append(ref(e))
+            elif e:
+                report["actors_not_proteins"].append({"role": "enzyme", "name": e["name"], "entity_type": e["entity_type"], "reaction_payload_index": ridx})
         dm["processes"]["reactions"].append(r)
 
     for tidx, raw in enumerate(_list(processes.get("transports"))):
@@ -270,8 +278,9 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             bs = state(actor.get("biological_state") if isinstance(actor, dict) else "", withhold=True)
             if e and bs is None:
                 report["withheld_transporters"].append({"transport": t["name"], "transporter": e["name"], "payload_index": tidx})
-            elif e and e["entity_type"] in ("protein", "protein_complex") and not any(
-                    (x["entity_key"], x["biological_state_key"]) == (e["key"], bs) for x in t["transporters"]):
+            elif e and e["entity_type"] not in ("protein", "protein_complex"):
+                report["actors_not_proteins"].append({"role": "transporter", "name": e["name"], "entity_type": e["entity_type"], "transport_payload_index": tidx})
+            elif e and not any((x["entity_key"], x["biological_state_key"]) == (e["key"], bs) for x in t["transporters"]):
                 t["transporters"].append(dict(ref(e), biological_state_key=bs))
         dm["processes"]["transports"].append(t)
 

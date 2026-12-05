@@ -2421,7 +2421,7 @@ def legend_plan(m, lay):
     if any(e.kind == "assoc" and getattr(e, "directed", False) for e in m.edges):
         items.append(("dir", "acts on (direction stated)"))
     if any(e.withheld for e in m.edges):
-        items.append(("wh", "paler = in the text, withheld from the PWML export"))
+        items.append(("wh", "paler = in the text, withheld from the export"))
     if any(getattr(n, "merge_note", "") for n in m.nodes.values()):
         items.append(("merged", "×N in data = N identical steps drawn once"))
     if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges):
@@ -2480,7 +2480,7 @@ def legend_svg(m, lay):
         if reg["other"]:
             bits.append(f'{reg["other"]} bind or act on')
         det = ", ".join(bits)
-        det += f'; {reg["exported"]} written to the PWML, {reg["withheld"]} withheld'
+        det += f'; {reg["exported"]} exported, {reg["withheld"]} withheld'
         if reg["molecules"]:
             det += f'; {reg["molecules"]} molecule{"s" if reg["molecules"] != 1 else ""} appear only in them'
         out.append(f'<text class="regdet" x="16" y="{ly + 20:.1f}">{escape(det)}</text>')

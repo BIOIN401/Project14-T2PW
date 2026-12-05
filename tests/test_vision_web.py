@@ -484,7 +484,7 @@ def test_real_child_process(tmp_path):
 
 # -- a run that failed only at the PWML export (VIS-37) -----------------------------------------------------
 
-def _failed_job(site, stage):
+def _failed_job(site, stage, message="PWML export failed: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows"):
     r = site.client.post("/submit", data={"mode": "name", "name_1": "biotin", "organism_1": "Homo sapiens", "consent": "1"})
     sid = SID_RX.search(r.headers["location"]).group(1)
     st = JobStore(site.db)
@@ -493,7 +493,7 @@ def _failed_job(site, stage):
     out.mkdir(parents=True)
     (out / "final_mapped.json").write_bytes(FIXTURE.read_bytes())
     st.finish(item["id"], 1, result_to_dict(PathwayResult(
-        status="fail", stage=stage, failure_kind="contract", message="PWML export failed: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows")), 0)
+        status="fail", stage=stage, failure_kind="contract", message=message)), 0)
     st.close()
     return sid
 
@@ -503,8 +503,9 @@ def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refuse
     page = site.client.get("/job/%s/0" % sid)
     assert 'hx-get="/job/%s/0/vision"' % sid in page.text
     panel = site.client.get("/job/%s/0/vision" % sid)
-    assert "PWML refused: " in panel.text and "the other files are built from the same payload" in panel.text
-    assert "download/pwml" not in panel.text and "PWML: not made, refused" in panel.text
+    assert "PWML: not available for this run" in panel.text and "PWML_IR_DUPLICATE_NAMED_ROW" in panel.text
+    assert "download/pwml" not in panel.text and "No file for this view" not in panel.text, "no error banner"
+    assert 'role="alert"' not in panel.text and "PWML refused" not in panel.text
     for f in ("sbml", "sbgn", "kgml", "svg", "html"):
         assert "/job/%s/0/download/%s?scope=default" % (sid, f) in panel.text
     assert site.client.get("/job/%s/0/download/svg" % sid).status_code == 200
@@ -514,3 +515,18 @@ def test_a_run_that_failed_earlier_than_the_pwml_export_gets_no_panel(site):
     sid = _failed_job(site, "extraction")
     assert site.client.get("/job/%s/0/vision" % sid).text == ""
     assert site.client.get("/job/%s/0/view" % sid).status_code == 404
+
+
+@pytest.mark.parametrize("message", [
+    "PWML export failed: stopped by validation-only pre-export Stage 3 revalidation: gate failed",
+    "PWML export failed: quarantine decision controls changed since the run",
+    "PWML export failed: quarantine boundary refused the view",
+    "PWML export failed: PWML required-field gate failed: x",
+    "the review step that unlocks PWML export was not reached",
+])
+def test_a_pwml_export_stage_failure_that_is_not_the_exporter_alone_gets_no_panel(site, message):
+    sid = _failed_job(site, "pwml_export", message)
+    assert 'hx-get="/job/%s/0/vision"' % sid not in site.client.get("/job/%s/0" % sid).text
+    assert site.client.get("/job/%s/0/vision" % sid).text == ""
+    assert site.client.get("/job/%s/0/view" % sid).status_code == 404
+    assert site.client.get("/job/%s/0/download/svg" % sid).status_code == 404

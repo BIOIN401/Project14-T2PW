@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -120,14 +121,15 @@ def test_cache_key_includes_env_switches(tmp_path, monkeypatch):
     assert len(list(tmp_path.glob("*.sbml"))) == 3 and not list(tmp_path.glob("*.tmp"))
 
 
-def test_refused_export_produces_no_format(monkeypatch):
-    """VIS-37 contract: a refused PWML export refuses PWML alone; the other five formats are built from the kept payload."""
-    monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, "refused by the exporter"))
+def test_pwml_exporter_refusal_blocks_pwml_alone_and_the_other_formats_are_bytes(monkeypatch):
+    """VIS-37 contract: when the PWML exporter alone refuses, PWML raises; the other five formats are built from the kept
+    payload (the full per-format checks are in test_vision_drawing_model.py)."""
+    monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, "PWML IR validation failed: refused by the exporter"))
     with pytest.raises(G.GenerateError, match="refused by the exporter"):
         gen(big(), DEFAULT, "pwml")
-    for fmt in ("sbml", "sbgn", "kgml", "svg", "html"):
-        out = gen(big(), DEFAULT, fmt)
-        assert isinstance(out, bytes) and out, fmt
+    for fmt in ("sbml", "sbgn", "kgml"):
+        assert ET.fromstring(gen(big(), DEFAULT, fmt)) is not None, fmt
+    assert gen(big(), DEFAULT, "svg").lstrip().startswith(b"<svg") and b"<html" in gen(big(), DEFAULT, "html")
     assert json.loads(gen(big(), DEFAULT, "json"))  # json is the view itself, no export involved
 
 
