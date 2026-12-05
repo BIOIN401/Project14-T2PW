@@ -23,7 +23,11 @@ several placements and no place of its own (`pick`):
 3. the place all the placements lie in (the parent chain);
 4. otherwise unspecified, with one species note listing the candidate places.
 A stated state that resolves to nothing is visible: the reaction note says it matches no state of the paper's list.
-Every place a repeated state name stands for counts as a placement and has a compartment. Single-placement participants are unchanged.
+Every place a repeated state name stands for counts as a placement and has a compartment. A participant with a single placement keeps it, unless its step's stated state, now resolved the drawing's way, places
+it elsewhere. That happens in ceramide r_11, where glucosylceramide moves from Golgi to lysosome with the step.
+Opus review 3 (APPROVE WITH NITS, `C:/t/vis-runs/scratch/sm-r2/review41/REVIEW3.md`) leaves one follow-up, N5: the
+placement loop still matches state names exactly, so ceramide's note lists only "ER and Golgi" and omits its
+"Lysosome state" placement. No species moves because of it.
 
 ## What changed (4 SBMLs of 13 compared; the other 9 SBMLs and all 66 non-SBML files are byte-identical)
 Changed reactions and species, from the diffs (`evidence/VIS-41/changes.md`):
