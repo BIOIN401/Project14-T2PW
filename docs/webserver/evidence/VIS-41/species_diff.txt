@@ -1,16 +1,12 @@
-Output of species_diff_probe.py on the base vs after SBMLs (code commit 4d679c8e). Species that differ, and libsbml warning-id deltas.
+species_diff_probe.py on the base vs after SBMLs (code commit 33f22550): species that differ, and libsbml warning-id deltas.
 
 == artemisinin
-   s_5_unspecified_location (artemisinin, unspecified location) -> s_5_glandular_trichomes (artemisinin, glandular trichomes); rule 1 (the step's state)
-   WARN base 25 after 25, errors 0 0
+   artemisinin: unspecified -> glandular trichomes (rule 1). Warnings 25 -> 25, errors 0.
 == ceramide-sphingolipid
-   ceramide: unspecified species removed; its steps use endoplasmic reticulum (rule 1) or Golgi apparatus (rule 2, the step's other participants)
-   WARN base 35 after 34 (80601 -1), errors 0 0
+   ceramide: unspecified species removed; steps use endoplasmic reticulum (r_3, r_6, r_10, r_13, r_14) or Golgi apparatus (r_7, r_8, r_11). Warnings 35 -> 34 (80601 -1), errors 0.
 == irinotecan
-   irinotecan (CPT-11): one step moved from unspecified to blood (rule 2); the species in unspecified remains for the steps nothing decides (note lists blood, bile)
-   SN-38 (blood, bile, gut lumen) and SN-38G (bile, gut lumen): unchanged, unspecified, with a note listing the candidates
-   WARN base 29 after 30 (80601 +1: one more species), errors 0 0
+   irinotecan: blood for r_3 and r_4 (rule 2); unspecified kept for r_1, r_6, r_7, r_8 with a candidate note.
+   SN-38 (blood, bile, gut lumen) and SN-38G (bile, gut lumen): unspecified with a candidate note. Warnings 29 -> 30 (80601 +1), errors 0.
 == sour-taste
-   OTOP1: unspecified -> Type III cells (rule 3, the place both its placements lie in)
-   WARN base 28 after 28, errors 0 0
-Totals: 12 + ... libsbml warnings 501 -> 503 over all 77 files per the chain log (irinotecan +1 here; the first run's 501 had irinotecan at -1); 0 errors.
+   OTOP1: unspecified -> Type III cells (rule 3). Warnings 28 -> 28, errors 0.
+Chain: 77 files compared, libsbml 0 errors, 503 warnings in total on the after files.

@@ -149,7 +149,7 @@ LIBSBML_WARNINGS=503
     -          <layout:speciesGlyph layout:id="g_s_19" layout:species="s_2_unspecified_location" render:objectRole="compound">
     -            <layout:boundingBox>
     -              <layout:position layout:x="1217.2" layout:y="211.0"/>
-### irinotecan.sbml: 407 differing lines
+### irinotecan.sbml: 410 differing lines
     -        <p>13 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>
     +        <p>12 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>
     -        <t2pw:unusedEntities count="13" note="entities no reaction or transport uses as a species; not declared as SBML species">
