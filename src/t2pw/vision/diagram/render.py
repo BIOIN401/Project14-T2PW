@@ -1888,7 +1888,7 @@ def pin_jn_to_loop(j, ax, ay, dxl, rects, corr, W, H):
     """VIS-42: a transport drawn only as a loop on its molecule keeps its T# pill (and transporter pills) next to that loop
     instead of in a far grid cell. Moves the group to the nearest free spot by the loop apex (ax, ay); no spot: unchanged."""
     grp = [j] + list(getattr(j, "pillnodes", []))
-    if math.dist((j.x, j.y), (ax, ay)) <= 70:
+    if math.dist((j.x, j.y), (ax, ay)) <= 120:  # already by the loop
         return False
 
     def boxes(dx, dy):
@@ -1931,7 +1931,7 @@ def pin_jn_to_loop(j, ax, ay, dxl, rects, corr, W, H):
 
 
 def _crossings(m):
-    """(line crossings as metrics counts them, lines through a caption) of the routed edges, for VIS-42's pick between variants."""
+    """(line crossings as metrics counts them, lines through a caption) of the routed edges."""
     H, V, B = [], [], []
     for e in m.edges:
         pts = e.pts or []
@@ -1950,37 +1950,34 @@ def _crossings(m):
 
 
 def draw_view(m, lay, vcls):
-    """Route and draw one model. VIS-42: a drawing with loop-only transports is also tried without moving their pills next
-    to the loops / keeping loop captions off catalysis drops; the variant with the fewest crossings wins unless it is worse on any count than the plain one (ties: the first)."""
+    """Route and draw one model. VIS-42 has two rules: a loop-only transport's pill goes next to its loop, and a loop caption
+    keeps off a catalysis drop. A drawing a rule changes is also routed without them (all, pill only, caption only, none); the first
+    variant in that order that is no worse than the plain drawing on routing failures, crossings and lines through captions wins."""
     nodes = list(m.nodes.values())
     pos = {id(n): (n.x, n.y) for n in nodes}
     slots = {id(n): {k: list(v) for k, v in (getattr(n, "slots", None) or {}).items()} for n in nodes}
 
-    def reset():
+    def run(variant):
         for n in nodes:
             n.x, n.y = pos[id(n)]
             for k, v in slots[id(n)].items():
                 n.slots[k][:] = v
-            n.__dict__.pop("_pinned", None)
+        return _draw_view(m, lay, vcls, *variant), (m.route_fail,) + _crossings(m)
 
-    m._v42 = False
     svg = _draw_view(m, lay, vcls, True, True)
-    if not m._v42:
+    if not m.changed:
         return svg
-    tried = [((m.route_fail,) + _crossings(m), (True, True))]
-    for variant in ((True, False), (False, True), (False, False)):
-        reset()
-        svg = _draw_view(m, lay, vcls, *variant)
-        tried.append(((m.route_fail,) + _crossings(m), variant))
-    b0 = tried[-1][0]  # the plain drawing: a variant must not be worse on any count
-    want = min((t for t in tried if all(x <= y for x, y in zip(t[0], b0))), key=lambda t: t[0])  # first of equals
-    if want[1] != (False, False):
-        reset()
-        svg = _draw_view(m, lay, vcls, *want[1])
-    return svg
+    score = {(True, True): (m.route_fail,) + _crossings(m)}
+    last = (True, True)
+    for last in ((False, False), (True, False), (False, True)):
+        svg, score[last] = run(last)
+    plain = score[(False, False)]
+    for want in ((True, True), (True, False), (False, True), (False, False)):
+        if all(a <= b for a, b in zip(score[want], plain)):
+            return svg if want == last else run(want)[0]
 
 
-def _draw_view(m, lay, vcls, pin=True, keepoff=True):
+def _draw_view(m, lay, vcls, pin=True, drop=True):
     """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
     W, H = lay["W"], lay["H"]
     style = lay["kind"]
@@ -2006,18 +2003,15 @@ def _draw_view(m, lay, vcls, pin=True, keepoff=True):
     rects = [n.rect(4) for n in nodes] + text_boxes(m, lay, style, nodes)
     # route short edges first
     order = sorted(m.edges, key=lambda e: abs(e.a.x - e.b.x) + abs(e.a.y - e.b.y))
-    corr = []  # VIS-42: the straight drop of a catalysis line from an enzyme in line with its step: no loop caption or pill there
+    pinned = False
+    drops = []  # VIS-42: the straight drop of a catalysis line from an enzyme in line with its step: no loop caption across it
     for e in order:
-        if e.kind == "cat" and e.a is not e.b:
-            if abs(e.a.x - e.b.x) < CELL:
-                corr.append((e.b.x - 5, min(e.a.y, e.b.y), e.b.x + 5, max(e.a.y, e.b.y)))
-            elif abs(e.a.y - e.b.y) < CELL:
-                corr.append((min(e.a.x, e.b.x), e.b.y - 5, max(e.a.x, e.b.x), e.b.y + 5))
+        if e.kind == "cat" and e.a is not e.b and abs(e.a.x - e.b.x) < CELL:
+            drops.append((e.b.x - 5, min(e.a.y, e.b.y), e.b.x + 5, max(e.a.y, e.b.y)))
     tr_ends = defaultdict(set)  # transports drawn only as loops on one molecule
     for e in order:
         if e.kind in ("xin", "xout"):
-            j, n = (e.b, e.a) if e.kind == "xin" else (e.a, e.b)
-            tr_ends[j.id].add((id(n), bool(getattr(e, "noop", False))))
+            tr_ends[(e.b if e.kind == "xin" else e.a).id].add((id(e.a if e.kind == "xin" else e.b), bool(getattr(e, "noop", False))))
     loop_only = {k for k, v in tr_ends.items() if len(v) == 1 and next(iter(v))[1]}
     for e in order:
         if getattr(e, "noop", False):  # D14: a transport whose cargo is the same drawing on both sides: a small loop on it
@@ -2035,12 +2029,12 @@ def _draw_view(m, lay, vcls, pin=True, keepoff=True):
                 e.badge = f"{j.label} · same place on both sides"
             for (xa, ya), (xb, yb) in zip(e.pts[:-1], e.pts[1:]):  # the loop and its caption are obstacles for the other lines
                 rects.append((min(xa, xb) - 3, min(ya, yb) - 3, max(xa, xb) + 3, max(ya, yb) + 3))
-            if pin and j.id in loop_only and not getattr(j, "_pinned", False):
-                j._pinned = True
-                m._v42 |= pin_jn_to_loop(j, n.x, ytop, dx, rects, corr, W, H)
+            if pin and j.id in loop_only and j.comp == n.comp and not getattr(j, "_pinned", False):
+                j._pinned = True  # the transport's pill and its transporter pills go next to this loop
+                pinned |= pin_jn_to_loop(j, n.x, ytop, dx, rects, [], W, H)
             if e.badge:
                 mx, my, bw = badge_pos(e)
-                best = best0 = None  # the caption takes the nearest spot that overlaps nothing placed; if none is free, the least overlap
+                best = bestd = None  # the caption takes the nearest spot that overlaps nothing placed; if none is free, the least overlap
                 for ddx in (0, -(bw / 2 + 24), bw / 2 + 24):
                     for dy in (0, -18, -36, 18, 36, -54):
                         box = (mx + ddx - bw / 2, my + dy - 8, mx + ddx + bw / 2, my + dy + 8)
@@ -2049,16 +2043,18 @@ def _draw_view(m, lay, vcls, pin=True, keepoff=True):
                         jr = j.rect(2)  # never on the transport junction it names
                         if box[0] < jr[2] and jr[0] < box[2] and box[1] < jr[3] and jr[1] < box[3]:
                             continue
-                        area = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects + (corr if keepoff else []))
-                        if keepoff:
-                            area0 = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects)
-                            if best0 is None or (area0, abs(ddx) + abs(dy)) < best0[0]:
-                                best0 = ((area0, abs(ddx) + abs(dy)), ddx, dy)
+                        hit = any(box[0] < r[2] and r[0] < box[2] and box[1] < r[3] and r[1] < box[3] for r in drops)
+                        area = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects)
                         if best is None or (area, abs(ddx) + abs(dy)) < best[0]:
                             best = ((area, abs(ddx) + abs(dy)), ddx, dy)
+                        if drop:  # VIS-42: a free spot off a catalysis drop first, then a free spot on it, then the least overlap
+                            dk = (area > 0, hit, area, abs(ddx) + abs(dy))
+                            if bestd is None or dk < bestd[0]:
+                                bestd = (dk, ddx, dy)
+                if drop and best:
+                    pinned |= bestd[1:] != best[1:]
+                    best = bestd
                 if best:
-                    if keepoff and best0 and best[1:] != best0[1:]:
-                        m._v42 = True  # the catalysis-drop rule moved this caption
                     mx, my = mx + best[1], my + best[2]
                 e.badge_at = (mx, my, bw)
                 rects.append((mx - bw / 2, my - 8, mx + bw / 2, my + 8))
@@ -2194,6 +2190,7 @@ def _draw_view(m, lay, vcls, pin=True, keepoff=True):
     for n in nodes:
         out.append(node_svg(n, style, m))
     out.append("</g>")
+    m.changed = pinned
     out.append(legend_svg(m, lay))
     out.append("</g>")
     return "\n".join(out)
