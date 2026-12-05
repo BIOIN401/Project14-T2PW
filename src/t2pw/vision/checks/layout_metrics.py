@@ -403,6 +403,7 @@ def _core(vb, edges, ents, d, nodes, view):
 
 # --------------------------------------------------------------------------- readability (DRAW-RENDERER quality gate)
 LONG_EDGE = 400  # px of polyline: a line longer than this crosses most of a page-width drawing
+LONG_PX = 1000  # VIS-43: a line this long is followed across a screen; long_px sums the px beyond it over all lines
 SMALL_TEXT = ("chip", "xcap", "bsub", "rlabel", "ifacelbl", "spinelbl", "lanelbl")
 _OWNERS = ("n", "jn", "badge", "band", "lane")
 
@@ -452,7 +453,8 @@ def _texts(el, owner=None, out=None):
 def _quality(view, edges, nodes) -> Dict[str, Any]:
     """Readability counts of the core view (lower is better for all of them except ``bands``).
 
-    long_edges            edges whose drawn polyline is longer than LONG_EDGE px; edge_length = total px of all edges
+    long_edges            edges whose drawn polyline is longer than LONG_EDGE px; edge_length = total px of all edges;
+                          long_px = px beyond LONG_PX summed over all edges (a 2600 px line costs 1600)
     non_straight          edges with at least one bend
     node_edge_overlaps    (edge, node) pairs where the edge runs through a node box that is not one of its two ends
     label_collisions      pairs of texts of different owners whose boxes intersect, plus texts lying on another node's box
@@ -465,12 +467,13 @@ def _quality(view, edges, nodes) -> Dict[str, Any]:
     """
     boxes = [(n[2], n[1].get("data-ent") or n[1].get("data-p") or "") for n in nodes]
     shrink = lambda r, k: (r[0] + k, r[1] + k, r[2] - k, r[3] - k)  # noqa: E731
-    long_, length, bent, through = 0, 0.0, 0, 0
+    long_, length, bent, through, over = 0, 0.0, 0, 0, 0.0
     ends_of = []
     for e in edges:
         L = _plen(e.pts)
         length += L
         long_ += L > LONG_EDGE
+        over += max(0.0, L - LONG_PX)
         bent += len(e.pts) > 2
         ends = [i for i, (b, _) in enumerate(boxes) if any(_dist_to_rect(p, b) <= 6 for p in (e.pts[0], e.pts[-1]))]
         ends_of.append(set(ends))
@@ -540,7 +543,7 @@ def _quality(view, edges, nodes) -> Dict[str, Any]:
                 per_ent[ent] += 1
     chips = Counter(t.text.strip() for t in view.iter() if _local(t) == "text" and "chip" in _classes(t) and t.text)
     hops = sum(1 for p in view.iter() if _local(p) == "path" and "hop" in _classes(p))
-    return dict(long_edges=long_, edge_length=round(length), non_straight=bent, node_edge_overlaps=through,
+    return dict(long_edges=long_, long_px=round(over), edge_length=round(length), non_straight=bent, node_edge_overlaps=through,
                 label_collisions=coll, edges_through_labels=elt,
                 bands=len(counted), empty_bands=sum(1 for k in counted if inside[k] == 0),
                 sparse_bands=sum(1 for k in counted if inside[k] == 1),
@@ -612,10 +615,45 @@ def _extras(root, view, edges, nodes) -> Dict[str, Any]:
 # never compare scores across pathways. The VIS-26 block is tuned so the auto pick matches the by-eye pick
 # (docs/webserver/results/VIS-26.md); "empty_cell_share" is per 100 % of empty 200 px cells. repeated_captions=5 (phase 2): a
 # spine that names the compartment under many nodes is harder to read than rows or boxes; the pick is stable for 4..6.
-SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisions=2, edges_through_labels=1, long_edges=4,
+SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisions=2, edges_through_labels=1, long_edges=4, long_px=0.02,
          edge_length=1 / 500, non_straight=0.5, empty_bands=6, sparse_bands=1.5, duplicate_names=2, repeated_captions=5,
          node_overlaps=10,
          backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
+
+
+# VIS-43: two terms that need the drawing's model, not just its SVG; diagram.candidates adds them to layout_score.
+BAND_W, END_W = 36.0, 5.0  # per band-order unit (see band_order_cost) / when the pathway's end product is off the main row
+
+
+def band_order_cost(bands) -> int:
+    """Bands drawn as (role, cell type or None) in top-to-bottom order, first tier only, interface bands left out (they
+    sit between compartments by design). Units: each time the same kind of
+    compartment (role) comes back after another kind (mitochondrion, cytosol, mitochondrion ...), plus, for each cell
+    type, the bands of other cell types that sit between its first and its last band (its organelles split apart).
+    0 for a single band, one band per kind, or each cell type's bands in one block with one role per block."""
+    roles = [r for r, _ in bands]
+    runs = sum(1 for i, r in enumerate(roles) if i == 0 or r != roles[i - 1])
+    cost = runs - len(set(roles))
+    for g in {g for _, g in bands if g}:
+        at = [i for i, (_, h) in enumerate(bands) if h == g]
+        cost += sum(1 for i in range(at[0], at[-1] + 1) if bands[i][1] != g)
+    return cost
+
+
+def end_row_cost(nodes, edges, row_tol: float = 6.0) -> int:
+    """1 when the pathway's end product is not on the main row, else 0. nodes: objects with kind, id, y, layer, side
+    (compound / junction); edges: a, b, kind (the renderer's model). End products = compounds (not side molecules) that
+    are made (prod / xout) and never used (sub / xin); the furthest downstream layer counts. The main row = the y
+    holding the most junctions (spine: the pinned chain). 0 when there is no end product or no junction."""
+    used = {e.a.id for e in edges if e.kind in ("sub", "xin")}
+    made = {e.b.id for e in edges if e.kind in ("prod", "xout")}
+    ends = [n for n in nodes if n.kind == "compound" and not getattr(n, "side", False) and n.id in made and n.id not in used]
+    ys = Counter(round(n.y) for n in nodes if n.kind == "junction")
+    if not ends or not ys:
+        return 0
+    top = max(n.layer for n in ends)
+    main = max(ys.items(), key=lambda kv: (kv[1], -kv[0]))[0]
+    return 0 if any(abs(n.y - main) <= row_tol for n in ends if n.layer == top) else 1
 
 
 def layout_score(m: Dict[str, Any]) -> float:
