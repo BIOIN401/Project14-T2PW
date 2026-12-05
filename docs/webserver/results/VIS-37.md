@@ -337,3 +337,31 @@ steps R11/R12 through its alias rules. DMK (no ids) / demethylmenaquinone (ChEBI
 - Tests (`vis37-t7`): 377 passed, 2 skipped, 0 failed, EXIT=0, BW_EXIT=0, survivors 0, HEAD d1577874 clean before and after.
 - Corrections to the first round: the "8 worse, ceramide worse" figures are superseded by the table above.
 - Rule slips this round: none beyond the earlier ones (one `python3 -` blocked by the hook; one append heredoc in the test file).
+
+
+# Menaquinone waiver (manager ruling 2026-12-05, recorded by SM-R2)
+
+**Ruling:** the 4 worse menaquinone cells (auto, bands, cell, spine) are waived for VIS-37. The manager chose option (a)
+now, option (b) as follow-up task VIS-44, and option (d) as an open question for the PO.
+
+**Why the waiver is honest.** The base drawing (PWML IR) hid a duplicate that is in the payload. The sub-orchestrator checked
+`C:/t/vis-pw12-work/show/d1203/menaquinone/final_payload.json` with `C:/t/vis-runs/scratch/sm-r2/vis37/orch_mk.py`. The payload has:
+- Two rows for demethylmenaquinone:
+  - `DMK`: PathBank compound 41675; no ChEBI, KEGG or HMDB; its own synonyms are ["demethylmenaquinone", "DMK"].
+  - `demethylmenaquinone`: PathBank 41547, ChEBI 48455, PubChem 5376004.
+- Two rows for menaquinone, `MK` and `menaquinone`, with conflicting ChEBI and KEGG ids (6619/C11239 vs 16374/C00828). Review
+  R2-12 notes that MK's ids are those of the drug MK-571, so the rows are not provably the same compound.
+- Two copies of each step:
+  - "MenA-catalyzed conversion ... to DMK" and "MenA reaction -> demethylmenaquinone".
+  - "MenG-catalyzed demethylation of DMK to MK" and "MenG reaction: demethylmenaquinone -> menaquinone".
+
+The PWML IR folded these rows through its name-alias rules. Our drawing follows the PO rule that ids decide (D-035: names
+alone are not identity). So it shows the two parallel chains the data contains, which costs +1 crossing (spine: +2 and one
+overlap). Showing one chain would claim an identity the ids do not support. The real fix is upstream (option d).
+
+**Follow-ups:**
+- VIS-44 (display merge by the row's own synonym list, never over conflicting ChEBI/KEGG/HMDB ids, never across kinds) is
+  expected to make DMK one node; MK/menaquinone stays apart.
+- Open question for the PO (option d): the pipeline (mapper or audit repair) writes duplicate rows and duplicate steps for one
+  molecule. This is the same root cause as biotin's duplicate KAPA/dethiobiotin rows. Fixing it is a biology change and needs a
+  D-xxx plus a gold A/B.
