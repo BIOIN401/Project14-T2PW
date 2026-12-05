@@ -554,6 +554,23 @@ GRID = 200  # px, the empty-cell grid
 JARGON = re.compile(r"unplaced|auto state|recorded|not stated|organelle boundary", re.I)  # builder words, not biology
 
 
+def _near_parallel(edges, nodes) -> int:
+    """Pairs of edges with no common end node whose straight runs lie side by side, 1.5 to 12 px apart, for 30 px or more
+    (VIS-45: such lines read as one fat line or a doubled line, and cost nothing as crossings)."""
+    ends = [{i for i, n in enumerate(nodes) if _dist_to_rect(e.pts[0], n[2]) <= 6 or _dist_to_rect(e.pts[-1], n[2]) <= 6} for e in edges]
+    runs = []
+    for e in edges:
+        rs = []
+        for (x0, y0), (x1, y1) in zip(e.pts, e.pts[1:]):
+            if abs(y0 - y1) < 0.5 and abs(x0 - x1) > 0.5:
+                rs.append(("h", y0, min(x0, x1), max(x0, x1)))
+            elif abs(x0 - x1) < 0.5 and abs(y0 - y1) > 0.5:
+                rs.append(("v", x0, min(y0, y1), max(y0, y1)))
+        runs.append(rs)
+    return sum(1 for i, j in combinations(range(len(edges)), 2) if not ends[i] & ends[j]
+               and any(a[0] == b[0] and 1.5 <= abs(a[1] - b[1]) <= 12 and min(a[3], b[3]) - max(a[2], b[2]) >= 30 for a in runs[i] for b in runs[j]))
+
+
 def _extras(root, view, edges, nodes) -> Dict[str, Any]:
     """Reading-direction and clutter counts (assessment RS-0 extra.py / ink.py definitions); new keys only.
 
@@ -605,7 +622,7 @@ def _extras(root, view, edges, nodes) -> Dict[str, Any]:
         share = max(0.0, 1 - len(occ) / cells)
     jargon = sum(1 for t in root.iter() if _local(t) == "text" and JARGON.search(" ".join("".join(t.itertext()).split())))
     return dict(backward_products=back, repeated_band_labels=repeats, arrow_pileups=pile, empty_cell_share=round(share, 3),
-                crossband=cross, jargon_text=jargon)
+                crossband=cross, jargon_text=jargon, near_parallel=_near_parallel(edges, nodes))
 
 
 # Weights of layout_score, in one table. Judgement calls: one crossing costs about as much as 1.5 extra long edges;
@@ -615,7 +632,7 @@ def _extras(root, view, edges, nodes) -> Dict[str, Any]:
 SCORE_W = dict(crossings=3, edge_overlaps=3, node_edge_overlaps=4, label_collisions=2, edges_through_labels=1, long_edges=4,
          edge_length=1 / 500, non_straight=0.5, empty_bands=6, sparse_bands=1.5, duplicate_names=2, repeated_captions=5,
          node_overlaps=10,
-         backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1)
+         backward_products=6, repeated_band_labels=4, arrow_pileups=1, empty_cell_share=10, crossband=0.5, jargon_text=1, near_parallel=4)
 
 
 # VIS-43: a term that needs the drawing's model, not just its SVG; diagram.candidates adds them to layout_score.
