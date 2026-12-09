@@ -15,14 +15,15 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
 | OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | in review | oq/OQ-00a-check-kit | 49deec4d | 1: CHANGES (3 blocking); fix list to send | kit at `C:/t/vis-runs/oqkit/`; `oq-base` output at `C:/t/vis-runs/out/oq/oq-base/` |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
-| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | 8df82552 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); fixed at 8df82552; 3: running | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
+| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | merged | oq/OQ-02-stage-seam | f4f399ae | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0), closed at 8df82552; 3: APPROVE (8df82552), docs finding and nits open, owned by OQ-02b | merged as 84e889c9; boundary extended to `postpipeline.py` and `batch/driver.py::_add_common_artifacts` |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
 | OQ-11 | Name index: no id match to an empty record | A | Sonnet | | merged | oq/OQ-11-name-index | 3e06bb07 | 1: APPROVE with 1 should-fix + nits (47805d53); closed at 718beb81; 2: APPROVE (96e90925), one older nit left open | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change; merged as 1ad2cecc |
 | OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: interrupted by the usage limit; runner: equivalence FAILS (1/5/2 failed) | partly done: no marker on `__auto_state__` (golden-seam c011 would fail); touched `pwml/ir.py` outside the brief; one existing assertion edited |
 | OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); fixed at 11dc6c73; 2: running | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
 | OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: running | cut from 7fc669f1, on top of OQ-10; one deliberate deviation from the brief (`full_name_related`) for the reviewer to rule on |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
-| OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | planned | | | | gate: zero wrong additions |
+| OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | dispatched | oq/OQ-40-rhea-anchoring | | | gate: zero wrong additions; cut from 84e889c9; brief corrected in the dispatch (ctx contract of the seam wins; no LLM call; no reference answers yet) |
+| OQ-02b | Seam follow-up: review-3 docs finding and nits | 0 | Sonnet | OQ-02 | dispatched | oq/OQ-02b-seam-followup | | | cut from 84e889c9; must merge before OQ-40 merges |
 | OQ-41 | Consolidate duplicate and lumped steps | B | Sonnet | OQ-40 | planned | | | | |
 | OQ-20 | Output path gets its own keep rules | B | Sonnet | OQ-02 | planned | | | | |
 | OQ-50 | One model: identity, name, place | B | Sonnet | OQ-02, OQ-12, OQ-20 | planned | | | | |
@@ -171,3 +172,18 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   one known stale failure. Deliberate deviation from the brief (`full_name_related`, keeps Pi to Phosphate) with a
   leak the worker names itself. Rule slip: a temporary detached worktree, removed. Opus review 1 dispatched; no
   separate runner (the worker's log covers every gate file).
+- 2026-12-09 00:46 OQ-02 `8df82552`: runner `OQ-02-f3` all green (focused 504, persist 11, c052 13, golden 2/8/4/24,
+  equivalence 8/14/6, seven artifact-set pin files 283, fatal ruff clean, 0 survivors). Fresh Opus review 3: APPROVE,
+  "safe to register the first real stage on: YES". Open after it: one should-fix that is documentation only (the
+  module docstring must tell a stage author about the resolver rollback, live-versus-replay input and how tests
+  register a stage), one nit in code (the report is lost when the last resolver call refuses), one weak test, two doc
+  lines; and the OQ-40 brief contradicts the seam's ctx contract (corrected in the OQ-40 dispatch). The reviewer ruled
+  the assertion the worker removed from its own new test was wrong, not a defect.
+- 2026-12-09 00:47 OQ-02 merged `--no-ff` into `oq/integration` as `84e889c9` (verdict and merge record on the branch,
+  `f4f399ae`). Decision recorded: merged on the APPROVE with the documentation finding and three nits still open, so
+  that OQ-40 can be cut from the integration branch as its brief requires; they are owned by follow-up OQ-02b
+  (`oq/OQ-02b-seam-followup`, cut from `84e889c9`, same worker, own review) and OQ-40 does not merge before OQ-02b.
+- 2026-12-09 00:48 OQ-40 dispatched (Sonnet, high effort) from `84e889c9` in `C:/t/oq/OQ-40`. Corrections to its
+  brief given in the dispatch: the seam's ctx contract wins over brief lines 73-75 and 97; no LLM call in this task;
+  the resolver must accept the stage's output on the four study runs; with no reference answers (OQ-00b blocked)
+  every added participant is listed line by line in `evidence/OQ-40/additions.md` for the reviewer.
