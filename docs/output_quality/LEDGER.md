@@ -15,11 +15,11 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
 | OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | in review | oq/OQ-00a-check-kit | 49deec4d | 1: CHANGES (3 blocking); fix list to send | kit at `C:/t/vis-runs/oqkit/`; `oq-base` output at `C:/t/vis-runs/out/oq/oq-base/` |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
-| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | f5718db0 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); round 3 with the worker | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
+| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | 8df82552 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); fixed at 8df82552; 3: running | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
-| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 47805d53 | 1: APPROVE with 1 should-fix + nits; fix round with the worker | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
+| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 96e90925 | 1: APPROVE with 1 should-fix + nits (47805d53); fixed at 96e90925; 2: running | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
 | OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: interrupted by the usage limit; runner: equivalence FAILS (1/5/2 failed) | partly done: no marker on `__auto_state__` (golden-seam c011 would fail); touched `pwml/ir.py` outside the brief; one existing assertion edited |
-| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); fixed at 11dc6c73; 2: to dispatch | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
+| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); fixed at 11dc6c73; 2: running | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
 | OQ-14 | Abbreviations resolved to full names | A | Sonnet | | dispatched | oq/OQ-14-abbreviations | | | cut from 7fc669f1, on top of OQ-10 |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | planned | | | | gate: zero wrong additions |
@@ -147,3 +147,17 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
 - 2026-12-08 about 23:17 OQ-14 (interim, uncommitted): its own runs: new 9 passed; 8 existing files 235 passed
   1 failed (the known stale `test_stage2_mapping_boundary` test). It created a detached worktree `C:/t/bt/oq14-base`
   for a base run (rule slip; to be removed).
+- 2026-12-09 00:32 usage limit reset; resumed with SendMessage: workers OQ-02, OQ-11, OQ-14, OQ-30 and the OQ-12
+  reviewer (told about the equivalence failures). OQ-13 review 2 (fresh Opus) dispatched on `09e52d5d..11dc6c73`.
+  OQ-00a review-1 fix list (3 blocking, 6 should-fix, nits) sent to its worker.
+- 2026-12-09 00:34 OQ-02 round 3 reported at `8df82552` (code `342673fd`): stage reports written to
+  `final_payload_fill_report.json` only when a stage ran or a rollback key is present (no new file with `STAGES`
+  empty); stale key cleared at the start of the post-pipeline step; rollback decided before the first resolver call;
+  `offline` follows the LLM gate. Worker's run `oq02-r3` + `oq02-r3b`: golden 2/8/4/24, equivalence 8/14/6, nine
+  artifact-set pin files passed unedited, seam file 29 passed after it removed one assertion of its own new test
+  (reviewer asked to rule on that). Runner `OQ-02-f3` and fresh Opus review 3 dispatched.
+- 2026-12-09 00:34 OQ-11 fix round reported at `96e90925` (code `718beb81`): one refusal entry per refused identifier;
+  refusals returned to the caller, nothing kept on the cached index; RESULT doc corrected (6 of 162 index entries).
+  Worker's run `oq11-r1` on `718beb81`: new 9, c052 13, 15-file set 293 passed with the same six base failures;
+  replay unchanged (biotin 1 to 0, urea_cycle 6 to 6). Fresh Opus review 2 dispatched; no separate runner for this
+  small delta: the reviewer checks the log against the committed code.
