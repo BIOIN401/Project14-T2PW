@@ -1300,7 +1300,10 @@ def _collect_stage3_issues(payload: Dict[str, Any], *, max_items: int) -> List[D
         missing_fields: List[str] = []
         reasons: List[str] = []
         needs_species = not _has_species_ref(state)
-        needs_subcellular_location = not _canonical(str(state.get("subcellular_location") or ""))
+        # OQ-12: a state that has a tissue or a cell type already says where it is.
+        needs_subcellular_location = not any(
+            _canonical(str(state.get(key) or "")) for key in ("subcellular_location", "tissue", "cell_type")
+        )
         if needs_species:
             missing_fields.append("species")
             reasons.append("biological_state_missing_species")

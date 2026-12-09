@@ -383,7 +383,8 @@ def test_a_malformed_inbound_lineage_is_reported_not_raised(monkeypatch: Any) ->
 def test_which_gaps_are_detected_and_how_they_resolve_is_unchanged(monkeypatch: Any) -> None:
     """preservation. Every decision this stage makes, pinned: the issues it found, the
     counts it reports, the rows it wrote and the compartments it chose. With lineage
-    stripped the resolved payload is byte-identical to what base produces."""
+    stripped the resolved payload equals what base produces, except that (OQ-12) the
+    state synthesised on the "cell" fallback also carries subcellular_location_is_default."""
     payload = _payload()
     resolved, report = _resolve(payload, monkeypatch)
 

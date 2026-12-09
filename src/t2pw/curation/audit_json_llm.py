@@ -142,11 +142,16 @@ def _normalize_name(value: str) -> str:
     return re.sub(r"[^a-z0-9 ]+", "", cleaned)
 
 
-#: OQ-12 marker. ``True`` on a ``biological_states`` row means its ``subcellular_location`` is a
-#: default the pipeline wrote ("cell"), not a place the paper stated. Absent = the place is stated
-#: (or there is none). Same literal in gap_resolver.py and process_normalizer.py; the name holds
-#: "subcellular_location" so the 0.70 add threshold in apply_audit_patch._threshold_for_op covers it.
+#: OQ-12 marker. ``True`` on a ``biological_states`` row means its ``subcellular_location`` is NOT stated
+#: by the paper: the pipeline wrote it as a default (normally "cell"). Do not assume the value is "cell":
+#: an LLM audit op in the same batch can replace the value and leave the marker true. Absent = the place
+#: is stated (or there is none). Same literal in gap_resolver.py (``__auto_state__`` is NOT marked; later
+#: tasks identify it by its exact name). The name holds "subcellular_location" so the 0.70 add threshold in
+#: apply_audit_patch._threshold_for_op covers it.
 DEFAULT_LOCATION_FIELD = "subcellular_location_is_default"
+#: OQ-12 label. ``place_from_state_name: "<field>"`` on a row (``"subcellular_location"`` or ``"tissue"``)
+#: says that field's value was taken from the state's own name by the audit, not stated separately.
+PLACE_FROM_NAME_FIELD = "place_from_state_name"
 
 
 def _state_place_from_context(state: Dict[str, Any], entities: Dict[str, Any]) -> Optional[List[Tuple[str, str, str]]]:
@@ -1196,6 +1201,18 @@ def _deterministic_audit(payload: Dict[str, Any], *, locked_reaction_indices: Op
                             "source": source,
                         }
                     )
+                    patch_ops.append(
+                        {
+                            "op": "add",
+                            "path": _join_pointer(["biological_states", sidx, PLACE_FROM_NAME_FIELD]),
+                            "value": field,
+                            "reason": f"Label: this state's {field.replace('_', ' ')} was taken from its name, not stated separately.",
+                            "confidence": 0.9,
+                            "evidence": name,
+                            "source": source,
+                            "lineage_companion": True,
+                        }
+                    )
                 continue
             patch_ops.append(
                 {
@@ -1217,6 +1234,7 @@ def _deterministic_audit(payload: Dict[str, Any], *, locked_reaction_indices: Op
                     "confidence": 0.7,
                     "evidence": name,
                     "source": "deterministic",
+                    "lineage_companion": True,
                 }
             )
             issues["warnings"].append(

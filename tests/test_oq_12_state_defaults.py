@@ -41,8 +41,13 @@ def test_tissue_only_state_gets_no_cell():
 def test_fluid_named_state_is_placed_by_its_name_not_defaulted():
     payload = _payload([{"name": "blood state", "species": "Homo sapiens"}], tissues=["blood"])
     ops, states = _audit_and_apply(payload)
-    assert [(o["path"], o["value"], o["source"]) for o in ops] == [("/biological_states/0/tissue", "blood", "state_name")]
+    assert [(o["path"], o["value"], o["source"]) for o in ops] == [
+        ("/biological_states/0/tissue", "blood", "state_name"),
+        ("/biological_states/0/place_from_state_name", "tissue", "state_name"),
+    ]
     assert states[0]["tissue"] == "blood"
+    assert states[0]["place_from_state_name"] == "tissue"
+    assert len(states[0]["provenance_lineage"]) == 1  # one stamp for the pair of ops
     assert "subcellular_location" not in states[0] and MARKER not in states[0]
 
 
@@ -50,6 +55,7 @@ def test_state_named_extracellular_resolves_to_extracellular():
     payload = _payload([{"name": "extracellular", "species": "Staphylococcus aureus"}], locations=["cytoplasm", "extracellular"])
     ops, states = _audit_and_apply(payload)
     assert states[0]["subcellular_location"] == "extracellular"
+    assert states[0]["place_from_state_name"] == "subcellular_location"
     assert MARKER not in states[0]
     assert all(o["value"] != "cell" for o in ops)
     assert ops[0]["source"] == "state_name"
@@ -70,6 +76,8 @@ def test_state_saying_nothing_gets_default_and_marker():
     ]
     assert states[0]["subcellular_location"] == "cell"
     assert states[0][MARKER] is True
+    assert "place_from_state_name" not in states[0]
+    assert len(states[0]["provenance_lineage"]) == 1  # location and marker ops stamp the row once
 
 
 def test_stated_location_is_untouched():
@@ -77,6 +85,20 @@ def test_stated_location_is_untouched():
     ops, states = _audit_and_apply(payload)
     assert ops == []
     assert states[0]["subcellular_location"] == "cytoplasm" and MARKER not in states[0]
+
+
+def test_stage3_issues_ask_for_a_location_only_when_the_state_has_no_place_at_all():
+    payload = _payload(
+        [
+            {"name": "tissue only", "species": "Homo sapiens", "tissue": "liver"},
+            {"name": "cell type only", "species": "Homo sapiens", "cell_type": "hepatocyte"},
+            {"name": "nothing", "species": "Homo sapiens"},
+            {"name": "stated", "species": "Homo sapiens", "subcellular_location": "cytosol"},
+        ]
+    )
+    issues = gap_resolver._collect_stage3_issues(payload, max_items=50)
+    flagged = [i["name"] for i in issues if i["entity_type"] == "biological_state" and i.get("needs_subcellular_location")]
+    assert flagged == ["nothing"]
 
 
 def test_autostate_is_not_marked_in_the_payload_yet():
