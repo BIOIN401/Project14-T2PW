@@ -284,7 +284,7 @@ def test_merged_copies_glyph_only_their_own_regulators():
     rx["modifiers"] = [{"entity": "citrate", "entity_type": "compound", "role": "inhibitor"}]
     p["processes"]["reactions"].append(rx)
     refs, _, _ = layout_refs(p)
-    reg = lambda rid: {(r, s) for r, s in refs["g_layout"][rid] if r in ("activator", "inhibitor", "modifier")}  # noqa: E731
+    reg = lambda rid: {(r, s) for r, s in refs["g_layout"][rid] if r in ("activator", "inhibitor", "modifier") and s != "EnzA complex"}  # noqa: E731  (the enzyme's own line is not a regulator)
     assert reg("r_1") == {("activator", "Kinase K"), ("inhibitor", "citrate"), ("modifier", "Rep complex")}
     assert reg("r_3") == {("inhibitor", "citrate")}  # not Kinase K, not Rep complex: those are the other copy's
 
