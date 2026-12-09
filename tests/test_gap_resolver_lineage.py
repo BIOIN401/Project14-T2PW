@@ -421,6 +421,7 @@ def test_which_gaps_are_detected_and_how_they_resolve_is_unchanged(monkeypatch: 
         {
             "name": "AutoState_pseudomonas_putidacell",
             "subcellular_location": "cell",
+            "subcellular_location_is_default": True,  # OQ-12: the fallback "cell" is marked as a default
             "species": ORGANISM,
         },
     ]

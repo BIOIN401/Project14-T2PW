@@ -3184,6 +3184,10 @@ def resolve_gaps(
                     ),
                     None,
                 )
+                if created_state is not None and loc_lineage["origin"] == "inferred":
+                    # OQ-12 marker (same literal as audit_json_llm.DEFAULT_LOCATION_FIELD): the
+                    # compartment is this stage's default, not stated and not from a database.
+                    created_state["subcellular_location_is_default"] = True
                 _record_gap_lineage(
                     created_state,
                     origin="inferred",

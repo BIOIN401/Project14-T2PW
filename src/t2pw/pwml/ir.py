@@ -1377,6 +1377,22 @@ def _emit_canonicalization_preflight(ir: Dict[str, Any], report: Dict[str, Any])
     )
 
 
+def _states_with_export_location(states: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """OQ-12: PWML wants a subcellular location on every state; the payload no longer defaults one
+    onto a state that already has a tissue or cell type. Give it "cell" here, on a copy, export only."""
+
+    out: List[Dict[str, Any]] = []
+    for state in states:
+        if (
+            isinstance(state, dict)
+            and not any(_canonical(state.get(k)) for k in ("subcellular_location", "subcellular-location", "compartment", "compartment_canonical"))
+            and any(_canonical(state.get(k)) for k in ("tissue", "cell_type"))
+        ):
+            state = {**state, "subcellular_location": "cell"}
+        out.append(state)
+    return out
+
+
 def build_pwml_ir(
     payload: dict,
     *,
@@ -1441,9 +1457,9 @@ def build_pwml_ir(
         ("tissues", "tissues", "tis", ["pathbank_tissue_id", "pw_tissue_id", "pathwhiz_id"]),
     ]
     component_by_name: Dict[str, Dict[str, Dict[str, Any]]] = {}
-    raw_states_for_components = [
-        row for row in _safe_list(payload.get("biological_states")) if isinstance(row, dict)
-    ]
+    raw_states_for_components = _states_with_export_location(
+        [row for row in _safe_list(payload.get("biological_states")) if isinstance(row, dict)]
+    )
     for source_key, ir_key, prefix, db_keys in component_specs:
         component_rows = _hydrate_component_rows_from_biological_states(
             _safe_list(entities.get(source_key)),
@@ -1811,7 +1827,9 @@ def build_pwml_ir(
         )
         return None
 
-    raw_states = [row for row in _safe_list(payload.get("biological_states")) if isinstance(row, dict)]
+    raw_states = _states_with_export_location(
+        [row for row in _safe_list(payload.get("biological_states")) if isinstance(row, dict)]
+    )
     if not raw_states:
         report["generated_default_state"] = True
         context_exists = any(ir[key] for key in ["species", "subcellular_locations", "cell_types", "tissues"])

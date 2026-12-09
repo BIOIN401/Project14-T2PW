@@ -142,6 +142,37 @@ def _normalize_name(value: str) -> str:
     return re.sub(r"[^a-z0-9 ]+", "", cleaned)
 
 
+#: OQ-12 marker. ``True`` on a ``biological_states`` row means its ``subcellular_location`` is a
+#: default the pipeline wrote ("cell"), not a place the paper stated. Absent = the place is stated
+#: (or there is none). Same literal in gap_resolver.py and process_normalizer.py; the name holds
+#: "subcellular_location" so the 0.70 add threshold in apply_audit_patch._threshold_for_op covers it.
+DEFAULT_LOCATION_FIELD = "subcellular_location_is_default"
+
+
+def _state_place_from_context(state: Dict[str, Any], entities: Dict[str, Any]) -> Optional[List[Tuple[str, str, str]]]:
+    """How a state with no subcellular_location already says where it is, or None if it says nothing.
+
+    When its own name (trailing " state" removed) is a listed subcellular location, returns the one
+    ``(field, listed name, "state_name")`` op to add. Else ``[]`` when it carries a tissue, cell type
+    or compartment. Else the same op for a listed tissue its name matches.
+    """
+
+    base = _normalize_name(re.sub(r"\s+state\s*$", "", str(state.get("name") or ""), flags=re.IGNORECASE))
+
+    def named(bucket: str, field: str) -> Optional[List[Tuple[str, str, str]]]:
+        for row in _safe_list(entities.get(bucket)):
+            if base and isinstance(row, dict) and isinstance(row.get("name"), str) and _normalize_name(row["name"]) == base:
+                return [(field, row["name"].strip(), "state_name")]
+        return None
+
+    found = named("subcellular_locations", "subcellular_location")
+    if found:
+        return found
+    if any(isinstance(state.get(k), str) and state[k].strip() for k in ("tissue", "cell_type", "compartment", "compartment_canonical")):
+        return []
+    return named("tissues", "tissue")
+
+
 _COUNT_WORDS = {
     "one": 1,
     "two": 2,
@@ -1149,6 +1180,23 @@ def _deterministic_audit(payload: Dict[str, Any], *, locked_reaction_indices: Op
         states_by_name[name] = state
         subcell = (state.get("subcellular_location") or "").strip() if isinstance(state.get("subcellular_location"), str) else ""
         if not subcell:
+            # OQ-12: a state that already says where it is (tissue, cell type, compartment, or its own
+            # name) is not given the default "cell"; only a state that says nothing is, and it is marked.
+            states_place = _state_place_from_context(state, entities)
+            if states_place is not None:
+                for field, value, source in states_place:
+                    patch_ops.append(
+                        {
+                            "op": "add",
+                            "path": _join_pointer(["biological_states", sidx, field]),
+                            "value": value,
+                            "reason": f"State name '{name}' is the name of a listed {field.replace('_', ' ')}; place taken from its name.",
+                            "confidence": 0.9,
+                            "evidence": name,
+                            "source": source,
+                        }
+                    )
+                continue
             patch_ops.append(
                 {
                     "op": "add",
@@ -1157,6 +1205,17 @@ def _deterministic_audit(payload: Dict[str, Any], *, locked_reaction_indices: Op
                     "reason": "Missing subcellular_location; default compartment can be applied.",
                     "confidence": 0.7,
                     "evidence": json.dumps(state, ensure_ascii=False)[:200],
+                    "source": "deterministic",
+                }
+            )
+            patch_ops.append(
+                {
+                    "op": "add",
+                    "path": _join_pointer(["biological_states", sidx, DEFAULT_LOCATION_FIELD]),
+                    "value": True,
+                    "reason": "The subcellular_location just added is a default, not stated by the paper.",
+                    "confidence": 0.7,
+                    "evidence": name,
                     "source": "deterministic",
                 }
             )
