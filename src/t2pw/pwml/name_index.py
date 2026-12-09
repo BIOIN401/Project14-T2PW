@@ -46,17 +46,26 @@ def _hmdb_variants(value: Optional[str]) -> list[str]:
     return list(variants)
 
 
+def normalize_index_id(index_key: str, value: Any) -> Optional[str]:
+    """One spelling per identifier ("15956" == "CHEBI:15956", "HMDB30" == "HMDB0000030")."""
+    if index_key == "hmdb":
+        text = normalize_hmdb_id(value)
+        digits = text[4:].lstrip("0") if text else ""
+        return f"HMDB{digits.zfill(7)}" if digits else None
+    norm = {
+        "kegg": normalize_kegg_id,
+        "chebi": normalize_chebi_id,
+    }.get(index_key, normalize_empty)
+    return norm(value)
+
+
 def _record_carries(index_key: str, value: Any, entry: Dict[str, Any]) -> bool:
     """True when ``entry`` holds the identifier ``value`` that the ``index_key`` index led to it by."""
     have = entry.get(index_key)
     if index_key == "hmdb":
         want, got = set(_hmdb_variants(value)), set(_hmdb_variants(have))
         return bool(want & got)
-    norm = {
-        "kegg": normalize_kegg_id,
-        "chebi": normalize_chebi_id,
-    }.get(index_key, normalize_empty)
-    a, b = norm(value), norm(have)
+    a, b = normalize_index_id(index_key, value), normalize_index_id(index_key, have)
     return bool(a) and a == b
 
 
@@ -68,8 +77,6 @@ class PathwhizNameIndex:
         self._compounds = _safe_dict(self._data.get("compounds"))
         self._species = _safe_dict(self._data.get("species"))
         self._proteins = _safe_dict(self._data.get("proteins"))
-        #: lookups refused by the consistency guard (see ``compound_canonical``)
-        self.refusals: list[Dict[str, Any]] = []
 
     # ---- compounds -----------------------------------------------------
     def compound_canonical(
@@ -80,7 +87,13 @@ class PathwhizNameIndex:
         chebi: Any = None,
         pubchem: Any = None,
         drugbank: Any = None,
+        refusals: Optional[list] = None,
     ) -> Optional[Dict[str, Any]]:
+        """Canonical record for the first id that leads to a record carrying it.
+
+        ``refusals``: a list the caller passes in; each lookup the consistency guard
+        refused is appended to it (nothing is kept on this shared, cached object).
+        """
         by_id = _safe_dict(self._compounds.get("by_id"))
         if not by_id:
             return None
@@ -117,15 +130,16 @@ class PathwhizNameIndex:
             # self-contradicting data (ids are reused between source files); its
             # name must never be applied. Refuse, record the miss, try the next id.
             if not _record_carries(index_key, value, entry):
-                self.refusals.append(
-                    {
+                if refusals is not None:
+                    refusal = {
                         "index": index_key,
-                        "id_value": value,
+                        "id_value": normalize_index_id(index_key, value),
                         "record_id": _to_int(cid),
                         "record_name": name,
                         "reason": "record does not carry the identifier that led to it",
                     }
-                )
+                    if refusal not in refusals:  # "15956" / "CHEBI:15956" are one identifier
+                        refusals.append(refusal)
                 continue
             return {
                 "id": _to_int(cid),

@@ -53,9 +53,12 @@ IDS = {"hmdb_id": "HMDB0000030", "kegg_id": "C00120", "chebi_id": "CHEBI:15956"}
 
 def test_guard_refuses_a_contradictory_record_and_reports_it() -> None:
     index = PathwhizNameIndex(_data(BAD))
-    assert index.compound_canonical(hmdb="HMDB0000030", kegg="C00120", chebi="15956") is None
-    assert {r["index"] for r in index.refusals} == {"hmdb", "kegg", "chebi", "chebi"}
-    assert all(r["record_id"] == 7 and r["record_name"] == "Not Biotin" for r in index.refusals)
+    refusals: list = []
+    assert index.compound_canonical(hmdb="HMDB0000030", kegg="C00120", chebi="15956", refusals=refusals) is None
+    # one entry per refused identifier: "15956" and "CHEBI:15956" are the same one
+    assert sorted(r["index"] for r in refusals) == ["chebi", "hmdb", "kegg"]
+    assert all(r["record_id"] == 7 and r["record_name"] == "Not Biotin" for r in refusals)
+    assert not hasattr(index, "refusals"), "nothing accumulates on the shared index object"
 
 
 def test_guard_refuses_a_record_carrying_a_different_id() -> None:
@@ -68,10 +71,11 @@ def test_guard_refuses_a_record_carrying_a_different_id() -> None:
 
 def test_consistent_record_still_renames() -> None:
     index = PathwhizNameIndex(_data(GOOD))
-    hit = index.compound_canonical(hmdb="HMDB0000030")
+    refusals: list = []
+    hit = index.compound_canonical(hmdb="HMDB0000030", refusals=refusals)
     assert hit["name"] == "Biotin" and hit["matched_on"] == "hmdb"
-    assert index.compound_canonical(chebi="CHEBI:15956")["name"] == "Biotin"
-    assert index.refusals == []
+    assert index.compound_canonical(chebi="CHEBI:15956", refusals=refusals)["name"] == "Biotin"
+    assert refusals == []
 
 
 def test_resolver_does_not_rename_on_a_contradictory_record() -> None:
@@ -127,6 +131,32 @@ def test_builder_reports_a_reused_id_and_keeps_the_first_record(
     assert all(
         _carries("hmdb", v, db["compounds"]["by_id"][str(c)]) for v, c in db["compounds"]["hmdb"].items()
     )
+
+
+def test_prefreeze_files_one_refusal_per_identifier_and_still_renames_a_good_row() -> None:
+    """End to end through the fixed-point loop (several passes): no duplicate refusals."""
+    from t2pw.pwml.compound_resolution import NO_DB_RESOLVER
+    from t2pw.pwml.prefreeze_resolution import resolve_compounds_prefreeze
+
+    data = _data(BAD)
+    data["compounds"]["hmdb"]["HMDB0000059"] = 8
+    data["compounds"]["by_id"]["8"] = {"name": "Hydrogen Ion", "hmdb": "HMDB0000059", "kegg": "",
+                                       "chebi": "", "pubchem": "", "drugbank": ""}
+    payload = {"entities": {"compounds": [
+        {"name": "biotin", **IDS},
+        {"name": "H+", "hmdb_id": "HMDB0000059"},
+    ]}}
+    summary = resolve_compounds_prefreeze(
+        payload, db_resolver=NO_DB_RESOLVER, strict_db=False,
+        name_index=PathwhizNameIndex(data), report={},
+    )
+    assert [r["name"] for r in payload["entities"]["compounds"]] == ["biotin", "Hydrogen Ion"]
+    canon = summary["resolution_report"]["name_canonicalization"]
+    assert [e["to"] for e in canon["compounds"]] == ["Hydrogen Ion"]
+    refused = canon["compounds_refused"]
+    keys = [(e["name"], e["index"], e["id_value"], e["record_id"]) for e in refused]
+    assert sorted(keys) == sorted(set(keys)), "a refusal was filed more than once"
+    assert sorted(k[1] for k in keys) == ["chebi", "hmdb", "kegg"]
 
 
 if __name__ == "__main__":

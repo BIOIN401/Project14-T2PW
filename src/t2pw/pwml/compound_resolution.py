@@ -293,14 +293,16 @@ def _canonicalize_compound_offline(
     existing_db_row = row.get("db_row") if isinstance(row.get("db_row"), dict) else {}
     if _canonical(existing_db_row.get("name")):
         return  # live-DB resolution already canonicalized this compound
-    refusals = getattr(name_index, "refusals", None)
-    seen = len(refusals) if isinstance(refusals, list) else 0
-    hit = name_index.compound_canonical(**_compound_external_ids(row))
-    if isinstance(refusals, list) and len(refusals) > seen:
+    refusals: list = []
+    hit = name_index.compound_canonical(**_compound_external_ids(row), refusals=refusals)
+    if refusals:
         # The index refused a self-contradicting record: report it, never rename on it.
-        report.setdefault("name_canonicalization", {}).setdefault("compounds_refused", []).extend(
-            {"name": _canonical(row.get("name")), **refusal} for refusal in refusals[seen:]
-        )
+        # The pre-freeze fixed point re-runs this per row, so a refusal is filed once.
+        logged = report.setdefault("name_canonicalization", {}).setdefault("compounds_refused", [])
+        for refusal in refusals:
+            entry = {"name": _canonical(row.get("name")), **refusal}
+            if entry not in logged:
+                logged.append(entry)
     if not hit:
         return
     canonical = _canonical(hit.get("name"))
