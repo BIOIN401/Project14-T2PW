@@ -2594,7 +2594,10 @@ def pick_style(k):
 
 
 REG_KINDS = ("act", "inh", "assoc", "enz")
-REG_DEFAULT_MAX = 12  # D-OQ3: a pathway with this many regulation links or fewer draws them by default; more are hidden behind the toggle
+# D-OQ3. The rule the code applies, in one sentence: regulation is drawn by default when the number of links the toggle hides (every
+# REG_KINDS link: activation, inhibition, binds / acts on, enzyme interaction, and every reaction modifier, whatever its role) is
+# REG_DEFAULT_MAX or fewer, and hidden behind the toggle above that. (D-OQ3's text counts only activation and inhibition; see OQ-13 RESULT.)
+REG_DEFAULT_MAX = 12
 
 
 def hide_regulation(m):
@@ -2816,6 +2819,8 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
     W, H = layc["W"], layc["H"]
     attrs = f'data-style="{style}" data-tiers="{layc.get("tiers", 1)}" data-order="{layc.get("order", "")}" data-core="{W:.0f} {H:.0f}"'
     if layf:
+        # data-hidden = the keys the HIDING view leaves out, whichever view is shown first (data-reg-default says which that is);
+        # it does not mean "hidden by default". The selfcheck reads it; a consumer must read data-reg-default too.
         attrs += f' data-full="{layf["W"]:.0f} {layf["H"]:.0f}" data-hidden="{" ".join(hid["keys"])}" data-reg-default="{reg_default}"'
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" '
            f'role="img" aria-labelledby="{ident}-t" {attrs} onmouseover="{HOVER_JS}" onmouseleave="this.classList.remove(\'hl\')">\n'

@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from t2pw.pwml.ir import _norm  # the reference key the quarantine and the IR use
 from t2pw.vision import locations as L
+from t2pw.vision.diagram.render import KIND as DRAWN_TYPES  # the entity types the renderer draws (its own table, not a copy)
 
 # (payload bucket, entity_type, key prefix): the IR's entity order, which is also its tie-break for an unqualified name
 KINDS = (("compounds", "compound", "cmp"), ("proteins", "protein", "prot"), ("nucleic_acids", "nucleic_acid", "na"),
@@ -324,9 +325,10 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             if role not in ("catalyst", "enzyme") and (is_mod or role != ""):
                 role = role or "modifier"
                 e = resolve(name, "interaction", hint, make=False) if name else None
-                if e is None:
+                if e is None or e["entity_type"] not in DRAWN_TYPES:
                     report["modifiers_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": name, "role": role,
-                                                          "reason": "no entity of that name in the entity list" if name else "no name"})
+                                                          "reason": ("no entity of that name in the entity list" if name else "no name") if e is None
+                                                          else "entity type %s is not drawn" % e["entity_type"]})
                 elif not any((x["entity_type"], x["entity_key"], x["role"]) == (e["entity_type"], e["key"], role) for x in r["regulators"]):
                     r["regulators"].append(dict(ref(e), key="%s.m%d" % (r["key"], len(r["regulators"]) + 1), role=role,
                                                 evidence=_c(actor.get("evidence")) if isinstance(actor, dict) else ""))

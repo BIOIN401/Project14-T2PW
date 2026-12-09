@@ -207,3 +207,39 @@ def test_a_pathway_without_regulation_has_no_toggle_and_no_default_attribute():
     svg, m = drawn(dm)
     assert "data-reg-default" not in svg and m.full is None and m.reg_default == ""
     assert diagram.selfcheck(dm, svg)["ok"]
+
+
+# ---------------------------------------------------------------- review 1: the named list reaches the delivered SVG
+def metadata(svg):
+    import html
+    import json
+    return json.loads(html.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', svg, re.S).group(1)))
+
+
+def test_a_modifier_not_drawn_is_named_in_the_delivered_svg_metadata():
+    from t2pw.vision import generate as G
+    svg = G._drawing(payload(), "svg", {})  # the function the product serves its SVG from
+    (gone,) = metadata(svg)["modifiers_not_drawn"]
+    assert (gone["name"], gone["role"], gone["reaction"]) == ("Ghost protein", "activator", "alpha to beta")
+    assert gone["reason"] == "no entity of that name in the entity list"
+    assert "Ghost protein" in G._drawing(payload(), "html", {})
+
+
+def test_a_modifier_of_a_type_the_renderer_does_not_draw_is_named_with_its_type_not_lost():
+    from t2pw.vision import generate as G
+    p = payload()
+    p["entities"]["element_collections"] = [{"name": "ternary IFNLR1 complex"}]
+    p["processes"]["reactions"][1]["modifiers"] = [{"entity": "ternary IFNLR1 complex", "entity_type": "element_collection", "role": "activator"}]
+    dm, rep = from_payload(p, "T")
+    assert dm["processes"]["reactions"][1]["regulators"] == []
+    (ec,) = [x for x in rep["modifiers_not_drawn"] if x["name"] == "ternary IFNLR1 complex"]
+    assert ec["role"] == "activator" and ec["reaction"] == "beta to gamma" and "element_collection" in ec["reason"]
+    svg = G._drawing(p, "svg", {})
+    assert [x["reason"] for x in metadata(svg)["modifiers_not_drawn"] if x["name"] == "ternary IFNLR1 complex"] == ["entity type element_collection is not drawn"]
+    st, svg2, m, lay = diagram._draw(dm, "bands")
+    assert m.skipped == 0  # nothing a regulator names reaches the renderer's "no node" path any more
+
+
+def test_the_drawable_types_are_the_renderers_own_table():
+    from t2pw.vision import drawing_model as DM
+    assert DM.DRAWN_TYPES is R.KIND
