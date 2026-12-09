@@ -29,6 +29,13 @@
    "pathbank_name": "Molybdopterin",
    "verdict": "different",
    "reason": "VIS-19 eye audit: PathBank lists 'Molybdenum cofactor' and 'Moco' as synonyms of molybdopterin (MPT, the metal-free pterin ligand); the molybdenum cofactor is MPT with molybdenum bound (Mo-MPT), a different compound (the same kind of PathBank synonym error as menaquinone -> menadione). The stored corpus writes no id for Moco (corpus 11 / 118); without this row the full name would add 1491, a gain that cannot be confirmed."
+  },
+  {
+   "name": "inorganic phosphate",
+   "pathbank_compound_id": 1104,
+   "pathbank_name": "Phosphate",
+   "verdict": "same",
+   "reason": "OQ-14: 'inorganic phosphate (Pi)' is how papers spell out Pi; PathBank 1104 'Phosphate' lists Orthophosphate, PO4(3-) and 'Pi' among its names (data/pathbank_compound_names.json.gz), but not the qualifier 'inorganic', which no rule reaches. 1104 is the phosphate anion, the inorganic phosphate."
   }
  ]
 }

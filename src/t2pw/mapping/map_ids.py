@@ -7754,11 +7754,10 @@ def _apply_full_name(
     """VIS-19: judge an abbreviation's PathBank result by the full name the paper gives it. Returns the result to use
     and a note for ``mapping_meta.full_name``. Decisions:
     - ``confirmed``: the full name confirms the mapped id (``compound_confirm``): the result is unchanged;
-    - ``kept``: the abbreviation itself names the mapped id strongly (``compound_confirm.abbreviation_strength`` 2: the row's own
-      name or a reviewed row, NADPH 146: the result is unchanged, whatever the full name says (review round 1, F1:
-      Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine dinucleotide phosphate (NADPH)" gives
-      NADP's name); or 1, a PathBank synonym / curated short name, Pi 1104, ATP 414, when the full name picks no ONE other row
-      AND is related to the row's names, ``compound_confirm.full_name_related``: "inorganic phosphate" holds "phosphate");
+    - ``kept``: the abbreviation is the mapped row's own name or a reviewed row (``compound_confirm.abbreviation_strength`` 2,
+      NADPH 146): the result is unchanged, whatever the full name says (review round 1, F1: Schwartz-Hearst keeps the
+      shortest long form, so "reduced nicotinamide adenine dinucleotide phosphate (NADPH)" gives NADP's name). A known gap
+      (OQ-14 review 1): a row named by a bare symbol ("Pi", 109260) stays even when the full name names another row;
     - ``added`` / ``changed``: the full name names one PathBank row (``compound_confirm.full_name_choice`` over the
       abbreviation's own candidates and the full name's exact / synonym rows, or its fuzzy rows when those confirm none):
       that row is mapped ("glucose (Glu)" -> 77 D-Glucose, never 95 L-glutamate; "acyl carrier protein (ACP)" -> 104621);
@@ -7771,16 +7770,23 @@ def _apply_full_name(
       An API (ChEBI / KEGG / HMDB) result is judged on the names its own candidates carry (OQ-14), the same way.
       An id this pass cannot see (a database id whose row is not among the candidates) is left as it is (``not_checked``).
     A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
-    so do ids that disagree with the chosen row (``_clear_row_ids``)."""
+    so do ids that disagree with the chosen row (``_clear_row_ids``). A refused id is also filed under
+    ``mapping_meta.rejected_mapped_ids`` (OQ-14), where pre-freeze resolution's C-078 veto reads it."""
     from t2pw.mapping.compound_confirm import (
         abbreviation_strength,
         confirm_candidate,
         full_name_choice,
-        full_name_related,
         has_database_id,
     )
 
     record = {"name": full_name}
+
+    def reject(ids: Dict[str, Any]) -> None:
+        # OQ-14: file the refused ids where pre-freeze resolution looks (``_restored_refused_namespaces``, the name gate's
+        # own key), so a later lookup of the bare abbreviation cannot stamp the refused record back on the row
+        meta = row.setdefault("mapping_meta", {})
+        meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")),
+                                       **{str(k): str(v) for k, v in ids.items() if str(v or "").strip()}}
     cands = [c for c in _safe_list(result.get("candidates")) if isinstance(c, dict)]
     note: Dict[str, Any] = {
         "name": full_name,
@@ -7794,12 +7800,13 @@ def _apply_full_name(
         # OQ-14: an API result is judged like a database row, on the names its own candidates carry (it has no PathBank id)
         got = _safe_dict(result.get("mapped_ids"))
         named = [c for c in cands if str(got.get(c.get("database")) or "") == str(c.get("id") or "")]
-        if any(confirm_candidate(record, {"name": c.get("name")}) or full_name_related(full_name, c) for c in named):
+        if any(confirm_candidate(record, {"name": c.get("name")}) for c in named):
             return result, {**note, "decision": "confirmed"}
         new = {"status": "unmapped", "reason": "full_name_refused", "provider": result.get("provider"),
                "source": result.get("source"), "confidence": 0.0, "chosen_rule": "", "candidates": []}
         _with_resolution(new, "unresolved", issue="full_name_refused", order_step="full_name")
         _clear_row_ids(row, got, keep_equal=False)
+        reject(got)
         refused = {"ids": got, "names": [c.get("name") for c in named],
                    "reason": f"full name '{full_name}' does not confirm the API match for the abbreviation"}
         return new, {**note, "decision": "refused", "refused_candidate": refused}
@@ -7823,9 +7830,7 @@ def _apply_full_name(
         better = full_name_choice(full_name, pool + fuzzy)
         if better is not None and has_database_id(better):
             chosen = better
-    if strength and chosen is None and full_name_related(full_name, w):
-        return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row (OQ-14: or an unrelated full name)
-    kept = [c for c in cands if confirm_candidate(record, c)]
+    kept =[c for c in cands if confirm_candidate(record, c)]
     if chosen is not None:
         pid = int(chosen["pathbank_compound_id"])
         new = {
@@ -7863,6 +7868,7 @@ def _apply_full_name(
         _clear_row_ids(row, {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": chosen["pathbank_compound_id"],
                              "short_name": chosen.get("short_name")}, keep_equal=True)
     if decision == "refused" and w is not None:
+        reject({**_safe_dict(w.get("mapped_ids")), "pathbank_compound_id": w_id})
         why = confirm_candidate({"name": str(row.get("name") or "")}, w) or "no match"
         note["refused_candidate"] = {
             "pathbank_compound_id": w_id, "name": w.get("name"), "short_name": w.get("short_name"),
@@ -13002,8 +13008,8 @@ def map_payload(
         if full_name:
             compound["mapping_meta"]["query"]["full_name"] = full_name
             compound["mapping_meta"]["full_name"] = full_name_note
-        else:
-            compound["mapping_meta"].pop("full_name", None)
+        elif "refused_candidate" not in _safe_dict(compound["mapping_meta"].get("full_name")):
+            compound["mapping_meta"].pop("full_name", None)  # OQ-14: a refusal an earlier pass recorded outlives a rename
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:
             # Repair round 1, B3: a rerouted compound borrows like a protein, so it records

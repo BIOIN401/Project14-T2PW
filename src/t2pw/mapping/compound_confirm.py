@@ -270,29 +270,6 @@ def has_database_id(c: Dict[str, Any]) -> bool:
     return bool(_row_ids(c))
 
 
-def _words(value: Any) -> set:
-    text = str(value or "").casefold()
-    for letter, word in GREEK_LETTERS.items():
-        text = text.replace(letter, word)
-    return set(re.findall(r"[^\W_]+", text))
-
-
-def full_name_related(full_name: str, candidate: Dict[str, Any]) -> bool:
-    """OQ-14: the full name a paper gives an abbreviation and a candidate the abbreviation hit are the same compound seen
-    two ways, not two compounds: one of the candidate's names (its name, its synonyms) holds all the words of the full
-    name, or the full name holds all of its words, and those words include a whole word of 5 letters or more
-    ("inorganic phosphate" holds "phosphate": Pi stays; "dihydroartemisinic acid" and "dehydroascorbic acid" share only
-    "acid": DHAA goes; "artemisinin" is no word of "dihydroartemisinin (DHA)"). It is NOT a confirmation: it only lets a
-    synonym hit that the full name does not contradict stay, where the full name names no row to take its place."""
-    ours = _words(full_name)
-    for name in [candidate.get("name")] + split_synonyms(candidate.get("synonyms")):
-        theirs = _words(name)
-        small = ours if len(ours) <= len(theirs) else theirs
-        if small and (ours <= theirs or theirs <= ours) and any(len(w) >= 5 and w.isalpha() for w in small):
-            return True
-    return False
-
-
 def full_name_choice(full_name: str, candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
     """VIS-19: the one PathBank candidate the full name ``full_name`` names, or None. Only candidates this module
     confirms for the full name count; a non-curated row that shares a KEGG / ChEBI id with a curated one drops out (its
