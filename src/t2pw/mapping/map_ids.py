@@ -7755,23 +7755,28 @@ def _apply_full_name(
     and a note for ``mapping_meta.full_name``. Decisions:
     - ``confirmed``: the full name confirms the mapped id (``compound_confirm``): the result is unchanged;
     - ``kept``: the abbreviation itself names the mapped id strongly (``compound_confirm.abbreviation_strength`` 2: the row's own
-      name or a reviewed row, NADPH 146; or 1, a PathBank synonym / curated short name, Pi 1104, ATP 414, when the full name picks no ONE other row): the result is unchanged, whatever the full
-      name says (review round 1, F1: Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine
-      dinucleotide phosphate (NADPH)" gives NADP's name);
+      name or a reviewed row, NADPH 146: the result is unchanged, whatever the full name says (review round 1, F1:
+      Schwartz-Hearst keeps the shortest long form, so "reduced nicotinamide adenine dinucleotide phosphate (NADPH)" gives
+      NADP's name); or 1, a PathBank synonym / curated short name, Pi 1104, ATP 414, when the full name picks no ONE other row
+      AND is related to the row's names, ``compound_confirm.full_name_related``: "inorganic phosphate" holds "phosphate");
     - ``added`` / ``changed``: the full name names one PathBank row (``compound_confirm.full_name_choice`` over the
       abbreviation's own candidates and the full name's exact / synonym rows, or its fuzzy rows when those confirm none):
       that row is mapped ("glucose (Glu)" -> 77 D-Glucose, never 95 L-glutamate; "acyl carrier protein (ACP)" -> 104621);
     - ``refused``: the full name confirms OTHER rows but cannot choose one (a tie), and not the weak mapped id: no id,
       and only the candidates the full name confirms stay (the abbreviation's own agreement no longer counts);
-    - ``none``: nothing to judge, or the full name confirms no row at all (review round 1, F2: "inorganic phosphate (Pi)"
-      names no PathBank row; a long form that names nothing never takes an id away): the result is unchanged. An id this pass cannot see, or a
-      non-PathBank result, is left as it is (``not_checked``).
+    - ``none``: nothing to judge (no id was mapped), or the full name confirms no row at all and no id was mapped
+      (review round 1, F2: a long form that names nothing never gives an id): the result is unchanged. A mapped id the
+      full name does not confirm and the abbreviation does not name strongly is refused (OQ-14: "dihydroartemisinic acid
+      (DHAA)" never keeps dehydroascorbic acid, a PathBank synonym of DHAA): the note holds ``refused_candidate`` and why.
+      An API (ChEBI / KEGG / HMDB) result is judged on the names its own candidates carry (OQ-14), the same way.
+      An id this pass cannot see (a database id whose row is not among the candidates) is left as it is (``not_checked``).
     A refused or changed id comes off the row as well (an earlier pass or the enrichment may have written it there), and
     so do ids that disagree with the chosen row (``_clear_row_ids``)."""
     from t2pw.mapping.compound_confirm import (
         abbreviation_strength,
         confirm_candidate,
         full_name_choice,
+        full_name_related,
         has_database_id,
     )
 
@@ -7785,7 +7790,20 @@ def _apply_full_name(
     mapped = result.get("status") == "mapped"
     w_id = _to_positive_int(result.get("pathbank_compound_id")) if mapped else None
     w = next((c for c in cands if _to_positive_int(c.get("pathbank_compound_id")) == w_id), None) if w_id else None
-    if mapped and (w is None or str(result.get("source") or "") != "db"):
+    if mapped and str(result.get("source") or "") != "db":
+        # OQ-14: an API result is judged like a database row, on the names its own candidates carry (it has no PathBank id)
+        got = _safe_dict(result.get("mapped_ids"))
+        named = [c for c in cands if str(got.get(c.get("database")) or "") == str(c.get("id") or "")]
+        if any(confirm_candidate(record, {"name": c.get("name")}) or full_name_related(full_name, c) for c in named):
+            return result, {**note, "decision": "confirmed"}
+        new = {"status": "unmapped", "reason": "full_name_refused", "provider": result.get("provider"),
+               "source": result.get("source"), "confidence": 0.0, "chosen_rule": "", "candidates": []}
+        _with_resolution(new, "unresolved", issue="full_name_refused", order_step="full_name")
+        _clear_row_ids(row, got, keep_equal=False)
+        refused = {"ids": got, "names": [c.get("name") for c in named],
+                   "reason": f"full name '{full_name}' does not confirm the API match for the abbreviation"}
+        return new, {**note, "decision": "refused", "refused_candidate": refused}
+    if mapped and w is None:
         return result, {**note, "decision": "not_checked"}
     if w is not None and confirm_candidate(record, w):
         return result, {**note, "decision": "confirmed"}
@@ -7805,8 +7823,8 @@ def _apply_full_name(
         better = full_name_choice(full_name, pool + fuzzy)
         if better is not None and has_database_id(better):
             chosen = better
-    if strength and chosen is None:
-        return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row
+    if strength and chosen is None and full_name_related(full_name, w):
+        return result, {**note, "decision": "kept"}  # a synonym / curated short name is only overruled by ONE other row (OQ-14: or an unrelated full name)
     kept = [c for c in cands if confirm_candidate(record, c)]
     if chosen is not None:
         pid = int(chosen["pathbank_compound_id"])
@@ -7822,8 +7840,8 @@ def _apply_full_name(
         }
         _with_resolution(new, "matched", order_step="full_name")
         decision = "changed" if w_id else "added"
-    elif not any(confirm_candidate(record, c) for c in pool):
-        return result, {**note, "decision": "none"}
+    elif w is None and not any(confirm_candidate(record, c) for c in pool):
+        return result, {**note, "decision": "none"}  # OQ-14: only a result with no mapped id; a mapped id nothing confirms is refused below
     elif w_id or len(kept) < len(cands):
         new = {
             "status": "unmapped",
@@ -7844,6 +7862,12 @@ def _apply_full_name(
     if chosen is not None:
         _clear_row_ids(row, {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": chosen["pathbank_compound_id"],
                              "short_name": chosen.get("short_name")}, keep_equal=True)
+    if decision == "refused" and w is not None:
+        why = confirm_candidate({"name": str(row.get("name") or "")}, w) or "no match"
+        note["refused_candidate"] = {
+            "pathbank_compound_id": w_id, "name": w.get("name"), "short_name": w.get("short_name"),
+            "reason": f"the abbreviation matched it ({why}); the full name '{full_name}' does not confirm it",
+        }
     return new, {**note, "decision": decision}
 
 
