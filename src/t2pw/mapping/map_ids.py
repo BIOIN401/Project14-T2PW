@@ -7989,12 +7989,14 @@ def _map_complex_with_strategy(
     )
 
 
-def _reaction_actor_name_and_type(row: Any) -> Tuple[str, str, str]:
+def _reaction_actor_name_and_type(row: Any, default_role: str = "catalyst") -> Tuple[str, str, str]:
+    # ``default_role`` is what an actor with no stated role is taken to be: a reaction
+    # enzyme is a catalyst, a transport's transporter is a transporter (OQ-10).
     if isinstance(row, str):
-        return _canonical_name(row), "protein", "catalyst"
+        return _canonical_name(row), "protein", default_role
     if not isinstance(row, dict):
         return "", "", ""
-    role = _canonical_name(str(row.get("role") or "catalyst")).lower() or "catalyst"
+    role = _canonical_name(str(row.get("role") or default_role)).lower() or default_role
     for field, implied_type in [
         ("protein_complex", "protein_complex"),
         ("protein-complex", "protein_complex"),
@@ -10149,7 +10151,7 @@ def _apply_pathbank_unknown_enzyme_fallback(mapped: Dict[str, Any]) -> Dict[str,
         rewritten_transporters: List[Dict[str, Any]] = []
         for xidx, actor in enumerate(_safe_list(transport.get("transporters"))):
             actor_dict = actor if isinstance(actor, dict) else {"entity": actor}
-            name, actor_type, role = _reaction_actor_name_and_type(actor_dict)
+            name, actor_type, role = _reaction_actor_name_and_type(actor_dict, "transporter")
             pointer = f"/processes/transports/{tidx}/transporters/{xidx}"
             name_norm = _normalize_name(name)
             if not _usable_functional_name(name):
