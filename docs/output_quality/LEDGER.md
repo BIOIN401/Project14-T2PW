@@ -18,9 +18,9 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | merged | oq/OQ-02-stage-seam | f4f399ae | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0), closed at 8df82552; 3: APPROVE (8df82552), docs finding and nits open, owned by OQ-02b | merged as 84e889c9; boundary extended to `postpipeline.py` and `batch/driver.py::_add_common_artifacts` |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
 | OQ-11 | Name index: no id match to an empty record | A | Sonnet | | merged | oq/OQ-11-name-index | 3e06bb07 | 1: APPROVE with 1 should-fix + nits (47805d53); closed at 718beb81; 2: APPROVE (96e90925), one older nit left open | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change; merged as 1ad2cecc |
-| OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: CHANGES (2 blocking, 0fae29f4); fix round with the worker | boundary extended to `pwml/ir.py` (as is) and one line of `gap_resolver._collect_stage3_issues`; no marker on `__auto_state__`; merge HELD: the equivalence fixture must be recorded again (PO decision) |
+| OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | cbe59f12 | 1: CHANGES (2 blocking, 0fae29f4); fixed at cbe59f12; 2: running | boundary extended to `pwml/ir.py` (as is) and one line of `gap_resolver._collect_stage3_issues`; no marker on `__auto_state__`; merge HELD: the equivalence fixture must be recorded again (PO decision) |
 | OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); 2: CHANGES (1 blocking, 11dc6c73); fix round 3 with the worker | `vision/diagram/__init__.py` ruled necessary and harmless by review 1; boundary extended to `sbml_layout._one` and `render.geometry` in round 3 |
-| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: CHANGES (2 blocking, 361a5c70); fix list waits for a worker slot | cut from 7fc669f1, on top of OQ-10; `full_name_related` to be deleted |
+| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: CHANGES (2 blocking, 361a5c70); fix round with the worker | cut from 7fc669f1, on top of OQ-10; `full_name_related` to be deleted |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | reported, not reviewable yet | oq/OQ-30-extraction | edf70c9a | | LLM budget 0 of 12 used (no settings file in the worktree); equivalence 6/7/5 failed by design; merge HELD: both equivalence fixtures must be recorded again (PO decision) |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | dispatched | oq/OQ-40-rhea-anchoring | | | gate: zero wrong additions; cut from 84e889c9; brief corrected in the dispatch (ctx contract of the seam wins; no LLM call; no reference answers yet) |
 | OQ-02b | Seam follow-up: review-3 docs finding and nits | 0 | Sonnet | OQ-02 | dispatched | oq/OQ-02b-seam-followup | | | cut from 84e889c9; must merge before OQ-40 merges |
@@ -228,3 +228,12 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   (`map_ids.py:13006`); the RESULT doc is wrong about artemisinin id 40648 (it comes from the top-candidate fallback
   at `compound_resolution.py:123-141`, stamped `legacy_pathwhiz_id_unverified`, not from a kept fuzzy match). Fix
   list waits for a free worker slot (five code workers are running).
+- 2026-12-09 01:05 OQ-12 fix round reported: head `cbe59f12` (code `300387bd`), tree clean, diff inside the extended
+  boundary (`apply_audit_patch.py` +4 is in the brief's boundary). Log `OQ-12-r2`: new 10, lineage 14, focused 399,
+  golden 2/8/4/24, c052 13, second fixture 8 passed; equivalence still 1/5/2 failed, every remaining miss an LLM audit
+  request (the fixture question). The log ran on the dirty tree before the commit: review 2 has to establish that
+  the tested files are the committed ones. Fresh Opus review 2 dispatched. Merge stays held on the PO decision.
+- 2026-12-09 01:05 OQ-14 fix list sent to the worker: delete `full_name_related`; keep Pi through the existing
+  `confirm_candidate` machinery (PathBank synonyms), and only if that cannot reach it one reviewed row
+  ("inorganic phosphate", 1104) in `data/compound_confirmations.json` (boundary extended for that row); write
+  refused ids to `rejected_mapped_ids`; boundary extended to `map_ids.py:13006` if carrying the note is a few lines.
