@@ -62,19 +62,19 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
 - 2026-12-08 22:29 OQ-01 suite green on `3ee4a6a1`: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 456
   passed 1 skipped, web 85, every `EXIT_*=0`, `BW_EXIT=0`, 0 survivors. Checked in the log by the orchestrator.
   Merged into `oq/integration` as `915a42f9`. These counts are the track's baseline for every wave gate.
-- 2026-12-08 22:35 OQ-02 `38e6a899`: runner `OQ-02-f1` 491 focused passed, golden 2/8/4/24 passed. Opus review 1:
+- 2026-12-08 about 22:40 OQ-02 `38e6a899`: runner `OQ-02-f1` 491 focused passed, golden 2/8/4/24 passed. Opus review 1:
   CHANGES. Blocking: the idempotence helper checked each stage twice, not the list twice (reproduced on real
   biotin and urea_cycle payloads). Should-fix: the live ctx differs from the kit's; stage reports are never
   persisted; a resolver error wipes the whole final-payload layer. Sent back to the same worker; boundary
   extended to `service/postpipeline.py` (one call site) for the report.
-- 2026-12-08 22:40 OQ-12 dispatched from `ab1d9130`; OQ-11 dispatched from `ab1d9130`.
-- 2026-12-08 22:50 OQ-10 `e56294b5`: Opus review 1 APPROVE with three nits. Runner `OQ-10-f1`: 315 passed, 1 failed;
+- 2026-12-08 about 22:38 OQ-12 dispatched from `ab1d9130`; OQ-11 dispatched from `ab1d9130`.
+- 2026-12-08 about 22:45 OQ-10 `e56294b5`: Opus review 1 APPROVE with three nits. Runner `OQ-10-f1`: 315 passed, 1 failed;
   the failure (`test_stage2_mapping_boundary.py::test_compatibility_default_keeps_stage6_structural_cleanup`)
   fails identically on the base `ab1d9130`. Scout (read only): stale since `74d6ecb7` (ORCH-792), which made the
   pruner keep a protein a process names; not in any standing suite; open item, not this track's change.
-- 2026-12-08 23:05 OQ-10 nits 1 and 2 closed (`a012fba4`, `16968fb5`; new test file 4 passed); nit 3 is outside the
+- 2026-12-08 about 22:50 OQ-10 nits 1 and 2 closed (`a012fba4`, `16968fb5`; new test file 4 passed); nit 3 is outside the
   boundary and recorded in `results/OQ-10.md` as an open question. Merged into `oq/integration` as `7fc669f1`.
   OQ-14 cut from `7fc669f1` and dispatched.
-- 2026-12-08 23:05 OQ-02 round 2 at `f5718db0`: runner `OQ-02-f2` and a fresh Opus reviewer dispatched.
-- 2026-12-08 23:10 OQ-13 reported at `09e52d5d`: runner `OQ-13-f1` and Opus review 1 dispatched. Worker reports
+- 2026-12-08 about 22:51 OQ-02 round 2 at `f5718db0`: runner `OQ-02-f2` and a fresh Opus reviewer dispatched.
+- 2026-12-08 about 22:53 OQ-13 reported at `09e52d5d`: runner `OQ-13-f1` and Opus review 1 dispatched. Worker reports
   showcase crossings 29 to 40 (regulation links now drawn) and one edited existing assertion; reviewer decides.
