@@ -187,7 +187,7 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   brief given in the dispatch: the seam's ctx contract wins over brief lines 73-75 and 97; no LLM call in this task;
   the resolver must accept the stage's output on the four study runs; with no reference answers (OQ-00b blocked)
   every added participant is listed line by line in `evidence/OQ-40/additions.md` for the reviewer.
-- 2026-12-09 23:56 OQ-12 review 1 (Opus): CHANGES, verdict `evidence/OQ-12/review-1.md` on the branch. Blocking 1:
+- 2026-12-09 00:57 OQ-12 review 1 (Opus): CHANGES, verdict `evidence/OQ-12/review-1.md` on the branch. Blocking 1:
   `gap_resolver._collect_stage3_issues` now flags a state that has a tissue or a cell type but no location, which
   starts the enrichment agent where the base never called it (8 of the 11 replay misses). Blocking 2: after that fix
   3 replay misses remain (round-2 audit requests on the sour-taste fixture) and they follow from the brief's required
@@ -196,7 +196,7 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   assertion in `test_gap_resolver_lineage.py` accepted. Fix list sent to the worker; it must not re-record and must
   not edit an equivalence test, fixture or the harness, and reports the exact remaining red per file, including
   `test_equivalence_second_fixture.py`, which no one had run.
-- 2026-12-09 23:56 OQ-30 worker reported: head `edf70c9a` (code `79535e63`), 14 files, tree clean. Focused 422,
+- 2026-12-09 00:57 OQ-30 worker reported: head `edf70c9a` (code `79535e63`), 14 files, tree clean. Focused 422,
   SMOKE 511, golden 2/8/4/24, vision 456 + 1 skipped, web 85. NOT reviewable yet: (1) 0 of its LLM budget used, because
   its worktree has no settings file, so no before/after on a real model exists; (2) equivalence 6/7/5 FAILED of
   8/14/6, by three causes that are each the task's deliverable (new Stage 1 prompt; kept transporter role changes the
@@ -209,18 +209,18 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   reader (`Ref.from_raw` labels numbers "default"/"inferred", `sbml.py:669` wants "paper");
   `pathway_context.default_biological_state` and `mentioned_not_placed` have no reader;
   `stage_one_ensemble._REFERENCE_FIELDS` does not list the new keys.
-- 2026-12-09 23:56 DECISION NEEDED FROM THE PO, recorded in the status file: a live re-record of the two equivalence
+- 2026-12-09 00:57 DECISION NEEDED FROM THE PO, recorded in the status file: a live re-record of the two equivalence
   fixtures (`sour_taste_v2_strict.json.gz`, `farnesol_research.json.gz`; two full pipeline runs, about 45 LLM calls
   on the configured model). The rules allow LLM calls only where a brief says so (OQ-30 Stage 1 only, OQ-80 live
   runs), so the orchestrator does not start it. Until the answer: OQ-12 and OQ-30 are fixed, reviewed and held
   unmerged; no task is merged with red equivalence tests.
-- 2026-12-09 23:56 OQ-13 review 2 (Opus): CHANGES, verdict `evidence/OQ-13/review-2.md`. Both review-1 findings
+- 2026-12-09 00:57 OQ-13 review 2 (Opus): CHANGES, verdict `evidence/OQ-13/review-2.md`. Both review-1 findings
   resolved. New blocking finding: the regulation lines now drawn onto a step never reach the SBML layout
   (`sbml_layout._one` builds reference glyphs only from sub/prod/cat/xin/xout edges), so on urea r_12 and r_16 the
   drawing shows a line the SBML layout does not. Should-fix: `icls` reads "inactivator" as an activator. Also: the
   worker's round-2 log ran on a dirty tree before the commit. Fix round 3 sent to the worker with the boundary
   extended to `sbml_layout._one` and `render.geometry`; its last run must be on the last code commit.
-- 2026-12-09 23:56 OQ-14 review 1 (Opus): CHANGES, verdict `evidence/OQ-14/review-1.md`. Blocking 1: the worker's
+- 2026-12-09 00:57 OQ-14 review 1 (Opus): CHANGES, verdict `evidence/OQ-14/review-1.md`. Blocking 1: the worker's
   own addition `full_name_related` keeps 29 of 51 probed wrong-molecule pairs (carbamoyl phosphate -> Phosphate,
   acetyl coenzyme A -> Coenzyme A) and buys nothing on the four study runs: delete it. Blocking 2: a refusal never
   writes `rejected_mapped_ids`, so pre-freeze resolution restores the refused id for an abbreviation longer than
