@@ -1,0 +1,36 @@
+HEAD e56294b5680ae81a93df5873ffade8636d169df4
+ M docs/output_quality/results/OQ-10.md
+ M tests/test_oq_10_transporter_role.py
+?? docs/output_quality/evidence/OQ-10/review-1.md
+T2PW: C:\t\oq\OQ-10\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 3.00s
+EXIT=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq10-t2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-10/only.sh oq10-t2
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 103440 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 3.75 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  103460:bash.exe, 103632:bash.exe, 103652:git.exe, 80936:python.exe, 101588:python.exe, 103820:bash.exe
+descendants terminated  : 6  80936, 101588, 103460, 103632, 103652, 103820
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq10-t2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq10-t2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
