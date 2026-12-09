@@ -1,0 +1,12 @@
+#!/bin/bash
+# inner step of oq.sh (runs inside the queue wrapper): the checks, the PNGs, the summary. usage: oq_inner.sh <tree> <label> <runs-file>
+set -e
+TREE=$1; LABEL=$2; RUNS=$3
+OUT=C:/t/vis-runs/out/oq/$LABEL
+export PYTHONPATH=$TREE/src T2PW_OFFLINE_CURATOR=1
+MAIN=C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW
+RC=0
+$MAIN/.venv/Scripts/python.exe -I C:/t/vis-runs/oqkit/oq_run.py "$TREE" "$LABEL" "$RUNS" || RC=$?   # a pathway that fails has its error.txt; the rest still get PNGs and the table
+C:/t/e2e3-venv/Scripts/python.exe C:/t/vis-runs/oqkit/oq_shoot.py "$OUT" || echo "PNG step failed (the SVGs are in place)"
+$MAIN/.venv/Scripts/python.exe C:/t/vis-runs/oqkit/oq_summary.py "$LABEL" > /dev/null
+exit $RC
