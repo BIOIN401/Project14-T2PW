@@ -1,0 +1,31 @@
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 39.17s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq02-b-g2
+command                 : env PYTHONPATH=C:/t/oq/OQ-02/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-02/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-02 --pin-verdict C:/t/vis-runs/logs/oq/oq02-b-g2.pin.json -q --basetemp=C:/t/bt/oq02-b-g2 C:/t/oq/OQ-02/tests/test_c011_freeze_seam_golden_equivalence.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 83264 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 39.88 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 23  83236:python.exe, 83232:python.exe, 83584:git.exe, 83640:git.exe, 78832:git.exe, 83104:git.exe, 79744:python.exe, 80808:python.exe, 80764:python.exe, 54408:python.exe, 83124:git.exe, 84176:python.exe, 84196:python.exe, 84248:python.exe, 84268:python.exe, 84288:python.exe, 84308:python.exe, 84332:python.exe, 84352:python.exe, 84372:python.exe, 84392:python.exe, 84412:python.exe, 84432:python.exe
+descendants terminated  : 23  54408, 78832, 79744, 80764, 80808, 83104, 83124, 83232, 83236, 83584, 83640, 84176, 84196, 84248, 84268, 84288, 84308, 84332, 84352, 84372, 84392, 84412, 84432
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq02-b-g2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq02-b-g2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
