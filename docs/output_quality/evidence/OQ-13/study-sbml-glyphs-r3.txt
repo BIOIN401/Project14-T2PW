@@ -1,0 +1,15 @@
+        reg = lambda rid: {(r, s) for r, s in refs["g_layout"][rid] if r in ("activator", "inhibitor", "modifier")}  # noqa: E731
+biotin reactions 13 modifier refs 9
+  g_layout reaction glyphs 13 without [] modifier refs drawn without glyph {}
+irinotecan reactions 14 modifier refs 13
+  g_layout reaction glyphs 14 without [] modifier refs drawn without glyph {}
+  g2_layout reaction glyphs 14 without [] modifier refs drawn without glyph {}
+urea_cycle reactions 27 modifier refs 28
+  g_layout reaction glyphs 27 without [] modifier refs drawn without glyph {}
+    r_12 modifiers ['Carbamoyl-phosphate synthase [ammonia], mitochondrial', 'SIRT5 complex'] glyph refs ['activator:SIRT5 complex', 'modifier:Carbamoyl-phosphate synthase [ammonia], mitochondrial']
+    r_16 modifiers ['Arginase-1', 'galectin-12 complex'] glyph refs ['inhibitor:galectin-12 complex', 'modifier:Arginase-1']
+  g2_layout reaction glyphs 27 without [] modifier refs drawn without glyph {}
+    r_12 modifiers ['Carbamoyl-phosphate synthase [ammonia], mitochondrial', 'SIRT5 complex'] glyph refs ['modifier:Carbamoyl-phosphate synthase [ammonia], mitochondrial']
+    r_16 modifiers ['Arginase-1', 'galectin-12 complex'] glyph refs ['modifier:Arginase-1']
+artemisinin reactions 12 modifier refs 15
+  g_layout reaction glyphs 12 without [] modifier refs drawn without glyph {}
