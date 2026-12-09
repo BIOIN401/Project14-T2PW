@@ -339,6 +339,16 @@ def maybe_apply_final_id_fill(payload: Dict[str, Any], pathway_context: Any = No
             "pathway_name": str(ctx.get("pathway_name") or ""), "organism": fill_meta(pathway_context, state).get("organism") or ""})
     except Exception as exc:
         report["evidence"] = {"error": f"{type(exc).__name__}: {exc}"}
+    # OQ-02: the new payload stages (final_payload_stages.STAGES), after every step above, so the evidence checks never see
+    # database-added participants as unsupported paper claims; fails open per stage; {} while STAGES is empty or the flag is off.
+    try:
+        from t2pw.service.final_payload_stages import apply_output_stages
+        report["output_stages"] = apply_output_stages(payload, {
+            "fetcher": shared.get("fetcher"), "cache": kw.get("cache"), "today": kw.get("today"),
+            "paper_text": _paper_kw(state).get("paper_text"), "chat_fn": chat_fn,
+            "offline": (os.getenv("T2PW_OFFLINE_CURATOR") or "").strip().lower() in {"1", "true", "yes", "on", "y", "t"}})
+    except Exception as exc:
+        report["output_stages"] = {"error": f"{type(exc).__name__}: {exc}"}
     return report
 
 
