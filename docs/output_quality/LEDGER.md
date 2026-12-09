@@ -13,15 +13,15 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | ID | Task | Wave | Model | Depends on | State | Branch | Head | Review | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
-| OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | in review | oq/OQ-00a-check-kit | 49deec4d | 1: CHANGES (3 blocking); fix list to send | kit at `C:/t/vis-runs/oqkit/`; `oq-base` output at `C:/t/vis-runs/out/oq/oq-base/` |
+| OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | in review | oq/OQ-00a-check-kit | 49deec4d | 1: CHANGES (3 blocking); fix round with the worker | kit at `C:/t/vis-runs/oqkit/`; `oq-base` output at `C:/t/vis-runs/out/oq/oq-base/` |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
 | OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | merged | oq/OQ-02-stage-seam | f4f399ae | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0), closed at 8df82552; 3: APPROVE (8df82552), docs finding and nits open, owned by OQ-02b | merged as 84e889c9; boundary extended to `postpipeline.py` and `batch/driver.py::_add_common_artifacts` |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
 | OQ-11 | Name index: no id match to an empty record | A | Sonnet | | merged | oq/OQ-11-name-index | 3e06bb07 | 1: APPROVE with 1 should-fix + nits (47805d53); closed at 718beb81; 2: APPROVE (96e90925), one older nit left open | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change; merged as 1ad2cecc |
-| OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: interrupted by the usage limit; runner: equivalence FAILS (1/5/2 failed) | partly done: no marker on `__auto_state__` (golden-seam c011 would fail); touched `pwml/ir.py` outside the brief; one existing assertion edited |
-| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); fixed at 11dc6c73; 2: running | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
-| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: running | cut from 7fc669f1, on top of OQ-10; one deliberate deviation from the brief (`full_name_related`) for the reviewer to rule on |
-| OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
+| OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: CHANGES (2 blocking, 0fae29f4); fix round with the worker | boundary extended to `pwml/ir.py` (as is) and one line of `gap_resolver._collect_stage3_issues`; no marker on `__auto_state__`; merge HELD: the equivalence fixture must be recorded again (PO decision) |
+| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); 2: CHANGES (1 blocking, 11dc6c73); fix round 3 with the worker | `vision/diagram/__init__.py` ruled necessary and harmless by review 1; boundary extended to `sbml_layout._one` and `render.geometry` in round 3 |
+| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: CHANGES (2 blocking, 361a5c70); fix list waits for a worker slot | cut from 7fc669f1, on top of OQ-10; `full_name_related` to be deleted |
+| OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | reported, not reviewable yet | oq/OQ-30-extraction | edf70c9a | | LLM budget 0 of 12 used (no settings file in the worktree); equivalence 6/7/5 failed by design; merge HELD: both equivalence fixtures must be recorded again (PO decision) |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | dispatched | oq/OQ-40-rhea-anchoring | | | gate: zero wrong additions; cut from 84e889c9; brief corrected in the dispatch (ctx contract of the seam wins; no LLM call; no reference answers yet) |
 | OQ-02b | Seam follow-up: review-3 docs finding and nits | 0 | Sonnet | OQ-02 | dispatched | oq/OQ-02b-seam-followup | | | cut from 84e889c9; must merge before OQ-40 merges |
 | OQ-41 | Consolidate duplicate and lumped steps | B | Sonnet | OQ-40 | planned | | | | |
@@ -187,3 +187,44 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   brief given in the dispatch: the seam's ctx contract wins over brief lines 73-75 and 97; no LLM call in this task;
   the resolver must accept the stage's output on the four study runs; with no reference answers (OQ-00b blocked)
   every added participant is listed line by line in `evidence/OQ-40/additions.md` for the reviewer.
+- 2026-12-09 23:56 OQ-12 review 1 (Opus): CHANGES, verdict `evidence/OQ-12/review-1.md` on the branch. Blocking 1:
+  `gap_resolver._collect_stage3_issues` now flags a state that has a tissue or a cell type but no location, which
+  starts the enrichment agent where the base never called it (8 of the 11 replay misses). Blocking 2: after that fix
+  3 replay misses remain (round-2 audit requests on the sour-taste fixture) and they follow from the brief's required
+  behaviour itself, so no code change can keep the recorded requests; the fixture has to be recorded again.
+  Rulings: `pwml/ir.py` change accepted (boundary extended); no marker on `__auto_state__` (option b); the edited
+  assertion in `test_gap_resolver_lineage.py` accepted. Fix list sent to the worker; it must not re-record and must
+  not edit an equivalence test, fixture or the harness, and reports the exact remaining red per file, including
+  `test_equivalence_second_fixture.py`, which no one had run.
+- 2026-12-09 23:56 OQ-30 worker reported: head `edf70c9a` (code `79535e63`), 14 files, tree clean. Focused 422,
+  SMOKE 511, golden 2/8/4/24, vision 456 + 1 skipped, web 85. NOT reviewable yet: (1) 0 of its LLM budget used, because
+  its worktree has no settings file, so no before/after on a real model exists; (2) equivalence 6/7/5 FAILED of
+  8/14/6, by three causes that are each the task's deliverable (new Stage 1 prompt; kept transporter role changes the
+  Stage 2 request; farnesol is one chunk now, was two). An offline re-key is not sound for it: every later request
+  embeds the new Stage 1 answer. Both fixtures need a live recording (about 19 + 26 LLM calls plus HTTP and DB).
+  Two existing tests edited outside the boundary (prompt pin, `SNAPSHOT["CHUNK_SIZE"]`), both listed with old and
+  new assertion. Fields no later stage reads yet, to carry into later dispatches: `reversible` is in the duplicate
+  signature of `final_payload_merge._merge_reactions` (line 545; sequence with OQ-41) and missing from
+  `clean_model/model.py::Reaction.KEYS` (so `sbml.py::_direction` never sees it); `stated_stoichiometry` has no
+  reader (`Ref.from_raw` labels numbers "default"/"inferred", `sbml.py:669` wants "paper");
+  `pathway_context.default_biological_state` and `mentioned_not_placed` have no reader;
+  `stage_one_ensemble._REFERENCE_FIELDS` does not list the new keys.
+- 2026-12-09 23:56 DECISION NEEDED FROM THE PO, recorded in the status file: a live re-record of the two equivalence
+  fixtures (`sour_taste_v2_strict.json.gz`, `farnesol_research.json.gz`; two full pipeline runs, about 45 LLM calls
+  on the configured model). The rules allow LLM calls only where a brief says so (OQ-30 Stage 1 only, OQ-80 live
+  runs), so the orchestrator does not start it. Until the answer: OQ-12 and OQ-30 are fixed, reviewed and held
+  unmerged; no task is merged with red equivalence tests.
+- 2026-12-09 23:56 OQ-13 review 2 (Opus): CHANGES, verdict `evidence/OQ-13/review-2.md`. Both review-1 findings
+  resolved. New blocking finding: the regulation lines now drawn onto a step never reach the SBML layout
+  (`sbml_layout._one` builds reference glyphs only from sub/prod/cat/xin/xout edges), so on urea r_12 and r_16 the
+  drawing shows a line the SBML layout does not. Should-fix: `icls` reads "inactivator" as an activator. Also: the
+  worker's round-2 log ran on a dirty tree before the commit. Fix round 3 sent to the worker with the boundary
+  extended to `sbml_layout._one` and `render.geometry`; its last run must be on the last code commit.
+- 2026-12-09 23:56 OQ-14 review 1 (Opus): CHANGES, verdict `evidence/OQ-14/review-1.md`. Blocking 1: the worker's
+  own addition `full_name_related` keeps 29 of 51 probed wrong-molecule pairs (carbamoyl phosphate -> Phosphate,
+  acetyl coenzyme A -> Coenzyme A) and buys nothing on the four study runs: delete it. Blocking 2: a refusal never
+  writes `rejected_mapped_ids`, so pre-freeze resolution restores the refused id for an abbreviation longer than
+  four characters. Should-fix: the strength-2 gap stated and pinned; the refusal note lost on rename
+  (`map_ids.py:13006`); the RESULT doc is wrong about artemisinin id 40648 (it comes from the top-candidate fallback
+  at `compound_resolution.py:123-141`, stamped `legacy_pathwhiz_id_unverified`, not from a kept fuzzy match). Fix
+  list waits for a free worker slot (five code workers are running).
