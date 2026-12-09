@@ -320,7 +320,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         # OQ-13: a modifier that is not a catalyst is a regulator of the step (the renderer draws an activator / inhibitor as a
         # regulation link onto it, any other role as a labelled modifier). A modifier with no role is a plain "modifier".
         # One that names nothing in the entity list is listed in report["modifiers_not_drawn"], never invented.
-        for actor, is_mod in [(a, False) for a in _list(raw.get("enzymes"))] + [(m, True) for m in _list(raw.get("modifiers")) if isinstance(m, dict)]:
+        for actor, is_mod in [(a, False) for a in _list(raw.get("enzymes"))] + [(m, True) for m in _list(raw.get("modifiers"))]:  # a bare string is a name; anything else is listed as nameless
             name, hint, role = _actor(actor)
             if role not in ("catalyst", "enzyme") and (is_mod or role != ""):
                 role = role or "modifier"

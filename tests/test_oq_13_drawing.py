@@ -243,3 +243,70 @@ def test_a_modifier_of_a_type_the_renderer_does_not_draw_is_named_with_its_type_
 def test_the_drawable_types_are_the_renderers_own_table():
     from t2pw.vision import drawing_model as DM
     assert DM.DRAWN_TYPES is R.KIND
+
+
+# ---------------------------------------------------------------- review 2: the regulation lines reach the SBML layout
+def layout_refs(p):
+    """{layout id: {reaction id: [(glyph role, species name)]}} and {layout id: set of species names with a species glyph}, of the served SBML."""
+    from t2pw.clean_model.builder import build_from_payload
+    from t2pw.clean_model.export.sbml import sbml_text
+    dm, _ = from_payload(p, "T")
+    root = ET.fromstring(sbml_text(build_from_payload(p, {}, None), layout=diagram.drawing_geometry(dm)))
+    S, L = "http://www.sbml.org/sbml/level3/version2/core", "http://www.sbml.org/sbml/level3/version1/layout/version1"
+    name = {s.get("id"): s.get("name") for s in root.iter("{%s}species" % S)}
+    mods = {r.get("id"): {name[m.get("species")] for m in r.iter("{%s}modifierSpeciesReference" % S)} for r in root.iter("{%s}reaction" % S)}
+    refs, drawn_sp = {}, {}
+    for lay in root.iter("{%s}layout" % L):
+        sg = {g.get("{%s}id" % L): name[g.get("{%s}species" % L)] for g in lay.iter("{%s}speciesGlyph" % L)}
+        drawn_sp[lay.get("{%s}id" % L)] = set(sg.values())
+        refs[lay.get("{%s}id" % L)] = {rg.get("{%s}reaction" % L): [(x.get("{%s}role" % L), sg[x.get("{%s}speciesGlyph" % L)]) for x in rg.iter("{%s}speciesReferenceGlyph" % L)]
+                                       for rg in lay.iter("{%s}reactionGlyph" % L)}
+    return refs, drawn_sp, mods
+
+
+def test_every_modifier_drawn_in_a_layout_has_a_species_reference_glyph_from_its_reaction():
+    refs, drawn_sp, mods = layout_refs(payload())
+    assert mods["r_1"] >= {"Kinase K", "citrate", "Rep complex", "EnzA complex"}
+    first, second = refs["g_layout"]["r_1"], refs["g2_layout"]["r_1"]
+    assert {("activator", "Kinase K"), ("inhibitor", "citrate"), ("modifier", "Rep complex")} <= set(first)
+    for lay, got in (("g_layout", first), ("g2_layout", second)):
+        for sp in (mods["r_1"] & drawn_sp[lay]) - {"Ghost protein"}:  # a species the layout draws has its line from the reaction (Ghost is only in the "not drawn" strip)
+            assert sp in {s for _, s in got}, (lay, sp)
+    # the second layout is the view without the regulation lines: it draws none of the three, so it has no glyph for them (consistent, not lost)
+    assert not ({"Kinase K", "citrate", "Rep complex"} & drawn_sp["g2_layout"])
+    assert "Ghost protein" not in {s for lay in refs.values() for rl in lay.values() for _, s in rl}  # never drawn, so no line to it
+
+
+def test_merged_copies_glyph_only_their_own_regulators():
+    p = payload()
+    rx = copy.deepcopy(p["processes"]["reactions"][0])
+    rx["name"] = "alpha to beta again"
+    rx["modifiers"] = [{"entity": "citrate", "entity_type": "compound", "role": "inhibitor"}]
+    p["processes"]["reactions"].append(rx)
+    refs, _, _ = layout_refs(p)
+    reg = lambda rid: {(r, s) for r, s in refs["g_layout"][rid] if r in ("activator", "inhibitor", "modifier")}  # noqa: E731
+    assert reg("r_1") == {("activator", "Kinase K"), ("inhibitor", "citrate"), ("modifier", "Rep complex")}
+    assert reg("r_3") == {("inhibitor", "citrate")}  # not Kinase K, not Rep complex: those are the other copy's
+
+
+# ---------------------------------------------------------------- review 2: negative role words, nameless modifiers
+def test_inactivators_are_drawn_as_inhibitions_not_activations():
+    for word in ("inactivator", "deactivator", "inactivates", "Inactivation"):
+        assert R.icls(word) == "inh", word
+    assert [R.icls(w) for w in ("activator", "activates", "inducer", "stimulator")] == ["act"] * 4
+    p = payload()
+    p["processes"]["reactions"][1]["modifiers"] = [{"entity": "Kinase K", "entity_type": "protein", "role": "activator"},
+                                                   {"entity": "Kinase K", "entity_type": "protein", "role": "inactivator"}]
+    dm, _ = from_payload(p, "T")
+    svg, _ = drawn(dm)
+    cls = {e.get("data-ik"): {c for c in (e.get("class") or "").split() if c in ("act", "inh")} for e in edges(svg) if e.get("data-ik", "").startswith("rxn_2")}
+    assert cls == {"rxn_2.m1": {"act"}, "rxn_2.m2": {"inh"}}
+    assert diagram.selfcheck(dm, svg)["ok"]
+
+
+def test_a_modifier_written_as_a_bare_string_is_drawn_or_named():
+    p = payload()
+    p["processes"]["reactions"][1]["modifiers"] = ["Kinase K", "Nobody", 7]
+    dm, rep = from_payload(p, "T")
+    assert [(g["entity_key"], g["role"]) for g in dm["processes"]["reactions"][1]["regulators"]] == [("prot_2", "modifier")]
+    assert [(x["name"], x["reaction"]) for x in rep["modifiers_not_drawn"] if x["reaction"] == "beta to gamma"] == [("Nobody", "beta to gamma"), ("", "beta to gamma")]

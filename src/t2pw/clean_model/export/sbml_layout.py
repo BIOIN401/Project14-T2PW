@@ -9,7 +9,8 @@ Ids. A species glyph points at the exporter's species id for one (entity, compar
 participants, else by name. Several glyphs may point at one species (side-molecule and enzyme copies are separate drawn nodes), and a node
 may carry two glyphs when the SBML kept two species for what the drawing draws once (a spelling the SBML builder does not resolve). A
 reaction glyph points at ``r_<payload index + 1>`` / ``t_<...>``; identical steps the drawing merged into one junction each get a reaction
-glyph on that junction. Compartment glyphs are the drawn place boxes; a compartment the drawing draws no box for (spine style, or a tissue
+glyph on that junction. A regulator the drawing draws onto a step (activator, inhibitor or other modifier line) gets a species reference glyph
+from that step's reaction glyph, in the layout whose view draws it; each merged member glyphs only its own regulators. Compartment glyphs are the drawn place boxes; a compartment the drawing draws no box for (spine style, or a tissue
 or cell type that holds no molecule) gets the box around its molecules, else around its nested compartments, else the canvas
 (``exporter.layout_stats`` counts each). Interactions have no SBML core object and so no glyph (the SBML lists them in its annotation).
 Glyph ids start with ``g_``; the Render information is one local ``renderInformation`` whose styles follow the drawing's palette by role.
@@ -28,6 +29,7 @@ LAYOUT_NS = "http://www.sbml.org/sbml/level3/version1/layout/version1"
 RENDER_NS = "http://www.sbml.org/sbml/level3/version1/render/version1"
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 PAD = 12.0  # around the molecules / nested compartments of a compartment the drawing gives no box
+MOD_ROLES = ("modifier", "activator", "inhibitor")  # layout roles of a modifier's line; all are styled as the catalyst line
 KIND_ROLE = {"compound": "compound", "protein": "protein", "complex": "complex", "nucleic": "nucleic"}
 
 
@@ -136,6 +138,8 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
             by_j[(e["b"], e["kind"])].append(dict(e, node=e["a"], j=e["b"]))
         elif e["kind"] in ("prod", "xout"):
             by_j[(e["a"], e["kind"])].append(dict(e, node=e["b"], j=e["a"]))
+        elif e["kind"] in ("act", "inh", "assoc") and nodes[e["b"]]["kind"] == "junction":  # OQ-13: a regulator drawn onto a step
+            by_j[(e["b"], "reg")].append(dict(e, node=e["a"], j=e["b"]))
 
     def pair(refs: List[List[str]], written: List[Dict[str, Any]]) -> List[Tuple[List[str], Optional[Dict[str, Any]]]]:
         if len(refs) == len(written):  # the drawing and the SBML list the same participants, in the data's order
@@ -198,6 +202,14 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
                         s = by_name(nodes[e["node"]], rec["mods"])
                         if s is not None:
                             refs.append(("modifier", e, s))
+                        else:
+                            stats["unmatched_refs"] += 1
+                # a regulator the data states for this member, when this view draws it (the view without the links draws none: no glyph)
+                for ref in mem.get("reg", []):
+                    for e in [e for e in by_j.get((j, "reg"), []) if same(nodes[e["node"]], ref) and e["kind"] == ref[3]][:1]:
+                        s = by_name(nodes[e["node"]], rec["mods"])
+                        if s is not None:
+                            refs.append(({"act": "activator", "inh": "inhibitor"}.get(ref[3], "modifier"), e, s))
                         else:
                             stats["unmatched_refs"] += 1
             for _role, e, s in refs:
@@ -309,12 +321,12 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
         srgs = []
         for role, e, s in rg["refs"]:
             nref += 1
-            by_role["catalyst" if role == "modifier" else role].append(P + "x_%d" % nref)
+            by_role["catalyst" if role in MOD_ROLES else role].append(P + "x_%d" % nref)
             pts = e["pts"] or [[nodes[e["a"]]["x"] + nodes[e["a"]]["w"] / 2, nodes[e["a"]]["y"] + nodes[e["a"]]["h"] / 2],
                                [nodes[e["b"]]["x"] + nodes[e["b"]]["w"] / 2, nodes[e["b"]]["y"] + nodes[e["b"]]["h"] / 2]]
             srgs.append(El("layout:speciesReferenceGlyph", {
                 "layout:id": P + "x_%d" % nref, "layout:speciesGlyph": sg[(e["node"], s["id"])],
-                "layout:role": role, "render:objectRole": "catalyst" if role == "modifier" else role}, [curve(pts)]))
+                "layout:role": role, "render:objectRole": "catalyst" if role in MOD_ROLES else role}, [curve(pts)]))
         rgs.append(El("layout:reactionGlyph", {"layout:id": rg["id"], "layout:reaction": rg["reaction"], "render:objectRole": jn["jkind"]},
                       [_box(b), _lst("layout:listOfSpeciesReferenceGlyphs", srgs)]))
         text_glyph(rg["id"], jn["label"], b)

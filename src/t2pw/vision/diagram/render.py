@@ -104,7 +104,7 @@ def comp_role(name, auto=False):
 
 def icls(t):
     t = (t or "").lower()
-    if any(k in t for k in ("inhibit", "repress", "downregul", "suppress")):
+    if any(k in t for k in ("inhibit", "repress", "downregul", "suppress", "inactivat", "deactivat")):  # before "activat", which these contain
         return "inh"
     if any(k in t for k in ("activat", "stimulat", "upregul", "induc")):
         return "act"
@@ -2847,7 +2847,10 @@ def geometry(m, lay):
             if n.jkind == "reaction":
                 d["members"] = [dict(payload_index=r.get("payload_index"), left=[[x["entity_type"], x["entity_key"]] for x in r["left"]],
                                      right=[[x["entity_type"], x["entity_key"]] for x in r["right"]],
-                                     enz=[[x["entity_type"], x["entity_key"]] for x in r.get("enzymes", [])]) for r in n.merged]
+                                     enz=[[x["entity_type"], x["entity_key"]] for x in r.get("enzymes", [])],
+                                     # OQ-13: what the data states regulates this step, with the class its line is drawn in (act / inh / assoc)
+                                     reg=[[x["entity_type"], x["entity_key"], x["role"], icls(x["role"]) if icls(x["role"]) in ("act", "inh") else "assoc"]
+                                          for x in r.get("regulators", [])]) for r in n.merged]
             else:  # transports drawn as this one step (OQ-13): each is a reaction of the SBML and gets its own glyph on it
                 d["payload_index"] = n.proc.get("payload_index")
                 d["members"] = [dict(payload_index=t.get("payload_index"), transport=True) for t in n.merged]
