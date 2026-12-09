@@ -1,0 +1,63 @@
+HEAD 2ab0f09a24086f44aed56ac2b9c0354135afc8bb
+ M src/t2pw/mapping/map_ids.py
+?? tests/test_oq_10_transporter_role.py
+T2PW: C:\t\oq\OQ-10\src\t2pw\__init__.py
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+.....................F.................................................. [ 91%]
+............................                                             [100%]
+================================== FAILURES ===================================
+_________ test_compatibility_default_keeps_stage6_structural_cleanup __________
+
+tmp_path = WindowsPath('C:/t/bt/oq10-f1/test_compatibility_default_kee0')
+
+    def test_compatibility_default_keeps_stage6_structural_cleanup(tmp_path: Path) -> None:
+        result = _run_mapping(
+            _paper_like_payload(),
+            tmp_path,
+            allow_complex_wrapper_creation=False,
+            allow_structural_cleanup=None,
+        )
+    
+>       assert [row["name"] for row in result["payload"]["entities"]["proteins"]] == [
+            "resolved enzyme"
+        ]
+E       AssertionError: assert ['resolved en...olved enzyme'] == ['resolved enzyme']
+E         
+E         Left contains one more item: 'unresolved enzyme'
+E         Use -v to get more diff
+
+tests\test_stage2_mapping_boundary.py:188: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_stage2_mapping_boundary.py::test_compatibility_default_keeps_stage6_structural_cleanup
+1 failed, 315 passed in 36.69s
+EXIT=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq10-f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-10/focused.sh oq10-f1
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 48924 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1200 s
+duration                : 38.20 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  48968:bash.exe, 49080:bash.exe, 49132:git.exe, 37140:python.exe, 48148:bash.exe, 48192:python.exe
+descendants terminated  : 6  37140, 48148, 48192, 48968, 49080, 49132
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq10-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq10-f1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
