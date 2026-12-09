@@ -114,17 +114,24 @@ def _run_seam(**kw):
 
 def test_empty_stages_leave_the_payload_byte_identical(monkeypatch) -> None:
     p_on, rep_on = _run_seam()
-    # the baseline is computed WITHOUT the seam: apply_output_stages is replaced by a no-op, so anything the hook did to the
-    # payload outside apply_output_stages (the snapshot, the ctx build) would show as a difference
-    real_apply = fps.apply_output_stages
-    monkeypatch.setattr(fps, "apply_output_stages", lambda payload, ctx=None: {})
-    p_base, rep_base = _run_seam()
+    # the baseline is computed with the hook truly absent: the module cannot be imported (sys.modules entry None, and the package
+    # attribute hidden, because ``from package import submodule`` would otherwise find the attribute), so the hook's first import
+    # raises and its whole body (snapshot, ctx build, stages) is skipped. Both patches are undone at the end of the test.
+    import sys
+
+    import t2pw.service as svc
+
+    with monkeypatch.context() as m:
+        m.setitem(sys.modules, "t2pw.service.final_payload_stages", None)
+        m.delattr(svc, "final_payload_stages")
+        p_base, rep_base = _run_seam()
+    assert rep_base.pop("output_stages").get("error", "").startswith(("ImportError", "ModuleNotFoundError"))  # the hook was absent
+    assert sys.modules["t2pw.service.final_payload_stages"] is fps and svc.final_payload_stages is fps  # still importable afterwards
     assert json.dumps(p_on, sort_keys=True) == json.dumps(p_base, sort_keys=True)
     assert len(p_on["processes"]["reactions"]) == 1  # the merge really ran, so the comparison is not vacuous
-    assert rep_on.pop("output_stages") == {} and rep_base.pop("output_stages") == {}
+    assert rep_on.pop("output_stages") == {}
     assert rep_on.keys() == rep_base.keys()
-    monkeypatch.setattr(fps, "apply_output_stages", real_apply)  # and the flag path: off returns {} and touches nothing
-    monkeypatch.setenv("T2PW_OUTPUT_STAGES", "0")
+    monkeypatch.setenv("T2PW_OUTPUT_STAGES", "0")  # and the flag path: off returns {} and touches nothing
     p_off, _ = _run_seam()
     assert json.dumps(p_on, sort_keys=True) == json.dumps(p_off, sort_keys=True)
 
@@ -340,3 +347,15 @@ def test_prefreeze_with_empty_stages_calls_the_resolver_exactly_as_before(monkey
     res, rep = fp.prefreeze_with_final_fill(p, resolve, None, {}, fetcher=_NoNet())
     assert p == before and len(n) == 2 and "restored_after_resolver_error" in rep  # the old path: full restore, one retry
     assert "output_stages_rolled_back_after_resolver_error" not in rep
+
+
+def test_with_no_stage_the_prefreeze_seam_leaves_the_state_alone_when_the_resolver_refuses(monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    def resolve(p):
+        raise PrefreezeResolutionError("c", "always")
+
+    state: dict = {}
+    with pytest.raises(PrefreezeResolutionError):
+        fp.prefreeze_with_final_fill(_payload(), resolve, {"likely_organism": "Homo sapiens"}, state, fetcher=_NoNet())
+    assert state == {}  # OQ-02b publishes the report early only when a stage is registered
