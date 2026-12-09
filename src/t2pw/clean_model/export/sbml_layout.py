@@ -10,8 +10,8 @@ participants, else by name. Several glyphs may point at one species (side-molecu
 may carry two glyphs when the SBML kept two species for what the drawing draws once (a spelling the SBML builder does not resolve). A
 reaction glyph points at ``r_<payload index + 1>`` / ``t_<...>``; identical steps the drawing merged into one junction each get a reaction
 glyph on that junction. Compartment glyphs are the drawn place boxes; a compartment the drawing draws no box for (spine style, or a tissue
-or cell type that holds no molecule) gets the box around its molecules, else around its nested compartments, else the canvas
-(``exporter.layout_stats`` counts each). Interactions have no SBML core object and so no glyph (the SBML lists them in its annotation).
+or cell type that holds no molecule) gets the box around its molecules and nested compartment boxes, and none at all when it has
+neither (never a page-size box; ``exporter.layout_stats`` counts each). Interactions have no SBML core object and so no glyph (the SBML lists them in its annotation).
 Glyph ids start with ``g_``; the Render information is one local ``renderInformation`` whose styles follow the drawing's palette by role.
 """
 
@@ -88,6 +88,24 @@ def _union(boxes: List[Tuple[float, float, float, float]], pad: float = 0.0) -> 
     return x0, y0, x1 - x0, y1 - y0
 
 
+def _auto_boxes(todo: List[str], held: Dict[str, List[Tuple[float, float, float, float]]], parent: Dict[str, str],
+                cg: List[Tuple[str, Tuple[float, float, float, float], str, str]]) -> List[Tuple[str, Tuple[float, float, float, float], str]]:
+    """Boxes for compartments the drawing draws none for: the union (plus PAD) of the glyphs of its molecules and of its child compartment
+    boxes (drawn or built here, children first). One with neither gets no box (VIS-46: no page-size glyph). Returns (id, box, stat key)."""
+    out: List[Tuple[str, Tuple[float, float, float, float], str]] = []
+    boxes = {x[0]: x[1] for x in cg}
+    todo = list(todo)
+    while todo:
+        ready = [c for c in todo if not any(parent.get(k) == c for k in todo)] or todo  # ponytail: a parent cycle falls back to the rest
+        for cid in ready:
+            kids = [boxes[k] for k in boxes if parent.get(k) == cid]
+            if held.get(cid) or kids:
+                boxes[cid] = _union(list(held.get(cid, [])) + kids, PAD)
+                out.append((cid, boxes[cid], "molecules" if held.get(cid) else "nested"))
+        todo = [c for c in todo if c not in ready]
+    return out
+
+
 def layout_el(ex: Any, g: Dict[str, Any]) -> El:
     """One layout of the default view; when the drawing also holds a view with the regulation links shown (``g["full"]``), a second layout
     of it (it holds the molecules that only a regulation link names). ``exporter.layout_stats`` / ``layout_stats_full`` count what each did."""
@@ -110,7 +128,7 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
     comps: List[Dict[str, Any]] = g["comps"]
     box = lambda n: (n["x"], n["y"], n["w"], n["h"])  # noqa: E731
     stats: Dict[str, Any] = {"nodes": sum(1 for n in nodes if n["kind"] != "junction"), "nodes_without_species": [], "species_without_glyph": [],
-                             "reactions_without_glyph": [], "compartments": {"region": 0, "cell_box": 0, "molecules": 0, "nested": 0, "canvas": 0},
+                             "reactions_without_glyph": [], "compartments": {"region": 0, "cell_box": 0, "molecules": 0, "nested": 0},
                              "members_without_sbml_reaction": [], "unmatched_refs": 0, "name_fallback_reactions": 0, "second_species_on_node": 0}
     setattr(ex, "layout_stats" if n_view == 1 else "layout_stats_full", stats)
 
@@ -237,30 +255,12 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
             if up and ex.ck(up) in ex.comps and ex.ck(up) != k:
                 parent[c["id"]] = ex.comps[ex.ck(up)]["id"]
     held: Dict[str, List[Tuple[float, float, float, float]]] = defaultdict(list)
-    for n in nodes:
-        cid = comp_id(n["comp"])
-        if cid:
-            held[cid].append(box(n))
-    todo = [c for c in sorted(cids) if c not in {x[0] for x in cg}]
-    for cid in todo:
-        if held.get(cid):
-            cg.append((cid, _union(held[cid], PAD), "compartment-auto", ""))
-            stats["compartments"]["molecules"] += 1
-    todo = [c for c in todo if c not in {x[0] for x in cg}]
-    while todo:
-        done = []
-        for cid in todo:
-            kids = [x[1] for x in cg if parent.get(x[0]) == cid]
-            if kids:
-                cg.append((cid, _union(kids, PAD), "compartment-auto", ""))
-                stats["compartments"]["nested"] += 1
-                done.append(cid)
-        if not done:
-            break
-        todo = [c for c in todo if c not in done]
-    for cid in todo:
-        cg.append((cid, (0.0, 0.0, float(g["W"]), float(g["H"])), "compartment-auto", ""))
-        stats["compartments"]["canvas"] += 1
+    sp_cid = {s["id"]: s["cid"] for s in ex.species.values()}
+    for ni, sid in sg:  # members are the drawn species glyphs, by the species' own SBML compartment (an unplaced node still holds its species)
+        held[sp_cid[sid]].append(box(nodes[ni]))
+    for cid, b, kind in _auto_boxes([c for c in sorted(cids) if c not in {x[0] for x in cg}], held, parent, cg):
+        cg.append((cid, b, "compartment-auto", ""))
+        stats["compartments"][kind] += 1
 
     # ---- elements ----------------------------------------------------------------------------------------------------------------
     texts: List[El] = []
