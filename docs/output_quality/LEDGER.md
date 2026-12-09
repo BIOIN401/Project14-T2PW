@@ -15,11 +15,11 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
 | OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | dispatched | oq/OQ-00a-check-kit | | | |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
-| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | f5718db0 | 1: CHANGES (38e6a899); 2: running | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1 |
+| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | f5718db0 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); round 3 with the worker | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
-| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | dispatched | oq/OQ-11-name-index | | | biotin drawn as glycogen |
+| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 47805d53 | 1: running | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
 | OQ-12 | No "cell" default for places and states | A | Sonnet | | dispatched | oq/OQ-12-state-defaults | | | |
-| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 09e52d5d | 1: running | touched `vision/diagram/__init__.py` outside the brief; reviewer rules on it |
+| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 09e52d5d | 1: CHANGES (2 blocking); fix round with the worker | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
 | OQ-14 | Abbreviations resolved to full names | A | Sonnet | | dispatched | oq/OQ-14-abbreviations | | | cut from 7fc669f1, on top of OQ-10 |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | planned | | | | gate: zero wrong additions |
@@ -78,3 +78,26 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
 - 2026-12-08 about 22:51 OQ-02 round 2 at `f5718db0`: runner `OQ-02-f2` and a fresh Opus reviewer dispatched.
 - 2026-12-08 about 22:53 OQ-13 reported at `09e52d5d`: runner `OQ-13-f1` and Opus review 1 dispatched. Worker reports
   showcase crossings 29 to 40 (regulation links now drawn) and one edited existing assertion; reviewer decides.
+- 2026-12-08 about 23:00 OQ-13 `09e52d5d`: runner `OQ-13-f1` green (new 13, vision 456 passed 1 skipped, SBML 10, vis 149,
+  web 85; 0 survivors). Opus review 1: CHANGES. Blocking: (1) the named list of modifiers not drawn never reaches the SVG
+  metadata; (2) a modifier that resolves to an element collection is neither drawn nor listed. Reviewer measured like
+  for like (views with the links): lipid-a 14 to 14, ent-item6 4 to 4, irinotecan 7 to 7, urea_cycle 6 to 8 (2 new
+  modifier links), enterobactin 9 to 11 (style chooser now scores the shown view), biotin 2 to 0, artemisinin 0 to 0;
+  no blocking regression. Open PO question: the code counts every toggle link against 12, D-OQ3 names activation and
+  inhibition only (no checked pathway hits the difference); the stricter rule is kept and recorded. Sent back to the
+  same worker with the boundary extended to `vision/diagram/__init__.py` and one line in `vision/generate.py`.
+- 2026-12-08 about 23:02 OQ-02 `f5718db0`: runner `OQ-02-f2` green (focused 500, persist 3, c052 13, golden 2/8/4/24,
+  equivalence 8/14/6; 0 survivors). Opus review 2: APPROVE, no blocking finding, three should-fix that must close before
+  any stage is registered: (a) stage reports reach `state` but never a run file; (b) the stage rollback decides after
+  the resolver has already changed the payload (one extra resolver call and a false record; output still right);
+  (c) `offline` in the stage context disagrees with the LLM gate. Not merged with findings open: round 3 with the same
+  worker, boundary extended to `batch/driver.py::_add_common_artifacts`. OQ-40 waits for it.
+- 2026-12-08 about 23:01 OQ-11 reported at `47805d53` (code `9bcc7571`), diff inside the boundary. Worker: the
+  biotin to glycogen rename is gone, the six urea_cycle renames are unchanged. Runner `OQ-11-f1`: new file 8 passed,
+  c052 13 passed, 15 existing files 293 passed 6 failed on the change AND 293 passed 6 failed on `3dd2a394` without it
+  (same six ids: four in `test_compound_resolution_extraction.py`, one in `test_prefreeze_third_export_seam.py`, one in
+  `test_eval_v2_metrics.py`); 0 survivors. Those six are failing on the base before this track touched them: open item.
+  Opus review 1 running.
+- 2026-12-08 about 23:05 six code workers are active for a short time (OQ-00a, OQ-12, OQ-14, OQ-30 and the two fix
+  rounds OQ-02, OQ-13), one over the cap of five; three of them are only waiting on the test queue. No new worker
+  starts until the count is four or lower.
