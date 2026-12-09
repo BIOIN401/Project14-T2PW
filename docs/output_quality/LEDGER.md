@@ -15,12 +15,12 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
 | OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | dispatched | oq/OQ-00a-check-kit | | | |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
-| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | dispatched | oq/OQ-02-stage-seam | | | |
-| OQ-10 | Transporter role survives mapping | A | Sonnet | | dispatched | oq/OQ-10-transporter-role | | | |
-| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | planned | | | | biotin drawn as glycogen; waits for a worker slot (cap five) |
-| OQ-12 | No "cell" default for places and states | A | Sonnet | | planned | | | | waits for a worker slot (cap five) |
-| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | dispatched | oq/OQ-13-drawing-modifiers | | | |
-| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | planned | | | | waits for a worker slot; rebases on OQ-10 |
+| OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | f5718db0 | 1: CHANGES (38e6a899); 2: running | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1 |
+| OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
+| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | dispatched | oq/OQ-11-name-index | | | biotin drawn as glycogen |
+| OQ-12 | No "cell" default for places and states | A | Sonnet | | dispatched | oq/OQ-12-state-defaults | | | |
+| OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 09e52d5d | 1: running | touched `vision/diagram/__init__.py` outside the brief; reviewer rules on it |
+| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | dispatched | oq/OQ-14-abbreviations | | | cut from 7fc669f1, on top of OQ-10 |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | planned | | | | gate: zero wrong additions |
 | OQ-41 | Consolidate duplicate and lumped steps | B | Sonnet | OQ-40 | planned | | | | |
@@ -62,3 +62,19 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
 - 2026-12-08 22:29 OQ-01 suite green on `3ee4a6a1`: SMOKE 511, golden 2/8/4/24, equivalence 8/14/6, vision 456
   passed 1 skipped, web 85, every `EXIT_*=0`, `BW_EXIT=0`, 0 survivors. Checked in the log by the orchestrator.
   Merged into `oq/integration` as `915a42f9`. These counts are the track's baseline for every wave gate.
+- 2026-12-08 22:35 OQ-02 `38e6a899`: runner `OQ-02-f1` 491 focused passed, golden 2/8/4/24 passed. Opus review 1:
+  CHANGES. Blocking: the idempotence helper checked each stage twice, not the list twice (reproduced on real
+  biotin and urea_cycle payloads). Should-fix: the live ctx differs from the kit's; stage reports are never
+  persisted; a resolver error wipes the whole final-payload layer. Sent back to the same worker; boundary
+  extended to `service/postpipeline.py` (one call site) for the report.
+- 2026-12-08 22:40 OQ-12 dispatched from `ab1d9130`; OQ-11 dispatched from `ab1d9130`.
+- 2026-12-08 22:50 OQ-10 `e56294b5`: Opus review 1 APPROVE with three nits. Runner `OQ-10-f1`: 315 passed, 1 failed;
+  the failure (`test_stage2_mapping_boundary.py::test_compatibility_default_keeps_stage6_structural_cleanup`)
+  fails identically on the base `ab1d9130`. Scout (read only): stale since `74d6ecb7` (ORCH-792), which made the
+  pruner keep a protein a process names; not in any standing suite; open item, not this track's change.
+- 2026-12-08 23:05 OQ-10 nits 1 and 2 closed (`a012fba4`, `16968fb5`; new test file 4 passed); nit 3 is outside the
+  boundary and recorded in `results/OQ-10.md` as an open question. Merged into `oq/integration` as `7fc669f1`.
+  OQ-14 cut from `7fc669f1` and dispatched.
+- 2026-12-08 23:05 OQ-02 round 2 at `f5718db0`: runner `OQ-02-f2` and a fresh Opus reviewer dispatched.
+- 2026-12-08 23:10 OQ-13 reported at `09e52d5d`: runner `OQ-13-f1` and Opus review 1 dispatched. Worker reports
+  showcase crossings 29 to 40 (regulation links now drawn) and one edited existing assertion; reviewer decides.
