@@ -343,14 +343,16 @@ def maybe_apply_final_id_fill(payload: Dict[str, Any], pathway_context: Any = No
     # database-added participants as unsupported paper claims; fails open per stage; {} while STAGES is empty or the flag is off.
     try:
         from t2pw.service import final_payload_stages as _stages
+        from t2pw.service.final_payload_compartments import _TRUE
         if stage_snapshot is not None and _stages.STAGES and _stages.output_stages_enabled():
             stage_snapshot.append(copy.deepcopy(payload))  # the payload after every earlier step, for prefreeze_with_final_fill
         # ctx contract: see final_payload_stages (None = use the default for cache / today / chat_fn)
         report["output_stages"] = _stages.apply_output_stages(payload, {
             "fetcher": shared.get("fetcher"), "cache": kw.get("cache"), "today": kw.get("today"),
             "paper_text": _paper_kw(state).get("paper_text"), "chat_fn": chat_fn,
-            "offline": (os.getenv("T2PW_OFFLINE_CURATOR") or "").strip().lower() in {"1", "true", "yes", "on", "y", "t"}
-                       or _env_budget() == 0,
+            # the layer's LLM gate (final_payload_compartments._llm_gate): budget 0 blocks every LLM call; the curator variable
+            # blocks only the real client, i.e. when no chat_fn was injected
+            "offline": _env_budget() == 0 or (chat_fn is None and (os.getenv("T2PW_OFFLINE_CURATOR") or "").strip().lower() in _TRUE),
             "state": state, "organism": fill_meta(pathway_context, state).get("organism") or ""})
     except Exception as exc:
         report["output_stages"] = {"error": f"{type(exc).__name__}: {exc}"}
@@ -386,10 +388,12 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
     if payload == snapshot:
         return resolve(payload), report
     from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+    # decided BEFORE the resolver runs: it can mutate ``payload`` in place and then raise, which must not read as a stage change
+    stages_changed = bool(pre_stages) and pre_stages[0] != payload
     try:
         return resolve(payload), report
     except PrefreezeResolutionError as exc:
-        if pre_stages and pre_stages[0] != payload:
+        if stages_changed:
             # OQ-02: the refusal may come from a stage's change. First drop only the stages' changes (keep the fill, merge,
             # compartments, locations, evidence) and retry once; only if that fails too, restore everything as before.
             payload.clear()

@@ -538,6 +538,13 @@ def run_post_pipeline_sbml_artifacts(
     research_mode = is_research(export_mode)
     research_flags: List[Dict[str, Any]] = []
     research_skipped: List[Dict[str, Any]] = []
+    # OQ-02: drop the previous run's fill report first, so a run that raises before the fill, or runs with T2PW_FINAL_PAYLOAD=0,
+    # never re-publishes it (the key is set again after the pre-freeze seam below).
+    if state is not None:
+        try:
+            state.pop("final_payload_fill_report", None)
+        except Exception:  # a read-only state never fails the run
+            pass
 
     def _contract(
         validator: Any,

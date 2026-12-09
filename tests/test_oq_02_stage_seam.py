@@ -114,12 +114,19 @@ def _run_seam(**kw):
 
 def test_empty_stages_leave_the_payload_byte_identical(monkeypatch) -> None:
     p_on, rep_on = _run_seam()
-    monkeypatch.setenv("T2PW_OUTPUT_STAGES", "0")
-    p_off, rep_off = _run_seam()
-    assert json.dumps(p_on, sort_keys=True) == json.dumps(p_off, sort_keys=True)
+    # the baseline is computed WITHOUT the seam: apply_output_stages is replaced by a no-op, so anything the hook did to the
+    # payload outside apply_output_stages (the snapshot, the ctx build) would show as a difference
+    real_apply = fps.apply_output_stages
+    monkeypatch.setattr(fps, "apply_output_stages", lambda payload, ctx=None: {})
+    p_base, rep_base = _run_seam()
+    assert json.dumps(p_on, sort_keys=True) == json.dumps(p_base, sort_keys=True)
     assert len(p_on["processes"]["reactions"]) == 1  # the merge really ran, so the comparison is not vacuous
-    assert rep_on.pop("output_stages") == {} and rep_off.pop("output_stages") == {}
-    assert rep_on.keys() == rep_off.keys()
+    assert rep_on.pop("output_stages") == {} and rep_base.pop("output_stages") == {}
+    assert rep_on.keys() == rep_base.keys()
+    monkeypatch.setattr(fps, "apply_output_stages", real_apply)  # and the flag path: off returns {} and touches nothing
+    monkeypatch.setenv("T2PW_OUTPUT_STAGES", "0")
+    p_off, _ = _run_seam()
+    assert json.dumps(p_on, sort_keys=True) == json.dumps(p_off, sort_keys=True)
 
 
 def test_the_hook_runs_after_every_existing_step_and_builds_ctx(monkeypatch) -> None:
@@ -141,7 +148,8 @@ def test_the_hook_runs_after_every_existing_step_and_builds_ctx(monkeypatch) -> 
     assert seen["reactions"] == 1 and "final_payload_evidence" in seen["keys"]  # after merge and after the evidence checks
     ctx = seen["ctx"]
     assert ctx["paper_text"] == "TEXT" and ctx["chat_fn"] is chat and ctx["today"] == "2026-12-08"
-    assert ctx["offline"] is True and ctx["fetcher"] is not None and set(ctx) >= {"cache", "fetcher", "today", "paper_text", "chat_fn", "offline"}
+    assert ctx["offline"] is False  # the curator variable blocks only the real client; a chat_fn was injected (the gate's rule)
+    assert ctx["fetcher"] is not None and set(ctx) >= {"cache", "fetcher", "today", "paper_text", "chat_fn", "offline"}
 
 
 def test_a_raising_stage_in_the_hook_leaves_the_rest_of_the_report(monkeypatch) -> None:
@@ -213,17 +221,59 @@ def test_the_hook_ctx_is_complete_and_none_means_default(monkeypatch) -> None:
     assert "None means" in fps.__doc__ and "use the default" in fps.__doc__
 
 
-@pytest.mark.parametrize("env,expected", [({"T2PW_FINAL_PAYLOAD_BUDGET_S": "0"}, True), ({"T2PW_OFFLINE_CURATOR": "1"}, True),
-                                          ({"T2PW_FINAL_PAYLOAD_BUDGET_S": "5"}, False), ({}, False)])
-def test_offline_follows_the_curator_switch_or_a_zero_budget(monkeypatch, env, expected) -> None:
+_CHAT = lambda *a, **k: None  # noqa: E731  (an injected chat_fn; never called here)
+
+
+@pytest.mark.parametrize("env,chat,expected", [
+    ({"T2PW_FINAL_PAYLOAD_BUDGET_S": "0"}, None, True),
+    ({"T2PW_FINAL_PAYLOAD_BUDGET_S": "0"}, _CHAT, True),     # budget 0 blocks every LLM call, injected or not
+    ({"T2PW_OFFLINE_CURATOR": "1"}, None, True),             # the curator variable blocks the real client ...
+    ({"T2PW_OFFLINE_CURATOR": "1"}, _CHAT, False),           # ... not an injected chat_fn (the gate's rule)
+    ({"T2PW_FINAL_PAYLOAD_BUDGET_S": "5"}, None, False),
+    ({}, None, False), ({}, _CHAT, False)])
+def test_offline_follows_the_llm_gate_rule(monkeypatch, env, chat, expected) -> None:
+    from t2pw.service.final_payload_compartments import _llm_gate
+
     seen = {}
     monkeypatch.setattr(fps, "STAGES", [("p", lambda payload, ctx: seen.update(ctx) or {})])
     monkeypatch.delenv("T2PW_OFFLINE_CURATOR", raising=False)
     monkeypatch.delenv("T2PW_FINAL_PAYLOAD_BUDGET_S", raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    fp.maybe_apply_final_id_fill(_payload(), None, {}, fetcher=_NoNet())
+    fp.maybe_apply_final_id_fill(_payload(), None, {}, chat_fn=chat, fetcher=_NoNet())
     assert seen["offline"] is expected and seen["organism"] == ""
+    # the same answer as the gate for the two variables it reads (no deadline, no circuit in this test)
+    assert (_llm_gate({}, chat, _NoNet()) in ("offline_switch", "offline_curator")) is expected
+
+
+def test_a_resolver_that_mutates_then_raises_does_not_look_like_a_stage_change(monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    calls = []
+
+    def resolve(p):
+        calls.append(1)
+        p["processes"]["reactions"][0]["name"] = "RENAMED IN PLACE"  # commits a rename, then refuses (as compounds then species)
+        raise PrefreezeResolutionError("c", "species refused")
+
+    monkeypatch.setattr(fps, "STAGES", [("noop", lambda payload, ctx: {"changed": 0})])
+    p = _payload()
+    with pytest.raises(PrefreezeResolutionError):
+        fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=_NoNet())
+    assert len(calls) == 2  # the first call and the old full-restore retry; no third, stage-rollback call
+    calls.clear()
+    reports = []
+
+    def resolve_then_ok(p):
+        calls.append(1)
+        if len(calls) == 1:
+            p["processes"]["reactions"][0]["name"] = "RENAMED IN PLACE"
+            raise PrefreezeResolutionError("c", "species refused")
+        return {"ok": True}
+
+    _res, rep = fp.prefreeze_with_final_fill(_payload(), resolve_then_ok, {"likely_organism": "Homo sapiens"}, {}, fetcher=_NoNet())
+    reports.append(rep)
+    assert len(calls) == 2 and not [k for k in rep if k.startswith("output_stages_")]
 
 
 def test_prefreeze_rolls_back_only_the_stages_when_the_resolver_refuses_their_change(monkeypatch) -> None:

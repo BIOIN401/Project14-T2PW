@@ -18,13 +18,19 @@ ctx contract (a plain dict; every key is always present in the live path, any ke
   and every request is then refused (``fetcher.refused`` grows, ``circuit_open``). A stage must treat a refusal as "no answer",
   report it, and add nothing. None in a replay without network.
 * ``paper_text``: the run's paper text, or None.
-* ``offline``: True when ``T2PW_OFFLINE_CURATOR`` is truthy OR ``T2PW_FINAL_PAYLOAD_BUDGET_S`` is 0 (this layer's offline switch).
-  A stage that would make an LLM call must make none when ``offline`` is True.
+* ``offline``: the layer's own LLM rule (``final_payload_compartments._llm_gate``): True when ``T2PW_FINAL_PAYLOAD_BUDGET_S`` is 0
+  (the offline switch: no LLM call at all), or when no ``chat_fn`` was injected and ``T2PW_OFFLINE_CURATOR`` is truthy (the real
+  client is off). So an injected ``chat_fn`` is usable under ``T2PW_OFFLINE_CURATOR`` (kit and tests inject a deterministic one),
+  and a stage must make no LLM call when ``offline`` is True. For the deadline and network-down gates call ``_llm_gate`` itself.
 * ``state``: the run's state mapping (or None); an LLM-choosing stage applies the ``_llm_gate`` job-deadline gate from
   ``state.get(final_payload.DEADLINE_STATE_KEY)``.
 * ``organism``: the organism name from the Stage-0 context ("" when unknown).
 
 A stage that needs a missing/empty input does nothing and says so in its report.
+
+In the live pipeline the stages run only when ``T2PW_FINAL_PAYLOAD`` is on (the default): ``maybe_apply_final_id_fill`` returns ``{}``
+before the hook when it is off. ``apply_output_stages`` itself (replay, kit) checks only ``T2PW_OUTPUT_STAGES``. The stage reports
+are the report's ``output_stages`` section; a live run writes it to ``final_payload_fill_report.json`` when it is non-empty.
 
 Fail open per stage: the payload is copied before each stage; a raising stage is rolled back, reported as
 ``{"error": "<type>: <message>"}``, and the next stage still runs. ``T2PW_OUTPUT_STAGES`` unset or empty is on; ``0``,
