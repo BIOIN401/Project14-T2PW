@@ -1,0 +1,111 @@
+== tree C:/t/oq/OQ-02b
+HEAD 84e889c9c98a0d0312d1e1048fea67e71ee52d03
+STATUS_BEGIN
+ M docs/output_quality/results/OQ-02.md
+ M src/t2pw/service/final_payload.py
+ M src/t2pw/service/final_payload_stages.py
+ M tests/test_oq_02_stage_seam.py
+ M tests/test_oq_02_state_persist.py
+STATUS_END
+== f1
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+505 passed in 21.30s
+EXIT_f1=0
+== persist
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+.............                                                            [100%]
+13 passed in 6.37s
+EXIT_persist=0
+== c052
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+.............                                                            [100%]
+13 passed in 4.43s
+EXIT_c052=0
+== g1
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 7.46s
+EXIT_g1=0
+== g2
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 55.91s
+EXIT_g2=0
+== g3
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.57s
+EXIT_g3=0
+== g4
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 50.26s
+EXIT_g4=0
+== e1
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 65.51s (0:01:05)
+EXIT_e1=0
+== e2
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 61.47s (0:01:01)
+EXIT_e2=0
+== e3
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 33.15s
+EXIT_e3=0
+== pins
+T2PW: C:\t\oq\OQ-02b\src\t2pw\__init__.py
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 76%]
+...................................................................      [100%]
+283 passed in 64.03s (0:01:04)
+EXIT_pins=0
+== replay
+  }
+ }
+}
+EXIT_replay=0
+== ruff
+All checks passed!
+EXIT_ruff=0
+OQ02B_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq02b-r1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-02b/inner.sh
+cwd                     : C:\t
+root PID / process group: 234048 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 391.62 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 83  238564:bash.exe, 238608:bash.exe, 238828:bash.exe, 238976:bash.exe, 239192:python.exe, 239268:python.exe, 237424:bash.exe, 214012:python.exe, 237896:python.exe, 231936:bash.exe, 238932:python.exe, 239004:python.exe, 236860:git.exe, 220400:bash.exe, 224208:python.exe, 235216:python.exe, 235924:python.exe, 236208:bash.exe, 238808:python.exe, 240208:git.exe, 240004:git.exe, 241580:python.exe, 241600:python.exe, 241628:python.exe, 241648:python.exe, 241012:git.exe, 240744:python.exe, 241432:python.exe, 239496:python.exe, 227860:python.exe, 226552:python.exe, 232012:python.exe, 241392:python.exe, 241572:python.exe, 239124:python.exe, 241424:python.exe, 232332:python.exe, 238832:python.exe, 239256:python.exe, 241516:bash.exe, 241524:python.exe, 240720:bash.exe, 241000:python.exe, 241004:python.exe, 232676:python.exe, 233320:bash.exe, 240072:python.exe, 238208:python.exe, 241728:python.exe, 242380:bash.exe, 228652:python.exe, 233432:python.exe, 233476:python.exe, 238356:python.exe, 243348:bash.exe, 240212:python.exe, 243980:bash.exe, 244000:python.exe, 241452:python.exe, 242012:python.exe, 201084:python.exe, 243396:python.exe, 245888:python.exe, 245928:python.exe, 246608:taskkill.exe, 246704:python.exe, 246732:python.exe, 245840:python.exe, 246084:python.exe, 246320:python.exe, 246724:python.exe, 246000:python.exe, 246028:python.exe, 245920:python.exe, 245944:python.exe, 246144:python.exe, 246600:python.exe, 246232:bash.exe, 246496:python.exe, 246512:python.exe, 244328:python.exe, 245952:python.exe, 245988:bash.exe
+descendants terminated  : 83  201084, 214012, 220400, 224208, 226552, 227860, 228652, 231936, 232012, 232332, 232676, 233320, 233432, 233476, 235216, 235924, 236208, 236860, 237424, 237896, 238208, 238356, 238564, 238608, 238808, 238828, 238832, 238932, 238976, 239004, 239124, 239192, 239256, 239268, 239496, 240004, 240072, 240208, 240212, 240720, 240744, 241000, 241004, 241012, 241392, 241424, 241432, 241452, 241516, 241524, 241572, 241580, 241600, 241628, 241648, 241728, 242012, 242380, 243348, 243396, 243980, 244000, 244328, 245840, 245888, 245920, 245928, 245944, 245952, 245988, 246000, 246028, 246084, 246144, 246232, 246320, 246496, 246512, 246600, 246608, 246704, 246724, 246732
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq02b-r1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq02b-r1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=0
