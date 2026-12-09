@@ -1,12 +1,30 @@
 """OQ-02: the one seam for the payload stages that run after identifier mapping.
 
-A stage is ``fn(payload, ctx) -> report dict``; it changes ``payload`` in place and must be idempotent. ``STAGES`` is the
-ordered list ``[(name, fn), ...]``. The same ``apply_output_stages`` runs in the live pipeline (the hook at the end of
-``final_payload.maybe_apply_final_id_fill``) and on a saved run's ``final_mapped.json`` (replay, no LLM), so the two
-cannot drift.
+A stage is ``fn(payload, ctx) -> report dict``; it changes ``payload`` in place and the LIST must be idempotent (applying
+``STAGES`` twice gives the payload applying it once gives; ``non_idempotent_stages`` checks that). ``STAGES`` is the ordered list
+``[(name, fn), ...]``. The same ``apply_output_stages`` runs in the live pipeline (the hook at the end of
+``final_payload.maybe_apply_final_id_fill``) and on a saved run's ``final_mapped.json`` (replay, no LLM), so the two cannot drift.
 
-``ctx`` is a plain dict a stage may read; every key may be missing, and a stage that needs a missing one does nothing and
-says so in its report: ``fetcher``, ``cache``, ``today``, ``paper_text``, ``chat_fn``, ``offline``.
+ctx contract (a plain dict; every key is always present in the live path, any key may be missing in a replay or a test):
+
+* ``cache``, ``today``, ``chat_fn``: **None means "use the default"**, as everywhere else in this layer: a default
+  ``clean_model.fill.cache.Cache()``, ``datetime.date.today().isoformat()``, and the real LLM client
+  (``final_payload_compartments._llm_gate`` / ``_ask`` treat ``chat_fn=None`` that way). The live pipeline passes None for all
+  three (its only caller gives no kw); tests and the kit inject them. A stage must behave the same in all three situations, so it
+  must resolve None to the default and must never read "None" as "skip". A key that is absent altogether (a bare replay) means the
+  same as None.
+* ``fetcher``: live, the ONE budgeted fetcher the id fill, nucleic, compartment and location steps already used
+  (``T2PW_FINAL_PAYLOAD_BUDGET_S``, default 300 s, capped to the job deadline): its time may already be spent when a stage runs,
+  and every request is then refused (``fetcher.refused`` grows, ``circuit_open``). A stage must treat a refusal as "no answer",
+  report it, and add nothing. None in a replay without network.
+* ``paper_text``: the run's paper text, or None.
+* ``offline``: True when ``T2PW_OFFLINE_CURATOR`` is truthy OR ``T2PW_FINAL_PAYLOAD_BUDGET_S`` is 0 (this layer's offline switch).
+  A stage that would make an LLM call must make none when ``offline`` is True.
+* ``state``: the run's state mapping (or None); an LLM-choosing stage applies the ``_llm_gate`` job-deadline gate from
+  ``state.get(final_payload.DEADLINE_STATE_KEY)``.
+* ``organism``: the organism name from the Stage-0 context ("" when unknown).
+
+A stage that needs a missing/empty input does nothing and says so in its report.
 
 Fail open per stage: the payload is copied before each stage; a raising stage is rolled back, reported as
 ``{"error": "<type>: <message>"}``, and the next stage still runs. ``T2PW_OUTPUT_STAGES`` unset or empty is on; ``0``,
@@ -25,11 +43,8 @@ def output_stages_enabled() -> bool:
     return os.environ.get("T2PW_OUTPUT_STAGES", "").strip().casefold() not in ("0", "false", "no", "off")
 
 
-def apply_output_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Run ``STAGES`` in order on ``payload`` (in place); return ``{name: report}``. Never raises for a stage error."""
-    if not output_stages_enabled():
-        return {}
-    ctx = ctx if ctx is not None else {}
+def _run(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """One pass over ``STAGES`` with the per-stage rollback; no flag check."""
     reports: Dict[str, Any] = {}
     for name, fn in list(STAGES):
         snapshot = copy.deepcopy(payload)
@@ -42,21 +57,42 @@ def apply_output_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] =
     return reports
 
 
+def apply_output_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Run ``STAGES`` in order on ``payload`` (in place); return ``{name: report}``. Never raises for a stage error."""
+    if not output_stages_enabled():
+        return {}
+    return _run(payload, ctx if ctx is not None else {})
+
+
 def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> List[str]:
-    """Names of the stages whose second application changes the payload. Works on a copy; ``payload`` is not touched.
-    Stages run in order, each one twice (a stage error is ignored here, as in ``apply_output_stages``)."""
+    """Empty when applying the list twice gives the payload applying it once gives (the brief's definition). Otherwise the names
+    that break it: ``"<list>"`` when the whole list differs on the second pass, plus each stage that is not idempotent on its own
+    (run twice in a row on the payload as the list hands it over). Works on copies; ``payload`` is not touched. Same per-stage
+    rollback as ``apply_output_stages``; the flag is ignored (this is a check, not a run)."""
     ctx = ctx if ctx is not None else {}
-    work = copy.deepcopy(payload)
     bad: List[str] = []
+    once = copy.deepcopy(payload)
+    _run(once, ctx)
+    twice = copy.deepcopy(once)
+    _run(twice, ctx)
+    if twice != once:
+        bad.append("<list>")
+    work = copy.deepcopy(payload)
     for name, fn in list(STAGES):
         before = copy.deepcopy(work)
         try:
             fn(work, ctx)
-            once = copy.deepcopy(work)
-            fn(work, ctx)
         except Exception:
-            work = before
+            work.clear()
+            work.update(before)
             continue
-        if work != once:
+        first = copy.deepcopy(work)
+        try:
+            fn(work, ctx)
+        except Exception:  # the second application raised: keep the first-pass result, as apply_output_stages would
+            work.clear()
+            work.update(first)
+            continue
+        if work != first:
             bad.append(name)
     return bad

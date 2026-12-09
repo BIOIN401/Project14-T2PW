@@ -1482,6 +1482,13 @@ def run_post_pipeline_sbml_artifacts(
             state,
         )
         assert isinstance(prefreeze_resolution_report, dict)
+        # OQ-02: keep the fill report (its ``output_stages`` section holds every stage report and recorded stage error) where the
+        # caller can read it: the run's state mapping. Not in the result dict (C-052 / C-011 pin its key set) and not in the payload.
+        if isinstance(final_payload_fill_report, dict) and final_payload_fill_report and state is not None:
+            try:
+                state["final_payload_fill_report"] = final_payload_fill_report
+            except Exception:  # a read-only state never fails the run
+                pass
         post_enrichment_runtime_schema_report = validate_runtime_payload_contract(
             final_export_payload,
             boundary="post_enrichment",

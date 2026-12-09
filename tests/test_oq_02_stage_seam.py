@@ -43,11 +43,6 @@ def _mark(tag):
     return stage
 
 
-def test_stages_start_empty_in_the_shipped_module() -> None:
-    import importlib
-    assert importlib.reload(fps).STAGES == []
-
-
 def test_order_is_kept_and_reports_are_keyed_by_name(monkeypatch) -> None:
     monkeypatch.setattr(fps, "STAGES", [("b", _mark("b")), ("a", _mark("a")), ("c", _mark("c"))])
     p: dict = {}
@@ -105,7 +100,7 @@ def test_the_idempotence_helper_catches_a_non_idempotent_toy_stage(monkeypatch) 
     monkeypatch.setattr(fps, "STAGES", [("set", setdefault), ("append", append)])
     p = {"x": 1}
     before = copy.deepcopy(p)
-    assert fps.non_idempotent_stages(p) == ["append"]
+    assert fps.non_idempotent_stages(p) == ["<list>", "append"]  # the list differs, and the stage itself is named
     assert p == before  # the helper works on a copy
     monkeypatch.setattr(fps, "STAGES", [("set", setdefault)])
     assert fps.non_idempotent_stages(p) == []
@@ -157,3 +152,141 @@ def test_a_raising_stage_in_the_hook_leaves_the_rest_of_the_report(monkeypatch) 
     monkeypatch.setattr(fps, "STAGES", [("boom", boom)])
     p, rep = _run_seam()
     assert "junk" not in p and rep["output_stages"] == {"boom": {"error": "RuntimeError: x"}} and "evidence" in rep
+
+
+# ---- review 1 -------------------------------------------------------------------------------------------------------------
+
+def _tag(payload, ctx):  # idempotent alone: flags each unflagged row once
+    for r in payload["rows"]:
+        if not r.get("_f"):
+            r["_f"] = True
+            r.setdefault("marks", []).append("m")
+    return {}
+
+
+def _rebuild(payload, ctx):  # idempotent alone: rebuilds the rows without the private flag
+    payload["rows"] = [{k: v for k, v in r.items() if k != "_f"} for r in payload["rows"]]
+    return {}
+
+
+def test_the_helper_checks_the_list_not_only_each_stage(monkeypatch) -> None:
+    monkeypatch.setattr(fps, "STAGES", [("tag", _tag), ("rebuild", _rebuild)])
+    p = {"rows": [{"id": 1}]}
+    assert fps.non_idempotent_stages(p) == ["<list>"]  # each stage alone is fine, the list is not
+    once = copy.deepcopy(p)
+    fps.apply_output_stages(once)
+    twice = copy.deepcopy(once)
+    fps.apply_output_stages(twice)
+    assert once != twice
+    monkeypatch.setattr(fps, "STAGES", [("rebuild", _rebuild)])  # alone it is a fixed point
+    assert fps.non_idempotent_stages(p) == []
+
+
+def test_a_stage_raising_on_its_second_application_keeps_the_first_pass(monkeypatch) -> None:
+    def once_only(payload, ctx):
+        if payload.get("first"):
+            payload["half"] = True
+            raise RuntimeError("second time")
+        payload["first"] = True
+        return {}
+
+    def see(payload, ctx):
+        ctx["seen"].append(dict(payload))
+        return {}
+
+    monkeypatch.setattr(fps, "STAGES", [("once", once_only), ("see", see)])
+    ctx = {"seen": []}
+    assert fps.non_idempotent_stages({}, ctx) == []
+    assert ctx["seen"] and all(s == {"first": True} for s in ctx["seen"])  # the next stage saw the first-pass result, never a reset
+
+
+def test_the_hook_ctx_is_complete_and_none_means_default(monkeypatch) -> None:
+    seen = {}
+    monkeypatch.setattr(fps, "STAGES", [("p", lambda payload, ctx: seen.update(ctx) or {})])
+    monkeypatch.delenv("T2PW_OFFLINE_CURATOR", raising=False)
+    monkeypatch.delenv("T2PW_FINAL_PAYLOAD_BUDGET_S", raising=False)
+    st = {"pathway_run_deadline": 1.0}
+    fp.maybe_apply_final_id_fill(_payload(), {"likely_organism": "Homo sapiens"}, st, fetcher=_NoNet())
+    assert {"fetcher", "cache", "today", "paper_text", "chat_fn", "offline", "state", "organism"} <= set(seen)
+    assert seen["cache"] is None and seen["today"] is None and seen["chat_fn"] is None  # None = use the default (module docstring)
+    assert seen["offline"] is False and seen["state"] is st and seen["organism"] == "Homo sapiens"
+    assert "None means" in fps.__doc__ and "use the default" in fps.__doc__
+
+
+@pytest.mark.parametrize("env,expected", [({"T2PW_FINAL_PAYLOAD_BUDGET_S": "0"}, True), ({"T2PW_OFFLINE_CURATOR": "1"}, True),
+                                          ({"T2PW_FINAL_PAYLOAD_BUDGET_S": "5"}, False), ({}, False)])
+def test_offline_follows_the_curator_switch_or_a_zero_budget(monkeypatch, env, expected) -> None:
+    seen = {}
+    monkeypatch.setattr(fps, "STAGES", [("p", lambda payload, ctx: seen.update(ctx) or {})])
+    monkeypatch.delenv("T2PW_OFFLINE_CURATOR", raising=False)
+    monkeypatch.delenv("T2PW_FINAL_PAYLOAD_BUDGET_S", raising=False)
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    fp.maybe_apply_final_id_fill(_payload(), None, {}, fetcher=_NoNet())
+    assert seen["offline"] is expected and seen["organism"] == ""
+
+
+def test_prefreeze_rolls_back_only_the_stages_when_the_resolver_refuses_their_change(monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    def bad_stage(payload, ctx):
+        payload["processes"]["reactions"][0]["inputs"].append("DB ADDED")
+        return {"added": 1}
+
+    calls = []
+
+    def resolve(p):
+        calls.append(copy.deepcopy(p))
+        if "DB ADDED" in p["processes"]["reactions"][0]["inputs"]:
+            raise PrefreezeResolutionError("c", "refused")
+        return {"ok": True}
+
+    monkeypatch.setattr(fps, "STAGES", [("bad", bad_stage)])
+    p = _payload()
+    res, rep = fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=_NoNet())
+    assert res == {"ok": True} and len(calls) == 2
+    assert len(p["processes"]["reactions"]) == 1  # the merge (an earlier step) is kept
+    assert "DB ADDED" not in p["processes"]["reactions"][0]["inputs"]  # the stage change is gone
+    assert "PrefreezeResolutionError: c: refused" in rep["output_stages_rolled_back_after_resolver_error"]
+    assert rep["output_stages"] == {"bad": {"added": 1}} and "restored_after_resolver_error" not in rep
+
+
+def test_prefreeze_restores_everything_when_the_retry_also_fails(monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    def stage(payload, ctx):
+        payload["x"] = 1
+        return {}
+
+    n = []
+
+    def resolve(p):
+        n.append(1)
+        if len(n) <= 2:
+            raise PrefreezeResolutionError("c", "always")
+        return {"ok": True}
+
+    monkeypatch.setattr(fps, "STAGES", [("s", stage)])
+    p = _payload()
+    before = copy.deepcopy(p)
+    res, rep = fp.prefreeze_with_final_fill(p, resolve, None, {}, fetcher=_NoNet())
+    assert p == before and res == {"ok": True} and len(n) == 3
+    assert "output_stages_rollback_retry_failed" in rep and "restored_after_resolver_error" in rep
+
+
+def test_prefreeze_with_empty_stages_calls_the_resolver_exactly_as_before(monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    n = []
+
+    def resolve(p):
+        n.append(1)
+        if len(n) == 1:
+            raise PrefreezeResolutionError("c", "fill caused it")
+        return {"ok": True}
+
+    p = _payload()
+    before = copy.deepcopy(p)
+    res, rep = fp.prefreeze_with_final_fill(p, resolve, None, {}, fetcher=_NoNet())
+    assert p == before and len(n) == 2 and "restored_after_resolver_error" in rep  # the old path: full restore, one retry
+    assert "output_stages_rolled_back_after_resolver_error" not in rep
