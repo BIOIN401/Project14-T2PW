@@ -43,6 +43,10 @@ def test_transporter_declaring_catalyst_is_still_refused(tmp_path: Path) -> None
 
     assert _transporter_row(result["payload"]) == []
     assert result["report"]["summary"]["transporter_unknown_fallbacks"] == 0
+    # The refusal must be recorded, not a silent drop.
+    claims = result["payload"]["quarantined_process_claims"]
+    assert [c["reason"] for c in claims] == ["declared_role_is_not_a_transporter_claim"]
+    assert claims[0]["json_pointer"] == "/processes/transports/0/transporters/0"
 
 
 def test_reaction_enzyme_without_role_is_still_a_catalyst(tmp_path: Path) -> None:
