@@ -46,6 +46,29 @@ def _hmdb_variants(value: Optional[str]) -> list[str]:
     return list(variants)
 
 
+def normalize_index_id(index_key: str, value: Any) -> Optional[str]:
+    """One spelling per identifier ("15956" == "CHEBI:15956", "HMDB30" == "HMDB0000030")."""
+    if index_key == "hmdb":
+        text = normalize_hmdb_id(value)
+        digits = text[4:].lstrip("0") if text else ""
+        return f"HMDB{digits.zfill(7)}" if digits else None
+    norm = {
+        "kegg": normalize_kegg_id,
+        "chebi": normalize_chebi_id,
+    }.get(index_key, normalize_empty)
+    return norm(value)
+
+
+def _record_carries(index_key: str, value: Any, entry: Dict[str, Any]) -> bool:
+    """True when ``entry`` holds the identifier ``value`` that the ``index_key`` index led to it by."""
+    have = entry.get(index_key)
+    if index_key == "hmdb":
+        want, got = set(_hmdb_variants(value)), set(_hmdb_variants(have))
+        return bool(want & got)
+    a, b = normalize_index_id(index_key, value), normalize_index_id(index_key, have)
+    return bool(a) and a == b
+
+
 class PathwhizNameIndex:
     """Resolve canonical names for compounds/species/proteins from the id-db JSON."""
 
@@ -64,7 +87,13 @@ class PathwhizNameIndex:
         chebi: Any = None,
         pubchem: Any = None,
         drugbank: Any = None,
+        refusals: Optional[list] = None,
     ) -> Optional[Dict[str, Any]]:
+        """Canonical record for the first id that leads to a record carrying it.
+
+        ``refusals``: a list the caller passes in; each lookup the consistency guard
+        refused is appended to it (nothing is kept on this shared, cached object).
+        """
         by_id = _safe_dict(self._compounds.get("by_id"))
         if not by_id:
             return None
@@ -95,6 +124,22 @@ class PathwhizNameIndex:
             entry = _safe_dict(by_id.get(str(cid)))
             name = normalize_empty(entry.get("name"))
             if not name:
+                continue
+            # Guard: an index entry is only evidence of identity if the record it
+            # leads to carries that same identifier. A record that does not is
+            # self-contradicting data (ids are reused between source files); its
+            # name must never be applied. Refuse, record the miss, try the next id.
+            if not _record_carries(index_key, value, entry):
+                if refusals is not None:
+                    refusal = {
+                        "index": index_key,
+                        "id_value": normalize_index_id(index_key, value),
+                        "record_id": _to_int(cid),
+                        "record_name": name,
+                        "reason": "record does not carry the identifier that led to it",
+                    }
+                    if refusal not in refusals:  # "15956" / "CHEBI:15956" are one identifier
+                        refusals.append(refusal)
                 continue
             return {
                 "id": _to_int(cid),

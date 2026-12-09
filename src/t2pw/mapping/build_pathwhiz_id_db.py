@@ -170,10 +170,23 @@ def parse_pwml(path: Path, db: Dict[str, Any]) -> None:
         chebi = _text(c.find("chebi-id"))
         pubchem = _text(c.find("pubchem-cid"))
         drugbank = _text(c.find("drugbank-id"))
-        db["compounds"]["by_id"][str(cid)] = {
+        record = {
             "name": name, "hmdb": hmdb, "kegg": kegg,
             "chebi": chebi, "pubchem": pubchem, "drugbank": drugbank,
         }
+        # Compound ids are not unique across source files. A reused id with a
+        # different record used to overwrite by_id while the earlier file's index
+        # entries survived, leaving the file contradicting itself. Keep the first
+        # record, drop the later one whole, and say so.
+        previous = db["compounds"]["by_id"].get(str(cid))
+        if previous is not None and previous != record:
+            print(
+                f"  WARNING: compound id {cid} in {path.name} conflicts with an earlier record "
+                f"({previous['name']!r} vs {name!r}); keeping the earlier one",
+                file=sys.stderr,
+            )
+            continue
+        db["compounds"]["by_id"][str(cid)] = record
         if hmdb:
             db["compounds"]["hmdb"][hmdb] = cid
             # Normalize HMDB: some stored without leading zeros
