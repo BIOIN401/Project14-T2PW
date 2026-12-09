@@ -46,6 +46,20 @@ def _hmdb_variants(value: Optional[str]) -> list[str]:
     return list(variants)
 
 
+def _record_carries(index_key: str, value: Any, entry: Dict[str, Any]) -> bool:
+    """True when ``entry`` holds the identifier ``value`` that the ``index_key`` index led to it by."""
+    have = entry.get(index_key)
+    if index_key == "hmdb":
+        want, got = set(_hmdb_variants(value)), set(_hmdb_variants(have))
+        return bool(want & got)
+    norm = {
+        "kegg": normalize_kegg_id,
+        "chebi": normalize_chebi_id,
+    }.get(index_key, normalize_empty)
+    a, b = norm(value), norm(have)
+    return bool(a) and a == b
+
+
 class PathwhizNameIndex:
     """Resolve canonical names for compounds/species/proteins from the id-db JSON."""
 
@@ -54,6 +68,8 @@ class PathwhizNameIndex:
         self._compounds = _safe_dict(self._data.get("compounds"))
         self._species = _safe_dict(self._data.get("species"))
         self._proteins = _safe_dict(self._data.get("proteins"))
+        #: lookups refused by the consistency guard (see ``compound_canonical``)
+        self.refusals: list[Dict[str, Any]] = []
 
     # ---- compounds -----------------------------------------------------
     def compound_canonical(
@@ -95,6 +111,21 @@ class PathwhizNameIndex:
             entry = _safe_dict(by_id.get(str(cid)))
             name = normalize_empty(entry.get("name"))
             if not name:
+                continue
+            # Guard: an index entry is only evidence of identity if the record it
+            # leads to carries that same identifier. A record that does not is
+            # self-contradicting data (ids are reused between source files); its
+            # name must never be applied. Refuse, record the miss, try the next id.
+            if not _record_carries(index_key, value, entry):
+                self.refusals.append(
+                    {
+                        "index": index_key,
+                        "id_value": value,
+                        "record_id": _to_int(cid),
+                        "record_name": name,
+                        "reason": "record does not carry the identifier that led to it",
+                    }
+                )
                 continue
             return {
                 "id": _to_int(cid),
