@@ -1,0 +1,142 @@
+== tree C:/t/oq/OQ-02
+HEAD f5718db00101b4f4954d6a7b45491a9996c69550
+== f1
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+.........................F.............................................. [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 57%]
+........................................................................ [ 71%]
+........................................................................ [ 85%]
+........................................................................ [100%]
+================================== FAILURES ===================================
+_ test_a_resolver_that_mutates_then_raises_does_not_look_like_a_stage_change __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001B96350F150>
+
+    def test_a_resolver_that_mutates_then_raises_does_not_look_like_a_stage_change(monkeypatch) -> None:
+        from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+    
+        calls = []
+    
+        def resolve(p):
+            calls.append(1)
+            p["processes"]["reactions"][0]["name"] = "RENAMED IN PLACE"  # commits a rename, then refuses (as compounds then species)
+            raise PrefreezeResolutionError("c", "species refused")
+    
+        monkeypatch.setattr(fps, "STAGES", [("noop", lambda payload, ctx: {"changed": 0})])
+        p = _payload()
+        before = copy.deepcopy(p)
+        with pytest.raises(PrefreezeResolutionError):
+            fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=_NoNet())
+        assert len(calls) == 2  # the first call and the old full-restore retry; no third, stage-rollback call
+>       assert p == before  # full restore, as with STAGES empty
+        ^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'biological_...nsports': []}} == {'biological_...nsports': []}}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Differing items:
+E         {'processes': {'interactions': [], 'reactions': [{'biological_state': 'cytosolic state', 'enzymes': [], 'evidence': 'p... 'cytosolic state', 'enzymes': [], 'evidence': 'paper says A copy', 'inputs': ['lanosterol'], ...}], 'transports': []}} != {'processes': {'interactions': [], 'reactions': [{'biological_state': 'cytosolic state', 'enzymes': [], 'evidence': 'p... 'cytosolic state', 'enzymes': [], 'evidence': 'paper says A copy', 'inputs': ['lanosterol'], ...}], 'transports': []}}
+E         Use -v to get more diff
+
+tests\test_oq_02_stage_seam.py:265: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_02_stage_seam.py::test_a_resolver_that_mutates_then_raises_does_not_look_like_a_stage_change
+1 failed, 503 passed in 10.70s
+EXIT_f1=1
+== persist
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+...........                                                              [100%]
+11 passed in 3.30s
+EXIT_persist=0
+== c052
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+.............                                                            [100%]
+13 passed in 2.61s
+EXIT_c052=0
+== g1
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 5.97s
+EXIT_g1=0
+== g2
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 39.46s
+EXIT_g2=0
+== g3
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.34s
+EXIT_g3=0
+== g4
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 33.64s
+EXIT_g4=0
+== e1
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 59.32s
+EXIT_e1=0
+== e2
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 55.95s
+EXIT_e2=0
+== e3
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 29.45s
+EXIT_e3=0
+== p1
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+.............................................................            [100%]
+61 passed in 25.95s
+EXIT_p1=0
+== p2
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+.........................                                                [100%]
+25 passed in 1.50s
+EXIT_p2=0
+== p3
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+.....................................                                    [100%]
+37 passed in 0.50s
+EXIT_p3=0
+== p4
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+160 passed in 18.92s
+EXIT_p4=0
+R3_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq02-r3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-02/r3_inner.sh
+cwd                     : C:\t\oq\int\docs\output_quality
+root PID / process group: 150056 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 300.04 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 85  135296:bash.exe, 149040:mkdir.exe, 150724:bash.exe, 137788:bash.exe, 149424:python.exe, 151096:python.exe, 142228:python.exe, 150552:bash.exe, 150708:python.exe, 137652:bash.exe, 150116:python.exe, 151328:python.exe, 132560:python.exe, 133568:bash.exe, 148172:python.exe, 149020:bash.exe, 149168:python.exe, 151624:python.exe, 150776:git.exe, 152796:python.exe, 152816:python.exe, 150412:python.exe, 153024:python.exe, 153288:git.exe, 152752:git.exe, 144676:python.exe, 153172:python.exe, 153240:python.exe, 153340:python.exe, 149808:python.exe, 151232:python.exe, 151940:python.exe, 152604:python.exe, 151460:python.exe, 152292:python.exe, 150888:python.exe, 153040:python.exe, 147304:bash.exe, 149764:python.exe, 152352:python.exe, 142300:python.exe, 149576:bash.exe, 150484:python.exe, 148320:bash.exe, 152484:python.exe, 154580:python.exe, 147332:python.exe, 151612:python.exe, 157376:bash.exe, 157400:python.exe, 157412:python.exe, 157824:bash.exe, 157852:python.exe, 157996:python.exe, 158340:python.exe, 158620:python.exe, 158784:bash.exe, 153552:python.exe, 159420:python.exe, 159668:bash.exe, 150464:python.exe, 153472:python.exe, 146532:python.exe, 152108:python.exe, 158576:bash.exe, 158184:python.exe, 158952:python.exe, 133932:python.exe, 157732:bash.exe, 159688:python.exe, 160628:python.exe, 160708:python.exe, 160348:taskkill.exe, 151988:python.exe, 160500:python.exe, 160164:python.exe, 160288:python.exe, 160344:python.exe, 160524:python.exe, 159400:python.exe, 157036:python.exe, 154136:python.exe, 157048:python.exe, 159012:python.exe, 159952:python.exe
+descendants terminated  : 85  132560, 133568, 133932, 135296, 137652, 137788, 142228, 142300, 144676, 146532, 147304, 147332, 148172, 148320, 149020, 149040, 149168, 149424, 149576, 149764, 149808, 150116, 150412, 150464, 150484, 150552, 150708, 150724, 150776, 150888, 151096, 151232, 151328, 151460, 151612, 151624, 151940, 151988, 152108, 152292, 152352, 152484, 152604, 152752, 152796, 152816, 153024, 153040, 153172, 153240, 153288, 153340, 153472, 153552, 154136, 154580, 157036, 157048, 157376, 157400, 157412, 157732, 157824, 157852, 157996, 158184, 158340, 158576, 158620, 158784, 158952, 159012, 159400, 159420, 159668, 159688, 159952, 160164, 160288, 160344, 160348, 160500, 160524, 160628, 160708
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq02-r3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq02-r3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=0

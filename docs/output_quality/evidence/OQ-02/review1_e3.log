@@ -1,0 +1,31 @@
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 29.49s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq02-b-e3
+command                 : env PYTHONPATH=C:/t/oq/OQ-02/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-02/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-02 --pin-verdict C:/t/vis-runs/logs/oq/oq02-b-e3.pin.json -q --basetemp=C:/t/bt/oq02-b-e3 C:/t/oq/OQ-02/tests/test_equivalence_default_path.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 89640 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 30.71 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 2  90048:python.exe, 88272:python.exe
+descendants terminated  : 2  88272, 90048
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq02-b-e3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq02-b-e3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

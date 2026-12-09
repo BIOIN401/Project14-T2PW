@@ -1775,6 +1775,13 @@ def _add_common_artifacts(at: Any, artifacts: Dict[str, Any], out: Dict[str, Any
     verifier = _ss(at, "reaction_verifier_report")
     if isinstance(verifier, dict) and verifier:
         out["reaction_verifier_report.json"] = _json_text(verifier)
+    # OQ-02: the final-payload fill report, but only when a registered output stage ran (or a stage rollback was recorded), so a
+    # run with no stages (STAGES empty, the default) gains no file. Carries every stage report and every recorded stage error.
+    fill = _ss(at, "final_payload_fill_report")
+    if isinstance(fill, dict) and (
+        fill.get("output_stages") or any(str(k).startswith("output_stages_") for k in fill)
+    ):
+        out["final_payload_fill_report.json"] = _json_text(fill)
     stage_one = _ss(at, "stage_one")
     if isinstance(stage_one, dict) and stage_one:
         out["stage1_payload.json"] = _json_text(stage_one)

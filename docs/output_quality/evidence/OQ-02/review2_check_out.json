@@ -1,0 +1,32 @@
+{
+ "noop_stage_resolver_mutates_then_raises_once": {
+  "resolver_calls": 2,
+  "outcome": "returned",
+  "output_stages": {
+   "noop": {
+    "changed": 0
+   }
+  },
+  "stage_keys": []
+ },
+ "noop_stage_resolver_always_raises": {
+  "resolver_calls": 2,
+  "outcome": "raised: PREFREEZE_X: species refused",
+  "output_stages": null,
+  "stage_keys": []
+ },
+ "empty_stages_resolver_mutates_then_raises_once": {
+  "resolver_calls": 2,
+  "outcome": "returned",
+  "output_stages": {},
+  "stage_keys": []
+ },
+ "a_real_stage_change_the_resolver_refuses": {
+  "resolver_calls": 2,
+  "stage_keys": [
+   "output_stages_rolled_back_after_resolver_error"
+  ],
+  "stage_change_gone": true,
+  "fill_kept": true
+ }
+}

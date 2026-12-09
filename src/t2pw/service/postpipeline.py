@@ -538,6 +538,13 @@ def run_post_pipeline_sbml_artifacts(
     research_mode = is_research(export_mode)
     research_flags: List[Dict[str, Any]] = []
     research_skipped: List[Dict[str, Any]] = []
+    # OQ-02: drop the previous run's fill report first, so a run that raises before the fill, or runs with T2PW_FINAL_PAYLOAD=0,
+    # never re-publishes it (the key is set again after the pre-freeze seam below).
+    if state is not None:
+        try:
+            state.pop("final_payload_fill_report", None)
+        except Exception:  # a read-only state never fails the run
+            pass
 
     def _contract(
         validator: Any,
@@ -1482,6 +1489,13 @@ def run_post_pipeline_sbml_artifacts(
             state,
         )
         assert isinstance(prefreeze_resolution_report, dict)
+        # OQ-02: keep the fill report (its ``output_stages`` section holds every stage report and recorded stage error) where the
+        # caller can read it: the run's state mapping. Not in the result dict (C-052 / C-011 pin its key set) and not in the payload.
+        if isinstance(final_payload_fill_report, dict) and final_payload_fill_report and state is not None:
+            try:
+                state["final_payload_fill_report"] = final_payload_fill_report
+            except Exception:  # a read-only state never fails the run
+                pass
         post_enrichment_runtime_schema_report = validate_runtime_payload_contract(
             final_export_payload,
             boundary="post_enrichment",

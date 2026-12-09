@@ -1,0 +1,37 @@
+T2PW: C:\t\oq\OQ-02\src\t2pw\__init__.py
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 43%]
+........................................................................ [ 57%]
+........................................................................ [ 72%]
+........................................................................ [ 86%]
+....................................................................     [100%]
+500 passed in 10.93s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq02-c-focused
+command                 : env PYTHONPATH=C:/t/oq/OQ-02/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-02/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-02 --pin-verdict C:/t/vis-runs/logs/oq/oq02-c-focused.pin.json -q --basetemp=C:/t/bt/oq02-c-focused C:/t/oq/OQ-02/tests/test_oq_02_stage_seam.py C:/t/oq/OQ-02/tests/test_final_payload_default_flip.py C:/t/oq/OQ-02/tests/test_final_payload_default_seam.py C:/t/oq/OQ-02/tests/test_final_payload_fill.py C:/t/oq/OQ-02/tests/test_final_payload_fix1.py C:/t/oq/OQ-02/tests/test_final_payload_fix2.py C:/t/oq/OQ-02/tests/test_final_payload_meta.py C:/t/oq/OQ-02/tests/test_final_payload_nucleic_lookup.py C:/t/oq/OQ-02/tests/test_final_payload_nucleic_type.py C:/t/oq/OQ-02/tests/test_final_payload_ontology.py C:/t/oq/OQ-02/tests/test_final_payload_ontology_p5.py C:/t/oq/OQ-02/tests/test_l6_merge_compartments.py C:/t/oq/OQ-02/tests/test_l7_estimate_compartments.py C:/t/oq/OQ-02/tests/test_l8_evidence_checks.py C:/t/oq/OQ-02/tests/test_service_post_run.py C:/t/oq/OQ-02/tests/test_service_run_pathway.py C:/t/oq/OQ-02/tests/test_service_extraction_stage2.py
+cwd                     : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW
+root PID / process group: 98024 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 11.98 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 2  99536:python.exe, 87024:python.exe
+descendants terminated  : 2  87024, 99536
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq02-c-focused.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq02-c-focused  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
