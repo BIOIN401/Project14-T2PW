@@ -21,9 +21,9 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | cbe59f12 | 1: CHANGES (2 blocking, 0fae29f4); fixed at cbe59f12; 2: running | boundary extended to `pwml/ir.py` (as is) and one line of `gap_resolver._collect_stage3_issues`; no marker on `__auto_state__`; merge HELD: the equivalence fixture must be recorded again (PO decision) |
 | OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); 2: CHANGES (1 blocking, 11dc6c73); fix round 3 with the worker | `vision/diagram/__init__.py` ruled necessary and harmless by review 1; boundary extended to `sbml_layout._one` and `render.geometry` in round 3 |
 | OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: CHANGES (2 blocking, 361a5c70); fix round with the worker | cut from 7fc669f1, on top of OQ-10; `full_name_related` to be deleted |
-| OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | reported, not reviewable yet | oq/OQ-30-extraction | edf70c9a | | LLM budget 0 of 12 used (no settings file in the worktree); equivalence 6/7/5 failed by design; merge HELD: both equivalence fixtures must be recorded again (PO decision) |
+| OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | with the worker: live Stage 1 check | oq/OQ-30-extraction | edf70c9a | | LLM budget 0 of 12 used (no settings file in the worktree); equivalence 6/7/5 failed by design; merge HELD: both equivalence fixtures must be recorded again (PO decision) |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | dispatched | oq/OQ-40-rhea-anchoring | | | gate: zero wrong additions; cut from 84e889c9; brief corrected in the dispatch (ctx contract of the seam wins; no LLM call; no reference answers yet) |
-| OQ-02b | Seam follow-up: review-3 docs finding and nits | 0 | Sonnet | OQ-02 | dispatched | oq/OQ-02b-seam-followup | | | cut from 84e889c9; must merge before OQ-40 merges |
+| OQ-02b | Seam follow-up: review-3 docs finding and nits | 0 | Sonnet | OQ-02 | in review | oq/OQ-02b-seam-followup | c8345be5 | 1: running | cut from 84e889c9; must merge before OQ-40 merges |
 | OQ-41 | Consolidate duplicate and lumped steps | B | Sonnet | OQ-40 | planned | | | | |
 | OQ-20 | Output path gets its own keep rules | B | Sonnet | OQ-02 | planned | | | | |
 | OQ-50 | One model: identity, name, place | B | Sonnet | OQ-02, OQ-12, OQ-20 | planned | | | | |
@@ -237,3 +237,14 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   `confirm_candidate` machinery (PathBank synonyms), and only if that cannot reach it one reviewed row
   ("inorganic phosphate", 1104) in `data/compound_confirmations.json` (boundary extended for that row); write
   refused ids to `rejected_mapped_ids`; boundary extended to `map_ids.py:13006` if carrying the note is a few lines.
+- 2026-12-09 01:09 OQ-02b reported: head `c8345be5` (code `d5127483`), tree clean, +343/-10 in 9 files, source
+  `final_payload.py` +7 and `final_payload_stages.py` +19. Log `oq02b-r1` (run on the dirty tree before the commit):
+  focused 505, persist 13, c052 13, golden 2/8/4/24, equivalence 8/14/6, artifact-set pins 283. Fresh Opus review
+  dispatched; it re-runs the two test files, the golden-seam files and the default-path equivalence file on the
+  committed tree. Worker's side note: the four study payloads through the fill no longer hash as on `2ab0f09a`,
+  not from the seam (flag on = flag off; A/B against `84e889c9` identical), so from merged OQ-10 / OQ-11; the
+  reviewer is asked to say which rows and fields differ.
+- 2026-12-09 01:09 OQ-30 worker sent back for the missing live check: settings file into its worktree by the
+  script the earlier live runs used (`C:/t/vis-runs/new1203/setup.sh`, named in the OQ-80 brief), then Stage 1 only,
+  at most 12 runs on the configured model, saved Stage 1 outputs of the study runs as "before" where provable.
+  Told to stop and report if the script, a hook or a permission refuses.
