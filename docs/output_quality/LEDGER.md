@@ -13,12 +13,12 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | ID | Task | Wave | Model | Depends on | State | Branch | Head | Review | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | OQ-01 | Land VIS-46 (empty compartment glyphs) | 0 | Haiku | | merged | oq/OQ-01-vis46 | 3ee4a6a1 | VIS-46 Opus round 2 approve with notes (its own track) | suite green on 3ee4a6a1; merged into oq/integration as 915a42f9 |
-| OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | dispatched | oq/OQ-00a-check-kit | | | |
+| OQ-00a | Check kit: payload vs drawing vs SBML | 0 | Sonnet | | in review | oq/OQ-00a-check-kit | 49deec4d | 1: running | kit at `C:/t/vis-runs/oqkit/`; `oq-base` output at `C:/t/vis-runs/out/oq/oq-base/` |
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
 | OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | f5718db0 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); round 3 with the worker | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
-| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 47805d53 | 1: running | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
-| OQ-12 | No "cell" default for places and states | A | Sonnet | | dispatched | oq/OQ-12-state-defaults | | | |
+| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 47805d53 | 1: APPROVE with 1 should-fix + nits; fix round with the worker | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
+| OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: running | partly done: no marker on `__auto_state__` (golden-seam c011 would fail); touched `pwml/ir.py` outside the brief; one existing assertion edited |
 | OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 09e52d5d | 1: CHANGES (2 blocking); fix round with the worker | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
 | OQ-14 | Abbreviations resolved to full names | A | Sonnet | | dispatched | oq/OQ-14-abbreviations | | | cut from 7fc669f1, on top of OQ-10 |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
@@ -101,3 +101,24 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
 - 2026-12-08 about 23:05 six code workers are active for a short time (OQ-00a, OQ-12, OQ-14, OQ-30 and the two fix
   rounds OQ-02, OQ-13), one over the cap of five; three of them are only waiting on the test queue. No new worker
   starts until the count is four or lower.
+- 2026-12-08 about 23:10 OQ-11 `47805d53`: Opus review 1 APPROVE, no blocking finding. One should-fix (each refused
+  lookup is recorded once per resolution pass, so two or three times per run; names stay right) and nits (refusals kept
+  on a shared cached object; two wrong lines in the RESULT doc). Reviewer confirmed the six already-failing tests hide
+  no change of this diff (87 drifted golden digests byte-identical with and without it) and that all 156 index entries
+  of the committed file resolve to their own record. Not merged with findings open: fix round sent to the same worker
+  at about 23:18, when a worker slot was free.
+- 2026-12-08 about 23:10 scout (read only) on the six tests that fail on the unchanged base: (1) the `_first_nonempty`
+  copy in `pwml/compound_resolution.py:135-141` lacks the VIS-18 guard `pwml/ir.py:388-391` got in `80106dce`: a real
+  drift between two copies of one helper; (2) golden digests pinned 2026-10-19 moved after VIS-18/19/22, breaker not
+  isolated; (3, 4) 23 committed legs under `runs_verify/` are in neither GOLDEN nor EXCLUDED; (5) the prefreeze-order
+  test sees `build_pwml_ir` first, probably from the quarantine gate (ORCH-773), chain not fully confirmed;
+  (6) `vision/bench.py` and `vision/extend/pathbank.py` import `eval_v2`. None is in SMOKE or suite2. Open items.
+- 2026-12-08 about 23:10 OQ-00a reported at `49deec4d` (code `1ae564eb`): new files only, inside the boundary. Kit at
+  `C:/t/vis-runs/oqkit/`. `oq-base` on unchanged code: the worker's table shows every known defect of the brief
+  caught; two runs byte-identical. Not expected by the plan: 57 drawing-vs-SBML place errors on artemisinin. Runner
+  `OQ-00a-f1` and Opus review 1 dispatched; the reviewer verifies findings by hand against the files.
+- 2026-12-08 about 23:17 OQ-12 reported at `0fae29f4` (code `044a46fa`), PARTLY done by its own account: the marker is
+  not written on `__auto_state__` rows because doing so moves the payload hash on 17 legs of the golden-seam test
+  `test_c011_freeze_seam_golden_equivalence.py` (7 allowed); reverted, test untouched. It also changed `pwml/ir.py`,
+  outside the boundary, and edited one assertion in `tests/test_gap_resolver_lineage.py`. Runner `OQ-12-r1` and Opus
+  review 1 dispatched; the reviewer rules on all three.
