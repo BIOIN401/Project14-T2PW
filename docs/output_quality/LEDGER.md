@@ -17,10 +17,10 @@ Integration branch: `oq/integration`, cut from `webserver/refactor` @ `49329beb`
 | OQ-00b | Reference answers for the four papers | 0 | Opus | | blocked | oq/OQ-00b-reference | 2ab0f09a | | no code. Blocked on the PO: the Opus agent was stopped by the model's safeguards (`[bio]`) before writing anything; not rerouted to another model |
 | OQ-02 | Stage seam (live and replay share one path) | 0 | Sonnet | | in review | oq/OQ-02-stage-seam | 8df82552 | 1: CHANGES (38e6a899); 2: APPROVE with 3 should-fix (f5718db0); fixed at 8df82552; 3: running | boundary extended to `postpipeline.py` (one call site) and the stage-only rollback after review 1; to `batch/driver.py::_add_common_artifacts` after review 2 |
 | OQ-10 | Transporter role survives mapping | A | Sonnet | | merged | oq/OQ-10-transporter-role | 16968fb5 | 1: APPROVE, nits 1-2 closed | merged as 7fc669f1; one stale test fails the same on the base (see log) |
-| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | in review | oq/OQ-11-name-index | 96e90925 | 1: APPROVE with 1 should-fix + nits (47805d53); fixed at 96e90925; 2: running | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change |
+| OQ-11 | Name index: no id match to an empty record | A | Sonnet | | merged | oq/OQ-11-name-index | 3e06bb07 | 1: APPROVE with 1 should-fix + nits (47805d53); closed at 718beb81; 2: APPROVE (96e90925), one older nit left open | biotin drawn as glycogen. Runner `OQ-11-f1`: new 8 passed; 6 existing tests fail the same with and without the change; merged as 1ad2cecc |
 | OQ-12 | No "cell" default for places and states | A | Sonnet | | in review | oq/OQ-12-state-defaults | 0fae29f4 | 1: interrupted by the usage limit; runner: equivalence FAILS (1/5/2 failed) | partly done: no marker on `__auto_state__` (golden-seam c011 would fail); touched `pwml/ir.py` outside the brief; one existing assertion edited |
 | OQ-13 | Drawing: modifiers and transporters drawn | A | Sonnet | | in review | oq/OQ-13-drawing-modifiers | 11dc6c73 | 1: CHANGES (2 blocking, 09e52d5d); fixed at 11dc6c73; 2: running | `vision/diagram/__init__.py` ruled necessary and harmless by review 1: boundary extended to it and to one line in `vision/generate.py` |
-| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | dispatched | oq/OQ-14-abbreviations | | | cut from 7fc669f1, on top of OQ-10 |
+| OQ-14 | Abbreviations resolved to full names | A | Sonnet | | in review | oq/OQ-14-abbreviations | 361a5c70 | 1: running | cut from 7fc669f1, on top of OQ-10; one deliberate deviation from the brief (`full_name_related`) for the reviewer to rule on |
 | OQ-30 | Extraction: whole paper, new fields | A | Sonnet | | dispatched | oq/OQ-30-extraction | | | LLM budget in brief |
 | OQ-40 | Reaction anchoring and completion (Rhea) | B | Sonnet | OQ-02 | planned | | | | gate: zero wrong additions |
 | OQ-41 | Consolidate duplicate and lumped steps | B | Sonnet | OQ-40 | planned | | | | |
@@ -161,3 +161,13 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   Worker's run `oq11-r1` on `718beb81`: new 9, c052 13, 15-file set 293 passed with the same six base failures;
   replay unchanged (biotin 1 to 0, urea_cycle 6 to 6). Fresh Opus review 2 dispatched; no separate runner for this
   small delta: the reviewer checks the log against the committed code.
+- 2026-12-09 00:41 OQ-11 `96e90925`: fresh Opus review 2 APPROVE; fix round verified (one entry per refused identifier,
+  nothing kept on the cached index, guard comparisons unchanged on 20 probes, golden digests byte-identical to the
+  base). One nit older than the task and outside the delta (`_hmdb_variants` assumes an "HMDB" prefix; not reachable
+  on today's data) left open and carried to OQ-50. Verdict and merge record committed on the branch (`3e06bb07`).
+  Merged `--no-ff` into `oq/integration` as `1ad2cecc`.
+- 2026-12-09 00:39 OQ-14 reported at `361a5c70` (code `09bf5cbf`), diff inside the boundary. Its queue run: new 9
+  passed (5 fail on the base), golden 2/8/4/24, equivalence 8/14/6, eight existing mapping files 235 passed and the
+  one known stale failure. Deliberate deviation from the brief (`full_name_related`, keeps Pi to Phosphate) with a
+  leak the worker names itself. Rule slip: a temporary detached worktree, removed. Opus review 1 dispatched; no
+  separate runner (the worker's log covers every gate file).
