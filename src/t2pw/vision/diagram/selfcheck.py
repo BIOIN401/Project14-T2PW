@@ -4,6 +4,8 @@ Moved from the v2 prototype; the batch CLI was dropped."""
 import re
 import xml.etree.ElementTree as ET
 
+from .render import REG_DEFAULT_MAX, icls
+
 NS = "{http://www.w3.org/2000/svg}"
 DRAWABLE = ("compound", "protein", "protein_complex", "nucleic_acid")
 
@@ -152,6 +154,10 @@ def check_view(ir, root, view, label, hidden_keys, issues):
         elif (ref, comp, tag) not in node_set:
             issues.append(f"{label}: {what}: {ref} not drawn in compartment {comp!r} for {tag}")
 
+    drawn_ik = {}
+    for e in edges:
+        for k in (e.get("data-ik") or "").split():  # one line may carry several keys (identical copies of a step stating one modifier)
+            drawn_ik.setdefault(k, []).append(e)
     # reactions: substrates, products, every enzyme of every copy, in the reaction's compartment
     merged = {}
     for r in P.get("reactions", []):
@@ -170,18 +176,31 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             need(tag, "cat", _ref(x), comp, f'reaction {r["key"]} enzyme')
         if len(r.get("left", [])) == 0 or len(r.get("right", [])) == 0:
             issues.append(f'{label}: reaction {r["key"]} has an empty side in the IR')
+        # OQ-13: every modifier the model holds for the step is a drawn link onto it (rxn_N.mK, activator / inhibitor / labelled), or is
+        # in the hidden list of a view that hides regulation
+        for g in r.get("regulators", []):
+            es = drawn_ik.get(g["key"])
+            if not es:
+                if g["key"] not in hidden_keys:
+                    issues.append(f'{label}: reaction {r["key"]} modifier {g["key"]} ({g.get("role")}, {_ref(g)}) neither drawn nor in the hidden list')
+            elif (es[0].get("data-ea"), es[0].get("data-eb")) != (_ref(g), f"step:{tag}"):
+                issues.append(f'{label}: reaction {r["key"]} modifier {g["key"]} drawn between the wrong molecule and step')
+            elif ("act" if icls(g.get("role")) == "act" else "inh" if icls(g.get("role")) == "inh" else "assoc") not in _cls(es[0]):
+                issues.append(f'{label}: reaction {r["key"]} modifier {g["key"]} ({g.get("role")}) drawn with the wrong kind of link')
     for tag, rs in merged.items():
         if len(rs) > 1:
-            txt = "".join(el.itertext())
             if not re.search(rf"\u00d7{len(rs)} in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == tag for t in g.itertext())):
                 issues.append(f"{label}: {tag} stands for {len(rs)} identical steps but has no x{len(rs)} badge")
-    # transports: cargo on both sides in the right compartments, every transporter
+    # transports: cargo on both sides in the right compartments, every transporter. Identical transports (same cargo, from-place and
+    # to-place) are one drawn step carrying every transporter of every copy and the xN note (OQ-13)
+    tmerged = {}
     for t in P.get("transports", []):
         hit = by_key.get(t["key"])
         if hit is None:
             issues.append(f'{label}: transport {t["key"]} not drawn')
             continue
         tag, el = hit
+        tmerged.setdefault(tag, []).append(t)
         for x in t.get("transport_elements", []):
             ca = cn.get(x.get("left_biological_state_key"), NOT_STATED)
             cb = cn.get(x.get("right_biological_state_key"), NOT_STATED)
@@ -195,11 +214,10 @@ def check_view(ir, root, view, label, hidden_keys, issues):
         for x in t.get("transporters", []):
             if _ref(x) not in pe.get((tag, "cat"), []):
                 issues.append(f'{label}: transport {t["key"]} transporter {_ref(x)} not drawn')
+    for tag, ts in tmerged.items():
+        if len(ts) > 1 and not re.search(rf"×{len(ts)} in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == tag for t in g.itertext())):
+            issues.append(f"{label}: {tag} stands for {len(ts)} identical transports but has no x{len(ts)} badge")
     # interactions
-    drawn_ik = {}
-    for e in edges:
-        if e.get("data-ik") is not None:
-            drawn_ik.setdefault(e.get("data-ik"), []).append(e)
     for it in P.get("interactions", []):
         k = it["key"]
         es = drawn_ik.get(k)
@@ -210,8 +228,8 @@ def check_view(ir, root, view, label, hidden_keys, issues):
             continue
         if k not in hidden_keys:
             issues.append(f'{label}: interaction {k} ({it.get("interaction_type")}) neither drawn nor in the hidden list')
-    for k in hidden_keys:
-        if k in drawn_ik and label != "full":
+    for k in hidden_keys:  # only a view that hides regulation is given a hidden list
+        if k in drawn_ik:
             issues.append(f"{label}: interaction {k} is both drawn and listed as hidden")
     # compartments of every state a process refers to
     used = set()
@@ -223,7 +241,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
         for x in t.get("transporters", []):
             used.add(x.get("biological_state_key"))
     for it in P.get("interactions", []):
-        if label == "full" or it["key"] not in hidden_keys:
+        if it["key"] not in hidden_keys:
             used.add(it.get("biological_state_key"))
     for g in view.iter():
         if g.get("data-role") == "organelle" and re.sub(r"\s+", " ", (g.get("data-comp") or "").strip().lower()) in CYTOPLASM:
@@ -254,17 +272,26 @@ def check_svg(ir, svg):
         check_view(ir, root, core, "plain", set(), issues)
         check_geometry(core, sp, "plain", issues)
     else:
-        check_view(ir, root, full, "full", set(), issues)
-        check_view(ir, root, core, "core", set(hidden), issues)
+        # D-OQ3: view-core is the view shown first. Up to REG_DEFAULT_MAX regulation links it draws them (data-reg-default "shown") and
+        # view-full is the view that hides them; above that it is the other way round. ``hidden`` lists the links the hiding view omits.
+        want = "shown" if 0 < len(hidden) <= REG_DEFAULT_MAX else "hidden"
+        if root.get("data-reg-default") != want:
+            issues.append(f"{len(hidden)} regulation links: the default view should be {want!r}, the svg says {root.get('data-reg-default')!r}")
+        shown_first = root.get("data-reg-default") == "shown"
+        hiding, drawing = (full, core) if shown_first else (core, full)
+        check_view(ir, root, drawing, "core" if shown_first else "full", set(), issues)
+        check_view(ir, root, hiding, "full" if shown_first else "core", set(hidden), issues)
         check_geometry(full, sp, "full", issues)
         check_geometry(core, sp, "core", issues)
+        keys = {i["key"] for i in P.get("interactions", [])} | {g["key"] for r in P.get("reactions", []) for g in r.get("regulators", [])}
         for k in hidden:
-            if k not in {i["key"] for i in P.get("interactions", [])}:
-                issues.append(f"hidden list names {k}, which is not an interaction of the IR")
-        txt = " ".join(t for t in core.itertext())
+            if k not in keys:
+                issues.append(f"hidden list names {k}, which is not an interaction or a reaction modifier of the IR")
+        txt = " ".join(t for t in hiding.itertext())
         m = re.search(r"(\d+) regulation links? hidden", txt)
         if not m or int(m.group(1)) != len(hidden):
             issues.append(f"count line says {m.group(1) if m else 'nothing'} hidden, list has {len(hidden)}")
-        if not any("regtoggle" in _cls(g) for g in core.iter(NS + "g")):
-            issues.append("regulation links are hidden but the core view has no toggle")
+        for v, nm in ((core, "core"), (full, "full")):
+            if not any("regtoggle" in _cls(g) for g in v.iter(NS + "g")):
+                issues.append(f"the {nm} view has no regulation toggle")
     return issues

@@ -283,8 +283,31 @@ def build(ir):
                 if a != b and (pa and pb or pa and len(used[k]) == 1 or pb and len(made[k]) == 1):
                     linked |= {(k[0], k[1], a), (k[0], k[1], b)}
     sigs = defaultdict(list)
+
+    def add_regulators(r, J, ck):
+        """OQ-13: what the data states a step is regulated by. An activator / inhibitor is the same link a regulation interaction of that
+        kind is (arrow / bar); any other role is a link labelled with the role. The molecule is drawn in the step's place, one copy
+        per step, and the link carries the key ``rxn_N.mK`` so the hidden list and the selfcheck can name it."""
+        for g in r.get("regulators", []):
+            z = inst(g["entity_type"], g["entity_key"], ck, ("reg", J.proc["key"]))  # a step drawn for several copies has one drawing of it
+            if z is None:
+                m.skipped += 1
+                continue
+            cl = icls(g["role"])
+            kind = cl if cl in ("act", "inh") else "assoc"
+            same = next((x for x in J.regs if x.a is z and x.kind == kind and (kind != "assoc" or x.badge == g["role"])), None)
+            if same is not None:  # the same molecule, the same kind of link, stated by another copy of the step: one line, every key on it
+                same.keys.append(g["key"])
+                continue
+            lab = {"act": "activates", "inh": "inhibits"}.get(cl, g["role"])
+            e = Edge(z, J, kind, tip=f"{z.label} {lab} {r.get('name', '')}" + (f": {g['evidence']}" if g.get("evidence") else ""))
+            e.key, e.keys, e.tag, e.onstep = g["key"], [g["key"]], J.label, True
+            if kind == "assoc":
+                e.badge = g["role"]
+            J.regs.append(e)
+            m.edges.append(e)
     # reactions
-    msig = {}
+    msig, tsig = {}, {}
     for i, r in enumerate(P.get("reactions", [])):
         ck = cof(r.get("biological_state_key"))
         tag = "R" + re.sub(r"\D", "", r["key"])
@@ -299,6 +322,7 @@ def build(ir):
                 if z and z not in J0.enz:
                     J0.enz.append(z)
                     m.edges.append(Edge(z, J0, "cat"))
+            add_regulators(r, J0, ck)
             J0.merged.append(r)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + r.get("name", "")
@@ -334,6 +358,8 @@ def build(ir):
         for k, z in enumerate(enz):
             m.edges.append(Edge(z, J, "cat"))
         J.enz = enz
+        J.regs = []
+        add_regulators(r, J, ck)
         J.subs, J.prods = subs, prods
         J.tip = r.get("name", "")
         sigs[("rx", frozenset(norm_name(s.label) for s in subs), frozenset(norm_name(p.label) for p in prods), ck)].append(J)
@@ -349,11 +375,32 @@ def build(ir):
             b = cof(el.get("right_biological_state_key"))
             pairs.append((el, a, b))
         trs = t.get("transporters", [])
+        # OQ-13: identical transports (same cargo, same from-place, same to-place) are drawn once, like identical reactions; every
+        # transporter of every copy stays on the step and the data is untouched. A transport with no cargo is never merged.
+        tms = frozenset((el["entity_type"], el["entity_key"], a, b) for el, a, b in pairs)
+        J0 = tsig.get(tms) if tms else None
+        if J0 is not None:
+            for x in trs:
+                te = (x["entity_type"], x["entity_key"], cof(x.get("biological_state_key")))
+                if te not in J0.trn_ents:
+                    J0.trn_ents.append(te)
+                    J0.trs.append(x)
+            J0.merged.append(t)
+            J0.mtags.append(tag)
+            J0.tip += " | also stated as " + tag + ": " + t.get("name", "")
+            J0.merge_note = f"×{len(J0.merged)} in data"
+            pr = J0.procrec
+            pr["enz"] = [ent[(e[0], e[1])]["name"] for e in J0.trn_ents if (e[0], e[1]) in ent]
+            pr["notr"] = not J0.trs
+            continue
         J = Node(("J", tag), "junction", tag, None)
+        J.merged, J.mtags, J.merge_note = [t], [tag], ""
+        if tms:
+            tsig[tms] = J
         J.jkind = "transport"
         J.proc = t
         J.pairs = pairs
-        J.trs = trs
+        J.trs = list(trs)  # a copy: a merged transport adds its transporters here, never to the data
         J.tip = t.get("name", "")
         J.srcs, J.dsts = [], []
         m.nodes[J.id] = J
@@ -372,11 +419,12 @@ def build(ir):
               # same move = same cargo from the same place to the same place (opposite directions are different moves)
               frozenset((norm_name((ent.get((el["entity_type"], el["entity_key"])) or {}).get("name") or el["entity_key"]), a, b)
                         for el, a, b in pairs))].append(J)
-        m.procs.append(dict(tag=tag, kind="transport", name=t.get("name", ""),
-                            where=" | ".join(f"{comps[a]['name']} \u2192 {comps[b]['name']}" for _, a, b in pairs), node=J,
-                            det=", ".join(s.label for s in J.srcs),
-                            enz=[ent[(e[0], e[1])]["name"] for e in J.trn_ents if (e[0], e[1]) in ent],
-                            notr=not trs))
+        J.procrec = dict(tag=tag, kind="transport", name=t.get("name", ""),
+                         where=" | ".join(f"{comps[a]['name']} \u2192 {comps[b]['name']}" for _, a, b in pairs), node=J,
+                         det=", ".join(s.label for s in J.srcs),
+                         enz=[ent[(e[0], e[1])]["name"] for e in J.trn_ents if (e[0], e[1]) in ent],
+                         notr=not trs)
+        m.procs.append(J.procrec)
     # interactions
     ni = 0
     for it in P.get("interactions", []):
@@ -2148,6 +2196,20 @@ def draw_view(m, lay, vcls):
                     e.raw = raw
             nfail = old[1]
     m.route_fail = nfail
+    # OQ-13: the role label of a modifier stated on a step sits on its line, where the least of any node (or earlier label) is covered
+    taken = [(e.pts[-1][0] - 16, e.pts[-1][1] - 12, e.pts[-1][0] + 16, e.pts[-1][1] + 12) for e in order if e.pts]  # no label on an arrowhead
+    for e in order:
+        if getattr(e, "onstep", False) and e.badge and e.pts and len(e.pts) > 1:
+            bw, best = tw(e.badge, True) + 10, None
+            for i, (p0, p1) in enumerate(sorted(zip(e.pts[:-1], e.pts[1:]), key=lambda sg: -math.dist(*sg))):
+                for k, f in enumerate((0.5, 0.35, 0.65, 0.2, 0.8)):
+                    mx, my = p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f
+                    box = (mx - bw / 2, my - 8, mx + bw / 2, my + 8)
+                    area = sum(max(0.0, min(box[2], r[2]) - max(box[0], r[0])) * max(0.0, min(box[3], r[3]) - max(box[1], r[1])) for r in rects + taken)
+                    if best is None or (area, i, k) < best[0]:
+                        best = ((area, i, k), mx, my)
+            e.badge_at = (best[1], best[2], bw)
+            taken.append((best[1] - bw / 2, best[2] - 8, best[1] + bw / 2, best[2] + 8))
     # which steps each molecule drawing belongs to (hover highlight)
     pids = defaultdict(list)
     for e in m.edges:
@@ -2263,6 +2325,8 @@ def draw_view(m, lay, vcls):
         if e.kind in PROC_KINDS:
             jn, mol = (e.b, e.a) if e.b.kind == "junction" else (e.a, e.b)
             da = f' data-p="{escape(jn.label)}" data-ek="{e.kind}" data-e="{mol.et}:{mol.ent}"'
+        elif getattr(e, "onstep", False):  # OQ-13: a regulator stated on a step (rxn_N.mK); data-eb names the step it acts on
+            da = f' data-ik="{escape(" ".join(e.keys))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="step:{escape(e.b.label)}"'
         else:
             da = f' data-ik="{escape(getattr(e, "key", ""))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="{e.b.et}:{e.b.ent}"'
         out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
@@ -2378,6 +2442,10 @@ def node_svg(n, style, m=None):
         if n.jkind == "reaction" and len(merged) > 1:
             names = list(dict.fromkeys(z.label for z in n.enz))
             tipt += f"  |  {len(merged)} identical steps in the data ({', '.join(n.mtags)}); enzymes: " + (", ".join(names) or "none stated")
+        elif n.jkind == "transport" and len(merged) > 1:
+            ents = getattr(m, "_ent", {})
+            names = list(dict.fromkeys(ents[(e[0], e[1])]["name"] for e in n.trn_ents if (e[0], e[1]) in ents))
+            tipt += f"  |  {len(merged)} identical transports in the data ({', '.join(n.mtags)}); transporters: " + (", ".join(names) or "none stated")
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
         if n.jkind == "transport" and m is not None and n.comp in m.comps and m.comps[n.comp]["role"] == "membrane":
@@ -2526,6 +2594,7 @@ def pick_style(k):
 
 
 REG_KINDS = ("act", "inh", "assoc", "enz")
+REG_DEFAULT_MAX = 12  # D-OQ3: a pathway with this many regulation links or fewer draws them by default; more are hidden behind the toggle
 
 
 def hide_regulation(m):
@@ -2541,10 +2610,13 @@ def hide_regulation(m):
         m.comps[n.comp]["nodes"].remove(n)
     shown = {(n.et, n.ent) for n in m.nodes.values() if n.kind != "junction"}
     only = {(n.et, n.ent) for n in hid_n} - shown
-    return dict(edges=len(hid_e), keys=[e.key for e in hid_e], nodes=len(hid_n), molecules=len(only),
-                act=sum(e.kind == "act" for e in hid_e), inh=sum(e.kind == "inh" for e in hid_e),
-                other=sum(e.kind in ("assoc", "enz") for e in hid_e),
-                exported=sum(not e.withheld for e in hid_e), withheld=sum(e.withheld for e in hid_e))
+    ks = lambda e: getattr(e, "keys", None) or [e.key]  # noqa: E731  a line drawn for identical copies of a step carries every copy's key
+    keys = [k for e in hid_e for k in ks(e)]
+    return dict(edges=len(keys), keys=keys, nodes=len(hid_n), molecules=len(only),  # "edges" = links the data states
+                act=sum(len(ks(e)) for e in hid_e if e.kind == "act"), inh=sum(len(ks(e)) for e in hid_e if e.kind == "inh"),
+                other=sum(len(ks(e)) for e in hid_e if e.kind in ("assoc", "enz")),
+                steps=sum(len(ks(e)) for e in hid_e if getattr(e, "onstep", False)),  # OQ-13: stated on a step (a reaction modifier), not an interaction
+                exported=sum(not e.withheld and not getattr(e, "onstep", False) for e in hid_e), withheld=sum(e.withheld for e in hid_e))
 
 
 # ---------------------------------------------------------------- legend (I4) and regulation toggle (I1)
@@ -2631,7 +2703,7 @@ def legend_plan(m, lay):
         items.append(("wh", "paler = in the text, withheld from the export"))
     if any(getattr(n, "merge_note", "") for n in m.nodes.values()):
         items.append(("merged", "×N in data = N identical steps drawn once"))
-    if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges):
+    if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges if not getattr(e, "onstep", False)):
         items.append(("same", "same as R# = same molecules, listed as a separate step"))
     if any(getattr(n, "cur", False) for n in m.nodes.values()):
         items.append(("cur", "dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)"))
@@ -2669,7 +2741,7 @@ def legend_svg(m, lay):
     if reg and reg["edges"]:
         n = reg["edges"]
         word = "link" if n == 1 else "links"
-        full = getattr(m, "view", "") == "full"
+        full = getattr(m, "view", "") == "shown"  # this view draws the regulation links (the toggle hides them)
         ly = y0 + leg["h"] - 2 * 20 - 4 + 16
         head = f"Showing all {n} regulation {word}" if full else f"{n} regulation {word} hidden"
         btn = "Hide regulation links" if full else "Show regulation links"
@@ -2687,7 +2759,10 @@ def legend_svg(m, lay):
         if reg["other"]:
             bits.append(f'{reg["other"]} bind or act on')
         det = ", ".join(bits)
-        det += f'; {reg["exported"]} exported, {reg["withheld"]} withheld'
+        if reg["exported"] or reg["withheld"]:
+            det += f'; {reg["exported"]} exported, {reg["withheld"]} withheld'
+        if reg.get("steps"):
+            det += f'; {reg["steps"]} stated on a reaction step'
         if reg["molecules"]:
             det += f'; {reg["molecules"]} molecule{"s" if reg["molecules"] != 1 else ""} appear only in them'
         out.append(f'<text class="regdet" x="16" y="{ly + 20:.1f}">{escape(det)}</text>')
@@ -2697,8 +2772,10 @@ def legend_svg(m, lay):
 
 def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
     """Returns (svg, model of the default view, layout of the default view).
-    With regulation links present (and some reaction or transport to show) the default view hides them; the SVG holds a
-    second, complete view that the 'Show regulation links' button switches on. model.full / model.lay_full hold that view."""
+    With regulation links present (and some reaction or transport to show) the SVG holds two views and a toggle: ``view-core`` is the
+    one shown first, ``view-full`` the other. D-OQ3: with REG_DEFAULT_MAX links or fewer the first view draws them (data-reg-default
+    "shown") and the button hides them; with more, the first view hides them (data-reg-default "hidden") and the button shows them.
+    model.full / model.lay_full hold the other view."""
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -2712,14 +2789,19 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
         m.reg = hide_regulation(m) if hide else None
         return m
 
-    mc = make(False)
+    mc = make(False)  # every link drawn
     hideable = hide_reg and nproc > 0 and any(e.kind in REG_KINDS for e in mc.edges)
-    mf = None
+    mf = None  # the other view (the toggle's)
+    reg_default = ""
+    hid = {"keys": []}
     if hideable:
-        mf = mc
-        mc = make(True)
-        mf.reg = dict(mc.reg)
-        mf.view, mc.view = "full", "core"
+        mh = make(True)  # regulation links hidden
+        mc.reg = dict(mh.reg)
+        hid = mh.reg
+        shown = mh.reg["edges"] <= REG_DEFAULT_MAX
+        mc.view, mh.view = "shown", "hidden"
+        reg_default = "shown" if shown else "hidden"
+        mc, mf = (mc, mh) if shown else (mh, mc)  # mc is the first view (view-core), mf the other (view-full)
     else:
         mc.view = "plain"
     layc = layout(mc, style, tiers, order)
@@ -2730,12 +2812,11 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
         layf = layout(mf, style, tiers, order)
         legend_plan(mf, layf)
         views.append(draw_view(mf, layf, "view-full"))
-    mc.full, mc.lay_full = mf, layf
+    mc.full, mc.lay_full, mc.reg_default = mf, layf, reg_default
     W, H = layc["W"], layc["H"]
-    hid = mc.reg or {"keys": []}
     attrs = f'data-style="{style}" data-tiers="{layc.get("tiers", 1)}" data-order="{layc.get("order", "")}" data-core="{W:.0f} {H:.0f}"'
     if layf:
-        attrs += f' data-full="{layf["W"]:.0f} {layf["H"]:.0f}" data-hidden="{" ".join(hid["keys"])}"'
+        attrs += f' data-full="{layf["W"]:.0f} {layf["H"]:.0f}" data-hidden="{" ".join(hid["keys"])}" data-reg-default="{reg_default}"'
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" '
            f'role="img" aria-labelledby="{ident}-t" {attrs} onmouseover="{HOVER_JS}" onmouseleave="this.classList.remove(\'hl\')">\n'
            f'<title id="{ident}-t">{escape(ident)}</title>\n{DEFS}\n' + "\n".join(views) + "\n</svg>")
@@ -2762,8 +2843,9 @@ def geometry(m, lay):
                 d["members"] = [dict(payload_index=r.get("payload_index"), left=[[x["entity_type"], x["entity_key"]] for x in r["left"]],
                                      right=[[x["entity_type"], x["entity_key"]] for x in r["right"]],
                                      enz=[[x["entity_type"], x["entity_key"]] for x in r.get("enzymes", [])]) for r in n.merged]
-            else:
+            else:  # transports drawn as this one step (OQ-13): each is a reaction of the SBML and gets its own glyph on it
                 d["payload_index"] = n.proc.get("payload_index")
+                d["members"] = [dict(payload_index=t.get("payload_index"), transport=True) for t in n.merged]
         else:
             d.update(et=n.et or "", ent=n.ent, name=(ent.get((n.et, n.ent)) or {}).get("name") or n.label)
         out_nodes.append(d)

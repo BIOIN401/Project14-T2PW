@@ -89,8 +89,8 @@ def _union(boxes: List[Tuple[float, float, float, float]], pad: float = 0.0) -> 
 
 
 def layout_el(ex: Any, g: Dict[str, Any]) -> El:
-    """One layout of the default view; when the drawing also holds a view with the regulation links shown (``g["full"]``), a second layout
-    of it (it holds the molecules that only a regulation link names). ``exporter.layout_stats`` / ``layout_stats_full`` count what each did."""
+    """One layout of the default view; when the drawing also holds the other view of its regulation toggle (``g["full"]``: with the links when
+    the default hides them, without them when it draws them), a second layout of it. ``exporter.layout_stats`` / ``layout_stats_full`` count what each did."""
     views = [g] + ([g["full"]] if g.get("full") else [])
     lays = [_one(ex, v, k + 1) for k, v in enumerate(views)]
     gone = set(ex.layout_stats["species_without_glyph"])
@@ -166,7 +166,7 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
     for j, jn in enumerate(nodes):
         if jn["kind"] != "junction":
             continue
-        members = jn["members"] if jn.get("jkind") == "reaction" else [{"payload_index": jn.get("payload_index"), "transport": True}]
+        members = jn.get("members") or [{"payload_index": jn.get("payload_index"), "transport": True}]  # identical transports drawn once list each
         for mem in members:
             rid = ("r_%d" if not mem.get("transport") else "t_%d") % ((mem["payload_index"] or 0) + 1)
             rec = ex.rxrec.get(rid)
