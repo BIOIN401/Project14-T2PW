@@ -725,3 +725,21 @@ def test_score_a_complex_wrapped_enzyme_is_found_by_its_component_name():
     q["processes"]["reactions"][0]["enzymes"] = [{"entity": "Enzyme one complex long name", "entity_type": "protein_complex", "role": "catalyst"}]
     s = OC.score(q, REF)
     assert "Enz one" not in s["stated"]["enzymes"]["missing"] and s["stated"]["enzymes"]["wrong"] == []
+
+
+def test_invariants_a_copy_without_its_cell_type_that_differs_only_by_a_cofactor_is_a_warning():
+    u = refined_cycle()
+    u["entities"]["compounds"].append(cmp_("water", "CHEBI:15377"))
+    u["processes"]["reactions"][1]["inputs"] = ["alpha", "water"]
+    fs = OC.invariants(u)
+    found = [f for f in fs if f["check"] == "invariants:duplicate_step_main" and "cell type" in f["detail"]]
+    assert [f["severity"] for f in found] == ["warning"]
+    assert not [f for f in fs if f["check"] == "invariants:duplicate_step" and "cell type" in f["detail"]]  # not the same substrates: not an error
+
+
+def test_drawing_vs_sbml_regulation_effect_is_read_from_the_relationship_text_too():
+    a = base()
+    a["processes"]["interactions"] = [{"name": "Enz one acts on Enz two", "entity_1": "Enz one", "entity_2": "Enz two", "relationship": "allosteric activation", "biological_state": "cyt"}]
+    w = World(a)  # the exporter writes kind "other_unsigned" for this relationship (real urea_cycle data): the same effect, no finding
+    assert not [f for f in OC.drawing_vs_sbml(w.dm, w.kept, w.geometry, w.sbml) if f["where"] == "regulation"]
+    assert OC.sbml_facts(w.sbml)["interactions"][0]["relationship"] == "allosteric activation"

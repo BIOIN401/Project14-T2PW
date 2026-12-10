@@ -413,7 +413,7 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
                           "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
                           "modifiers": [(x.get("species"), x.get("sboTerm") or "") for x in r.iter(core + "modifierSpeciesReference")]})
-    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or ""}
+    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or ""}
              for x in model.iter(t2 + "interaction")]
     sc = model.find(core + "annotation/" + t2 + "info/" + t2 + "statedCounts")
     glyph = {"species": {g.get(lay + "species") for g in model.iter(lay + "speciesGlyph")},
@@ -602,15 +602,16 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 out.append(_f(C, "error", "molecule " + nm, "the drawing shows it in %s; the SBML has %d species of it, in %s" % (
                     shown, len(sp), " and ".join(map(repr, sorted({s["comp"] for s in sp}))))))
     # regulation links: the same source, target and effect (activation / inhibition / other) on both sides
-    def eff(kind: Any, sign: Any = "") -> str:
-        e = _effect(kind)
-        if e not in ("activation", "inhibition"):
-            s = _c(sign).casefold()
-            e = "inhibition" if s.startswith("neg") or s == "-" else "activation" if s.startswith("pos") or s == "+" else "other"
-        return e
-    drawn_int = Counter((_ref(it["left"]), _ref(it["right"]), eff(it.get("interaction_type"))) for it in dm["processes"]["interactions"])
+    def eff(kind: Any, sign: Any = "", relationship: Any = "") -> str:
+        """activation / inhibition / other, read from the kind, then the relationship text (the exporter writes 'other_unsigned' for 'allosteric activation'), then the sign."""
+        for v in (kind, relationship):
+            if _effect(v) in ("activation", "inhibition"):
+                return _effect(v)
+        s = _c(sign).casefold()
+        return "inhibition" if s.startswith("neg") or s == "-" else "activation" if s.startswith("pos") or s == "+" else "other"
+    drawn_int = Counter((_ref(it["left"]), _ref(it["right"]), eff(it.get("interaction_type"), "", it.get("relationship"))) for it in dm["processes"]["interactions"])
     sbml_int = Counter((_species_entity(x["source"], "", drawn) or "?:" + _k(x["source"]), _species_entity(x["target"], "", drawn) or "?:" + _k(x["target"]),
-                        eff(x["kind"], x["sign"])) for x in sf["interactions"])
+                        eff(x["kind"], x["sign"], x["relationship"])) for x in sf["interactions"])
     if drawn_int != sbml_int:
         label = lambda e: (drawn.get(e) or {}).get("name", e)  # noqa: E731
         only_d, only_s = sorted(drawn_int - sbml_int), sorted(sbml_int - drawn_int)
@@ -828,16 +829,18 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
                     ", ".join("#%s %r" % (x["idx"], x["name"]) for x in g), why, pl(g[0]["ck"], g[0]["place"]),
                     " + ".join(sorted(nm(e) for e in k_[0])), " + ".join(sorted(nm(e) for e in k_[1])))))
     # the same step in one subcellular place, where one copy's state names a cell type and the other's does not (a refinement, not another place)
-    loose = defaultdict(list)
-    for s in rx:
-        if not _unplaced(s["ck"]) and s["ck"][0] is not None and s["left"] and s["right"]:
-            loose[(frozenset(s["left"]), frozenset(s["right"]), s["ck"][0])].append(s)
-    for (left, right, _loc), g in sorted(loose.items(), key=lambda kv: kv[1][0]["id"]):
-        cks = {x["ck"] for x in g}
-        if len(g) > 1 and len(cks) > 1 and any(c[1] is None for c in cks):
-            out.append(_f("invariants:duplicate_step", "error", "reactions", "%s are the same substrates and products in the same subcellular place, where one state names a cell type and another does not (%s): %s -> %s" % (
-                ", ".join("#%s %r" % (x["idx"], x["name"]) for x in g), " / ".join(sorted({x["place"] for x in g})),
-                " + ".join(sorted(nm(e) for e in left)), " + ".join(sorted(nm(e) for e in right)))))
+    for label, side, sev, why in (("duplicate_step", frozenset, "error", "substrates and products"),
+                                  ("duplicate_step_main", main, "warning", "main substrates and products (cofactors ignored)")):
+        loose = defaultdict(list)
+        for s in rx:
+            if not _unplaced(s["ck"]) and s["ck"][0] is not None and side(s["left"]) and side(s["right"]):
+                loose[(side(s["left"]), side(s["right"]), s["ck"][0])].append(s)
+        for (left, right, _loc), g in sorted(loose.items(), key=lambda kv: kv[1][0]["id"]):
+            cks = {x["ck"] for x in g}
+            if len(g) > 1 and len(cks) > 1 and any(c[1] is None for c in cks):
+                out.append(_f("invariants:" + label, sev, "reactions", "%s are the same %s in the same subcellular place, where one state names a cell type and another does not (%s): %s -> %s" % (
+                    ", ".join("#%s %r" % (x["idx"], x["name"]) for x in g), why, " / ".join(sorted({x["place"] for x in g})),
+                    " + ".join(sorted(nm(e) for e in left)), " + ".join(sorted(nm(e) for e in right)))))
     tr = [s for s in steps if s["kind"] == "transport"]
     by_move, by_dest = defaultdict(list), defaultdict(list)
     for s in tr:
