@@ -208,6 +208,14 @@ any other file, stop and write it up as an open question.
    on artemisinin as an alias). (b) In the strip step, also drop a `short_name` equal to an unused (unconfirmed or
    refused) candidate's short name (cost: a rule on a non-id field, inside the file boundary). Default (a).
 
+**Answers** (answered by sub-orchestrator D, 2026-12-10, pending main-orchestrator confirmation):
+1. (b): honour every refusal except ids that `mapping_meta.identity_admission.details[]` files only under
+   `identity_not_supported_by_source`. Read the shape on real rows first; an id refused under several rules, one of which is a
+   wrong-molecule rule, IS honoured.
+2. Confirmed: edit only the two existing assertions, and only if the required behaviour really contradicts them; list old and
+   new in the RESULT doc (if the c078 assertion no longer contradicts under answer 1, leave it alone).
+3. (a): leave `short_name` to a follow-up; report it.
+
 ## Mechanics (binding, from RULES section 3)
 
 - Commit code and tests first (one commit, explicit pathspec, message file, `git commit -F`). Then run tests on the

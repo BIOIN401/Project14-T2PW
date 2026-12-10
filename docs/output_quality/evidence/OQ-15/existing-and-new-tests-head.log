@@ -1,0 +1,1363 @@
+T2PW: C:\t\oq\OQ-15\src\t2pw\__init__.py
+............FF.F.......................................FF..F....FF...FFF [ 20%]
+FFFFF.FF.FF............................................................. [ 41%]
+............................................F........................... [ 62%]
+........................................................................ [ 83%]
+..........................................................               [100%]
+================================== FAILURES ===================================
+____________ test_build_pwml_ir_matches_the_pre_extraction_golden _____________
+
+    def test_build_pwml_ir_matches_the_pre_extraction_golden() -> None:
+        """NEW ACCEPTANCE, and C-040's primary acceptance criterion.
+    
+        Asserts that nothing changed that C-051's documented delta does not
+        account for: over every committed leg fixture, ``build_pwml_ir``'s output on
+        the pre-freeze-routed payload is byte-identical to the re-baselined sweep,
+        the ``(leg, configuration)`` pairs that stop pre-freeze stop with exactly the
+        recorded code, and the pairs that refuse **post-freeze** refuse with exactly
+        the recorded code (``GOLDEN_IR_REFUSALS``, C-050i). A non-empty diff here is a
+        drift, not a licence to re-baseline.
+        """
+        mismatched = []
+        for leg, expected in GOLDEN.items():
+            path = ROOT / leg
+            assert path.is_file(), f"committed leg fixture is missing: {leg}"
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            actual, stops = _leg_digest(payload)
+            expected_stops = _expected_outcomes(leg)
+            if stops != expected_stops:
+                mismatched.append(
+                    f"{leg}\n  expected stops {expected_stops}"
+                    f"\n  actual stops   {stops}")
+            if actual != expected:
+                mismatched.append(f"{leg}\n  expected {expected}\n  actual   {actual}")
+>       assert not mismatched, "build_pwml_ir output drifted:\n" + "\n".join(mismatched)
+E       AssertionError: build_pwml_ir output drifted:
+E         runs/2026-07-27_1623/papers/PMC12312563__structures-of-listeria-monocytogenes-mend-in-th/strict/final_mapped.json
+E           expected a8880057346845b22a1be8ce3ef7e5acd2332db0e7893e36beacc14bbba62b59
+E           actual   cb7ce463895c02fd706752687cf33dc52c9329bdd78c145098665c4921b89bde
+E         runs/2026-07-28_0919/papers/PMC12444477__the-regulation-of-lipid-a-biosynthesis/strict/final_mapped.json
+E           expected stops {'A_dbdown_defaultindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'C_canned_defaultindex_lenient': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'D_emptydb_defaultindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'B_dbdown_noindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'E_fromenv_raises_emptyindex_lenient': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW'}
+E           actual stops   {'A_dbdown_defaultindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'B_dbdown_noindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'C_canned_defaultindex_lenient': 'AMBIGUOUS_RENAME_TARGET', 'D_emptydb_defaultindex_strict': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW', 'E_fromenv_raises_emptyindex_lenient': 'ir_refusal:PWML_IR_DUPLICATE_NAMED_ROW'}
+E         runs/2026-07-28_0919/papers/PMC12444477__the-regulation-of-lipid-a-biosynthesis/strict/final_mapped.json
+E           expected 7579c65dc24f731ebe970d01a56ce115755e876bc3401f4d57e5ad3c4f8a227e
+E           actual   93b0750e453859fba1069c238f5d34ecd1919a6232af80984a0c72ced5f38a14
+E         runs/2026-07-28_0919/papers/PMC13278307__an-overview-of-mobile-colistin-resistance-mcr-g/strict/final_mapped.json
+E           expected e64f42db94c40e1eebe681674fdff2262ce971ed0970bc61c90176fef8592dc8
+E           actual   d91346faca8b67307356eeb5e67f3f00a85f8008e8ee5284730c1e1545786ca1
+E         runs/2026-08-02_2130/papers/PMC12096016/research/final_mapped.json
+E           expected e5e027d9e7272dffb033e39392fbe79e55ceda4fc2c43b1d80d3b618345ca505
+E           actual   57ad2e5361a064252606ad559f811298f5291596c74e7b9d4f3b60a3fcbeca67
+E         runs/2026-08-02_2130/papers/PMC12096016/strict/final_mapped.json
+E           expected c0b2e21db349c0e28209b0e821080511792d6fce9360b7e959bd137ac811b93d
+E           actual   f5f2812765cd92caab10e8aa92449c28a1a2df1a2fa695cd6f99daa7122fc67e
+E         runs/2026-08-02_2130/papers/PMC12180156/research/final_mapped.json
+E           expected 3c5f9303b234c08d09e670f9d62de3ca580ba34ffe98a84fda321f22a2b808c8
+E           actual   85af396fa8aa6bbac38953f6a70418ddca94123550c534df4d8c76f69da27656
+E         runs/2026-08-02_2130/papers/PMC12180156/strict/final_mapped.json
+E           expected b7b353119c974288b27b4167e2a4ebf9431781d8cc5f1d42d5987ff7fef6d50b
+E           actual   f0a1f214063eaf4b8ccca22ca0cc3403ee699c49cb0503bad54121da52e4644f
+E         runs/2026-08-02_2130/papers/PMC12444477/research/final_mapped.json
+E           expected b90f294e17729f1a8e2b4e3c20c3b8d6d9bbdb498f8e82e3c3af703a5e23a240
+E           actual   65f89c173dc7e4f34a21d78c181624d8bc625f516adc949e32436269ff7e4fb2
+E         runs/2026-08-02_2130/papers/PMC12444477/strict/final_mapped.json
+E           expected 8bf7913e776db4761451f3750f7ff8407318fa3b32adb1322a24b03a9db6a06a
+E           actual   418fb754cdfff6902f58e60629b33c3b14d11bd4de7cf8053526968f6f6f25de
+E         runs/2026-08-02_2130/papers/PMC12452463/research/final_mapped.json
+E           expected 7af07be350aded81fc9861171911267f357c130b9b4d9d38f45108f670f6f417
+E           actual   8b5034f4b2c008be94676a070ca473fddf244d3febb70accaefc5506b6223d50
+E         runs/2026-08-02_2130/papers/PMC12856317/research/final_mapped.json
+E           expected 4b34a0fac1b710fbc45b52189e6f17c1bafed1cf462642b089f78e8b773cd512
+E           actual   7b991d8d60db6899b4f442a33c0d55a90746049130ca3e6983e97e76ae3c2d39
+E         runs/2026-08-02_2130/papers/PMC12856317/strict/final_mapped.json
+E           expected 1c24675f286c8678407a89610e5901f07d1e580000524a3bc47c720bb39d5c46
+E           actual   fe6ba82c2b755ce72acd34878d78be4c2621c9b661bf3fb56c5ff6aaf956e14b
+E         runs/2026-08-02_2130/papers/PMC13231680/strict/final_mapped.json
+E           expected ce4b7b36597a9ae43bfe0174674f75b2d53224e42708bd32088f87bb27564b50
+E           actual   f634cd9afecab32f3912283406e1f01a949f60ccbb58950fe0ed32af71d52d02
+E         runs_verify/2026-08-04_1148/papers/PMC13231680/research/final_mapped.json
+E           expected c0f61e7a2102a0c9aba81e7ea2a05155defd5acfef51f7bd25b8507da9da25af
+E           actual   035d20e789a0ef027a5b4a3db2d24d56acdbfab757ad22992a06b70f0a4c9424
+E         runs_verify/2026-08-04_1207/papers/PMC12452463/strict/final_mapped.json
+E           expected 77bea8f6e872d63cd34e7ebe5aa701d96cb4989dc35bbeef818eb0ef9e4e626c
+E           actual   78761f93c28646961469754297090a01493a9afdc606b3cb6b6ef98af6b959a8
+E         runs_verify/2026-08-04_1234/papers/PMC12096016/strict/final_mapped.json
+E           expected f6d4edb1c14709b73aca3f78070a737aaf85a19e86b47a1c3788bcbbf9e6febe
+E           actual   d2471ecc8dc1e6fb9325984800b601f3559409be478360196a8b1783bb4efaa0
+E         runs_verify/2026-08-04_1234/papers/PMC12856317/strict/final_mapped.json
+E           expected 9b45b2f78e0cf8f6f6164c1dc6a24c76708f69762870ce1450bb8dbbb57e399b
+E           actual   94c860a6b6316aa9b97d987b3dde71363287ef7d08c0b82be350826f45369c54
+E         runs_verify/2026-08-04_1306/papers/PMC12096016/research/final_mapped.json
+E           expected c6caa117c0b6d0e8499a1f3d7fadd9aefdee2fd0ace73ccb3759724e4c884681
+E           actual   84a8c2c8e849fde546aa4a6852ef2b05b5e2fddca723d394d286f223a5bd9924
+E         runs_verify/2026-08-04_1306/papers/PMC12452463/research/final_mapped.json
+E           expected b1ae1a97a4f17eb6618cdc3a6a39170f2841d746559a1322a56d477728aaf7e4
+E           actual   8a855a9879aa7545b491a25bcc5136774edd87336c1180224aef1bc9d41a5680
+E         runs_verify/2026-08-04_1358/papers/PMC12096016/research/final_mapped.json
+E           expected d8bd9a2c7a94ff10157a6a9133c2c12a559d654c8ddbf928cec9e17a11093347
+E           actual   377bda798c17fb30a30d83fc0470dce78f0d8a2efe7f0a0f5790dfb6bb523266
+E         runs_verify/2026-08-04_1504/papers/PMC12856317/strict/final_mapped.json
+E           expected 4c9d3c3ee47e0966e577a744b3b262a170f80c55d31ccd5198771c8f2f9be185
+E           actual   4a4d721853473e13938592b4e4aae5386d1e3fa2d2834d19d1f355f9b5b1d8b3
+E         runs_verify/2026-08-04_1647/papers/PMC12856317/strict/final_mapped.json
+E           expected 428fce1aa7e9a21f337158a70ead719a05570b163c0e9b1e3458dd2b60fc460d
+E           actual   69150efcd6bcb39dcfe31e1f887091cd526ac046bf016fede6248a4832c00e0c
+E         runs_verify/2026-08-04_1754/papers/PMC12096016/research/final_mapped.json
+E           expected 6cbe8e113571225f3bfdedfedd84e557f7c01824b4d23c222f679efa92e73212
+E           actual   a23fe3a10815be7510ef503ab6ec58997f868e9f71ed553c23b473306bb9d05d
+E         runs_verify/2026-08-04_1754/papers/PMC12096016/strict/final_mapped.json
+E           expected c12b098c9bcbaf000aed439cd4d8ab53f0e90830e4725139fc36c8361c255be6
+E           actual   b81fc48eca3cdde83da815f69219dfcca66fef6811497fc56d9c09b73330bda1
+E         runs_verify/2026-08-04_1754/papers/PMC12180156/research/final_mapped.json
+E           expected 7c74400d2ec3d9c0e798551712d481ab43f35414a9796f6bf7d6de18cf68bc3b
+E           actual   37275e6b575d3bde2a0d2c00f64c15cf049afd9f93165b1f3d0c0dfa942c1c92
+E         runs_verify/2026-08-04_1754/papers/PMC12180156/strict/final_mapped.json
+E           expected 877243c19d5bb6f85b1950c2b0c85d1207bfd7eb9dab7c832e7ad60d34c76935
+E           actual   3ccf505dd30ae475919b506312dbfd663aaf4184d16fd4c3da4e788b26e8f344
+E         runs_verify/2026-08-04_1754/papers/PMC12452463/research/final_mapped.json
+E           expected d07b2a2df4a9fc41442bb43e3cbb4003cda0cf796f495b84587a29042e48e8c7
+E           actual   39a28c954e1390f26ad3a8dfbc659c2ca019325c5143acca3c4726e9108e4ae5
+E         runs_verify/2026-08-04_1754/papers/PMC12452463/strict/final_mapped.json
+E           expected f170a48033af977f578ea80f76c47cb751661b5c57d0ed3d94e348423887c587
+E           actual   aeae141b58d8c33549dc004e08b4d64cef6b8da8be9f15a886d038b02e861e27
+E         runs_verify/2026-08-04_1754/papers/PMC12782028/research/final_mapped.json
+E           expected 2c8897c47475836b45a581258a211a6b039217b73795b6aed68b1f0085c8ad1e
+E           actual   05297d6d5776d8372c7122cd7740e906d8b0ca9b5f9a4e66299b6248b0bb5468
+E         runs_verify/2026-08-04_1754/papers/PMC12856317/research/final_mapped.json
+E           expected 2f2387efa1437a551e42bb114475cf92630694188600c82a87098880a37dcd5b
+E           actual   61dfc702b6bf6a9159c99bbe6527c9e7e03eaa83c69629567f2825dda124485e
+E         runs_verify/2026-08-04_1754/papers/PMC12856317/strict/final_mapped.json
+E           expected fb2aab05be6d25626469307dac4a581cc858989c7cae639d14512ec1e7d1b6fc
+E           actual   eb038ec1e6e1eb99e598809a2e73ca930422dabdd14478e22c17b7c8a397a388
+E         runs_verify/2026-08-18_1328/papers/PMC12096016/research/final_mapped.json
+E           expected 6dd347d33e0d47f3bd972c12b293be61cd3244a83336f1fb9ed62c3646ddb9c6
+E           actual   867694f4d3a02c5226fcf7c542a08f7f1e70e144fec71b19d2e93fd7436e0079
+E         runs_verify/2026-08-21_1822/papers/PMC12782028/research/final_mapped.json
+E           expected a43a711197c5b943a23563cda5df709b7e4b79a27713021f9c472f8447171e31
+E           actual   8f11b42c5489d69a39ca40bb1fc09081c11eb7c859cb1bb79c3049b6aaae0f35
+E         runs_verify/2026-08-21_1822/papers/PMC12782028/strict/final_mapped.json
+E           expected e2c0857d7255cc66d5bff5065604f6243da720fb283d8875b414dd24b332b0ec
+E           actual   12f04ccdf99566072e0aa54429c6d8c5e96d8b823407bbb310497fc0b1a0cce3
+E         runs_verify/2026-08-21_2014/papers/PMC12312563/research/final_mapped.json
+E           expected 9c4ad0d7cade5e864a216b1a43477b79b2878465faa0ed673acffa1701ab1af7
+E           actual   a48099123d41c62329dfc5d81e9ff03cf58aaa35300ac00b5c53014b3bf860ce
+E         runs_verify/2026-08-21_2014/papers/PMC12312563/strict/final_mapped.json
+E           expected 241791e904540c9e8dd1c45dc6359629d5a7025f93e26617086472eb02251bc8
+E           actual   b82bd74f43c0f0555147e99db6c415daab7c9d93e80d28b6405853c8d3c1c9c4
+E         runs_verify/2026-08-21_2057/papers/PMC12096016/research/final_mapped.json
+E           expected c172ba80b243b408b3917b8f6afce092773d26ae5301df810ffcdc37d1331436
+E           actual   2c7c445cb7295d589f26b5a979870f2ee5b97647b59f723dfe6da2dc55c39fa3
+E         runs_verify/2026-08-21_2057/papers/PMC12096016/strict/final_mapped.json
+E           expected f363caed4d26993858100e17e02cb9728ad59f1d74382ab487fa69e547fc9f6d
+E           actual   dc955c722d2efba767bddcb514950df27a7cd81de5784209b3fff4142d29c791
+E         runs_verify/2026-08-21_2057/papers/PMC12452463/research/final_mapped.json
+E           expected 836f4c80624c0ab529f844c27c626518163e79ec94f37a0972a012dde67e788b
+E           actual   e20f197e1ef7fba299f11719fcf276be44d0aeb42f1f44fad09ac2e3fc16c5e5
+E         runs_verify/2026-08-21_2057/papers/PMC12452463/strict/final_mapped.json
+E           expected c110566b27508e719f07c968335cc74b1c68da19fe638551cfc9b9835d3ab4dc
+E           actual   b968fb5a1d5ee855150f2d6f670bd660d91c7260abf640e062d0b308c7d15204
+E         runs_verify/2026-08-21_2239/papers/PMC12096016/research/final_mapped.json
+E           expected e3c333bf9c55c4d679f508548e6f081b0038e8633a754eba08bde54696a5405e
+E           actual   a710b54f83de1d938808b060f3b117cf8466483330660122986304792fee2b3c
+E         runs_verify/2026-08-21_2239/papers/PMC12096016/strict/final_mapped.json
+E           expected ff40de3bdba44b6b03eb14c3838d41648a00fd0b58aa8f1d9e1805d3185ecb39
+E           actual   9e8e1342ef49b990f28cb4e3688090e6f9756a38b79fa856093256fd38058601
+E         runs_verify/2026-08-21_2239/papers/PMC12180156/research/final_mapped.json
+E           expected 5139cd5226b3cd351cc91b764878753ca2717ba8be586cf996a5c72ab4501342
+E           actual   4f945be231e990dc67814892fd103fbcfbe3f703efc0c779bb71fe6ba0c28d08
+E         runs_verify/2026-08-21_2239/papers/PMC12180156/strict/final_mapped.json
+E           expected b62b4d50a9db4bd2c3525774bab405e271cc8189f581a45d2a2f52c07565c28b
+E           actual   c8280df02d3b3a067346c80633114a439b7235d9f1774bb69af49df47ecb695a
+E         runs_verify/2026-08-21_2239/papers/PMC12452463/research/final_mapped.json
+E           expected 2a2ea555db8c5d64a763721d72912d21b255fe6d90fae37a05492d26dbbdd69d
+E           actual   e6fe626276eb37ce27b2ad0c771dbefae76f81de91a297d60b507111f086c7e6
+E         runs_verify/2026-08-21_2239/papers/PMC12452463/strict/final_mapped.json
+E           expected b7d1026240b951b1c35e281382ac63188c4e7c7fdc5044437278791f21bec1f1
+E           actual   1d601523681cd53cb75ddcbd7add4a1dc96330177cdefdec2361dfded730bf3d
+E         runs_verify/2026-08-21_2239/papers/PMC12782028/research/final_mapped.json
+E           expected 0025be2cc106f8507f9701c1a89a7395824b8b69c95980c374e2715e7656c1df
+E           actual   1980e30f4089622cacbf16636355929fa19dae06b007a505f406eea46bb9469c
+E         runs_verify/2026-08-21_2239/papers/PMC12782028/strict/final_mapped.json
+E           expected c0afe61de14749159cac438919a811509e248ebdab90c0f399d8ad08d082d75e
+E           actual   16754d6decc018b8b3192994b7c7342be96b2ede91968992b17021d07bf22903
+E         runs_verify/2026-08-21_2239/papers/PMC12856317/research/final_mapped.json
+E           expected 4803ed3361fdd6e3f4e005cde63341e880412753ea8cc1552cf078a1ee09c12f
+E           actual   16cd41911270688dbb79ef54b87b1be23e643f61db16709cf1bffa3e4583c21b
+E         runs_verify/2026-08-21_2239/papers/PMC12856317/strict/final_mapped.json
+E           expected 647e8eb17244cbb2ea553d295dd75e96f6ce2076e767bd4061cda9592e33173d
+E           actual   af62856dffb6c8a530f85168b441f49a689670f7c20c997ef4a5fa8b99c4a95f
+E         runs_verify/2026-08-22_1821/papers/PMC12452463/strict/final_mapped.json
+E           expected 9c16316597690f8915df6f8806468b048d3deb5b22b7b6725f553313fa05ddce
+E           actual   be6b30ccea04196b8f7332bcd9ba1ca723bddbb0d60943a1b315e9d972fc542a
+E         runs_verify/2026-08-22_2017/papers/PMC12452463/research/final_mapped.json
+E           expected 0d8ee6d2640c1963f05e4c851b1538ec8f7e84fd7f27722357d3ee94ba643dfa
+E           actual   6054b941e24b1090d3e93a490a6ec1be8f294b9aea2129bb19906fa5791c9466
+E         runs_verify/2026-08-22_2017/papers/PMC12452463/strict/final_mapped.json
+E           expected 5d02fa2320655f35ea1c0d66f6f20d8a5850af9e800af63d94956d887f49e830
+E           actual   ff3a9f7768cbf76c95108f02b36e3710bd7455a9e0dd29c67a8396bfc0ff099f
+E         runs_verify/2026-08-22_2017/papers/PMC12856317/research/final_mapped.json
+E           expected 857e917d68608c0b3c448ca03389bc44e168d412c2f03e657bab15cd850798c0
+E           actual   7730e65fda453158ecaaaa81006c9a18440b71d8822319178378594c2559d490
+E         runs_verify/2026-08-22_2017/papers/PMC12856317/strict/final_mapped.json
+E           expected 7d05b1d405914846fdadeedd7665e084c2b319027cd00c5c8e2e284774710658
+E           actual   99bd3e9a63592cf576a78ab984d3ac43e77bd96ad1046f44f2a73a66bae44081
+E         runs_verify/2026-08-22_2147/papers/PMC12096016/research/final_mapped.json
+E           expected 0f180147b489367a586cf4d9ff87e7be78c6e11cfc94dbd7597515bf91e521cb
+E           actual   5ccb9bcf3d65e2d44125ca4e1bcbe835476f113ea2ccc54ff5cd561c2d868895
+E         runs_verify/2026-08-22_2147/papers/PMC12096016/strict/final_mapped.json
+E           expected 129ec6823dd1638f0082dfa48c08c077e43ab2152a4e4c584c033ef613bbf699
+E           actual   a17370221a82d0b5c6e27243fb9f33e48a2684d8f1b9a1ec246fb9743e5b7aa2
+E         runs_verify/2026-08-22_2147/papers/PMC12180156/research/final_mapped.json
+E           expected 66e2537177be299d96da36a83c641b1744ea22ba1e111094425380f1315b928d
+E           actual   e18239dcdfb6f1de0579746de00b82dc668f5f21e71a67445396e9cbd4b34549
+E         runs_verify/2026-08-22_2147/papers/PMC12180156/strict/final_mapped.json
+E           expected bdbf5721c736ab0cdd00a57a44aa70b7e2201cbeec66feb8f1b6ac645e294d66
+E           actual   6bffef1944753b1b2d87e45ca3161bff4d77ef6fb2c53307afc9ba7ccdb3aaa1
+E         runs_verify/2026-08-22_2147/papers/PMC12452463/research/final_mapped.json
+E           expected 50cd42bd3c11d9a323dd3cbb92d986865ae8074f2da2f7381df79f33597ab751
+E           actual   a3d5994e3c5ed3752cef9e14230f7a868129c2aabfc64a6113c6cb7bc0b02c07
+E         runs_verify/2026-08-22_2147/papers/PMC12452463/strict/final_mapped.json
+E           expected 7e55b2923f54f8348a8e8b60d33ad9bc6aa921696891b16fbbff42f3fffab87d
+E           actual   5770febdd5777b5078c0b330fc951f60a70b175467694dee1f219bf39c863b46
+E         runs_verify/2026-08-22_2147/papers/PMC12782028/research/final_mapped.json
+E           expected 53a81d401c8d63cb70011cb0fb01fd30f1409e4c07e9bd3bf4390bbf80c82bf0
+E           actual   80e3124e97a0256342eca5e4ae0bd613e788e5bb3ffb6cb2c84c5cb1b549b2f7
+E         runs_verify/2026-08-22_2147/papers/PMC12782028/strict/final_mapped.json
+E           expected 086bade2ddeb3c55561e279115d5cae0d790fef89ad2bf5aa6e9b218120d709e
+E           actual   89c4d03cdd05032163012e76093dd1d9bac8d17c1ac9bc1caa06f2b70c0ed2ea
+E         runs_verify/2026-08-22_2147/papers/PMC12856317/research/final_mapped.json
+E           expected ab9abf0e72137f47ede0299e99eb3378ed3fc6857f8e383def1cc46040d78cc1
+E           actual   a05910fca571f6bd54b2c18ce1bbf1b62cc5caba958bbaa4e050fa403bacfa49
+E         runs_verify/2026-08-22_2147/papers/PMC12856317/strict/final_mapped.json
+E           expected dd532850ef42306b62c8dc8607825c9eb90b341a2f90fbd63e8582d283339525
+E           actual   09f3a75cf00ce9e67ccaed71ca0e000689a08c01eafb3b597683bef058534b74
+E         runs_verify/2026-08-22_2147/papers/PMC13231680/research/final_mapped.json
+E           expected 2417b7b15fc7494b5655639d921acfb749e1c67eaa147cbafe15c66de8b992b0
+E           actual   62dee896757f6aade3448331ca034389df09c26bede868c9514e1a221cb5e433
+E         runs_verify/2026-08-22_2147/papers/PMC13231680/strict/final_mapped.json
+E           expected d6104ed20299cd949a58b6ce44374d42c36ba0f0116a6d251b6d95e8a8d661af
+E           actual   0ba100ab4c489b74afb707af3d3d794fa5bcdfade1f1846d2af1f2a3a41c9ebb
+E         runs_verify/2026-08-24_1203/papers/PMC12096016/research/final_mapped.json
+E           expected 1ce8e7a205031c1aab038fc82dd3464d3eddd9e1304021cc84ed6ac336bc7e44
+E           actual   2d01abcc2fd04254f08067d5802d06338a1bce90759d98cba95120cfd0164d24
+E         runs_verify/2026-08-24_1203/papers/PMC12096016/strict/final_mapped.json
+E           expected 42f4f9a2b4805085d030b424ec3b785ea29c24b40585eec46f6bdd12fe5be0e0
+E           actual   e370a16c15dba3257fc18fc9f6452e5adc1c1cfb626442dbc71e3d429f919dc6
+E         runs_verify/2026-08-24_1203/papers/PMC12452463/research/final_mapped.json
+E           expected f25fa1e4c3f1e92d3531d4de1b82b98f0f7f5a6342441057dcfd16a30192e46a
+E           actual   eee47f50655b03ce5e6fe1df8c25a10c095e256e6c9e5584235a40b9360bc6f5
+E         runs_verify/2026-08-24_1203/papers/PMC12452463/strict/final_mapped.json
+E           expected e68f35aa0355fa536fcf982877da79394dac32368a0e77d15ff7560bb12e2e7f
+E           actual   cbe85d6a20afb687d361589997be18397d06176fc9e759439f449478e32ee5da
+E         runs_verify/2026-08-24_1203/papers/PMC12856317/research/final_mapped.json
+E           expected bfba6300f2153a9131df3a67018918c6dc5b0fb352e381ab0c2ed816f52dc151
+E           actual   ccfc473f6a18dcfcc95671172f610f9b59b290ea56bd1c7025c56089a361543d
+E         runs_verify/2026-08-24_1203/papers/PMC13231680/strict/final_mapped.json
+E           expected 04b55d50fea40eec68ac69bfdd85e6036c2d90f985f0896edba2d3d1ec54b0b9
+E           actual   7e8bd221afb6300aa2ff082e66167026b76d7479f1ca47fede78924c5e0cb07c
+E         runs_verify/2026-08-24_1402/papers/PMC12180156/research/final_mapped.json
+E           expected 54f964feeedffdb36394bf70b3da7981d0c52a5b337cfbfc19a329033acd496b
+E           actual   c67ffa0a95d53cb6c53fd40d3397df1414fa9f230fe0c1c373bbfdbef08a74e1
+E         runs_verify/2026-08-24_1402/papers/PMC12782028/research/final_mapped.json
+E           expected 837983ac4c7725b2583bbe1ce8529099334840964217f9d1ee8986fd8ad0812f
+E           actual   952dbcd8438d57dca2bcdd5060babde2c117e09b8a494e16a38a78541361caaa
+E         runs_verify/2026-08-24_1428/papers/PMC12096016/research/final_mapped.json
+E           expected 3b9b15bd738ccad5de3efbb81da7759618fb8ab9a23ac05ee1d8d10583816703
+E           actual   e33a856ec975c0ed6fb3a70d81062d3205f61a334c780bb639ed0054cdf40435
+E         runs_verify/2026-08-24_1428/papers/PMC12096016/strict/final_mapped.json
+E           expected a25e647331057b52481f90418ddd5169eb79e78efaab6d74eb435de8696e8bad
+E           actual   563e627157935db1ce1b6fbcf850b782a05f48c0981ce0b0b4f0822c911f0079
+E         runs_verify/2026-08-24_1428/papers/PMC12180156/strict/final_mapped.json
+E           expected 72fbf5eebad7d51e32a69f9e5121c596c37ccf16e32bbc7dc885ed44a08cf61a
+E           actual   dcb0a2bc643ed36f7ac4ef6c34f35984f7a9d46faa53086eee02b191028240a7
+E         runs_verify/2026-08-24_1428/papers/PMC12444477/strict/final_mapped.json
+E           expected 9f68387db5483bd9216149e432cbbaee4d3cc194a775219a54612d4f4914e8dc
+E           actual   f8ffe7da4048af687196dc241d673a97febdd144f2502ac209ed96a27a67116e
+E         runs_verify/2026-08-24_1428/papers/PMC12452463/research/final_mapped.json
+E           expected 4b399cfe764df081c65c1f6077c58ac2edf00909112f135a8e3c699f6d0258fc
+E           actual   c0e8af9fb09c715afb2d4b853170a97b9494738967716bd363189cfa109a8355
+E         runs_verify/2026-08-24_1428/papers/PMC12452463/strict/final_mapped.json
+E           expected 70af28aa537d2c846e02272bd5177cfb780339032593cb2968929b67ca6f4ac4
+E           actual   69ea4ed417256838658e1967fcd40b7f83f17867eb38ba097f0612a8fdc4503c
+E         runs_verify/2026-08-24_1428/papers/PMC12782028/research/final_mapped.json
+E           expected b2b111229e3dc06e06747c8a8ff5b06d05cff1d67e324ad8444dda6156d90412
+E           actual   1d9a86a00d5f59640e2ba11c53dda01cc0a16070c00b1bea03b635f0bf119d4c
+E         runs_verify/2026-08-24_1428/papers/PMC12782028/strict/final_mapped.json
+E           expected 907f26ff79348d31b80058b2304f83b28e37e48a92a7c4bcfafd81dfd81009eb
+E           actual   18db93c0130ef304078f1ce9f4a2f8105fe6a9a55d1addcd1740dc49fba8a068
+E         runs_verify/2026-08-24_1428/papers/PMC12856317/research/final_mapped.json
+E           expected 11e7794a4c144e1a5ddd48ace812b22f89e5eed735d25051bb138e2049994802
+E           actual   d5a74b91f5c068e5097110fcd1d5f5102892a74b51857122f1bffcf6f79593c3
+E         runs_verify/2026-08-24_1428/papers/PMC12856317/strict/final_mapped.json
+E           expected 11dc2a08cfb41cca4410098bfb88af69a3c0d9537f87d232d733d2dee5edd098
+E           actual   48937225bf923bcadee8e5741d7de262da5d5ec0cde283d954ebe70ed6ef3e24
+E         runs_verify/2026-08-25_1216/papers/PMC12444477/research/final_mapped.json
+E           expected 3704d47128ea70aeaaecc7c44cdb00d800a28aae0ebccbe7369ea773bcea0b5b
+E           actual   f016599a6c35d1e2f8bc3e0d0240053be602cbb28d6525da72690d3acc48df8d
+E         runs_verify/2026-08-25_1216/papers/PMC12444477/strict/final_mapped.json
+E           expected 9208f3bb30d1375889b5c28b5a8ea7d58056eee812b0d9b1be1d082455491ff3
+E           actual   efefa8a530ca3d89c4e292c1f20b2230231a19b92b52cbb2a4a64f6798447120
+E         runs_verify/2026-08-25_1216/papers/PMC12856317/strict/final_mapped.json
+E           expected 90c5b5f09444a5a1d5cd16d8f0784e1c4715eedf0870d6ae0bc726960ae910c1
+E           actual   c8e553cd7029c27a4f0eb0a88c84fe92e8b64355900e8f0fd6eb479c24beee56
+E       assert not ['runs/2026-07-27_1623/papers/PMC12312563__structures-of-listeria-monocytogenes-mend-in-th/strict/final_mapped.json\n ...511792d6fce9360b7e959bd137ac811b93d\n  actual   f5f2812765cd92caab10e8aa92449c28a1a2df1a2fa695cd6f99daa7122fc67e', ...]
+
+tests\test_compound_resolution_extraction.py:1148: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 1 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['intermediate I']; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 1 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['intermediate I']; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 1 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['intermediate I']; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 2 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['PEtN-lipid A', 'modified Lipid A']; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 2 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['PEtN-lipid A', 'modified Lipid A']; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 2 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['PEtN-lipid A', 'modified Lipid A']; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Listeria monocytogenes']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 1 compound(s) and 3 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['Kdo-lipid IVA']; species=['Escherichia coli', 'E. coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 1 compound(s) and 3 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['Kdo-lipid IVA']; species=['Escherichia coli', 'E. coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 1 compound(s) and 3 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['Kdo-lipid IVA']; species=['Escherichia coli', 'E. coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Escherichia coli', 'Arabidopsis thaliana']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (harvest_db_down) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_resolver_unavailable:harvest_forced_unavailable) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+_____________ test_the_golden_covers_every_committed_leg_fixture ______________
+
+    def test_the_golden_covers_every_committed_leg_fixture() -> None:
+        """NEW ACCEPTANCE. A new committed leg must be ACCOUNTED FOR deliberately.
+    
+        **C-068 widened the accounting set, not the assertion** (F-069). Every
+        committed leg must appear in ``GOLDEN`` -- pinned -- or in ``EXCLUDED`` with
+        a stated reason, which :func:`_excluded` makes structurally impossible to
+        skip. A leg in neither still fails here, and that is the property the test
+        exists for; :func:`test_the_coverage_tripwire_fires_on_an_unaccounted_leg`
+        proves the widened form is not vacuous.
+        """
+        found = {
+            str(path.relative_to(ROOT)).replace("\\", "/")
+            for root in ("runs", "runs_verify")
+            for path in (ROOT / root).rglob("final_mapped.json")
+        }
+        assert found, "no committed leg fixtures found under runs/ or runs_verify/"
+        both = sorted(set(GOLDEN) & set(EXCLUDED))
+        assert not both, f"a leg is BOTH pinned and excluded: {both}"
+        unaccounted, stale = _leg_coverage_gap(found)
+>       assert (unaccounted, stale) == ([], []), (
+            f"unaccounted -- add to GOLDEN, or to EXCLUDED with a reason: "
+            f"{unaccounted}; stale in GOLDEN/EXCLUDED: {stale}"
+        )
+E       AssertionError: unaccounted -- add to GOLDEN, or to EXCLUDED with a reason: ['runs_verify/2026-08-27_1341/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-08-27_1341/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12856317/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12856317/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC13231680/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12444477/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12782028/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12856317/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12856317/strict/final_mapped.json']; stale in GOLDEN/EXCLUDED: []
+E       assert (['runs_verif...on', ...], []) == ([], [])
+E         
+E         At index 0 diff: ['runs_verify/2026-08-27_1341/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-08-27_1341/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/r...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\test_compound_resolution_extraction.py:1181: AssertionError
+________ test_the_repaired_coverage_and_digest_pins_themselves_go_red _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B58530C1B0>
+
+    def test_the_repaired_coverage_and_digest_pins_themselves_go_red(
+            monkeypatch: Any) -> None:
+        """NON-VACUITY (C-093), permanent, and the strongest form of it.
+    
+        :func:`test_the_coverage_tripwire_fires_on_an_unaccounted_leg` exercises
+        :func:`_leg_coverage_gap`, the predicate. This drives **the two repaired test
+        functions themselves** and asserts they RAISE, which is the only thing that
+        answers "did admitting 56 legs turn the pin into a rubber stamp?":
+    
+        1. drop one leg from ``GOLDEN`` -- the corpus scan must report it unaccounted,
+           so the tripwire has not been widened into an unconditional pass;
+        2. corrupt one digest -- ``build_pwml_ir``'s output pin must still bite, so
+           the 56 admitted digests are load-bearing values and not decoration;
+        3. blank ``EXCLUDED`` -- the excluded leg must come back as unaccounted, so
+           exclusion is a record and not a deletion.
+    
+        (2) is run over a ONE-leg ``GOLDEN`` on purpose: the assertion under test is
+        per-leg, and sweeping all 90 to prove it would cost seconds for no more proof.
+        """
+        real_golden, real_excluded = dict(GOLDEN), dict(EXCLUDED)
+>       test_the_golden_covers_every_committed_leg_fixture()  # control: green
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_compound_resolution_extraction.py:1228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def test_the_golden_covers_every_committed_leg_fixture() -> None:
+        """NEW ACCEPTANCE. A new committed leg must be ACCOUNTED FOR deliberately.
+    
+        **C-068 widened the accounting set, not the assertion** (F-069). Every
+        committed leg must appear in ``GOLDEN`` -- pinned -- or in ``EXCLUDED`` with
+        a stated reason, which :func:`_excluded` makes structurally impossible to
+        skip. A leg in neither still fails here, and that is the property the test
+        exists for; :func:`test_the_coverage_tripwire_fires_on_an_unaccounted_leg`
+        proves the widened form is not vacuous.
+        """
+        found = {
+            str(path.relative_to(ROOT)).replace("\\", "/")
+            for root in ("runs", "runs_verify")
+            for path in (ROOT / root).rglob("final_mapped.json")
+        }
+        assert found, "no committed leg fixtures found under runs/ or runs_verify/"
+        both = sorted(set(GOLDEN) & set(EXCLUDED))
+        assert not both, f"a leg is BOTH pinned and excluded: {both}"
+        unaccounted, stale = _leg_coverage_gap(found)
+>       assert (unaccounted, stale) == ([], []), (
+            f"unaccounted -- add to GOLDEN, or to EXCLUDED with a reason: "
+            f"{unaccounted}; stale in GOLDEN/EXCLUDED: {stale}"
+        )
+E       AssertionError: unaccounted -- add to GOLDEN, or to EXCLUDED with a reason: ['runs_verify/2026-08-27_1341/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-08-27_1341/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12856317/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12856317/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC13231680/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12444477/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12782028/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12856317/research/final_mapped.json', 'runs_verify/2026-09-01_1612/papers/PMC12856317/strict/final_mapped.json']; stale in GOLDEN/EXCLUDED: []
+E       assert (['runs_verif...on', ...], []) == ([], [])
+E         
+E         At index 0 diff: ['runs_verify/2026-08-27_1341/papers/PMC12096016/strict/final_mapped.json', 'runs_verify/2026-08-27_1341/papers/PMC12782028/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12096016/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12180156/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/research/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12452463/strict/final_mapped.json', 'runs_verify/2026-08-28_1816/papers/PMC12782028/r...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\test_compound_resolution_extraction.py:1181: AssertionError
+____________ test_the_census_reproduces_over_the_committed_corpus _____________
+
+    def test_the_census_reproduces_over_the_committed_corpus() -> None:
+        """The measurement A0-C1's acceptance is scoped to, in TWO halves.
+    
+        **RE-BASED BY C-093 under permanent merge rule 4** -- the second deliberate
+        move of this pin, and the last one that should ever be needed. C-068 moved
+        five equalities by hand (32 -> 35 legs, 49 -> 55 rows, and so on) and
+        recorded the reason honestly, but it left them keyed to
+        ``git ls-files "*final_mapped.json"``. That set grows whenever a milestone
+        run commits its legs, so the pin went stale again the moment T-103 landed and
+        was still red at C-093's base with the corpus at **92**. A pin that a
+        routine, correct, unrelated commit turns red is camouflage: it is exactly the
+        neighbourhood D-065's regression walked through.
+    
+        So the equality is not re-typed with bigger numbers. It is **re-based onto a
+        frozen cohort**, the way H-001 froze the strict-replay gate's cohort to an
+        explicit manifest (TRAP-2):
+    
+        **Half one, the equality.** Over the 35 legs committed at
+        :data:`FROZEN_CENSUS_COHORT_SHA` -- C-068's own corpus, derived from git and
+        digest-pinned -- the census must still be C-068's five values EXACTLY. That
+        set cannot grow, so this half can only move if identity RESOLUTION moves,
+        which is the event the pin was written to hear about. Re-measured at C-093's
+        base ``b36f3c5``: 55 rows, 21 files, ``{compounds: 43, protein_complexes: 12}``,
+        ``{pathbank_compound_id: 43, pathbank_complex_id: 12}`` -- **byte-identical to
+        C-068**. Nothing regressed; only the corpus grew.
+    
+        **Half two, the property.** Over today's whole corpus the census may hold only
+        buckets and keys that are in :data:`FROZEN_CENSUS` or in
+        :data:`CENSUS_ADMISSIONS`, where an entry cannot exist without a merge SHA and
+        an attribution. A genuinely new bucket therefore still fails here -- which is
+        the property that matters -- while another benchmark run committing more legs
+        does not. The whole-corpus counts are deliberately NOT pinned: they are a
+        function of how many times the sprint ran the pipeline, and pinning that
+        measures nothing about identity resolution.
+    
+        Measured delta at ``b36f3c5``, whole corpus: 92 legs, 69 gap rows, 32 files,
+        ``{compounds: 43, protein_complexes: 22, proteins: 4}``,
+        ``{pathbank_compound_id: 43, pathbank_complex_id: 22, pathbank_protein_id: 2,
+        uniprot: 2}``. Every one of the 14 rows the frozen cohort does not carry is
+        attributed in :data:`CENSUS_ADMISSIONS`, and the ``proteins`` bucket carries a
+        registered production finding rather than a reassurance.
+        """
+        cohort = _frozen_cohort()
+        assert len(cohort) == FROZEN_CENSUS["legs"]
+        assert hashlib.sha256("\n".join(cohort).encode()).hexdigest() == \
+            FROZEN_CENSUS_COHORT_DIGEST
+    
+        committed = set(_corpus())
+        missing = sorted(set(cohort) - committed)
+        assert not missing, (
+            f"the frozen census cohort is no longer committed: {missing}. "
+            f"runs/ and runs_verify/ are read-only evidence (D-055, F-055...F-064); "
+            f"un-committing a leg to hold a number is forbidden.")
+    
+        frozen = _census(tuple(g for g in _gap_rows() if g[0] in set(cohort)))
+>       assert frozen["gap_rows"] == FROZEN_CENSUS["gap_rows"]
+E       assert 50 == 55
+
+tests\test_c030_canonical_identity_fallback.py:453: AssertionError
+_____________ test_the_repaired_census_assertion_itself_goes_red ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B585589860>
+
+    def test_the_repaired_census_assertion_itself_goes_red(monkeypatch: Any) -> None:
+        """NON-VACUITY (C-093), permanent, and the strongest form of it.
+    
+        The perturbation tests below exercise :func:`_census`, the helper. This one
+        drives **the repaired test function itself** -- the thing a reviewer actually
+        trusts -- and asserts it RAISES. Five perturbations, one per assertion the
+        re-based pin makes:
+    
+        1. the frozen cohort's census SHRINKS (a gap row stops being a gap);
+        2. the frozen cohort's census GROWS in a bucket it already has;
+        3. a bucket appears over the whole corpus that nothing admits;
+        4. an admitted bucket's attribution is withdrawn -- so the register cannot be
+           emptied without the pin noticing, which is what stops a later card
+           "simplifying" it into an unconditional pass;
+        5. an admitted bucket VANISHES from the census -- the direction C-093's first
+           form missed and REV-093 caught.
+        """
+        real = _gap_rows()
+        cohort = set(_frozen_cohort())
+        from_cohort = tuple(g for g in real if g[0] in cohort)
+        assert from_cohort, "the frozen cohort carries no census rows to perturb"
+        synthetic = ("runs_verify/9999-99-99_9999/papers/PMCNONVACUITY/strict/"
+                     "final_mapped.json", "nucleic_acids", 0, "pw_nucleic_acid_id")
+    
+        def _pin(rows: tuple[tuple[str, str, int, str], ...]) -> None:
+            """Replace the census the test under perturbation reads.
+    
+            The module global is what the test function resolves at call time, so
+            rebinding it here is what the test sees; ``_gap_rows``'s own
+            ``lru_cache`` is left untouched and pytest restores the binding.
+            """
+            monkeypatch.setitem(globals(), "_gap_rows", lambda: rows)
+    
+        for perturbed in (tuple(r for r in real if r != from_cohort[0]),
+                          real + (from_cohort[0],),
+                          real + (synthetic,)):
+            _pin(perturbed)
+            with pytest.raises(AssertionError):
+                test_the_census_reproduces_over_the_committed_corpus()
+    
+        # 5. an ADMITTED bucket disappears from the census entirely. C-093's first
+        #    form passed this silently -- REV-093's F2, and the reason the staleness
+        #    half exists: a regression confined to ir.py's proteins ladder would have
+        #    been invisible everywhere in this module.
+        _pin(tuple(r for r in real if r[1] != "proteins"))
+        with pytest.raises(AssertionError, match="no longer in the census"):
+>           test_the_census_reproduces_over_the_committed_corpus()
+
+tests\test_c030_canonical_identity_fallback.py:529: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def test_the_census_reproduces_over_the_committed_corpus() -> None:
+        """The measurement A0-C1's acceptance is scoped to, in TWO halves.
+    
+        **RE-BASED BY C-093 under permanent merge rule 4** -- the second deliberate
+        move of this pin, and the last one that should ever be needed. C-068 moved
+        five equalities by hand (32 -> 35 legs, 49 -> 55 rows, and so on) and
+        recorded the reason honestly, but it left them keyed to
+        ``git ls-files "*final_mapped.json"``. That set grows whenever a milestone
+        run commits its legs, so the pin went stale again the moment T-103 landed and
+        was still red at C-093's base with the corpus at **92**. A pin that a
+        routine, correct, unrelated commit turns red is camouflage: it is exactly the
+        neighbourhood D-065's regression walked through.
+    
+        So the equality is not re-typed with bigger numbers. It is **re-based onto a
+        frozen cohort**, the way H-001 froze the strict-replay gate's cohort to an
+        explicit manifest (TRAP-2):
+    
+        **Half one, the equality.** Over the 35 legs committed at
+        :data:`FROZEN_CENSUS_COHORT_SHA` -- C-068's own corpus, derived from git and
+        digest-pinned -- the census must still be C-068's five values EXACTLY. That
+        set cannot grow, so this half can only move if identity RESOLUTION moves,
+        which is the event the pin was written to hear about. Re-measured at C-093's
+        base ``b36f3c5``: 55 rows, 21 files, ``{compounds: 43, protein_complexes: 12}``,
+        ``{pathbank_compound_id: 43, pathbank_complex_id: 12}`` -- **byte-identical to
+        C-068**. Nothing regressed; only the corpus grew.
+    
+        **Half two, the property.** Over today's whole corpus the census may hold only
+        buckets and keys that are in :data:`FROZEN_CENSUS` or in
+        :data:`CENSUS_ADMISSIONS`, where an entry cannot exist without a merge SHA and
+        an attribution. A genuinely new bucket therefore still fails here -- which is
+        the property that matters -- while another benchmark run committing more legs
+        does not. The whole-corpus counts are deliberately NOT pinned: they are a
+        function of how many times the sprint ran the pipeline, and pinning that
+        measures nothing about identity resolution.
+    
+        Measured delta at ``b36f3c5``, whole corpus: 92 legs, 69 gap rows, 32 files,
+        ``{compounds: 43, protein_complexes: 22, proteins: 4}``,
+        ``{pathbank_compound_id: 43, pathbank_complex_id: 22, pathbank_protein_id: 2,
+        uniprot: 2}``. Every one of the 14 rows the frozen cohort does not carry is
+        attributed in :data:`CENSUS_ADMISSIONS`, and the ``proteins`` bucket carries a
+        registered production finding rather than a reassurance.
+        """
+        cohort = _frozen_cohort()
+        assert len(cohort) == FROZEN_CENSUS["legs"]
+        assert hashlib.sha256("\n".join(cohort).encode()).hexdigest() == \
+            FROZEN_CENSUS_COHORT_DIGEST
+    
+        committed = set(_corpus())
+        missing = sorted(set(cohort) - committed)
+        assert not missing, (
+            f"the frozen census cohort is no longer committed: {missing}. "
+            f"runs/ and runs_verify/ are read-only evidence (D-055, F-055...F-064); "
+            f"un-committing a leg to hold a number is forbidden.")
+    
+        frozen = _census(tuple(g for g in _gap_rows() if g[0] in set(cohort)))
+>       assert frozen["gap_rows"] == FROZEN_CENSUS["gap_rows"]
+E       assert 50 == 55
+
+tests\test_c030_canonical_identity_fallback.py:453: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B585589860>
+
+    def test_the_repaired_census_assertion_itself_goes_red(monkeypatch: Any) -> None:
+        """NON-VACUITY (C-093), permanent, and the strongest form of it.
+    
+        The perturbation tests below exercise :func:`_census`, the helper. This one
+        drives **the repaired test function itself** -- the thing a reviewer actually
+        trusts -- and asserts it RAISES. Five perturbations, one per assertion the
+        re-based pin makes:
+    
+        1. the frozen cohort's census SHRINKS (a gap row stops being a gap);
+        2. the frozen cohort's census GROWS in a bucket it already has;
+        3. a bucket appears over the whole corpus that nothing admits;
+        4. an admitted bucket's attribution is withdrawn -- so the register cannot be
+           emptied without the pin noticing, which is what stops a later card
+           "simplifying" it into an unconditional pass;
+        5. an admitted bucket VANISHES from the census -- the direction C-093's first
+           form missed and REV-093 caught.
+        """
+        real = _gap_rows()
+        cohort = set(_frozen_cohort())
+        from_cohort = tuple(g for g in real if g[0] in cohort)
+        assert from_cohort, "the frozen cohort carries no census rows to perturb"
+        synthetic = ("runs_verify/9999-99-99_9999/papers/PMCNONVACUITY/strict/"
+                     "final_mapped.json", "nucleic_acids", 0, "pw_nucleic_acid_id")
+    
+        def _pin(rows: tuple[tuple[str, str, int, str], ...]) -> None:
+            """Replace the census the test under perturbation reads.
+    
+            The module global is what the test function resolves at call time, so
+            rebinding it here is what the test sees; ``_gap_rows``'s own
+            ``lru_cache`` is left untouched and pytest restores the binding.
+            """
+            monkeypatch.setitem(globals(), "_gap_rows", lambda: rows)
+    
+        for perturbed in (tuple(r for r in real if r != from_cohort[0]),
+                          real + (from_cohort[0],),
+                          real + (synthetic,)):
+            _pin(perturbed)
+            with pytest.raises(AssertionError):
+                test_the_census_reproduces_over_the_committed_corpus()
+    
+        # 5. an ADMITTED bucket disappears from the census entirely. C-093's first
+        #    form passed this silently -- REV-093's F2, and the reason the staleness
+        #    half exists: a regression confined to ir.py's proteins ladder would have
+        #    been invisible everywhere in this module.
+        _pin(tuple(r for r in real if r[1] != "proteins"))
+>       with pytest.raises(AssertionError, match="no longer in the census"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'no longer in the census'
+E         Actual message: 'assert 50 == 55'
+
+tests\test_c030_canonical_identity_fallback.py:528: AssertionError
+_________________ test_the_frozen_cohort_equality_still_bites _________________
+
+    def test_the_frozen_cohort_equality_still_bites() -> None:
+        """NON-VACUITY (C-093), permanent. The re-based equality can go RED.
+    
+        A frozen cohort is the right fix only if freezing it did not also freeze the
+        assertion into something that cannot fail. Three perturbations, each the
+        shape of a real regression, each shown to move a value the test compares:
+    
+        1. a gap row that stops being a gap -- identity resolution starts publishing
+           the value at the record level, so the census SHRINKS;
+        2. a gap row that changes which key it resolves through;
+        3. a leg dropped from the cohort -- the shape ``_corpus()``'s growth used to
+           produce, now caught as a file-count and row-count move rather than
+           silently absorbed.
+        """
+        cohort = set(_frozen_cohort())
+        rows = tuple(g for g in _gap_rows() if g[0] in cohort)
+>       assert _census(rows)["buckets"] == FROZEN_CENSUS["buckets"]
+E       AssertionError: assert {'compounds':...omplexes': 12} == {'compounds':...omplexes': 12}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'compounds': 38} != {'compounds': 43}
+E         Use -v to get more diff
+
+tests\test_c030_canonical_identity_fallback.py:673: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12096016/research/final_mapped.json] _
+
+relative = 'runs/2026-08-02_2130/papers/PMC12096016/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd...: '262953bcb3a53769e2cd36e4ba0a3c35', 'organism': '', 'section': 'introduction', 'source_id': 'PMC12452463', ...}, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12096016/strict/final_mapped.json] _
+
+relative = 'runs/2026-08-02_2130/papers/PMC12096016/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg..., 'confidence': 0.565, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate (2,3-didhb)', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12452463/research/final_mapped.json] _
+
+relative = 'runs/2026-08-02_2130/papers/PMC12452463/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg...e': '', 'confidence': 0.565, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate (DHB)', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1207/papers/PMC12452463/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1207/papers/PMC12452463/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd...ebb83a7dacb98484ae4c', 'organism': 'Escherichia coli', 'section': 'introduction', 'source_id': 'seed_paper', ...}, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1234/papers/PMC12096016/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1234/papers/PMC12096016/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg...e': 'synonym', 'confidence': 0.95, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1306/papers/PMC12096016/research/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1306/papers/PMC12096016/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg..., 'confidence': 0.565, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate (2,3-didhb)', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1306/papers/PMC12452463/research/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1306/papers/PMC12452463/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd...: '262953bcb3a53769e2cd36e4ba0a3c35', 'organism': '', 'section': 'introduction', 'source_id': 'PMC12452463', ...}, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1358/papers/PMC12096016/research/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1358/papers/PMC12096016/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg...e': 'synonym', 'confidence': 0.95, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12096016/research/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1754/papers/PMC12096016/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 41656
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'compound_class': 'compound', 'compound_type': 'Compound', 'confidence': 1.0, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12096016/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1754/papers/PMC12096016/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd...: '262953bcb3a53769e2cd36e4ba0a3c35', 'organism': '', 'section': 'introduction', 'source_id': 'PMC12452463', ...}, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12452463/research/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1754/papers/PMC12452463/research/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'compound_class': 'compound', 'compound_type': 'Compound', 'confidence': 1.0, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12452463/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-04_1754/papers/PMC12452463/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd...: '262953bcb3a53769e2cd36e4ba0a3c35', 'organism': '', 'section': 'introduction', 'source_id': 'PMC12452463', ...}, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-18_1328/papers/PMC12096016/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-18_1328/papers/PMC12096016/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg': 'C04171'}, 'name': '(2S,3S)-2,3-dihyd... in this container immediately before the operation", 'review_required': False, ...}], 'rag_confidence': 0.930233, ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-18_1328/papers/PMC12452463/strict/final_mapped.json] _
+
+relative = 'runs_verify/2026-08-18_1328/papers/PMC12452463/strict/final_mapped.json'
+
+    @pytest.mark.parametrize("relative", sorted({g[0] for g in _gap_rows()}))
+    def test_every_committed_gap_row_is_now_covered(relative: str) -> None:
+        """G9 REGRESSION. For EVERY census row, rewriting the identifier the exporter
+        consumes moves the graph hash. On base e4eeef4 not one of the 49 moves it."""
+        payload = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+        before = ch.canonical_graph_sha256(payload)
+        covered = 0
+        for _file, bucket, index, key in [g for g in _gap_rows() if g[0] == relative]:
+            moved = json.loads((ROOT / relative).read_text(encoding="utf-8"))
+            _bucket, key_lists, row = list(_rows(moved))[index]
+            assert _bucket == bucket
+            keys = next(k for k in key_lists if key in k)
+            container, slot = _slot(row, keys)
+            container[slot] = _mutated(container[slot])
+            # the slot really is the consumed one, and the export really moved
+>           assert ir._first_nonempty(row, list(keys)) == container[slot]
+E           AssertionError: assert None == 40771
+E            +  where None = <function _first_nonempty at 0x000002B5858236A0>({'class': 'compound', 'confidence': 1.0, 'mapping_meta': {'candidates': [{'mapped_ids': {'chebi': 'CHEBI:15941', 'kegg...e': 'synonym', 'confidence': 0.95, 'providers': ['PathBankDB'], ...}, 'name': '2,3-dihydro-2,3-dihydroxybenzoate', ...}, ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'])
+E            +    where <function _first_nonempty at 0x000002B5858236A0> = ir._first_nonempty
+E            +    and   ['pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'] = list(('pathbank_compound_id', 'pw_compound_id', 'pathwhiz_id'))
+
+tests\test_c030_canonical_identity_fallback.py:825: AssertionError
+_ test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir __
+
+tmp_path = WindowsPath('C:/t/bt/oq15-head1/test_run_pwml_export_runs_the_0')
+
+    def test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir(
+        tmp_path: Path,
+    ) -> None:
+        """D-033 clause 2. Measured by frame trace, not by reading the source.
+    
+        Fails at base: the trace is ``['build_pwml_ir']`` -- zero pre-freeze calls.
+        """
+    
+        result, trace, _payload = _export_with_trace(tmp_path)
+    
+        assert trace.count("run_prefreeze_resolution") == 1, trace
+        assert "build_pwml_ir" in trace, trace
+>       assert trace.index("run_prefreeze_resolution") < trace.index("build_pwml_ir"), trace
+E       AssertionError: ['build_pwml_ir', 'run_prefreeze_resolution', 'resolve_compounds_prefreeze', '_resolve_compound_rows', '_resolve_compound_rows', 'resolve_species_prefreeze', ...]
+E       assert 1 < 0
+E        +  where 1 = <built-in method index of list object at 0x000002B592E31580>('run_prefreeze_resolution')
+E        +    where <built-in method index of list object at 0x000002B592E31580> = ['build_pwml_ir', 'run_prefreeze_resolution', 'resolve_compounds_prefreeze', '_resolve_compound_rows', '_resolve_compound_rows', 'resolve_species_prefreeze', ...].index
+E        +  and   0 = <built-in method index of list object at 0x000002B592E31580>('build_pwml_ir')
+E        +    where <built-in method index of list object at 0x000002B592E31580> = ['build_pwml_ir', 'run_prefreeze_resolution', 'resolve_compounds_prefreeze', '_resolve_compound_rows', '_resolve_compound_rows', 'resolve_species_prefreeze', ...].index
+
+tests\test_prefreeze_third_export_seam.py:311: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_compound_resolution_extraction.py::test_build_pwml_ir_matches_the_pre_extraction_golden
+FAILED tests/test_compound_resolution_extraction.py::test_the_golden_covers_every_committed_leg_fixture
+FAILED tests/test_compound_resolution_extraction.py::test_the_repaired_coverage_and_digest_pins_themselves_go_red
+FAILED tests/test_c030_canonical_identity_fallback.py::test_the_census_reproduces_over_the_committed_corpus
+FAILED tests/test_c030_canonical_identity_fallback.py::test_the_repaired_census_assertion_itself_goes_red
+FAILED tests/test_c030_canonical_identity_fallback.py::test_the_frozen_cohort_equality_still_bites
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12096016/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12096016/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs/2026-08-02_2130/papers/PMC12452463/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1207/papers/PMC12452463/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1234/papers/PMC12096016/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1306/papers/PMC12096016/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1306/papers/PMC12452463/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1358/papers/PMC12096016/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12096016/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12096016/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12452463/research/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-04_1754/papers/PMC12452463/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-18_1328/papers/PMC12096016/strict/final_mapped.json]
+FAILED tests/test_c030_canonical_identity_fallback.py::test_every_committed_gap_row_is_now_covered[runs_verify/2026-08-18_1328/papers/PMC12452463/strict/final_mapped.json]
+FAILED tests/test_prefreeze_third_export_seam.py::test_run_pwml_export_runs_the_prefreeze_sequence_once_before_build_pwml_ir
+21 failed, 325 passed in 18.53s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq15-head1
+command                 : env PYTHONPATH=C:/t/oq/OQ-15/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-15/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-15 --pin-verdict C:/t/vis-runs/logs/oq/oq15-head1.pin.json -q --basetemp=C:/t/bt/oq15-head1 tests/test_compound_resolution_extraction.py tests/test_vis18_accurate_fallback.py tests/test_c030_canonical_identity_fallback.py tests/test_c078_refusal_durable_through_resolution.py tests/test_prefreeze_compound_resolution.py tests/test_prefreeze_third_export_seam.py tests/test_c096_explicit_no_resolver.py tests/test_orch764_class_term_not_narrowed.py tests/test_compound_db_match_admission.py tests/test_final_payload_fill.py tests/test_final_payload_meta.py tests/test_final_payload_default_seam.py tests/test_oq_11_name_index.py tests/test_vis30_sbml_export.py tests/test_oq_15_refused_ids.py
+cwd                     : C:\t\oq\OQ-15
+root PID / process group: 403560 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 20.15 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  393308:python.exe, 408120:python.exe, 399268:git.exe, 395756:git.exe, 405092:git.exe, 401960:git.exe
+descendants terminated  : 6  393308, 395756, 399268, 401960, 405092, 408120
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq15-head1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq15-head1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
