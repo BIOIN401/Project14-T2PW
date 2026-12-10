@@ -1,0 +1,33 @@
+biotin       steps            steps= 7 specific= 6 generic= 0 none= 1   (quotes checked in file: 22)
+irinotecan   steps            steps= 9 specific= 1 generic= 5 none= 3   (quotes checked in file: 39)
+urea_cycle   steps            steps= 7 specific= 6 generic= 0 none= 1   (quotes checked in file: 61)
+urea_cycle   secondary_steps  steps= 8 specific= 8 generic= 0 none= 0   (quotes checked in file: 61)
+artemisinin  steps            steps=11 specific= 9 generic= 0 none= 2   (quotes checked in file: 33)
+
+PASS: all quotes occur verbatim in the paper text; every complete.source is a retrieved Rhea record (equation, ChEBI ids and coefficients match the saved raw response) or 'unverified' with notes
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-00b\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=False]
+label                   : oq00b-check
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I docs/output_quality/evidence/OQ-00b/check_reference.py
+cwd                     : C:\t\oq\OQ-00b
+root PID / process group: 237844 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 120 s
+duration                : 0.22 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  246408:python.exe
+descendants terminated  : 1  246408
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq00b-check.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================
