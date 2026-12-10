@@ -1,0 +1,89 @@
+{
+ "reactions": 9,
+ "anchored_specific": 1,
+ "anchored_generic": 1,
+ "not_anchored": {
+  "no_candidate_record": 3,
+  "no_fitting_record": 2,
+  "direction_not_evidenced": 2
+ },
+ "already_anchored": 0,
+ "unavailable": 0,
+ "participants_added": 6,
+ "compounds_added": 6,
+ "compounds_reused": 0,
+ "multi_candidate": 0,
+ "model_calls": 0,
+ "details": [
+  {
+   "reaction": "pimelic acid to pimeloyl-CoA (BioW)",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:14781",
+   "added": [
+    "input: ATP",
+    "input: CoA",
+    "output: AMP",
+    "output: diphosphate"
+   ]
+  },
+  {
+   "reaction": "pimeloyl-CoA to KAPA (BioF)",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "KAPA to DAPA (BioA)",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelarogonic acid' is not a participant of the record"
+  },
+  {
+   "reaction": "DAPA to DTB (BioD)",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "DTB to biotin (BioB)",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:22060",
+   "added": [
+    "output: 5'-deoxyadenosine",
+    "output: L-methionine"
+   ]
+  },
+  {
+   "reaction": "BioF reaction",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "BioA reaction",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelargonic acid' is not a participant of the record"
+  },
+  {
+   "reaction": "BioD reaction",
+   "outcome": "none",
+   "reason": "direction_not_evidenced",
+   "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction"
+  },
+  {
+   "reaction": "BioB reaction",
+   "outcome": "none",
+   "reason": "direction_not_evidenced",
+   "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction"
+  }
+ ],
+ "net": {
+  "requests": 0,
+  "cache_hits": 38,
+  "unanswered": 0,
+  "errors": 0,
+  "rhea_answers": 7,
+  "stopped": null
+ }
+}
