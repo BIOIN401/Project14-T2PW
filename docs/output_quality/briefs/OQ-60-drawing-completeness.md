@@ -89,3 +89,11 @@ Ring layout for cycles (OQ-61). Anything in the payload: if a field you need is 
   briefs and the live irinotecan run named there.
 - A step or molecule whose place has the basis `pathway` or `not_stated` (OQ-50, addition A) is marked so a reader
   can tell it from a place the paper states.
+
+## Addition of 2026-12-10 (from OQ-20 review 2)
+
+- OQ-20 puts back actors (enzymes, transporters) that a format rule had dropped, each with its Stage-1 provenance
+  (for example biotin BioX on the BioW step, `provenance: "inferred"`). The drawing model and the renderer carry no
+  actor-level provenance today, so an inferred actor is drawn exactly like a stated one. Required: an actor whose
+  provenance is not `paper` is drawn so a reader can tell it apart (same mark family as database-added molecules), and
+  the drawing model passes the actor's provenance through. Test on biotin BioX.

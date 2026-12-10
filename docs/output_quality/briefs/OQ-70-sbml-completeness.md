@@ -85,3 +85,10 @@ Task OQ-60 works on the renderer at the same time. Do not touch `vision/diagram/
 ## Not yours
 
 KGML and SBGN exports. Anything in the payload: if a field you need is missing or wrong, report it.
+
+## Addition of 2026-12-10 (from OQ-20 review 2)
+
+- OQ-20 puts back actors with their Stage-1 provenance (biotin BioX, `provenance: "inferred"`). The SBML writes a
+  `modifierSpeciesReference` with no label, while the species and reaction say `label="paper"`. Required: every
+  modifier reference carries `t2pw:provenance label=<actor provenance>` (and the accession when `db`), so the SBML
+  matches the drawing's mark. Test on biotin BioX.
