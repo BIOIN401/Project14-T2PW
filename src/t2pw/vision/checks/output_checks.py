@@ -1033,7 +1033,7 @@ _REF_KEYS = {  # what the score reads, and what it knows to be documentation; an
     "stated": {"in", "out", "enzymes", "transporters", "place", "reversible", "cofactors", "cargo", "molecules", "stoichiometry"},
     "regulation": {"regulator", "target", "target_step", "effect", "tier", "quote"},
 }
-_REF_NOT_SCORED = {"stoichiometry", "lumped_group", "complete_alt", "stated_implied"}  # known, read by nobody yet (PLAN 8.1 stoichiometry, lumped steps)
+_REF_NOT_SCORED = {"stoichiometry", "complete_alt", "stated_implied"}  # known, read by nobody yet (PLAN 8.1 stoichiometry); `lumped_group` is read
 
 
 def _reference_key_problems(reference: dict, rsteps: List[dict]) -> List[Dict[str, str]]:
@@ -1108,6 +1108,10 @@ class _Mols:
 
 def _ratio(found: int, total: int) -> Optional[float]:
     return round(100.0 * found / total, 1) if total else None
+
+
+# printed wherever the score is (score.json, summary.md, the kit README) until the references are reviewed
+SCORE_PROVISIONAL = "scored against an unreviewed reference (OQ-00b)"
 
 
 def score(payload: dict, reference: Optional[dict], displayed_names: Optional[Iterable[str]] = None) -> Dict[str, Any]:
@@ -1256,9 +1260,19 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         c = _dict(row).get("completion")
         return isinstance(c, dict) and re.sub(r"[\s_-]+", "", str(c.get("source", "")).casefold()) in ("none", "notanchored")
 
+    group_mols: Dict[str, set] = {}  # lumped_group -> every molecule stated or recorded by any member step (one paper sentence, split in the reference)
+    for s, ix in zip(rsteps, stated_ix):
+        if s.get("lumped_group"):
+            group_mols.setdefault(str(s["lumped_group"]), set()).update(*ix.values())
+
+    def non_currency(side: set) -> set:
+        return {m for m in side if isinstance(m, int) and not any(is_currency(mols.m[m]["name"], c) for c in mols.m[m]["chebi"] or [None])}
+
     for n_, (s, ix) in enumerate(zip(rsteps, stated_ix)):
         sid = s.get("id") or "step %d" % (n_ + 1)
         stated, complete = ix["in"] | ix["out"], ix["cin"] | ix["cout"]
+        lumped = group_mols.get(str(s.get("lumped_group")), set())
+        cin_nc, cout_nc = non_currency(ix["cin"]), non_currency(ix["cout"])
         tier = s.get("tier") or ("secondary" if s.get("_group") else None)
         if sid in bad_steps and not (ix["in"] and ix["out"]):  # a stated name resolved to nothing: a reference problem, named, not scored
             out_steps.append({"id": sid, "status": "reference_problem", "tier": tier, "complete_source": _dict(s.get("complete")).get("source"), "matches": []})
@@ -1283,13 +1297,13 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             if rev and len(flows) == 1:
                 flows.append(flows[0][::-1])  # the paper states the step as reversible
             for a, b in flows:  # substrates on the stated `in`, products on the stated `out`: the reverse of a step is another step
-                if a & ix["in"] and b & ix["out"]:
+                if (a & ix["in"] and b & ix["out"]) or (a & cin_nc and b & cout_nc):  # the stated sides, or the record's own sides on a non-currency molecule
                     cands.append((p, a, b))
                     break
         results = []
         for p, pa, pb in cands:
             pm = p["left"] | p["right"]
-            extras = sorted(name_of(m) for m in pm - stated - complete)
+            extras = sorted(name_of(m) for m in pm - stated - complete - lumped)  # a molecule of any member of the lumped group is not an addition
             if usable and ((generic and pm == stated | complete) or (not generic and pa == ix["cin"] and pb == ix["cout"])) or (not usable and pm == stated):
                 status = "equals"
             elif extras:
@@ -1314,7 +1328,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         where = sorted(n for n in shown if n and rx_.search(n.casefold()))
         if where:
             hits.append({"term": term, "shown_as": where[:5]})
-    return {"available": True, "slug": reference.get("slug"), "stated": t1,
+    return {"available": True, "provisional": SCORE_PROVISIONAL, "slug": reference.get("slug"), "stated": t1,
             "completion": {"steps": out_steps, "counts": {k: cnt.get(k, 0) for k in (*rank, "reference_problem")}, "wrongly_added": wrongly},
             "must_not_appear": {"hits": hits}, "reference_problems": problems, "reference_not_scored": not_scored,
             "totals": {"reference_problems": len(problems), "stated_recall_pct": _ratio(sum(v["found"] for v in t1.values()), sum(v["total"] for v in t1.values())),

@@ -781,7 +781,9 @@ def test_score_a_payload_that_places_everything_in_cell_cannot_reach_full_place_
     p = base()
     for st_ in p["biological_states"]:
         st_["subcellular_location"] = "cell"
-    s = OC.score(p, REF)
+    ref = copy.deepcopy(REF)
+    ref["steps"][0]["stated"]["place"] = "cell"  # a reference place that contains 'cell', as biotin's
+    s = OC.score(p, ref)
     assert s["stated"]["places"]["found"] == 0 and s["stated"]["places"]["recall_pct"] == 0.0
     assert OC.score(base(), REF)["stated"]["places"]["recall_pct"] == 100.0
 
@@ -856,3 +858,31 @@ def test_score_a_step_whose_names_resolve_to_nothing_is_a_reference_problem_not_
     s = OC.score(base(), ref)
     assert status_of(s, "s1") == "reference_problem" and s["completion"]["counts"]["reference_problem"] == 1
     assert s["completion"]["counts"]["missing"] == 0 and s["totals"]["completion_steps"] == 2
+
+
+def test_score_a_lumped_payload_step_is_not_accused_of_the_groups_other_molecules():
+    ref = copy.deepcopy(REF)
+    ref["steps"] = ref["steps"][:2]
+    ref["steps"][1]["stated"]["in"] = ["beta"]
+    for s_ in ref["steps"]:
+        s_["lumped_group"] = "G"  # one paper sentence, two reference steps
+    p = base()
+    p["processes"]["reactions"] = [dict(p["processes"]["reactions"][0], outputs=["beta", "gamma"])]  # alpha -> beta + gamma, the paper's net
+    s = OC.score(p, ref)
+    assert s["completion"]["wrongly_added"] == [] and "wrong" not in {x["status"] for x in s["completion"]["steps"]}
+    for s_ in ref["steps"]:
+        del s_["lumped_group"]
+    assert [x["participant"] for x in OC.score(p, ref)["completion"]["wrongly_added"]] == ["gamma"]  # the same payload, no group: an addition
+
+
+def test_score_a_step_equal_to_the_records_own_sides_is_a_candidate_and_equals():
+    ref = completed_ref()
+    ref["steps"] = [ref["steps"][1]]
+    ref["steps"][0]["stated"]["in"] = ["alpha"]  # the paper's net substrate; the record's is beta
+    ref["steps"][0]["complete"] = {"source": "RHEA:1", "in": [{"name": "beta", "chebi": "CHEBI:1002"}], "out": [{"name": "gamma", "chebi": "CHEBI:1003"}]}
+    st = OC.score(base(), ref)["completion"]["steps"][0]
+    assert st["status"] == "equals" and st["matches"][0]["payload_step"].startswith("#1 ")
+
+
+def test_score_carries_the_provisional_label():
+    assert OC.score(base(), REF)["provisional"] == "scored against an unreviewed reference (OQ-00b)"
