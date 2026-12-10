@@ -102,3 +102,8 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
         if work != first:
             bad.append(name)
     return bad
+
+
+from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
+
+STAGES.append(("reaction_anchoring", anchor_reactions))
