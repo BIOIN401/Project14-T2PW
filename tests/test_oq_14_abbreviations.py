@@ -177,3 +177,47 @@ def test_known_gap_a_row_named_by_the_abbreviation_is_kept_before_the_full_name_
               "mapped_ids": dict(cand["mapped_ids"]), "candidates": [cand]}
     new, note = map_ids._apply_full_name({"name": "QZK"}, result, "quinazolinyl kinase", _NoRows())
     assert new["status"] == "mapped" and note["decision"] == "kept"
+
+
+def _mapped(pid: int, name: str, short: str, ids: Dict[str, str]) -> Dict[str, Any]:
+    cand = {"pathbank_compound_id": pid, "name": name, "short_name": short, "mapped_ids": dict(ids)}
+    return {"status": "mapped", "provider": "PathBankDB", "source": "db", "pathbank_compound_id": pid,
+            "mapped_ids": dict(ids), "candidates": [cand]}
+
+
+def test_a_refused_id_leaves_mapping_meta_too_so_pre_freeze_cannot_ship_it() -> None:
+    """Review 2: an earlier mapped pass wrote the id under ``mapping_meta`` as well; pre-freeze ``_first_nonempty`` reads it there
+    and its legacy-id branch (which ignores ``rejected_mapped_ids``) would ship it as ``legacy_id_unverified``."""
+    keys = ["pathbank_compound_id", "pw_compound_id", "pathwhiz_id"]
+    row = {"name": "XZ", "mapping_meta": {"pathbank_compound_id": 990900}}
+    assert compound_resolution._db_id(row, keys) == 990900
+    new, note = map_ids._apply_full_name(row, _mapped(990900, "Foobarase unit", "XZ", {"kegg": "C99999"}), "xylokinetic thioester", _NoRows())
+    assert note["decision"] == "refused" and compound_resolution._db_id(row, keys) is None
+    assert row["mapping_meta"]["rejected_mapped_ids"]["pathbank_compound_id"] == "990900"
+    other = {"name": "XZ", "mapping_meta": {"pathbank_compound_id": 12345}}  # a different id is not this pass's to remove
+    map_ids._apply_full_name(other, _mapped(990900, "Foobarase unit", "XZ", {"kegg": "C99999"}), "xylokinetic thioester", _NoRows())
+    assert other["mapping_meta"]["pathbank_compound_id"] == 12345
+
+
+def test_a_changed_id_leaves_mapping_meta_too() -> None:
+    glc = {"pathbank_compound_id": 77, "name": "D-Glucose", "short_name": "Glc", "mapped_ids": {"kegg": "C00031"}}
+
+    class Db(_NoRows):
+        def _map_compound_exact_name(self, n): return {"candidates": [glc]}
+
+    row = {"name": "Glu", "mapping_meta": {"pathbank_compound_id": 95}}
+    new, note = map_ids._apply_full_name(row, _mapped(95, "L-Glutamic acid", "Glu", {"kegg": "C00025"}), "glucose", Db())
+    assert note["decision"] == "changed" and new["pathbank_compound_id"] == 77
+    assert "pathbank_compound_id" not in row["mapping_meta"]
+
+
+def test_known_cost_a_long_form_that_is_not_a_name_takes_a_correct_id_away() -> None:
+    """KNOWN COST (OQ-14, review 2, Open question 2). Schwartz-Hearst cannot read "inorganic phosphate (Pi)" (no "i" in "phosphate"),
+    and the clause filter lets "phosphatase releases inorganic phosphate" through as a long form. It confirms nothing, so the
+    abbreviation's correct hit Pi -> 1104 is now refused (base kept it). Pins today's behaviour; the options are in the RESULT doc."""
+    from t2pw.pipeline.paper_lexicon import PaperLexicon
+    text = "The phosphatase releases inorganic phosphate (Pi) from the substrate."
+    full = map_ids._paper_full_name("Pi", PaperLexicon(text))
+    assert full == "phosphatase releases inorganic phosphate"
+    new, note = map_ids._apply_full_name({"name": "Pi"}, _mapped(1104, "Phosphate", "Pi", {"kegg": "C00009"}), full, _NoRows())
+    assert new["status"] == "unmapped" and note["decision"] == "refused" and note["refused_candidate"]["pathbank_compound_id"] == 1104

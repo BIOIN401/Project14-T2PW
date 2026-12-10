@@ -7787,6 +7787,14 @@ def _apply_full_name(
         meta = row.setdefault("mapping_meta", {})
         meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")),
                                        **{str(k): str(v) for k, v in ids.items() if str(v or "").strip()}}
+        drop_meta_id(ids.get("pathbank_compound_id"))
+
+    def drop_meta_id(pid: Any) -> None:
+        # OQ-14 review 2: an earlier mapped pass left the id in ``mapping_meta`` too; pre-freeze ``_first_nonempty`` reads it
+        # there and its legacy-id branch ignores ``rejected_mapped_ids``
+        meta = _safe_dict(row.get("mapping_meta"))
+        if pid and str(meta.get("pathbank_compound_id") or "") == str(pid):
+            meta.pop("pathbank_compound_id")
     cands = [c for c in _safe_list(result.get("candidates")) if isinstance(c, dict)]
     note: Dict[str, Any] = {
         "name": full_name,
@@ -7864,6 +7872,7 @@ def _apply_full_name(
     if w is not None:
         _clear_row_ids(row, {**_safe_dict(w.get("mapped_ids")), "pathbank_compound_id": w_id, "short_name": w.get("short_name")},
                        keep_equal=False)
+        drop_meta_id(w_id)  # a changed id as well as a refused one
     if chosen is not None:
         _clear_row_ids(row, {**_safe_dict(chosen.get("mapped_ids")), "pathbank_compound_id": chosen["pathbank_compound_id"],
                              "short_name": chosen.get("short_name")}, keep_equal=True)
