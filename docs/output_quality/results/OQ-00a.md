@@ -166,8 +166,8 @@ payload defect); artemisinin T2 (payload "dimethylallyl pyrophosphate": found af
 ### Reported, not fixed (belongs to other tasks)
 
 - Reference strings that are notes, not names, for OQ-00b to correct: irinotecan 'SN-38 in liver', 'SN-38 in gut lumen', 'SN-38G in liver', 'SN-38G in gut lumen' (steps I7, I8); urea '2 ATP' (U2, the 2 is stoichiometry). The kit names them in `reference_problems` (5 in all).
-- Granularity: irinotecan regulation 'ketoconazole -> CYP3A' is missing and 6 'wrong' because the payload draws CYP3A4 and CYP3A5 separately. Artemisinin T1 (IPP+DMAPP to GPP, "from Rhea only") and T2 (to FPP, net) are both matched by the one payload step 'FPP synthase reaction', so T1 reads `wrong` (adds farnesyl diphosphate). Both are questions about the reference's step granularity.
-- Urea `wrong` lists hold what the payload has beyond the reference's seven steps (NO, putrescine, GTP, cGMP, macrophage...): the reference is narrower than the payload, not a payload error. Regulation 1 of 20 found: the first six missing ones I read are non-molecular regulators ("DNA methylation of the CPS1 promoter", "O-GlcNAc glycosylation", "AMPK pathway"); I did not read the other 13.
+- Granularity (CORRECTED in review 3, the round-2 diagnosis was false): I wrote that irinotecan 'ketoconazole -> CYP3A' and artemisinin T1 were questions about the reference's step granularity. They were not. The ketoconazole link was lost because the score ignored `target_step` and did not read parenthesised lists; it is found now (regulation 4/4). Artemisinin T1 is IPP to DMAPP by IDI1: the payload has no such reaction, so it reads `missing` (it read `wrong` only because the direction-blind matcher took the FPP synthase step for it).
+- Urea `wrong` lists (CORRECTED in review 3): I wrote that they only hold what the payload has beyond a narrower reference. Part of them is real: U2 adds AMP, U5 adds fumarate, A2 adds L-arginine and tetrahydrobiopterin against the reference's N-hydroxy-arginine, NADPH and oxygen. Those are now `wrongly_added` (4). The rest (NO, putrescine, GTP, cGMP...) is still payload beyond the reference's steps and is not an error.
 - Wrong identifiers are covered by no check in the brief and the kit is silent on them: irinotecan 'APC' carries Aminopropylcadaverine's ChEBI id, artemisinin 'dihydroartemisinic acid' carries dehydroascorbic acid's (review 2). A check "ChEBI id's name matches the displayed name" would need a ChEBI name source offline.
 - PLAN 8.5 "share an anchor" and PLAN 8.6 (unbalanced anchored step as an error): wait for OQ-40's anchor field.
 
@@ -180,3 +180,47 @@ payload defect); artemisinin T2 (payload "dimethylallyl pyrophosphate": found af
 ### Rule slips
 
 Three `sed -i` calls on my own scratch files (`focused.sh`, `score_show.py`), which RULES section 3 forbids; no repo file was touched with it.
+
+
+## Review 3 response
+
+Verdict CHANGES (`evidence/OQ-00a/review-3.md`, committed unchanged). Code commit `72d82301` (module, tests; kit changes outside the repo, copy in `evidence/OQ-00a/oqkit/`). Focused tests: 86 passed (was 73+), run `OQ-00a-f7` on `72d82301` (`pytest-focused-7.txt`, pin `pytest-focused-7.pin.json`), 0 surviving. Kit runs `oq-base13` and `oq-base14` on `72d82301` with `OQ_REF_TREE` set: `checks.json` and `score.json` byte-identical for all four pathways (`compare-oq-base13-vs-oq-base14.md`). Change against round 2: `compare-oq-base11-vs-oq-base13.md`.
+
+| item | what was done |
+|---|---|
+| 1 blocking: direction and place | Reaction candidates carry the direction of the drawn step; a reversed reaction (in and out swapped) no longer matches and reads `missing`. A transport matches only when its from and to places are the stated ones, so an import does not stand in for an export. Tests: reversed reaction, export vs import. |
+| 2 blocking: places | `_split_places` splits reference strings on `;`, `,`, `->` and `and`, parentheses dropped. Match is one-way: every reference token must be among the payload's tokens. 'cell', 'whole cell', 'unknown' and empty never match a payload place; a reference 'cell' is met only by a payload place that contains cytoplasm. A payload whose places are all 'cell' cannot reach 100% place recall. Tests for each. |
+| 3 blocking: unread reference | `secondary_steps` are scored (with their `tier`); `stated.cofactors` are read as inputs; `regulation[].target_step` names the enzymes of that step as targets; every matching link counts (no `break`); parenthesised lists are split in `_name_variants`. Every top-level or `stated` key the score does not read goes to `reference_problems` (`reference_not_scored` lists the known ones that are deliberately unscored: stoichiometry, lumped_group, complete_alt, stated_implied) and the summary count. |
+| 4 should-fix | A reference step whose names resolve to nothing is `reference_problem` and is left out of `completion_steps`. |
+| 5 should-fix | `HEAD.txt` and `score.json` record the reference folder, its git HEAD (none for the scratch folder) and the sha256 of each reference file. |
+| 6 should-fix | The two false diagnoses in "Reported, not fixed" (Review 2) are corrected in place. |
+| 7 nits | `TODO(OQ-40)` for PLAN 8.5 and 8.6; the regulator test asserts both branches of its guard; the kit README lists `incomplete` and `reference_problem`. |
+
+### Score on the four OQ-00b references (`oq-base13`)
+
+| pathway | completion ok / steps | stated recall | stated wrong | wrongly added | reference problems |
+|---|---|---|---|---|---|
+| biotin | 1 / 7 | 78.9% | 1 | 0 | 0 |
+| irinotecan | 1 / 7 | 80.0% | 2 | 0 | 4 |
+| urea_cycle | 3 / 15 | 53.4% | 4 | 4 | 5 |
+| artemisinin | 2 / 11 | 76.0% | 1 | 1 | 0 |
+
+The three targets the review named: biotin S7 `missing` (the payload only imports biotin), artemisinin T1 `missing` (no IDI1 reaction), urea `wrongly_added` AMP and fumarate (plus L-arginine and tetrahydrobiopterin in A2; the round-2 count was 10). Irinotecan regulation 4/4 (ketoconazole found); I7 and I8 are `reference_problem`. Biotin places 3/4 (missing 'cell membrane', wrong 'cell').
+
+Hand-checked on `oq-base13`, one step per pathway, against payload and reference: biotin S7 (reference biotin cell to environment; no payload reaction or transport exports biotin: `missing`, correct); artemisinin T1 (IPP to DMAPP by IDI1; no payload reaction with IDI1 or that pair: `missing`, correct; the FPP synthase step #9 consumes both and is T2/T3); urea A2 (payload eNOS reaction takes arginine, NADPH, tetrahydrobiopterin; reference takes N-hydroxy-arginine, NADPH, oxygen: `wrong`, correct, arginine and tetrahydrobiopterin added); irinotecan I2 (SN-38 to SN-38G by UGT1A1/UGT1A9: payload equal on in, out, enzymes, nothing to add: `incomplete`, correct). 4 of 4 right.
+
+### For the orchestrator: OQ-00b reference problems (not edited here)
+
+- Irinotecan regulation 'sorafenib' is one entry with two targets (CYP3A4, CYP3A5); it scores as 2 `wrong` links. It needs one entry per target.
+- `secondary_steps` is not in the OQ-00b format; the kit reads it as written (urea A1 to A8, `tier`).
+- Reference strings that are notes, not names: irinotecan 'SN-38 in liver', 'SN-38 in gut lumen', 'SN-38G in liver', 'SN-38G in gut lumen' (I7, I8); urea '2 ATP' (U2); urea cofactor 'tetrahydrobiopterin' has no `molecules` entry; urea places 'as A1' and 'eNOS in vascular endothelium'; urea regulation note strings. Artemisinin places are 'cytoplasm', 'nucleus', 'glandular secretory trichomes of A. annua' against payload 'glandular trichomes': places recall 0/3 under the one-way rule.
+
+### Open, not verified
+
+- Urea A2 `wrong` and artemisinin T3 `wrong` (payload adds DMAPP to the FPP synthase step): read, not hand-checked.
+- Wrong identifiers (irinotecan 'APC', artemisinin 'dihydroartemisinic acid') are still covered by no check.
+- I did not run the new tests against `139d90f8`; the reviewer's probes use the same payloads.
+
+### Rule slips
+
+None this round (no `sed -i`; no `python -` or `-c`). The round-1 slips stand.

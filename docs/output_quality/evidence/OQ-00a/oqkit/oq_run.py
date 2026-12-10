@@ -39,7 +39,20 @@ def read_runs(path: str):
     return out
 
 
-OWN_FILES = ("final_payload.json", "stages.json", "served.sbml", "checks.json", "score.json", "drawing.json", "error.txt", "auto.svg", "bands.svg", "cell.svg", "spine.svg")
+def reference_source(folder, slug) -> dict:
+    """Which reference scored this run: the file, its sha256 and, when the folder is in a git checkout, that checkout's HEAD (two runs against different versions must not compare as alike)."""
+    import hashlib
+    import subprocess
+    f = Path(folder) / "docs" / "output_quality" / "reference" / ("%s.json" % slug)
+    try:
+        g = subprocess.run(["git", "-C", str(f.parent), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=30)
+        sha = g.stdout.strip() if g.returncode == 0 else None
+    except Exception:
+        sha = None
+    return {"folder": str(folder).replace("\\", "/"), "sha256": hashlib.sha256(f.read_bytes()).hexdigest(), "git_head": sha}
+
+
+OWN_FILES =("final_payload.json", "stages.json", "served.sbml", "checks.json", "score.json", "drawing.json", "error.txt", "auto.svg", "bands.svg", "cell.svg", "spine.svg")
 
 
 def clear(out: Path) -> None:
@@ -138,7 +151,7 @@ def one(slug: str, rd: str, jobs: list) -> dict:
     res["meta"]["style_drawn"] = geometry["style"]
     dump(out / "drawing.json", {"slug": slug, "styles": drawing})
     dump(out / "checks.json",{"slug": slug, "findings": res["findings"], "counts": res["counts"], "meta": res["meta"]})
-    dump(out / "score.json", {"slug": slug, **res["score"]})
+    dump(out / "score.json", {"slug": slug, **res["score"], "reference_source": reference_source(os.environ.get("OQ_REF_TREE") or tree, slug) if reference else None})
     return {"slug": slug, "ok": True, "counts": res["counts"]}
 
 

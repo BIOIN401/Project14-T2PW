@@ -60,7 +60,7 @@ Severity: `error` is a defect, `warning` needs a look, `info` is context (balanc
   `near_duplicate_names`, `transport_same_place`, `transport_without_transporter` (warning), `place_gap`, `place_label`, `sbml_valid` (libsbml; when libsbml is missing it is `info` "NOT validated" and summary column 8 says "not validated", never 0), `sbml_structure` (second reader, ElementTree, no libsbml: dangling species and compartment references, duplicate ids),
   `sbml_layout`, `stoichiometry_not_stated`, `unbalanced_step` (info: ChEBI formulas, stoichiometry counted as 1 when none is stated).
 - `score(payload, reference)` (item 1): tier 1 paper-stated recall and wrong items for participants, enzymes, transporters, places, regulation;
-  tier 2 completion per reference step (equals, not_anchored, partial, wrong, missing) and wrongly added participants; `must_not_appear`.
+  tier 2 completion per reference step (equals, not_anchored, partial, incomplete, wrong, missing, and reference_problem for a step whose stated names resolve to nothing: named, not scored, not counted; `secondary_steps` are scored with their tier; a payload step is a candidate only in the stated direction and, for a transport, between the stated places; places are matched one reference place at a time and a payload place 'cell' matches nothing) and wrongly added participants; `must_not_appear`.
   Molecules match on ChEBI first, then folded name or `aka`.
 
 Items 9 and 10 need two runs: `oq_compare.sh` shows the drawing numbers moved and whether `checks.json` is byte-identical.
