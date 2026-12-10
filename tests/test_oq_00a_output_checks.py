@@ -645,8 +645,11 @@ def with_unrelated_link(target):
 
 def test_model_vs_drawing_a_link_to_another_target_does_not_count_as_drawing_the_modifier():
     w = World(with_unrelated_link("Enz two"))  # the modifier belongs to reaction 0 (Enz one); its link ends at Enz two
-    if not any(x.get("regulators") for x in w.dm["processes"]["reactions"]):
-        assert [f for f in errs(w.findings("model_vs_drawing")) if "activator 'Regulator one' is stated on the step" in f["detail"]]
+    found = [f for f in errs(w.findings("model_vs_drawing")) if "activator 'Regulator one' is stated on the step" in f["detail"]]
+    if any(x.get("regulators") for x in w.dm["processes"]["reactions"]):  # a renderer that draws regulators on the step (OQ-13): then the step shows it
+        assert not found
+    else:  # the base renderer drops the step's regulation: the unrelated link must not hide that
+        assert found
 
 
 def test_model_vs_drawing_a_link_that_ends_at_the_steps_enzyme_counts_as_drawing_the_modifier():
@@ -749,3 +752,107 @@ def test_score_molecule_names_fold_pyrophosphate_and_diphosphate():
     m = OC._Mols([{"name": "dimethylallyl diphosphate", "aka": ["DMAPP"], "chebi": ["CHEBI:57623"]}])
     assert m.find(["dimethylallyl pyrophosphate"]) == 0 and m.resolve("2-methylallyl pyrophosphate (DMAPP)") == 0
     assert m.resolve("farnesyl pyrophosphate") is None
+
+
+# ------------------------------------------------------------------------------------------------------------ review 3 (fix round 3): score
+
+def status_of(s, sid):
+    return next(x for x in s["completion"]["steps"] if x["id"] == sid)["status"]
+
+
+def test_score_the_reverse_of_a_stated_reaction_is_missing_not_a_candidate():
+    ref = copy.deepcopy(REF)  # the payload makes alpha -> beta; the reference states beta -> alpha
+    ref["steps"].append({"id": "s4", "kind": "reaction", "stated": {"in": ["beta"], "out": ["alpha"], "enzymes": ["Enz one"], "transporters": [], "place": "cytoplasm"}})
+    s = OC.score(base(), ref)
+    assert status_of(s, "s4") == "missing" and s["completion"]["wrongly_added"] == []
+    ref["steps"][-1]["stated"]["reversible"] = True  # the paper says the step is reversible: the same payload step is the step
+    assert status_of(OC.score(base(), ref), "s4") != "missing"
+
+
+def test_score_an_export_is_not_the_import():
+    ref = copy.deepcopy(REF)  # the payload exports gamma cytoplasm -> extracellular space
+    ref["steps"][2]["stated"]["place"] = "extracellular space -> cytoplasm"
+    assert status_of(OC.score(base(), ref), "s3") == "missing"
+    ref["steps"][2]["stated"]["place"] = "cytoplasm -> extracellular space"
+    assert status_of(OC.score(base(), ref), "s3") == "equals"
+
+
+def test_score_a_payload_that_places_everything_in_cell_cannot_reach_full_place_recall():
+    p = base()
+    for st_ in p["biological_states"]:
+        st_["subcellular_location"] = "cell"
+    s = OC.score(p, REF)
+    assert s["stated"]["places"]["found"] == 0 and s["stated"]["places"]["recall_pct"] == 0.0
+    assert OC.score(base(), REF)["stated"]["places"]["recall_pct"] == 100.0
+
+
+def test_places_a_reference_string_is_several_places_and_cell_is_never_a_match():
+    assert OC._split_places("environment -> cell") == ["environment", "cell"]
+    assert OC._split_places("cytoplasm (biosynthesis); cell membrane and environment (transport)") == ["cytoplasm", "cell membrane", "environment"]
+    assert not OC._place_eq("cell", "cell") and not OC._place_eq("cytoplasm", "cell") and not OC._place_eq("cytoplasm", "location unknown")
+    assert OC._place_eq("cell", "cytosol (hepatocyte)") and OC._place_eq("mitochondria", "mitochondrial matrix (hepatocyte)")
+    assert not OC._place_eq("mitochondrial matrix", "mitochondria")  # a payload place may be more specific than the reference, never less
+
+
+def test_score_secondary_steps_are_scored_and_keep_their_tier():
+    ref = copy.deepcopy(REF)
+    ref["secondary_steps"] = [ref["steps"].pop(1) | {"tier": "branch"}]
+    s = OC.score(base(), ref)
+    one = next(x for x in s["completion"]["steps"] if x["id"] == "s2")
+    assert one["tier"] == "branch" and one["status"] != "missing"
+    assert s["stated"]["enzymes"]["missing"] == [] and s["stated"]["participants"]["wrong"] == []  # Enz two and gamma are stated by the secondary step
+    assert not [x for x in s["reference_problems"] if x["field"] == "secondary_steps"]
+    ref["secondary_steps"][0].pop("tier")
+    assert next(x for x in OC.score(base(), ref)["completion"]["steps"] if x["id"] == "s2")["tier"] == "secondary"
+
+
+def test_score_stated_cofactors_are_stated_participants():
+    ref = copy.deepcopy(REF)
+    ref["molecules"].append({"name": "water", "chebi": ["CHEBI:15377"]})
+    p = with_water(base())
+    assert "water" in OC.score(p, ref)["stated"]["participants"]["wrong"]
+    ref["steps"][0]["stated"]["cofactors"] = ["water"]
+    s = OC.score(p, ref)
+    assert "water" not in s["stated"]["participants"]["wrong"] and s["reference_problems"] == []
+
+
+def reg_payload():
+    p = base()
+    p["entities"]["proteins"].append({"name": "Regulator one"})
+    p["processes"]["interactions"] = [{"name": "R1 inhibits %s" % t, "entity_1": "Regulator one", "entity_2": t, "relationship": "inhibition", "biological_state": "cyt"} for t in ("Enz one", "Enz two")]
+    return p
+
+
+def test_score_a_regulation_target_resolves_through_the_enzymes_of_its_step_and_every_link_counts():
+    ref = copy.deepcopy(REF)
+    ref["steps"][0]["stated"]["enzymes"] = ["Enz one", "Enz two"]
+    ref["regulation"] = [{"regulator": "Regulator one", "target": "the enzyme group", "target_step": "s1", "effect": "inhibition"}]
+    r = OC.score(reg_payload(), ref)["stated"]["regulation"]
+    assert r["found"] == 1 and r["missing"] == [] and r["wrong"] == []  # both drawn links are the reference link: no break after the first
+    ref["regulation"][0].pop("target_step")
+    assert OC.score(reg_payload(), ref)["stated"]["regulation"]["missing"] == ["Regulator one -> the enzyme group"]
+
+
+def test_score_a_parenthesised_list_in_a_name_answers_to_each_member():
+    v = OC._name_variants("NOS (nNOS, iNOS, eNOS)")
+    assert {"nnos", "inos", "enos", "nos"} <= v
+    assert {"cyp3a4", "cyp3a5"} <= OC._name_variants("CYP3A4 and CYP3A5")
+
+
+def test_score_keys_the_score_does_not_read_are_reference_problems():
+    ref = copy.deepcopy(REF)
+    ref["new_section"] = [1]
+    ref["steps"][0]["stated"]["novel_field"] = "x"
+    ref["steps"][0]["stated"]["stoichiometry"] = {"alpha": 1}  # known, not scored: not a problem
+    s = OC.score(base(), ref)
+    assert {(x["step"], x["field"]) for x in s["reference_problems"]} == {("(top level)", "new_section"), ("s1", "novel_field")}
+    assert s["totals"]["reference_problems"] == 2 and s["reference_not_scored"] == ["stoichiometry (1)"]
+
+
+def test_score_a_step_whose_names_resolve_to_nothing_is_a_reference_problem_not_missing_and_not_counted():
+    ref = copy.deepcopy(REF)
+    ref["steps"][0]["stated"]["in"] = ["gamma in the cytosol"]
+    ref["steps"][0]["stated"]["out"] = ["delta in the lumen"]
+    s = OC.score(base(), ref)
+    assert status_of(s, "s1") == "reference_problem" and s["completion"]["counts"]["reference_problem"] == 1
+    assert s["completion"]["counts"]["missing"] == 0 and s["totals"]["completion_steps"] == 2

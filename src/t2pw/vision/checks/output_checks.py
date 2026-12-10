@@ -970,7 +970,8 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
             sides.append(dict(tot) if ok else None)
         if sides[0] is not None and sides[1] is not None and sides[0] != sides[1]:
             diff = {el: sides[1].get(el, 0) - sides[0].get(el, 0) for el in set(sides[0]) | set(sides[1]) if sides[1].get(el, 0) != sides[0].get(el, 0)}
-            out.append(_f("invariants:unbalanced_step", "info", "reaction #%s %r" % (s["idx"], s["name"]), "elements right minus left: %s (no stoichiometry stated: counted as 1)" % json.dumps(diff, sort_keys=True)))
+            # TODO(OQ-40): PLAN 8.6 makes an unbalanced ANCHORED step an error; "anchored" is OQ-40's field, which does not exist yet, so every step stays info.
+            out.append(_f("invariants:unbalanced_step", "info","reaction #%s %r" % (s["idx"], s["name"]), "elements right minus left: %s (no stoichiometry stated: counted as 1)" % json.dumps(diff, sort_keys=True)))
     return out
 
 
@@ -981,12 +982,30 @@ _PLACE_SYN = {"cytosol": "cytoplasm", "cytosolic": "cytoplasm", "cytoplasmic": "
 
 
 def _place_tokens(v: Any) -> frozenset:
-    return frozenset(_PLACE_SYN.get(w, w) for w in re.findall(r"[a-z0-9]+", _c(v).casefold()) if w not in ("the", "of", "state", "in"))
+    ws = [w[:-1] if len(w) > 5 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", _c(v).casefold())]  # hepatocytes / hepatocyte
+    return frozenset(_PLACE_SYN.get(w, w) for w in ws if w not in ("the", "of", "state", "in", "space"))
 
 
-def _place_eq(a: Any, b: Any) -> bool:
-    ta, tb = _place_tokens(a), _place_tokens(b)
-    return bool(ta and tb and (ta <= tb or tb <= ta))
+_GENERIC_PLACES = {frozenset(), frozenset({"cell"}), frozenset({"whole", "cell"}), frozenset({"location", "unknown"}), frozenset({"unknown"})}
+
+
+def _place_eq(ref: Any, payload: Any) -> bool:
+    """One SINGLE reference place against one payload place: the reference's words are all in the payload's (a payload place may be more specific,
+    never less). A payload place that is the default 'cell', 'whole cell' or unknown matches nothing: it says nothing. A reference 'cell' (the
+    generic inside of the cell) is matched by a cytoplasm / cytosol place."""
+    tr, tp = _place_tokens(ref), _place_tokens(payload)
+    if tp in _GENERIC_PLACES or not tr:
+        return False
+    if tr == {"cell"}:
+        return "cytoplasm" in tp
+    return tr <= tp
+
+
+def _split_places(text: Any) -> List[str]:
+    """A reference place is free text that may name several places ("environment -> cell", "liver and intestine (CES expressed in both)",
+    "cytoplasm (biosynthesis); cell membrane and environment (transport)"): the single places, parentheses dropped."""
+    t = re.sub(r"\([^)]*\)", " ", _c(text))
+    return [p for p in (_c(x) for x in re.split(r";|,|->|\band\b", t)) if p]
 
 
 def _effect(v: Any) -> str:
@@ -1001,9 +1020,39 @@ def _effect(v: Any) -> str:
 def _name_variants(s: Any) -> set:
     t = _c(s)
     out = {_k(t), _k(re.sub(r"\(.*?\)", "", t)), _k(re.sub(r"\s+complex$", "", t, flags=re.I))}
-    out |= {_k(x) for x in re.split(r"\s*(?:/|\bor\b|,)\s*", re.sub(r"\(.*?\)", "", t)) if x}
-    out |= {_k(m) for m in re.findall(r"\(([^)]+)\)", t)}
+    out |= {_k(x) for x in re.split(r"\s*(?:/|\bor\b|\band\b|,)\s*", re.sub(r"\(.*?\)", "", t)) if x}
+    for m in re.findall(r"\(([^)]+)\)", t):  # an abbreviation, or a list of them: "NOS (nNOS, iNOS, eNOS)"
+        out |= {_k(m)} | {_k(x) for x in re.split(r"\s*(?:/|\bor\b|\band\b|,)\s*", m) if x}
     return {x for x in out if x}
+
+
+_REF_KEYS = {  # what the score reads, and what it knows to be documentation; any other key is a reference problem (nothing is lost silently)
+    "top": {"slug", "pathway_place", "molecules", "steps", "secondary_steps", "regulation", "must_not_appear",
+            "paper", "organism", "text_limit", "mentioned_not_placed", "not_stated"},
+    "step": {"id", "kind", "stated", "complete", "tier", "quote", "quotes_extra", "notes", "stated_implied", "lumped_group", "complete_alt"},
+    "stated": {"in", "out", "enzymes", "transporters", "place", "reversible", "cofactors", "cargo", "molecules", "stoichiometry"},
+    "regulation": {"regulator", "target", "target_step", "effect", "tier", "quote"},
+}
+_REF_NOT_SCORED = {"stoichiometry", "lumped_group", "complete_alt", "stated_implied"}  # known, read by nobody yet (PLAN 8.1 stoichiometry, lumped steps)
+
+
+def _reference_key_problems(reference: dict, rsteps: List[dict]) -> List[Dict[str, str]]:
+    """Every key of the reference the score does not read and does not know as documentation, as a reference problem."""
+    out: List[Dict[str, str]] = []
+
+    def check(where: str, d: dict, known: set) -> None:
+        for k in sorted(set(d) - known):
+            out.append({"step": where, "field": k, "name": "", "problem": "key not read by the score"})
+
+    check("(top level)", reference, _REF_KEYS["top"])
+    for n_, s in enumerate(rsteps):
+        sid = s.get("id") or "step %d" % (n_ + 1)
+        check(sid, s, _REF_KEYS["step"] | {"_group"})
+        check(sid, _dict(s.get("stated")), _REF_KEYS["stated"])
+    for i, r in enumerate(_list(reference.get("regulation"))):
+        if isinstance(r, dict):
+            check("regulation %d" % i, r, _REF_KEYS["regulation"])
+    return out
 
 
 def _as_list(v: Any) -> list:
@@ -1072,9 +1121,13 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     ents, steps, st = _ent(dm), _model_steps(dm), _states(dm)
     drawn = _drawn_entities(dm, payload)
     mols = _Mols(_list(reference.get("molecules")))
-    rsteps = [s for s in _list(reference.get("steps")) if isinstance(s, dict)]
+    # the steps: `steps` and the paper-stated `secondary_steps` (kept apart by `_group`, their own `tier` kept)
+    rsteps = [s for s in _list(reference.get("steps")) if isinstance(s, dict)] \
+        + [dict(s, _group="secondary_steps") for s in _list(reference.get("secondary_steps")) if isinstance(s, dict)]
     stated_ix: List[Dict[str, set]] = []  # per reference step: stated in / out and the complete record's in / out, as molecule indexes
-    problems: List[Dict[str, str]] = []  # stated names that are no entry of ``molecules``: a reference defect, named here and never scored as a molecule
+    problems: List[Dict[str, str]] = []  # reference defects, named here and never scored: stated names that are no entry of ``molecules``, keys the score does not read
+    problems += _reference_key_problems(reference, rsteps)
+    bad_steps: set = set()  # steps with a stated name that resolved to nothing
 
     def stated_mol(sid: str, field: str, n: Any) -> Optional[int]:
         if not isinstance(n, str) or not n.strip():
@@ -1082,14 +1135,16 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         i = mols.resolve(n)
         if i is None:
             problems.append({"step": sid, "field": field, "name": n, "problem": "matches no name or aka of any entry of `molecules`"})
+            bad_steps.add(sid)
         return i
 
     for n_, s in enumerate(rsteps):
         sid = s.get("id") or "step %d" % (n_ + 1)
         stt, comp = _dict(s.get("stated")), _dict(s.get("complete"))
-        ix: Dict[str, set] = {"in": set(), "out": set(), "cin": set(), "cout": set()}
+        ix: Dict[str, set] = {"in": set(), "out": set(), "cin": set(), "cout": set(), "cof": set()}
         for field in ("in", "out"):
             ix[field] |= {i for i in (stated_mol(sid, field, n) for n in _list(stt.get(field))) if i is not None}
+        ix["cof"] |= {i for i in (stated_mol(sid, "cofactors", n) for n in _list(stt.get("cofactors"))) if i is not None}  # stated by the paper, on no side
         for n in _list(stt.get("cargo")) + _list(stt.get("molecules")):
             i = stated_mol(sid, "cargo", n)
             if i is not None:
@@ -1133,16 +1188,17 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         if s["kind"] == "reaction":
             left, right = {mol_of(e) for e in s["left"]}, {mol_of(e) for e in s["right"]}
             psteps.append({"kind": "reaction", "idx": s["idx"], "name": s["name"], "left": left, "right": right, "enz": s["enz"], "trn": [],
-                           "place": s["place"], "ck": s["ck"]})
+                           "place": s["place"], "ck": s["ck"], "dirn": s["direction"]})
         else:
             cargo = {mol_of(m["ent"]) for m in s["moves"]}
             places = sorted({m["from_name"] for m in s["moves"]} | {m["to_name"] for m in s["moves"]})
-            psteps.append({"kind": "transport", "idx": s["idx"], "name": s["name"], "left": cargo, "right": cargo, "enz": [], "trn": s["trn"], "place": " > ".join(places), "ck": None})
+            psteps.append({"kind": "transport", "idx": s["idx"], "name": s["name"], "left": cargo, "right": cargo, "enz": [], "trn": s["trn"], "place": " > ".join(places), "ck": None,
+                           "moves": [(m["from_name"], m["to_name"]) for m in s["moves"]]})
     pmols = {m for p in psteps for m in p["left"] | p["right"]}
     name_of = lambda m: (mols.m[m]["name"] if isinstance(m, int) else m[1])  # noqa: E731
 
     # ---- tier 1
-    r_main = {m for ix in stated_ix for m in ix["in"] | ix["out"]}
+    r_main = {m for ix in stated_ix for m in ix["in"] | ix["out"] | ix["cof"]}
     r_any = r_main | {m for ix in stated_ix for m in ix["cin"] | ix["cout"]}
     t1: Dict[str, Any] = {}
     found = sorted(name_of(m) for m in r_main & pmols)
@@ -1157,27 +1213,32 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         t1[cat] = {"total": len(ref_n), "found": len(got), "recall_pct": _ratio(len(got), len(ref_n)), "missing": sorted(set(ref_n) - set(got)),
                    "wrong": sorted(ents[e]["name"] for e, v in pay_keys.items() if not any(v & rk for rk in ref_keys.values()))}  # a reference that lists none makes every one wrong
     rp = _dict(reference.get("pathway_place"))
-    ref_places = sorted({_c(_dict(s.get("stated")).get("place")) for s in rsteps if _c(_dict(s.get("stated")).get("place"))}
-                        | ({_c(rp.get("value"))} if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else set()))
+    ref_texts = [_c(_dict(s.get("stated")).get("place")) for s in rsteps] \
+        + ([_c(rp.get("value"))] if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else [])
+    ref_places = sorted({p for t in ref_texts for p in _split_places(t)})  # single places: "environment -> cell" is two
     pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location unknown"})
     got_pl = [r for r in ref_places if any(_place_eq(r, p) for p in pay_places)]
     t1["places"] = {"total": len(ref_places), "found": len(got_pl), "recall_pct": _ratio(len(got_pl), len(ref_places)), "missing": sorted(set(ref_places) - set(got_pl)),
                     "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places))}
     regs = [r for r in _list(reference.get("regulation")) if isinstance(r, dict)]
+    step_enz = {s.get("id"): {v for n in _list(_dict(s.get("stated")).get("enzymes")) if isinstance(n, str) for v in _name_variants(n)} for s in rsteps}
     pregs = []
     for it in dm["processes"]["interactions"]:
         a, b = _ref(it["left"]), _ref(it["right"])
         pregs.append({"a": aliases(a), "b": aliases(b), "effect": _effect(it.get("interaction_type")), "label": "%s -> %s" % (nm_(ents, a), nm_(ents, b))})
     got_rg, eff_wrong, hit = [], [], set()
     for r in regs:
-        ka, kb = _name_variants(r.get("regulator")), _name_variants(r.get("target"))
-        for i, p in enumerate(pregs):
+        ka = _name_variants(r.get("regulator"))
+        kb = _name_variants(r.get("target")) | step_enz.get(r.get("target_step"), set())  # the target is the text, or the enzymes of the step it names
+        found_link = False
+        for i, p in enumerate(pregs):  # every drawn link that matches counts (CYP3A is CYP3A4 and CYP3A5)
             if ka & p["a"] and kb & p["b"]:
                 hit.add(i)
-                got_rg.append(r)
+                found_link = True
                 if _effect(r.get("effect")) != p["effect"]:
-                    eff_wrong.append("%s -> %s: reference %s, payload %s" % (r.get("regulator"), r.get("target"), _effect(r.get("effect")), p["effect"]))
-                break
+                    eff_wrong.append("%s -> %s: reference %s, payload %s" % (r.get("regulator"), p["label"].split(" -> ")[-1], _effect(r.get("effect")), p["effect"]))
+        if found_link:
+            got_rg.append(r)
     t1["regulation"] = {"total": len(regs), "found": len(got_rg), "recall_pct": _ratio(len(got_rg), len(regs)),
                         "missing": sorted("%s -> %s" % (r.get("regulator"), r.get("target")) for r in regs if r not in got_rg),
                         "wrong": sorted(p["label"] for i, p in enumerate(pregs) if i not in hit), "effect_wrong": sorted(eff_wrong)}
@@ -1198,16 +1259,38 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     for n_, (s, ix) in enumerate(zip(rsteps, stated_ix)):
         sid = s.get("id") or "step %d" % (n_ + 1)
         stated, complete = ix["in"] | ix["out"], ix["cin"] | ix["cout"]
+        tier = s.get("tier") or ("secondary" if s.get("_group") else None)
+        if sid in bad_steps and not (ix["in"] and ix["out"]):  # a stated name resolved to nothing: a reference problem, named, not scored
+            out_steps.append({"id": sid, "status": "reference_problem", "tier": tier, "complete_source": _dict(s.get("complete")).get("source"), "matches": []})
+            continue
         source = str(_dict(s.get("complete")).get("source") or "")
         usable = bool(complete) and not source.casefold().startswith("unverified")
         generic = "generic" in source.casefold()  # a generic record lists only the concrete molecules it adds (OQ-00b brief), not the stated ones
-        cands = [p for p in psteps if p["kind"] == ("transport" if s.get("kind") == "transport" else "reaction")
-                 and (p["left"] | p["right"]) & ix["in"] and (p["left"] | p["right"]) & ix["out"]]
+        stated |= ix["cof"]
+        is_tr = s.get("kind") == "transport"
+        rev = _dict(s.get("stated")).get("reversible") is True
+        arrow = re.split(r"->", re.sub(r"\([^)]*\)", " ", _c(_dict(s.get("stated")).get("place"))))
+        ends = ([_split_places(arrow[0]), _split_places(arrow[1])] if len(arrow) == 2 else None) if is_tr else None  # the stated from -> to places
+        cands = []  # (payload step, the side that is the substrates, the side that is the products)
+        for p in psteps:
+            if p["kind"] != ("transport" if is_tr else "reaction"):
+                continue
+            if is_tr:  # the cargo moves, from the stated place to the stated place (an export is not an import)
+                if (p["left"] & ix["in"]) and (not ends or any(any(_place_eq(r, f) for r in ends[0]) and any(_place_eq(r, t) for r in ends[1]) for f, t in p["moves"])):
+                    cands.append((p, p["left"], p["right"]))
+                continue
+            flows = [(p["left"], p["right"])] if p["dirn"] == ">" else [(p["right"], p["left"])] if p["dirn"] == "<" else [(p["left"], p["right"]), (p["right"], p["left"])]
+            if rev and len(flows) == 1:
+                flows.append(flows[0][::-1])  # the paper states the step as reversible
+            for a, b in flows:  # substrates on the stated `in`, products on the stated `out`: the reverse of a step is another step
+                if a & ix["in"] and b & ix["out"]:
+                    cands.append((p, a, b))
+                    break
         results = []
-        for p in cands:
+        for p, pa, pb in cands:
             pm = p["left"] | p["right"]
             extras = sorted(name_of(m) for m in pm - stated - complete)
-            if usable and ((generic and pm == stated | complete) or (not generic and p["left"] == ix["cin"] and p["right"] == ix["cout"])) or (not usable and pm == stated):
+            if usable and ((generic and pm == stated | complete) or (not generic and pa == ix["cin"] and pb == ix["cout"])) or (not usable and pm == stated):
                 status = "equals"
             elif extras:
                 status = "wrong"
@@ -1218,8 +1301,9 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             results.append({"payload_step": "#%s %s" % (p["idx"], p["name"]), "status": status, "added_wrong": extras})
             wrongly += [{"reference_step": sid, "payload_step": "#%s %s" % (p["idx"], p["name"]), "participant": x} for x in extras]
         best = min((r["status"] for r in results), key=lambda x: rank[x]) if results else "missing"
-        out_steps.append({"id": sid, "status": best, "complete_source": _dict(s.get("complete")).get("source"), "matches": results})
+        out_steps.append({"id": sid, "status": best, "tier": tier, "complete_source": _dict(s.get("complete")).get("source"), "matches": results})
     cnt = Counter(x["status"] for x in out_steps)
+    not_scored = sorted("%s (%d)" % (k, n) for k, n in Counter(k for s in rsteps for k in list(s) + list(_dict(s.get("stated"))) if k in _REF_NOT_SCORED).items())
     # ---- must_not_appear
     shown = {_c(r.get("name")) for b, _ in BUCKETS for r in _rows(payload, b)} | {_c(s.get("name")) for s in _list(payload.get("biological_states")) if isinstance(s, dict)}
     shown |= {_c(p.get("name")) for k in ("reactions", "transports", "interactions") for p in _procs(payload, k) if isinstance(p, dict)}
@@ -1231,11 +1315,11 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         if where:
             hits.append({"term": term, "shown_as": where[:5]})
     return {"available": True, "slug": reference.get("slug"), "stated": t1,
-            "completion": {"steps": out_steps, "counts": {k: cnt.get(k, 0) for k in rank}, "wrongly_added": wrongly},
-            "must_not_appear": {"hits": hits}, "reference_problems": problems,
-            "totals": {"reference_problems": len(problems),"stated_recall_pct": _ratio(sum(v["found"] for v in t1.values()), sum(v["total"] for v in t1.values())),
+            "completion": {"steps": out_steps, "counts": {k: cnt.get(k, 0) for k in (*rank, "reference_problem")}, "wrongly_added": wrongly},
+            "must_not_appear": {"hits": hits}, "reference_problems": problems, "reference_not_scored": not_scored,
+            "totals": {"reference_problems": len(problems), "stated_recall_pct": _ratio(sum(v["found"] for v in t1.values()), sum(v["total"] for v in t1.values())),
                        "stated_wrong": sum(len(v["wrong"]) + len(v.get("effect_wrong", [])) for v in t1.values()),
-                       "completion_ok": cnt.get("equals", 0) + cnt.get("not_anchored", 0), "completion_steps": len(out_steps),
+                       "completion_ok": cnt.get("equals", 0) + cnt.get("not_anchored", 0), "completion_steps": len(out_steps) - cnt.get("reference_problem", 0),
                        "wrongly_added": len(wrongly), "must_not_hits": len(hits)}}
 
 
