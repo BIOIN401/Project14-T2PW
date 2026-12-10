@@ -1,0 +1,80 @@
+== tree C:/t/oq/OQ-20
+HEAD f6b0bf3b80462d93ed428de7ffb27ab708e7a210
+STATUS_BEGIN
+ M docs/output_quality/results/OQ-20.md
+?? docs/output_quality/evidence/OQ-20/review-2.md
+STATUS_END
+== oq20
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+.................                                                        [100%]
+17 passed in 1.27s
+EXIT_oq20=0
+== vision
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+.................s.......                                                [100%]
+456 passed, 1 skipped in 54.22s
+EXIT_vision=0
+== clean
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+...................s.................................................... [ 75%]
+.......................                                                  [100%]
+94 passed, 1 skipped in 4.98s
+EXIT_clean=0
+== norm
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+........................................................................ [ 71%]
+.............................                                            [100%]
+101 passed in 1.33s
+EXIT_norm=0
+== g-batch
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.30s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 46.04s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.39s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 39.36s
+EXIT_g-quar=0
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-20-t4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-20/tests_chunks.sh C:/t/oq/OQ-20 OQ-20-t4
+cwd                     : C:\t\oq\OQ-20
+root PID / process group: 560804 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 163.11 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 55  557820:bash.exe, 558680:bash.exe, 561248:bash.exe, 561280:python.exe, 561292:python.exe, 561872:bash.exe, 561904:python.exe, 561940:python.exe, 561984:git.exe, 549652:python.exe, 553420:python.exe, 557448:python.exe, 543728:bash.exe, 559624:bash.exe, 560684:python.exe, 561552:tail.exe, 562432:python.exe, 556044:bash.exe, 561828:bash.exe, 562476:python.exe, 562488:python.exe, 557976:bash.exe, 562688:python.exe, 563080:python.exe, 562332:bash.exe, 558056:python.exe, 562252:python.exe, 562816:git.exe, 562620:git.exe, 562924:git.exe, 559156:python.exe, 563320:python.exe, 563376:python.exe, 563396:python.exe, 563540:git.exe, 562628:python.exe, 563616:python.exe, 563792:python.exe, 563840:python.exe, 549496:python.exe, 561684:python.exe, 554484:python.exe, 563716:python.exe, 560692:python.exe, 561964:python.exe, 562196:python.exe, 562200:python.exe, 552848:bash.exe, 562856:python.exe, 563284:python.exe, 555788:tail.exe, 558320:python.exe, 562860:bash.exe, 563324:bash.exe, 563568:python.exe
+descendants terminated  : 55  543728, 549496, 549652, 552848, 553420, 554484, 555788, 556044, 557448, 557820, 557976, 558056, 558320, 558680, 559156, 559624, 560684, 560692, 561248, 561280, 561292, 561552, 561684, 561828, 561872, 561904, 561940, 561964, 561984, 562196, 562200, 562252, 562332, 562432, 562476, 562488, 562620, 562628, 562688, 562816, 562856, 562860, 562924, 563080, 563284, 563320, 563324, 563376, 563396, 563540, 563568, 563616, 563716, 563792, 563840
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-20-t4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-20  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
