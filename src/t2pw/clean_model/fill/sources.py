@@ -232,18 +232,26 @@ def _rhea_side(markup: str) -> Optional[List[Dict[str, Any]]]:
     return out or None
 
 
+class RheaHits(list):
+    """The hits of one Rhea search; ``returned`` is how many results Rhea sent (some may be unusable and left out of the list), so a
+    caller that passed ``limit`` can tell an answer cut at the limit (``returned >= limit``) from a complete one."""
+    returned: int = 0
+
+
 def rhea_reactions(f: Any, query: str, limit: Optional[int] = None) -> Optional[List[Dict[str, Any]]]:
     """Rhea search (JSON). None = no usable answer; [] = answered, nothing found. Rhea answers with its master (undirected)
     records. Each hit: {rhea_id, equation (exactly as Rhea prints it), status, balanced, transport, left, right} where a side is
     a list of {coef, name, molid ("chebi:15378", "rhea-comp:10001" ...), location}; a hit whose equation is not "A + B = C + D"
-    in Rhea's participant markup has ``left`` and ``right`` None."""
+    in Rhea's participant markup has ``left`` and ``right`` None. Without ``limit`` Rhea sends every record (checked 2026-12-10:
+    ``chebi:15377`` gave 6877, the same with limit 20000); with it, at most ``limit``."""
     params: Dict[str, Any] = {"query": query, "format": "json"}
     if limit:
         params["limit"] = limit
     d = f.get_json(RHEA, params)
     if not isinstance(d, dict) or not isinstance(d.get("results"), list):
         return None
-    out = []
+    out = RheaHits()
+    out.returned = len(d["results"])
     for r in d["results"]:
         if not isinstance(r, dict) or not r.get("id"):
             continue

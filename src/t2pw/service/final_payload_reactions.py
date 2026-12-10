@@ -5,8 +5,13 @@ curated database record, each labelled with its source and accession. An LLM nev
 Rhea records listed to it, and "none" is always an allowed answer. A wrong anchor puts false chemistry into the output with a
 database's authority behind it, so when in doubt the reaction is NOT anchored and is left exactly as the paper states it.
 
-One stage of ``final_payload_stages.STAGES``: ``anchor_reactions(payload, ctx) -> report``. For each reaction:
+One stage of ``final_payload_stages.STAGES``: ``anchor_reactions(payload, ctx) -> report``. It is OFF unless the environment has
+``T2PW_RHEA_ANCHORING=1`` (review 1 of OQ-40: a participant added to an existing compound row cannot yet be told from a stated one by
+the drawing and the SBML writer; switch it on in the kit and the server environment once OQ-60 / OQ-70 show the label). For each reaction:
 
+0. A reaction whose step has no evidence for its direction is not anchored (``direction_not_evidenced``): the L8 flags
+   ``no_evidence``, ``evidence_is_pathway_name``, ``evidence_is_article_header``, ``evidence_names_no_participant`` and
+   ``evidence_not_in_paper`` (``final_payload_evidence``), or no evidence quote at all.
 1. Main participants = its stated inputs / outputs that are not side molecules (``vision.currency``: ATP, water, H+, CoA ...).
 2. Candidates from Rhea (JSON search), in this order, the first tier that has a fitting record decides: the accessions of the
    reaction's enzymes (``uniprot:``); their EC numbers (``ec:``); only when NO enzyme of the reaction has an identifier: a ChEBI
@@ -15,11 +20,16 @@ One stage of ``final_payload_stages.STAGES``: ``anchor_reactions(payload, ctx) -
    (``same_molecule``), no stated participant sits on the wrong side, the equation is a plain approved, non-transport, integer
    -coefficient record, and the enzyme fits: the candidate came from the enzyme's own accession or EC, or no enzyme has an identifier
    and exactly one candidate fits. A specific record must also balance by the ChEBI formulas (all participants having one).
+3b. "Exactly one fitting record" is evidence only when the list is the whole list: if any query of the tiers looked at went unanswered
+   or came back cut at its ``limit`` (the pair and text queries pass one; uniprot and ec queries do not, and Rhea then sends every
+   record), the reaction is not anchored (``candidates_incomplete``).
 4. More than one fitting candidate: only when ``ctx["offline"]`` is false and ``_llm_gate`` allows, ask the model to choose one of the
    listed ids or "none". Otherwise: not anchored, the candidates are recorded.
 5. An anchor writes ``reaction["completion"]`` (shape in ``completion_shape`` below), adds the participants the paper did not state to
    ``inputs`` / ``outputs`` (an existing compound row is reused, a new one is a compound row labelled database / Rhea / accession,
-   placed in the reaction's own state) and appends a lineage entry. Nothing the paper stated is removed or renamed; a stated
+   placed in the reaction's own state) and appends a lineage entry (a reaction with no lineage first gets the entry its evidence quote
+   gave it implicitly, so it stays "paper" in ``vision.payload.row_provenance`` and in the paper-only view). A failure after the first
+   write puts the reaction, the compound rows and the locations back as they were. Nothing the paper stated is removed or renamed; a stated
    participant the record lacks stays and is listed under ``completion.paper_only``. Coefficients live in ``completion`` only.
 6. Generic record (class placeholders such as "an alcohol", or Rhea components such as a reduced ferredoxin): ``source`` is
    ``rhea_generic``, a stated main may match a placeholder through ChEBI's "is a" ancestry, and only the concrete small molecules
@@ -34,9 +44,11 @@ more than one fitting record.
 """
 from __future__ import annotations
 
+import copy
 import datetime
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from collections import Counter, deque
@@ -49,6 +61,7 @@ from t2pw.pipeline import lineage as LIN
 from t2pw.vision import currency as CUR
 
 STAGE_NAME = "reaction_anchoring"
+SWITCH = "T2PW_RHEA_ANCHORING"   # OFF in code: set to 1 / true / yes / on once the drawing and the SBML show which participants a database added (OQ-60 / OQ-70)
 SOURCE_SPECIFIC, SOURCE_GENERIC, SOURCE_NONE = "rhea", "rhea_generic", "none"
 RHEA_URI = "https://www.rhea-db.org/rhea/{}"
 FAMILY_DEPTH, FAMILY_MAX = 6, 25      # conjugate acid / base / tautomer hops from one ChEBI id, and the most ids kept
@@ -118,14 +131,32 @@ def _descriptor(x: Any) -> Tuple[Set[str], Set[str]]:
     return ids, {n for n in names if len(n) >= _MIN_NAME}
 
 
-def same_molecule(a: Any, b: Any, family: Any = None) -> Optional[str]:
-    """Why ``a`` and ``b`` are one molecule, or None. Each is a name, a ChEBI id ("CHEBI:15422", 15422) or a dict
-    ``{"ids": [...], "names": [...]}``. The answer is the first that holds: ``"chebi_id"`` (an id in common), ``"chebi_family"``
-    (ids joined through ``family``: a callable id -> iterable of ids, the id's conjugate acids, bases and tautomers, itself
-    included; without it, ids are compared as they stand), ``"name"`` (a normalised name or synonym in common; case, markup,
-    hyphens, spaces, a charge tail "(4-)" and greek letters do not matter, names under 3 characters never count). Not stereo-aware
-    beyond that: "L-arginine" and "arginine" are different names; a caller with ChEBI's "is a" relation handles that."""
+def _same_skeleton(skeleton: Any, xs: Any, ys: Any) -> bool:
+    """Some id of ``xs`` and some id of ``ys`` have the same, known, non-empty heavy-atom skeleton."""
+    return any(bool(k) and k == skeleton(j) for k in (skeleton(i) for i in xs) for j in ys)
+
+
+def same_molecule(a: Any, b: Any, family: Any = None, parents: Any = None, skeleton: Any = None) -> Optional[str]:
+    """THE identity function of the stage (``_Run._match`` calls it; OQ-41 and the scorer lean on it). Why ``a`` and ``b`` are one
+    molecule, or None. Each is a name, a ChEBI id ("CHEBI:15422", 15422) or a dict ``{"ids": [...], "names": [...], "cur": <currency
+    family or None>}``. The answer is the first that holds:
+
+    * ``"currency_family"``: a dict carries ``cur`` (a side molecule such as ATP, water, NADH): two side molecules are one only when
+      their ``cur`` is the same, and a side molecule never matches a main molecule.
+    * ``"chebi_id"``: an id in common.
+    * ``"chebi_family"``: ids joined through ``family`` (a callable id -> iterable of ids: the id's conjugate acids, bases and
+      tautomers; the id itself may be left out). Without it, ids are compared as they stand.
+    * ``"generic_parent"`` (needs ``parents`` and ``skeleton``): one id is a direct ChEBI "is a" parent of the other's family AND they
+      have the same heavy-atom skeleton (``skeleton``: id -> hashable or None): "arginine" and "L-arginine"; a class ("amino acid") never
+      matches a molecule. ``parents``: a callable iterable-of-ids -> set of the ids' parents.
+    * ``"name"``: a normalised name or synonym in common (case, markup, hyphens, spaces, a charge tail "(4-)" and greek letters do not
+      matter; names under 3 characters never count). With ``skeleton`` given a name is not enough: both sides need ids and one pair
+      must have the same skeleton, so a wrong synonym cannot join two different molecules. Without ``skeleton`` this is names only,
+      and not stereo-aware: "L-arginine" and "arginine" are different names."""
     (ia, na), (ib, nb) = _descriptor(a), _descriptor(b)
+    ca, cb = (x.get("cur") if isinstance(x, dict) else None for x in (a, b))
+    if ca or cb:
+        return "currency_family" if ca and ca == cb else None
     if ia & ib:
         return "chebi_id"
     if family is not None and ia and ib:
@@ -133,7 +164,16 @@ def same_molecule(a: Any, b: Any, family: Any = None) -> Optional[str]:
         fb = set().union(*({str(j) for j in _as_list(family(i))} | {i} for i in ib))
         if fa & ib or fb & ia or fa & fb:
             return "chebi_family"
-    return "name" if na & nb else None
+        if parents is not None and skeleton is not None:
+            for x, y, fy in ((ia, ib, fb), (ib, ia, fa)):  # x names the unspecific entry, y the specific form
+                if _same_skeleton(skeleton, {str(p) for p in parents(fy)} & x, y):
+                    return "generic_parent"
+    if na & nb:
+        if skeleton is None:
+            return "name"
+        if _same_skeleton(skeleton, ia, ib):
+            return "name"
+    return None
 
 
 def _parse_formula(s: Any) -> Optional[Counter]:
@@ -402,21 +442,13 @@ class _Run:
         return self._match_memo[k]
 
     def _match(self, s: Mol, p: Dict[str, Any]) -> Optional[str]:
-        if s.cur or p["cur"]:
-            return "currency_family" if s.cur and s.cur == p["cur"] else None
+        """The stage's identity rule IS ``same_molecule`` with ChEBI's relations behind it: the stated molecule against the Rhea participant."""
         q = p["chebi"]
-        if not q:
-            return None
-        if q in s.ids:
-            return "chebi_id"
-        fam = self.chebi.family(q)
-        if fam & set(s.ids) or any(fam & self.chebi.family(i) for i in s.ids):  # a ChEBI entry lists its relations on one side only, so look from both
-            return "chebi_family"
-        if s.ids and any(self.chebi.skeleton(i) == self.chebi.skeleton(q) is not None for i in self.chebi.parents(fam) & set(s.ids)):
-            return "generic_parent"  # the paper names the unspecific entry (arginine), Rhea the specific form (L-arginine): same atoms, a class parent never counts
-        if s.names & ({_nk(p["name"])} | self.chebi.names(q)):
-            return "name"
-        return None
+        if not q and not (s.cur or p["cur"]):
+            return None  # a Rhea component without a ChEBI id (a reduced ferredoxin) is matched by nothing but a class
+        return same_molecule({"ids": s.ids, "names": s.names, "cur": s.cur},
+                             {"ids": [q] if q else [], "names": ({_nk(p["name"])} | self.chebi.names(q)) if q else {_nk(p["name"])}, "cur": p["cur"]},
+                             family=self.chebi.family, parents=self.chebi.parents, skeleton=self.chebi.skeleton)
 
     def class_match(self, s: Mol, p: Dict[str, Any]) -> bool:
         """A stated main is an instance of a class placeholder of a generic record ("an alcohol"): ChEBI "is a" ancestry."""
@@ -549,9 +581,9 @@ def _fit(run: _Run, ins: List[Mol], outs: List[Mol], cand: Dict[str, Any], stric
 
 # ---- enzymes -----------------------------------------------------------------------------------------------------------------
 
-def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str], List[str], List[str], Dict[str, str]]:
-    """(UniProt accessions, EC numbers, enzyme names, {accession: its protein's EC}) of the reaction's enzymes, through complexes
-    to their component proteins."""
+def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str], List[str], List[str], Dict[str, str], Dict[str, str]]:
+    """(UniProt accessions, EC numbers, enzyme names, {accession: its protein's EC}, {accession or EC: the reaction's enzyme it came
+    from}) of the reaction's enzymes, through complexes to their component proteins."""
     ents = payload.get("entities") if isinstance(payload.get("entities"), dict) else {}
     prot = {_nk(r.get("name")): r for r in ents.get("proteins") or [] if isinstance(r, dict)}
     cplx = {_nk(r.get("name")): r for r in ents.get("protein_complexes") or [] if isinstance(r, dict)}
@@ -559,6 +591,8 @@ def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str],
     ecs: List[str] = []
     names: List[str] = []
     acc_ec: Dict[str, str] = {}
+    who: Dict[str, str] = {}
+    current: List[str] = [""]
 
     def take(row: Dict[str, Any], extra: Optional[Dict[str, Any]] = None) -> None:
         found: List[str] = []
@@ -572,6 +606,8 @@ def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str],
         mine = [str(x) for x in _as_list(row.get("ec_numbers")) + _as_list(row.get("ec_number")) + _as_list(e.get("enzyme_commission")) if _EC.match(str(x))]
         accs.extend(found)
         ecs.extend(mine)
+        for k in found + mine:
+            who.setdefault(k, current[0])
         for a in found:  # the EC of the protein an accession belongs to, not of another enzyme of the step
             if mine:
                 acc_ec.setdefault(a, mine[0])
@@ -581,6 +617,7 @@ def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str],
         if not isinstance(name, str) or not name.strip():
             continue
         names.append(name)
+        current[0] = name
         k = _nk(name)
         if k in cplx:
             for comp in cplx[k].get("components") or []:
@@ -592,7 +629,7 @@ def _enzyme_ids(payload: Dict[str, Any], rx: Dict[str, Any]) -> Tuple[List[str],
                     take({}, comp)
         elif k in prot:
             take(prot[k])
-    return list(dict.fromkeys(accs)), list(dict.fromkeys(ecs)), list(dict.fromkeys(names)), acc_ec
+    return list(dict.fromkeys(accs)), list(dict.fromkeys(ecs)), list(dict.fromkeys(names)), acc_ec, who
 
 
 # ---- the choice among several fitting records (the only place a model may be asked) -----------------------------------------
@@ -604,6 +641,23 @@ _SYSTEM = (
     "you only copy one id from the list. If two or more records could be right, or none is clearly right, answer \"none\"; \"none\" "
     "is always an allowed answer and a wrong choice is worse than none. Reply with JSON only: "
     "{\"items\": [{\"id\": 0, \"choice\": \"<an id from the list, exactly as listed, or none>\", \"reason\": \"<one short sentence>\"}]}")
+
+
+CHOICE_STAGE_NAME = "Reaction anchoring (Rhea) choice"   # the call's own label in the cost accounting
+CHOICE_MAX_TOKENS = 400                                 # one id and a sentence
+
+
+def _ask(C: Any, system: str, user: str, chat_fn: Any) -> Dict[str, Any]:
+    """The one model call, as ``final_payload_compartments._ask`` makes it (same client, model variable, timeout, JSON reply) but under
+    its own stage name and a token limit that fits an answer of one id."""
+    if chat_fn is None:
+        from t2pw.llm.client import chat_detailed as chat_fn  # noqa: PLW2901
+    res = chat_fn([{"role": "system", "content": system}, {"role": "user", "content": user}], temperature=0.0, max_tokens=CHOICE_MAX_TOKENS,
+                  response_json=True, model_env_var=C.MODEL_ENV_VAR, stage_name=CHOICE_STAGE_NAME, timeout=C.LLM_TIMEOUT_S)
+    parsed = json.loads(str(getattr(res, "text", res)))
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
+        raise ValueError("reply is not {\"items\": [...]}")
+    return parsed
 
 
 def _choose(ctx: Dict[str, Any], rx: Dict[str, Any], fits: List[Dict[str, Any]], cache: Any, today: str,
@@ -632,7 +686,7 @@ def _choose(ctx: Dict[str, Any], rx: Dict[str, Any], fits: List[Dict[str, Any]],
             return None
         report["model_calls"] = report.get("model_calls", 0) + 1
         try:
-            reply = C._ask(_SYSTEM, user, chat_fn)
+            reply = _ask(C, _SYSTEM, user, chat_fn)
         except Exception as exc:  # noqa: BLE001 - the step goes on without the model
             report["model_errors"] = report.get("model_errors", 0) + 1
             report["model_last_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
@@ -651,6 +705,7 @@ def _choose(ctx: Dict[str, Any], rx: Dict[str, Any], fits: List[Dict[str, Any]],
 def _new_row(run: _Run, p: Dict[str, Any], rhea_id: str, state: Optional[str]) -> Dict[str, Any]:
     chebi = p["chebi"]
     rec = run.chebi.rec(chebi) or {}
+    clean = lambda t: _TAG.sub("", str(t or "")).strip()  # noqa: E731 - ChEBI synonyms carry HTML ("H<small><sup>+</small></sup>")
     entry = LIN.LineageEntry(
         stage="gap_resolution", origin="database_grounded", support="direct", paper_explicit="not_explicit",
         reason=f"participant of Rhea record {rhea_id} for a step the paper states without it (D-OQ1)", review_required=False,
@@ -659,8 +714,8 @@ def _new_row(run: _Run, p: Dict[str, Any], rhea_id: str, state: Optional[str]) -
     row: Dict[str, Any] = {
         "name": p["name"], "class": "compound", "confidence": 1.0, "provenance": "enriched",
         "chebi_id": chebi, "mapped_ids": {"chebi": chebi},
-        "synonyms": [n for n in dict.fromkeys([str(rec.get("ascii_name") or "")] + list(rec.get("synonyms") or [])[:5]) if n and n != p["name"]],
-        "db_added": {"source": "rhea", "accession": rhea_id, "chebi_id": f"CHEBI:{chebi}", "chebi_name": rec.get("ascii_name") or rec.get("name")},
+        "synonyms": [n for n in dict.fromkeys(clean(t) for t in [rec.get("ascii_name")] + list(rec.get("synonyms") or [])[:5]) if n and n != p["name"]],
+        "db_added": {"source": "rhea", "accession": rhea_id, "chebi_id": f"CHEBI:{chebi}", "chebi_name": clean(rec.get("ascii_name") or rec.get("name"))},
         LIN.LINEAGE_KEY: [entry.as_dict()]}
     if state:
         row["element_states"] = [{"biological_state": state}]
@@ -685,7 +740,8 @@ def _place(payload: Dict[str, Any], row: Dict[str, Any], state: Optional[str], r
         locs.append({"compound": row["name"], "biological_state": state, "evidence": f"{rhea_id} (Rhea)", "source": "rhea", "accession": rhea_id})
 
 
-def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_query: str, ec: Optional[str], chosen_by: str) -> Dict[str, Any]:
+def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_query: str, ec: Optional[str], chosen_by: str,
+           enzyme: Optional[str] = None, enzyme_basis: str = "identifier", enzymes_stated: Optional[List[str]] = None) -> Dict[str, Any]:
     cand = fit["cand"]
     rid = cand["rhea_id"]
     state = _state_of(rx)
@@ -726,11 +782,13 @@ def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_que
             parts.append(entry)
     comp = {"source": SOURCE_GENERIC if fit["generic"] else SOURCE_SPECIFIC, "rhea_id": rid, "rhea_uri": RHEA_URI.format(rid.split(":")[1]), "ec": ec,
             "equation": cand["equation"], "orientation": fit["orient"], "via": via, "via_query": via_query, "chosen_by": chosen_by,
+            "enzyme": enzyme, "enzyme_basis": enzyme_basis, "enzymes_stated": list(enzymes_stated or []),
             "retrieved": cand.get("retrieved"), "participants": parts,
             "paper_only": [{"side": s, "name": m.label} for s, m in r["paper_only"]], "balance": fit["balance"]}
     if fit["generic"]:
         comp["placeholders_not_added"] = not_added
     rx["completion"] = comp
+    _keep_paper_label(rx)
     LIN.record(rx, LIN.LineageEntry(
         stage="gap_resolution", origin="database_grounded", support="direct", paper_explicit="not_explicit",
         reason=f"reaction anchored to Rhea record {rid}" + (f"; added {', '.join(added_names)}" if added_names else "; nothing to add"),
@@ -738,6 +796,78 @@ def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_que
                                                           locator=cand["equation"][:200]),)))
     run.stats["participants_added"] += len(added_names)
     return {"added": added_names, "generic": fit["generic"]}
+
+
+def _snapshot(run: _Run, rx: Dict[str, Any]):
+    """Everything ``_apply`` may write, saved; the returned function puts it all back (rows in place, so references stay valid)."""
+    saved_rx = copy.deepcopy(rx)
+    saved_rows = [(row, copy.deepcopy(row)) for row in run.compounds if isinstance(row, dict)]
+    n, stats = len(run.compounds), Counter(run.stats)
+    payload, ents, comp = run.payload, run.payload.get("entities"), run.ents.get("compounds")
+    el = copy.deepcopy(payload["element_locations"]) if "element_locations" in payload else None
+
+    def undo() -> None:
+        rx.clear()
+        rx.update(saved_rx)
+        for row, snap in saved_rows:
+            row.clear()
+            row.update(snap)
+        del run.compounds[n:]
+        if ents is None:
+            payload.pop("entities", None)
+        elif comp is None:
+            run.ents.pop("compounds", None)
+        if el is None:
+            payload.pop("element_locations", None)
+        else:
+            payload["element_locations"] = el
+        run.index = {}
+        for row in run.compounds:
+            run.index_row(row)
+        run._mols.clear(), run._match_memo.clear(), run._class_memo.clear()
+        run.stats = stats
+
+    return undo
+
+
+def _keep_paper_label(rx: Dict[str, Any]) -> None:
+    """A reaction with no lineage is read from its evidence quote as "paper" (``vision.payload.row_provenance``); once ANY entry is
+    appended that reading stops, so the entry it would have had is written first (a RAG-admitted row keeps its other-paper label)."""
+    if rx.get(LIN.LINEAGE_KEY):
+        return
+    rp = rx.get("rag_provenance")
+    if isinstance(rp, dict) and str(rp.get("source_id") or "").strip():
+        LIN.record(rx, LIN.LineageEntry(
+            stage="rag_retrieval", origin="rag_literature", support="indirect", paper_explicit="not_evaluated",
+            reason="the step came in through RAG (rag_provenance); recorded before the Rhea anchor so the label stays",
+            review_required=False, sources=(LIN.LineageSource(source_id=str(rp["source_id"]), source_type=str(rp.get("source_type") or "paper")),)))
+    elif _evidence_text(rx):
+        LIN.record(rx, LIN.LineageEntry(
+            stage="paper_extraction", origin="paper_stated", support="direct", paper_explicit="explicit",
+            reason="the paper's evidence quote states this step; recorded before the Rhea anchor so the label stays",
+            review_required=False, sources=(LIN.LineageSource(source_id="paper", source_type="paper", locator="evidence quote"),)))
+
+
+def _evidence_text(rx: Dict[str, Any]) -> str:
+    ev = rx.get("evidence")
+    if isinstance(ev, list) and ev:
+        ev = ev[0].get("text") if isinstance(ev[0], dict) else ev[0]
+    return ev.strip() if isinstance(ev, str) else ""
+
+
+_NO_DIRECTION_EVIDENCE = ("no_evidence", "evidence_is_pathway_name", "evidence_is_article_header", "evidence_names_no_participant", "evidence_not_in_paper")
+
+
+def _unevidenced_direction(rx: Dict[str, Any]) -> str:
+    """The L8 evidence flags (``final_payload_evidence``) that say no quote of the paper backs this step's participants, else "". A
+    Rhea record is read in the direction of the extracted step; with no quote behind that direction the stage would put a database
+    label on a guess (an extractor that wrote the reverse reaction gets the reverse chemistry, with Rhea's accession on it)."""
+    flags = [str(c.get("check")) for c in rx.get("evidence_checks") or [] if isinstance(c, dict) and c.get("kind", "reaction") == "reaction"]
+    flags += [str(r).split(":", 1)[0] for r in rx.get("review_reasons") or []]
+    hit = [f for f in dict.fromkeys(flags) if f in _NO_DIRECTION_EVIDENCE]
+    if not _evidence_text(rx) and "no_evidence" not in hit:
+        hit.append("no_evidence")
+    return ", ".join(hit)
 
 
 def _find_row(run: _Run, p: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
@@ -786,16 +916,21 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     prev = rx.get("completion")
     if isinstance(prev, dict) and prev.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC):
         return {"outcome": "already", "rhea_id": prev.get("rhea_id")}
+    unevidenced = _unevidenced_direction(rx)
+    if unevidenced:
+        return {"outcome": "none", "reason": "direction_not_evidenced",
+                "detail": f"nothing in the paper's evidence backs this step's substrates and products ({unevidenced}): a Rhea record could only copy the extractor's direction"}
     ins, outs = _stated(run, rx.get("inputs")), _stated(run, rx.get("outputs"))
     mains_in, mains_out = [m for m in ins if m.main], [m for m in outs if m.main]
     if rx.get("spontaneous"):
         return {"outcome": "none", "reason": "spontaneous_reaction", "detail": "no enzyme: a record with the same molecules would not be tied to this step"}
     if not mains_in or not mains_out:
         return {"outcome": "none", "reason": "no_main_participant_on_a_side", "detail": "every stated participant on one side is a side molecule"}
-    accs, ecs, enz_names, acc_ec = _enzyme_ids(run.payload, rx)
+    accs, ecs, enz_names, acc_ec, who = _enzyme_ids(run.payload, rx)
     has_ids = bool(accs or ecs)
     answered = asked = 0
     seen: Dict[str, str] = {}
+    incomplete: List[str] = []  # queries of the tiers looked at whose answer is missing or cut at its limit: the candidate list is not the whole list
     tier_fits: Dict[str, List[Dict[str, Any]]] = {}
     reasons: Counter = Counter()
     considered: List[Dict[str, Any]] = []
@@ -807,8 +942,11 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
         asked += 1
         cands = run.search(query, limit)
         if cands is None:
+            incomplete.append(f"{query}: no answer")
             continue
         answered += 1
+        if limit and getattr(cands, "returned", len(cands)) >= limit:
+            incomplete.append(f"{query}: the answer stops at its limit of {limit} records")
         for cand in cands:
             if cand["rhea_id"] in seen:
                 continue
@@ -823,6 +961,9 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     if asked and not answered:
         return {"outcome": "unavailable"}
     fits = [f for ts in tier_fits.values() for f in ts]
+    if incomplete:  # "exactly one fitting record" is only evidence when the list of records is the whole list
+        return {"outcome": "none", "reason": "candidates_incomplete", "detail": "; ".join(incomplete[:4]),
+                "candidates": [{"rhea_id": f["cand"]["rhea_id"], "equation": f["cand"]["equation"], "via": f["tier"]} for f in fits[:MAX_CANDIDATES_RECORDED]]}
     cand_rec = [{"rhea_id": c["rhea_id"], "equation": c["equation"], "via": c["via"]} for c in considered if c["fits"]][:MAX_CANDIDATES_RECORDED]
     if not fits:
         if not asked:
@@ -845,13 +986,32 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     fit = fits[0]
     key = fit["query"].split(":", 1)[1] if ":" in fit["query"] else ""
     ec = key if fit["tier"] == "ec" else (acc_ec.get(key) if fit["tier"] == "uniprot" else None)  # the EC of the enzyme that led to the record
-    done = _apply(run, rx, fit, fit["tier"], fit["query"], ec, chosen_by)
+    if fit["tier"] in ("uniprot", "ec"):
+        enzyme, basis = who.get(key), "identifier"
+    elif enz_names:  # enzymes are named but none has an identifier: the record is tied to the step by its molecules (and a name) only
+        enzyme = next((n for n in enz_names if re.sub(r"\b(complex|reaction|enzyme)\b", " ", n, flags=re.I).strip() == fit["query"]), None)
+        basis = "name_only"
+    else:
+        enzyme, basis = None, "none_stated"  # anchored on the one record that has the stated substrate and product: no enzyme to vouch for it
+    undo = _snapshot(run, rx)
+    try:
+        done = _apply(run, rx, fit, fit["tier"], fit["query"], ec, chosen_by, enzyme, basis, enz_names)
+    except Exception:  # whatever failed after a first write: the reaction, the compound rows and the locations are as they were
+        undo()
+        raise
     return {"outcome": "anchored", "rhea_id": fit["cand"]["rhea_id"], **done}
 
 
+def anchoring_enabled() -> bool:
+    return os.environ.get(SWITCH, "").strip().casefold() in ("1", "true", "yes", "on")
+
+
 def anchor_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """The stage. Changes ``payload`` in place; returns the report. With nothing to ask Rhea (no fetcher, spent budget, empty cache)
-    the payload is untouched."""
+    """The stage. Changes ``payload`` in place; returns the report. Does nothing unless ``T2PW_RHEA_ANCHORING`` is on (default OFF in
+    code). With nothing to ask Rhea (no fetcher, spent budget, empty cache) the payload is untouched. ``ctx["offline"]`` means what the
+    seam says (no LLM call); it does not stop a fetch: a fetcher in ``ctx`` is used, the cache is always read."""
+    if not anchoring_enabled():
+        return {"skipped": "switch_off", "switch": SWITCH}
     ctx = ctx if isinstance(ctx, dict) else {}
     procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
     rxs = [r for r in procs.get("reactions") or [] if isinstance(r, dict)]

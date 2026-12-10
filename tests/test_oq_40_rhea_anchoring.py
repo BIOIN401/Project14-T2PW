@@ -5,7 +5,8 @@ Every answer comes from ``tests/data/oq40/recorded.json``: real Rhea (JSON searc
 biotin study pathway, plus the ChEBI entries of ATP, ADP, ATP(4-) and the pimelate / pimeloyl-CoA families. ChEBI records are trimmed to
 the fields ``clean_model.fill.sources.chebi_compound`` reads. The two-candidate and the imbalance tests edit a recorded Rhea answer
 (a second copy of the record under another id; a record with diphosphate removed): those two answers are synthetic and say so.
-No network, no LLM (the one fake ``chat_fn`` below is a function in this file)."""
+No network, no LLM (the one fake ``chat_fn`` below is a function in this file). The stage is OFF in code (``T2PW_RHEA_ANCHORING``); the autouse
+fixture turns it on, and one test proves the default."""
 from __future__ import annotations
 
 import copy
@@ -22,6 +23,11 @@ from t2pw.service import final_payload_stages as ST
 
 DATA = Path(__file__).parent / "data" / "oq40" / "recorded.json"
 TODAY = "2026-12-10"
+
+
+@pytest.fixture(autouse=True)
+def _switch_on(monkeypatch):
+    monkeypatch.setenv(R.SWITCH, "1")
 
 
 class Fake:
@@ -89,7 +95,8 @@ def biob():
             "proteins": [{"name": "BioB", "uniprot": "Q6G6P6", "ec_numbers": ["2.8.1.6"], "mapped_ids": {"uniprot": "Q6G6P6"}}],
             "protein_complexes": [{"name": "BioB complex", "components": [{"name": "BioB", "mapped_ids": {"uniprot": "Q6G6P6"}}]}]},
         "processes": {"reactions": [{"name": "DTB to biotin (BioB)", "inputs": ["dethiobiotin"], "outputs": ["glycogen"],
-                                     "enzymes": [{"entity": "BioB complex"}], "biological_state": "cytoplasmic state"}]}}
+                                     "enzymes": [{"entity": "BioB complex"}], "biological_state": "cytoplasmic state",
+                                     "evidence": "BioB converts dethiobiotin to biotin"}]}}
 
 
 def completion(payload):
@@ -115,6 +122,7 @@ def test_specific_anchor_adds_the_cofactors_with_coefficients():
     lin = new["ATP"]["provenance_lineage"][0]
     assert lin["origin"] == "database_grounded" and {s["source_id"] for s in lin["sources"]} == {"RHEA:14781", "CHEBI:30616"}
     assert "RHEA:14781" in {s["source_id"] for s in rx["provenance_lineage"][-1]["sources"]}
+    assert (c["enzyme"], c["enzyme_basis"], c["enzymes_stated"]) == ("BioW complex", "identifier", ["BioW complex"])
     assert "pimelic acid" in rx["inputs"] and len([r for r in p["entities"]["compounds"] if r["name"] == "pimelic acid"]) == 1  # nothing renamed, nothing duplicated
 
 
@@ -181,6 +189,12 @@ def test_without_an_enzyme_identifier_only_a_record_with_every_stated_participan
     R.anchor_reactions(p, ctx(Fake()))
     c = completion(p)
     assert c["source"] == "rhea" and c["via"] == "chebi_pair" and c["chosen_by"] == "only_fitting_record" and c["rhea_id"] == "RHEA:14781"
+    assert (c["enzyme"], c["enzyme_basis"], c["enzymes_stated"]) == (None, "name_only", ["BioW"])  # an enzyme is named, none has an identifier
+    nobody = biow_unidentified()
+    nobody["processes"]["reactions"][0]["enzymes"] = []  # no enzyme at all: the pair is the only tie (an open question for the product owner)
+    R.anchor_reactions(nobody, ctx(Fake()))
+    c = completion(nobody)
+    assert c["source"] == "rhea" and (c["enzyme"], c["enzyme_basis"], c["enzymes_stated"]) == (None, "none_stated", [])
     q = biow_unidentified(outputs=("pimeloyl-CoA", "carbon dioxide"))  # the paper says CO2, the record has none: no identifier to vouch for the record
     R.anchor_reactions(q, ctx(Fake()))
     c = completion(q)
@@ -210,10 +224,11 @@ def test_two_fitting_records_and_no_model_leave_the_reaction_unanchored_with_the
 @pytest.mark.parametrize("answer,anchored", [("RHEA:14781", True), ("none", False), ("RHEA:55555", False)])
 def test_the_model_may_only_choose_among_the_listed_records(monkeypatch, answer, anchored):
     monkeypatch.delenv("T2PW_FINAL_PAYLOAD_BUDGET_S", raising=False)
-    seen = []
+    seen, kws = [], []
 
     def chat(messages, **kw):
         seen.append(messages[1]["content"])
+        kws.append(kw)
         return json.dumps({"items": [{"id": 0, "choice": answer, "reason": "test"}]})
 
     p = biow()
@@ -221,6 +236,7 @@ def test_the_model_may_only_choose_among_the_listed_records(monkeypatch, answer,
     c = completion(p)
     assert rep["model_calls"] == 1 and "RHEA:14781" in seen[0] and "RHEA:99999" in seen[0] and "BioW converts pimelic acid" in seen[0]
     assert (c["source"] == "rhea") is anchored
+    assert kws[0]["stage_name"] == R.CHOICE_STAGE_NAME and kws[0]["max_tokens"] == R.CHOICE_MAX_TOKENS  # its own label and a one-id token limit
     if anchored:
         assert c["chosen_by"] == "model" and c["rhea_id"] == "RHEA:14781"
     else:
@@ -311,6 +327,19 @@ def test_same_molecule_on_neutral_and_charged_ids():
     assert R.same_molecule("CHEBI:15422", "CHEBI:16761", family=fam) is None           # ATP is not ADP
 
 
+def test_same_molecule_is_the_stages_identity_function():
+    run = _run_with(_doc(32682, "L-arginine", "C6H14N4O2", ("is a", 29016)), _doc(29016, "arginine", "C6H14N4O2"))
+    chebi = dict(family=run.chebi.family, parents=run.chebi.parents, skeleton=run.chebi.skeleton)
+    arg, l_arg = {"ids": ["29016"], "names": ["arginine"]}, {"ids": ["32682"], "names": ["L-arginine"]}
+    assert R.same_molecule("arginine", "L-arginine") is None                          # names only, no ChEBI behind it
+    assert R.same_molecule(arg, l_arg, **chebi) == R.same_molecule(l_arg, arg, **chebi) == "generic_parent"
+    part = run.part({"coef": 1, "name": "L-arginine", "molid": "chebi:32682", "location": ""})
+    assert run.match(R.Mol(label="arginine", row=None, ids=["29016"], names={"arginine"}), part) == "generic_parent"  # what the stage decides
+    side = {"ids": [], "names": ["atp"], "cur": "atp"}
+    assert R.same_molecule(side, {"ids": [], "names": ["ATP(4-)"], "cur": "atp"}) == "currency_family"
+    assert R.same_molecule(side, {"ids": ["29016"], "names": ["atp"]}) is None       # a side molecule never matches a main molecule
+
+
 def test_same_molecule_on_names():
     assert R.same_molecule("ATP(4-)", "atp") == "name"
     assert R.same_molecule("L-Methionine", "l methionine") == "name"
@@ -349,3 +378,237 @@ def test_one_sided_conjugate_links_still_join_two_forms():
                     _doc(21549, "N-acetyl-L-glutamic acid", "C7H11NO5"), _doc(44337, "N-acetyl-L-glutamate(1-)", "C7H10NO5", ("is conjugate base of", 21549)))
     part = run.part({"coef": 1, "name": "N-acetyl-L-glutamate", "molid": "chebi:44337", "location": ""})
     assert run.match(R.Mol(label="N-Acetyl-L-glutamic acid", row=None, ids=["12575"], names={"nacetyllglutamicacid"}), part) == "chebi_family"
+
+
+# ---- a name is not enough: the same atoms ------------------------------------------------------------------------------------
+
+def test_a_name_match_needs_the_same_heavy_atom_skeleton():
+    # SYNTHETIC: ChEBI entry 222 (a hexose) carries "lactate" as a synonym by mistake; the payload's lactate is entry 111 (C3H6O3)
+    wrong = _doc(222, "glucose", "C6H12O6")
+    wrong["names"] = {"SYNONYM": [{"name": "lactate"}]}
+    right = _doc(333, "L-lactic acid", "C3H6O3")
+    right["names"] = {"SYNONYM": [{"name": "lactate"}]}
+    run = _run_with(wrong, right, _doc(111, "lactic acid", "C3H6O3"))
+    lactate = R.Mol(label="lactate", row=None, ids=["111"], names={"lactate"})
+    assert run.match(lactate, run.part({"coef": 1, "name": "glucose", "molid": "chebi:222", "location": ""})) is None
+    assert run.match(lactate, run.part({"coef": 1, "name": "(S)-lactate", "molid": "chebi:333", "location": ""})) == "name"
+    no_id = R.Mol(label="L-lactate", row=None, ids=[], names={"lactate"})  # nothing to compare the atoms of: a name alone is not enough for the stage
+    assert run.match(no_id, run.part({"coef": 1, "name": "(S)-lactate", "molid": "chebi:333", "location": ""})) is None
+    sk = run.chebi.skeleton
+    assert R.same_molecule({"ids": ["111"], "names": ["lactate"]}, {"ids": ["222"], "names": ["lactate"]}) == "name"            # plain names: as before
+    assert R.same_molecule({"ids": ["111"], "names": ["lactate"]}, {"ids": ["222"], "names": ["lactate"]}, skeleton=sk) is None  # with ChEBI behind it: no
+
+
+# ---- direction ---------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("how", ["evidence_checks", "review_reasons"])
+@pytest.mark.parametrize("check", ["evidence_names_no_participant", "evidence_is_pathway_name", "evidence_not_in_paper", "no_evidence"])
+def test_a_step_whose_direction_has_no_evidence_is_not_anchored_and_rhea_is_not_asked(check, how):
+    p = biow()
+    rx = p["processes"]["reactions"][0]
+    if how == "evidence_checks":
+        rx["evidence_checks"] = [{"kind": "reaction", "check": check, "detail": "x"}]
+    else:
+        rx["review_reasons"] = [f"{check}: the quote names none of ['a'] (D-W24 6, L8)"]
+    before = copy.deepcopy(p)
+    fake = Fake()
+    rep = R.anchor_reactions(p, ctx(fake))
+    assert rep["not_anchored"] == {"direction_not_evidenced": 1} and rep["details"][0]["reason"] == "direction_not_evidenced"
+    assert fake.calls == [] and p == before  # Rhea was not asked, so (like every answer that needs no Rhea lookup) nothing is written
+
+
+def test_a_missing_quote_is_no_evidence_but_an_unrelated_flag_does_not_block():
+    p = biow()
+    del p["processes"]["reactions"][0]["evidence"]
+    rep = R.anchor_reactions(p, ctx(Fake()))
+    assert rep["details"][0]["reason"] == "direction_not_evidenced" and "completion" not in p["processes"]["reactions"][0]
+    q = biow()
+    rx = q["processes"]["reactions"][0]
+    rx["evidence_checks"] = [{"kind": "reaction", "check": "step_skips_intermediate", "detail": "x"},
+                             {"kind": "enzyme", "check": "enzyme_not_tied_to_step", "detail": "y"}]
+    rx["review_reasons"] = ["step_skips_intermediate: x (D-W24 6, L8)", "compartment_not_stated: z"]
+    R.anchor_reactions(q, ctx(Fake()))
+    assert completion(q)["source"] == "rhea"
+
+
+# ---- lineage: the paper label stays ------------------------------------------------------------------------------------------
+
+def test_anchoring_keeps_the_paper_label_of_a_reaction_without_lineage():
+    from t2pw.vision.payload import build_big_payload, row_provenance
+    from t2pw.vision.view import PAPER_ONLY, view
+    p = biow()
+    rx = p["processes"]["reactions"][0]
+    kinds = lambda r: [x["kind"] for x in row_provenance(r, {}, "paper")]  # noqa: E731
+    assert kinds(rx) == ["paper"]
+    base = copy.deepcopy(p)
+    R.anchor_reactions(p, ctx(Fake()))
+    assert rx["completion"]["source"] == "rhea" and kinds(rx) == ["paper", "database"]
+    assert [e["origin"] for e in rx["provenance_lineage"]] == ["paper_stated", "database_grounded"]
+    names = lambda q: [r["name"] for r in view(build_big_payload(q), PAPER_ONLY)["processes"]["reactions"]]  # noqa: E731
+    assert names(base) == names(p) == ["pimelic acid to pimeloyl-CoA (BioW)"]  # the paper-only drawing keeps the reaction
+    p2 = copy.deepcopy(p)
+    R.anchor_reactions(p2, ctx(Fake()))
+    assert p2 == p  # and a second run adds no second implicit entry
+
+
+def test_a_reaction_with_lineage_gets_one_more_entry_and_a_rag_reaction_keeps_its_label():
+    from t2pw.vision.payload import row_provenance
+    p = biow()
+    rx = p["processes"]["reactions"][0]
+    rx["provenance_lineage"] = [{"stage": "paper_extraction", "origin": "paper_stated", "support": "direct", "paper_explicit": "explicit", "reason": "stated",
+                                 "review_required": False, "uncertainty": "", "sources": [{"source_id": "PMC1", "source_type": "paper", "uri": "", "locator": ""}]}]
+    R.anchor_reactions(p, ctx(Fake()))
+    assert [e["origin"] for e in rx["provenance_lineage"]] == ["paper_stated", "database_grounded"]
+    q = biow()
+    qx = q["processes"]["reactions"][0]
+    qx["rag_provenance"] = {"source_id": "seed_paper", "source_type": "paper"}
+    assert [x["kind"] for x in row_provenance(qx, {}, "paper")] == ["other_paper"]
+    R.anchor_reactions(q, ctx(Fake()))
+    assert [x["kind"] for x in row_provenance(qx, {}, "paper")] == ["other_paper", "database"]
+
+
+# ---- the list of candidates must be the whole list --------------------------------------------------------------------------
+
+def _two_enzymes():
+    p = biow()
+    p["entities"]["proteins"].append({"name": "BioW2", "uniprot": "Q9XXX1", "mapped_ids": {"uniprot": "Q9XXX1"}})
+    p["entities"]["protein_complexes"][0]["components"].append({"name": "BioW2", "mapped_ids": {"uniprot": "Q9XXX1"}})
+    return p
+
+
+def test_an_unanswered_query_of_the_deciding_tier_means_not_anchored():
+    fake = Fake()
+    k1 = request_key("json", S.RHEA, {"query": "uniprot:Q6GE10", "format": "json"})
+    twin = copy.deepcopy(fake.map[k1]["results"][0])
+    twin["id"] = "99999"  # SYNTHETIC second fitting record for the second enzyme
+    k2 = request_key("json", S.RHEA, {"query": "uniprot:Q9XXX1", "format": "json"})
+    answered = _two_enzymes()
+    R.anchor_reactions(answered, ctx(Fake({k2: {"count": 1, "results": [twin]}})))
+    assert completion(answered)["reason"] == "several_fitting_records"
+    failed = _two_enzymes()
+    rep = R.anchor_reactions(failed, ctx(Fake()))  # the second accession was not recorded: that request fails, like a spent budget
+    c = completion(failed)
+    assert c["source"] == "none" and c["reason"] == "candidates_incomplete" and "uniprot:Q9XXX1: no answer" in c["detail"]
+    assert [x["rhea_id"] for x in c["candidates"]] == ["RHEA:14781"] and rep["not_anchored"] == {"candidates_incomplete": 1}
+    assert failed["processes"]["reactions"][0]["inputs"] == ["pimelic acid"] and failed["entities"] == _two_enzymes()["entities"]
+    again = copy.deepcopy(failed)  # not final: the next run, with the answer, anchors or declines on the whole list
+    R.anchor_reactions(again, ctx(Fake({k2: {"count": 0, "results": []}})))
+    assert completion(again)["source"] == "rhea"
+
+
+def _pair_keys():
+    f = Fake()
+    R.anchor_reactions(biow_unidentified(), ctx(f))
+    return [(u, q) for u, q in f.calls if q and " " in str(q.get("query", "")) and q.get("limit")]
+
+
+def test_an_answer_cut_at_its_limit_means_not_anchored():
+    keys = _pair_keys()
+    assert keys and all(q["limit"] == 50 for _, q in keys)
+    fake = Fake()
+    fit = fake.map[request_key("json", S.RHEA, {"query": "uniprot:Q6GE10", "format": "json"})]["results"][0]
+    for url, q in keys:
+        filler = []
+        for i in range(49):  # SYNTHETIC: records that cannot fit (a draft status), so that the one real record plus them are exactly the limit
+            r = copy.deepcopy(fit)
+            r["id"], r["status"] = str(90000 + i), "preliminary"
+            filler.append(r)
+        fake.map[request_key("json", url, q)] = {"count": 50, "results": [fit] + filler}
+    p = biow_unidentified()
+    rep = R.anchor_reactions(p, ctx(fake))
+    c = completion(p)
+    assert c["source"] == "none" and c["reason"] == "candidates_incomplete" and "stops at its limit of 50" in c["detail"]
+    assert rep["not_anchored"] == {"candidates_incomplete": 1} and p["processes"]["reactions"][0]["inputs"] == ["pimelic acid"]
+    short = Fake()  # control: the same answers one record shorter than the limit are complete
+    for url, q in keys:
+        k = request_key("json", url, q)
+        short.map[k] = {"count": 49, "results": fake.map[k]["results"][:49]}  # the record and 48 fillers
+    r = biow_unidentified()
+    R.anchor_reactions(r, ctx(short))
+    assert completion(r)["source"] == "rhea"
+
+
+def test_uniprot_and_ec_answers_are_not_cut_by_the_stage_so_a_long_one_is_complete():
+    fake = Fake()
+    k = request_key("json", S.RHEA, {"query": "uniprot:Q6GE10", "format": "json"})
+    rec = fake.map[k]["results"][0]
+    padding = []
+    for i in range(150):  # Rhea sends every record when no limit is passed (6877 for water on 2026-12-10)
+        r = copy.deepcopy(rec)
+        r["id"], r["status"] = str(80000 + i), "preliminary"
+        padding.append(r)
+    fake.map[k] = {"count": 151, "results": [rec] + padding}
+    p = biow()
+    R.anchor_reactions(p, ctx(fake))
+    assert completion(p)["source"] == "rhea"
+    assert not any("limit" in q for _, q in fake.calls if q and str(q.get("query", "")).startswith("uniprot"))
+
+
+# ---- a class placeholder in a generic record -----------------------------------------------------------------------------------
+
+def _part(chebi, name, coef=""):
+    return f'<span class="participant"><span class="stoichiometry">{coef}</span><a data-molid="chebi:{chebi}">{name}</a><span class="location"></span></span>'
+
+
+def test_a_stated_molecule_matches_a_class_placeholder_through_is_a_and_only_concrete_molecules_are_added():
+    # SYNTHETIC end to end: "an alcohol + NAD+ = an aldehyde + NADH + H+" (a generic record), ethanol -> acetaldehyde with an enzyme that has an accession
+    docs = [_doc(16236, "ethanol", "C2H6O", ("is a", 30879)), _doc(30879, "alcohol", "ROH"), _doc(15343, "acetaldehyde", "C2H4O", ("is a", 17478)),
+            _doc(17478, "aldehyde", "RCHO"), _doc(57540, "NAD(+)", "C21H26N7O14P2"), _doc(57945, "NADH(2-)", "C21H27N7O14P2"), _doc(15378, "hydron", "H")]
+    docs[1]["default_structure"] = {"is_r_group": True}
+    docs[3]["default_structure"] = {"is_r_group": True}
+    html = " + ".join([_part(30879, "an alcohol"), _part(57540, "NAD<small><sup>+</sup></small>")]) + " = " + " + ".join(
+        [_part(17478, "an aldehyde"), _part(57945, "NADH"), _part(15378, "H<small><sup>+</sup></small>")])
+    rec = {"id": "70001", "equation": "an alcohol + NAD(+) = an aldehyde + NADH + H(+)", "status": "approved", "balanced": False, "transport": False, "htmlequation": html}
+    extra = {request_key("json", f"{S.CHEBI}{d['id']}/", None): d for d in docs}
+    extra[request_key("json", S.RHEA, {"query": "uniprot:P00330", "format": "json"})] = {"count": 1, "results": [rec]}
+    p = {"entities": {"compounds": [_cmp("ethanol", "16236", "Ethanol"), _cmp("acetaldehyde", "15343", "Acetaldehyde")],
+                      "proteins": [{"name": "ADH1", "uniprot": "P00330", "mapped_ids": {"uniprot": "P00330"}}]},
+         "processes": {"reactions": [{"name": "ethanol oxidation (ADH1)", "inputs": ["ethanol"], "outputs": ["acetaldehyde"], "enzymes": [{"entity": "ADH1"}],
+                                      "biological_state": "cytoplasmic state", "evidence": "ADH1 oxidises ethanol to acetaldehyde"}]}}
+    R.anchor_reactions(p, ctx(Fake(extra)))
+    rx = p["processes"]["reactions"][0]
+    c = rx["completion"]
+    assert c["source"] == "rhea_generic" and c["rhea_id"] == "RHEA:70001" and c["balance"].startswith("not_checked") and c["enzyme"] == "ADH1"
+    by = {(q["side"], q["name"]): q for q in c["participants"]}
+    assert by[("input", "an alcohol")]["matched_by"] == "chebi_class" and by[("input", "an alcohol")]["payload_name"] == "ethanol" and by[("input", "an alcohol")]["placeholder"]
+    assert by[("output", "an aldehyde")]["matched_by"] == "chebi_class" and by[("output", "an aldehyde")]["payload_name"] == "acetaldehyde"
+    assert {q["name"] for q in c["participants"] if q["added"]} == {"NAD+", "NADH", "H+"}
+    assert rx["inputs"] == ["ethanol", "NAD+"] and rx["outputs"] == ["acetaldehyde", "NADH", "H+"]   # the class participants are the stated molecules, never added as rows
+    assert not any(r["name"] in ("an alcohol", "an aldehyde") for r in p["entities"]["compounds"]) and c["placeholders_not_added"] == []
+
+
+# ---- the rest of review 1 ----------------------------------------------------------------------------------------------------
+
+def test_the_stage_is_off_in_code_and_leaves_the_payload_alone(monkeypatch):
+    monkeypatch.delenv(R.SWITCH, raising=False)
+    p = biow()
+    before = copy.deepcopy(p)
+    fake = Fake()
+    assert R.anchor_reactions(p, ctx(fake)) == {"skipped": "switch_off", "switch": R.SWITCH}
+    assert p == before and fake.calls == []
+    for off in ("", "0", "false", "off"):
+        monkeypatch.setenv(R.SWITCH, off)
+        assert not R.anchoring_enabled()
+    monkeypatch.setenv(R.SWITCH, "True")
+    assert R.anchoring_enabled()
+
+
+def test_new_rows_carry_no_markup_in_their_synonyms():
+    doc = _doc(15378, "hydron", "H")
+    doc["names"] = {"SYNONYM": [{"name": "H<small><sup>+</small></sup>"}, {"name": "proton"}, {"name": "<small>L</small>-methionine"}]}
+    run = _run_with(doc)
+    row = R._new_row(run, {"chebi": "15378", "name": "H+"}, "RHEA:1", None)
+    assert "<" not in " ".join(row["synonyms"]) and "proton" in row["synonyms"] and "L-methionine" in row["synonyms"] and "H+" in row["synonyms"] + [row["name"]]
+
+
+def test_a_failure_after_the_first_write_leaves_the_reaction_as_it_was(monkeypatch):
+    p = biow()
+    before = copy.deepcopy(p)
+
+    def boom(*a, **k):
+        raise RuntimeError("lineage store down")
+
+    monkeypatch.setattr(R.LIN, "record", boom)
+    rep = R.anchor_reactions(p, ctx(Fake()))
+    assert rep["unavailable"] == 1 and rep["errors"] == 1 and rep["anchored_specific"] == 0 and rep["participants_added"] == 0
+    assert p == before  # no completion, no inputs or outputs, no new compound rows, no locations
