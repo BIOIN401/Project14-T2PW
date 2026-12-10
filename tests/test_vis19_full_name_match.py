@@ -238,13 +238,22 @@ def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
 
 @pytest.mark.parametrize("text", ["The phosphatase releases inorganic phosphate (Pi) from the substrate.",
                                   "Hydrolysis releases inorganic phosphate (Pi)."])
-def test_pi_keeps_the_base_result(tmp_path, text) -> None:
+def test_pi_with_an_inorganic_phosphate_full_name_is_refused(tmp_path, text) -> None:
     """OQ-14 (was review round 1, F2: Pi kept exactly the base result): "inorganic phosphate" names no PathBank row, and
-    the abbreviation alone does not confirm 1104, so the mapping is refused and the refused row is recorded."""
-    row = _map(["Pi"], text, tmp_path)["Pi"]
-    assert _pid(_map(["Pi"], None, tmp_path)["Pi"]) == 1104
-    assert _pid(row) is None and _decision(row) == "refused" and row["mapping_meta"]["candidates"] == []
-    assert row["mapping_meta"]["full_name"]["refused_candidate"]["pathbank_compound_id"] == 1104
+    the abbreviation alone does not confirm 1104 (real PathBank maps Pi to 1104; this fixture lists 109260 "Pi" as well, so
+    the judged result is built directly), so the mapping is refused and the refused row is recorded."""
+    class NoRows:
+        def _map_compound_exact_name(self, n): return {"candidates": []}
+        def _map_compound_synonym(self, n): return {"candidates": []}
+        def map_compound(self, n): return {"candidates": []}
+    cand = {"pathbank_compound_id": 1104, "name": "Phosphate", "short_name": "Pi", "mapped_ids": {"kegg": "C00009"}}
+    result = {"status": "mapped", "provider": "PathBankDB", "source": "db", "pathbank_compound_id": 1104,
+              "mapped_ids": dict(cand["mapped_ids"]), "candidates": [cand]}
+    row = {"name": "Pi"}
+    new, note = map_ids._apply_full_name(row, result, map_ids._paper_full_name("Pi", PaperLexicon(text)), NoRows())
+    assert new["status"] == "unmapped" and note["decision"] == "refused" and new["candidates"] == []
+    assert note["refused_candidate"]["pathbank_compound_id"] == 1104
+    assert row["mapping_meta"]["rejected_mapped_ids"]["pathbank_compound_id"] == "1104"
 
 
 def test_sam_changes_from_the_owned_short_name_row_to_the_curated_row(tmp_path) -> None:
