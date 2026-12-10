@@ -188,3 +188,52 @@ def test_a_non_serialisable_stage_report_still_gives_valid_json_and_never_raises
     circular["me"] = circular  # json.dumps raises ValueError: the driver's own fallback keeps the artifact valid JSON
     text = _artifacts({"final_payload_fill_report": {"output_stages": {"s": circular}}})[ARTIFACT]
     assert json.loads(text)["_unserializable"] is True
+
+
+# ---- OQ-02b: a resolver that refuses even after the full restore ------------------------------------------------------------
+
+def _refusing_fill_offline(monkeypatch, calls):
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    real = fp.prefreeze_with_final_fill
+
+    def refuse(p):
+        calls.append(1)
+        raise PrefreezeResolutionError("PREFREEZE_X", "refused")
+
+    def wrapped(payload, resolve, pathway_context=None, state=None, **kw):
+        return real(payload, refuse, pathway_context, state, fetcher=_NoNet(), **kw)
+
+    monkeypatch.setattr(fp, "prefreeze_with_final_fill", wrapped)
+
+
+def test_a_stage_that_ran_and_was_rolled_back_leaves_its_report_when_the_resolver_refuses_anyway(tmp_path, monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    def stage(payload, ctx):
+        payload["added_by_stage"] = True  # a payload change, so the stage rollback is tried
+        return {"anchored": 1}
+
+    calls: list = []
+    monkeypatch.setattr(fps, "STAGES", [("toy", stage)])
+    _refusing_fill_offline(monkeypatch, calls)
+    state: dict = {}
+    with pytest.raises(PrefreezeResolutionError, match="PREFREEZE_X: refused"):  # the same exception as without a stage
+        _run(tmp_path, state)
+    assert len(calls) == 3  # first call, the stage-rollback retry, the full-restore call
+    report = json.loads(_artifacts(state)[ARTIFACT])
+    assert report["output_stages"] == {"toy": {"anchored": 1}}
+    assert "output_stages_rolled_back_after_resolver_error" in report and "output_stages_rollback_retry_failed" in report
+    assert "restored_after_resolver_error" in report
+
+
+def test_with_no_stage_a_refusing_resolver_changes_nothing_new(tmp_path, monkeypatch) -> None:
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    calls: list = []
+    _refusing_fill_offline(monkeypatch, calls)
+    state: dict = {}
+    with pytest.raises(PrefreezeResolutionError, match="PREFREEZE_X: refused"):
+        _run(tmp_path, state)
+    assert len(calls) in (1, 2)  # as before: the fill-restore retry only when the fill changed the payload
+    assert "final_payload_fill_report" not in state and ARTIFACT not in _artifacts(state)

@@ -385,6 +385,13 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
     snapshot = copy.deepcopy(payload)
     pre_stages: list = []  # filled by the OQ-02 hook only when a stage is registered and the stages flag is on
     report = maybe_apply_final_id_fill(payload, pathway_context, state, stage_snapshot=pre_stages, **kw)
+    if pre_stages and state is not None:
+        # OQ-02b: a stage ran. Publish the report NOW (it is mutated in place below, so the stored reference stays current): if the
+        # last resolve() below raises, postpipeline never receives the report, and the stage's report and rollback keys would be lost.
+        try:
+            state["final_payload_fill_report"] = report
+        except Exception:  # a read-only state never fails the run
+            pass
     if payload == snapshot:
         return resolve(payload), report
     from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
