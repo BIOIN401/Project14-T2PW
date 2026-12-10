@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from t2pw.pwml.ir import _norm  # the reference key the quarantine and the IR use
 from t2pw.vision import locations as L
+from t2pw.vision.diagram.render import KIND as DRAWN_TYPES  # the entity types the renderer draws (its own table, not a copy)
 
 # (payload bucket, entity_type, key prefix): the IR's entity order, which is also its tie-break for an unqualified name
 KINDS = (("compounds", "compound", "cmp"), ("proteins", "protein", "prot"), ("nucleic_acids", "nucleic_acid", "na"),
@@ -97,7 +98,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     entities = kept.get("entities") if isinstance(kept.get("entities"), dict) else {}
     processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
     report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
-                              "withheld_transporters": [], "modifiers_not_drawn": 0, "interactions_skipped": [],
+                              "withheld_transporters": [], "modifiers_not_drawn": [], "interactions_skipped": [],
                               "actors_not_proteins": [], "merged_by_id": [], "merged_by_synonym": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
     dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
                           "subcellular_locations": [], "biological_states": [],
@@ -313,14 +314,24 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         r = {"key": "rxn_%d" % (len(dm["processes"]["reactions"]) + 1), "type": "reaction", "payload_index": ridx,
              "name": _c(raw.get("name")) or "Reaction %d" % (len(dm["processes"]["reactions"]) + 1),
              "direction": _direction(raw.get("direction")), "biological_state_key": state(raw.get("biological_state")),
-             "left": [], "right": [], "enzymes": [], "spontaneous": False}
+             "left": [], "right": [], "enzymes": [], "regulators": [], "spontaneous": False}
         for side, f in (("left", "inputs"), ("right", "outputs")):
             r[side] = [ref(e) for e in (resolve(n, "reaction_member") for n in _participants(raw.get(f))) if e]
-        for eidx, actor in enumerate(_list(raw.get("enzymes")) + [m for m in _list(raw.get("modifiers"))
-                                                                  if isinstance(m, dict) and _c(m.get("role")).lower() in ("catalyst", "enzyme")]):
+        # OQ-13: a modifier that is not a catalyst is a regulator of the step (the renderer draws an activator / inhibitor as a
+        # regulation link onto it, any other role as a labelled modifier). A modifier with no role is a plain "modifier".
+        # One that names nothing in the entity list is listed in report["modifiers_not_drawn"], never invented.
+        for actor, is_mod in [(a, False) for a in _list(raw.get("enzymes"))] + [(m, True) for m in _list(raw.get("modifiers"))]:  # a bare string is a name; anything else is listed as nameless
             name, hint, role = _actor(actor)
-            if role not in ("", "catalyst", "enzyme"):
-                report["modifiers_not_drawn"] += 1  # an activator / inhibitor: phase 1b draws it as an interaction
+            if role not in ("catalyst", "enzyme") and (is_mod or role != ""):
+                role = role or "modifier"
+                e = resolve(name, "interaction", hint, make=False) if name else None
+                if e is None or e["entity_type"] not in DRAWN_TYPES:
+                    report["modifiers_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": name, "role": role,
+                                                          "reason": ("no entity of that name in the entity list" if name else "no name") if e is None
+                                                          else "entity type %s is not drawn" % e["entity_type"]})
+                elif not any((x["entity_type"], x["entity_key"], x["role"]) == (e["entity_type"], e["key"], role) for x in r["regulators"]):
+                    r["regulators"].append(dict(ref(e), key="%s.m%d" % (r["key"], len(r["regulators"]) + 1), role=role,
+                                                evidence=_c(actor.get("evidence")) if isinstance(actor, dict) else ""))
                 continue
             e = resolve(name, "enzyme", hint) if name else None
             if e and e["entity_type"] in ("protein", "protein_complex"):
