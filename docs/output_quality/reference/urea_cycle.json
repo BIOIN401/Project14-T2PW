@@ -1,0 +1,343 @@
+{
+  "slug": "urea_cycle",
+  "paper": "PMC13252948",
+  "organism": "mammals (human hepatocytes; rat and mouse models are cited)",
+  "pathway_place": {
+    "value": "hepatocyte: mitochondrial matrix and cytosol (urea cycle); hepatic stellate cells, Kupffer cells and pericentral hepatocytes for the arginine branches",
+    "basis": "stated",
+    "quote": "In hepatocytes, the urea cycle is divided into mitochondrial and cytosolic phases, coordinated by six core enzymes"
+  },
+  "molecules": [
+    {"name": "L-glutamate", "aka": ["glutamate"], "chebi": ["CHEBI:16015", "CHEBI:29985", "CHEBI:29988"]},
+    {"name": "acetyl-CoA", "aka": ["acetyl-CoA"], "chebi": ["CHEBI:15351", "CHEBI:57288"]},
+    {"name": "N-acetyl-L-glutamate", "aka": ["N-acetylglutamate", "NAG", "N-acetyl-L-glutamate"], "chebi": ["CHEBI:17533", "CHEBI:21549", "CHEBI:44337"]},
+    {"name": "coenzyme A", "aka": ["CoA"], "chebi": ["CHEBI:15346", "CHEBI:57287"], "from_rhea_only": true},
+    {"name": "ammonia", "aka": ["ammonia", "NH3", "NH 3", "ammonium"], "chebi": ["CHEBI:16134", "CHEBI:28938"]},
+    {"name": "bicarbonate", "aka": ["bicarbonate", "hydrogencarbonate"], "chebi": ["CHEBI:17544", "CHEBI:28976"]},
+    {"name": "ATP", "aka": ["ATP"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"]},
+    {"name": "ADP", "aka": ["ADP"], "chebi": ["CHEBI:16761", "CHEBI:87518", "CHEBI:456216"]},
+    {"name": "AMP", "aka": ["AMP"], "chebi": ["CHEBI:16027", "CHEBI:456215", "CHEBI:40721"]},
+    {"name": "phosphate", "aka": ["phosphate", "Pi"], "chebi": ["CHEBI:26078", "CHEBI:18367", "CHEBI:39745", "CHEBI:43474"], "from_rhea_only": true},
+    {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate", "PPi"], "chebi": ["CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:33019", "CHEBI:18361"], "from_rhea_only": true},
+    {"name": "carbamoyl phosphate", "aka": ["carbamoyl phosphate"], "chebi": ["CHEBI:17672", "CHEBI:58228"]},
+    {"name": "L-ornithine", "aka": ["ornithine"], "chebi": ["CHEBI:15729", "CHEBI:46911", "CHEBI:44667", "CHEBI:46914"]},
+    {"name": "L-citrulline", "aka": ["citrulline"], "chebi": ["CHEBI:16349", "CHEBI:57743"]},
+    {"name": "L-aspartate", "aka": ["aspartate"], "chebi": ["CHEBI:17053", "CHEBI:29991", "CHEBI:29993"]},
+    {"name": "argininosuccinate", "aka": ["argininosuccinate", "2-(N(omega)-L-arginino)succinate"], "chebi": ["CHEBI:15682", "CHEBI:184023", "CHEBI:57472"], "from_rhea_only": true, "note": "the paper never names this intermediate; it states only citrulline to arginine and fumarate by ASS1 and ASL"},
+    {"name": "fumarate", "aka": ["fumarate"], "chebi": ["CHEBI:18012", "CHEBI:29806", "CHEBI:37154"]},
+    {"name": "L-arginine", "aka": ["arginine", "L-arginine"], "chebi": ["CHEBI:16467", "CHEBI:32682", "CHEBI:32681", "CHEBI:32683"]},
+    {"name": "urea", "aka": ["urea"], "chebi": ["CHEBI:16199"]},
+    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"]},
+    {"name": "hydron", "aka": ["H+", "proton"], "chebi": ["CHEBI:15378"]},
+    {"name": "dioxygen", "aka": ["molecular oxygen", "O2"], "chebi": ["CHEBI:15379"]},
+    {"name": "NADPH", "aka": ["NADPH"], "chebi": ["CHEBI:16474", "CHEBI:57783"]},
+    {"name": "NADP+", "aka": ["NADP+", "NADP"], "chebi": ["CHEBI:18009", "CHEBI:58349", "CHEBI:44409"], "from_rhea_only": true},
+    {"name": "nitric oxide", "aka": ["nitric oxide", "NO"], "chebi": ["CHEBI:16480"]},
+    {"name": "N(omega)-hydroxy-L-arginine", "aka": ["Nω-hydroxyarginine", "N-omega-hydroxyarginine", "NHA"], "chebi": ["CHEBI:28538", "CHEBI:60107"]},
+    {"name": "putrescine", "aka": ["putrescine"], "chebi": ["CHEBI:17148", "CHEBI:326268"]},
+    {"name": "spermidine", "aka": ["spermidine"], "chebi": ["CHEBI:16610", "CHEBI:57834"]},
+    {"name": "spermine", "aka": ["spermine"], "chebi": ["CHEBI:15746", "CHEBI:45725"]},
+    {"name": "carbon dioxide", "aka": ["CO2"], "chebi": ["CHEBI:16526"], "from_rhea_only": true},
+    {"name": "S-adenosylmethioninamine (decarboxylated SAM)", "aka": ["decarboxylated S-adenosylmethionine"], "chebi": ["CHEBI:15625", "CHEBI:57443"], "from_rhea_only": true},
+    {"name": "S-methyl-5'-thioadenosine", "aka": ["MTA"], "chebi": ["CHEBI:17509"], "from_rhea_only": true},
+    {"name": "L-glutamine", "aka": ["glutamine"], "chebi": ["CHEBI:18050", "CHEBI:58359", "CHEBI:32665", "CHEBI:32666"]},
+    {"name": "GTP", "aka": ["GTP"], "chebi": ["CHEBI:15996", "CHEBI:37565", "CHEBI:57600"]},
+    {"name": "cyclic GMP", "aka": ["cGMP", "cyclic GMP"], "chebi": ["CHEBI:16356", "CHEBI:57746"]},
+    {"name": "peroxynitrite", "aka": ["peroxynitrite", "ONOO-"], "chebi": ["CHEBI:25941", "CHEBI:25942"]}
+  ],
+  "steps": [
+    {
+      "id": "U1",
+      "kind": "reaction",
+      "quote": "It initiates in the mitochondrial matrix, where NAGS catalyzes the formation of N-acetylglutamate (NAG) from glutamate and acetyl-CoA.",
+      "quotes_extra": [
+        "N-acetyl-L-glutamate synthase (NAGS)"
+      ],
+      "stated": {"in": ["glutamate", "acetyl-CoA"], "out": ["N-acetylglutamate (NAG)"], "enzymes": ["NAGS"], "transporters": [], "place": "mitochondrial matrix", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:24292", "ec": "2.3.1.1",
+        "equation": "L-glutamate + acetyl-CoA = N-acetyl-L-glutamate + CoA + H(+)",
+        "in": [{"name": "L-glutamate", "chebi": "CHEBI:29985", "n": 1}, {"name": "acetyl-CoA", "chebi": "CHEBI:57288", "n": 1}],
+        "out": [{"name": "N-acetyl-L-glutamate", "chebi": "CHEBI:44337", "n": 1}, {"name": "CoA", "chebi": "CHEBI:57287", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Specific record; the paper names the substrates and product. CoA and H+ come from the record only."
+    },
+    {
+      "id": "U2",
+      "kind": "reaction",
+      "quote": "NAG serves as an essential allosteric activator of CPS1, driving the formation of carbamoyl phosphate from ammonia and bicarbonate in the presence of two ATP molecules.",
+      "quotes_extra": [
+        "This process consumes four phosphate bonds (3 ATP → 2 ADP + AMP) per mole of urea produced",
+        "As the rate-limiting enzyme of the urea cycle, CPS1 activity and expression depend on NAG allosteric activation"
+      ],
+      "stated": {"in": ["ammonia", "bicarbonate", "2 ATP"], "out": ["carbamoyl phosphate"], "enzymes": ["CPS1"], "transporters": [], "place": "mitochondrial matrix (the step follows 'It initiates in the mitochondrial matrix'; the Fig. 1 legend places NAGS, CPS1 and OTC in mitochondria)", "reversible": null, "stoichiometry": {"ATP": 2}},
+      "complete": {
+        "source": "RHEA:18029", "ec": "6.3.4.16",
+        "equation": "hydrogencarbonate + NH4(+) + 2 ATP = carbamoyl phosphate + 2 ADP + phosphate + 2 H(+)",
+        "in": [{"name": "hydrogencarbonate", "chebi": "CHEBI:17544", "n": 1}, {"name": "NH4(+)", "chebi": "CHEBI:28938", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 2}],
+        "out": [{"name": "carbamoyl phosphate", "chebi": "CHEBI:58228", "n": 1}, {"name": "ADP", "chebi": "CHEBI:456216", "n": 2}, {"name": "phosphate", "chebi": "CHEBI:43474", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 2}]
+      },
+      "notes": "Specific record; the paper's two ATP match the 2 ATP of the record. Ammonia is NH3 in the paper and NH4(+) in Rhea (same acid/base pair, both ChEBI ids listed on the molecule). ADP, phosphate and H+ come from the record only."
+    },
+    {
+      "id": "U3",
+      "kind": "reaction",
+      "quote": "OTC then combines carbamoyl phosphate and ornithine to produce citrulline.",
+      "quotes_extra": [
+        "In mitochondria, NAGS, CPS1 and OTC convert NH 3 to citrulline"
+      ],
+      "stated": {"in": ["carbamoyl phosphate", "ornithine"], "out": ["citrulline"], "enzymes": ["OTC"], "transporters": [], "place": "mitochondria", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:19513", "ec": "2.1.3.3",
+        "equation": "carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+)",
+        "in": [{"name": "carbamoyl phosphate", "chebi": "CHEBI:58228", "n": 1}, {"name": "L-ornithine", "chebi": "CHEBI:46911", "n": 1}],
+        "out": [{"name": "L-citrulline", "chebi": "CHEBI:57743", "n": 1}, {"name": "phosphate", "chebi": "CHEBI:43474", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Specific record. Phosphate and H+ come from the record only."
+    },
+    {
+      "id": "U4",
+      "kind": "transport",
+      "quote": "After citrulline is transported to the cytosol, ASS1 and ASL sequentially convert it into arginine and fumarate.",
+      "quotes_extra": [
+        "In mitochondria, NAGS, CPS1 and OTC convert NH 3 to citrulline, which in the cytosol is processed by ASS1 and ASL into arginine and fumarate."
+      ],
+      "stated": {"in": ["citrulline (mitochondria)"], "out": ["citrulline (cytosol)"], "enzymes": [], "transporters": [], "place": "mitochondrion -> cytosol", "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
+      "notes": "Judgement call: the paper states the transport but names no carrier. Rhea has two citrulline transport records that were retrieved (evidence/rhea/RHEA_70787.tsv, the citrulline/ornithine antiport, and RHEA_87791.tsv, a citrulline/H+ symport) but neither is tied to this step by the paper, so neither is adopted and the step is left unverified. A reviewer who prefers to adopt RHEA:70787 as a specific transport record may do so; it would move this step from none to specific."
+    },
+    {
+      "id": "U5",
+      "kind": "reaction",
+      "quote": "ASS1 catalyzes the critical step converting citrulline to arginine and is regulated by cell proliferation and stress signals.",
+      "quotes_extra": [
+        "After citrulline is transported to the cytosol, ASS1 and ASL sequentially convert it into arginine and fumarate.",
+        "In the cytosol, ASS1 and ASL form the citrulline-arginine cycle to regenerate arginine from citrulline",
+        "Under physiological conditions, amino acids enter the tricarboxylic acid TCA cycle via transamination to generate oxaloacetate and aspartate, the latter serving as a substrate for the urea cycle.",
+        "This process consumes four phosphate bonds (3 ATP → 2 ADP + AMP) per mole of urea produced"
+      ],
+      "stated": {"in": ["citrulline", "aspartate (stated as the substrate the TCA cycle supplies to the urea cycle)"], "out": ["arginine (net, with ASL)"], "enzymes": ["ASS1"], "transporters": [], "place": "cytosol", "reversible": null, "stoichiometry": {}},
+      "lumped_group": "ASS1+ASL",
+      "complete": {
+        "source": "RHEA:10932", "ec": "6.3.4.5",
+        "equation": "L-citrulline + L-aspartate + ATP = 2-(N(omega)-L-arginino)succinate + AMP + diphosphate + H(+)",
+        "in": [{"name": "L-citrulline", "chebi": "CHEBI:57743", "n": 1}, {"name": "L-aspartate", "chebi": "CHEBI:29991", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}],
+        "out": [{"name": "argininosuccinate", "chebi": "CHEBI:57472", "n": 1}, {"name": "AMP", "chebi": "CHEBI:456215", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Judgement call: the paper states one lumped conversion (citrulline to arginine and fumarate by ASS1 and ASL). Rhea splits it into two records, so it is written as two steps (U5 and U6), tagged lumped_group ASS1+ASL; argininosuccinate comes from Rhea only. The AMP and diphosphate products agree with the paper's '3 ATP -> 2 ADP + AMP' accounting. The paper names aspartate only as the TCA-cycle product that feeds the urea cycle, not as an ASS1 substrate in the same sentence."
+    },
+    {
+      "id": "U6",
+      "kind": "reaction",
+      "quote": "After citrulline is transported to the cytosol, ASS1 and ASL sequentially convert it into arginine and fumarate.",
+      "quotes_extra": [
+        "At the same time, fumarate generated by the urea cycle can re-enter the TCA cycle",
+        "ASL is not only key to arginine synthesis but also influences downstream NO production"
+      ],
+      "stated": {"in": ["citrulline (via ASS1)"], "out": ["arginine", "fumarate"], "enzymes": ["ASL"], "transporters": [], "place": "cytosol", "reversible": null, "stoichiometry": {}},
+      "stated_implied": ["in"],
+      "lumped_group": "ASS1+ASL",
+      "complete": {
+        "source": "RHEA:24020", "ec": "4.3.2.1",
+        "equation": "2-(N(omega)-L-arginino)succinate = fumarate + L-arginine",
+        "in": [{"name": "argininosuccinate", "chebi": "CHEBI:57472", "n": 1}],
+        "out": [{"name": "fumarate", "chebi": "CHEBI:29806", "n": 1}, {"name": "L-arginine", "chebi": "CHEBI:32682", "n": 1}]
+      },
+      "notes": "Second half of the lumped ASS1+ASL conversion; see U5. The substrate (argininosuccinate) is not named in the paper."
+    },
+    {
+      "id": "U7",
+      "kind": "reaction",
+      "quote": "Finally, ARG1 hydrolyzes arginine into ornithine and urea, thus completing the nitrogen metabolic cycle.",
+      "quotes_extra": [
+        "ARG1 then yields urea and regenerates ornithine.",
+        "N-acetyl-L-glutamate synthase (NAGS), carbamoyl phosphate synthetase 1 (CPS1), ornithine transcarbamylase (OTC), argininosuccinate synthase (ASS1), argininosuccinate lyase (ASL) and cytosolic arginase 1 (ARG1)"
+      ],
+      "stated": {"in": ["arginine", "water (implied by 'hydrolyzes')"], "out": ["ornithine", "urea"], "enzymes": ["ARG1"], "transporters": [], "place": "cytosol", "reversible": null, "stoichiometry": {}},
+      "stated_implied": ["in"],
+      "complete": {
+        "source": "RHEA:20569", "ec": "3.5.3.1",
+        "equation": "L-arginine + H2O = urea + L-ornithine",
+        "in": [{"name": "L-arginine", "chebi": "CHEBI:32682", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}],
+        "out": [{"name": "urea", "chebi": "CHEBI:16199", "n": 1}, {"name": "L-ornithine", "chebi": "CHEBI:46911", "n": 1}]
+      },
+      "notes": "Specific record. The ornithine produced is the substrate of OTC (U3), which closes the cycle; the paper says so in 'regenerates ornithine'."
+    }
+  ],
+  "secondary_steps": [
+    {
+      "id": "A1",
+      "kind": "reaction",
+      "tier": "arginine branch",
+      "quote": "All NOS enzymes require NADPH, molecular oxygen and tetrahydrobiopterin as cofactors, using an electron transfer chain to oxidize arginine to Nω-hydroxyarginine and subsequently to NO and citrulline",
+      "quotes_extra": [
+        "Generation of NO and citrulline via nitric oxide synthase (NOS)"
+      ],
+      "stated": {"in": ["arginine", "NADPH", "molecular oxygen"], "out": ["Nω-hydroxyarginine"], "enzymes": ["NOS (nNOS, iNOS, eNOS)"], "cofactors": ["tetrahydrobiopterin"], "transporters": [], "place": "nNOS in the nervous system, eNOS in vascular endothelium and hepatocytes, iNOS in inflamed hepatocytes, Kupffer cells and stellate cells", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:24660",
+        "ec": null,
+        "equation": "L-arginine + NADPH + O2 + H(+) = N(omega)-hydroxy-L-arginine + NADP(+) + H2O",
+        "in": [{"name": "L-arginine", "chebi": "CHEBI:32682", "n": 1}, {"name": "NADPH", "chebi": "CHEBI:57783", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}],
+        "out": [{"name": "N(omega)-hydroxy-L-arginine", "chebi": "CHEBI:60107", "n": 1}, {"name": "NADP(+)", "chebi": "CHEBI:58349", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}]
+      },
+      "notes": "Judgement call: the paper states NOS makes NO and citrulline from arginine via Nω-hydroxyarginine in one sentence; Rhea has two records (this one and RHEA:24664), so it is written as two steps A1 and A2. Tetrahydrobiopterin is stated by the paper as a cofactor but is not in either Rhea equation. The Rhea record carries no EC number."
+    },
+    {
+      "id": "A2",
+      "kind": "reaction",
+      "tier": "arginine branch",
+      "quote": "All NOS enzymes require NADPH, molecular oxygen and tetrahydrobiopterin as cofactors, using an electron transfer chain to oxidize arginine to Nω-hydroxyarginine and subsequently to NO and citrulline",
+      "quotes_extra": [
+        "Generation of NO and citrulline via nitric oxide synthase (NOS)"
+      ],
+      "stated": {"in": ["Nω-hydroxyarginine", "NADPH", "molecular oxygen"], "out": ["NO", "citrulline"], "enzymes": ["NOS (nNOS, iNOS, eNOS)"], "cofactors": ["tetrahydrobiopterin"], "transporters": [], "place": "as A1", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:24664",
+        "ec": null,
+        "equation": "2 N(omega)-hydroxy-L-arginine + NADPH + 2 O2 = 2 L-citrulline + 2 nitric oxide + NADP(+) + 2 H2O + H(+)",
+        "in": [{"name": "N(omega)-hydroxy-L-arginine", "chebi": "CHEBI:60107", "n": 2}, {"name": "NADPH", "chebi": "CHEBI:57783", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 2}],
+        "out": [{"name": "L-citrulline", "chebi": "CHEBI:57743", "n": 2}, {"name": "nitric oxide", "chebi": "CHEBI:16480", "n": 2}, {"name": "NADP(+)", "chebi": "CHEBI:58349", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 2}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Rhea writes this half-reaction balanced for two molecules of Nω-hydroxyarginine; the paper states no stoichiometry. The citrulline made here returns to ASS1 in the 'citrulline-arginine cycle' (the paper's 'arginine-citrulline-arginine cycle')."
+    },
+    {
+      "id": "A3",
+      "kind": "reaction",
+      "tier": "polyamine branch",
+      "quote": "ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine; subsequent actions of spermidine synthase and spermine synthase convert putrescine into spermidine and spermine",
+      "quotes_extra": [
+        "polyamine production via ornithine decarboxylase (ODC), involved in cell proliferation and differentiation"
+      ],
+      "stated": {"in": ["ornithine"], "out": ["putrescine"], "enzymes": ["ODC1"], "transporters": [], "place": "activated hepatic stellate cells", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:22964", "ec": "4.1.1.17",
+        "equation": "L-ornithine + H(+) = putrescine + CO2",
+        "in": [{"name": "L-ornithine", "chebi": "CHEBI:46911", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}],
+        "out": [{"name": "putrescine", "chebi": "CHEBI:326268", "n": 1}, {"name": "CO2", "chebi": "CHEBI:16526", "n": 1}]
+      },
+      "notes": "Specific record. CO2 and H+ come from the record only."
+    },
+    {
+      "id": "A4",
+      "kind": "reaction",
+      "tier": "polyamine branch",
+      "quote": "ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine; subsequent actions of spermidine synthase and spermine synthase convert putrescine into spermidine and spermine",
+      "quotes_extra": [],
+      "stated": {"in": ["putrescine"], "out": ["spermidine"], "enzymes": ["spermidine synthase"], "transporters": [], "place": "activated hepatic stellate cells", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:12721", "ec": "2.5.1.16",
+        "equation": "S-adenosyl 3-(methylsulfanyl)propylamine + putrescine = S-methyl-5'-thioadenosine + spermidine + H(+)",
+        "in": [{"name": "S-adenosylmethioninamine (decarboxylated SAM)", "chebi": "CHEBI:57443", "n": 1}, {"name": "putrescine", "chebi": "CHEBI:326268", "n": 1}],
+        "out": [{"name": "S-methyl-5'-thioadenosine", "chebi": "CHEBI:17509", "n": 1}, {"name": "spermidine", "chebi": "CHEBI:57834", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Specific record. The aminopropyl donor (decarboxylated SAM) and the by-product (MTA) come from the record only; the paper names neither."
+    },
+    {
+      "id": "A5",
+      "kind": "reaction",
+      "tier": "polyamine branch",
+      "quote": "ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine; subsequent actions of spermidine synthase and spermine synthase convert putrescine into spermidine and spermine",
+      "quotes_extra": [],
+      "stated": {"in": ["spermidine (the paper says putrescine to spermidine and spermine in two actions)"], "out": ["spermine"], "enzymes": ["spermine synthase"], "transporters": [], "place": "activated hepatic stellate cells", "reversible": null, "stoichiometry": {}},
+      "stated_implied": ["in"],
+      "complete": {
+        "source": "RHEA:19973", "ec": "2.5.1.22",
+        "equation": "S-adenosyl 3-(methylsulfanyl)propylamine + spermidine = spermine + S-methyl-5'-thioadenosine + H(+)",
+        "in": [{"name": "S-adenosylmethioninamine (decarboxylated SAM)", "chebi": "CHEBI:57443", "n": 1}, {"name": "spermidine", "chebi": "CHEBI:57834", "n": 1}],
+        "out": [{"name": "spermine", "chebi": "CHEBI:45725", "n": 1}, {"name": "S-methyl-5'-thioadenosine", "chebi": "CHEBI:17509", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Specific record; see A4."
+    },
+    {
+      "id": "A6",
+      "kind": "reaction",
+      "tier": "arginine branch",
+      "quote": "Mitochondrial ARG2 is upregulated and hydrolyzes arginine to ornithine and urea.",
+      "quotes_extra": [
+        "Mammals have two arginase isoforms: Hepatic ARG1 (cytosolic, terminal step in the urea cycle) and mitochondrial ARG2"
+      ],
+      "stated": {"in": ["arginine", "water (implied)"], "out": ["ornithine", "urea"], "enzymes": ["ARG2"], "transporters": [], "place": "mitochondria of activated hepatic stellate cells (also kidney and immune cells)", "reversible": null, "stoichiometry": {}},
+      "stated_implied": ["in"],
+      "complete": {
+        "source": "RHEA:20569", "ec": "3.5.3.1",
+        "equation": "L-arginine + H2O = urea + L-ornithine",
+        "in": [{"name": "L-arginine", "chebi": "CHEBI:32682", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}],
+        "out": [{"name": "urea", "chebi": "CHEBI:16199", "n": 1}, {"name": "L-ornithine", "chebi": "CHEBI:46911", "n": 1}]
+      },
+      "notes": "Same Rhea record as ARG1 (U7); the isoforms differ by place, not chemistry."
+    },
+    {
+      "id": "A7",
+      "kind": "reaction",
+      "tier": "ammonia scavenging",
+      "quote": "minimal ammonia escaping to the pericentral region is converted to glutamine by glutamine synthetase at extremely low concentrations",
+      "quotes_extra": [
+        "residual ammonia reaching zone 3 is captured by pericentral glutamine synthetase to form glutamine"
+      ],
+      "stated": {"in": ["ammonia"], "out": ["glutamine"], "enzymes": ["glutamine synthetase"], "transporters": [], "place": "pericentral (zone 3) hepatocytes", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:16169", "ec": "6.3.1.2",
+        "equation": "L-glutamate + NH4(+) + ATP = L-glutamine + ADP + phosphate + H(+)",
+        "in": [{"name": "L-glutamate", "chebi": "CHEBI:29985", "n": 1}, {"name": "NH4(+)", "chebi": "CHEBI:28938", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}],
+        "out": [{"name": "L-glutamine", "chebi": "CHEBI:58359", "n": 1}, {"name": "ADP", "chebi": "CHEBI:456216", "n": 1}, {"name": "phosphate", "chebi": "CHEBI:43474", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
+      },
+      "notes": "Specific record. Glutamate, ATP, ADP, phosphate and H+ come from the record only; the paper states ammonia to glutamine."
+    },
+    {
+      "id": "A8",
+      "kind": "reaction",
+      "tier": "NO signalling",
+      "quote": "This nanomolar-level NO activates soluble guanylate cyclase (sGC) to catalyze GTP to cyclic GMP (cGMP)",
+      "quotes_extra": [],
+      "stated": {"in": ["GTP"], "out": ["cGMP"], "enzymes": ["soluble guanylate cyclase (sGC)"], "transporters": [], "place": "hepatocytes", "reversible": null, "stoichiometry": {}},
+      "complete": {
+        "source": "RHEA:13665", "ec": "4.6.1.2",
+        "equation": "GTP = 3',5'-cyclic GMP + diphosphate",
+        "in": [{"name": "GTP", "chebi": "CHEBI:37565", "n": 1}],
+        "out": [{"name": "3',5'-cyclic GMP", "chebi": "CHEBI:57746", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]
+      },
+      "notes": "Specific record. Diphosphate comes from the record only. NO (made in A2) is the paper's activator of sGC, listed under regulation."
+    }
+  ],
+  "regulation": [
+    {"regulator": "N-acetylglutamate (NAG)", "target": "CPS1", "target_step": "U2", "tier": "allosteric", "effect": "activation", "quote": "NAG serves as an essential allosteric activator of CPS1"},
+    {"regulator": "SIRT5", "target": "CPS1", "target_step": "U2", "tier": "post-translational", "effect": "activation (deacetylation at K55 and K287)", "quote": "NAD + -dependent deacetylase SIRT5 can deacetylate CPS1 at K55 and K287, markedly enhancing its catalytic efficiency"},
+    {"regulator": "SIRT5", "target": "OTC", "target_step": "U3", "tier": "post-translational", "effect": "maintains activity (loss of SIRT5 gives hyper-succinylation of OTC)", "quote": "Proteomics of Sirt5-knockout mice reveals hyper-succinylation of OTC"},
+    {"regulator": "O-GlcNAc glycosylation", "target": "CPS1", "target_step": "U2", "tier": "post-translational", "effect": "inhibition (blocks NAG binding)", "quote": "O-GlcNAc glycosylation of CPS1 rises in hyperglycemia or aging, blocking NAG binding and suppressing enzyme activity"},
+    {"regulator": "peroxynitrite (ONOO-)", "target": "CPS1", "target_step": "U2", "tier": "post-translational", "effect": "inhibition (tyrosine nitration)", "quote": "tyrosine nitration of CPS1, disrupting allosteric sites and further reducing activity"},
+    {"regulator": "nitric oxide (S-nitrosylation)", "target": "CPS1 and ARG1", "target_step": "U2", "tier": "post-translational", "effect": "inhibition", "quote": "S-nitrosylation inhibits CPS1 and ARG1, further impairing the urea cycle", "quotes_extra": ["through S-nitrosylation, post-translationally modify CPS1 and ARG2, decreasing arginine consumption"], "note": "the paper names ARG1 in one passage and ARG2 in another; the entry is attached to CPS1 (U2), and the ARG1 (U7) and ARG2 (A6) targets are the same entry"},
+    {"regulator": "high nitric oxide", "target": "ODC1", "target_step": "A3", "tier": "post-translational", "effect": "inhibition", "quote": "High concentrations of NO can directly inhibit ODC1 activity, reducing polyamine synthesis"},
+    {"regulator": "nitric oxide (nanomolar)", "target": "soluble guanylate cyclase", "target_step": "A8", "tier": "allosteric", "effect": "activation", "quote": "This nanomolar-level NO activates soluble guanylate cyclase (sGC)"},
+    {"regulator": "Sp1 and CREB (phosphorylated, via cAMP)", "target": "NAGS", "target_step": "U1", "tier": "transcriptional", "effect": "activation of transcription", "quote": "phosphorylation of Sp1 and CREB in response to increased intracellular cAMP enhances their binding to the NAGS promoter"},
+    {"regulator": "hepatocyte nuclear factor 1 and nuclear factor Y (glucagon and glucocorticoid signals)", "target": "NAGS", "target_step": "U1", "tier": "transcriptional", "effect": "activation of transcription", "quote": "liver-specific transcription factors hepatocyte nuclear factor 1 and nuclear factor Y respond to glucagon and glucocorticoid signals by synergizing with enhancer elements to upregulate NAGS expression"},
+    {"regulator": "histone deacetylase 1", "target": "NAGS", "target_step": "U1", "tier": "transcriptional", "effect": "repression", "quote": "histone deacetylase 1-mediated deacetylation of H3K9ac represses NAGS transcription"},
+    {"regulator": "DNA methylation of the OTC promoter", "target": "OTC", "target_step": "U3", "tier": "transcriptional", "effect": "repression", "quote": "DNA hypermethylation of the OTC promoter in NAFLD/NASH patients is closely associated with transcriptional downregulation"},
+    {"regulator": "DNA methylation of the CPS1 promoter", "target": "CPS1", "target_step": "U2", "tier": "transcriptional", "effect": "repression (shown in hepatocellular carcinoma cells)", "quote": "DNA methylation at specific CpG sites directly mediates CPS1 transcriptional silencing in HCC"},
+    {"regulator": "HNF-3β binding site affinity under NO and TGF-β (activated stellate cells)", "target": "CPS1", "target_step": "U2", "tier": "transcriptional", "effect": "keeps CPS1 at low to moderate expression", "quote": "the affinity of the HNF-3β binding site in the CPS1 promoter increases"},
+    {"regulator": "p53", "target": "ASS1", "target_step": "U5", "tier": "transcriptional", "effect": "activation of transcription", "quote": "Tumor suppressor p53 can bind directly to the ASS1 promoter to induce transcription"},
+    {"regulator": "AMPK pathway", "target": "ASS1", "target_step": "U5", "tier": "transcriptional", "effect": "activation of mRNA expression", "quote": "activation of the AMPK pathway promotes ASS1 mRNA expression"},
+    {"regulator": "glucocorticoids", "target": "ASL", "target_step": "U6", "tier": "transcriptional", "effect": "activation (via GRE elements)", "quote": "glucocorticoids upregulate ASL expression via GRE elements"},
+    {"regulator": "glucose and cAMP pathways", "target": "ASL", "target_step": "U6", "tier": "transcriptional", "effect": "repression of ASL mRNA", "quote": "glucose and cAMP pathways suppress ASL mRNA levels"},
+    {"regulator": "hepatic glucocorticoid receptor (GR)", "target": "ARG1", "target_step": "U7", "tier": "transcriptional", "effect": "activation of transcription", "quote": "Transcription of ARG1 is directly regulated by the hepatic glucocorticoid receptor (GR)"},
+    {"regulator": "HIF-1α", "target": "ARG1", "target_step": "U7", "tier": "transcriptional", "effect": "repression (in hyperuricemia-induced liver injury)", "quote": "hypoxia-inducible factor HIF-1α has been shown to downregulate ARG1 in hyperuricemia-induced liver injury"}
+  ],
+  "mentioned_not_placed": [
+    {"name": "creatine synthesis by arginine:glycine amidinotransferase", "why": "named as an arginine branch; no substrates or products beyond arginine given", "quote": "creatine biosynthesis via arginine:glycine amidinotransferase, supporting energy supply for muscle and nervous tissue"},
+    {"name": "asymmetric and symmetric dimethylarginine (ADMA, SDMA)", "why": "named as arginine derivatives; no step or enzyme given", "quote": "formation of methylated arginine derivatives, such as asymmetric dimethylarginine (ADMA) and SDMA"},
+    {"name": "glutamate dehydrogenase 2 amination of alpha-ketoglutarate under excess ammonia", "why": "stated as a flux redirection in disease; written as mentioned only because it is not part of the urea cycle or arginine network drawn in the paper's figures", "quote": "glutamate dehydrogenase 2 reversibly aminates α-ketoglutarate (α-KG), rapidly depleting TCA cycle α-KG"},
+    {"name": "transamination of amino acids into oxaloacetate and aspartate in the TCA cycle", "why": "named as the source of aspartate; the TCA cycle is not a step of the urea cycle", "quote": "amino acids enter the tricarboxylic acid TCA cycle via transamination to generate oxaloacetate and aspartate"},
+    {"name": "return of fumarate to the TCA cycle", "why": "link to another pathway, not a step with its own enzyme", "quote": "fumarate generated by the urea cycle can re-enter the TCA cycle"},
+    {"name": "ammonia production from protein degradation and amino acid deamination", "why": "source of the pathway's ammonia; no enzyme or reaction given", "quote": "toxic NH 3 , produced by protein degradation and amino acid deamination"}
+  ],
+  "not_stated": [
+    "the carrier that moves citrulline out of the mitochondrion, and how ornithine gets back in",
+    "the name argininosuccinate and its place as the intermediate of ASS1 and ASL",
+    "the substrates aspartate and ATP of ASS1 in the sentence that names the enzyme",
+    "stoichiometry of any NOS step",
+    "that arginine, ornithine and NHA are L-isomers",
+    "which cell types carry out each polyamine step beyond 'activated HSCs'"
+  ],
+  "must_not_appear": [],
+  "text_limit": "The text file is a narrative review; the Fig. 1 to Fig. 4 legends are present but the figures themselves are not, so any arrow drawn only in a figure is not covered by this reference."
+}
