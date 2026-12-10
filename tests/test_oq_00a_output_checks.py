@@ -632,3 +632,96 @@ def test_svg_views_picks_the_view_that_draws_the_regulation_links():
     one = '<svg xmlns="http://www.w3.org/2000/svg"><g class="view-core" id="c"/></svg>'
     assert OC._svg_views(one)[1].get("id") == "c"
     assert OC._svg_views("<svg")[1] is None
+
+
+# ------------------------------------------------------------------------------------------------------------ review 2 (fix round 2)
+
+def with_unrelated_link(target):
+    p = with_modifier("activator")
+    p["processes"]["interactions"] = [{"name": "Regulator one activates %s" % target, "entity_1": "Regulator one", "entity_2": target,
+                                       "relationship": "activation", "biological_state": "cyt"}]
+    return p
+
+
+def test_model_vs_drawing_a_link_to_another_target_does_not_count_as_drawing_the_modifier():
+    w = World(with_unrelated_link("Enz two"))  # the modifier belongs to reaction 0 (Enz one); its link ends at Enz two
+    if not any(x.get("regulators") for x in w.dm["processes"]["reactions"]):
+        assert [f for f in errs(w.findings("model_vs_drawing")) if "activator 'Regulator one' is stated on the step" in f["detail"]]
+
+
+def test_model_vs_drawing_a_link_that_ends_at_the_steps_enzyme_counts_as_drawing_the_modifier():
+    w = World(with_unrelated_link("Enz one"))
+    assert not [f for f in errs(w.findings("model_vs_drawing")) if "activator 'Regulator one' is stated on the step" in f["detail"]]
+
+
+def test_drawing_vs_sbml_regulation_effect_must_match():
+    a = base()
+    a["processes"]["interactions"] = [{"name": "Enz one acts on Enz two", "entity_1": "Enz one", "entity_2": "Enz two", "relationship": "activation", "biological_state": "cyt"}]
+    b = copy.deepcopy(a)
+    b["processes"]["interactions"][0]["relationship"] = "inhibition"
+    wa = World(a)
+    assert not [f for f in OC.drawing_vs_sbml(wa.dm, wa.kept, wa.geometry, wa.sbml) if f["where"] == "regulation"]
+    flipped = [f for f in OC.drawing_vs_sbml(wa.dm, wa.kept, wa.geometry, sbml_of(b)) if f["where"] == "regulation"]
+    assert flipped and "activation" in flipped[0]["detail"] and "inhibition" in flipped[0]["detail"]
+
+
+def refined_cycle():
+    u = base()
+    u["biological_states"] = [state("mm hep", "mitochondrial matrix", cell_type="hepatocyte"), state("mm", "mitochondrial matrix"), state("ext", "extracellular space")]
+    u["processes"]["reactions"] = [dict(u["processes"]["reactions"][0], biological_state="mm hep"),
+                                   dict(u["processes"]["reactions"][0], biological_state="mm", name="again")]
+    u["processes"]["transports"] = []
+    u["element_locations"] = {}
+    return u
+
+
+def test_invariants_a_copy_in_the_same_place_without_its_cell_type_is_a_duplicate_step():
+    found = [f for f in errs(OC.invariants(refined_cycle()), "invariants:duplicate_step") if "cell type" in f["detail"]]
+    assert found and "#0" in found[0]["detail"] and "#1" in found[0]["detail"]
+    other = refined_cycle()
+    other["biological_states"][1]["cell_type"] = "macrophage"  # two different cell types: two places, no duplicate
+    assert not [f for f in errs(OC.invariants(other), "invariants:duplicate_step") if "cell type" in f["detail"]]
+
+
+def test_score_places_fold_mitochondria_and_mitochondrial():
+    r = base()
+    r["biological_states"][0]["subcellular_location"] = "mitochondrial matrix"
+    ref = copy.deepcopy(REF)
+    ref["steps"][0]["stated"]["place"] = ref["steps"][1]["stated"]["place"] = "mitochondria"
+    ref["pathway_place"] = {"value": None, "basis": "not stated"}
+    assert OC.score(r, ref)["stated"]["places"]["found"] >= 1 and "mitochondria" not in OC.score(r, ref)["stated"]["places"]["missing"]
+
+
+def abbreviated_ref():
+    ref = copy.deepcopy(REF)
+    ref["molecules"] = [{"name": "alpha", "aka": ["AL", "alpha"], "chebi": ["CHEBI:1001"]}, {"name": "beta", "aka": ["BE"], "chebi": ["CHEBI:1002"]},
+                        {"name": "gamma", "aka": ["GA"], "chebi": ["CHEBI:1003"]}]
+    short = {"alpha": "AL", "beta": "BE", "gamma": "GA"}
+    for s in ref["steps"]:
+        for k in ("in", "out", "cargo"):
+            if k in s["stated"]:
+                s["stated"][k] = ["%s (%s)" % (n, short[n]) for n in s["stated"][k]]
+    return ref
+
+
+def test_score_a_stated_name_with_an_abbreviation_resolves_through_the_molecules_list():
+    s = OC.score(base(), abbreviated_ref())
+    assert s["totals"]["stated_recall_pct"] == 100.0 and s["completion"]["counts"]["missing"] == 0 and s["reference_problems"] == []
+    assert s["stated"]["participants"]["wrong"] == []
+
+
+def test_score_a_stated_name_that_matches_no_molecule_is_a_reference_problem_not_a_new_molecule():
+    ref = copy.deepcopy(REF)
+    ref["steps"][0]["stated"]["in"] = ["2 alpha"]  # a note written into a name
+    s = OC.score(base(), ref)
+    assert s["reference_problems"] == [{"step": "s1", "field": "in", "name": "2 alpha", "problem": "matches no name or aka of any entry of `molecules`"}]
+    assert s["totals"]["reference_problems"] == 1
+    assert "2 alpha" not in s["stated"]["participants"]["missing"]  # never scored as a molecule of its own
+
+
+def test_score_a_complex_wrapped_enzyme_is_found_by_its_component_name():
+    q = base()
+    q["entities"]["protein_complexes"] = [{"name": "Enzyme one complex long name", "components": [{"name": "Enz one", "gene_name": "ENZ1"}]}]
+    q["processes"]["reactions"][0]["enzymes"] = [{"entity": "Enzyme one complex long name", "entity_type": "protein_complex", "role": "catalyst"}]
+    s = OC.score(q, REF)
+    assert "Enz one" not in s["stated"]["enzymes"]["missing"] and s["stated"]["enzymes"]["wrong"] == []
