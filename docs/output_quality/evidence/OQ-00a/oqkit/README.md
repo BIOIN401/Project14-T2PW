@@ -13,6 +13,7 @@ against PLAN section 8. No LLM, no network, no pipeline run: it reads `final_map
 - `<label>`: names the output folder `C:/t/vis-runs/out/oq/<label>/`. The base run on unchanged code is `oq-base`.
 - `<runs-file>`: lines `slug<TAB>run_dir`, a `run_dir` holds `final_mapped.json`. Default `C:/t/vis-runs/oqkit/runs-study.tsv`
   (biotin, irinotecan, urea_cycle, artemisinin: the four study runs of RULES section 4).
+- `OQ_REF_TREE=<folder>` (environment, optional): read the references from `<folder>/docs/output_quality/reference/<slug>.json` instead of `<tree>` (for a tree that has none yet). Score cell: `reference problems N` counts stated names that match no entry of the reference's `molecules` (named in `score.json` `reference_problems`; they are never scored as molecules).
 - `DRYRUN=1 oq.sh ...` prints the queued command and stops. `oq_one.sh <tree> <label> <runs-file>` runs `oq_run.py` through `bounded_run.py`
   for ONE pathway at a time while developing a check. It does not take the heavy lock and does not check free memory (no PNGs, no summary, no HEAD.txt either),
   so never run it beside another heavy job.

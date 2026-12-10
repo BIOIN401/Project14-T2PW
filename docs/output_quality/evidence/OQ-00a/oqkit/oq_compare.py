@@ -43,7 +43,7 @@ def slugs_of(label):
 
 def failed(label, slug):
     """A pathway that has an error.txt (or no checks.json) failed in that run: it has no numbers, whatever else is in its folder."""
-    return (R / label / slug / "error.txt").is_file() or not (R / label / slug / "checks.json").is_file()
+    return not (R / label / "run.json").is_file() or (R / label / slug / "error.txt").is_file() or not (R / label / slug / "checks.json").is_file()
 
 
 slugs = sorted(set(slugs_of(A)) | set(slugs_of(B)))

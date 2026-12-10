@@ -130,7 +130,7 @@ def one(slug: str, rd: str, jobs: list) -> dict:
     (out / "served.sbml").write_bytes(sbml.encode("utf-8"))
 
     geometry = diagram.drawing_geometry(dm)
-    reference = OC.load_reference(tree, slug)
+    reference = OC.load_reference(os.environ.get("OQ_REF_TREE") or tree, slug)  # OQ_REF_TREE: a folder that holds docs/output_quality/reference/ (for a tree that has none yet)
     paper_text = paper.read_text(encoding="utf-8", errors="replace") if paper.is_file() else None
     res = OC.run_all(fm, kept, dm, rep, svgs, geometry, sbml, reference, paper_text)
     res["meta"]["pwml_export"] = pwml

@@ -28,8 +28,9 @@ def score_cell(sc) -> str:
     if not sc or not sc.get("available"):
         return "no reference"
     t, c = sc["totals"], sc["completion"]["counts"]
-    return "recall %s%% / wrong %d / completion equals %d, not anchored %d, partial %d, incomplete %d, wrong %d, missing %d / added-wrong %d / must-not %d" % (
-        t["stated_recall_pct"], t["stated_wrong"], c["equals"], c["not_anchored"], c["partial"], c["incomplete"], c["wrong"], c["missing"], t["wrongly_added"], t["must_not_hits"])
+    return "recall %s%% / wrong %d / completion equals %d, not anchored %d, partial %d, incomplete %d, wrong %d, missing %d / added-wrong %d / must-not %d / reference problems %d" % (
+        t["stated_recall_pct"], t["stated_wrong"], c["equals"], c["not_anchored"], c["partial"], c["incomplete"], c["wrong"], c["missing"], t["wrongly_added"], t["must_not_hits"],
+        t.get("reference_problems", 0))
 
 
 def molecules(findings) -> int:
@@ -52,6 +53,9 @@ slugs = [r["slug"] for r in run["runs"]] if run else sorted(p.name for p in ROOT
 rows, shown = [], []
 for slug in slugs:
     d = ROOT / slug
+    if run is None:  # oq_run.py removes run.json first and writes it after the runs-file is read: none means it died, and every folder is an older run's
+        rows.append([slug, "**FAILED**: no run.json (the run did not finish; this folder is not this run's)"] + ["-"] * (len(COLS) - 2))
+        continue
     if (d / "error.txt").is_file():  # a failure wins over anything else in the folder
         last = [x for x in (d / "error.txt").read_text(encoding="utf-8").strip().splitlines() if x.strip()]
         rows.append([slug, "**FAILED**: " + (last[-1][:120] if last else "no message").replace("|", "/")] + ["-"] * (len(COLS) - 2))
