@@ -248,3 +248,4 @@ Appended, newest last: `<time> <ID> <event> <sha or path>`.
   script the earlier live runs used (`C:/t/vis-runs/new1203/setup.sh`, named in the OQ-80 brief), then Stage 1 only,
   at most 12 runs on the configured model, saved Stage 1 outputs of the study runs as "before" where provable.
   Told to stop and report if the script, a hook or a permission refuses.
+- 2026-12-09 21:18 PO decisions in session: (1) the two equivalence fixtures may be re-recorded live, once, after the last request-changing task is approved; (2) OQ-00b reference answers are written by a Sonnet agent and reviewed by Opus; (3) D-OQ3 counts every link the Show/Hide toggle covers. Briefs OQ-50, OQ-20, OQ-60 carry additions of the same day (`44bdf93f`). Handoff for the next orchestrator session: `C:/t/vis-runs/status/OQ-HANDOFF-2026-12-09.md`.
