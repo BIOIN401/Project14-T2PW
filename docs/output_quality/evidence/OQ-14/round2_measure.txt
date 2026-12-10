@@ -1,0 +1,31 @@
+fc9253fa0bf04c323cf30dab002abe780a7f9c28
+FINAL ROW dethiobiotin | pid 1932 | chosen_rule exact_normalized_name | db_status legacy_id_unverified | rejected None | full_name None | candidates [(1932, 'Dethiobiotin')]
+FINAL ROW dethiobiotin | pid 1932 | chosen_rule pathbank_compound_id | db_status legacy_id_unverified | rejected {'hmdb': 'HMDB0003581', 'kegg': 'C01909', 'chebi': 'CHEBI:42280', 'pubchem': '445027', 'cas': '533-48-2', 'chemspider': '392787', 'drugbank': 'DB03775', 'pathbank_compound_id': '1932'} | full_name None | candidates [(1932, 'Dethiobiotin')]
+stage1_payload.json has DTB: False | dethiobiotin-like: ['dethibiotin', 'S-adenosylmethionine', 'S-adenosylmethionine (SAM)', 'dethiobiotin']
+merged_payload.json has DTB: True | dethiobiotin-like: ['dethibiotin', 'S-adenosylmethionine', 'S-adenosylmethionine (SAM)', 'dethiobiotin']
+DTB full name from the paper: 'dethibiotin'
+DTB -> 1932 under head: refused unmapped
+same, if 1932's short name were DTB (strength-1 hit): refused
+DROPPED PMC12022088 | GC-MS | GC system: Agilent Technologies 7890B | 5 words > 4 letters
+DROPPED PMC12642757 | BBA | Biochimica et Biophysica acta | 4 words > 3 letters
+DROPPED PMC12642757 | TMS | Tris minimal succinate medium | 4 words > 3 letters
+DROPPED PMC13246723 | AUC | area under the concentration-time curve | 5 words > 3 letters
+DROPPED PMC13246723 | MPPGL | microsomal protein per gram of liver | 6 words > 5 letters
+DROPPED PMC13399965 | EV | empty vector control | 3 words > 2 letters
+DROPPED PMC13399965 | SCTR | South Carolina Clinical & Translational Research | 6 words > 4 letters
+DROPPED PMC13399965 | i.e. | in their cytoplasmic tails | 4 words > 2 letters
+DROPPED PMC13705232 | PIAS | protein inhibitors of activated STATs | 5 words > 4 letters
+DROPPED PMC13705232 | STATs | signal transducers and activators of transcription | 6 words > 5 letters
+long forms 127 dropped by option (b) 10
+COFACTOR NADPH | 'nicotinamide adenine dinucleotide phosphate' | dropped by (b): False
+COFACTOR NADPH | 'nicotinamide adenine dinucleotide phosphate' | dropped by (b): False
+COFACTOR NADH | '' | dropped by (b): False
+COFACTOR NADP+ | 'nicotinamide adenine dinucleotide phosphate' | dropped by (b): False
+COFACTOR PPi | '' | dropped by (b): False
+COFACTOR ATP | "adenosine 5'-triphosphate" | dropped by (b): False
+COFACTOR CoA | 'coenzyme A' | dropped by (b): False
+COFACTOR GSH | '' | dropped by (b): False
+SENTENCE 'The phosphatase releases inorganic phosphate (Pi) from the substrate.' -> 'phosphatase releases inorganic phosphate' | dropped by (b): True
+SENTENCE 'Hydrolysis releases inorganic phosphate (Pi).' -> '' | dropped by (b): False
+SENTENCE 'It makes dihydroartemisinic acid (DHAA) here.' -> 'dihydroartemisinic acid' | dropped by (b): False
+MEASURE_EXIT=0
