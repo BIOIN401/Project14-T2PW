@@ -113,7 +113,8 @@ def test_specific_anchor_adds_the_cofactors_with_coefficients():
     assert rx["inputs"] == ["pimelic acid", "ATP", "CoA"] and rx["outputs"] == ["pimeloyl-CoA", "AMP", "diphosphate"]  # names only, paper's first
     parts = {(q["side"], q["name"]): q for q in c["participants"]}
     assert parts[("input", "ATP")]["chebi_id"] == "CHEBI:30616" and parts[("input", "ATP")]["added"] and not parts[("input", "ATP")]["stated_by_paper"]
-    assert parts[("input", "heptanedioate")]["stated_by_paper"] and parts[("input", "heptanedioate")]["payload_name"] == "pimelic acid"
+    assert parts[("input", "heptanedioate")]["stated_by_paper"] and parts[("input", "heptanedioate")]["name_at_anchoring"] == "pimelic acid" and parts[("input", "heptanedioate")]["slot"] == 0
+    assert (parts[("input", "ATP")]["slot"], parts[("output", "diphosphate")]["slot"]) == (1, 2) and R.current_name(rx, parts[("input", "ATP")]) == "ATP"
     assert all(q["coefficient"] == 1 for q in c["participants"]) and c["paper_only"] == []
     assert (rep["anchored_specific"], rep["anchored_generic"], rep["participants_added"], rep["model_calls"]) == (1, 0, 4, 0)
     new = {r["name"]: r for r in p["entities"]["compounds"]}
@@ -180,7 +181,7 @@ def test_a_stated_participant_the_record_lacks_is_kept_and_listed_when_the_enzym
     p = biow(outputs=("pimeloyl-CoA", "carbon dioxide"))
     R.anchor_reactions(p, ctx(Fake()))
     rx = p["processes"]["reactions"][0]
-    assert rx["completion"]["source"] == "rhea" and rx["completion"]["paper_only"] == [{"side": "output", "name": "carbon dioxide"}]
+    assert rx["completion"]["source"] == "rhea" and rx["completion"]["paper_only"] == [{"side": "output", "name_at_anchoring": "carbon dioxide", "slot": 1}]
     assert "carbon dioxide" in rx["outputs"] and rx["outputs"][:2] == ["pimeloyl-CoA", "carbon dioxide"]
 
 
@@ -237,6 +238,8 @@ def test_the_model_may_only_choose_among_the_listed_records(monkeypatch, answer,
     assert rep["model_calls"] == 1 and "RHEA:14781" in seen[0] and "RHEA:99999" in seen[0] and "BioW converts pimelic acid" in seen[0]
     assert (c["source"] == "rhea") is anchored
     assert kws[0]["stage_name"] == R.CHOICE_STAGE_NAME and kws[0]["max_tokens"] == R.CHOICE_MAX_TOKENS  # its own label and a one-id token limit
+    from t2pw.service import final_payload_compartments as C
+    assert kws[0]["model_env_var"] == R.CHOICE_MODEL_ENV_VAR == "OPENROUTER_RHEA_CHOICE_MODEL" != C.MODEL_ENV_VAR  # its own model, not the Stage-1 one
     if anchored:
         assert c["chosen_by"] == "model" and c["rhea_id"] == "RHEA:14781"
     else:
@@ -570,8 +573,8 @@ def test_a_stated_molecule_matches_a_class_placeholder_through_is_a_and_only_con
     c = rx["completion"]
     assert c["source"] == "rhea_generic" and c["rhea_id"] == "RHEA:70001" and c["balance"].startswith("not_checked") and c["enzyme"] == "ADH1"
     by = {(q["side"], q["name"]): q for q in c["participants"]}
-    assert by[("input", "an alcohol")]["matched_by"] == "chebi_class" and by[("input", "an alcohol")]["payload_name"] == "ethanol" and by[("input", "an alcohol")]["placeholder"]
-    assert by[("output", "an aldehyde")]["matched_by"] == "chebi_class" and by[("output", "an aldehyde")]["payload_name"] == "acetaldehyde"
+    assert by[("input", "an alcohol")]["matched_by"] == "chebi_class" and by[("input", "an alcohol")]["name_at_anchoring"] == "ethanol" and by[("input", "an alcohol")]["placeholder"]
+    assert by[("output", "an aldehyde")]["matched_by"] == "chebi_class" and by[("output", "an aldehyde")]["name_at_anchoring"] == "acetaldehyde"
     assert {q["name"] for q in c["participants"] if q["added"]} == {"NAD+", "NADH", "H+"}
     assert rx["inputs"] == ["ethanol", "NAD+"] and rx["outputs"] == ["acetaldehyde", "NADH", "H+"]   # the class participants are the stated molecules, never added as rows
     assert not any(r["name"] in ("an alcohol", "an aldehyde") for r in p["entities"]["compounds"]) and c["placeholders_not_added"] == []
@@ -612,3 +615,149 @@ def test_a_failure_after_the_first_write_leaves_the_reaction_as_it_was(monkeypat
     rep = R.anchor_reactions(p, ctx(Fake()))
     assert rep["unavailable"] == 1 and rep["errors"] == 1 and rep["anchored_specific"] == 0 and rep["participants_added"] == 0
     assert p == before  # no completion, no inputs or outputs, no new compound rows, no locations
+
+
+# ---- review 2: an unanswered ChEBI look-up, a renamed row, two enzymes ---------------------------------------------------------
+
+def _twin_on_another_coa_id():
+    """(query key, Rhea answer, ChEBI key, ChEBI answer): the real RHEA:14781 and a SYNTHETIC twin RHEA:99999 whose CoA participant is
+    ChEBI 999001, a copy of CoA's record under another id. Whether the twin fits depends on one more ChEBI look-up."""
+    base = Fake()
+    k = request_key("json", S.RHEA, {"query": "uniprot:Q6GE10", "format": "json"})
+    rec = base.map[k]["results"][0]
+    twin = copy.deepcopy(rec)
+    twin["id"] = "99999"
+    assert twin["htmlequation"].count('data-molid="chebi:57287"') == 1
+    twin["htmlequation"] = twin["htmlequation"].replace('data-molid="chebi:57287"', 'data-molid="chebi:999001"')
+    coa = copy.deepcopy(base.map[request_key("json", f"{S.CHEBI}57287/", None)])
+    coa["id"] = 999001
+    return k, {"count": 2, "results": [rec, twin]}, request_key("json", f"{S.CHEBI}999001/", None), coa
+
+
+def test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged():
+    k, answer, kc, coa = _twin_on_another_coa_id()
+    control = biow()  # ChEBI answers: the twin fits as well, two fitting records and no model
+    R.anchor_reactions(control, ctx(Fake({k: answer, kc: coa})))
+    assert completion(control)["reason"] == "several_fitting_records"
+    gap = biow()  # ChEBI 999001 does not answer: the twin could not be judged, so RHEA:14781 is not "the only fitting record"
+    before = copy.deepcopy(gap)
+    rep = R.anchor_reactions(gap, ctx(Fake({k: answer})))
+    c = completion(gap)
+    assert c["source"] == "none" and c["reason"] == "candidates_incomplete" and "ChEBI did not answer" in c["detail"]
+    assert rep["not_anchored"] == {"candidates_incomplete": 1} and rep["participants_added"] == 0
+    assert gap["processes"]["reactions"][0]["inputs"] == ["pimelic acid"] and gap["entities"] == before["entities"]
+    again = copy.deepcopy(gap)  # not final: the next run, with the answer, judges the whole list
+    again["processes"]["reactions"][0].pop("completion")
+    R.anchor_reactions(again, ctx(Fake({k: answer, kc: coa})))
+    assert completion(again)["reason"] == "several_fitting_records"
+
+
+def test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer():
+    k, answer, kc, coa = _twin_on_another_coa_id()
+    p = biow()
+    second = copy.deepcopy(p["processes"]["reactions"][0])
+    second["name"] = "the same step again"
+    p["processes"]["reactions"].append(second)
+    rep = R.anchor_reactions(p, ctx(Fake({k: answer})))
+    assert rep["not_anchored"] == {"candidates_incomplete": 2} and rep["anchored_specific"] == 0 and rep["participants_added"] == 0
+
+
+class Quiet(Fake):
+    """The recorded answers; any other request is "not found" (None), as the rest of the final-payload chain expects of a fetcher."""
+
+    def get_json(self, url, params=None):
+        try:
+            return super().get_json(url, params)
+        except FetchError:
+            return None
+
+
+def _through_the_seam(monkeypatch, payload, resolve):
+    import t2pw.service.final_payload as FP
+    monkeypatch.setenv("T2PW_FINAL_PAYLOAD", "1")
+    monkeypatch.delenv("T2PW_OUTPUT_STAGES", raising=False)
+    monkeypatch.setattr(ST, "STAGES", [("reaction_anchoring", R.anchor_reactions)])
+    return FP.prefreeze_with_final_fill(payload, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=Quiet(), cache=Cache(folder=None), today=TODAY)
+
+
+RENAMES = {"ATP": "Adenosine 5'-triphosphate", "pimelic acid": "Pimelic acid", "diphosphate": "Pyrophosphate", "carbon dioxide": "Carbon dioxide"}
+
+
+def _renaming_resolver(payload):
+    """What the pre-freeze resolver does to a name (``prefreeze_resolution``): the row is renamed (the old name kept as ``raw_name``
+    and a synonym) and every reference in ``inputs`` / ``outputs`` / the location rows is rewritten in place. ``completion`` is unknown to it."""
+    for row in payload["entities"]["compounds"]:
+        if row["name"] in RENAMES:
+            row.setdefault("raw_name", row["name"])
+            row["synonyms"] = list(row.get("synonyms") or []) + [row["name"]]
+            row["name"] = RENAMES[row["name"]]
+    for rx in payload["processes"]["reactions"]:
+        for key in ("inputs", "outputs"):
+            rx[key][:] = [RENAMES.get(n, n) for n in rx[key]]
+    for loc in payload.get("element_locations", {}).get("compound_locations", []):
+        loc["compound"] = RENAMES.get(loc["compound"], loc["compound"])
+    return {"renamed": sorted(RENAMES)}
+
+
+def test_a_participant_label_survives_a_rename_by_the_resolver_through_the_seam(monkeypatch):
+    p = biow(outputs=("pimeloyl-CoA", "carbon dioxide"))
+    _res, rep = _through_the_seam(monkeypatch, p, _renaming_resolver)
+    rx = p["processes"]["reactions"][0]
+    c = rx["completion"]
+    assert c["source"] == "rhea" and rep["output_stages"]["reaction_anchoring"]["participants_added"] == 4
+    rows = [r["name"] for r in p["entities"]["compounds"]]
+    assert "Adenosine 5'-triphosphate" in rows and "ATP" not in rows and "Pimelic acid" in rows  # the resolver did rename
+    for e in c["participants"] + c["paper_only"]:
+        names = rx["inputs" if e["side"] == "input" else "outputs"]
+        now = R.current_name(rx, e)
+        assert now is not None and names.count(now) == 1, e  # one entry of inputs / outputs, and only one
+    for e in c["participants"]:
+        if e["added"] or e["stated_by_paper"]:
+            assert rows.count(R.current_name(rx, e)) == 1, e  # and one compound row under that name
+    by = {(e["side"], e["name"]): e for e in c["participants"]}
+    assert R.current_name(rx, by[("input", "ATP")]) == "Adenosine 5'-triphosphate" and by[("input", "ATP")]["name_at_anchoring"] == "ATP"
+    assert R.current_name(rx, by[("input", "heptanedioate")]) == "Pimelic acid" and by[("input", "heptanedioate")]["stated_by_paper"]
+    assert R.current_name(rx, c["paper_only"][0]) == "Carbon dioxide"
+    for side in ("input", "output"):  # one slot per participant
+        slots = [e["slot"] for e in c["participants"] if e["side"] == side and e["slot"] is not None]
+        assert len(slots) == len(set(slots))
+
+
+def test_a_resolver_that_refuses_the_stages_change_leaves_no_completion_behind(monkeypatch):
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+
+    def refuse_the_additions(payload):
+        if "ATP" in payload["processes"]["reactions"][0]["inputs"]:
+            raise PrefreezeResolutionError("c", "refused")
+        return {"ok": True}
+
+    p = biow()
+    res, rep = _through_the_seam(monkeypatch, p, refuse_the_additions)
+    rx = p["processes"]["reactions"][0]
+    assert res == {"ok": True} and "PrefreezeResolutionError" in rep["output_stages_rolled_back_after_resolver_error"]
+    assert rx["inputs"] == ["pimelic acid"] and rx["outputs"] == ["pimeloyl-CoA"] and "completion" not in rx
+    assert not [r for r in p["entities"]["compounds"] if r.get("db_added")] and len(p["entities"]["compounds"]) == 2
+
+
+def _step_with_a_second_enzyme():
+    p = biow()
+    p["entities"]["proteins"].append({"name": "BioX", "uniprot": "Q9XXX2", "mapped_ids": {"uniprot": "Q9XXX2"}})
+    p["entities"]["protein_complexes"].append({"name": "BioX complex", "components": [{"name": "BioX", "mapped_ids": {"uniprot": "Q9XXX2"}}]})
+    p["processes"]["reactions"][0]["enzymes"].append({"entity": "BioX complex"})
+    return p
+
+
+def test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record():
+    k2 = request_key("json", S.RHEA, {"query": "uniprot:Q9XXX2", "format": "json"})
+    record = copy.deepcopy(Fake().map[request_key("json", S.RHEA, {"query": "uniprot:Q6GE10", "format": "json"})])
+    both = _step_with_a_second_enzyme()  # BioX's own accession leads to the same record: both enzymes vouch for it
+    R.anchor_reactions(both, ctx(Fake({k2: record})))
+    c = completion(both)
+    assert c["source"] == "rhea" and c["enzyme"] == "BioW complex" and c["enzymes_stated"] == ["BioW complex", "BioX complex"]
+    one = _step_with_a_second_enzyme()  # BioX has no record at all: the chemistry would be drawn on an enzyme it does not belong to
+    before = copy.deepcopy(one)
+    rep = R.anchor_reactions(one, ctx(Fake({k2: {"count": 0, "results": []}})))
+    c = completion(one)
+    assert c["source"] == "none" and c["reason"] == "enzymes_disagree" and "BioX complex" in c["detail"] and "BioW complex" in c["detail"]
+    assert rep["not_anchored"] == {"enzymes_disagree": 1} and one["processes"]["reactions"][0]["inputs"] == ["pimelic acid"]
+    assert one["entities"] == before["entities"] and [x["rhea_id"] for x in c["candidates"]] == ["RHEA:14781"]

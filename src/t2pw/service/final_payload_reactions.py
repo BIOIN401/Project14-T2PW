@@ -240,10 +240,12 @@ class _Net:
 
 
 class _Chebi:
-    """ChEBI records (one request each, cached), the one-molecule-in-several-forms family of an id, and "is a" ancestry."""
+    """ChEBI records (one request each, cached), the one-molecule-in-several-forms family of an id, and "is a" ancestry.
+    ``gaps`` counts every look-up that ended without a record, each time one is asked for (a remembered "no answer" counts again):
+    the caller compares it before and after judging a reaction, so a rival record that could not be judged is never silent."""
 
     def __init__(self, net: _Net) -> None:
-        self.net, self._rec, self._fam = net, {}, {}
+        self.net, self._rec, self._fam, self.gaps = net, {}, {}, 0
 
     def rec(self, cid: Any) -> Optional[Dict[str, Any]]:
         cid = _digits(cid)
@@ -254,6 +256,8 @@ class _Chebi:
                 self._rec[cid] = S.chebi_compound(self.net, cid)
             except _NoAnswer:
                 self._rec[cid] = None
+        if self._rec[cid] is None:
+            self.gaps += 1
         return self._rec[cid]
 
     def names(self, cid: Any) -> Set[str]:
@@ -281,7 +285,10 @@ class _Chebi:
         formula (water is not hydroxide's neighbour in a metabolite, hydron has no neighbours). Bounded; best effort."""
         cid = _digits(cid)
         if cid in self._fam:
-            return self._fam[cid]
+            fam, lost = self._fam[cid]
+            self.gaps += lost
+            return fam
+        before = self.gaps
         seen, queue = {cid}, deque([(cid, 0)])
         base = self.skeleton(cid)
         while queue and len(seen) < FAMILY_MAX:
@@ -294,8 +301,8 @@ class _Chebi:
                 if rel.get("type") in S.CHEBI_FAMILY_RELATIONS and m and m not in seen and self.skeleton(m) == base:
                     seen.add(m)
                     queue.append((m, depth + 1))
-        self._fam[cid] = frozenset(seen)
-        return self._fam[cid]
+        self._fam[cid] = (frozenset(seen), self.gaps - before)
+        return self._fam[cid][0]
 
     def parents(self, ids: Any) -> Set[str]:
         out: Set[str] = set()
@@ -335,6 +342,7 @@ class Mol:
     cur: Optional[str] = None
     id_source: str = "none"
     notes: List[str] = field(default_factory=list)
+    gap: int = 0  # look-ups that went unanswered while this molecule was identified (counted again on every use)
 
     @property
     def main(self) -> bool:
@@ -363,8 +371,8 @@ class _Run:
             self.index_row(row)
         self._mols: Dict[str, Mol] = {}
         self._search: Dict[Any, Any] = {}
-        self._match_memo: Dict[Any, Optional[str]] = {}
-        self._class_memo: Dict[Any, bool] = {}
+        self._match_memo: Dict[Any, Tuple[Optional[str], int]] = {}  # result and the unanswered look-ups behind it
+        self._class_memo: Dict[Any, Tuple[bool, int]] = {}
         self.stats: Counter = Counter()
 
     def index_row(self, row: Any) -> None:
@@ -377,7 +385,9 @@ class _Run:
     def mol(self, name: str) -> Mol:
         key = _nk(name)
         if key in self._mols:
+            self.chebi.gaps += self._mols[key].gap
             return self._mols[key]
+        before = self.chebi.gaps
         row = self.index.get(key)
         names = {_nk(n) for n in _row_names(row)} if row else set()
         names.add(key)
@@ -391,8 +401,18 @@ class _Run:
             m.cur = CUR.family(name)
         if not m.cur:
             self._identify(m)
+        m.gap = self.chebi.gaps - before
         self._mols[key] = m
         return m
+
+    def _memo(self, store: Dict[Any, Tuple[Any, int]], key: Any, fn: Any) -> Any:
+        """``fn()`` once per key; the unanswered ChEBI look-ups it needed are counted again on every later use."""
+        if key not in store:
+            before = self.chebi.gaps
+            store[key] = (fn(), self.chebi.gaps - before)
+            return store[key][0]
+        self.chebi.gaps += store[key][1]
+        return store[key][0]
 
     def _identify(self, m: Mol) -> None:
         """ChEBI ids of a stated molecule: the row's own id when ChEBI's names for it agree with the row's, else the ChEBI entries
@@ -422,7 +442,7 @@ class _Run:
                 for h in S.chebi_by_name(self.net, n):
                     found[str(h["id"])] = h
             except _NoAnswer:
-                pass
+                self.chebi.gaps += 1
         if 0 < len(found) <= NAME_IDS_MAX:
             m.ids, m.id_source = sorted(found), "name_lookup"
         elif found:
@@ -436,10 +456,7 @@ class _Run:
         return {**p, "chebi": chebi, "cur": CUR.family(p.get("name"), chebi)}
 
     def match(self, s: Mol, p: Dict[str, Any]) -> Optional[str]:
-        k = (_nk(s.label), p["molid"], p["name"])
-        if k not in self._match_memo:
-            self._match_memo[k] = self._match(s, p)
-        return self._match_memo[k]
+        return self._memo(self._match_memo, (_nk(s.label), p["molid"], p["name"]), lambda: self._match(s, p))
 
     def _match(self, s: Mol, p: Dict[str, Any]) -> Optional[str]:
         """The stage's identity rule IS ``same_molecule`` with ChEBI's relations behind it: the stated molecule against the Rhea participant."""
@@ -452,10 +469,8 @@ class _Run:
 
     def class_match(self, s: Mol, p: Dict[str, Any]) -> bool:
         """A stated main is an instance of a class placeholder of a generic record ("an alcohol"): ChEBI "is a" ancestry."""
-        k = (_nk(s.label), p["molid"])
-        if k not in self._class_memo:
-            self._class_memo[k] = bool(s.ids and p["chebi"] and self.chebi.concrete(p["chebi"]) is False and self.chebi.is_a(s.ids, {p["chebi"]}))
-        return self._class_memo[k]
+        return self._memo(self._class_memo, (_nk(s.label), p["molid"]),
+                          lambda: bool(s.ids and p["chebi"] and self.chebi.concrete(p["chebi"]) is False and self.chebi.is_a(s.ids, {p["chebi"]})))
 
     # -- Rhea ---------------------------------------------------------------------------------------------------------------
     def search(self, query: str, limit: Optional[int] = None) -> Optional[List[Dict[str, Any]]]:
@@ -645,15 +660,16 @@ _SYSTEM = (
 
 CHOICE_STAGE_NAME = "Reaction anchoring (Rhea) choice"   # the call's own label in the cost accounting
 CHOICE_MAX_TOKENS = 400                                 # one id and a sentence
+CHOICE_MODEL_ENV_VAR = "OPENROUTER_RHEA_CHOICE_MODEL"   # this call's own model; unset: the client's default (OPENROUTER_MODEL), not the Stage-1 model
 
 
 def _ask(C: Any, system: str, user: str, chat_fn: Any) -> Dict[str, Any]:
-    """The one model call, as ``final_payload_compartments._ask`` makes it (same client, model variable, timeout, JSON reply) but under
-    its own stage name and a token limit that fits an answer of one id."""
+    """The one model call, as ``final_payload_compartments._ask`` makes it (same client, timeout, JSON reply) but under its own stage
+    name, its own model variable and a token limit that fits an answer of one id."""
     if chat_fn is None:
         from t2pw.llm.client import chat_detailed as chat_fn  # noqa: PLW2901
     res = chat_fn([{"role": "system", "content": system}, {"role": "user", "content": user}], temperature=0.0, max_tokens=CHOICE_MAX_TOKENS,
-                  response_json=True, model_env_var=C.MODEL_ENV_VAR, stage_name=CHOICE_STAGE_NAME, timeout=C.LLM_TIMEOUT_S)
+                  response_json=True, model_env_var=CHOICE_MODEL_ENV_VAR, stage_name=CHOICE_STAGE_NAME, timeout=C.LLM_TIMEOUT_S)
     parsed = json.loads(str(getattr(res, "text", res)))
     if not isinstance(parsed, dict) or not isinstance(parsed.get("items"), list):
         raise ValueError("reply is not {\"items\": [...]}")
@@ -740,6 +756,20 @@ def _place(payload: Dict[str, Any], row: Dict[str, Any], state: Optional[str], r
         locs.append({"compound": row["name"], "biological_state": state, "evidence": f"{rhea_id} (Rhea)", "source": "rhea", "accession": rhea_id})
 
 
+def _slot(names: Any, name: Any) -> Optional[int]:
+    """Where ``name`` stands in a reaction's ``inputs`` / ``outputs`` list."""
+    return next((i for i, t in enumerate(names) if t == name), None) if isinstance(names, list) else None
+
+
+def current_name(rx: Dict[str, Any], entry: Dict[str, Any]) -> Optional[str]:
+    """The name a ``completion`` participant (or ``paper_only``) entry has in the reaction NOW. The pre-freeze resolver renames compound
+    rows and rewrites ``inputs`` / ``outputs`` in place, one entry for one entry and in the same order, but it does not know
+    ``completion``: ``name_at_anchoring`` is what the stage wrote, ``slot`` is the position that survives."""
+    names = rx.get("inputs" if entry.get("side") == "input" else "outputs")
+    i = entry.get("slot")
+    return names[i] if isinstance(names, list) and isinstance(i, int) and 0 <= i < len(names) and isinstance(names[i], str) else None
+
+
 def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_query: str, ec: Optional[str], chosen_by: str,
            enzyme: Optional[str] = None, enzyme_basis: str = "identifier", enzymes_stated: Optional[List[str]] = None) -> Dict[str, Any]:
     cand = fit["cand"]
@@ -756,7 +786,8 @@ def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_que
             m, why = by_part.get((side, idx), (None, None))
             entry = {"side": side, "name": p["name"], "chebi_id": f"CHEBI:{p['chebi']}" if p["chebi"] else None,
                      "rhea_component": p["molid"] if not p["chebi"] else None, "coefficient": p["coef"], "stated_by_paper": m is not None,
-                     "matched_by": why, "payload_name": m.label if m else None, "added": False, "placeholder": bool(fit["placeholder"][id(p)])}
+                     "matched_by": why, "name_at_anchoring": m.label if m else None, "slot": _slot(target, m.label) if m else None, "added": False,
+                     "placeholder": bool(fit["placeholder"][id(p)])}
             if m is None:
                 if entry["placeholder"]:
                     not_added.append({"side": side, "name": p["name"], "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"})
@@ -778,13 +809,14 @@ def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_que
                     if name not in [t for t in target if isinstance(t, str)]:
                         target.append(name)
                         added_names.append(f"{side}: {name}")
-                    entry.update(payload_name=name, added=True, matched_by=how)
+                    entry.update(name_at_anchoring=name, slot=_slot(target, name), added=True, matched_by=how)
             parts.append(entry)
     comp = {"source": SOURCE_GENERIC if fit["generic"] else SOURCE_SPECIFIC, "rhea_id": rid, "rhea_uri": RHEA_URI.format(rid.split(":")[1]), "ec": ec,
             "equation": cand["equation"], "orientation": fit["orient"], "via": via, "via_query": via_query, "chosen_by": chosen_by,
             "enzyme": enzyme, "enzyme_basis": enzyme_basis, "enzymes_stated": list(enzymes_stated or []),
             "retrieved": cand.get("retrieved"), "participants": parts,
-            "paper_only": [{"side": s, "name": m.label} for s, m in r["paper_only"]], "balance": fit["balance"]}
+            "paper_only": [{"side": s, "name_at_anchoring": m.label, "slot": _slot(rx.get("inputs" if s == "input" else "outputs"), m.label)}
+                           for s, m in r["paper_only"]], "balance": fit["balance"]}
     if fit["generic"]:
         comp["placeholders_not_added"] = not_added
     rx["completion"] = comp
@@ -920,6 +952,7 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     if unevidenced:
         return {"outcome": "none", "reason": "direction_not_evidenced",
                 "detail": f"nothing in the paper's evidence backs this step's substrates and products ({unevidenced}): a Rhea record could only copy the extractor's direction"}
+    gaps_before = run.chebi.gaps  # ChEBI look-ups that go unanswered from here on belong to THIS reaction's candidates
     ins, outs = _stated(run, rx.get("inputs")), _stated(run, rx.get("outputs"))
     mains_in, mains_out = [m for m in ins if m.main], [m for m in outs if m.main]
     if rx.get("spontaneous"):
@@ -932,6 +965,8 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     seen: Dict[str, str] = {}
     incomplete: List[str] = []  # queries of the tiers looked at whose answer is missing or cut at its limit: the candidate list is not the whole list
     tier_fits: Dict[str, List[Dict[str, Any]]] = {}
+    fitted: Dict[str, bool] = {}       # Rhea id -> does it fit the step (a record found through several queries is judged once)
+    by_enzyme: Dict[str, bool] = {}    # identified enzyme of the step (one whose accession / EC was asked) -> has a fitting record of its own
     reasons: Counter = Counter()
     considered: List[Dict[str, Any]] = []
     last_tier = None
@@ -940,18 +975,26 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
             break
         last_tier = tier
         asked += 1
+        enzyme_of_query = who.get(query.split(":", 1)[1]) if tier in ("uniprot", "ec") else None
         cands = run.search(query, limit)
         if cands is None:
             incomplete.append(f"{query}: no answer")
             continue
         answered += 1
+        if enzyme_of_query:
+            by_enzyme.setdefault(enzyme_of_query, False)
         if limit and getattr(cands, "returned", len(cands)) >= limit:
             incomplete.append(f"{query}: the answer stops at its limit of {limit} records")
         for cand in cands:
             if cand["rhea_id"] in seen:
+                if enzyme_of_query and fitted.get(cand["rhea_id"]):
+                    by_enzyme[enzyme_of_query] = True
                 continue
             seen[cand["rhea_id"]] = tier
             fit, why = _fit(run, ins, outs, cand, strict=tier in ("chebi_pair", "text"))
+            fitted[cand["rhea_id"]] = fit is not None
+            if fit is not None and enzyme_of_query:
+                by_enzyme[enzyme_of_query] = True
             considered.append({"rhea_id": cand["rhea_id"], "equation": cand["equation"], "via": tier, "fits": fit is not None, "why_not": why})
             if fit is not None:
                 fit["tier"], fit["query"] = tier, query
@@ -961,10 +1004,19 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     if asked and not answered:
         return {"outcome": "unavailable"}
     fits = [f for ts in tier_fits.values() for f in ts]
-    if incomplete:  # "exactly one fitting record" is only evidence when the list of records is the whole list
+    lost = run.chebi.gaps - gaps_before
+    if lost:  # a record that ChEBI could not be asked about may be a rival that was never judged
+        incomplete.append(f"ChEBI did not answer {lost} look-up(s) while the candidates were judged")
+    if incomplete:  # "exactly one fitting record" is only evidence when the list of records is the whole list AND every record was judged
         return {"outcome": "none", "reason": "candidates_incomplete", "detail": "; ".join(incomplete[:4]),
                 "candidates": [{"rhea_id": f["cand"]["rhea_id"], "equation": f["cand"]["equation"], "via": f["tier"]} for f in fits[:MAX_CANDIDATES_RECORDED]]}
     cand_rec = [{"rhea_id": c["rhea_id"], "equation": c["equation"], "via": c["via"]} for c in considered if c["fits"]][:MAX_CANDIDATES_RECORDED]
+    if fits and not all(by_enzyme.values()):  # another identified enzyme of the step has no record that fits it: the chemistry is one enzyme's, not the step's
+        none_for = sorted(e for e, ok in by_enzyme.items() if not ok)
+        return {"outcome": "none", "reason": "enzymes_disagree",
+                "detail": f"{', '.join(repr(e) for e in sorted(by_enzyme) if e not in none_for) or 'no enzyme'}: a fitting Rhea record; "
+                          f"{', '.join(repr(e) for e in none_for)}: none, so the step's other enzymes would be drawn with this chemistry",
+                "candidates": cand_rec}
     if not fits:
         if not asked:
             why = ("no identifier for the enzyme and no ChEBI id for a main substrate and a main product" if not has_ids
