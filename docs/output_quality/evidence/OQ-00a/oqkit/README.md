@@ -13,8 +13,9 @@ against PLAN section 8. No LLM, no network, no pipeline run: it reads `final_map
 - `<label>`: names the output folder `C:/t/vis-runs/out/oq/<label>/`. The base run on unchanged code is `oq-base`.
 - `<runs-file>`: lines `slug<TAB>run_dir`, a `run_dir` holds `final_mapped.json`. Default `C:/t/vis-runs/oqkit/runs-study.tsv`
   (biotin, irinotecan, urea_cycle, artemisinin: the four study runs of RULES section 4).
-- `DRYRUN=1 oq.sh ...` prints the queued command and stops. `oq_one.sh <tree> <label> <runs-file>` runs the same without the heavy lock
-  through `bounded_run.py` (one or two pathways while developing a check; one at a time).
+- `DRYRUN=1 oq.sh ...` prints the queued command and stops. `oq_one.sh <tree> <label> <runs-file>` runs `oq_run.py` through `bounded_run.py`
+  for ONE pathway at a time while developing a check. It does not take the heavy lock and does not check free memory (no PNGs, no summary, no HEAD.txt either),
+  so never run it beside another heavy job.
 - Logs: `C:/t/vis-runs/logs/oq/oqkit-<label>.{log,json}`. Do not put a timeout on the shell that waits for `oq.sh`: killing it strands the lock.
 
 ## What it does per pathway
@@ -55,7 +56,7 @@ Severity: `error` is a defect, `warning` needs a look, `info` is context (balanc
   the same regulation links. A transporter's own place is not compared (it is the membrane pill, which depends on the style).
 - `names` (item 4): a displayed name that is not the paper's `raw_name` and not a name or synonym of its mapped record; SBML species no row declares.
 - `invariants` (items 5, 6, 7, 8): `shared_identifier`, `repeated_row`, `duplicate_step`, `duplicate_step_main` (cofactors ignored, warning),
-  `near_duplicate_names`, `transport_same_place`, `transport_without_transporter` (warning), `place_gap`, `place_label`, `sbml_valid` (libsbml),
+  `near_duplicate_names`, `transport_same_place`, `transport_without_transporter` (warning), `place_gap`, `place_label`, `sbml_valid` (libsbml; when libsbml is missing it is `info` "NOT validated" and summary column 8 says "not validated", never 0), `sbml_structure` (second reader, ElementTree, no libsbml: dangling species and compartment references, duplicate ids),
   `sbml_layout`, `stoichiometry_not_stated`, `unbalanced_step` (info: ChEBI formulas, stoichiometry counted as 1 when none is stated).
 - `score(payload, reference)` (item 1): tier 1 paper-stated recall and wrong items for participants, enzymes, transporters, places, regulation;
   tier 2 completion per reference step (equals, not_anchored, partial, wrong, missing) and wrongly added participants; `must_not_appear`.
@@ -72,4 +73,8 @@ findings only in A (fixed) and only in B (new), counts per check that moved, sco
 
 ## Tests
 
-`tests/test_oq_00a_output_checks.py`: one passing and one failing payload per check, through the real drawing model, drawing and SBML export.
+`tests/test_oq_00a_output_checks.py`: a passing case for most checks and a failing case for each finding kind named in RESULT section "Review 1" (tiny payloads through
+the real drawing model, drawing and SBML export); see the RESULT doc for the finding kinds that have no test of their own.
+
+A pathway's outputs are cleared at its start, and `error.txt` outranks everything else: `oq_summary.py` shows a FAILED row with no numbers and `oq_compare.py`
+shows NOT COMPARED, never "byte-identical", for a pathway with an `error.txt` on either side.

@@ -1,6 +1,7 @@
 #!/bin/bash
-# oq_one.sh <tree> <label> <runs-file>: the kit on this tree without the heavy lock, through the bounded wrapper (a quick run of one or two pathways).
-# The full run is oq.sh, which queues for the heavy lock.
+# oq_one.sh <tree> <label> <runs-file>: the kit on this tree through the bounded wrapper, for ONE pathway at a time (a quick check while developing).
+# It does NOT take the heavy lock and does NOT check free memory, so never run it beside another heavy job, and never two at once.
+# The full run is oq.sh, which queues for the heavy lock. It also writes no PNGs and no HEAD.txt (oq_inner.sh does); it runs oq_run.py and nothing else.
 TREE="$1"; LABEL="$2"; RUNS="$3"
 MAIN=C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW
 mkdir -p C:/t/vis-runs/logs/oq

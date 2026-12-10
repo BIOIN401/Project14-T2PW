@@ -39,6 +39,18 @@ def read_runs(path: str):
     return out
 
 
+OWN_FILES = ("final_payload.json", "stages.json", "served.sbml", "checks.json", "score.json", "drawing.json", "error.txt", "auto.svg", "bands.svg", "cell.svg", "spine.svg")
+
+
+def clear(out: Path) -> None:
+    """Empty a pathway folder of every file this kit writes (a re-run into one label must show this run or fail loudly, never an old result)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for name in OWN_FILES:
+        (out / name).unlink(missing_ok=True)
+    for png in (out / "png").glob("*.png"):
+        png.unlink()
+
+
 def drawing_numbers(chosen, svg, m, lay) -> dict:
     """The readability numbers of PLAN section 8 item 9 for one drawing: crossings, backward product arrows, node overlaps, selfcheck."""
     from t2pw.vision.checks import layout_metrics as LM
@@ -68,9 +80,8 @@ def one(slug: str, rd: str, jobs: list) -> dict:
     from t2pw.vision.view import DEFAULT, view
 
     out = ROOT / slug
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "error.txt").unlink(missing_ok=True)
-    fm =json.loads((Path(rd) / "final_mapped.json").read_text(encoding="utf-8"))
+    clear(out)  # nothing of an earlier run of this label may survive into this one
+    fm = json.loads((Path(rd) / "final_mapped.json").read_text(encoding="utf-8"))
     paper = Path(rd).parent / "01_source_text.txt"
     stages = {"applied": False, "reason": "t2pw.service.final_payload_stages is not in this tree", "reports": {}}
     try:
@@ -102,6 +113,8 @@ def one(slug: str, rd: str, jobs: list) -> dict:
     mtag = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"],
             "merged_by_synonym": rep["merged_by_synonym"], "actors_not_proteins": rep["actors_not_proteins"],
             "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")} for f in rep["merged_named_rows"]]}
+    if isinstance(rep.get("modifiers_not_drawn"), list):  # OQ-13 names them in the drawing report and in the SVG metadata; the base renderer has an int
+        mtag["modifiers_not_drawn"] = rep["modifiers_not_drawn"]
     tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(mtag, ensure_ascii=False, sort_keys=True), quote=False)
     svgs, drawing = {"auto": auto}, {}
     css = "<style>" + diagram._css() + "</style>"
@@ -118,7 +131,8 @@ def one(slug: str, rd: str, jobs: list) -> dict:
 
     geometry = diagram.drawing_geometry(dm)
     reference = OC.load_reference(tree, slug)
-    res = OC.run_all(fm, kept, dm, rep, svgs, geometry, sbml, reference)
+    paper_text = paper.read_text(encoding="utf-8", errors="replace") if paper.is_file() else None
+    res = OC.run_all(fm, kept, dm, rep, svgs, geometry, sbml, reference, paper_text)
     res["meta"]["pwml_export"] = pwml
     res["meta"]["stages_applied"] = stages["applied"]
     res["meta"]["style_drawn"] = geometry["style"]
@@ -130,17 +144,19 @@ def one(slug: str, rd: str, jobs: list) -> dict:
 
 def main() -> int:
     ROOT.mkdir(parents=True, exist_ok=True)
+    for name in ("run.json", "shoot_jobs.json", "summary.md"):
+        (ROOT / name).unlink(missing_ok=True)
     jobs, results = [], []
     for slug, rd in read_runs(runs_file):
         try:
             results.append(one(slug, rd, jobs))
             print(slug, "ok", flush=True)
         except Exception as e:  # noqa: BLE001  one pathway failing must not stop the others
-            (ROOT / slug).mkdir(parents=True, exist_ok=True)
+            clear(ROOT / slug)  # whatever the pathway wrote before it raised is no result
             (ROOT / slug / "error.txt").write_text(traceback.format_exc(), encoding="utf-8")
             results.append({"slug": slug, "ok": False, "error": "%s: %s" % (type(e).__name__, e)})
             print(slug, "FAILED", type(e).__name__, e, flush=True)
-    dump(ROOT / "shoot_jobs.json", jobs)
+    dump(ROOT / "shoot_jobs.json", [j for j in jobs if Path(j["svg"]).is_file()])
     dump(ROOT / "run.json", {"label": label, "tree": tree, "runs": results})
     return 0 if all(r["ok"] for r in results) else 1
 

@@ -13,7 +13,6 @@ OUT=C:/t/vis-runs/out/oq/$LABEL
 CMD=("$BASH" $Q oq-kit oqkit-$LABEL 3600 $LOGD/oqkit-$LABEL.json 4 $LOGD/oqkit-$LABEL.log -- "$BASH" C:/t/vis-runs/oqkit/oq_inner.sh "$TREE" "$LABEL" "$RUNS")
 if [ -n "$DRYRUN" ]; then echo "${CMD[@]}"; exit 0; fi
 mkdir -p "$OUT"
-{ echo "tree: $TREE"; echo "sha: $(git -C "$TREE" rev-parse HEAD)"; echo "runs: $RUNS"; echo "--- git status --porcelain"; git -C "$TREE" status --porcelain; } > "$OUT/HEAD.txt"
-"${CMD[@]}"
+"${CMD[@]}"   # HEAD.txt is written by oq_inner.sh when the job starts, not now: the queue can wait hours
 echo "== log tail"; tail -n 12 $LOGD/oqkit-$LABEL.log
 cat "$OUT/summary.md" 2>/dev/null || { echo "NO summary.md: the kit failed, see $LOGD/oqkit-$LABEL.log"; exit 1; }

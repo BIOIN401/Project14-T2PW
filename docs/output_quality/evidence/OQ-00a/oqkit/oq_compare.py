@@ -36,7 +36,17 @@ def flat(d, pre=""):
     return out
 
 
-slugs = sorted({p.name for r in (A, B) for p in (R / r).iterdir() if p.is_dir()})
+def slugs_of(label):
+    run = load(R / label / "run.json")
+    return [r["slug"] for r in run["runs"]] if run else [p.name for p in (R / label).iterdir() if p.is_dir()]
+
+
+def failed(label, slug):
+    """A pathway that has an error.txt (or no checks.json) failed in that run: it has no numbers, whatever else is in its folder."""
+    return (R / label / slug / "error.txt").is_file() or not (R / label / slug / "checks.json").is_file()
+
+
+slugs = sorted(set(slugs_of(A)) | set(slugs_of(B)))
 md = ["# Kit comparison: A=%s -> B=%s" % (A, B), ""]
 for lab in (A, B):
     h = R / lab / "HEAD.txt"
@@ -44,10 +54,11 @@ for lab in (A, B):
 md += ["", "| pathway | checks.json | errors A -> B | warnings A -> B | only in A (fixed) | only in B (new) |", "|---|---|---|---|---|---|"]
 detail = []
 for s in slugs:
-    ca, cb = load(R / A / s / "checks.json"), load(R / B / s / "checks.json")
-    if ca is None or cb is None:
-        md.append("| %s | %s | | | | |" % (s, "missing in " + ("A" if ca is None else "B")))
+    fa, fb = failed(A, s) or s not in slugs_of(A), failed(B, s) or s not in slugs_of(B)
+    if fa or fb:
+        md.append("| %s | **NOT COMPARED: %s** | | | | |" % (s, " and ".join(x for x, f in (("failed or missing in A", fa), ("failed or missing in B", fb)) if f)))
         continue
+    ca, cb = load(R / A / s / "checks.json"), load(R / B / s / "checks.json")
     same = (R / A / s / "checks.json").read_bytes() == (R / B / s / "checks.json").read_bytes()
     ka, kb = {key(f): f for f in ca["findings"]}, {key(f): f for f in cb["findings"]}
     sa, sb = Counter(f["severity"] for f in ca["findings"]), Counter(f["severity"] for f in cb["findings"])
