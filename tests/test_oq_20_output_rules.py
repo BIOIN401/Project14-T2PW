@@ -186,7 +186,7 @@ def test_the_role_word_is_read_from_the_first_sentence_that_gives_one() -> None:
     assert (q.startswith("Abbreviations"), role) == (True, "")
 
 
-def _actor_drop_run(tmp_path, *, with_actor: bool):
+def _actor_drop_run(tmp_path, *, with_actor: bool, merged_name: str = "B to C", extra_actor: bool = False):
     final = _payload()
     final["processes"]["reactions"] = final["processes"]["reactions"][1:]  # "B to C", BioF only
     final["entities"]["proteins"] = final["entities"]["proteins"][:1]
@@ -197,8 +197,11 @@ def _actor_drop_run(tmp_path, *, with_actor: bool):
         {"name": "BioX", "reason": "not_referenced_by_any_surviving_process", "pass": "drop_process_orphan_proteins",
          "action": "quarantined_from_entities_proteins", "original_row": {"name": "BioX", "class": "protein", "species": "Homo sapiens"}}]
     actors = [{"protein": "BioF"}] + ([{"protein": "BioX", "evidence": "BioX may act with BioF", "provenance": "inferred", "confidence": 0.7}] if with_actor else [])
-    (tmp_path / "merged_payload.json").write_text(json.dumps({"processes": {"reactions": [
-        {"name": "B to C", "inputs": ["B"], "outputs": ["C"], "enzymes": actors}]}, "entities": {"proteins": [{"name": "BioX", "class": "protein"}]}}), encoding="utf-8")
+    steps = [{"name": merged_name, "inputs": ["B"], "outputs": ["C"], "enzymes": actors}]
+    if extra_actor:  # a second merged step of the same reaction that names BioX differently
+        steps.append({"name": "B to C again", "inputs": ["B"], "outputs": ["C"], "enzymes": [{"protein": "BioX", "evidence": "another sentence"}]})
+    (tmp_path / "merged_payload.json").write_text(json.dumps({"processes": {"reactions": steps},
+                                                                 "entities": {"proteins": [{"name": "BioX", "class": "protein"}]}}), encoding="utf-8")
     return final
 
 
@@ -254,3 +257,62 @@ def test_paper_only_scope_filters_recovered_rows_by_lineage() -> None:
     got = G._paper_recovered(v)["output_recovered"]
     assert [r["name"] for r in got["processes"]["interactions"]] == ["from paper"]
     assert [r["name"] for r in got["entities"]["proteins"]] == ["BirA"]
+
+
+# ---------------------------------------------------------------- review 2 round
+
+def test_a_list_tie_needs_list_items_between_the_keyword_and_the_name() -> None:
+    from t2pw.vision.payload import _quote
+    urea = "Ornithine can act on HSCs via receptors including p75NTR and, through ARG1-mediated pathways, further promote collagen synthesis."
+    assert _quote("p75NTR", [urea])[1] == "receptor"
+    assert _quote("collagen", [urea])[1] == ""  # a word after the list is not a receptor
+    irino = ["Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been studied.",
+             "Although membrane transporters\u2014including P-gp, BCRP, and OATP1B1, OATP1B3, OATP2B1\u2014have been implicated in the disposition of irinotecan."]
+    for name in ("P-gp", "BCRP", "OATP1B1", "OATP1B3", "OATP2B1"):
+        assert _quote(name, irino)[1] == "transporter", name
+
+
+def test_the_step_is_matched_by_inputs_and_outputs_when_the_merged_name_differs(tmp_path) -> None:
+    rec = recover_for_output(_actor_drop_run(tmp_path, with_actor=True, merged_name="BioX reaction"), tmp_path)
+    assert [(a["step"], a["actor"]["entity"], a["actor"]["provenance"]) for a in rec["output_recovered"]["actors"]] == [("B to C", "BioX", "inferred")]
+
+
+def test_two_different_actor_dicts_are_not_guessed_between(tmp_path) -> None:
+    got = recover_for_output(_actor_drop_run(tmp_path, with_actor=True, merged_name="BioX reaction", extra_actor=True), tmp_path)
+    assert "output_recovered" not in got
+    (e,) = got["mentioned_not_placed"]
+    assert e["name"] == "BioX" and "names it 2 times differently" in e["reason"]
+
+
+def test_a_protein_taken_off_a_transport_by_the_role_claim_rule_goes_back_on_it(tmp_path) -> None:
+    final = _payload()
+    final["processes"]["transports"] = [{"name": "T1", "cargo": "A", "transporters": []}]
+    final["quarantined_process_claims"] = [{"json_pointer": "/processes/transports/0/transporters/0", "actor": "BioY", "role": "catalyst",
+                                            "action": "quarantined_from_process_actors", "reason": "declared_role_is_not_a_transporter_claim",
+                                            "original_actor": {"evidence": "E1", "entity": "BioY", "protein": "BioY"}}]
+    merged = {"processes": {"transports": [{"name": "T1", "transporters": [{"protein": "BioY", "evidence": "E1"}]}]},
+              "entities": {"proteins": [{"name": "BioY", "class": "protein"}]}}
+    (tmp_path / "merged_payload.json").write_text(json.dumps(merged), encoding="utf-8")
+    got = recover_for_output(final, tmp_path)
+    (a,) = got["output_recovered"]["actors"]
+    assert (a["bucket"], a["step"], a["field"], a["actor"]["entity"], a["actor"]["evidence"], a["actor"]["role"]) == ("transports", "T1", "transporters", "BioY", "E1", "transporter")
+    assert "mentioned_not_placed" not in got
+    merged["processes"]["transports"][0]["transporters"][0]["evidence"] = "other"  # the merged row no longer matches the record: not guessed
+    (tmp_path / "merged_payload.json").write_text(json.dumps(merged), encoding="utf-8")
+    (e,) = recover_for_output(final, tmp_path)["mentioned_not_placed"]
+    assert e["reason"].startswith("removed from transport 'T1': declared role is not a transporter claim")
+
+
+def test_an_actor_whose_step_is_not_in_the_view_is_listed_not_lost() -> None:
+    v = {"processes": {"reactions": []}, "output_recovered": {"actors": [
+        {"bucket": "reactions", "step": "gone", "field": "enzymes", "actor": {"entity": "BioX", "evidence": "E"}}]}}
+    w = G._merge_recovered(v)
+    assert [(e["name"], e["evidence"]) for e in w["mentioned_not_placed"]] == [("BioX", "E")]
+
+
+def test_the_sbml_does_not_list_a_put_back_row_as_omitted(tmp_path) -> None:
+    from t2pw.clean_model.builder import build_from_payload
+    final = _actor_drop_run(tmp_path, with_actor=True)
+    kept = G._kept(view(build_big_payload(final, run_dir=tmp_path), DEFAULT), {})
+    assert "BioX" in _names(kept, "proteins") and any(q.get("name") == "BioX" for q in kept["quarantined_proteins"])
+    assert not [r for r in build_from_payload(kept, {}).removed if r.name == "BioX"]

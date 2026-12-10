@@ -139,7 +139,9 @@ def _paper_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
         return v
     procs = {b: [r for r in rows if any(x["kind"] == "paper" for x in row_provenance(r, {}, "paper"))] for b, rows in (rec.get("processes") or {}).items()}
     procs = {b: rows for b, rows in procs.items() if rows}
-    need = {norm(n) for b, rows in procs.items() for r in rows for n in refs("processes." + b, r)[0]} | {norm(a["actor"]["entity"]) for a in rec.get("actors") or []}
+    need = {norm(n) for b, rows in procs.items() for r in rows for n in refs("processes." + b, r)[0]} | {
+        norm(a["actor"]["entity"]) for a in rec.get("actors") or []
+        if sum(isinstance(r, dict) and norm(r.get("name")) == norm(a["step"]) for r in (v.get("processes") or {}).get(a["bucket"]) or []) == 1}  # only on a step this view has
     ents = {b: [r for r in rows if set(_row_names(r)) & need] for b, rows in (rec.get("entities") or {}).items()}
     ents = {b: rows for b, rows in ents.items() if rows}
     kept = {n for rows in ents.values() for r in rows for n in _row_names(r)}
@@ -163,6 +165,12 @@ def _merge_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
             lst = rows[0].setdefault(a["field"], [])
             if not any(isinstance(x, dict) and norm(x.get("entity")) == norm(a["actor"]["entity"]) for x in lst):
                 lst.append(copy.deepcopy(a["actor"]))
+        else:  # the step is not in this view, or its name is not unique: the protein is listed, not lost
+            listed = w.setdefault("mentioned_not_placed", [])
+            if not any(isinstance(e, dict) and norm(e.get("name")) == norm(a["actor"]["entity"]) for e in listed):
+                listed.append({"name": a["actor"]["entity"], "entity_type": "protein", "source": "output_recovered",
+                               "reason": "removed from step '%s'; the step is not in this view or its name is not unique" % a["step"],
+                               **({"evidence": a["actor"]["evidence"]} if a["actor"].get("evidence") else {})})
     for section in ("entities", "processes", "element_locations"):
         for kind, rows in (rec.get(section) or {}).items():
             mine = w.setdefault(section, {}).setdefault(kind, [])

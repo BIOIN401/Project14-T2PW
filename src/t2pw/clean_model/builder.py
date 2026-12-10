@@ -222,10 +222,18 @@ def _mapping_records(model: CleanModel) -> None:
 
 
 def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str]) -> None:
+    # OQ-20: the output path puts rows back that the PWML freeze took out; an omission naming an entity this model writes is not true here
+    written = {_name(e.name).casefold().strip() for lst in (model.proteins, model.compounds, model.complexes, model.nucleic_acids) for e in lst or []}
+
+    placed = {_name(p.entity).casefold().strip() for lst in (model.placements or {}).values() for p in lst or []}
+
     def add(kind, entry, source):
         if isinstance(entry, dict):
             name = next((entry[k] for k in ("name", "entity", "reaction_name", "actor") if isinstance(entry.get(k), str)), None)
             reason = next((entry[k] for k in ("reason", "rule") if isinstance(entry.get(k), str)), None)
+            if isinstance(name, str) and name.casefold().strip() in written and (
+                    kind in ("protein", "entity", "reaction_actor", "process_claim") or (kind == "location" and name.casefold().strip() in placed)):
+                return
             model.removed.append(Removed(kind, name, reason, source, copy.deepcopy(entry)))
 
     for key, kind in (("quarantined_proteins", "protein"), ("quarantined_locked_reactions", "reaction"),
