@@ -1,0 +1,95 @@
+HEAD=d7836ee377a8712e72289e54e272516cdc04c416
+STATUS_START:
+?? docs/output_quality/evidence/OQ-14/review-1.md
+STATUS_END
+== new
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+...............................................................          [100%]
+63 passed in 1.04s
+EXIT_new=0
+== focused
+    
+>       assert [row["name"] for row in result["payload"]["entities"]["proteins"]] == [
+            "resolved enzyme"
+        ]
+E       AssertionError: assert ['resolved en...olved enzyme'] == ['resolved enzyme']
+E         
+E         Left contains one more item: 'unresolved enzyme'
+E         Use -v to get more diff
+
+tests\test_stage2_mapping_boundary.py:188: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis19_full_name_match.py::test_pi_keeps_the_base_result[The phosphatase releases inorganic phosphate (Pi) from the substrate.]
+FAILED tests/test_vis19_full_name_match.py::test_pi_keeps_the_base_result[Hydrolysis releases inorganic phosphate (Pi).]
+FAILED tests/test_stage2_mapping_boundary.py::test_compatibility_default_keeps_stage6_structural_cleanup
+3 failed, 233 passed in 6.44s
+EXIT_focused=1
+== g-batch
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.56s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 46.83s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.35s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 38.97s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 60.53s (0:01:00)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 57.07s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.05s
+EXIT_eq-default=0
+== eq-second
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.93s
+EXIT_eq-second=0
+FINAL_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq14-f3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-14/run_final3.sh
+cwd                     : C:\t
+root PID / process group: 217668 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 304.10 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 56  217688:bash.exe, 217720:bash.exe, 217104:bash.exe, 217100:bash.exe, 217132:python.exe, 217148:python.exe, 193664:python.exe, 216712:bash.exe, 217564:python.exe, 216236:bash.exe, 217980:python.exe, 218052:python.exe, 217032:bash.exe, 218032:python.exe, 218100:python.exe, 217780:git.exe, 216880:git.exe, 206388:git.exe, 214388:python.exe, 216104:python.exe, 195268:python.exe, 216588:python.exe, 216576:python.exe, 217360:python.exe, 214644:python.exe, 216360:python.exe, 215032:python.exe, 216004:python.exe, 216456:python.exe, 218160:python.exe, 216528:python.exe, 217384:python.exe, 216536:python.exe, 217872:python.exe, 187832:python.exe, 213152:bash.exe, 218352:python.exe, 211192:bash.exe, 212840:python.exe, 213276:python.exe, 218116:python.exe, 219868:python.exe, 220184:bash.exe, 220416:python.exe, 208464:python.exe, 219208:bash.exe, 221264:python.exe, 221344:python.exe, 219424:python.exe, 219824:python.exe, 221788:bash.exe, 215860:python.exe, 220420:bash.exe, 222740:python.exe, 222984:python.exe, 223088:python.exe
+descendants terminated  : 56  187832, 193664, 195268, 206388, 208464, 211192, 212840, 213152, 213276, 214388, 214644, 215032, 215860, 216004, 216104, 216236, 216360, 216456, 216528, 216536, 216576, 216588, 216712, 216880, 217032, 217100, 217104, 217132, 217148, 217360, 217384, 217564, 217688, 217720, 217780, 217872, 217980, 218032, 218052, 218100, 218116, 218160, 218352, 219208, 219424, 219824, 219868, 220184, 220416, 220420, 221264, 221344, 221788, 222740, 222984, 223088
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-14-f3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-14  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0

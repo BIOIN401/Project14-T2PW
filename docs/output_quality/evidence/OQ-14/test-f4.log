@@ -1,0 +1,55 @@
+HEAD=ce6e60c0e8dc8714b3f4d3a910af8cc28e283908
+STATUS_START:
+?? docs/output_quality/evidence/OQ-14/review-1.md
+STATUS_END
+== new
+T2PW: C:\t\oq\OQ-14\src\t2pw\__init__.py
+...............................................................          [100%]
+63 passed in 0.61s
+EXIT_new=0
+== focused
+            allow_structural_cleanup=None,
+        )
+    
+>       assert [row["name"] for row in result["payload"]["entities"]["proteins"]] == [
+            "resolved enzyme"
+        ]
+E       AssertionError: assert ['resolved en...olved enzyme'] == ['resolved enzyme']
+E         
+E         Left contains one more item: 'unresolved enzyme'
+E         Use -v to get more diff
+
+tests\test_stage2_mapping_boundary.py:188: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_stage2_mapping_boundary.py::test_compatibility_default_keeps_stage6_structural_cleanup
+1 failed, 235 passed in 5.41s
+EXIT_focused=1
+FINAL_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq14-f4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-14/run_final4.sh
+cwd                     : C:\t
+root PID / process group: 226852 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 8.00 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 10  226148:bash.exe, 226588:bash.exe, 226436:git.exe, 226448:bash.exe, 222940:bash.exe, 227124:python.exe, 227156:python.exe, 220424:bash.exe, 226396:python.exe, 226416:python.exe
+descendants terminated  : 10  220424, 222940, 226148, 226396, 226416, 226436, 226448, 226588, 227124, 227156
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-14-f4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-14  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
