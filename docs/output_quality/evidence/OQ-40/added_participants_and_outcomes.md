@@ -1,6 +1,6 @@
 ### biotin
 
-Reactions 9; specific anchors 1; generic anchors 2; not anchored 6; participants added to reactions 9 (new compound rows 6, existing rows reused 3); model calls 0; Rhea/ChEBI requests 2, cache hits 36.
+Reactions 9; specific anchors 1; generic anchors 1; not anchored 7 {"no_candidate_record": 3, "no_fitting_record": 2, "direction_not_evidenced": 2}; participants added to reactions 6 (new compound rows 6, existing rows reused 0); model calls 0; Rhea/ChEBI requests 0, cache hits 38.
 
 Added participants (one line each):
 
@@ -12,9 +12,6 @@ Added participants (one line each):
 | 4 | pimelic acid to pimeloyl-CoA (BioW): pimelic acid => pimeloyl-CoA | diphosphate | output | CHEBI:33019 | 1 | RHEA:14781 | specific |
 | 5 | DTB to biotin (BioB): dethibiotin + S-adenosylmethionine => glycogen | 5'-deoxyadenosine | output | CHEBI:17319 | 2 | RHEA:22060 | generic |
 | 6 | DTB to biotin (BioB): dethibiotin + S-adenosylmethionine => glycogen | L-methionine | output | CHEBI:57844 | 2 | RHEA:22060 | generic |
-| 7 | BioB reaction: dethiobiotin => glycogen | S-adenosyl-L-methionine | input | CHEBI:59789 | 2 | RHEA:22060 | generic |
-| 8 | BioB reaction: dethiobiotin => glycogen | 5'-deoxyadenosine | output | CHEBI:17319 | 2 | RHEA:22060 | generic |
-| 9 | BioB reaction: dethiobiotin => glycogen | L-methionine | output | CHEBI:57844 | 2 | RHEA:22060 | generic |
 
 Per reaction:
 
@@ -27,12 +24,12 @@ Per reaction:
 | DTB to biotin (BioB): dethibiotin + S-adenosylmethionine => glycogen | BioB complex | generic anchor RHEA:22060 via uniprot:Q6G6P6 | (4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin] |
 | BioF reaction: pimeloyl-CoA => 7-keto-8-aminopelargonic acid | BioF | not anchored: no_candidate_record | Rhea has no record with these molecules |
 | BioA reaction: 7-keto-8-aminopelargonic acid => 7,8-diaminopelargonic acid | BioA complex | not anchored: no_fitting_record | 1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelargonic acid' is not a participant of the record [candidates: RHEA:16861] |
-| BioD reaction: 7,8-diaminopelargonic acid => dethiobiotin | BioD | not anchored: no_candidate_record | Rhea has no record with these molecules |
-| BioB reaction: dethiobiotin => glycogen | BioB complex | generic anchor RHEA:22060 via uniprot:Q6G6P6 | (4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin] |
+| BioD reaction: 7,8-diaminopelargonic acid => dethiobiotin | BioD | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction |
+| BioB reaction: dethiobiotin => glycogen | BioB complex | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction |
 
 ### irinotecan
 
-Reactions 8; specific anchors 0; generic anchors 0; not anchored 8; participants added to reactions 0 (new compound rows 0, existing rows reused 0); model calls 0; Rhea/ChEBI requests 0, cache hits 272.
+Reactions 8; specific anchors 0; generic anchors 0; not anchored 8 {"no_fitting_record": 8}; participants added to reactions 0 (new compound rows 0, existing rows reused 0); model calls 0; Rhea/ChEBI requests 0, cache hits 272.
 
 Added participants (one line each):
 
@@ -55,7 +52,7 @@ Per reaction:
 
 ### urea_cycle
 
-Reactions 25; specific anchors 16; generic anchors 0; not anchored 9; participants added to reactions 37 (new compound rows 6, existing rows reused 31); model calls 0; Rhea/ChEBI requests 17, cache hits 182.
+Reactions 25; specific anchors 14; generic anchors 0; not anchored 11 {"no_fitting_record": 5, "direction_not_evidenced": 4, "no_main_participant_on_a_side": 1, "several_fitting_records": 1}; participants added to reactions 35 (new compound rows 6, existing rows reused 29); model calls 0; Rhea/ChEBI requests 0, cache hits 199.
 
 Added participants (one line each):
 
@@ -73,31 +70,29 @@ Added participants (one line each):
 | 10 | OTC reaction: carbamoyl phosphate + ornithine => citrulline | phosphate | output | CHEBI:43474 | 1 | RHEA:19513 | specific |
 | 11 | OTC reaction: carbamoyl phosphate + ornithine => citrulline | H+ | output | CHEBI:15378 | 1 | RHEA:19513 | specific |
 | 12 | ARG1 reaction: arginine => ornithine + urea | H2O | input | CHEBI:15377 | 1 | RHEA:20569 | specific |
-| 13 | CPS1 reaction: ammonia + Hydrogen carbonate + Adenosine triphosphate => carbamoyl phosphate + Adenosine diphosphate + Pi | H+ | output | CHEBI:15378 | 2 | RHEA:18029 | specific |
-| 14 | OTC reaction: carbamoyl phosphate + ornithine => citrulline + Pi | H+ | output | CHEBI:15378 | 1 | RHEA:19513 | specific |
-| 15 | iNOS reaction: arginine => nitric oxide | NADPH | input | CHEBI:57783 | 3 | RHEA:19897 | specific |
-| 16 | iNOS reaction: arginine => nitric oxide | O2 | input | CHEBI:15379 | 4 | RHEA:19897 | specific |
-| 17 | iNOS reaction: arginine => nitric oxide | H+ | input | CHEBI:15378 | 1 | RHEA:19897 | specific |
-| 18 | iNOS reaction: arginine => nitric oxide | L-citrulline | output | CHEBI:57743 | 2 | RHEA:19897 | specific |
-| 19 | iNOS reaction: arginine => nitric oxide | NADP+ | output | CHEBI:58349 | 3 | RHEA:19897 | specific |
-| 20 | iNOS reaction: arginine => nitric oxide | H2O | output | CHEBI:15377 | 4 | RHEA:19897 | specific |
-| 21 | ODC1 reaction: ornithine => putrescine | H+ | input | CHEBI:15378 | 1 | RHEA:22964 | specific |
-| 22 | ODC1 reaction: ornithine => putrescine | CO2 | output | CHEBI:16526 | 1 | RHEA:22964 | specific |
-| 23 | spermidine synthase reaction: putrescine => spermidine | S-adenosyl 3-(methylsulfanyl)propylamine | input | CHEBI:57443 | 1 | RHEA:12721 | specific |
-| 24 | spermidine synthase reaction: putrescine => spermidine | S-methyl-5'-thioadenosine | output | CHEBI:17509 | 1 | RHEA:12721 | specific |
-| 25 | spermidine synthase reaction: putrescine => spermidine | H+ | output | CHEBI:15378 | 1 | RHEA:12721 | specific |
-| 26 | spermine synthase reaction: spermidine => spermine | S-adenosyl 3-(methylsulfanyl)propylamine | input | CHEBI:57443 | 1 | RHEA:19973 | specific |
-| 27 | spermine synthase reaction: spermidine => spermine | S-methyl-5'-thioadenosine | output | CHEBI:17509 | 1 | RHEA:19973 | specific |
-| 28 | spermine synthase reaction: spermidine => spermine | H+ | output | CHEBI:15378 | 1 | RHEA:19973 | specific |
-| 29 | glutamine synthetase reaction: ammonia + glutamate => glutamine | ATP | input | CHEBI:30616 | 1 | RHEA:16169 | specific |
-| 30 | glutamine synthetase reaction: ammonia + glutamate => glutamine | ADP | output | CHEBI:456216 | 1 | RHEA:16169 | specific |
-| 31 | glutamine synthetase reaction: ammonia + glutamate => glutamine | phosphate | output | CHEBI:43474 | 1 | RHEA:16169 | specific |
-| 32 | glutamine synthetase reaction: ammonia + glutamate => glutamine | H+ | output | CHEBI:15378 | 1 | RHEA:16169 | specific |
-| 33 | iNOS reaction: arginine => nitric oxide + citrulline | NADPH | input | CHEBI:57783 | 3 | RHEA:19897 | specific |
-| 34 | iNOS reaction: arginine => nitric oxide + citrulline | O2 | input | CHEBI:15379 | 4 | RHEA:19897 | specific |
-| 35 | iNOS reaction: arginine => nitric oxide + citrulline | H+ | input | CHEBI:15378 | 1 | RHEA:19897 | specific |
-| 36 | iNOS reaction: arginine => nitric oxide + citrulline | NADP+ | output | CHEBI:58349 | 3 | RHEA:19897 | specific |
-| 37 | iNOS reaction: arginine => nitric oxide + citrulline | H2O | output | CHEBI:15377 | 4 | RHEA:19897 | specific |
+| 13 | iNOS reaction: arginine => nitric oxide | NADPH | input | CHEBI:57783 | 3 | RHEA:19897 | specific |
+| 14 | iNOS reaction: arginine => nitric oxide | O2 | input | CHEBI:15379 | 4 | RHEA:19897 | specific |
+| 15 | iNOS reaction: arginine => nitric oxide | H+ | input | CHEBI:15378 | 1 | RHEA:19897 | specific |
+| 16 | iNOS reaction: arginine => nitric oxide | L-citrulline | output | CHEBI:57743 | 2 | RHEA:19897 | specific |
+| 17 | iNOS reaction: arginine => nitric oxide | NADP+ | output | CHEBI:58349 | 3 | RHEA:19897 | specific |
+| 18 | iNOS reaction: arginine => nitric oxide | H2O | output | CHEBI:15377 | 4 | RHEA:19897 | specific |
+| 19 | ODC1 reaction: ornithine => putrescine | H+ | input | CHEBI:15378 | 1 | RHEA:22964 | specific |
+| 20 | ODC1 reaction: ornithine => putrescine | CO2 | output | CHEBI:16526 | 1 | RHEA:22964 | specific |
+| 21 | spermidine synthase reaction: putrescine => spermidine | S-adenosyl 3-(methylsulfanyl)propylamine | input | CHEBI:57443 | 1 | RHEA:12721 | specific |
+| 22 | spermidine synthase reaction: putrescine => spermidine | S-methyl-5'-thioadenosine | output | CHEBI:17509 | 1 | RHEA:12721 | specific |
+| 23 | spermidine synthase reaction: putrescine => spermidine | H+ | output | CHEBI:15378 | 1 | RHEA:12721 | specific |
+| 24 | spermine synthase reaction: spermidine => spermine | S-adenosyl 3-(methylsulfanyl)propylamine | input | CHEBI:57443 | 1 | RHEA:19973 | specific |
+| 25 | spermine synthase reaction: spermidine => spermine | S-methyl-5'-thioadenosine | output | CHEBI:17509 | 1 | RHEA:19973 | specific |
+| 26 | spermine synthase reaction: spermidine => spermine | H+ | output | CHEBI:15378 | 1 | RHEA:19973 | specific |
+| 27 | glutamine synthetase reaction: ammonia + glutamate => glutamine | ATP | input | CHEBI:30616 | 1 | RHEA:16169 | specific |
+| 28 | glutamine synthetase reaction: ammonia + glutamate => glutamine | ADP | output | CHEBI:456216 | 1 | RHEA:16169 | specific |
+| 29 | glutamine synthetase reaction: ammonia + glutamate => glutamine | phosphate | output | CHEBI:43474 | 1 | RHEA:16169 | specific |
+| 30 | glutamine synthetase reaction: ammonia + glutamate => glutamine | H+ | output | CHEBI:15378 | 1 | RHEA:16169 | specific |
+| 31 | iNOS reaction: arginine => nitric oxide + citrulline | NADPH | input | CHEBI:57783 | 3 | RHEA:19897 | specific |
+| 32 | iNOS reaction: arginine => nitric oxide + citrulline | O2 | input | CHEBI:15379 | 4 | RHEA:19897 | specific |
+| 33 | iNOS reaction: arginine => nitric oxide + citrulline | H+ | input | CHEBI:15378 | 1 | RHEA:19897 | specific |
+| 34 | iNOS reaction: arginine => nitric oxide + citrulline | NADP+ | output | CHEBI:58349 | 3 | RHEA:19897 | specific |
+| 35 | iNOS reaction: arginine => nitric oxide + citrulline | H2O | output | CHEBI:15377 | 4 | RHEA:19897 | specific |
 
 Per reaction:
 
@@ -114,10 +109,10 @@ Per reaction:
 | OTC reaction: carbamoyl phosphate + ornithine => citrulline | Ornithine carbamoyltransferase, mitochondrial | specific anchor RHEA:19513 via uniprot:P00480 | carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+) |
 | ASS1 and ASL reaction: citrulline => arginine + Fumaric acid | Argininosuccinate synthase, Argininosuccinate lyase | not anchored: no_fitting_record | 2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'arginine' is not a participant of the record [candidates: RHEA:10932; RHEA:24020] |
 | ARG1 reaction: arginine => ornithine + urea | Arginase-1, ARG2 complex | specific anchor RHEA:20569 via uniprot:P05089 | L-arginine + H2O = urea + L-ornithine |
-| CPS1 reaction: ammonia + Hydrogen carbonate + Adenosine triphosphate => carbamoyl phosphate + Adenosine diphosphate + Pi | Carbamoyl-phosphate synthase [ammonia], mitochondrial | specific anchor RHEA:18029 via uniprot:P31327 | hydrogencarbonate + NH4(+) + 2 ATP = carbamoyl phosphate + 2 ADP + phosphate + 2 H(+) |
-| OTC reaction: carbamoyl phosphate + ornithine => citrulline + Pi | Ornithine carbamoyltransferase, mitochondrial, Carbamoyl-phosphate synthase [ammonia], mitochondrial | specific anchor RHEA:19513 via uniprot:P00480 | carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+) |
-| ASS1 reaction: citrulline + aspartate + Adenosine triphosphate => Argininosuccinic acid + AMP + Pyrophosphate | Argininosuccinate synthase | not anchored: no_fitting_record | 1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'Argininosuccinic acid' is not a participant of the record [candidates: RHEA:10932] |
-| ASL reaction: Argininosuccinic acid => arginine + Fumaric acid | Argininosuccinate lyase | not anchored: no_fitting_record | 1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'Argininosuccinic acid' is not a participant of the record [candidates: RHEA:24020] |
+| CPS1 reaction: ammonia + Hydrogen carbonate + Adenosine triphosphate => carbamoyl phosphate + Adenosine diphosphate + Pi | Carbamoyl-phosphate synthase [ammonia], mitochondrial | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
+| OTC reaction: carbamoyl phosphate + ornithine => citrulline + Pi | Ornithine carbamoyltransferase, mitochondrial, Carbamoyl-phosphate synthase [ammonia], mitochondrial | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
+| ASS1 reaction: citrulline + aspartate + Adenosine triphosphate => Argininosuccinic acid + AMP + Pyrophosphate | Argininosuccinate synthase | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
+| ASL reaction: Argininosuccinic acid => arginine + Fumaric acid | Argininosuccinate lyase | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
 | ARG1 reaction: arginine + Water => ornithine + urea | Arginase-1 | specific anchor RHEA:20569 via uniprot:P05089 | L-arginine + H2O = urea + L-ornithine |
 | iNOS reaction: arginine => nitric oxide | iNOS complex | specific anchor RHEA:19897 via uniprot:Q9UM94 | 2 L-arginine + 3 NADPH + 4 O2 + H(+) = 2 L-citrulline + 2 nitric oxide + 3 NADP(+) + 4 H2O |
 | ODC1 reaction: ornithine => putrescine | Ornithine decarboxylase | specific anchor RHEA:22964 via uniprot:P11926 | L-ornithine + H(+) = putrescine + CO2 |
@@ -131,7 +126,7 @@ Per reaction:
 
 ### artemisinin
 
-Reactions 12; specific anchors 4; generic anchors 0; not anchored 8; participants added to reactions 11 (new compound rows 7, existing rows reused 4); model calls 0; Rhea/ChEBI requests 0, cache hits 54.
+Reactions 12; specific anchors 3; generic anchors 0; not anchored 9 {"no_candidate_record": 3, "no_fitting_record": 3, "several_fitting_records": 1, "direction_not_evidenced": 2}; participants added to reactions 8 (new compound rows 5, existing rows reused 3); model calls 0; Rhea/ChEBI requests 0, cache hits 54.
 
 Added participants (one line each):
 
@@ -145,9 +140,6 @@ Added participants (one line each):
 | 6 | DBR2-catalyzed reduction of AO to DHAO: artemisinic aldehyde => dihydroartemisinic aldehyde | NADPH | input | CHEBI:57783 | 1 | RHEA:32883 | specific |
 | 7 | DBR2-catalyzed reduction of AO to DHAO: artemisinic aldehyde => dihydroartemisinic aldehyde | H+ | input | CHEBI:15378 | 1 | RHEA:32883 | specific |
 | 8 | DBR2-catalyzed reduction of AO to DHAO: artemisinic aldehyde => dihydroartemisinic aldehyde | NADP+ | output | CHEBI:58349 | 1 | RHEA:32883 | specific |
-| 9 | ADH1 reaction: artemisinic aldehyde => artemisinic alcohol | NADH | input | CHEBI:57945 | 1 | RHEA:60712 | specific |
-| 10 | ADH1 reaction: artemisinic aldehyde => artemisinic alcohol | H+ | input | CHEBI:15378 | 1 | RHEA:60712 | specific |
-| 11 | ADH1 reaction: artemisinic aldehyde => artemisinic alcohol | NAD+ | output | CHEBI:57540 | 1 | RHEA:60712 | specific |
 
 Per reaction:
 
@@ -163,7 +155,7 @@ Per reaction:
 | ADH1-catalyzed oxidation of AOH to AO: artemisinol => artemisinic aldehyde | ADH1 complex, CYP71AV1 complex | not anchored: no_fitting_record | 2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'artemisinol' is not a participant of the record [candidates: RHEA:60712; RHEA:32999] |
 | spontaneous oxidation of DHAA to ART: dihydroartemisinic acid => artemisinin |  | not anchored: no_candidate_record | Rhea has no record with these molecules |
 | FPP synthase reaction: isopentenyl pyrophosphate + dimethylallyl pyrophosphate => farnesyl diphosphate | FPS complex | not anchored: no_fitting_record | 2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'dimethylallyl pyrophosphate' is not a participant of the record [candidates: RHEA:19361; RHEA:22408] |
-| CYP71AV1 reaction: amorpha-4,11-diene => artemisinic aldehyde | CYP71AV1 complex | not anchored: no_fitting_record | 1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinic aldehyde' is not a participant of the record [candidates: RHEA:32999] |
-| ADH1 reaction: artemisinic aldehyde => artemisinic alcohol | ADH1 complex | specific anchor RHEA:60712 via uniprot:A0A2U1Q018 | (+)-artemisinic alcohol + NAD(+) = (+)-artemisinic aldehyde + NADH + H(+) |
+| CYP71AV1 reaction: amorpha-4,11-diene => artemisinic aldehyde | CYP71AV1 complex | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
+| ADH1 reaction: artemisinic aldehyde => artemisinic alcohol | ADH1 complex | not anchored: direction_not_evidenced | nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction |
 
-TOTAL {"reactions": 54, "specific": 21, "generic": 2, "none": 31, "added_lines": 57, "compounds_added": 19, "compounds_reused": 38}
+TOTAL {"reactions": 54, "specific": 18, "generic": 1, "none": 35, "added_lines": 49, "compounds_added": 17, "compounds_reused": 32} reasons {"no_candidate_record": 6, "no_fitting_record": 18, "direction_not_evidenced": 8, "no_main_participant_on_a_side": 1, "several_fitting_records": 2}

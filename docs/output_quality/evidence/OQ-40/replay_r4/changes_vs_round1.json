@@ -1,0 +1,139 @@
+[
+ {
+  "pathway": "biotin",
+  "reaction": "BioD reaction: 7,8-diaminopelargonic acid => dethiobiotin",
+  "before": [
+   "none",
+   null,
+   "no_candidate_record"
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_not_in_paper"
+  ]
+ },
+ {
+  "pathway": "biotin",
+  "reaction": "BioB reaction: dethiobiotin => glycogen",
+  "before": [
+   "rhea_generic",
+   "RHEA:22060",
+   null
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_not_in_paper"
+  ]
+ },
+ {
+  "pathway": "urea_cycle",
+  "reaction": "CPS1 reaction: ammonia + Hydrogen carbonate + Adenosine triphosphate => carbamoyl phosphate + Adenosine diphosphate + Pi",
+  "before": [
+   "rhea",
+   "RHEA:18029",
+   null
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant"
+  ]
+ },
+ {
+  "pathway": "urea_cycle",
+  "reaction": "OTC reaction: carbamoyl phosphate + ornithine => citrulline + Pi",
+  "before": [
+   "rhea",
+   "RHEA:19513",
+   null
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant"
+  ]
+ },
+ {
+  "pathway": "urea_cycle",
+  "reaction": "ASS1 reaction: citrulline + aspartate + Adenosine triphosphate => Argininosuccinic acid + AMP + Pyrophosphate",
+  "before": [
+   "none",
+   null,
+   "no_fitting_record"
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant"
+  ]
+ },
+ {
+  "pathway": "urea_cycle",
+  "reaction": "ASL reaction: Argininosuccinic acid => arginine + Fumaric acid",
+  "before": [
+   "none",
+   null,
+   "no_fitting_record"
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant"
+  ]
+ },
+ {
+  "pathway": "artemisinin",
+  "reaction": "CYP71AV1 reaction: amorpha-4,11-diene => artemisinic aldehyde",
+  "before": [
+   "none",
+   null,
+   "no_fitting_record"
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant",
+   "step_skips_intermediate"
+  ]
+ },
+ {
+  "pathway": "artemisinin",
+  "reaction": "ADH1 reaction: artemisinic aldehyde => artemisinic alcohol",
+  "before": [
+   "rhea",
+   "RHEA:60712",
+   null
+  ],
+  "after": [
+   "none",
+   null,
+   "direction_not_evidenced"
+  ],
+  "flags": [
+   "evidence_names_no_participant"
+  ]
+ }
+]
