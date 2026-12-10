@@ -69,6 +69,7 @@ ANCESTOR_DEPTH, ANCESTOR_MAX = 6, 80  # "is a" hops when a stated main is matche
 NAME_IDS_MAX = 6                      # an exact name that fits more ChEBI entries than this is too ambiguous to use
 PAIR_QUERIES_MAX = 4
 MAX_CANDIDATES_RECORDED = 8
+ENZYME_QUERIES_MAX = 8  # accession / EC queries asked for ONE enzyme that no record vouches for yet
 MODEL_CHOICES_MAX = 6                 # more fitting records than this: not anchored, the model is not asked
 PROMPT_ID = "oq40-anchor-choice-v1"
 
@@ -761,13 +762,23 @@ def _slot(names: Any, name: Any) -> Optional[int]:
     return next((i for i, t in enumerate(names) if t == name), None) if isinstance(names, list) else None
 
 
-def current_name(rx: Dict[str, Any], entry: Dict[str, Any]) -> Optional[str]:
-    """The name a ``completion`` participant (or ``paper_only``) entry has in the reaction NOW. The pre-freeze resolver renames compound
-    rows and rewrites ``inputs`` / ``outputs`` in place, one entry for one entry and in the same order, but it does not know
-    ``completion``: ``name_at_anchoring`` is what the stage wrote, ``slot`` is the position that survives."""
+def current_name(payload: Dict[str, Any], rx: Dict[str, Any], entry: Dict[str, Any]) -> Optional[str]:
+    """The name a ``completion`` participant (or ``paper_only``) entry has in the reaction NOW, else None. The pre-freeze resolver renames
+    compound rows and rewrites ``inputs`` / ``outputs`` in place, one entry for one entry and in the same order, but it does not know
+    ``completion``: ``name_at_anchoring`` is what the stage wrote, ``slot`` is the position that survives. The slot is trusted only
+    while the entry there is still that molecule: a compound row of that name has ``name_at_anchoring`` as its name, ``raw_name``, a
+    synonym or an alias (the resolver keeps the old name in them); with no such row the spelling must be unchanged. After a step that
+    merges, drops or reorders participants the answer is None, never another participant's name."""
     names = rx.get("inputs" if entry.get("side") == "input" else "outputs")
-    i = entry.get("slot")
-    return names[i] if isinstance(names, list) and isinstance(i, int) and 0 <= i < len(names) and isinstance(names[i], str) else None
+    i, was = entry.get("slot"), entry.get("name_at_anchoring")
+    if not (isinstance(names, list) and isinstance(i, int) and 0 <= i < len(names) and isinstance(names[i], str) and isinstance(was, str)):
+        return None
+    ents = payload.get("entities") if isinstance(payload.get("entities"), dict) else {}
+    rows = [r for r in ents.get("compounds") or [] if isinstance(r, dict) and _nk(r.get("name")) == _nk(names[i])]
+    if not rows:
+        return names[i] if _nk(names[i]) == _nk(was) else None
+    own = lambda r: {_nk(n) for n in [r.get("name"), r.get("raw_name")] + _as_list(r.get("synonyms")) + _as_list(r.get("aliases"))}  # noqa: E731
+    return names[i] if any(_nk(was) in own(r) for r in rows) else None
 
 
 def _apply(run: _Run, rx: Dict[str, Any], fit: Dict[str, Any], via: str, via_query: str, ec: Optional[str], chosen_by: str,
@@ -969,17 +980,18 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     by_enzyme: Dict[str, bool] = {}    # identified enzyme of the step (one whose accession / EC was asked) -> has a fitting record of its own
     reasons: Counter = Counter()
     considered: List[Dict[str, Any]] = []
-    last_tier = None
-    for tier, query, limit in _queries(mains_in, mains_out, accs, ecs, enz_names):
-        if tier != last_tier and tier_fits:  # the first tier that has a fitting record decides: no further tier is asked
-            break
-        last_tier = tier
+    asked_queries: Set[str] = set()
+
+    def look(tier: str, query: str, limit: Optional[int]) -> None:
+        """Ask Rhea one query and judge its records; the enzyme of an accession / EC query is credited with every fitting record it returns."""
+        nonlocal asked, answered
         asked += 1
+        asked_queries.add(query)
         enzyme_of_query = who.get(query.split(":", 1)[1]) if tier in ("uniprot", "ec") else None
         cands = run.search(query, limit)
         if cands is None:
             incomplete.append(f"{query}: no answer")
-            continue
+            return
         answered += 1
         if enzyme_of_query:
             by_enzyme.setdefault(enzyme_of_query, False)
@@ -1001,6 +1013,28 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
                 tier_fits.setdefault(tier, []).append(fit)
             else:
                 reasons[why] += 1
+
+    last_tier = None
+    for tier, query, limit in _queries(mains_in, mains_out, accs, ecs, enz_names):
+        if tier != last_tier and tier_fits:  # the first tier that has a fitting record decides: no further tier is asked
+            break
+        last_tier = tier
+        look(tier, query, limit)
+    if tier_fits:  # an identified enzyme without a fitting record yet (its tier was never reached, or it is past the query caps) is asked about now, with all its identifiers
+        mine: Dict[str, List[Tuple[str, str]]] = {}
+        for tier, ids in (("uniprot", accs), ("ec", ecs)):
+            for i in ids:
+                if who.get(i):
+                    mine.setdefault(who[i], []).append((tier, f"{tier}:{i}"))
+        for en, qs in mine.items():
+            if not by_enzyme.get(en):
+                for tier, q in qs[:ENZYME_QUERIES_MAX]:
+                    if q not in asked_queries:
+                        look(tier, q, None)
+                if len(qs) > ENZYME_QUERIES_MAX:
+                    incomplete.append(f"{en}: {len(qs)} identifiers, only {ENZYME_QUERIES_MAX} asked")
+                if en not in by_enzyme:  # none of its queries was answered
+                    by_enzyme[en] = False
     if asked and not answered:
         return {"outcome": "unavailable"}
     fits = [f for ts in tier_fits.values() for f in ts]

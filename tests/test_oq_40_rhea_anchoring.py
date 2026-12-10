@@ -114,7 +114,7 @@ def test_specific_anchor_adds_the_cofactors_with_coefficients():
     parts = {(q["side"], q["name"]): q for q in c["participants"]}
     assert parts[("input", "ATP")]["chebi_id"] == "CHEBI:30616" and parts[("input", "ATP")]["added"] and not parts[("input", "ATP")]["stated_by_paper"]
     assert parts[("input", "heptanedioate")]["stated_by_paper"] and parts[("input", "heptanedioate")]["name_at_anchoring"] == "pimelic acid" and parts[("input", "heptanedioate")]["slot"] == 0
-    assert (parts[("input", "ATP")]["slot"], parts[("output", "diphosphate")]["slot"]) == (1, 2) and R.current_name(rx, parts[("input", "ATP")]) == "ATP"
+    assert (parts[("input", "ATP")]["slot"], parts[("output", "diphosphate")]["slot"]) == (1, 2) and R.current_name(p, rx, parts[("input", "ATP")]) == "ATP"
     assert all(q["coefficient"] == 1 for q in c["participants"]) and c["paper_only"] == []
     assert (rep["anchored_specific"], rep["anchored_generic"], rep["participants_added"], rep["model_calls"]) == (1, 0, 4, 0)
     new = {r["name"]: r for r in p["entities"]["compounds"]}
@@ -701,6 +701,7 @@ def _renaming_resolver(payload):
 
 def test_a_participant_label_survives_a_rename_by_the_resolver_through_the_seam(monkeypatch):
     p = biow(outputs=("pimeloyl-CoA", "carbon dioxide"))
+    p["entities"]["compounds"].append({"name": "carbon dioxide", "class": "compound"})  # the resolver renames rows, and the references with them
     _res, rep = _through_the_seam(monkeypatch, p, _renaming_resolver)
     rx = p["processes"]["reactions"][0]
     c = rx["completion"]
@@ -709,15 +710,15 @@ def test_a_participant_label_survives_a_rename_by_the_resolver_through_the_seam(
     assert "Adenosine 5'-triphosphate" in rows and "ATP" not in rows and "Pimelic acid" in rows  # the resolver did rename
     for e in c["participants"] + c["paper_only"]:
         names = rx["inputs" if e["side"] == "input" else "outputs"]
-        now = R.current_name(rx, e)
+        now = R.current_name(p, rx, e)
         assert now is not None and names.count(now) == 1, e  # one entry of inputs / outputs, and only one
     for e in c["participants"]:
         if e["added"] or e["stated_by_paper"]:
-            assert rows.count(R.current_name(rx, e)) == 1, e  # and one compound row under that name
+            assert rows.count(R.current_name(p, rx, e)) == 1, e  # and one compound row under that name
     by = {(e["side"], e["name"]): e for e in c["participants"]}
-    assert R.current_name(rx, by[("input", "ATP")]) == "Adenosine 5'-triphosphate" and by[("input", "ATP")]["name_at_anchoring"] == "ATP"
-    assert R.current_name(rx, by[("input", "heptanedioate")]) == "Pimelic acid" and by[("input", "heptanedioate")]["stated_by_paper"]
-    assert R.current_name(rx, c["paper_only"][0]) == "Carbon dioxide"
+    assert R.current_name(p, rx, by[("input", "ATP")]) == "Adenosine 5'-triphosphate" and by[("input", "ATP")]["name_at_anchoring"] == "ATP"
+    assert R.current_name(p, rx, by[("input", "heptanedioate")]) == "Pimelic acid" and by[("input", "heptanedioate")]["stated_by_paper"]
+    assert R.current_name(p, rx, c["paper_only"][0]) == "Carbon dioxide"
     for side in ("input", "output"):  # one slot per participant
         slots = [e["slot"] for e in c["participants"] if e["side"] == side and e["slot"] is not None]
         assert len(slots) == len(set(slots))
@@ -761,3 +762,94 @@ def test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_re
     assert c["source"] == "none" and c["reason"] == "enzymes_disagree" and "BioX complex" in c["detail"] and "BioW complex" in c["detail"]
     assert rep["not_anchored"] == {"enzymes_disagree": 1} and one["processes"]["reactions"][0]["inputs"] == ["pimelic acid"]
     assert one["entities"] == before["entities"] and [x["rhea_id"] for x in c["candidates"]] == ["RHEA:14781"]
+
+
+# ---- review 3: the slot is trusted only while the entry still is that molecule; a remembered gap; enzymes never asked ----------------
+
+def test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule():
+    p = biow()
+    R.anchor_reactions(p, ctx(Fake()))
+    rx = p["processes"]["reactions"][0]
+    by = {(e["side"], e["name"]): e for e in completion(p)["participants"]}
+    atp, coa = by[("input", "ATP")], by[("input", "CoA")]
+    assert R.current_name(p, rx, atp) == "ATP" and R.current_name(p, rx, coa) == "CoA"
+    rx["inputs"][atp["slot"]], rx["inputs"][coa["slot"]] = rx["inputs"][coa["slot"]], rx["inputs"][atp["slot"]]  # a later step reorders the list
+    assert R.current_name(p, rx, atp) is None and R.current_name(p, rx, coa) is None  # never the other molecule's name
+    rx["inputs"][atp["slot"]], rx["inputs"][coa["slot"]] = rx["inputs"][coa["slot"]], rx["inputs"][atp["slot"]]
+    del rx["inputs"][atp["slot"]]  # a step drops a participant: the slot now holds CoA, or is past the end
+    assert R.current_name(p, rx, atp) is None and R.current_name(p, rx, {**coa, "slot": 99}) is None
+    p2 = biow()
+    R.anchor_reactions(p2, ctx(Fake()))
+    row = next(r for r in p2["entities"]["compounds"] if r["name"] == "ATP")  # a rename keeps the old name in raw_name or the synonyms: still ATP
+    row["name"], row["raw_name"] = "Adenosine 5'-triphosphate", "ATP"
+    p2["processes"]["reactions"][0]["inputs"][1] = "Adenosine 5'-triphosphate"
+    e = next(x for x in completion(p2)["participants"] if x["name"] == "ATP")
+    assert R.current_name(p2, p2["processes"]["reactions"][0], e) == "Adenosine 5'-triphosphate"
+    row["raw_name"], row["synonyms"] = "something else", []  # the row no longer knows ATP: not this molecule
+    assert R.current_name(p2, p2["processes"]["reactions"][0], e) is None
+
+
+def test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers():
+    # The stated molecule's own ChEBI id (999006) is unanswered. Reaction 1 meets the gap while it identifies the molecule and
+    # matches it; reaction 2 gets the identification and the match from memory and must count the same gap (it would otherwise read as
+    # "no fitting record", a settled answer about records that were never judged).
+    p = biow()
+    p["entities"]["compounds"][0]["chebi_id"] = "999006"
+    p["entities"]["compounds"][0]["mapped_ids"] = {"chebi": "999006"}
+    second = copy.deepcopy(p["processes"]["reactions"][0])
+    second["name"] = "the same step again"
+    p["processes"]["reactions"].append(second)
+    rep = R.anchor_reactions(p, ctx(Fake()))
+    assert [r["completion"]["reason"] for r in p["processes"]["reactions"]] == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert rep["not_anchored"] == {"candidates_incomplete": 2} and rep["participants_added"] == 0
+
+
+def _rk(query):
+    return request_key("json", S.RHEA, {"query": query, "format": "json"})
+
+
+def _step_with_enzymes(*extra):
+    """BioW plus more enzymes; extra = (name, {"uniprot": ...} or {"ec_numbers": [...]}). Each is a complex of one protein."""
+    p = biow()
+    for name, ident in extra:
+        ids = {"mapped_ids": {"uniprot": ident["uniprot"]}} if "uniprot" in ident else {}
+        p["entities"]["proteins"].append({"name": name, **ident, **ids})
+        p["entities"]["protein_complexes"].append({"name": f"{name} complex", "components": [{"name": name, **ids}]})
+        p["processes"]["reactions"][0]["enzymes"].append({"entity": f"{name} complex"})
+    return p
+
+
+EMPTY = {"count": 0, "results": []}
+
+
+def test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record():
+    record = Fake().map[_rk("uniprot:Q6GE10")]
+    agree = _step_with_enzymes(("BioX", {"ec_numbers": ["1.1.1.1"]}))
+    R.anchor_reactions(agree, ctx(Fake({_rk("ec:1.1.1.1"): copy.deepcopy(record)})))
+    assert completion(agree)["source"] == "rhea" and completion(agree)["enzyme"] == "BioW complex"
+    veto = _step_with_enzymes(("BioX", {"ec_numbers": ["1.1.1.1"]}))
+    fake = Fake({_rk("ec:1.1.1.1"): EMPTY})
+    rep = R.anchor_reactions(veto, ctx(fake))
+    c = completion(veto)
+    assert c["reason"] == "enzymes_disagree" and "BioX complex" in c["detail"] and rep["participants_added"] == 0
+    assert veto["processes"]["reactions"][0]["inputs"] == ["pimelic acid"]
+    assert [q["query"] for _u, q in fake.calls if q and "query" in q][:2] == ["uniprot:Q6GE10", "ec:1.1.1.1"]
+    unknown = _step_with_enzymes(("BioX", {"ec_numbers": ["1.1.1.1"]}))  # its EC query is not answered: not agreement, not anchored
+    R.anchor_reactions(unknown, ctx(Fake()))
+    assert completion(unknown)["reason"] == "candidates_incomplete" and "ec:1.1.1.1: no answer" in completion(unknown)["detail"]
+    assert unknown["processes"]["reactions"][0]["inputs"] == ["pimelic acid"]
+
+
+def test_enzymes_past_the_query_caps_are_judged_too():
+    record = Fake().map[_rk("uniprot:Q6GE10")]
+    xs = [(f"BioX{i}", {"uniprot": f"Q9XXX{i}"}) for i in range(1, 6)]  # 6 accessions in all: the main loop asks the first four
+    answers = {_rk(f"uniprot:Q9XXX{i}"): copy.deepcopy(record) for i in range(1, 5)}
+    all_agree = _step_with_enzymes(*xs)
+    R.anchor_reactions(all_agree, ctx(Fake({**answers, _rk("uniprot:Q9XXX5"): copy.deepcopy(record)})))
+    assert completion(all_agree)["source"] == "rhea"
+    last_disagrees = _step_with_enzymes(*xs)
+    R.anchor_reactions(last_disagrees, ctx(Fake({**answers, _rk("uniprot:Q9XXX5"): EMPTY})))
+    assert completion(last_disagrees)["reason"] == "enzymes_disagree" and "BioX5 complex" in completion(last_disagrees)["detail"]
+    never_answered = _step_with_enzymes(*xs)
+    R.anchor_reactions(never_answered, ctx(Fake(answers)))
+    assert completion(never_answered)["reason"] == "candidates_incomplete"
