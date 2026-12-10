@@ -1,0 +1,151 @@
+{
+ "id": 36165,
+ "chebi_accession": "CHEBI:36165",
+ "name": "pimelate(2−)",
+ "stars": 3,
+ "definition": "A dicarboxylic acid dianion obtained by the deprotonation of both the carboxy groups of pimelic acid.",
+ "ascii_name": "pimelate(2-)",
+ "names": {
+  "IUPAC NAME": [
+   {
+    "name": "heptanedioate",
+    "status": "C",
+    "type": "IUPAC NAME",
+    "source": "IUPAC",
+    "ascii_name": "heptanedioate",
+    "adapted": false,
+    "language_code": "en"
+   }
+  ],
+  "UNIPROT NAME": [
+   {
+    "name": "heptanedioate",
+    "status": "C",
+    "type": "UNIPROT NAME",
+    "source": "UniProt",
+    "ascii_name": "heptanedioate",
+    "adapted": false,
+    "language_code": "en"
+   }
+  ]
+ },
+ "chemical_data": {
+  "formula": "C7H10O4",
+  "charge": -2,
+  "mass": "158.153",
+  "monoisotopic_mass": "158.05901"
+ },
+ "modified_on": "2021-09-16T05:00:43Z",
+ "secondary_ids": [],
+ "default_structure": {
+  "id": 50496,
+  "smiles": "O=C([O-])CCCCCC(=O)[O-]",
+  "standard_inchi": "InChI=1S/C7H12O4/c8-6(9)4-2-1-3-5-7(10)11/h1-5H2,(H,8,9)(H,10,11)/p-2",
+  "standard_inchi_key": "WLJVNTCWHIRURA-UHFFFAOYSA-L",
+  "wurcs": null,
+  "is_r_group": false
+ },
+ "compound_origins": [],
+ "created_by": [],
+ "ontology_relations": {
+  "incoming_relations": [
+   {
+    "init_id": 23671,
+    "init_name": "2,6-diaminopimelate(2−)",
+    "relation_type": "has functional parent",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   },
+   {
+    "init_id": 18317,
+    "init_name": "<em>N</em>-acetyl-<small>L</small><small>L</small>-2,6-diaminopimelate(2−)",
+    "relation_type": "has functional parent",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   },
+   {
+    "init_id": 15685,
+    "init_name": "<small>L</small>-2-succinylamino-6-oxoheptanedioate(3−)",
+    "relation_type": "has functional parent",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   },
+   {
+    "init_id": 73036,
+    "init_name": "4-hydroxy-2-oxoheptanedioate",
+    "relation_type": "has functional parent",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   },
+   {
+    "init_id": 72701,
+    "init_name": "2-oxopimelate(2−)",
+    "relation_type": "has functional parent",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   },
+   {
+    "init_id": 17774,
+    "init_name": "pimelate(1−)",
+    "relation_type": "is conjugate acid of",
+    "final_id": 36165,
+    "final_name": "pimelate(2−)"
+   }
+  ],
+  "outgoing_relations": [
+   {
+    "init_id": 36165,
+    "init_name": "pimelate(2−)",
+    "relation_type": "is a",
+    "final_id": 28965,
+    "final_name": "dicarboxylic acid dianion"
+   },
+   {
+    "init_id": 36165,
+    "init_name": "pimelate(2−)",
+    "relation_type": "is a",
+    "final_id": 133773,
+    "final_name": "pimelate"
+   },
+   {
+    "init_id": 36165,
+    "init_name": "pimelate(2−)",
+    "relation_type": "is conjugate base of",
+    "final_id": 17774,
+    "final_name": "pimelate(1−)"
+   }
+  ]
+ },
+ "database_accessions": {
+  "REGISTRY_NUMBER": [
+   {
+    "id": 112534,
+    "accession_number": "363895",
+    "type": "REGISTRY_NUMBER",
+    "source_name": "Gmelin",
+    "url": null,
+    "prefix": "gmelin"
+   },
+   {
+    "id": 862053,
+    "accession_number": "3905193",
+    "type": "REGISTRY_NUMBER",
+    "source_name": "Reaxys",
+    "url": null,
+    "prefix": "reaxys"
+   }
+  ],
+  "MANUAL_X_REF": [
+   {
+    "id": 862054,
+    "accession_number": "CPD-205",
+    "type": "MANUAL_X_REF",
+    "source_name": "MetaCyc",
+    "url": "https://bioregistry.io/metacyc.compound:CPD-205",
+    "prefix": "metacyc.compound"
+   }
+  ]
+ },
+ "roles_classification": null,
+ "is_released": true
+}

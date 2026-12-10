@@ -1,0 +1,621 @@
+[
+ {
+  "name": "pimelic acid to pimeloyl-CoA (BioW)",
+  "biological_state": "cytoplasmic state",
+  "enzymes": [
+   "BioW complex"
+  ],
+  "paper_inputs": [
+   "pimelic acid"
+  ],
+  "paper_outputs": [
+   "pimeloyl-CoA"
+  ],
+  "inputs_after": [
+   "pimelic acid",
+   "ATP",
+   "CoA"
+  ],
+  "outputs_after": [
+   "pimeloyl-CoA",
+   "AMP",
+   "diphosphate"
+  ],
+  "evidence": "pimelic acid is converted to pimeloyl-CoA by BioW (pimeloyl-CoA synthase)",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:14781",
+   "rhea_uri": "https://www.rhea-db.org/rhea/14781",
+   "ec": "6.2.1.14",
+   "equation": "heptanedioate + ATP + CoA = 6-carboxyhexanoyl-CoA + AMP + diphosphate",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q6GE10",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-09",
+   "participants": [
+    {
+     "side": "input",
+     "name": "heptanedioate",
+     "chebi_id": "CHEBI:36165",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "pimelic acid",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "ATP",
+     "chebi_id": "CHEBI:30616",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "ATP",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "CoA",
+     "chebi_id": "CHEBI:57287",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "CoA",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "6-carboxyhexanoyl-CoA",
+     "chebi_id": "CHEBI:57360",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "pimeloyl-CoA",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "AMP",
+     "chebi_id": "CHEBI:456215",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "AMP",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "diphosphate",
+     "chebi_id": "CHEBI:33019",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "diphosphate",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "pimeloyl-CoA to KAPA (BioF)",
+  "biological_state": "S. aureus intracellular",
+  "enzymes": [
+   "BioF"
+  ],
+  "paper_inputs": [
+   "pimeloyl-CoA"
+  ],
+  "paper_outputs": [
+   "7-keto-8-aminopelarogonic acid"
+  ],
+  "inputs_after": [
+   "pimeloyl-CoA"
+  ],
+  "outputs_after": [
+   "7-keto-8-aminopelarogonic acid"
+  ],
+  "evidence": "BioF (KAPA synthase) then mediates the reaction to 7-keto-8-aminopelarogonic acid (KAPA)",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "KAPA to DAPA (BioA)",
+  "biological_state": "S. aureus intracellular",
+  "enzymes": [
+   "BioA complex"
+  ],
+  "paper_inputs": [
+   "7-keto-8-aminopelarogonic acid"
+  ],
+  "paper_outputs": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "inputs_after": [
+   "7-keto-8-aminopelarogonic acid"
+  ],
+  "outputs_after": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "evidence": "transamination reaction by BioA (DAPA aminotransferase) to form 7,8-diaminopelargonic acid (DAPA)",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelarogonic acid' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:16861",
+     "equation": "(8S)-8-amino-7-oxononanoate + S-adenosyl-L-methionine = S-adenosyl-4-methylsulfanyl-2-oxobutanoate + (7R,8S)-7,8-diammoniononanoate",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "DAPA to DTB (BioD)",
+  "biological_state": "S. aureus intracellular",
+  "enzymes": [
+   "BioD"
+  ],
+  "paper_inputs": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "paper_outputs": [
+   "dethibiotin"
+  ],
+  "inputs_after": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "outputs_after": [
+   "dethibiotin"
+  ],
+  "evidence": "synthesis of dethibiotin (DTB) by BioD (dethibiotin synthase)",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "DTB to biotin (BioB)",
+  "biological_state": "S. aureus intracellular",
+  "enzymes": [
+   "BioB complex"
+  ],
+  "paper_inputs": [
+   "dethibiotin",
+   "S-adenosylmethionine"
+  ],
+  "paper_outputs": [
+   "glycogen"
+  ],
+  "inputs_after": [
+   "dethibiotin",
+   "S-adenosylmethionine"
+  ],
+  "outputs_after": [
+   "glycogen",
+   "5'-deoxyadenosine",
+   "L-methionine"
+  ],
+  "evidence": "cleavage of two S-adenosyl-methionine (SAM) by BioB to form the tetrahydrothiophene ring",
+  "completion": {
+   "source": "rhea_generic",
+   "rhea_id": "RHEA:22060",
+   "rhea_uri": "https://www.rhea-db.org/rhea/22060",
+   "ec": "2.8.1.6",
+   "equation": "(4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin]",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q6G6P6",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-09",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(4R,5S)-dethiobiotin",
+     "chebi_id": "CHEBI:149473",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "dethibiotin",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "(sulfur carrier)-SH",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:14737",
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "input",
+     "name": "reduced [2Fe-2S]-[ferredoxin]",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:10001",
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "input",
+     "name": "S-adenosyl-L-methionine",
+     "chebi_id": "CHEBI:59789",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "S-adenosylmethionine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(sulfur carrier)-H",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:14739",
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "output",
+     "name": "biotin",
+     "chebi_id": "CHEBI:57586",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glycogen",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "5'-deoxyadenosine",
+     "chebi_id": "CHEBI:17319",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "5'-deoxyadenosine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-methionine",
+     "chebi_id": "CHEBI:57844",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "L-methionine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "oxidized [2Fe-2S]-[ferredoxin]",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:10000",
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    }
+   ],
+   "paper_only": [],
+   "balance": "not_checked: generic record",
+   "placeholders_not_added": [
+    {
+     "side": "input",
+     "name": "(sulfur carrier)-SH",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "input",
+     "name": "reduced [2Fe-2S]-[ferredoxin]",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "output",
+     "name": "(sulfur carrier)-H",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "output",
+     "name": "oxidized [2Fe-2S]-[ferredoxin]",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    }
+   ]
+  }
+ },
+ {
+  "name": "BioF reaction",
+  "biological_state": "cytoplasmic state",
+  "enzymes": [
+   "BioF"
+  ],
+  "paper_inputs": [
+   "pimeloyl-CoA"
+  ],
+  "paper_outputs": [
+   "7-keto-8-aminopelargonic acid"
+  ],
+  "inputs_after": [
+   "pimeloyl-CoA"
+  ],
+  "outputs_after": [
+   "7-keto-8-aminopelargonic acid"
+  ],
+  "evidence": "BioF (KAPA synthase)",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "BioA reaction",
+  "biological_state": "cytoplasmic state",
+  "enzymes": [
+   "BioA complex"
+  ],
+  "paper_inputs": [
+   "7-keto-8-aminopelargonic acid"
+  ],
+  "paper_outputs": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "inputs_after": [
+   "7-keto-8-aminopelargonic acid"
+  ],
+  "outputs_after": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "evidence": "BioA (DAPA aminotransferase)",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelargonic acid' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:16861",
+     "equation": "(8S)-8-amino-7-oxononanoate + S-adenosyl-L-methionine = S-adenosyl-4-methylsulfanyl-2-oxobutanoate + (7R,8S)-7,8-diammoniononanoate",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "BioD reaction",
+  "biological_state": "cytoplasmic state",
+  "enzymes": [
+   "BioD"
+  ],
+  "paper_inputs": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "paper_outputs": [
+   "dethiobiotin"
+  ],
+  "inputs_after": [
+   "7,8-diaminopelargonic acid"
+  ],
+  "outputs_after": [
+   "dethiobiotin"
+  ],
+  "evidence": "BioD (dethiobiotin synthase)",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "BioB reaction",
+  "biological_state": "cytoplasmic state",
+  "enzymes": [
+   "BioB complex"
+  ],
+  "paper_inputs": [
+   "dethiobiotin"
+  ],
+  "paper_outputs": [
+   "glycogen"
+  ],
+  "inputs_after": [
+   "dethiobiotin",
+   "S-adenosylmethionine"
+  ],
+  "outputs_after": [
+   "glycogen",
+   "5'-deoxyadenosine",
+   "L-methionine"
+  ],
+  "evidence": "BioB (biotin synthase)",
+  "completion": {
+   "source": "rhea_generic",
+   "rhea_id": "RHEA:22060",
+   "rhea_uri": "https://www.rhea-db.org/rhea/22060",
+   "ec": "2.8.1.6",
+   "equation": "(4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin]",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q6G6P6",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-09",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(4R,5S)-dethiobiotin",
+     "chebi_id": "CHEBI:149473",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "dethiobiotin",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "(sulfur carrier)-SH",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:14737",
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "input",
+     "name": "reduced [2Fe-2S]-[ferredoxin]",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:10001",
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "input",
+     "name": "S-adenosyl-L-methionine",
+     "chebi_id": "CHEBI:59789",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "S-adenosylmethionine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(sulfur carrier)-H",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:14739",
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    },
+    {
+     "side": "output",
+     "name": "biotin",
+     "chebi_id": "CHEBI:57586",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glycogen",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "5'-deoxyadenosine",
+     "chebi_id": "CHEBI:17319",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "chebi_id",
+     "payload_name": "5'-deoxyadenosine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-methionine",
+     "chebi_id": "CHEBI:57844",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "chebi_id",
+     "payload_name": "L-methionine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "oxidized [2Fe-2S]-[ferredoxin]",
+     "chebi_id": null,
+     "rhea_component": "rhea-comp:10000",
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": null,
+     "added": false,
+     "placeholder": true
+    }
+   ],
+   "paper_only": [],
+   "balance": "not_checked: generic record",
+   "placeholders_not_added": [
+    {
+     "side": "input",
+     "name": "(sulfur carrier)-SH",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "input",
+     "name": "reduced [2Fe-2S]-[ferredoxin]",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "output",
+     "name": "(sulfur carrier)-H",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    },
+    {
+     "side": "output",
+     "name": "oxidized [2Fe-2S]-[ferredoxin]",
+     "reason": "class placeholder or Rhea component: no defined small molecule in ChEBI"
+    }
+   ]
+  }
+ }
+]

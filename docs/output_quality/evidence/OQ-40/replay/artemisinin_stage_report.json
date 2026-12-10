@@ -1,0 +1,117 @@
+{
+ "reactions": 12,
+ "anchored_specific": 4,
+ "anchored_generic": 0,
+ "not_anchored": {
+  "no_candidate_record": 3,
+  "no_fitting_record": 4,
+  "several_fitting_records": 1
+ },
+ "already_anchored": 0,
+ "unavailable": 0,
+ "participants_added": 11,
+ "compounds_added": 7,
+ "compounds_reused": 4,
+ "multi_candidate": 1,
+ "model_calls": 0,
+ "details": [
+  {
+   "reaction": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "AaDHAADH-catalyzed conversion of DHAA to AA",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "ADS-catalyzed conversion of FPP to AD",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:18325",
+   "added": [
+    "output: diphosphate"
+   ]
+  },
+  {
+   "reaction": "CYP71AV1-catalyzed oxidation of AD to AOH",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinol' is not a participant of the record"
+  },
+  {
+   "reaction": "AO oxidation to AA",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:60680",
+   "added": [
+    "input: NADP+",
+    "input: H2O",
+    "output: NADPH",
+    "output: H+"
+   ]
+  },
+  {
+   "reaction": "DBR2-catalyzed reduction of AO to DHAO",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:32883",
+   "added": [
+    "input: NADPH",
+    "input: H+",
+    "output: NADP+"
+   ]
+  },
+  {
+   "reaction": "ALDH1-catalyzed oxidation of DHAO to DHAA",
+   "outcome": "none",
+   "reason": "several_fitting_records",
+   "detail": "2 Rhea records fit and none was chosen",
+   "multi_candidate": true
+  },
+  {
+   "reaction": "ADH1-catalyzed oxidation of AOH to AO",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'artemisinol' is not a participant of the record"
+  },
+  {
+   "reaction": "spontaneous oxidation of DHAA to ART",
+   "outcome": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules"
+  },
+  {
+   "reaction": "FPP synthase reaction",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'dimethylallyl pyrophosphate' is not a participant of the record"
+  },
+  {
+   "reaction": "CYP71AV1 reaction",
+   "outcome": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinic aldehyde' is not a participant of the record"
+  },
+  {
+   "reaction": "ADH1 reaction",
+   "outcome": "anchored",
+   "rhea_id": "RHEA:60712",
+   "added": [
+    "input: NADH",
+    "input: H+",
+    "output: NAD+"
+   ]
+  }
+ ],
+ "model_skipped": 1,
+ "id_conflicts": 2,
+ "net": {
+  "requests": 0,
+  "cache_hits": 54,
+  "unanswered": 0,
+  "errors": 0,
+  "rhea_answers": 14,
+  "stopped": null
+ }
+}

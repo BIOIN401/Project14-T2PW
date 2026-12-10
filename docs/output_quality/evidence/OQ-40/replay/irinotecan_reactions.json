@@ -1,0 +1,498 @@
+[
+ {
+  "name": "CPT-11 activation to SN-38",
+  "biological_state": null,
+  "enzymes": [
+   "Cocaine esterase",
+   "Liver carboxylesterase 1"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "SN-38"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "SN-38"
+  ],
+  "evidence": "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2), with a minor contribution from CES1.",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "9 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:12208",
+     "equation": "4-methylumbelliferyl acetate + H2O = 4-methylumbelliferone + acetate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:21164",
+     "equation": "a carboxylic ester + H2O = an alcohol + a carboxylate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:26132",
+     "equation": "2-(5Z,8Z,11Z,14Z-eicosatetraenoyl)-glycerol + H2O = glycerol + (5Z,8Z,11Z,14Z)-eicosatetraenoate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:27506",
+     "equation": "cocaine + H2O = ecgonine methyl ester + benzoate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:48296",
+     "equation": "prostaglandin E2 1-glyceryl ester + H2O = prostaglandin E2 + glycerol + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:48300",
+     "equation": "prostaglandin F2alpha 1-glyceryl ester + H2O = prostaglandin F2alpha + glycerol + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:33875",
+     "equation": "cholesteryl (9Z-octadecenoate) + H2O = cholesterol + (9Z)-octadecenoate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:36403",
+     "equation": "a cholesterol ester + H2O = cholesterol + a fatty acid + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "SN-38 glucuronidation",
+  "biological_state": null,
+  "enzymes": [
+   "UDP-glucuronosyltransferase 1-1",
+   "UDP-glucuronosyltransferase 1-9"
+  ],
+  "paper_inputs": [
+   "SN-38"
+  ],
+  "paper_outputs": [
+   "SN-38G"
+  ],
+  "inputs_after": [
+   "SN-38"
+  ],
+  "outputs_after": [
+   "SN-38G"
+  ],
+  "evidence": "SN-38 is eliminated mainly through UGT1A1-catalyzed glucuronidation to SN-38G",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "27 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'SN-38' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:21032",
+     "equation": "glucuronate acceptor + UDP-alpha-D-glucuronate = acceptor beta-D-glucuronoside + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:52460",
+     "equation": "17beta-estradiol + UDP-alpha-D-glucuronate = 17beta-estradiol 3-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:52868",
+     "equation": "17alpha-estradiol + UDP-alpha-D-glucuronate = 17alpha-estradiol 3-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:52880",
+     "equation": "16beta,17beta-estriol + UDP-alpha-D-glucuronate = 16beta,17beta-estriol 16-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:53004",
+     "equation": "2-hydroxy-17beta-estradiol + UDP-alpha-D-glucuronate = 2-hydroxy-17beta-estradiol 3-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:53048",
+     "equation": "2-hydroxyestrone + UDP-alpha-D-glucuronate = 2-hydroxyestrone 3-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:53072",
+     "equation": "2-methoxy-17beta-estradiol + UDP-alpha-D-glucuronate = 2-methoxy-17beta-estradiol 3-O-(beta-D-glucuronate) + UDP + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:63588",
+     "equation": "prunetin + UDP-alpha-D-glucuronate = prunetin-4'-O-beta-D-glucuronide + UDP",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CYP3A4-mediated oxidation of irinotecan to APC",
+  "biological_state": null,
+  "enzymes": [
+   "Cytochrome P450 3A4"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "APC"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "APC"
+  ],
+  "evidence": "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "43 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:17149",
+     "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:20149",
+     "equation": "quinine + reduced [NADPH--hemoprotein reductase] + O2 = 3-hydroxyquinine + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:32895",
+     "equation": "1,8-cineole + reduced [NADPH--hemoprotein reductase] + O2 = 2-exo-hydroxy-1,8-cineole + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:39779",
+     "equation": "(5Z,8Z,11Z,14Z,17Z)-eicosapentaenoate + reduced [NADPH--hemoprotein reductase] + O2 = (17R,18S)-epoxy-(5Z,8Z,11Z,14Z)-eicosatetraenoate + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:42092",
+     "equation": "all-trans-retinol + reduced [NADPH--hemoprotein reductase] + O2 = all-trans-retinal + oxidized [NADPH--hemoprotein reductase] + 2 H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46128",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = 4beta-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46140",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (22R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46144",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (24R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CYP3A5-mediated oxidation of irinotecan to APC",
+  "biological_state": null,
+  "enzymes": [
+   "Cytochrome P450 3A5",
+   "Cytochrome P450 3A4"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "APC"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "APC"
+  ],
+  "evidence": "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "43 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:17149",
+     "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:42092",
+     "equation": "all-trans-retinol + reduced [NADPH--hemoprotein reductase] + O2 = all-trans-retinal + oxidized [NADPH--hemoprotein reductase] + 2 H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46296",
+     "equation": "testosterone + reduced [NADPH--hemoprotein reductase] + O2 = 6beta,17beta-dihydroxyandrost-4-en-3-one + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:47208",
+     "equation": "estrone + reduced [NADPH--hemoprotein reductase] + O2 = 2-hydroxyestrone + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:47212",
+     "equation": "17beta-estradiol + reduced [NADPH--hemoprotein reductase] + O2 = 2-hydroxy-17beta-estradiol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:47252",
+     "equation": "progesterone + reduced [NADPH--hemoprotein reductase] + O2 = 6beta-hydroxyprogesterone + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:47256",
+     "equation": "androst-4-ene-3,17-dione + reduced [NADPH--hemoprotein reductase] + O2 = 6beta-hydroxyandrost-4-ene-3,17-dione + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:47280",
+     "equation": "17beta-estradiol + reduced [NADPH--hemoprotein reductase] + O2 = 4-hydroxy-17beta-estradiol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "SN-38G deconjugation by GUS",
+  "biological_state": "Gut lumen",
+  "enzymes": [
+   "Beta-glucuronidase"
+  ],
+  "paper_inputs": [
+   "SN-38G"
+  ],
+  "paper_outputs": [
+   "SN-38"
+  ],
+  "inputs_after": [
+   "SN-38G"
+  ],
+  "outputs_after": [
+   "SN-38"
+  ],
+  "evidence": "microbial β-glucuronidase (GUS) can regenerate SN-38 from SN-38G",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'SN-38G' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:17633",
+     "equation": "a beta-D-glucuronoside + H2O = D-glucuronate + an alcohol",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CPT-11 oxidation to M4",
+  "biological_state": null,
+  "enzymes": [
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "M4"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "M4"
+  ],
+  "evidence": "This oxidative route yields additional minor metabolites, including M4 and NPC.",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "43 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:17149",
+     "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:20149",
+     "equation": "quinine + reduced [NADPH--hemoprotein reductase] + O2 = 3-hydroxyquinine + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:32895",
+     "equation": "1,8-cineole + reduced [NADPH--hemoprotein reductase] + O2 = 2-exo-hydroxy-1,8-cineole + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:39779",
+     "equation": "(5Z,8Z,11Z,14Z,17Z)-eicosapentaenoate + reduced [NADPH--hemoprotein reductase] + O2 = (17R,18S)-epoxy-(5Z,8Z,11Z,14Z)-eicosatetraenoate + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:42092",
+     "equation": "all-trans-retinol + reduced [NADPH--hemoprotein reductase] + O2 = all-trans-retinal + oxidized [NADPH--hemoprotein reductase] + 2 H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46128",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = 4beta-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46140",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (22R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46144",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (24R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CPT-11 oxidation to NPC",
+  "biological_state": null,
+  "enzymes": [
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "NPC"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "NPC"
+  ],
+  "evidence": "This oxidative route yields additional minor metabolites, including M4 and NPC.",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "43 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:17149",
+     "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:20149",
+     "equation": "quinine + reduced [NADPH--hemoprotein reductase] + O2 = 3-hydroxyquinine + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:32895",
+     "equation": "1,8-cineole + reduced [NADPH--hemoprotein reductase] + O2 = 2-exo-hydroxy-1,8-cineole + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:39779",
+     "equation": "(5Z,8Z,11Z,14Z,17Z)-eicosapentaenoate + reduced [NADPH--hemoprotein reductase] + O2 = (17R,18S)-epoxy-(5Z,8Z,11Z,14Z)-eicosatetraenoate + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:42092",
+     "equation": "all-trans-retinol + reduced [NADPH--hemoprotein reductase] + O2 = all-trans-retinal + oxidized [NADPH--hemoprotein reductase] + 2 H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46128",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = 4beta-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46140",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (22R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:46144",
+     "equation": "cholesterol + reduced [NADPH--hemoprotein reductase] + O2 = (24R)-hydroxycholesterol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CES2-mediated conversion of irinotecan to SN-38",
+  "biological_state": null,
+  "enzymes": [
+   "Cocaine esterase"
+  ],
+  "paper_inputs": [
+   "irinotecan (CPT-11)"
+  ],
+  "paper_outputs": [
+   "SN-38"
+  ],
+  "inputs_after": [
+   "irinotecan (CPT-11)"
+  ],
+  "outputs_after": [
+   "SN-38"
+  ],
+  "evidence": "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2)",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "6 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'irinotecan (CPT-11)' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:12208",
+     "equation": "4-methylumbelliferyl acetate + H2O = 4-methylumbelliferone + acetate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:21164",
+     "equation": "a carboxylic ester + H2O = an alcohol + a carboxylate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:26132",
+     "equation": "2-(5Z,8Z,11Z,14Z-eicosatetraenoyl)-glycerol + H2O = glycerol + (5Z,8Z,11Z,14Z)-eicosatetraenoate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:27506",
+     "equation": "cocaine + H2O = ecgonine methyl ester + benzoate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:48296",
+     "equation": "prostaglandin E2 1-glyceryl ester + H2O = prostaglandin E2 + glycerol + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:48300",
+     "equation": "prostaglandin F2alpha 1-glyceryl ester + H2O = prostaglandin F2alpha + glycerol + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ }
+]
