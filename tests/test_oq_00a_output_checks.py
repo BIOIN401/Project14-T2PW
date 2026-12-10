@@ -743,3 +743,9 @@ def test_drawing_vs_sbml_regulation_effect_is_read_from_the_relationship_text_to
     w = World(a)  # the exporter writes kind "other_unsigned" for this relationship (real urea_cycle data): the same effect, no finding
     assert not [f for f in OC.drawing_vs_sbml(w.dm, w.kept, w.geometry, w.sbml) if f["where"] == "regulation"]
     assert OC.sbml_facts(w.sbml)["interactions"][0]["relationship"] == "allosteric activation"
+
+
+def test_score_molecule_names_fold_pyrophosphate_and_diphosphate():
+    m = OC._Mols([{"name": "dimethylallyl diphosphate", "aka": ["DMAPP"], "chebi": ["CHEBI:57623"]}])
+    assert m.find(["dimethylallyl pyrophosphate"]) == 0 and m.resolve("2-methylallyl pyrophosphate (DMAPP)") == 0
+    assert m.resolve("farnesyl pyrophosphate") is None

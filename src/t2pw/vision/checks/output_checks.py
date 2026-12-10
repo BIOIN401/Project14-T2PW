@@ -1011,6 +1011,11 @@ def _as_list(v: Any) -> list:
     return [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, (list, tuple)) else []
 
 
+def _fold_pp(keys: Iterable[str]) -> set:
+    """A folded name and its IUPAC twin: 'dimethylallyl pyrophosphate' and 'dimethylallyl diphosphate' are one molecule."""
+    return {k for x in keys for k in (x, x.replace("pyrophosphate", "diphosphate"))}
+
+
 class _Mols:
     """Reference molecules: identified by ChEBI id first, then by the folded name or an `aka`."""
 
@@ -1025,7 +1030,7 @@ class _Mols:
         for i, m in enumerate(self.m):
             if ch & m["chebi"]:
                 return i
-        ks = {_k(n) for n in names_} - {""}
+        ks = _fold_pp({_k(n) for n in names_}) - {""}
         for i, m in enumerate(self.m):
             if ks & m["keys"]:
                 return i
@@ -1034,7 +1039,7 @@ class _Mols:
     def resolve(self, name: str) -> Optional[int]:
         """The reference molecule a stated name (the paper's phrasing, e.g. 'isopentenyl pyrophosphate (IPP)') is, through every variant of the
         name against the molecules' names and aka lists; None when it is none of them. Never adds a molecule."""
-        ks = _name_variants(name)
+        ks = _fold_pp(_name_variants(name))
         for i, m in enumerate(self.m):
             if ks & m["keys"]:
                 return i
@@ -1042,8 +1047,8 @@ class _Mols:
 
     def add(self, name: str, chebi: Iterable[str] = (), aka: Iterable[str] = ()) -> int:
         i = self.find([name, *aka], chebi)
-        keys = {_k(x) for x in [name, *aka]} - {""}
-        ch = {_chebi(c) for c in chebi} - {""}
+        keys = _fold_pp({_k(x) for x in [name, *aka]}) - {""}
+        ch ={_chebi(c) for c in chebi} - {""}
         if i is None:
             self.m.append({"name": name, "keys": keys, "chebi": ch})
             return len(self.m) - 1
