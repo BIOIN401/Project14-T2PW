@@ -802,7 +802,8 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
             if _near_dup(a, b):
                 out.append(_f("invariants:near_duplicate_names", "warning", where, "%r and %r differ by one or two letters: one molecule written two ways?" % (a, b)))
     # no two steps with the same participants on each side in the same place
-    rx = [s for s in steps if s["kind"] == "reaction"]
+    # TODO(OQ-40): PLAN 8.5 also says "no two steps share an anchor and a place". That needs OQ-40's anchor field on a step, which does not exist yet.
+    rx =[s for s in steps if s["kind"] == "reaction"]
     main = lambda side: frozenset(e for e in side if not _is_cur(ents.get(e, {})))  # noqa: E731  the molecules the pathway is about
     for label, keyf, sev, why in (
             ("duplicate_step", lambda s: (frozenset(s["left"]), frozenset(s["right"]), s["ck"]), "error", "the same substrates and products in the same place"),
