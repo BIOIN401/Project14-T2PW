@@ -239,12 +239,12 @@ def test_cofactors_keep_their_ids(tmp_path, abbr, text, pid, decision) -> None:
 @pytest.mark.parametrize("text", ["The phosphatase releases inorganic phosphate (Pi) from the substrate.",
                                   "Hydrolysis releases inorganic phosphate (Pi)."])
 def test_pi_keeps_the_base_result(tmp_path, text) -> None:
-    """Review round 1, F2: "inorganic phosphate" (or a clause the long form runs into) names no PathBank row, so Pi
-    keeps exactly the base result."""
+    """OQ-14 (was review round 1, F2: Pi kept exactly the base result): "inorganic phosphate" names no PathBank row, and
+    the abbreviation alone does not confirm 1104, so the mapping is refused and the refused row is recorded."""
     row = _map(["Pi"], text, tmp_path)["Pi"]
-    base = _map(["Pi"], None, tmp_path)["Pi"]
-    assert _decision(row) in ("", "none", "kept", "confirmed")
-    assert _pid(row) == _pid(base) and row["mapping_meta"]["candidates"] == base["mapping_meta"]["candidates"]
+    assert _pid(_map(["Pi"], None, tmp_path)["Pi"]) == 1104
+    assert _pid(row) is None and _decision(row) == "refused" and row["mapping_meta"]["candidates"] == []
+    assert row["mapping_meta"]["full_name"]["refused_candidate"]["pathbank_compound_id"] == 1104
 
 
 def test_sam_changes_from_the_owned_short_name_row_to_the_curated_row(tmp_path) -> None:

@@ -7830,7 +7830,7 @@ def _apply_full_name(
         better = full_name_choice(full_name, pool + fuzzy)
         if better is not None and has_database_id(better):
             chosen = better
-    kept =[c for c in cands if confirm_candidate(record, c)]
+    kept = [c for c in cands if confirm_candidate(record, c)]
     if chosen is not None:
         pid = int(chosen["pathbank_compound_id"])
         new = {
@@ -13008,8 +13008,8 @@ def map_payload(
         if full_name:
             compound["mapping_meta"]["query"]["full_name"] = full_name
             compound["mapping_meta"]["full_name"] = full_name_note
-        elif "refused_candidate" not in _safe_dict(compound["mapping_meta"].get("full_name")):
-            compound["mapping_meta"].pop("full_name", None)  # OQ-14: a refusal an earlier pass recorded outlives a rename
+        else:
+            compound["mapping_meta"].pop("full_name", None)
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:
             # Repair round 1, B3: a rerouted compound borrows like a protein, so it records

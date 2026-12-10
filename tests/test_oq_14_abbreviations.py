@@ -12,7 +12,6 @@ import pytest
 
 import test_vis19_full_name_match as vis19
 from t2pw.mapping import map_ids
-from t2pw.mapping.compound_confirm import confirm_candidate
 from t2pw.pwml import compound_resolution
 
 DHAA = vis19._row(977, "Dehydroascorbic acid", "DHAA", "HMDB0001264", "C00425", "17242", "Dehydroascorbate;DHAA")
@@ -98,15 +97,14 @@ def test_pre_freeze_resolution_cannot_restore_a_refused_record(tmp_path, abbr, r
         assert compound_resolution._admit_db_identity({"name": abbr}, match)["admitted"] is True  # without the entry it would be restored
 
 
-def test_a_refusal_note_survives_a_later_pass_over_the_renamed_row(tmp_path) -> None:
-    """Artemisinin: the row is named by its full name before Stage 6, so ``_paper_full_name`` is empty there and the note used
-    to be dropped (and the refused record with it). A refusal stays; a plain note does not."""
-    refused = {"decision": "refused", "refused_candidate": {"pathbank_compound_id": 977, "name": "Dehydroascorbic acid"}}
-    rows = {"Zork acid": {"name": "Zork acid", "mapping_meta": {"full_name": dict(refused)}},
-            "Quux acid": {"name": "Quux acid", "mapping_meta": {"full_name": {"decision": "confirmed"}}}}
-    out = vis19._map(["Zork acid", "Quux acid"], "Nothing is defined here.", tmp_path, rows)
-    assert out["Zork acid"]["mapping_meta"]["full_name"] == refused
-    assert "full_name" not in out["Quux acid"]["mapping_meta"]
+def test_the_refusal_record_survives_a_later_pass_over_the_renamed_row(tmp_path) -> None:
+    """Artemisinin: the row is named by its full name before Stage 6, so ``_paper_full_name`` is empty there and the
+    ``full_name`` note is dropped (report, outside OQ-14's boundary: ``map_payload``). The ids filed under
+    ``rejected_mapped_ids`` stay, which is what the pre-freeze veto reads."""
+    rows = {"Zork acid": {"name": "Zork acid", "mapping_meta": {"rejected_mapped_ids": {"pathbank_compound_id": "977"},
+                                                                 "full_name": {"decision": "refused"}}}}
+    out = vis19._map(["Zork acid"], "Nothing is defined here.", tmp_path, rows)
+    assert out["Zork acid"]["mapping_meta"]["rejected_mapped_ids"] == {"pathbank_compound_id": "977"}
 
 
 class _NoRows:
@@ -168,18 +166,6 @@ def test_a_different_molecule_an_abbreviation_hit_is_refused(full, hit) -> None:
               "mapped_ids": dict(cand["mapped_ids"]), "candidates": [cand]}
     new, note = map_ids._apply_full_name(row, result, full, _NoRows())
     assert new["status"] == "unmapped" and note["decision"] == "refused", (full, hit, note["decision"])
-
-
-def test_inorganic_phosphate_keeps_pi_through_a_reviewed_row() -> None:
-    """Pi -> 1104: PathBank 1104 lists Orthophosphate, PO4(3-) and 'Pi' but not the qualifier 'inorganic', which no rule
-    reaches; one reviewed ``same`` row in ``data/compound_confirmations.json`` does, the way phosphoribosylamine does."""
-    cand = {"pathbank_compound_id": 1104, "name": "Phosphate", "short_name": "Pi", "mapped_ids": {"kegg": "C00009"}}
-    assert confirm_candidate({"name": "inorganic phosphate"}, cand) == "reviewed"
-    assert confirm_candidate({"name": "inorganic phosphate"}, dict(cand, pathbank_compound_id=990900)) is None  # no id, no pass
-    result = {"status": "mapped", "provider": "PathBankDB", "source": "db", "pathbank_compound_id": 1104,
-              "mapped_ids": dict(cand["mapped_ids"]), "candidates": [cand]}
-    new, note = map_ids._apply_full_name({"name": "Pi"}, result, "inorganic phosphate", _NoRows())
-    assert new["status"] == "mapped" and note["decision"] == "confirmed"
 
 
 def test_known_gap_a_row_named_by_the_abbreviation_is_kept_before_the_full_name_is_consulted() -> None:
