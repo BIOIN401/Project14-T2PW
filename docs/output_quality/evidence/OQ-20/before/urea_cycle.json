@@ -1,0 +1,251 @@
+{
+ "slug": "urea_cycle",
+ "run": "C:/t/vis-runs/new1203-out/legs/urea_cycle-r2/2026-12-04_1953/papers/PMC13252948/strict",
+ "top_keys_extra": [],
+ "dm_entities": {
+  "protein": [
+   "ARG1",
+   "ARG2",
+   "ASL",
+   "ASS1",
+   "CPS1",
+   "NAGS",
+   "ODC1",
+   "OTC",
+   "SIRT5",
+   "Unknown",
+   "eNOS",
+   "galectin-12",
+   "glutamate dehydrogenase 2",
+   "iNOS"
+  ],
+  "complex": [
+   "ARG2 complex",
+   "Arginase-1",
+   "Argininosuccinate lyase",
+   "Argininosuccinate synthase",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "NAGS complex",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine decarboxylase",
+   "SIRT5 complex",
+   "eNOS complex",
+   "galectin-12 complex",
+   "glutamate dehydrogenase 2 complex",
+   "glutamine synthetase",
+   "iNOS complex",
+   "soluble guanylate cyclase"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [],
+ "dm_regulation": [
+  [
+   "N-Acetyl-L-glutamic acid",
+   "activation",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  [
+   "N-Acetyl-L-glutamic acid",
+   "allosteric activation",
+   "CPS1"
+  ]
+ ],
+ "dm_regulators_on_steps": [
+  [
+   "CPS1 reaction",
+   [
+    [
+     "SIRT5 complex",
+     "activator"
+    ]
+   ]
+  ],
+  [
+   "ARG1 reaction",
+   [
+    [
+     "galectin-12 complex",
+     "inhibitor"
+    ]
+   ]
+  ]
+ ],
+ "dm_enzymes": {
+  "NAGS reaction": [
+   "NAGS complex:protein_complex"
+  ],
+  "CPS1 reaction": [
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial:protein_complex"
+  ],
+  "OTC reaction": [
+   "Ornithine carbamoyltransferase, mitochondrial:protein_complex",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial:protein_complex"
+  ],
+  "ASS1 reaction": [
+   "Argininosuccinate synthase:protein_complex"
+  ],
+  "ASL reaction": [
+   "Argininosuccinate lyase:protein_complex"
+  ],
+  "ARG1 reaction": [
+   "Arginase-1:protein_complex"
+  ],
+  "ASS1 and ASL reaction": [
+   "Argininosuccinate synthase:protein_complex",
+   "Argininosuccinate lyase:protein_complex"
+  ],
+  "iNOS reaction": [
+   "iNOS complex:protein_complex"
+  ],
+  "ODC1 reaction": [
+   "Ornithine decarboxylase:protein_complex"
+  ],
+  "spermidine synthase reaction": [],
+  "spermine synthase reaction": [],
+  "glutamine synthetase reaction": [
+   "glutamine synthetase:protein_complex"
+  ],
+  "soluble guanylate cyclase reaction": [
+   "soluble guanylate cyclase:protein_complex"
+  ],
+  "glutamate dehydrogenase 2 reaction": [
+   "glutamate dehydrogenase 2 complex:protein_complex"
+  ],
+  "eNOS reaction (hepatocyte cytosol)": [
+   "eNOS complex:protein_complex"
+  ]
+ },
+ "dm_transporters": {
+  "citrulline transport from mitochondrial matrix state to cytosolic state": [],
+  "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state": []
+ },
+ "counts": {
+  "reactions": 25,
+  "transports": 2,
+  "interactions": 2,
+  "proteins": 14,
+  "complexes": 15,
+  "compounds": 30,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 194
+ },
+ "sbml": {
+  "species": [
+   "AMP",
+   "AMP",
+   "ARG2 complex",
+   "Acetyl-CoA",
+   "Adenosine diphosphate",
+   "Adenosine diphosphate",
+   "Adenosine triphosphate",
+   "Adenosine triphosphate",
+   "Adenosine triphosphate",
+   "Arginase-1",
+   "Arginase-1",
+   "Argininosuccinate lyase",
+   "Argininosuccinate lyase",
+   "Argininosuccinate synthase",
+   "Argininosuccinate synthase",
+   "Argininosuccinic acid",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "CoA",
+   "Fumaric acid",
+   "Fumaric acid",
+   "GTP",
+   "Hydrogen carbonate",
+   "Hydrogen carbonate",
+   "N-Acetyl-L-glutamic acid",
+   "NADPH",
+   "NAGS complex",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine decarboxylase",
+   "Oxoglutaric acid",
+   "Pi",
+   "Pyrophosphate",
+   "SIRT5 complex",
+   "Water",
+   "ammonia",
+   "ammonia",
+   "ammonia",
+   "arginine",
+   "arginine",
+   "arginine",
+   "arginine",
+   "aspartate",
+   "carbamoyl phosphate",
+   "carbamoyl phosphate",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "cyclic GMP",
+   "eNOS complex",
+   "galectin-12 complex",
+   "glutamate",
+   "glutamate",
+   "glutamate dehydrogenase 2 complex",
+   "glutamine",
+   "glutamine synthetase",
+   "iNOS complex",
+   "iNOS complex",
+   "nitric oxide",
+   "nitric oxide",
+   "nitric oxide",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "putrescine",
+   "soluble guanylate cyclase",
+   "spermidine",
+   "spermine",
+   "tetrahydrobiopterin",
+   "urea",
+   "urea"
+  ],
+  "reactions": [
+   "ARG1 reaction",
+   "ARG1 reaction",
+   "ARG1 reaction",
+   "ASL reaction",
+   "ASL reaction",
+   "ASS1 and ASL reaction",
+   "ASS1 reaction",
+   "ASS1 reaction",
+   "CPS1 reaction",
+   "CPS1 reaction",
+   "CPS1 reaction",
+   "NAGS reaction",
+   "NAGS reaction",
+   "ODC1 reaction",
+   "OTC reaction",
+   "OTC reaction",
+   "OTC reaction",
+   "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+   "citrulline transport from mitochondrial matrix state to cytosolic state",
+   "eNOS reaction (hepatocyte cytosol)",
+   "glutamate dehydrogenase 2 reaction",
+   "glutamine synthetase reaction",
+   "iNOS reaction",
+   "iNOS reaction",
+   "soluble guanylate cyclase reaction",
+   "spermidine synthase reaction",
+   "spermine synthase reaction"
+  ],
+  "modifier_refs": 28,
+  "unknown_mentions": 2,
+  "sha": "bae58afe30d7"
+ },
+ "pwml_sha": "1b0021e5aeff62652436038ced507231d480dd9a6309a5b94fef3fe88c7d643e",
+ "pwml_bytes": 321772
+}
