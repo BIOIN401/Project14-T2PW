@@ -60,7 +60,7 @@ def _names(p: dict, bucket: str) -> list:
 def test_unidentified_protein_and_its_step_survive_to_the_drawing_model_and_the_sbml() -> None:
     p = _payload()
     strict = quarantine_and_close(copy.deepcopy(p), strict_db=True, pathway_context={"key_compounds": ["A", "B", "C"]})
-    assert "A to B" not in [r["name"] for r in strict.payload["processes"]["reactions"]]  # the PWML rule: control
+    assert "BioX" not in [r["name"] for r in strict.payload["entities"]["proteins"]]  # the PWML rule: BioX is not kept as itself (control)
 
     kept = G._kept(p, {"pathway_context": {"key_compounds": ["A", "B", "C"]}})
     assert [r["name"] for r in kept["processes"]["reactions"]] == ["A to B", "B to C"]
@@ -111,9 +111,9 @@ def test_a_regulation_link_with_an_unidentified_regulator_survives_and_is_recove
 def test_an_orphan_protein_lands_in_mentioned_not_placed_with_its_role_and_quote(tmp_path) -> None:
     p = _payload()
     p["entities"]["proteins"].append({"name": "P-gp", "class": "transporter", "species": "Homo sapiens"})
-    drop_process_orphan_proteins(p)
-    assert [e["name"] for e in p["mentioned_not_placed"]] == ["P-gp"]
-    e = p["mentioned_not_placed"][0]
+    drop_process_orphan_proteins(p)  # records the row in quarantined_proteins; the output path reads that record
+    assert "mentioned_not_placed" not in p  # the frozen payload (and its golden digests) is not changed by OQ-20
+    e = next(x for x in recover_for_output(p, tmp_path)["mentioned_not_placed"] if x["name"] == "P-gp")
     assert (e["entity_type"], e["role"], e["source"]) == ("protein", "transporter", "drop_process_orphan_proteins")
     assert "P-gp" not in _names(p, "proteins")
 
@@ -146,7 +146,9 @@ def test_a_generated_wrapper_is_its_protein_and_unknown_never_appears() -> None:
     p["element_locations"]["protein_locations"] = []
     before = copy.deepcopy(p)
 
-    kept = G._kept(p, {"pathway_context": {"key_compounds": ["A", "B", "C"]}})
+    kept = copy.deepcopy(p)  # the wrapper rule on its own: the quarantine in front of it has its own tests
+    G._single_proteins(kept)
+    G._mark_no_database_id(kept)
     assert p == before  # the payload row (what PWML reads) is not changed
     assert _names(kept, "protein_complexes") == []
     assert sorted(_names(kept, "proteins")) == ["BioF", "BioX"]

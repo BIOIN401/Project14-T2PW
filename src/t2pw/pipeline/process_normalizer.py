@@ -2196,32 +2196,6 @@ def _quarantine_protein(
     )
 
 
-#: Stage-1 ``class`` values that name no role (anything else is the paper's kind of protein, e.g. "transporter").
-_GENERIC_CLASSES = frozenset({"", "protein", "protein_complex", "compound", "gene", "nucleic_acid"})
-
-
-def _record_not_placed(payload: Dict[str, Any], row: Dict[str, Any], *, reason: str, pass_name: str) -> None:
-    """OQ-20: a protein the paper names that no surviving step uses is listed in the payload's ``mentioned_not_placed`` (the
-    key and entry shape of OQ-30: name, entity_type, relation, evidence; plus ``role`` when stage 1 gave one, ``reason`` and
-    ``source``), beside the ``quarantined_proteins`` record. An entry already there (OQ-30's own, with the paper's quote) wins."""
-
-    listed = payload.get("mentioned_not_placed")
-    if not isinstance(listed, list):
-        listed = []
-        payload["mentioned_not_placed"] = listed
-    name = _canonical(str(row.get("name", "")))
-    if any(isinstance(e, dict) and _normalize(str(e.get("name", ""))) == _normalize(name) for e in listed):
-        return
-    entry: Dict[str, Any] = {"name": name, "entity_type": "protein", "reason": reason, "source": pass_name}
-    quote = row.get("evidence")
-    if isinstance(quote, str) and quote.strip():
-        entry["evidence"] = quote.strip()
-    role = str(row.get("class") or "").strip().lower()
-    if role not in _GENERIC_CLASSES:
-        entry["role"], entry["role_source"] = role, "stage1 class"
-    listed.append(entry)
-
-
 def drop_process_orphan_proteins(
     payload: Dict[str, Any],
     *,
@@ -2333,9 +2307,6 @@ def drop_process_orphan_proteins(
             protein,
             reason="not_referenced_by_any_surviving_process",
             pass_name="drop_process_orphan_proteins",
-        )
-        _record_not_placed(
-            payload, protein, reason="not_referenced_by_any_surviving_process", pass_name="drop_process_orphan_proteins"
         )
         rep["actions"].append(
             {
