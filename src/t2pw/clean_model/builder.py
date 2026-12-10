@@ -156,7 +156,7 @@ def _state_locations(model: CleanModel) -> Dict[str, str]:
 
 def _flag_unknown(model: CleanModel) -> None:
     sentinel_names = {_name(p.name) for p in (model.proteins or [])
-                      if p.flags or _is_sentinel({"name": _name(p.name)})}
+                      if "unknown_sentinel" in p.flags or _is_sentinel({"name": _name(p.name)})}  # not "any flag": no_database_id is a real protein
     for c in model.complexes or []:
         for m in c.members or []:
             if _is_sentinel(m.entity.value) or m.entity.value in sentinel_names or _is_sentinel(m.extras):
@@ -282,6 +282,8 @@ def build_from_payload(payload: Dict[str, Any], meta: Optional[Dict[str, Any]] =
         if _is_sentinel({"name": _name(p.name), "pathbank_protein_id": p.extras.get("pathbank_protein_id"),
                          "pw_protein_id": p.extras.get("pw_protein_id")}):
             p.flags.append("unknown_sentinel")
+        if p.extras.get("no_database_id") is True:  # OQ-20: the payload row says it has no database id; nothing is annotated for it
+            p.flags.append("no_database_id")
     _flag_unknown(m)
     _resolve_locations(m, payload.get("reaction_order"))
     _classify_interactions(m)

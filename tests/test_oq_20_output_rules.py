@@ -1,0 +1,172 @@
+"""OQ-20: the drawing and the SBML are built under output rules, not the PathWhiz format rules.
+
+An unidentified protein, the steps it catalyses and the regulation it takes part in survive; a generated single-protein wrapper is
+its protein; the "Unknown" placeholder never appears; what the paper names and no step uses goes to ``mentioned_not_placed``;
+the PWML export of the same payload is not changed. No network, no LLM.
+"""
+
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from t2pw.pipeline.process_normalizer import drop_process_orphan_proteins  # noqa: E402
+from t2pw.pipeline.strict_quarantine import quarantine_and_close  # noqa: E402
+from t2pw.vision import generate as G  # noqa: E402
+from t2pw.vision.payload import build_big_payload, recover_for_output  # noqa: E402
+from t2pw.vision.view import DEFAULT, view  # noqa: E402
+
+LINEAGE = [{"stage": "paper_extraction", "origin": "paper_stated", "support": "unsupported", "paper_explicit": "explicit",
+            "reason": "x", "review_required": False, "uncertainty": "", "sources": []}]
+
+
+def _payload() -> dict:
+    """Two-step pathway whose second enzyme (BioF) has a database id but whose first (BioX) has none."""
+    return {
+        "metadata": {"pathway_name": "Demo", "pathway_subject": "Metabolic", "organism": "Homo sapiens",
+                     "key_compounds": ["A", "B", "C"], "key_proteins": ["BioF"]},
+        "entities": {
+            "species": [{"name": "Homo sapiens", "taxonomy_id": "9606"}],
+            "subcellular_locations": [{"name": "cytosol"}],
+            "compounds": [{"name": n} for n in ("A", "B", "C")],
+            "proteins": [{"name": "BioF", "species": "Homo sapiens", "mapped_ids": {"uniprot": "P48506"}},
+                         {"name": "BioX", "species": "Homo sapiens"}],
+            "protein_complexes": [], "nucleic_acids": [],
+        },
+        "biological_states": [{"name": "cytosol", "species": "Homo sapiens", "subcellular_location": "cytosol"}],
+        "element_locations": {"compound_locations": [{"compound": n, "biological_state": "cytosol"} for n in ("A", "B", "C")],
+                              "protein_locations": [{"protein": "BioF", "biological_state": "cytosol"},
+                                                    {"protein": "BioX", "biological_state": "cytosol"}]},
+        "processes": {
+            "reactions": [
+                {"name": "A to B", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "BioX"}], "biological_state": "cytosol"},
+                {"name": "B to C", "inputs": ["B"], "outputs": ["C"], "enzymes": [{"entity": "BioF"}], "biological_state": "cytosol"},
+            ],
+            "transports": [], "interactions": [],
+        },
+    }
+
+
+def _names(p: dict, bucket: str) -> list:
+    return [r["name"] for r in p["entities"].get(bucket, [])]
+
+
+def test_unidentified_protein_and_its_step_survive_to_the_drawing_model_and_the_sbml() -> None:
+    p = _payload()
+    strict = quarantine_and_close(copy.deepcopy(p), strict_db=True, pathway_context={"key_compounds": ["A", "B", "C"]})
+    assert "A to B" not in [r["name"] for r in strict.payload["processes"]["reactions"]]  # the PWML rule: control
+
+    kept = G._kept(p, {"pathway_context": {"key_compounds": ["A", "B", "C"]}})
+    assert [r["name"] for r in kept["processes"]["reactions"]] == ["A to B", "B to C"]
+    bio_x = next(r for r in kept["entities"]["proteins"] if r["name"] == "BioX")
+    assert bio_x["no_database_id"] is True
+    assert "no_database_id" not in next(r for r in kept["entities"]["proteins"] if r["name"] == "BioF")
+
+    dm, _ = G._dm(kept, {})
+    assert any(e["name"] == "BioX" and e["no_database_id"] for e in dm["entities"]["proteins"])
+    assert len(dm["processes"]["reactions"][0]["enzymes"]) == 1
+
+    from t2pw.clean_model.builder import build_from_payload
+    model = build_from_payload(kept, {})
+    assert "no_database_id" in next(x for x in model.proteins if x.name.value == "BioX").flags
+    sbml = G._sbml(kept, {})
+    assert 'name="BioX"' in sbml and "named only as Unknown" not in sbml  # a protein with no id is a species, not the placeholder
+
+
+def test_a_regulation_link_with_an_unidentified_regulator_survives_and_is_recovered_from_the_run_folder(tmp_path) -> None:
+    final = _payload()
+    final["processes"]["reactions"] = final["processes"]["reactions"][1:]  # what the PWML freeze left
+    final["entities"]["proteins"] = [r for r in final["entities"]["proteins"] if r["name"] == "BioF"]
+    final["element_locations"]["protein_locations"] = final["element_locations"]["protein_locations"][:1]
+    row = {"entity_1": "BirA", "entity_2": "bioDABFWX operon", "name": "BirA represses biotin operon", "relationship": "inhibition",
+           "evidence": "transcriptionally repressed by BirA", "provenance_lineage": LINEAGE + [{"stage": "quarantine", "origin": "excluded"}]}
+    (tmp_path / "quarantine_report.json").write_text(json.dumps({"quarantined": [
+        {"bucket": "interactions", "state": "quarantined_unmapped_entity", "reason": "protein_missing_external_identity", "original_process": row},
+        {"bucket": "reactions", "state": "quarantined_out_of_scope", "reason": "out_of_scope", "original_process": {"name": "no", "inputs": ["A"], "outputs": ["B"]}},
+    ]}), encoding="utf-8")
+    (tmp_path / "merged_payload.json").write_text(json.dumps({"entities": {
+        "proteins": [{"name": "BirA", "class": "protein"}], "nucleic_acids": [{"name": "bioDABFWX operon", "class": "gene"}]}}), encoding="utf-8")
+
+    rec = recover_for_output(final, tmp_path)["output_recovered"]
+    assert [r["name"] for r in rec["processes"]["interactions"]] == ["BirA represses biotin operon"]  # only the identity omission
+    assert "quarantine" not in [e["stage"] for e in rec["processes"]["interactions"][0]["provenance_lineage"]]
+    assert sorted(rec["entities"]) == ["nucleic_acids", "proteins"]
+
+    big = build_big_payload(final, run_dir=tmp_path)
+    assert final["processes"]["interactions"] == []  # the payload rows are never touched
+    kept = G._kept(view(big, DEFAULT), {})
+    assert [r["name"] for r in kept["processes"]["interactions"]] == ["BirA represses biotin operon"]
+    assert "BirA" in _names(kept, "proteins") and "bioDABFWX operon" in _names(kept, "nucleic_acids")
+    dm, rep = G._dm(kept, {})
+    assert len(dm["processes"]["interactions"]) == 1 and not rep["interactions_skipped"]
+    assert "BirA" in G._sbml(kept, {})
+
+
+def test_an_orphan_protein_lands_in_mentioned_not_placed_with_its_role_and_quote(tmp_path) -> None:
+    p = _payload()
+    p["entities"]["proteins"].append({"name": "P-gp", "class": "transporter", "species": "Homo sapiens"})
+    drop_process_orphan_proteins(p)
+    assert [e["name"] for e in p["mentioned_not_placed"]] == ["P-gp"]
+    e = p["mentioned_not_placed"][0]
+    assert (e["entity_type"], e["role"], e["source"]) == ("protein", "transporter", "drop_process_orphan_proteins")
+    assert "P-gp" not in _names(p, "proteins")
+
+    # the other removal path: a protein the strict quarantine dropped, found in removed_entity_report.json; the quote is the paper's
+    (tmp_path / "removed_entity_report.json").write_text(json.dumps({"removed_entities": [
+        {"bucket": "proteins", "name": "BCRP", "reason": "degree_zero_after_quarantine"}]}), encoding="utf-8")
+    (tmp_path / "merged_payload.json").write_text(json.dumps({"entities": {"proteins": [{"name": "BCRP", "class": "protein"}]}}), encoding="utf-8")
+    (tmp_path / "01_source_text.txt").write_text("Intro. Membrane transporters including BCRP have been implicated in disposition. End.", encoding="utf-8")
+    final = _payload()
+    got = recover_for_output(final, tmp_path)["mentioned_not_placed"]
+    assert [(x["name"], x["entity_type"], x["role"], x["source"]) for x in got] == [("BCRP", "protein", "transporter", "pre_export_strict_quarantine")]
+    assert got[0]["evidence"].startswith("Membrane transporters including BCRP")
+    kept = G._kept(view(build_big_payload(final, run_dir=tmp_path), DEFAULT), {})
+    assert [x["name"] for x in kept["mentioned_not_placed"]] == ["BCRP"]
+    assert "BCRP" not in _names(kept, "proteins")  # never drawn, never put on a step
+
+
+def test_a_generated_wrapper_is_its_protein_and_unknown_never_appears() -> None:
+    p = _payload()
+    p["entities"]["proteins"][1] = {"name": "Unknown", "pathbank_protein_id": 9659, "uniprot_id": "Unknown",
+                                    "mapped_ids": {"uniprot": "Unknown", "pathbank_protein_id": 9659}, "identity_status": "placeholder"}
+    p["entities"]["protein_complexes"] = [
+        {"name": "BioF complex", "generated": True, "generation_reason": "single_protein_pathwhiz_wrapper", "species": "Homo sapiens",
+         "components": [{"name": "BioF", "stoichiometry": 1}]},
+        {"name": "BioX", "generated": True, "generation_reason": "single_protein_pathwhiz_wrapper", "species": "Homo sapiens",
+         "identity_status": "placeholder", "mapping_meta": {"functional_enzyme_name": "BioX"},
+         "components": [{"name": "Unknown", "stoichiometry": 1, "pathbank_protein_id": 9659}]}]
+    p["processes"]["reactions"][0]["enzymes"] = [{"entity": "BioX", "entity_type": "protein_complex", "role": "catalyst"}]
+    p["processes"]["reactions"][1]["enzymes"] = [{"entity": "BioF complex", "entity_type": "protein_complex", "role": "catalyst"}]
+    p["element_locations"]["protein_locations"] = []
+    before = copy.deepcopy(p)
+
+    kept = G._kept(p, {"pathway_context": {"key_compounds": ["A", "B", "C"]}})
+    assert p == before  # the payload row (what PWML reads) is not changed
+    assert _names(kept, "protein_complexes") == []
+    assert sorted(_names(kept, "proteins")) == ["BioF", "BioX"]
+    assert next(r for r in kept["entities"]["proteins"] if r["name"] == "BioX")["no_database_id"] is True
+    assert [a["entity"] for r in kept["processes"]["reactions"] for a in r["enzymes"]] == ["BioX", "BioF"]
+    assert {a["entity_type"] for r in kept["processes"]["reactions"] for a in r["enzymes"]} == {"protein"}
+    dm, _ = G._dm(kept, {})
+    assert dm["entities"]["protein_complexes"] == []
+    assert "Unknown" not in json.dumps(kept["entities"]) + G._sbml(kept, {})
+
+
+def test_pwml_export_of_the_same_payload_is_byte_identical(monkeypatch) -> None:
+    seen = []
+    monkeypatch.setattr(G, "_export_pwml", lambda v, opts, offline=True: (seen.append(v) or (b"<pwml/>", {}, None)))
+    G._MEMO.clear()
+    plain = build_big_payload(_payload())
+    with_rows = copy.deepcopy(plain)
+    with_rows["base"]["output_recovered"] = {"processes": {"interactions": [{"name": "x", "entity_1": "BirA", "entity_2": "O"}]}}
+    with_rows["base"]["mentioned_not_placed"] = [{"name": "P-gp", "entity_type": "protein"}]
+    a = G.generate(plain, DEFAULT, "pwml")
+    b = G.generate(with_rows, DEFAULT, "pwml")
+    assert a == b
+    assert seen[0] == seen[1] == view(plain, DEFAULT)  # the exporter was handed the same payload both times
