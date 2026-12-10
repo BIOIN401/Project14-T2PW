@@ -172,3 +172,85 @@ def test_pwml_export_of_the_same_payload_is_byte_identical(monkeypatch) -> None:
     b = G.generate(with_rows, DEFAULT, "pwml")
     assert a == b
     assert seen[0] == seen[1] == view(plain, DEFAULT)  # the exporter was handed the same payload both times
+
+
+# ---------------------------------------------------------------- review 1 round
+
+def test_the_role_word_is_read_from_the_first_sentence_that_gives_one() -> None:
+    from t2pw.vision.payload import _quote
+    sents = ["Abbreviations: OATP1B1: organic anion transporting polypeptide 1B1; MRP2: multidrug resistance protein 2.",
+             "Membrane transporters, including P-gp, BCRP and OATP1B1, have been implicated in its disposition."]
+    q, role = _quote("OATP1B1", sents)
+    assert role == "transporter" and q.startswith("Membrane transporters")
+    q, role = _quote("MRP2", sents)  # named once, in the list only: its first sentence, no role
+    assert (q.startswith("Abbreviations"), role) == (True, "")
+
+
+def _actor_drop_run(tmp_path, *, with_actor: bool):
+    final = _payload()
+    final["processes"]["reactions"] = final["processes"]["reactions"][1:]  # "B to C", BioF only
+    final["entities"]["proteins"] = final["entities"]["proteins"][:1]
+    final["element_locations"]["protein_locations"] = final["element_locations"]["protein_locations"][:1]
+    final["quarantined_proteins"] = [
+        {"name": "BioX", "reason": "reaction_enzyme_protein_dropped_no_external_id", "pass": "map_payload.enzyme_complex_rewrite",
+         "action": "dropped_from_reaction_actor_list", "process": "B to C", "json_pointer": "/processes/reactions/0/enzymes/1"},
+        {"name": "BioX", "reason": "not_referenced_by_any_surviving_process", "pass": "drop_process_orphan_proteins",
+         "action": "quarantined_from_entities_proteins", "original_row": {"name": "BioX", "class": "protein", "species": "Homo sapiens"}}]
+    actors = [{"protein": "BioF"}] + ([{"protein": "BioX", "evidence": "BioX may act with BioF", "provenance": "inferred", "confidence": 0.7}] if with_actor else [])
+    (tmp_path / "merged_payload.json").write_text(json.dumps({"processes": {"reactions": [
+        {"name": "B to C", "inputs": ["B"], "outputs": ["C"], "enzymes": actors}]}, "entities": {"proteins": [{"name": "BioX", "class": "protein"}]}}), encoding="utf-8")
+    return final
+
+
+def test_an_actor_an_identity_rule_took_off_a_step_is_put_back_on_that_step(tmp_path) -> None:
+    final = _actor_drop_run(tmp_path, with_actor=True)
+    rec = recover_for_output(final, tmp_path)
+    assert [(a["step"], a["field"], a["actor"]["entity"]) for a in rec["output_recovered"]["actors"]] == [("B to C", "enzymes", "BioX")]
+    assert "mentioned_not_placed" not in rec  # it is on a step: not "no step"
+    kept = G._kept(view(build_big_payload(final, run_dir=tmp_path), DEFAULT), {})
+    assert len(final["processes"]["reactions"][0]["enzymes"]) == 1  # the payload row itself is not touched
+    step = kept["processes"]["reactions"][0]
+    bio_x = next(a for a in step["enzymes"] if a["entity"] == "BioX")
+    assert bio_x["provenance"] == "inferred" and bio_x["evidence"] == "BioX may act with BioF"  # its own, not invented
+    assert next(r for r in kept["entities"]["proteins"] if r["name"] == "BioX")["no_database_id"] is True
+    dm, _ = G._dm(kept, {})
+    assert sorted(e["name"] for e in dm["entities"]["proteins"]) == ["BioF", "BioX"] and len(dm["processes"]["reactions"][0]["enzymes"]) == 2
+    assert 'name="BioX"' in G._sbml(kept, {})
+
+
+def test_an_actor_drop_that_cannot_be_put_back_is_listed_with_its_step(tmp_path) -> None:
+    got = recover_for_output(_actor_drop_run(tmp_path, with_actor=False), tmp_path)
+    (e,) = got["mentioned_not_placed"]
+    assert e["name"] == "BioX" and e["reason"].startswith("dropped from the enzymes of step 'B to C'") and "no step row" in e["reason"]
+    assert "output_recovered" not in got
+
+
+def test_removed_as_a_step_actor_and_unquoted_entries_say_so(tmp_path) -> None:
+    (tmp_path / "removed_entity_report.json").write_text(json.dumps({"removed_entities": [
+        {"bucket": "enzymes", "name": "Spx synthase", "reason": "ambiguous_entity_type:a+b",
+         "detail": {"actor_removed_from": [{"process_name": "spx reaction"}]}},
+        {"bucket": "proteins", "name": "spx synthase", "reason": "degree_zero_after_quarantine"},
+        {"bucket": "proteins", "name": "PPARd", "reason": "degree_zero_after_quarantine"},
+        {"bucket": "proteins", "name": "ZZZ", "reason": "degree_zero_after_quarantine"}]}), encoding="utf-8")
+    (tmp_path / "merged_payload.json").write_text(json.dumps({"entities": {"proteins": [
+        {"name": "PPARd", "raw_name": "PPAR\u03b3/\u03b4", "class": "protein"}]}}), encoding="utf-8")
+    (tmp_path / "01_source_text.txt").write_text("Intro. PPAR\u03b3/\u03b4 regulates lipid use in muscle. End.", encoding="utf-8")
+    got = {e["name"]: e for e in recover_for_output(_payload(), tmp_path)["mentioned_not_placed"]}
+    assert got["spx synthase"]["reason"] == "removed from step 'spx reaction': ambiguous entity type:a+b"
+    assert got["PPARd"]["evidence"].startswith("PPAR\u03b3/\u03b4 regulates")  # found through its raw_name
+    assert "evidence" not in got["ZZZ"] and got["ZZZ"]["evidence_note"] == "no sentence of the paper names it under this name"
+
+
+def test_a_nucleic_acid_with_no_identifier_is_marked_too() -> None:
+    p = {"entities": {"nucleic_acids": [{"name": "op"}, {"name": "g", "mapped_ids": {"ncbi": "1"}}], "proteins": []}}
+    G._mark_no_database_id(p)
+    assert [r.get("no_database_id") for r in p["entities"]["nucleic_acids"]] == [True, None]
+
+
+def test_paper_only_scope_filters_recovered_rows_by_lineage() -> None:
+    mk = lambda n, lin: {"name": n, "entity_1": "BirA", "entity_2": "Op", "provenance_lineage": lin}  # noqa: E731
+    v = {"output_recovered": {"processes": {"interactions": [mk("from paper", LINEAGE), mk("from nowhere", [])]},
+                              "entities": {"proteins": [{"name": "BirA"}, {"name": "Other"}]}}}
+    got = G._paper_recovered(v)["output_recovered"]
+    assert [r["name"] for r in got["processes"]["interactions"]] == ["from paper"]
+    assert [r["name"] for r in got["entities"]["proteins"]] == ["BirA"]

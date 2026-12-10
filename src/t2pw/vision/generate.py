@@ -130,14 +130,39 @@ def _pwml_view(v: Dict[str, Any]) -> Dict[str, Any]:
     return {k: x for k, x in v.items() if k not in OUTPUT_KEYS} if any(k in v for k in OUTPUT_KEYS) else v
 
 
+def _paper_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
+    """The paper-only scope's own rule (``view._paper_only``) for the recovered rows: a step stays only with a ``paper`` provenance
+    record, the entities and places only when a kept step or actor names them."""
+    from t2pw.vision.payload import _row_names, norm, refs, row_provenance
+    rec = v.get("output_recovered")
+    if not rec:
+        return v
+    procs = {b: [r for r in rows if any(x["kind"] == "paper" for x in row_provenance(r, {}, "paper"))] for b, rows in (rec.get("processes") or {}).items()}
+    procs = {b: rows for b, rows in procs.items() if rows}
+    need = {norm(n) for b, rows in procs.items() for r in rows for n in refs("processes." + b, r)[0]} | {norm(a["actor"]["entity"]) for a in rec.get("actors") or []}
+    ents = {b: [r for r in rows if set(_row_names(r)) & need] for b, rows in (rec.get("entities") or {}).items()}
+    ents = {b: rows for b, rows in ents.items() if rows}
+    kept = {n for rows in ents.values() for r in rows for n in _row_names(r)}
+    els = {k: [r for r in rows if refs("element_locations." + k, r)[0] and norm(refs("element_locations." + k, r)[0][0]) in kept] for k, rows in (rec.get("element_locations") or {}).items()}
+    new = {k: x for k, x in (("processes", procs), ("entities", ents), ("element_locations", {k: r for k, r in els.items() if r}), ("notes", rec.get("notes")),
+                              ("actors", rec.get("actors"))) if x}
+    return {**{k: x for k, x in v.items() if k != "output_recovered"}, **({"output_recovered": new} if new else {})}
+
+
 _WRAPPER = "single_protein_pathwhiz_wrapper"
 
 
 def _merge_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
     """A copy of ``v`` with the rows of ``v["output_recovered"]`` appended where the payload does not already have them."""
-    from t2pw.vision.payload import _row_names, signature
+    from t2pw.vision.payload import _row_names, norm, signature
     w = copy.deepcopy(v)
     rec = w.pop("output_recovered", None) or {}
+    for a in rec.get("actors") or []:  # an actor a PathWhiz identity rule took off a step, back on that one step
+        rows = [r for r in (w.get("processes") or {}).get(a["bucket"]) or [] if isinstance(r, dict) and norm(r.get("name")) == norm(a["step"])]
+        if len(rows) == 1:
+            lst = rows[0].setdefault(a["field"], [])
+            if not any(isinstance(x, dict) and norm(x.get("entity")) == norm(a["actor"]["entity"]) for x in lst):
+                lst.append(copy.deepcopy(a["actor"]))
     for section in ("entities", "processes", "element_locations"):
         for kind, rows in (rec.get(section) or {}).items():
             mine = w.setdefault(section, {}).setdefault(kind, [])
@@ -205,11 +230,15 @@ def _single_proteins(p: Dict[str, Any]) -> None:
 
 
 def _mark_no_database_id(p: Dict[str, Any]) -> None:
-    """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier, so the drawing and the SBML can
-    say so and the SBML writes no identity annotation for it (the row carries none)."""
+    """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier and every nucleic acid that carries no
+    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it."""
     from t2pw.pipeline.entity_identity import has_protein_external_identity
-    for r in (p.get("entities") or {}).get("proteins") or []:
+    ents = p.get("entities") or {}
+    for r in ents.get("proteins") or []:
         if isinstance(r, dict) and not has_protein_external_identity(r):
+            r["no_database_id"] = True
+    for r in ents.get("nucleic_acids") or []:
+        if isinstance(r, dict) and not any(v for k, v in r.items() if k == "mapped_ids" or (k.endswith("_id") and "species" not in k and "taxonomy" not in k)):
             r["no_database_id"] = True
 
 
@@ -343,6 +372,8 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     if fmt not in FORMATS:
         raise ValueError("fmt must be one of %s, got %r" % (", ".join(FORMATS), fmt))
     v = view(big, scope)
+    if scope.paper_only:
+        v = _paper_recovered(v)
     opts, meta = dict(export or {}), dict(meta or {})
     from t2pw.pwml.layout import layout_version
     from t2pw.service.final_payload import final_payload_enabled

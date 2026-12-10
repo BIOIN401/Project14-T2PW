@@ -345,11 +345,21 @@ def _paper_text(run: Path) -> str:
     return ""
 
 
-def _quote(name: str, sentences: List[str]) -> Tuple[str, str]:
-    """(the first sentence of the paper that names ``name`` as a whole token, also by its parenthesised short form; the role
-    word the sentence gives it). The role word counts only when it stands right before the name ("the ECF-type transporter
-    BioY") or introduces a list the name is in ("transporters such as / including ... BioY"); else ''."""
-    forms = [name, re.sub(r"\s*\([^)]*\)", "", name).strip()] + re.findall(r"\(([^)]+)\)", name)
+def _raw_names(row: Any) -> List[str]:
+    """The spellings a row carries besides its name (raw_name, synonyms, aliases), as written."""
+    if not isinstance(row, dict):
+        return []
+    return [str(x) for x in [row.get("raw_name")] + list(row.get("synonyms") or []) + list(row.get("aliases") or []) if isinstance(x, str) and x.strip()]
+
+
+def _quote(name: str, sentences: List[str], also: Tuple[str, ...] = ()) -> Tuple[str, str]:
+    """(the sentence of the paper that names ``name`` as a whole token, also by its parenthesised short form or one of the
+    ``also`` spellings; the role word that sentence gives it). The role word counts only when it stands right before the name
+    ("the ECF-type transporter BioY") or introduces a list the name is in ("transporters such as / including ... BioY"); else ''.
+    The first sentence that gives a role wins (an abbreviation list names it first and says nothing); with none, the first
+    sentence that names it, role ''."""
+    forms = [name, re.sub(r"\s*\([^)]*\)", "", name).strip()] + re.findall(r"\(([^)]+)\)", name) + list(also)
+    first = ("", "")
     for s in sentences:
         for f in dict.fromkeys(forms):
             m = re.search(r"(?<![\w-])" + re.escape(f) + r"(?![\w-])", s) if f else None
@@ -357,8 +367,11 @@ def _quote(name: str, sentences: List[str]) -> Tuple[str, str]:
                 before = s[:m.start()]
                 tie = re.search(_ROLE_WORD.pattern + r"\s*$", before, re.I) or re.search(
                     _ROLE_WORD.pattern + r"\W{0,3}(?:such as|including)\b[^.;]{0,120}$", before, re.I)
-                return s[:400], (tie.group(1).lower() if tie else "")
-    return "", ""
+                if tie:
+                    return s[:400], tie.group(1).lower()
+                first = first if first[0] else (s[:400], "")
+                break
+    return first
 
 
 def recover_for_output(base: Dict[str, Any], run_dir) -> Dict[str, Any]:
@@ -409,6 +422,50 @@ def recover_for_output(base: Dict[str, Any], run_dir) -> Dict[str, Any]:
             erow["output_recovery"] = {"reason": "named by a recovered step", "source": "merged_payload.json / quarantined_proteins"}
             rec["entities"].setdefault(ebucket, []).append(erow)
             have.update(_row_names(erow))
+    unplaced: List[Dict[str, Any]] = []  # actor drops that cannot be put back unambiguously: listed, with the step and why
+    steps: Dict[str, List[Tuple[str, Dict[str, Any]]]] = {}
+    msteps: List[Tuple[str, Dict[str, Any]]] = []
+    for part, into in ((base.get("processes") or {}, steps), (merged.get("processes") or {}, None)):
+        for b in ("reactions", "transports", "interactions"):
+            for r in part.get(b) or []:
+                if isinstance(r, dict):
+                    (msteps if into is None else into.setdefault(norm(r.get("name")), [])).append((b, r))
+    actor_keys = set()
+    for q in base.get("quarantined_proteins") or []:  # a protein with no id taken off a step's actor list beside an identified one
+        if not (isinstance(q, dict) and q.get("action") == "dropped_from_reaction_actor_list"):
+            continue
+        field = (re.search(r"/(enzymes|modifiers|transporters)/", str(q.get("json_pointer") or "")) or [None, "enzymes"])[1]
+        key = (norm(q.get("process")), norm(q.get("name")), field)
+        if key in actor_keys:
+            continue
+        actor_keys.add(key)
+        why = "dropped from the %s of step '%s' (%s)" % (field, q.get("process"), q.get("reason"))
+        mine = steps.get(key[0]) or []
+        if len(mine) != 1:
+            unplaced.append({"name": q.get("name"), "entity_type": "protein", "reason": why + "; the step is not in the output payload", "source": q.get("pass") or "quarantined_proteins"})
+            continue
+        bucket, step = mine[0]
+        ins, outs = (frozenset(norm(x) for x in step.get(k) or []) for k in ("inputs", "outputs"))
+        cand = [m for b2, m in msteps if b2 == bucket and (norm(m.get("name")) == key[0] or (bucket == "reactions" and ins and (
+            frozenset(norm(x) for x in m.get("inputs") or []), frozenset(norm(x) for x in m.get("outputs") or [])) == (ins, outs)))]
+        found = {json.dumps(a, sort_keys=True, ensure_ascii=False): a for m in cand for f in ("enzymes", "modifiers", "transporters")
+                 for a in m.get(f) or [] if isinstance(a, dict) and norm(a.get("protein") or a.get("entity") or a.get("name")) == key[1]}
+        ebucket, erow = (None, None) if key[1] in have else find(str(q.get("name")))
+        if len(found) != 1 or (key[1] not in have and erow is None):
+            unplaced.append({"name": q.get("name"), "entity_type": "protein", "source": q.get("pass") or "quarantined_proteins",
+                             "reason": why + ("; the paper's step row names it %d times differently" % len(found) if len(found) > 1 else
+                                              "; no step row of merged_payload.json carries it" if not found else "; no entity row for it in the run folder")})
+            continue
+        a = next(iter(found.values()))
+        act = {k: v for k, v in a.items() if k not in ("protein", "name")}
+        act.update({"entity": a.get("protein") or a.get("entity") or a.get("name"), "entity_type": "protein"})
+        act.setdefault("role", "catalyst")
+        act["output_recovery"] = {"reason": q.get("reason"), "source": "final_mapped.quarantined_proteins + merged_payload.json"}
+        rec.setdefault("actors", []).append({"bucket": bucket, "step": step.get("name"), "field": field, "actor": act})
+        if erow is not None:
+            erow["output_recovery"] = {"reason": "an actor put back on step '%s'" % step.get("name"), "source": "merged_payload.json / quarantined_proteins"}
+            rec["entities"].setdefault(ebucket, []).append(erow)
+            have.update(_row_names(erow))
     states = {norm(s.get("name")) for s in base.get("biological_states") or [] if isinstance(s, dict)}
     for key, rows in (merged.get("element_locations") or {}).items():
         for lrow in rows if isinstance(rows, list) else []:
@@ -416,11 +473,11 @@ def recover_for_output(base: Dict[str, Any], run_dir) -> Dict[str, Any]:
             if names and norm(names[0]) in {n for lst in rec["entities"].values() for r in lst for n in _row_names(r)} \
                     and sts and all(norm(s) in states for s in sts):
                 rec["element_locations"].setdefault(key, []).append(copy.deepcopy(lrow))
-    if rec["processes"] or rec["entities"]:
+    if rec["processes"] or rec["entities"] or rec.get("actors"):
         out["output_recovered"] = {k: v for k, v in rec.items() if v}
 
     used = {norm(n) for part in (base.get("processes") or {}, rec["processes"]) for k, rows in part.items() if isinstance(rows, list)
-            for r in rows for n in refs("processes." + k, r)[0]}
+            for r in rows for n in refs("processes." + k, r)[0]} | {norm(a["actor"]["entity"]) for a in rec.get("actors") or []}
     for c in (base.get("entities") or {}).get("protein_complexes") or []:
         if isinstance(c, dict):
             used |= {norm(x.get("name") if isinstance(x, dict) else x) for x in c.get("components") or []}
@@ -435,16 +492,28 @@ def recover_for_output(base: Dict[str, Any], run_dir) -> Dict[str, Any]:
             ebucket, erow = find(str(e.get("name") or ""))
             cands.append({"name": e["name"], "entity_type": _KINDS[e["bucket"]], "reason": e["reason"], "source": "pre_export_strict_quarantine",
                           "class": (erow or {}).get("class")})
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z(\[])", _paper_text(run))
+    cands = unplaced + cands  # an actor drop names the step it left, so it wins over the generic "no step" record of the same protein
+    actor_removed: Dict[str, str] = {}  # removed as an actor of a step by a stage outside this output path: say so, not "no step"
+    for e in rer.get("removed_entities") or []:
+        if isinstance(e, dict) and e.get("bucket") in ("enzymes", "modifiers", "transporters") and isinstance(e.get("detail"), dict):
+            for rm in e["detail"].get("actor_removed_from") or []:
+                if isinstance(rm, dict) and rm.get("process_name"):
+                    actor_removed.setdefault(norm(e.get("name")), "removed from step '%s': %s" % (rm["process_name"], str(e.get("reason") or "").replace("_", " ")))
+    text = _paper_text(run)
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z(\[])", text)
     listed: Dict[str, Dict[str, Any]] = {}
     for c in cands:
         n = norm(c["name"])
         if n in used or n in listed:
             continue
         cls = str(c.pop("class", "") or "").strip().lower()
-        quote, word = _quote(c["name"], sentences)
+        if n in actor_removed and not str(c.get("reason") or "").startswith("dropped from the"):
+            c["reason"] = actor_removed[n]
+        quote, word = _quote(c["name"], sentences, tuple(_raw_names(find(c["name"])[1])))
         if quote and not c.get("evidence"):
             c["evidence"] = quote
+        if not c.get("evidence"):
+            c["evidence_note"] = "no sentence of the paper names it under this name" if text else "the paper text is not in the run folder"
         if not c.get("role"):
             if word:
                 c["role"], c["role_source"] = word, "the paper's sentence"
