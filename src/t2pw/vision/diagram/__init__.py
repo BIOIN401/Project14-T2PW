@@ -93,7 +93,7 @@ def drawing_geometry(ir: dict, *, style: str | None = None) -> dict:
     state -> place table), and the palette. The SVG is not changed."""
     chosen, _svg, m, lay = _draw(ir, style)
     g = _R.geometry(m, lay)
-    if getattr(m, "full", None) is not None:  # the view with the regulation links shown (it can hold molecules only a link names)
+    if getattr(m, "full", None) is not None:  # the other view, the toggle's (with the regulation links when they are hidden by default; it can hold molecules only a link names)
         g["full"] = _R.geometry(m.full, m.lay_full)
     place = {s["key"]: s.get("place") or "" for s in ir.get("biological_states", [])}
     for v in [g] + ([g["full"]] if "full" in g else []):
@@ -104,13 +104,17 @@ def drawing_geometry(ir: dict, *, style: str | None = None) -> dict:
 
 
 def diagram_metrics(ir: dict, *, style: str | None = None) -> dict:
-    """Crossings, bends, enzyme links of the default view (plus full_view / hidden_links when regulation is hidden)."""
+    """Crossings, bends, enzyme links of the default view. When the page has a regulation toggle: ``reg_default`` ("shown" up to
+    REG_DEFAULT_MAX links, else "hidden"), ``other_view`` (the numbers of the view the toggle switches to), and, as before when the links
+    are hidden by default, ``full_view`` (that other view, with the links) and ``hidden_links``."""
     style, _, m, lay = _draw(ir, style)
     out = dict(style=style, W=round(lay["W"]), H=round(lay["H"]), **_M.model_metrics(m))
     if getattr(m, "full", None) is not None:
         fm = _M.model_metrics(m.full)
-        out["full_view"] = {k: fm[k] for k in ("crossings", "bends", "enzyme_links_gt200")}
-        out["hidden_links"] = len(m.reg["keys"])
+        other = {k: fm[k] for k in ("crossings", "bends", "enzyme_links_gt200")}
+        out["reg_default"], out["other_view"] = m.reg_default, other
+        if m.reg_default == "hidden":
+            out["full_view"], out["hidden_links"] = other, len(m.reg["keys"])
     return out
 
 

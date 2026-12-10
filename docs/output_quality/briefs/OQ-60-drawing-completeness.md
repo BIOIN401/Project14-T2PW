@@ -80,3 +80,12 @@ Task OQ-70 works on the SBML exporter at the same time. Do not touch `clean_mode
 ## Not yours
 
 Ring layout for cycles (OQ-61). Anything in the payload: if a field you need is missing or wrong, report it.
+
+## Added 2026-12-09 (product owner approved; binding like the rest of this brief)
+
+- Entities in `mentioned_not_placed` are shown with the wording "named by the paper, not assigned to a step"; when
+  an entry carries the role "transporter" the list says "implicated transporters". They are never drawn on a
+  transport or reaction the paper does not attach them to. See the 2026-12-09 additions in the OQ-20 and OQ-50
+  briefs and the live irinotecan run named there.
+- A step or molecule whose place has the basis `pathway` or `not_stated` (OQ-50, addition A) is marked so a reader
+  can tell it from a place the paper states.

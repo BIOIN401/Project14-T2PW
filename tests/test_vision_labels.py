@@ -95,7 +95,9 @@ def test_same_as_chip_needs_the_same_move():
     diff = _tiny(["a side", "b side", "c side"], cp, transports=[("tr_1", "h", "bs_0", "bs_1"), ("tr_2", "h", "bs_1", "bs_2")])
     same = _tiny(["a side", "b side"], cp, transports=[("tr_1", "h", "bs_0", "bs_1"), ("tr_2", "h", "bs_0", "bs_1")])
     assert "same as" not in dg.render_svg(diff) and R.build(diff).dups == []
-    assert R.build(same).dups == [["T1", "T2"]] and "same as T1" in dg.render_svg(same)
+    # OQ-13: the same move stated twice is one drawn step with an "xN in data" note, not two steps with a "same as" chip
+    ms = R.build(same)
+    assert ms.dups == [] and [n.merge_note for n in ms.nodes.values() if n.kind == "junction"] == ["×2 in data"] and "same as" not in dg.render_svg(same)
 
 
 def test_opposite_moves_and_same_place_moves_get_no_boundary_or_chip():

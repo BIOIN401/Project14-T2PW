@@ -122,3 +122,56 @@ one registration line in `src/t2pw/service/final_payload_stages.py`, `tests/test
 ## Not yours
 
 New visual elements (OQ-60). SBML stoichiometry and modifiers (OQ-70).
+
+## Added 2026-12-09 (product owner approved; binding like the rest of this brief)
+
+Evidence for all three points: the live irinotecan run of 2026-12-09 on `oq/integration` @ `04f31ffc`,
+`C:/t/vis-runs/show1209-out/legs/irinotecan/2026-12-09_1224/papers/PMC13246723/strict`, drawn in
+`C:/t/vis-runs/out/oq/show-live-merged/irinotecan/` (kit `checks.json`: 20 `drawing_vs_sbml` errors). Add this run
+to your replay check beside the four study runs.
+
+### A. You are the reader of the pathway default place
+
+Rule 3, step 3 names `pathway_context.default_biological_state`. Task OQ-30 writes that field, and its report says
+no stage reads it today. This task is the reader. In the run above, Stage 1 gave all three reactions no state at
+all; the drawing put them, their enzymes and their products in "blood" (the first state in the list) and the SBML
+put them in "unspecified location": 12 of the 20 errors. The paper describes these steps as hepatic.
+
+- Test both payload shapes: with the field (steps take the pathway place, basis `pathway`, in both outputs) and
+  without it (steps are "location not stated" in both outputs, under one name). Never the first state in the list.
+- A pathway default never overrides a stated state or a place shared by all participants (steps 1 and 2).
+- Show the basis: a step placed by `pathway` or `not_stated` must be told apart from a stated one in the output
+  model, so that OQ-60 and OQ-70 can mark it.
+
+### B. One node per entity per place, whatever its roles
+
+In the same picture Cytochrome P450 3A4, Cytochrome P450 3A5 and UDP-glucuronosyltransferase 1-1 are each drawn
+twice in one place: once as the catalyst of a step and once as the target of an inhibition link. A reader takes
+them for two proteins.
+
+- An entity that catalyses a step and is also an endpoint of a regulation or interaction link is ONE node in that
+  place; the link ends on the catalyst node. The same for a regulator that is also a substrate or product of the
+  step it regulates (OQ-13 review 2, last nit: OQ-13 always makes a per-step copy of a regulator).
+- A separate copy of a regulator is made only when the entity is not otherwise drawn in that place.
+- The SBML follows: one species per entity per place, and the modifier reference points at it. The kit check
+  `drawing_vs_sbml` must not report "drawn but has no SBML species" for an interaction endpoint: 6 of the 20
+  errors above are of that kind; find out which entities they are and fix the cause, or report exactly why not.
+- Boundary extended for this to the places in `render.py` that create a node for an interaction endpoint or a
+  regulator (`add_regulators` and the interaction endpoint code near it).
+
+### C. What counts as a default place (rulings of the OQ-12 review; read `docs/output_quality/results/OQ-12.md`,
+section "For OQ-50, OQ-60, OQ-70", on the OQ-12 branch if it is not merged yet)
+
+- A location is a default when the row field `subcellular_location_is_default` is true, OR the state name is
+  exactly `__auto_state__`, OR (older saved runs) the location is "cell" and the lineage includes `audit_repair`.
+  The run above has such a row: `__auto_state__` with location "cell".
+- Never treat a state as a default because its name starts with `AutoState_`: the gap resolver creates
+  database-grounded states with such names (the run above has two, for the endoplasmic reticulum). Do not reuse
+  `final_payload_merge.is_placeholder` for this.
+- The state merge (`final_payload_merge._merge_states`) and `final_payload_compartments` must treat a marked row
+  like a placeholder; they do not today. The merge keys a state with no location by its name: re-check which
+  tissue-only states merge once "cell" is no longer written on them.
+- The marker means "not stated by the paper", not "the value is cell". The row field `place_from_state_name`
+  (OQ-12) says a place was taken from the state name.
+- Open nit carried from OQ-11: `_hmdb_variants` (`src/t2pw/pwml/name_index.py:36-46`) assumes an "HMDB" prefix.
+  If your shared identity rule compares HMDB ids, handle an id without the prefix or report it.

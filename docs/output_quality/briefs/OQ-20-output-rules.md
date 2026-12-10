@@ -93,3 +93,21 @@ the wrapper rule only), `src/t2pw/clean_model/builder.py` (the same wrapper and 
 ## Not yours
 
 How things are placed or merged (OQ-50). How the new items look (OQ-60, OQ-70).
+
+## Added 2026-12-09 (product owner approved; binding like the rest of this brief)
+
+Evidence: the live irinotecan run of 2026-12-09 on `oq/integration` @ `04f31ffc`,
+`C:/t/vis-runs/show1209-out/legs/irinotecan/2026-12-09_1224/papers/PMC13246723/strict`. Add it to your replay check.
+
+- **A second removal path.** In that run Stage 1 names 12 proteins and attaches the six transporters
+  (P-glycoprotein, BCRP, MRP2, OATP1B1, OATP1B3, OATP2B1) to no transport. They are not removed by
+  `drop_process_orphan_proteins` alone: `removed_entity_report.json` lists them at stage
+  `pre_export_strict_quarantine` with reason `degree_zero_after_quarantine`. Item 3 must hold for every path that
+  removes an unconnected named protein: trace both, and make each one feed `mentioned_not_placed` for the output
+  path. PWML export stays byte-identical.
+- **Product owner direction on such proteins:** they are shown as implicated, that is named by the paper and
+  assigned to no step. The pipeline never attaches one to a transport or reaction the paper does not attach it to
+  (the paper only says these six are "implicated"). Each `mentioned_not_placed` entry therefore carries, beside its
+  evidence quote, the entity kind and the role word the paper uses when it gives one ("transporter"), so that OQ-60
+  can list transporters as "implicated transporters" and not as a bare name.
+- Check, on that run: all six are in `mentioned_not_placed` with a quote; none is on a transport.

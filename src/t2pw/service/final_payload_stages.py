@@ -32,6 +32,25 @@ In the live pipeline the stages run only when ``T2PW_FINAL_PAYLOAD`` is on (the 
 before the hook when it is off. ``apply_output_stages`` itself (replay, kit) checks only ``T2PW_OUTPUT_STAGES``. The stage reports
 are the report's ``output_stages`` section; a live run writes it to ``final_payload_fill_report.json`` when it is non-empty.
 
+LLM choice, in one rule: ``chat_fn`` None means the real client; a stage may ask a model only when ``ctx["offline"]`` is False AND
+``final_payload_compartments._llm_gate(ctx["state"], ctx["chat_fn"], ctx["fetcher"])`` returns None. Network availability is the
+fetcher's business (a refusal or None = cache only), not ``offline``'s.
+
+What a stage author must know that the ctx does not say:
+
+* The pre-freeze resolver runs AFTER the stages (``final_payload.prefreeze_with_final_fill``) and renames compound rows. If it
+  refuses (``PrefreezeResolutionError``), ALL stages' changes for the pathway are rolled back together (the fill, merge, compartments
+  and locations are kept), the resolver is retried once, and the only trace is ``output_stages_rolled_back_after_resolver_error`` in the
+  report. A stage's own offline tests that call ``apply_output_stages`` directly never see this: also test the stage through
+  ``prefreeze_with_final_fill`` with a resolver that refuses your rows.
+* Live, a stage sees the payload BEFORE the resolver. A replay of a saved ``final_mapped.json`` sees it AFTER the resolver (canonical
+  names, ``raw_name``, ``synonyms``) and, for any run made after the stage existed, after an earlier run of the stage itself. So match
+  on identifiers and synonyms, never on the raw name alone, and be idempotent on your own output.
+* Tests register a stage with ``monkeypatch.setattr(final_payload_stages, "STAGES", [...])`` (``_run`` reads the module global at call
+  time), never with ``STAGES.append`` or ``STAGES[:] = ...``, which leak into every later test in the process. Once a stage is
+  registered at import, every existing test that reaches ``maybe_apply_final_id_fill`` runs it with ``cache=None``, i.e. the on-disk
+  ``<tree>/clean_model_cache``.
+
 Fail open per stage: the payload is copied before each stage; a raising stage is rolled back, reported as
 ``{"error": "<type>: <message>"}``, and the next stage still runs. ``T2PW_OUTPUT_STAGES`` unset or empty is on; ``0``,
 ``false``, ``no``, ``off`` turns it off (returns ``{}``, payload untouched).
