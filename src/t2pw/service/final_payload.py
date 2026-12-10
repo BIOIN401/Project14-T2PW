@@ -197,7 +197,7 @@ def _plan(payload: Dict[str, Any], items: List[Dict[str, Any]], report: Dict[str
         if isinstance(r, dict):
             crow.setdefault(r.get("name"), []).append(r)
     refused_row = {("compound", i["entity"]) for i in items if i.get("kind") == "compound" and i.get("field") == "chebi_id"
-                   and (i.get("prov") or {}).get("match_type") == "exact_synonym"
+                   and str((i.get("prov") or {}).get("match_type") or "").startswith("exact_synonym")  # also "exact_synonym+charged_form"
                    and len(crow.get(i["entity"]) or []) == 1 and honoured_refused_ids(crow[i["entity"]][0])}
     for key, its in groups.items():
         kind, name, fld = key
