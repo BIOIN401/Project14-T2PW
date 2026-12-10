@@ -103,7 +103,7 @@ def _carried_names(row: dict) -> List[str]:
     out = [row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
     enr = _dict(row.get("enrichment"))
     comp = _dict(enr.get("compound"))
-    out += [comp.get("primary_name"), *_list(comp.get("synonyms"))]
+    out += [comp.get("primary_name"), *_list(comp.get("synonyms")), _dict(row.get("mapping_meta")).get("resolved_name")]
     uni = _dict(_dict(enr.get("protein")).get("uniprot"))
     out += [uni.get("recommended_name"), *_list(uni.get("alternative_names")), *_list(uni.get("gene_names"))]
     return [x for x in out if isinstance(x, str) and x.strip()]
@@ -233,7 +233,84 @@ def _svg_views(svg: str):
         root = ET.fromstring(svg)
     except ET.ParseError:
         return None, None
-    return root, SC.view_of(root, "view-full") or SC.view_of(root, "view-core")
+    full, core = SC.view_of(root, "view-full"), SC.view_of(root, "view-core")
+    if full is None or core is None:
+        return root, core if core is not None else full
+    # two views (regulation toggle): the one that draws the regulation links is the complete one; the other hides them (OQ-13, data-reg-default)
+    return root, core if root.get("data-reg-default") == "shown" else full
+
+
+def _step_participants(kept: dict, dm: dict, rep: dict) -> List[Dict[str, str]]:
+    """Every name a payload step states (reaction: inputs, outputs, enzymes and ALL modifiers; transport: cargo and transporters) is on the matching
+    drawing-model step, or in a drawing-model interaction, or in the report's named not-drawn list. The renderer's own report is not trusted:
+    the base renderer drops an activator or inhibitor modifier and counts it nowhere."""
+    C, out = "model_vs_drawing", []
+    drawn = _drawn_entities(dm, kept)
+    by_name: Dict[str, set] = defaultdict(set)
+    for e, v in drawn.items():
+        for n in v["names"] | {v["own"]}:
+            by_name[n].add(e)
+    in_interaction = {_ref(x) for p in dm["processes"]["interactions"] for x in (p["left"], p["right"])}
+    named = [x for x in _list(rep.get("modifiers_not_drawn")) if isinstance(x, dict)]  # OQ-13: {name, role, reaction, reaction_payload_index, reason}
+    skip_actor = {_k(x.get("name")) for x in _list(rep.get("actors_not_proteins")) if isinstance(x, dict)} \
+        | {_k(x.get("transporter")) for x in _list(rep.get("withheld_transporters")) if isinstance(x, dict)}
+    withheld_t = {x.get("payload_index") for x in _list(rep.get("withheld_transports")) if isinstance(x, dict)}
+    rx = {p.get("payload_index"): p for p in dm["processes"]["reactions"]}
+    tr = {p.get("payload_index"): p for p in dm["processes"]["transports"]}
+
+    def refs(items: Any) -> set:
+        return {_ref(x) for x in items}
+
+    def missing(name: str, drawn_refs: set) -> bool:
+        ents = by_name.get(_k(name), set())
+        return not (ents & drawn_refs)
+
+    for i, raw in enumerate(_procs(kept, "reactions")):
+        p = rx.get(i)
+        if p is None or not isinstance(raw, dict):
+            continue  # a step the drawing model lacks is counted by the process-count line
+        label = "reaction #%d %r" % (i, _c(raw.get("name")))
+        for side, f in (("left", "inputs"), ("right", "outputs")):
+            for n in _participants(raw.get(f)):
+                if missing(n, refs(p[side])):
+                    out.append(_f(C, "error", label, "%s %r is not on the %s of the drawn step" % ("input" if side == "left" else "output", n, "substrate side" if side == "left" else "product side")))
+        for a in _list(raw.get("enzymes")):
+            n = _actor(a)[0]
+            if n and _k(n) not in skip_actor and missing(n, refs(p.get("enzymes", []))):
+                out.append(_f(C, "error", label, "enzyme %r is not on the drawn step" % n))
+        for m in _list(raw.get("modifiers")):
+            if not isinstance(m, dict):
+                continue
+            n, _hint, role = _actor(m)
+            if not n:
+                continue
+            if role in ("catalyst", "enzyme"):
+                if _k(n) not in skip_actor and missing(n, refs(p.get("enzymes", []))):
+                    out.append(_f(C, "error", label, "%s modifier %r is not on the drawn step" % (role, n)))
+                continue
+            role = role or "modifier"
+            if not missing(n, refs(p.get("regulators", []))) or by_name.get(_k(n), set()) & in_interaction:
+                continue  # drawn on the step (OQ-13), or drawn as a regulation link of its own
+            hit = next((x for x in named if _k(x.get("name")) == _k(n) and (x.get("reaction_payload_index") == i or x.get("reaction") == p.get("name"))), None)
+            if hit:
+                out.append(_f(C, "warning", label, "%s %r is not drawn, named in the drawing report: %s" % (role, n, hit.get("reason") or "no reason given")))
+            else:
+                out.append(_f(C, "error", label, "%s %r is stated on the step but is in no drawn step, no regulation link and no named not-drawn list" % (role, n)))
+    for j, raw in enumerate(_procs(kept, "transports")):
+        p = tr.get(j)
+        if p is None or j in withheld_t or not isinstance(raw, dict):
+            continue
+        label = "transport #%d %r" % (j, _c(raw.get("name")))
+        items = [x for x in _list(raw.get("transport_elements")) if isinstance(x, dict)]
+        cargo = [_c(x.get("element") or x.get("cargo") or x.get("name")) for x in items] or [_c(raw.get("cargo") or raw.get("cargo_complex"))]
+        for n in [c for c in cargo if c]:
+            if missing(n, refs(p.get("transport_elements", []))):
+                out.append(_f(C, "error", label, "cargo %r is not on the drawn step" % n))
+        for a in _list(raw.get("transporters")):
+            n = _actor(a)[0]
+            if n and _k(n) not in skip_actor and missing(n, refs(p.get("transporters", []))):
+                out.append(_f(C, "error", label, "transporter %r is not on the drawn step" % n))
+    return out
 
 
 def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, svgs: Dict[str, str]) -> List[Dict[str, str]]:
@@ -255,8 +332,9 @@ def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, s
         out.append(_f(C, "error", "drawing model", "%s %r not drawn as a %s: it resolves to a %s" % (w.get("role"), w.get("name"), w.get("role"), w.get("entity_type"))))
     for w in _list(rep.get("interactions_skipped")):
         out.append(_f(C, "error", "drawing model", "interaction %r (payload %s) not drawn: an end is not an entity" % (w.get("name"), w.get("payload_index"))))
-    if rep.get("modifiers_not_drawn"):
+    if isinstance(rep.get("modifiers_not_drawn"), int) and rep["modifiers_not_drawn"]:  # the base renderer counts them; OQ-13 names them (checked per step below)
         out.append(_f(C, "error", "drawing model", "%d modifier(s) with a role other than catalyst or enzyme are not drawn" % rep["modifiers_not_drawn"]))
+    out += _step_participants(kept, dm, rep)
     for w in _list(rep.get("unresolved_names")):
         out.append(_f(C, "warning", "drawing model", "%s name %r is no entity row: drawn as a new compound under the written name" % (w.get("role"), w.get("name"))))
     for n in sorted(set(_list(rep.get("states_defaulted")))):
@@ -269,7 +347,7 @@ def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, s
     ents = _ent(dm)
     used: set = set()
     for p in dm["processes"]["reactions"]:
-        used.update(_ref(x) for x in p["left"] + p["right"] + p.get("enzymes", []))
+        used.update(_ref(x) for x in p["left"] + p["right"] + p.get("enzymes", []) + p.get("regulators", []))
     for p in dm["processes"]["transports"]:
         used.update(_ref(x) for x in p.get("transport_elements", []) + p.get("transporters", []))
     for p in dm["processes"]["interactions"]:
@@ -385,11 +463,13 @@ def _drawing_steps(geometry: dict) -> List[dict]:
     geometry's nodes and edges (role from the edge kind)."""
     nodes = geometry["nodes"]
     place = lambda n: _node_place(geometry, n)  # noqa: E731
-    steps = {n["i"]: {"label": n["label"], "kind": n["jkind"], "idx": [m["payload_index"] for m in n["members"]] if n["jkind"] == "reaction" else [n.get("payload_index")],
-                      "parts": defaultdict(set), "names": {}} for n in nodes if n["kind"] == "junction"}
+    steps = {n["i"]: {"label": n["label"], "kind": n["jkind"], "idx": [m["payload_index"] for m in n["members"]] if n["jkind"] == "reaction" or n.get("members")  # (OQ-13: identical transports drawn once list each)
+                      else [n.get("payload_index")], "parts": defaultdict(set), "names": {}} for n in nodes if n["kind"] == "junction"}
     for e in geometry["edges"]:
         a, b, k = nodes[e["a"]], nodes[e["b"]], e["kind"]
-        if k in ("sub", "xin", "cat") and e["b"] in steps:
+        if k in ("act", "inh", "assoc") and e["b"] in steps and steps[e["b"]]["kind"] == "reaction":  # OQ-13: a regulator stated on a step (the base renderer links entities only)
+            role, mol, j = "regulator", a, e["b"]
+        elif k in ("sub", "xin", "cat") and e["b"] in steps:
             role, mol, j = ("substrate" if k != "cat" else "catalyst" if steps[e["b"]]["kind"] == "reaction" else "transporter"), a, e["b"]
         elif k in ("prod", "xout") and e["a"] in steps:
             role, mol, j = "product", b, e["a"]
@@ -542,7 +622,7 @@ def names(kept: dict, sbml: Optional[str] = None) -> List[Dict[str, str]]:
             if not nm or not raw or _k(nm) == _k(raw) or _k(nm) in {_k(x) for x in _carried_names(row)}:
                 continue
             out.append(_f(C, "error", "%s row %d" % (et.replace("_", " "), i),
-                          "displayed name %r is not the paper's name %r and not a name or synonym of its mapped record (%s)" % (
+                          "displayed name %r is a database name, not the paper's name %r, and not a name or synonym its mapped record carries (%s)" % (
                               nm, raw, ", ".join(sorted(map(repr, set(_carried_names(row)))))[:160] or "no names carried")))
     if sbml:
         row_names = {_k(x) for b, _ in BUCKETS for r in _rows(kept, b) for x in [r.get("name")]}
@@ -570,6 +650,7 @@ def _osa(a: str, b: str) -> int:
 
 
 _STEREO = re.compile(r"^(?:[a-z]{1,2}|\d+[a-z]?|[a-z]-\d+)-")
+_MULT = re.compile(r"mono|di|tri|tetra|penta|hexa")
 
 
 def _near_dup(a: str, b: str) -> bool:
@@ -577,6 +658,8 @@ def _near_dup(a: str, b: str) -> bool:
     if ka == kb or min(len(ka), len(kb)) < 6 or re.findall(r"\d+", a) != re.findall(r"\d+", b):
         return False
     if _STEREO.sub("", a.casefold()) == _STEREO.sub("", b.casefold()):  # L-ornithine / D-ornithine are two molecules
+        return False
+    if _MULT.sub("#", ka) == _MULT.sub("#", kb):  # adenosine diphosphate / triphosphate: the count of groups is the difference
         return False
     return _osa(ka, kb) <= (1 if min(len(ka), len(kb)) < 12 else 2)
 
@@ -601,8 +684,48 @@ def _libsbml(sbml: str) -> Tuple[Optional[int], str]:
     return r["n_errors"], "; ".join("%s: %s" % (e["id"], " ".join(e["msg"].split())[:120]) for e in r["errors"][:3])
 
 
-def _place_basis(state: dict, place: str) -> str:
-    """How a state's place label is backed: stated | db | default | unsupported (added by the audit, no quote names it, not marked a default)."""
+def _sbml_structure(sbml: str) -> List[str]:
+    """PLAN 8.8, the second reader: an ElementTree read (no libsbml) of the references libsbml would reject. Empty and unique ids, a species in a
+    compartment that does not exist, a reaction that names a species that does not exist. Independent of libsbml, so a missing libsbml is never
+    read as '0 errors' (the summary then says 'not validated' and shows these)."""
+    try:
+        root = ET.fromstring(sbml.encode("utf-8") if isinstance(sbml, str) else sbml)
+    except ET.ParseError as e:
+        return ["not well-formed XML: %s" % e]
+    core = root.tag[:root.tag.index("}") + 1] if root.tag.startswith("{") else ""
+    model = root.find(core + "model")
+    if model is None:
+        return ["no model element"]
+    probs: List[str] = []
+    ids: Dict[str, str] = {}
+    for tag in ("compartment", "species", "reaction"):
+        for x in model.iter(core + tag):
+            i = x.get("id")
+            if not i:
+                probs.append("a %s has no id" % tag)
+            elif i in ids:
+                probs.append("id %r is used twice (%s, %s)" % (i, ids[i], tag))
+            else:
+                ids[i] = tag
+    comps = {i for i, t in ids.items() if t == "compartment"}
+    species = {i for i, t in ids.items() if t == "species"}
+    probs += ["species %r is in compartment %r, which does not exist" % (s.get("id"), s.get("compartment")) for s in model.iter(core + "species") if s.get("compartment") not in comps]
+    for r in model.iter(core + "reaction"):
+        for x in list(r.iter(core + "speciesReference")) + list(r.iter(core + "modifierSpeciesReference")):
+            if x.get("species") not in species:
+                probs.append("reaction %r refers to species %r, which does not exist" % (r.get("id"), x.get("species")))
+    return probs
+
+
+def _mentions(text: str, term: Any) -> bool:
+    """The text (lower case) names the term as a whole word or phrase."""
+    t = _c(term).casefold()
+    return bool(t) and t not in ("cell", "whole cell") and re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(t), text) is not None
+
+
+def _place_basis(state: dict, place: str, pool: str = "") -> str:
+    """How a state's place label is backed: stated | db | default | unsupported (added by the audit; no quote of its own, no other state's or
+    location's evidence and not the paper's text (``pool``, lower case) names it; not marked a default)."""
     lin = [x for x in _list(state.get("provenance_lineage")) if isinstance(x, dict)]
     if any(("default" in str(k).lower() and v) or (isinstance(v, str) and "default" in v.lower() and k in ("origin", "basis", "location_basis", "place_basis"))
            for x in [state, *lin] for k, v in x.items()):
@@ -613,10 +736,25 @@ def _place_basis(state: dict, place: str) -> str:
         return "stated"
     ev = _k(state.get("evidence"))
     parts = [state.get("subcellular_location"), state.get("tissue"), state.get("cell_type"), place]
-    return "stated" if any(_k(p) and _k(p) not in ("cell", "wholecell") and _k(p) in ev for p in parts) else "unsupported"
+    if any(_k(p) and _k(p) not in ("cell", "wholecell") and _k(p) in ev for p in parts) or any(_mentions(pool, p) for p in parts):
+        return "stated"
+    return "unsupported"
 
 
-def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None) -> List[Dict[str, str]]:
+def _carried(made: set, moves: set) -> set:
+    """The places a molecule is available: where a reaction makes it, and every place a transport brings it to from a place it is available in."""
+    have = set(made)
+    grew = True
+    while grew:
+        grew = False
+        for a, b in moves:
+            if a in have and b not in have:
+                have.add(b)
+                grew = True
+    return have
+
+
+def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None, paper_text: Optional[str] = None) -> List[Dict[str, str]]:
     """Duplicates, transports, place gaps, place labels, near-duplicate names, SBML validity, stoichiometry and balance."""
     from t2pw.vision.drawing_model import from_payload
     out: List[Dict[str, str]] = []
@@ -653,8 +791,14 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
     if sbml:
         sf = sbml_facts(sbml)
         sp_names = sorted({s["name"] for s in sf["species"].values() if s["kind"] in ("compound", "undeclared")})
+    ids_of: Dict[str, set] = defaultdict(set)  # two names whose rows carry different ChEBI ids are two molecules, not one written twice
+    for r in _rows(kept, "compounds"):
+        ids_of[_k(r.get("name"))] |= _row_chebi(r)
     for where, pool in (("entities", comp_names), ("sbml species", sp_names)):
         for a, b in combinations(pool, 2):
+            ia, ib = ids_of.get(_k(a), set()), ids_of.get(_k(b), set())
+            if ia and ib and not ia & ib:
+                continue
             if _near_dup(a, b):
                 out.append(_f("invariants:near_duplicate_names", "warning", where, "%r and %r differ by one or two letters: one molecule written two ways?" % (a, b)))
     # no two steps with the same participants on each side in the same place
@@ -696,7 +840,7 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
         if not s["trn"]:
             out.append(_f("invariants:transport_without_transporter", "warning", "transport #%s %r" % (s["idx"], s["name"]), "no transporter is attached"))
     # no molecule made in one place and used in another with no transport between them
-    made, used = defaultdict(set), defaultdict(set)
+    made, used, moves = defaultdict(set), defaultdict(set), defaultdict(set)
     where_name: Dict[Tuple[str, Any], str] = {}
     for s in steps:
         if s["kind"] == "reaction":
@@ -707,27 +851,34 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
             where_name.update({(e, s["ck"]): s["place"] for e in s["left"] + s["right"]})
         else:
             for m in s["moves"]:  # a transport is the movement itself: its source is where the molecule already is, not a use
-                made[m["ent"]].add(m["to"])
+                moves[m["ent"]].add((m["from"], m["to"]))
                 where_name[(m["ent"], m["from"])], where_name[(m["ent"], m["to"])] = m["from_name"], m["to_name"]
-    for e in sorted(set(made) & set(used)):
+    for e in sorted(set(made) & set(used)):  # only a molecule a reaction makes can be missing from a place
         if _is_cur(ents.get(e, {})):
             continue
         sources = {c for c in made[e] if not _unplaced(c)}
-        for c in sorted((c for c in used[e] if c not in made[e] and not _unplaced(c)), key=str):
+        have = _carried(made[e], moves[e])
+        for c in sorted((c for c in used[e] if c not in have and not _unplaced(c)), key=str):
             if sources:
                 out.append(_f("invariants:place_gap", "error", "molecule " + nm(e), "used in %r but made only in %s, and no transport brings it" % (
                     where_name[(e, c)], " and ".join(sorted(repr(where_name[(e, x)]) for x in sources)))))
     # every place label is stated, database-backed or marked as a default
     raw_states = [s_ for s_ in _list(kept.get("biological_states")) if isinstance(s_, dict)]  # dm's states are these, in order
+    el = _dict(kept.get("element_locations"))
+    pool = " ".join([_c(x.get("evidence")) for x in raw_states] + [_c(x.get("evidence")) for v in el.values() for x in _list(v) if isinstance(x, dict)]
+                    + [_c(paper_text)]).casefold()
     for s_, d_ in zip(raw_states, dm.get("biological_states", [])):
         place = st.get(d_["key"], {}).get("name", "")
-        if place and place != "location unknown" and _place_basis(s_, place) == "unsupported":
+        if place and place != "location unknown" and _place_basis(s_, place, pool) == "unsupported":
             out.append(_f("invariants:place_label", "error", "state %r" % _c(s_.get("name")), "place %r is not stated in the data, not database-backed and not marked as a default" % place))
     if sbml:
         sf = sbml_facts(sbml)
+        probs = _sbml_structure(sbml)
+        if probs:
+            out.append(_f("invariants:sbml_structure", "error", "sbml", "%d reference problems (second reader): %s" % (len(probs), "; ".join(probs[:3]))))
         n_err, why = _libsbml(sbml)
         if n_err is None:
-            out.append(_f("invariants:sbml_valid", "info", "sbml", why))
+            out.append(_f("invariants:sbml_valid", "info", "sbml", why + ": the SBML is NOT validated (second reader: %d problems)" % len(probs)))
         elif n_err:
             out.append(_f("invariants:sbml_valid", "error", "sbml", "libsbml reports %d errors: %s" % (n_err, why)))
         if sf["has_layout"]:
@@ -747,17 +898,28 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
             out.append(_f("invariants:stoichiometry_not_stated", "info", "sbml", "stoichiometry is stated for %d of %d participant references" % (sum(1 for _, s in refs if s), len(refs))))
         # molecule produced and used in different compartments in the SBML itself
         sp = sf["species"]
-        made2, used2 = defaultdict(set), defaultdict(set)
+        made2, used2, moves2 = defaultdict(set), defaultdict(set), defaultdict(set)
         drawn = _drawn_entities(dm, kept)
+        ent_of = lambda sid: _species_entity(sp[sid]["name"], sp[sid]["kind"], drawn) or sp[sid]["name"]  # noqa: E731
         for r in sf["reactions"]:
-            for items, tab in ((r["reactants"] if r["kind"] != "transport" else [], used2), (r["products"], made2)):
+            if r["kind"] == "transport":  # the movement itself: from the reactant's compartment to the product's, not a use
+                src = defaultdict(set)
+                for sid, _ in r["reactants"]:
+                    if sid in sp:
+                        src[ent_of(sid)].add(sp[sid]["comp"])
+                for sid, _ in r["products"]:
+                    if sid in sp:
+                        moves2[ent_of(sid)] |= {(a, sp[sid]["comp"]) for a in src.get(ent_of(sid), ())}
+                continue
+            for items, tab in ((r["reactants"], used2), (r["products"], made2)):
                 for sid, _ in items:
                     if sid in sp:
-                        tab[_species_entity(sp[sid]["name"], sp[sid]["kind"], drawn) or sp[sid]["name"]].add(sp[sid]["comp"])
+                        tab[ent_of(sid)].add(sp[sid]["comp"])
         for e in sorted(set(made2) & set(used2)):
             if _is_cur(ents.get(e, {})):
                 continue
-            for c in sorted(used2[e] - made2[e]):
+            have2 = _carried(made2[e], moves2[e])
+            for c in sorted(used2[e] - have2):
                 if made2[e] - {"unspecified location"} and c != "unspecified location":
                     detail = "used in %r but made only in %s, and no transport brings it" % (c, " and ".join(sorted(repr(x) for x in made2[e] if x != "unspecified location")))
                     if not any(f_["where"] == "molecule " + nm(e) and f_["detail"] == detail for f_ in out):  # the model-level finding above already says it
@@ -820,6 +982,11 @@ def _name_variants(s: Any) -> set:
     return {x for x in out if x}
 
 
+def _as_list(v: Any) -> list:
+    """A reference field that may be one string or a list (a string is one item, never read character by character)."""
+    return [v] if isinstance(v, str) else [x for x in v if isinstance(x, str)] if isinstance(v, (list, tuple)) else []
+
+
 class _Mols:
     """Reference molecules: identified by ChEBI id first, then by the folded name or an `aka`."""
 
@@ -827,7 +994,7 @@ class _Mols:
         self.m: List[dict] = []
         for x in molecules:
             if isinstance(x, dict) and x.get("name"):
-                self.add(x["name"], x.get("chebi") or [], x.get("aka") or [])
+                self.add(x["name"], _as_list(x.get("chebi")), _as_list(x.get("aka")))
 
     def find(self, names_: Iterable[str], chebi: Iterable[str] = ()) -> Optional[int]:
         ch = {_chebi(c) for c in chebi} - {""}
@@ -878,7 +1045,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             ix["in"].add(mols.add(n))
             ix["out"].add(mols.add(n))
         for field, sidekey in (("in", "cin"), ("out", "cout")):
-            ix[sidekey] |= {mols.add(e["name"], [e["chebi"]] if e.get("chebi") else []) for e in _list(comp.get(field)) if isinstance(e, dict) and e.get("name")}
+            ix[sidekey] |= {mols.add(e["name"], _as_list(e.get("chebi"))) for e in _list(comp.get(field)) if isinstance(e, dict) and e.get("name")}
         stated_ix.append(ix)
 
     def mol_of(ent: str) -> Any:
@@ -919,14 +1086,14 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         got = [n for n in ref_n if any(_name_variants(n) & v for v in pay_keys.values())]
         ref_keys = {n: _name_variants(n) for n in ref_n}
         t1[cat] = {"total": len(ref_n), "found": len(got), "recall_pct": _ratio(len(got), len(ref_n)), "missing": sorted(set(ref_n) - set(got)),
-                   "wrong": sorted(ents[e]["name"] for e, v in pay_keys.items() if not any(v & rk for rk in ref_keys.values())) if ref_n else []}
+                   "wrong": sorted(ents[e]["name"] for e, v in pay_keys.items() if not any(v & rk for rk in ref_keys.values()))}  # a reference that lists none makes every one wrong
     rp = _dict(reference.get("pathway_place"))
     ref_places = sorted({_c(_dict(s.get("stated")).get("place")) for s in rsteps if _c(_dict(s.get("stated")).get("place"))}
                         | ({_c(rp.get("value"))} if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else set()))
     pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location unknown"})
     got_pl = [r for r in ref_places if any(_place_eq(r, p) for p in pay_places)]
     t1["places"] = {"total": len(ref_places), "found": len(got_pl), "recall_pct": _ratio(len(got_pl), len(ref_places)), "missing": sorted(set(ref_places) - set(got_pl)),
-                    "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places)) if ref_places else []}
+                    "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places))}
     regs = [r for r in _list(reference.get("regulation")) if isinstance(r, dict)]
     pregs = []
     for it in dm["processes"]["interactions"]:
@@ -944,27 +1111,39 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
                 break
     t1["regulation"] = {"total": len(regs), "found": len(got_rg), "recall_pct": _ratio(len(got_rg), len(regs)),
                         "missing": sorted("%s -> %s" % (r.get("regulator"), r.get("target")) for r in regs if r not in got_rg),
-                        "wrong": sorted(p["label"] for i, p in enumerate(pregs) if i not in hit) if regs else [], "effect_wrong": sorted(eff_wrong)}
+                        "wrong": sorted(p["label"] for i, p in enumerate(pregs) if i not in hit), "effect_wrong": sorted(eff_wrong)}
 
     # ---- tier 2: completion, per reference step
     out_steps, wrongly = [], []
-    rank = {"equals": 0, "not_anchored": 1, "partial": 2, "wrong": 3, "missing": 4}
+    # Statuses, best first. equals: the reference equation (a generic record: the stated molecules plus the concrete ones it adds). not_anchored: the step
+    # adds nothing and says so (reaction ``completion.source`` "none"), or the reference has no usable completion for it. incomplete: the step adds nothing,
+    # does not say so, and the reference has a completion. partial: adds some of the right ones. wrong: adds a participant neither stated nor in the record.
+    rank = {"equals": 0, "not_anchored": 1, "partial": 2, "incomplete": 3, "wrong": 4, "missing": 5}
+    rx_rows = _procs(payload, "reactions")
+
+    def says_not_anchored(p: dict) -> bool:
+        row = rx_rows[p["idx"]] if p["kind"] == "reaction" and isinstance(p["idx"], int) and p["idx"] < len(rx_rows) else {}
+        c = _dict(row).get("completion")
+        return isinstance(c, dict) and re.sub(r"[\s_-]+", "", str(c.get("source", "")).casefold()) in ("none", "notanchored")
+
     for n_, (s, ix) in enumerate(zip(rsteps, stated_ix)):
         sid = s.get("id") or "step %d" % (n_ + 1)
         stated, complete = ix["in"] | ix["out"], ix["cin"] | ix["cout"]
-        has_complete = bool(complete) and not str(_dict(s.get("complete")).get("source", "")).startswith("unverified")
+        source = str(_dict(s.get("complete")).get("source") or "")
+        usable = bool(complete) and not source.casefold().startswith("unverified")
+        generic = "generic" in source.casefold()  # a generic record lists only the concrete molecules it adds (OQ-00b brief), not the stated ones
         cands = [p for p in psteps if p["kind"] == ("transport" if s.get("kind") == "transport" else "reaction")
                  and (p["left"] | p["right"]) & ix["in"] and (p["left"] | p["right"]) & ix["out"]]
         results = []
         for p in cands:
             pm = p["left"] | p["right"]
             extras = sorted(name_of(m) for m in pm - stated - complete)
-            if (has_complete and p["left"] == ix["cin"] and p["right"] == ix["cout"]) or (not has_complete and pm == stated):
+            if usable and ((generic and pm == stated | complete) or (not generic and p["left"] == ix["cin"] and p["right"] == ix["cout"])) or (not usable and pm == stated):
                 status = "equals"
-            elif pm <= stated:
-                status = "not_anchored"
             elif extras:
                 status = "wrong"
+            elif pm <= stated:
+                status = "not_anchored" if (not usable or says_not_anchored(p)) else "incomplete"
             else:
                 status = "partial"
             results.append({"payload_step": "#%s %s" % (p["idx"], p["name"]), "status": status, "added_wrong": extras})
@@ -1004,7 +1183,7 @@ def load_reference(tree: Any, slug: str) -> Optional[dict]:
 # ------------------------------------------------------------------------------------------------------------------ run_all
 
 def run_all(payload: dict, kept: Optional[dict], dm: dict, rep: dict, svgs: Dict[str, str], geometry: Optional[dict], sbml: Optional[str],
-            reference: Optional[dict] = None) -> Dict[str, Any]:
+            reference: Optional[dict] = None, paper_text: Optional[str] = None) -> Dict[str, Any]:
     """Every check on the artifacts of one run: {"findings": [...], "counts": {...}, "meta": {...}, "score": {...}}. Deterministic.
     The score is taken on ``kept``, the payload the two deliverables are built from; names shown in the drawing and the SBML count for must_not_appear."""
     kept = payload if kept is None else kept
@@ -1013,7 +1192,7 @@ def run_all(payload: dict, kept: Optional[dict], dm: dict, rep: dict, svgs: Dict
     if geometry is not None and sbml:
         f += drawing_vs_sbml(dm, kept, geometry, sbml)
     f += names(kept, sbml)
-    f += invariants(kept, dm, sbml)
+    f += invariants(kept, dm, sbml, paper_text)
     f = finalize(f)
     sf = sbml_facts(sbml) if sbml else None
     meta = {"payload": {"reactions": len(_procs(payload, "reactions")), "transports": len(_procs(payload, "transports")), "interactions": len(_procs(payload, "interactions")),
