@@ -63,6 +63,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+from t2pw.mapping.compound_confirm import confirm_candidate
 from t2pw.pipeline.name_keys import reference_key
 from t2pw.pwml.db_resolver import (
     PathWhizCompoundResolver,
@@ -135,6 +136,11 @@ def _first_nonempty(row: Dict[str, Any], keys: Sequence[str]) -> Any:
     candidates = _safe_list(meta.get("candidates"))
     if candidates and isinstance(candidates[0], dict):
         top = candidates[0]
+        # VIS-18 (moved here by OQ-15; ``ir`` imports this one): a PathBank compound candidate of a mapping that ended
+        # ambiguous is taken only when confirmed to be this row's compound (name / synonym, ids, InChIKey, reviewed
+        # row); else nothing (no id beats a wrong id). Every pre-freeze caller routes through here, so all get it.
+        if "pathbank_compound_id" in top and not confirm_candidate(row, top):
+            return None
         for key in keys:
             if key in top and top.get(key) not in (None, ""):
                 return top.get(key)
@@ -456,6 +462,98 @@ def _withhold_class_identity(row: Any) -> tuple:
     return out, found
 
 
+#: The identity-admission rule that only says "the paper does not name this entity"; the ids it withholds look
+#: like the right molecule, so a later step may keep them (OQ-15, open question 1(b)). Every other refusal
+#: (name gate, OQ-14 full name, class term, kind conflict) says the id is the WRONG molecule and is honoured.
+NOT_IN_SOURCE_RULE = "identity_not_supported_by_source"
+
+
+def _refused_value(value: Any) -> str:
+    """One comparable token for an id: ``CHEBI:42280`` == ``42280``, ``HMDB0003581`` == ``HMDB03581``, ``1932.0`` == ``1932``."""
+    text = re.sub(r"^(chebi:|cpd:|hmdb)", "", str(value).strip().casefold())
+    return re.sub(r"\.0+$", "", text).lstrip("0")
+
+
+def honoured_refused_ids(row: Any) -> Dict[str, set]:
+    """OQ-15: ``{namespace: {normalized value}}`` of the ids this compound row refused and later steps must not ship.
+
+    ``mapping_meta.rejected_mapped_ids`` minus every id that ``mapping_meta.identity_admission.details[]`` files only
+    under :data:`NOT_IN_SOURCE_RULE`. An id with no detail entry, or one also filed under another rule, is honoured.
+    Namespaces go through :func:`_id_namespace`; values through :func:`_refused_value`. Never raises, never mutates.
+    """
+    meta = _safe_dict(_safe_dict(row).get("mapping_meta"))
+    rejected = _safe_dict(meta.get("rejected_mapped_ids"))
+    if not rejected:
+        return {}
+    unsupported: set = set()
+    other: set = set()
+    for detail in _safe_list(_safe_dict(meta.get("identity_admission")).get("details")):
+        detail = _safe_dict(detail)
+        bucket = unsupported if detail.get("rule") == NOT_IN_SOURCE_RULE else other
+        for key, value in _safe_dict(detail.get("identifiers")).items():
+            if isinstance(value, (str, int, float)) and _refused_value(value):
+                bucket.add((_id_namespace(key), _refused_value(value)))
+    out: Dict[str, set] = {}
+    for key, value in rejected.items():
+        if not isinstance(value, (str, int, float)) or not _refused_value(value):
+            continue
+        entry = (_id_namespace(key), _refused_value(value))
+        if entry in unsupported and entry not in other:
+            continue
+        out.setdefault(entry[0], set()).add(entry[1])
+    return out
+
+
+def _withhold_refused_identity(row: Any) -> tuple:
+    """OQ-15: a compound row ships no id its own ``mapping_meta.rejected_mapped_ids`` refused (:func:`honoured_refused_ids`).
+
+    Whatever put the id back upstream (gap resolution, enrichment, a leftover meta scalar) is undone here, before the
+    legacy-id branch and the projection read it. Matches on (namespace, value), so a different, unrefused id stays.
+    Removed from the row's scalars (:data:`_REFUSABLE_NAMESPACE`), ``mapping_meta`` scalars and ``mapped_ids``; a top
+    ``mapping_meta.candidates`` entry whose PathBank id is refused loses all its ids (it is the wrong molecule), another
+    top candidate only the refused ones. Returns ``(row, removed)``; the row is a copy whenever anything came off.
+    """
+    refused = honoured_refused_ids(row)
+    if not refused:
+        return row, {}
+
+    def hit(key: Any, value: Any) -> bool:
+        return value not in (None, "") and _refused_value(value) in refused.get(_id_namespace(key), ())
+
+    removed: Dict[str, str] = {}
+    out = dict(row)
+    meta = dict(_safe_dict(out.get("mapping_meta")))
+    for source in (out, meta):
+        for key in [key for key in source if key in _REFUSABLE_NAMESPACE and hit(key, source[key])]:
+            removed.setdefault(_id_namespace(key), str(source.pop(key)))
+    mapped = dict(_safe_dict(out.get("mapped_ids")))
+    for key in [key for key, value in mapped.items() if hit(key, value)]:
+        removed.setdefault(_id_namespace(key), str(mapped.pop(key)))
+    if "mapped_ids" in out and mapped != out["mapped_ids"]:
+        out["mapped_ids"] = mapped
+        if not mapped:
+            out.pop("mapped_ids")
+    candidates = _safe_list(meta.get("candidates"))
+    if candidates and isinstance(candidates[0], dict):
+        top = dict(candidates[0])
+        top_mapped = dict(_safe_dict(top.get("mapped_ids")))
+        wrong_molecule = (hit("pathbank_compound_id", top.get("pathbank_compound_id"))
+                          or hit("pathbank_compound_id", top_mapped.get("pathbank_compound_id")))
+        before = (dict(top), dict(top_mapped))
+        for source in (top, top_mapped):
+            for key in [key for key in source if key in _REFUSABLE_NAMESPACE
+                        and source[key] not in (None, "") and (wrong_molecule or hit(key, source[key]))]:
+                removed.setdefault(_id_namespace(key), str(source.pop(key)))
+        if "mapped_ids" in top:
+            top["mapped_ids"] = top_mapped
+        if (top, top_mapped) != before:
+            meta["candidates"] = [top, *candidates[1:]]
+    if not removed:
+        return row, {}
+    out["mapping_meta"] = meta
+    return out, removed
+
+
 def _db_match_rule_decision(row: Dict[str, Any], match: Dict[str, Any]) -> Dict[str, Any]:
     """Weigh the MATCH: does this rule, at this confidence, justify an identity?
 
@@ -769,7 +867,9 @@ def _resolve_compound_rows(
     # D-109 § 2, BEFORE normalization and the legacy-id branch: both read identifiers wherever a row
     # keeps them (``_first_nonempty``), so a class row's member ids must be gone before either looks.
     withheld = [_withhold_class_identity(row) for row in rows]
-    normalized = [_normalize_compound_external_ids(row) for row, _ in withheld]
+    # OQ-15, same place and pattern: an id the row's own refusal record names never reaches the legacy branch or the projection.
+    refused = [_withhold_refused_identity(row) for row, _ in withheld]
+    normalized = [_normalize_compound_external_ids(row) for row, _ in refused]
     resolver: Optional[PathWhizCompoundResolver] = None
     db_reason = ""
 
@@ -826,6 +926,11 @@ def _resolve_compound_rows(
             report["unresolved"].setdefault("class_term_identities_withheld", []).append(
                 {"pointer": f"{pointer_prefix}/{idx}", "raw_name": raw_name,
                  "reason": CLASS_TERM_NEVER_NARROWED, "withheld": withheld[idx][1]}
+            )
+        if refused[idx][1]:
+            report["unresolved"].setdefault("refused_identities_withheld", []).append(
+                {"pointer": f"{pointer_prefix}/{idx}", "raw_name": raw_name,
+                 "reason": "refused_identity_never_shipped", "withheld": refused[idx][1]}
             )
         legacy_id = _db_id(row, ["pathbank_compound_id", "pw_compound_id", "pathwhiz_id"])
         if legacy_id is not None:

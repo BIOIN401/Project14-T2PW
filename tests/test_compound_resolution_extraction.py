@@ -179,8 +179,9 @@ def test_extraction_creates_no_import_cycle() -> None:
 
     assert "t2pw.pwml.ir" not in imported, f"cycle: compound_resolution imports {imported}"
     # ORCH-797a: + t2pw.pipeline.name_keys (the D-120 reference key; stdlib-only, no cycle).
+    # OQ-15: + t2pw.mapping.compound_confirm (the VIS-18 guard of the one shared _first_nonempty; stdlib + paths only, no cycle).
     assert imported == {"__future__", "re", "typing", "t2pw.pwml.db_resolver", "t2pw.pipeline.name_keys",
-                        "t2pw.pwml.name_index", "t2pw.mapping.map_ids"}
+                        "t2pw.pwml.name_index", "t2pw.mapping.map_ids", "t2pw.mapping.compound_confirm"}
 
 
 # ---------------------------------------------------------------------------

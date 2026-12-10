@@ -188,10 +188,24 @@ def _plan(payload: Dict[str, Any], items: List[Dict[str, Any]], report: Dict[str
     structured = {(i["kind"], i["entity"]) for i in items if i.get("field") == "inchikey" and i.get("value")}
     by_name = {(i["kind"], i["entity"]) for i in items if i.get("kind") == "compound" and i.get("field") == "chebi_id"
                and str((i.get("prov") or {}).get("match_type") or "").startswith("exact_")}
+    # OQ-15: a compound row that holds an honoured refusal (its ``mapping_meta.rejected_mapped_ids``, minus the "not named in the
+    # paper" ones) gets nothing from a ChEBI synonym hit either, whatever the case of its name: "Pi" -> a phosphate synonym is a
+    # name lookup on the very name that was refused. Same shape as the abbreviation rule, so every cross-reference goes with it.
+    from t2pw.pwml.compound_resolution import _id_namespace, _refused_value, honoured_refused_ids
+    crow = {}
+    for r in ents.get("compounds") or []:
+        if isinstance(r, dict):
+            crow.setdefault(r.get("name"), []).append(r)
+    refused_row = {("compound", i["entity"]) for i in items if i.get("kind") == "compound" and i.get("field") == "chebi_id"
+                   and (i.get("prov") or {}).get("match_type") == "exact_synonym"
+                   and len(crow.get(i["entity"]) or []) == 1 and honoured_refused_ids(crow[i["entity"]][0])}
     for key, its in groups.items():
         kind, name, fld = key
         if (kind, name) in abbreviation:
             refuse("short_abbreviation_synonym", key)
+            continue
+        if (kind, name) in refused_row:
+            refuse("refused_row_synonym_match", key)
             continue
         if len({_norm(i["value"]) for i in its}) != 1:
             refuse("ambiguous", key)
@@ -212,6 +226,8 @@ def _plan(payload: Dict[str, Any], items: List[Dict[str, Any]], report: Dict[str
             refuse("slot_filled", key)
         elif any(not _empty(mapped.get(a)) for a in _TARGETS[kind][1][fld]):
             refuse("mapped_ids_filled", key)
+        elif kind == "compound" and _refused_value(it["value"]) in honoured_refused_ids(row).get(_id_namespace(_COMPOUND_ALIASES[fld][0]), ()):
+            refuse("refused_id_value", key)  # OQ-15: no fill writes the very value the row refused (any name match, any case)
         elif any(r is not row and not _empty(r.get(fld)) and _norm(r[fld]) == _norm(it["value"]) for r in rows) \
                 or _norm(it["value"]) in taken.get((kind, fld), set()):
             refuse("id_used_by_other_row", key)
