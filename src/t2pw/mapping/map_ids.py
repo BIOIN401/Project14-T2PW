@@ -7715,6 +7715,12 @@ def _paper_full_name(name: str, lexicon: Any) -> str:
     if (not full or full[0] in "()" or len(full.split()) > 6 or _FULL_NAME_CLAUSE.search(full)
             or not re.search(r"[a-z]{4}", full)):
         return ""
+    # OQ-17: a real full name has about one word per letter of the abbreviation (Schwartz-Hearst pairs them so: "flavin
+    # adenine dinucleotide (FAD)", 3 = 3). More words than letters is a sentence fragment ("phosphatase releases inorganic
+    # phosphate (Pi)"), not a name, and judging ids by it would refuse a correct hit. word = whitespace token of ``full``
+    # (a hyphenated compound is one); letter = alphanumeric character of ``name`` (digits and Greek count, "+" "-" "." do not).
+    if len(full.split()) > sum(ch.isalnum() for ch in name):
+        return ""
     return full
 
 
