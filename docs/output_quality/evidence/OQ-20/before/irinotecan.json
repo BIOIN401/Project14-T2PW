@@ -1,0 +1,172 @@
+{
+ "slug": "irinotecan",
+ "run": "C:/t/vis-runs/new1203-out/legs/irinotecan/2026-12-04_1856/papers/PMC13246723/strict",
+ "top_keys_extra": [],
+ "dm_entities": {
+  "protein": [
+   "CES1",
+   "CES2",
+   "CYP3A4",
+   "CYP3A5",
+   "UGT1A1",
+   "UGT1A9",
+   "β-glucuronidase (GUS)"
+  ],
+  "complex": [
+   "Beta-glucuronidase",
+   "Cocaine esterase",
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5",
+   "Liver carboxylesterase 1",
+   "UDP-glucuronosyltransferase 1-1",
+   "UDP-glucuronosyltransferase 1-9"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [],
+ "dm_regulation": [
+  [
+   "ketoconazole",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "ketoconazole",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "UDP-glucuronosyltransferase 1-1"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ],
+  [
+   "lopinavir",
+   "inhibition",
+   "UDP-glucuronosyltransferase 1-1"
+  ],
+  [
+   "ritonavir",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "ritonavir",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ]
+ ],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "CPT-11 activation to SN-38": [
+   "Cocaine esterase:protein_complex",
+   "Liver carboxylesterase 1:protein_complex"
+  ],
+  "SN-38 glucuronidation": [
+   "UDP-glucuronosyltransferase 1-1:protein_complex",
+   "UDP-glucuronosyltransferase 1-9:protein_complex"
+  ],
+  "CYP3A4-mediated oxidation of irinotecan to APC": [
+   "Cytochrome P450 3A4:protein_complex"
+  ],
+  "CYP3A5-mediated oxidation of irinotecan to APC": [
+   "Cytochrome P450 3A5:protein_complex",
+   "Cytochrome P450 3A4:protein_complex"
+  ],
+  "SN-38G deconjugation by GUS": [
+   "Beta-glucuronidase:protein_complex"
+  ],
+  "CPT-11 oxidation to M4": [
+   "Cytochrome P450 3A4:protein_complex",
+   "Cytochrome P450 3A5:protein_complex"
+  ],
+  "CPT-11 oxidation to NPC": [
+   "Cytochrome P450 3A4:protein_complex",
+   "Cytochrome P450 3A5:protein_complex"
+  ],
+  "CES2-mediated conversion of irinotecan to SN-38": [
+   "Cocaine esterase:protein_complex"
+  ]
+ },
+ "dm_transporters": {
+  "biliary excretion of irinotecan": [],
+  "biliary excretion of SN-38": [],
+  "biliary excretion of SN-38G": [],
+  "Biliary excretion of CPT-11": [],
+  "Biliary excretion of SN-38": [],
+  "Biliary excretion of SN-38G": []
+ },
+ "counts": {
+  "reactions": 8,
+  "transports": 6,
+  "interactions": 8,
+  "proteins": 7,
+  "complexes": 7,
+  "compounds": 10,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 85
+ },
+ "sbml": {
+  "species": [
+   "APC",
+   "Beta-glucuronidase",
+   "Cocaine esterase",
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5",
+   "Liver carboxylesterase 1",
+   "M4",
+   "NPC",
+   "SN-38",
+   "SN-38",
+   "SN-38",
+   "SN-38",
+   "SN-38G",
+   "SN-38G",
+   "SN-38G",
+   "SN-38G",
+   "UDP-glucuronosyltransferase 1-1",
+   "UDP-glucuronosyltransferase 1-9",
+   "irinotecan (CPT-11)",
+   "irinotecan (CPT-11)",
+   "irinotecan (CPT-11)",
+   "irinotecan (CPT-11)",
+   "irinotecan (CPT-11)"
+  ],
+  "reactions": [
+   "Biliary excretion of CPT-11",
+   "Biliary excretion of SN-38",
+   "Biliary excretion of SN-38G",
+   "CES2-mediated conversion of irinotecan to SN-38",
+   "CPT-11 activation to SN-38",
+   "CPT-11 oxidation to M4",
+   "CPT-11 oxidation to NPC",
+   "CYP3A4-mediated oxidation of irinotecan to APC",
+   "CYP3A5-mediated oxidation of irinotecan to APC",
+   "SN-38 glucuronidation",
+   "SN-38G deconjugation by GUS",
+   "biliary excretion of SN-38",
+   "biliary excretion of SN-38G",
+   "biliary excretion of irinotecan"
+  ],
+  "modifier_refs": 13,
+  "unknown_mentions": 0,
+  "sha": "dd5c48cf6aea"
+ },
+ "pwml_sha": "cb718429eef59bb5a72b9a1ab30d4b4c062f22d15eb5b8b68e9fb19b1a38c2f2",
+ "pwml_bytes": 135648
+}

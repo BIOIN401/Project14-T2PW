@@ -1,0 +1,729 @@
+{
+ "slug": "urea_cycle",
+ "run": "C:/t/vis-runs/new1203-out/legs/urea_cycle-r2/2026-12-04_1953/papers/PMC13252948/strict",
+ "top_keys_extra": [
+  "mentioned_not_placed"
+ ],
+ "dm_entities": {
+  "protein": [
+   "ARG1",
+   "ARG2",
+   "ASL",
+   "ASS1",
+   "CPS1",
+   "NAGS",
+   "ODC1",
+   "OTC",
+   "SIRT5",
+   "eNOS",
+   "galectin-12",
+   "glutamate dehydrogenase 2",
+   "glutamine synthetase",
+   "iNOS",
+   "soluble guanylate cyclase"
+  ],
+  "complex": [
+   "Arginase-1",
+   "Argininosuccinate lyase",
+   "Argininosuccinate synthase",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine decarboxylase"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [
+  "glutamine synthetase",
+  "soluble guanylate cyclase"
+ ],
+ "dm_regulation": [
+  [
+   "N-Acetyl-L-glutamic acid",
+   "activation",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  [
+   "N-Acetyl-L-glutamic acid",
+   "allosteric activation",
+   "CPS1"
+  ]
+ ],
+ "dm_regulators_on_steps": [
+  [
+   "CPS1 reaction",
+   [
+    [
+     "SIRT5",
+     "activator"
+    ]
+   ]
+  ],
+  [
+   "ARG1 reaction",
+   [
+    [
+     "galectin-12",
+     "inhibitor"
+    ]
+   ]
+  ]
+ ],
+ "dm_enzymes": {
+  "NAGS reaction": [
+   "NAGS:protein"
+  ],
+  "CPS1 reaction": [
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial:protein_complex"
+  ],
+  "OTC reaction": [
+   "Ornithine carbamoyltransferase, mitochondrial:protein_complex",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial:protein_complex"
+  ],
+  "ASS1 reaction": [
+   "Argininosuccinate synthase:protein_complex"
+  ],
+  "ASL reaction": [
+   "Argininosuccinate lyase:protein_complex"
+  ],
+  "ARG1 reaction": [
+   "Arginase-1:protein_complex"
+  ],
+  "ASS1 and ASL reaction": [
+   "Argininosuccinate synthase:protein_complex",
+   "Argininosuccinate lyase:protein_complex"
+  ],
+  "iNOS reaction": [
+   "iNOS:protein"
+  ],
+  "ODC1 reaction": [
+   "Ornithine decarboxylase:protein_complex"
+  ],
+  "spermidine synthase reaction": [],
+  "spermine synthase reaction": [],
+  "glutamine synthetase reaction": [
+   "glutamine synthetase:protein"
+  ],
+  "soluble guanylate cyclase reaction": [
+   "soluble guanylate cyclase:protein"
+  ],
+  "glutamate dehydrogenase 2 reaction": [
+   "glutamate dehydrogenase 2:protein"
+  ],
+  "eNOS reaction (hepatocyte cytosol)": [
+   "eNOS:protein"
+  ]
+ },
+ "dm_transporters": {
+  "citrulline transport from mitochondrial matrix state to cytosolic state": [],
+  "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state": []
+ },
+ "counts": {
+  "reactions": 25,
+  "transports": 2,
+  "interactions": 2,
+  "proteins": 15,
+  "complexes": 6,
+  "compounds": 30,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [
+  {
+   "name": "nNOS",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In the conversion of arginine to NO, three main NOS isoforms, neuronal NOS (nNOS), inducible NOS (iNOS) and endothelial NOS (eNOS), regulate NO production in a synergistic or antagonistic manner ( 49 - 51 )."
+  },
+  {
+   "name": "cGMP-dependent protein kinase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "This nanomolar-level NO activates soluble guanylate cyclase (sGC) to catalyze GTP to cyclic GMP (cGMP), subsequently activating cGMP-dependent protein kinase (PKG) and downstream coactivator PGC-1α, thereby promoting mitochondrial biogenesis and respiratory chain gene expression, increasing mitochondrial density and oxidative phosphorylation capacity ( 82 , 83 )."
+  },
+  {
+   "name": "PGC-1α",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In malnutrition models, glucose and cAMP pathways suppress ASL mRNA levels, while glucocorticoids upregulate ASL expression via GRE elements, partially mediated by increased PGC-1α and FoxO, ensuring a continuous supply of urea cycle intermediates for acute and chronic metabolic stress adaptation ( 36 - 39 )."
+  },
+  {
+   "name": "AMPK",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Moreover, activation of the AMPK pathway promotes ASS1 mRNA expression, enhancing the citrulline-arginine cycle to meet the demand for arginine and downstream NO production under energy deprivation ( 34 , 35 )."
+  },
+  {
+   "name": "acetyl-CoA carboxylase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "The sGC/cGMP pathway also inhibits acetyl-CoA carboxylase (ACC), lowers malonyl-CoA, relieves carnitine palmitoyltransferase-1 (CPT-1) inhibition, enhances fatty acid transport into mitochondria and β-oxidation, ultimately suppressing lipogenesis and boosting fatty acid utilization ( 84 )."
+  },
+  {
+   "name": "carnitine palmitoyltransferase-1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "The sGC/cGMP pathway also inhibits acetyl-CoA carboxylase (ACC), lowers malonyl-CoA, relieves carnitine palmitoyltransferase-1 (CPT-1) inhibition, enhances fatty acid transport into mitochondria and β-oxidation, ultimately suppressing lipogenesis and boosting fatty acid utilization ( 84 )."
+  },
+  {
+   "name": "pyruvate dehydrogenase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "At moderate NO, the pyruvate dehydrogenase (PDH) complex and mitochondrial aconitase are reversibly inhibited, reducing pyruvate flux into the TCA cycle and promoting glutamine-dependent anaplerosis, thereby sustaining α-KG and ATP homeostasis ( 85 )."
+  },
+  {
+   "name": "aconitase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "At moderate NO, the pyruvate dehydrogenase (PDH) complex and mitochondrial aconitase are reversibly inhibited, reducing pyruvate flux into the TCA cycle and promoting glutamine-dependent anaplerosis, thereby sustaining α-KG and ATP homeostasis ( 85 )."
+  },
+  {
+   "name": "pyruvate kinase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "When NO rises further, PDH and aconitase inhibition intensifies, causing mitochondrial citrate accumulation that not only feeds back to inhibit glycolytic enzymes (pyruvate kinase), but also suppresses CPT-1, reducing fatty acid oxidation and shifting cell metabolism toward glycolysis and glutamine pathways to adapt to compromised oxidative phosphorylation ( 85 )."
+  },
+  {
+   "name": "pyruvate carboxylase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In glucose metabolism, NO significantly inhibits hepatic glycogen synthesis and gluconeogenesis: experiments show that in primary rat hepatocytes treated with NO donor S-nitroso-N-acetylcysteine, glycogen synthase activity and gluconeogenic enzymes (pyruvate carboxylase, phosphoenolpyruvate carboxykinase) are markedly reduced, with intracellular glucose-6-phosphate and UDP-glucose accumulating; in"
+  },
+  {
+   "name": "phosphoenolpyruvate carboxykinase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In glucose metabolism, NO significantly inhibits hepatic glycogen synthesis and gluconeogenesis: experiments show that in primary rat hepatocytes treated with NO donor S-nitroso-N-acetylcysteine, glycogen synthase activity and gluconeogenic enzymes (pyruvate carboxylase, phosphoenolpyruvate carboxykinase) are markedly reduced, with intracellular glucose-6-phosphate and UDP-glucose accumulating; in"
+  },
+  {
+   "name": "G6Pase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In glucose metabolism, NO significantly inhibits hepatic glycogen synthesis and gluconeogenesis: experiments show that in primary rat hepatocytes treated with NO donor S-nitroso-N-acetylcysteine, glycogen synthase activity and gluconeogenic enzymes (pyruvate carboxylase, phosphoenolpyruvate carboxykinase) are markedly reduced, with intracellular glucose-6-phosphate and UDP-glucose accumulating; in"
+  },
+  {
+   "name": "glycine N-methyltransferase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In a 52-week high-fat, high-cholesterol diet-induced NAFLD mouse model, hepatic methionine levels were depleted, whereas S-adenosylhomocysteine and homocysteine concentrations were increased; at the same time, serine was markedly depleted and glycine levels were reduced, accompanied by downregulation of glycine N-methyltransferase and an elevated phosphatidylcholine to phosphatidylethanolamine rat"
+  },
+  {
+   "name": "phosphatidylethanolamine N-methyltransferase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "One-carbon metabolism generates S-adenosylmethionine via the methionine cycle and S-adenosylmethionine functions as a universal methyl donor for DNA and histone methylation, as well as for phosphatidylethanolamine methylation by phosphatidylethanolamine N-methyltransferase to form phosphatidylcholine; these reactions influence membrane phospholipid composition, very-low-density lipoprotein assembl"
+  },
+  {
+   "name": "arginine:glycine amidinotransferase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Arginine metabolism branches through various enzyme systems: Generation of NO and citrulline via nitric oxide synthase (NOS), with NO serving as a signaling molecule in hemodynamics, immune defense and cellular signaling; polyamine production via ornithine decarboxylase (ODC), involved in cell proliferation and differentiation; creatine biosynthesis via arginine:glycine amidinotransferase, support"
+  },
+  {
+   "name": "DNMT1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In a NASH-like liver injury model induced in C57BL/6J and DBA/2J mice by a lipogenic methyl-deficient diet, the liver exhibits not only marked steatosis but also global and repetitive element DNA hypomethylation, altered trimethylation of histone H3K9 and H3K27 and changes in H4K20 trimethylation, together with pronounced alterations in the protein expression of the maintenance DNA methyltransfera"
+  },
+  {
+   "name": "DNMT3A",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In a NASH-like liver injury model induced in C57BL/6J and DBA/2J mice by a lipogenic methyl-deficient diet, the liver exhibits not only marked steatosis but also global and repetitive element DNA hypomethylation, altered trimethylation of histone H3K9 and H3K27 and changes in H4K20 trimethylation, together with pronounced alterations in the protein expression of the maintenance DNA methyltransfera"
+  },
+  {
+   "name": "HNF3β",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "By measuring expression of the liver-specific transcription factor HNF3β and the hepatocyte marker gene AAT, this study also ruled out the possibility that CPS1 downregulation is mainly attributable to hepatocyte dedifferentiation and a global collapse of liver-specific transcriptional programs and in its discussion, drawing on prior evidence, it emphasized that promoter CpG hypermethylation often"
+  },
+  {
+   "name": "p53",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Tumor suppressor p53 can bind directly to the ASS1 promoter to induce transcription, thus protecting cell survival in DNA damage or metabolic stress by suppressing excessive Akt pathway activation; ASS1-deficient cells are more sensitive to radiotherapy and chemotherapy, confirming its dual role as a p53 target gene ( 32 , 33 )."
+  },
+  {
+   "name": "STAT6",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In macrophage M2 polarization, IL-4 activates STAT6 and C/EBPβ, collaborating with RAR/RXR heterodimers to recruit chromatin remodeling complexes and the transcription elongation factor TFIIS, massively upregulating ARG1 and promoting tissue repair and anti-inflammatory responses ( 42 - 46 )."
+  },
+  {
+   "name": "C/EBPβ",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In macrophage M2 polarization, IL-4 activates STAT6 and C/EBPβ, collaborating with RAR/RXR heterodimers to recruit chromatin remodeling complexes and the transcription elongation factor TFIIS, massively upregulating ARG1 and promoting tissue repair and anti-inflammatory responses ( 42 - 46 )."
+  },
+  {
+   "name": "HIF-1α",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Moreover, hypoxia-inducible factor HIF-1α has been shown to downregulate ARG1 in hyperuricemia-induced liver injury, linking ARG1 to hepatic inflammation, oxidative stress and apoptosis and highlighting its importance as a regulatory target in metabolic and inflammatory diseases ( 47 )."
+  },
+  {
+   "name": "PPARδ",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence_note": "no sentence of the paper names it under this name"
+  },
+  {
+   "name": "mTOR",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In advanced fibrotic stages, accumulated polyamines not only enhance PARP and SMAD signaling in TGF-β-induced collagen gene transcription and matrix crosslinking, but may also suppress autophagy via excessive activation of mTOR, resulting in protein aggregate accumulation and mitochondrial damage, pushing fibrotic tissue toward irreversibility ( 116 - 119 )."
+  },
+  {
+   "name": "S6K",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Various transcription factors altered in NASH also directly regulate urea cycle gene transcription (CPS1, OTC and ASS1), while mTOR signaling influences downstream effectors (S6K and 4EBP1) to control macrophage metabolic fate, indirectly affecting Arg1 and iNOS levels."
+  },
+  {
+   "name": "4EBP1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Various transcription factors altered in NASH also directly regulate urea cycle gene transcription (CPS1, OTC and ASS1), while mTOR signaling influences downstream effectors (S6K and 4EBP1) to control macrophage metabolic fate, indirectly affecting Arg1 and iNOS levels."
+  },
+  {
+   "name": "IL-1β",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "NO cycle remodeling in HSCs In the quiescent state, HSCs express almost no iNOS and respond only weakly to NO signals secreted by neighboring Kupffer cells or hepatocytes; however, under inflammatory stimulation (such as TNF-α, IL-1β, IL-6 and LPS), NOS2 gene expression and iNOS activity in HSCs are rapidly induced, with both mRNA and protein levels rising dramatically within hours, leading to a s"
+  },
+  {
+   "name": "IL-6",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "NO cycle remodeling in HSCs In the quiescent state, HSCs express almost no iNOS and respond only weakly to NO signals secreted by neighboring Kupffer cells or hepatocytes; however, under inflammatory stimulation (such as TNF-α, IL-1β, IL-6 and LPS), NOS2 gene expression and iNOS activity in HSCs are rapidly induced, with both mRNA and protein levels rising dramatically within hours, leading to a s"
+  },
+  {
+   "name": "IL-4",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In macrophage M2 polarization, IL-4 activates STAT6 and C/EBPβ, collaborating with RAR/RXR heterodimers to recruit chromatin remodeling complexes and the transcription elongation factor TFIIS, massively upregulating ARG1 and promoting tissue repair and anti-inflammatory responses ( 42 - 46 )."
+  },
+  {
+   "name": "IL-13",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Conversely, IL-4, IL-13 and PPARγ/δ agonists enhance Arg1, driving M2 polarization, so hepatic macrophages display remarkable phenotypic and metabolic plasticity in response to complex microenvironmental cues ( 31 , 143 )."
+  },
+  {
+   "name": "TGF-β",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "It is in this stable environment that HSCs are highly sensitive to external injury signals such as TGF-β and PDGF and upon stimulation rapidly rewire their metabolic network, priming for activation."
+  },
+  {
+   "name": "PDGF",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "It is in this stable environment that HSCs are highly sensitive to external injury signals such as TGF-β and PDGF and upon stimulation rapidly rewire their metabolic network, priming for activation."
+  },
+  {
+   "name": "CXCL1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Kupffer cell-derived TNF-α promotes hepatocytes to produce CXCL1 and mobilize neutrophils in response to necrotic cells."
+  },
+  {
+   "name": "MCP-1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "M1-derived TNF-α and IL-1β can induce hepatocyte MCP-1 expression, enhancing monocyte recruitment and establishing a pro-inflammatory circuit; conversely, M2 macrophage IL-10 and unsaturated fatty acid-binding proteins, via PI3K/Akt signaling, suppress hepatocyte apoptosis and promote proliferation and repair, conferring both protective and pro-fibrotic actions during pathology and recovery ( 114 "
+  },
+  {
+   "name": "IL-33",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "HSCs, in turn, not only respond to M2-derived ornithine and collagen precursors, but can secrete IL-33, CXCL12 and other factors that induce macrophage CD163 and MERTK, further promoting M2 polarization and creating complex positive-feedback networks that stabilize and amplify the fibrotic microenvironment ( 155 ). 7."
+  },
+  {
+   "name": "CXCL12",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "HSCs, in turn, not only respond to M2-derived ornithine and collagen precursors, but can secrete IL-33, CXCL12 and other factors that induce macrophage CD163 and MERTK, further promoting M2 polarization and creating complex positive-feedback networks that stabilize and amplify the fibrotic microenvironment ( 155 ). 7."
+  },
+  {
+   "name": "CD163",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "HSCs, in turn, not only respond to M2-derived ornithine and collagen precursors, but can secrete IL-33, CXCL12 and other factors that induce macrophage CD163 and MERTK, further promoting M2 polarization and creating complex positive-feedback networks that stabilize and amplify the fibrotic microenvironment ( 155 ). 7."
+  },
+  {
+   "name": "MERTK",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "HSCs, in turn, not only respond to M2-derived ornithine and collagen precursors, but can secrete IL-33, CXCL12 and other factors that induce macrophage CD163 and MERTK, further promoting M2 polarization and creating complex positive-feedback networks that stabilize and amplify the fibrotic microenvironment ( 155 ). 7."
+  },
+  {
+   "name": "p75NTR",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Hepatocyte-derived ornithine and polyamines (such as spermine) can act on HSCs via receptors including p75NTR and, through ARG1-mediated pathways, further promote collagen synthesis, thereby establishing a vicious cycle of local fibrogenesis.",
+   "role": "receptor",
+   "role_source": "the paper's sentence"
+  },
+  {
+   "name": "α-SMA",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Their morphology shifts from stellate to flattened and α-smooth muscle actin (α-SMA), type I collagen and fibronectin expression are markedly upregulated ( 106 , 107 )."
+  },
+  {
+   "name": "type I collagen",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Their morphology shifts from stellate to flattened and α-smooth muscle actin (α-SMA), type I collagen and fibronectin expression are markedly upregulated ( 106 , 107 )."
+  },
+  {
+   "name": "fibronectin",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Their morphology shifts from stellate to flattened and α-smooth muscle actin (α-SMA), type I collagen and fibronectin expression are markedly upregulated ( 106 , 107 )."
+  },
+  {
+   "name": "TGF-β1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Evidence shows that NO not only directly damages mitochondrial function and increases ROS, but also transiently suppresses TGF-β1 signaling in HSCs, briefly delaying collagen matrix secretion."
+  },
+  {
+   "name": "NADH:ubiquinone oxidoreductase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "At the cellular level, in vitro studies have revealed that when ammonia exceeds 100 μ mol/l, it interacts with key enzymes of the mitochondrial electron transport chain, inhibiting NADH:ubiquinone oxidoreductase (complex I) and cytochrome c oxidase (complex IV), thereby disrupting proton pump function in the respiratory chain ( 77 )."
+  },
+  {
+   "name": "cytochrome c oxidase",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "At the cellular level, in vitro studies have revealed that when ammonia exceeds 100 μ mol/l, it interacts with key enzymes of the mitochondrial electron transport chain, inhibiting NADH:ubiquinone oxidoreductase (complex I) and cytochrome c oxidase (complex IV), thereby disrupting proton pump function in the respiratory chain ( 77 )."
+  },
+  {
+   "name": "polyamines",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Additionally, metabolomics studies have identified characteristic alterations in urea cycle intermediates and arginine metabolic branches (including nitric oxide and polyamines) in the serum of NASH patients, underscoring a bidirectional feedback relationship between nitrogen metabolic imbalance and hepatic immunometabolic microenvironment remodeling ( 11 ). 2."
+  },
+  {
+   "name": "creatine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Meanwhile, arginine, a semi-essential amino acid, not only participates in protein synthesis but also gives rise to multiple functional molecules via various enzyme branches, including nitric oxide NO, polyamines, creatine and citrulline."
+  },
+  {
+   "name": "ADMA",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Arginine metabolism branches through various enzyme systems: Generation of NO and citrulline via nitric oxide synthase (NOS), with NO serving as a signaling molecule in hemodynamics, immune defense and cellular signaling; polyamine production via ornithine decarboxylase (ODC), involved in cell proliferation and differentiation; creatine biosynthesis via arginine:glycine amidinotransferase, support"
+  },
+  {
+   "name": "SDMA",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Arginine metabolism branches through various enzyme systems: Generation of NO and citrulline via nitric oxide synthase (NOS), with NO serving as a signaling molecule in hemodynamics, immune defense and cellular signaling; polyamine production via ornithine decarboxylase (ODC), involved in cell proliferation and differentiation; creatine biosynthesis via arginine:glycine amidinotransferase, support"
+  },
+  {
+   "name": "Nω-hydroxyarginine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "All NOS enzymes require NADPH, molecular oxygen and tetrahydrobiopterin as cofactors, using an electron transfer chain to oxidize arginine to Nω-hydroxyarginine and subsequently to NO and citrulline ( 52 , 53 )."
+  },
+  {
+   "name": "proline",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "This reaction helps eliminate excess nitrogen through urea excretion while providing ornithine for proline synthesis, a step that is essential for matrix remodeling and tissue repair ( 142 )."
+  },
+  {
+   "name": "Oxalacetic acid",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence_note": "no sentence of the paper names it under this name"
+  },
+  {
+   "name": "malonyl-CoA",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "The sGC/cGMP pathway also inhibits acetyl-CoA carboxylase (ACC), lowers malonyl-CoA, relieves carnitine palmitoyltransferase-1 (CPT-1) inhibition, enhances fatty acid transport into mitochondria and β-oxidation, ultimately suppressing lipogenesis and boosting fatty acid utilization ( 84 )."
+  },
+  {
+   "name": "S-adenosylmethionine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "One-carbon metabolism generates S-adenosylmethionine via the methionine cycle and S-adenosylmethionine functions as a universal methyl donor for DNA and histone methylation, as well as for phosphatidylethanolamine methylation by phosphatidylethanolamine N-methyltransferase to form phosphatidylcholine; these reactions influence membrane phospholipid composition, very-low-density lipoprotein assembl"
+  },
+  {
+   "name": "S-adenosylhomocysteine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "In a 52-week high-fat, high-cholesterol diet-induced NAFLD mouse model, hepatic methionine levels were depleted, whereas S-adenosylhomocysteine and homocysteine concentrations were increased; at the same time, serine was markedly depleted and glycine levels were reduced, accompanied by downregulation of glycine N-methyltransferase and an elevated phosphatidylcholine to phosphatidylethanolamine rat"
+  },
+  {
+   "name": "homocysteine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "In a 52-week high-fat, high-cholesterol diet-induced NAFLD mouse model, hepatic methionine levels were depleted, whereas S-adenosylhomocysteine and homocysteine concentrations were increased; at the same time, serine was markedly depleted and glycine levels were reduced, accompanied by downregulation of glycine N-methyltransferase and an elevated phosphatidylcholine to phosphatidylethanolamine rat"
+  },
+  {
+   "name": "serine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Phosphoproteomic studies also show that CPS1 can be phosphorylated at serine/threonine sites by kinases such as PKA and PKC, potentially altering mitochondrial localization or protein interactions to couple energy and urea cycle signaling ( 27 , 29 )."
+  },
+  {
+   "name": "glycine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Arginine metabolism branches through various enzyme systems: Generation of NO and citrulline via nitric oxide synthase (NOS), with NO serving as a signaling molecule in hemodynamics, immune defense and cellular signaling; polyamine production via ornithine decarboxylase (ODC), involved in cell proliferation and differentiation; creatine biosynthesis via arginine:glycine amidinotransferase, support"
+  },
+  {
+   "name": "phosphatidylcholine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "One-carbon metabolism generates S-adenosylmethionine via the methionine cycle and S-adenosylmethionine functions as a universal methyl donor for DNA and histone methylation, as well as for phosphatidylethanolamine methylation by phosphatidylethanolamine N-methyltransferase to form phosphatidylcholine; these reactions influence membrane phospholipid composition, very-low-density lipoprotein assembl"
+  },
+  {
+   "name": "phosphatidylethanolamine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "One-carbon metabolism generates S-adenosylmethionine via the methionine cycle and S-adenosylmethionine functions as a universal methyl donor for DNA and histone methylation, as well as for phosphatidylethanolamine methylation by phosphatidylethanolamine N-methyltransferase to form phosphatidylcholine; these reactions influence membrane phospholipid composition, very-low-density lipoprotein assembl"
+  },
+  {
+   "name": "methionine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "One-carbon metabolism generates S-adenosylmethionine via the methionine cycle and S-adenosylmethionine functions as a universal methyl donor for DNA and histone methylation, as well as for phosphatidylethanolamine methylation by phosphatidylethanolamine N-methyltransferase to form phosphatidylcholine; these reactions influence membrane phospholipid composition, very-low-density lipoprotein assembl"
+  },
+  {
+   "name": "carnitine",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "The sGC/cGMP pathway also inhibits acetyl-CoA carboxylase (ACC), lowers malonyl-CoA, relieves carnitine palmitoyltransferase-1 (CPT-1) inhibition, enhances fatty acid transport into mitochondria and β-oxidation, ultimately suppressing lipogenesis and boosting fatty acid utilization ( 84 )."
+  },
+  {
+   "name": "collagen",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "Hepatocyte-derived ornithine and polyamines (such as spermine) can act on HSCs via receptors including p75NTR and, through ARG1-mediated pathways, further promote collagen synthesis, thereby establishing a vicious cycle of local fibrogenesis.",
+   "role": "receptor",
+   "role_source": "the paper's sentence"
+  },
+  {
+   "name": "homocitrulline",
+   "entity_type": "compound",
+   "reason": "unreferenced_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "A Chinese cohort study reported that serum homocitrulline was significantly elevated in patients with NAFLD, serving as a diagnostic metabolic biomarker ( 157 )."
+  },
+  {
+   "name": "spermidine synthase",
+   "entity_type": "protein",
+   "reason": "removed from step 'spermidine synthase reaction': ambiguous entity type:protein complexes+proteins",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "In this process, ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine; subsequent actions of spermidine synthase and spermine synthase convert putrescine into spermidine and spermine, meeting high demands for nucleic acid stability and protein modification during proliferation and matrix synthesis ( 110 , 111 ) ( Fig. 4 )."
+  },
+  {
+   "name": "spermine synthase",
+   "entity_type": "protein",
+   "reason": "removed from step 'spermine synthase reaction': ambiguous entity type:protein complexes+proteins",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "In this process, ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine; subsequent actions of spermidine synthase and spermine synthase convert putrescine into spermidine and spermine, meeting high demands for nucleic acid stability and protein modification during proliferation and matrix synthesis ( 110 , 111 ) ( Fig. 4 )."
+  },
+  {
+   "name": "TNF-α",
+   "entity_type": "protein",
+   "reason": "degree_zero_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "NO cycle remodeling in HSCs In the quiescent state, HSCs express almost no iNOS and respond only weakly to NO signals secreted by neighboring Kupffer cells or hepatocytes; however, under inflammatory stimulation (such as TNF-α, IL-1β, IL-6 and LPS), NOS2 gene expression and iNOS activity in HSCs are rapidly induced, with both mRNA and protein levels rising dramatically within hours, leading to a s"
+  },
+  {
+   "name": "IL-10",
+   "entity_type": "protein",
+   "reason": "degree_zero_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "At the level of metabolic crosstalk between macrophages and hepatocytes, alternatively activated Kupffer cells secrete anti-inflammatory cytokines such as IL-10, which act via the hepatocellular IL-10 receptor to suppress excessive STAT3 phosphorylation and acute-phase protein expression, thereby limiting triglyceride accumulation and impairment of insulin signaling ( 146 )."
+  }
+ ],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 98
+ },
+ "sbml": {
+  "species": [
+   "AMP",
+   "AMP",
+   "ARG2",
+   "Acetyl-CoA",
+   "Adenosine diphosphate",
+   "Adenosine diphosphate",
+   "Adenosine triphosphate",
+   "Adenosine triphosphate",
+   "Adenosine triphosphate",
+   "Arginase-1",
+   "Arginase-1",
+   "Argininosuccinate lyase",
+   "Argininosuccinate lyase",
+   "Argininosuccinate synthase",
+   "Argininosuccinate synthase",
+   "Argininosuccinic acid",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial",
+   "CoA",
+   "Fumaric acid",
+   "Fumaric acid",
+   "GTP",
+   "Hydrogen carbonate",
+   "Hydrogen carbonate",
+   "N-Acetyl-L-glutamic acid",
+   "NADPH",
+   "NAGS",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Ornithine decarboxylase",
+   "Oxoglutaric acid",
+   "Pi",
+   "Pyrophosphate",
+   "SIRT5",
+   "Water",
+   "ammonia",
+   "ammonia",
+   "ammonia",
+   "arginine",
+   "arginine",
+   "arginine",
+   "arginine",
+   "aspartate",
+   "carbamoyl phosphate",
+   "carbamoyl phosphate",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "citrulline",
+   "cyclic GMP",
+   "eNOS",
+   "galectin-12",
+   "glutamate",
+   "glutamate",
+   "glutamate dehydrogenase 2",
+   "glutamine",
+   "glutamine synthetase",
+   "iNOS",
+   "iNOS",
+   "nitric oxide",
+   "nitric oxide",
+   "nitric oxide",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "ornithine",
+   "putrescine",
+   "soluble guanylate cyclase",
+   "spermidine",
+   "spermine",
+   "tetrahydrobiopterin",
+   "urea",
+   "urea"
+  ],
+  "reactions": [
+   "ARG1 reaction",
+   "ARG1 reaction",
+   "ARG1 reaction",
+   "ASL reaction",
+   "ASL reaction",
+   "ASS1 and ASL reaction",
+   "ASS1 reaction",
+   "ASS1 reaction",
+   "CPS1 reaction",
+   "CPS1 reaction",
+   "CPS1 reaction",
+   "NAGS reaction",
+   "NAGS reaction",
+   "ODC1 reaction",
+   "OTC reaction",
+   "OTC reaction",
+   "OTC reaction",
+   "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+   "citrulline transport from mitochondrial matrix state to cytosolic state",
+   "eNOS reaction (hepatocyte cytosol)",
+   "glutamate dehydrogenase 2 reaction",
+   "glutamine synthetase reaction",
+   "iNOS reaction",
+   "iNOS reaction",
+   "soluble guanylate cyclase reaction",
+   "spermidine synthase reaction",
+   "spermine synthase reaction"
+  ],
+  "modifier_refs": 28,
+  "unknown_mentions": 0,
+  "sha": "faaaa7ad8e7f"
+ },
+ "pwml_sha": "989dfae627cdfa2c1cf3a73a25adf31826405dff41201ef1a415a17219b0c1eb",
+ "pwml_bytes": 322623
+}
