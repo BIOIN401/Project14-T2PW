@@ -173,15 +173,30 @@ def test_payload_formats_that_disagree_on_a_name_fail(run):
 def test_missing_entity_in_one_format_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    # heme, only in an interaction: VIS-30 lists it under t2pw:unusedEntities (no species); remove it from there too
-    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", sbml, count=1, flags=re.S)
-    assert cut != sbml and 'name="heme"' not in cut.split("unusedEntities")[1]
-    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # listed = present
+    # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
+    # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
+    hid = re.search(r'<species id="([^"]+)" name="heme"', sbml).group(1)
+    cut = re.sub(r'<species id="%s"[^>]*?(?:/>|>.*?</species>)' % re.escape(hid), "", sbml, count=1, flags=re.S)
+    cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
+    cut = re.sub(r'<layout:speciesGlyph [^>]*layout:species="%s".*?</layout:speciesGlyph>' % re.escape(hid), "", cut, flags=re.S)
+    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", cut, count=1, flags=re.S)
+    assert cut != sbml and hid not in cut
+    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # a declared species = present
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert "entity_missing_in_sbml" in classes(rep)
     # SBGN does not draw heme (only in an interaction): known class b, not a failure
     assert "entity_missing_in_sbgn" not in classes(consistency.cross_format(outs, pwml_ir=ir))
     assert consistency.cross_format(outs, pwml_ir=ir)["known"]["b_sbgn_entities_only_in_interactions"]["n"] == 1
+
+
+def test_a_regulator_sbgn_does_not_draw_is_class_b_and_one_it_draws_is_still_a_failure(run):
+    """OQ-70 + OQ-20: heme inhibits ALAS2 in the SBML (modifier on both steps) while SBGN, on the PWML path, cannot resolve the link and does not
+    draw heme at all (class b: an entity only in an interaction). Its two missing arcs are the same difference. Glycine, which SBGN draws, is not."""
+    _, outs, ir = run
+    rep = consistency.cross_format(outs, pwml_ir=ir)
+    assert "sbgn_regulatory_arc_missing" not in classes(rep)
+    assert rep["known"]["b_sbgn_regulatory_arcs_of_undrawn_entities"]["n"] == 2
+    assert all(x.startswith("heme -> ") for x in rep["known"]["b_sbgn_regulatory_arcs_of_undrawn_entities"]["examples"])
 
 
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
