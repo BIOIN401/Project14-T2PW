@@ -201,6 +201,21 @@ def test_an_arc_missing_in_sbgn_for_a_link_pwml_withheld_is_class_e_and_an_unexp
     assert k["n"] == 2 and all(x.startswith("heme -> ") for x in k["examples"])
 
 
+def test_the_class_e_excuse_needs_the_withheld_target_to_be_a_catalyst_of_the_step_not_only_the_regulator(run):
+    """Review 3 nit: the excuse is keyed on (regulator, a catalyst of the SBGN step). Retarget PWML's withheld record of heme to Glycine, which
+    catalyses neither step: heme is still the regulator of the withheld record, but the link no longer explains the missing ALAS2 arcs."""
+    import copy
+    _, outs, ir = run
+    ir2 = copy.deepcopy(ir)
+    hit = [i for i in ir2["processes"]["interactions"] if i.get("export_status") == "withheld" and i["withheld"].get("left") == "heme"]
+    assert hit
+    for i in hit:
+        i["withheld"]["right"] = "Glycine"
+    rep = consistency.cross_format(outs, pwml_ir=ir2)
+    assert "sbgn_regulatory_arc_missing" in classes(rep)
+    assert rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]["n"] == 0
+
+
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
