@@ -1,0 +1,187 @@
+# OQ-00c RESULT: kit followups
+
+Branch `oq/OQ-00c-kit-followups` (cut from `oq/integration` `15316a65`). Code commits `ef49c1e8` (the work) and `6422edbe` (one real-data defect found by the first kit run, section 4.3). Head under test: **`6422edbe`**, tree clean. Evidence: `docs/output_quality/evidence/OQ-00c/`. The kit (outside the repo) is `C:/t/vis-runs/oqkit/`, identical copy in `evidence/OQ-00c/oqkit/` (`diff -rq` shows only `rhea_cache/`, which is not copied).
+
+## 1. Verdict in six lines
+
+- `score()` reads all four merged OQ-00b reference files with no exception and no reference problem (0 on all four). On OQ-00a's code the same files raise `TypeError: unhashable type: 'list'` on biotin, irinotecan and urea_cycle (kit run `oq00c-int-merged`, `error.txt`), and artemisinin reads 6 "keys not read" that are read.
+- Review 4 findings 1 to 6 and 8 are fixed; finding 7 was already fixed in `5d3f1801` (section 3).
+- The kit now runs with Rhea anchoring on and the OQ-40 warm cache (copied, read only, 635 files before and after every run). `stages.json` of `oq00c-a`: **54 reactions, 17 specific, 1 generic, 36 not anchored, 45 participants added**, as OQ-40 said. Two runs of one command (`a`, `b`) are byte-identical on `checks.json`, `score.json`, `served.sbml`, `final_payload.json`, `stages.json`, all four pathways.
+- The provisional label is gone from the code, the test, the kit and the README.
+- **The anchored `unbalanced_step` error exists and is tested, but it cannot fire on today's saved runs: 0 of the 14 anchored urea steps (and no anchored step on the other three) has a formula for every participant** (water, H+, phosphate have none). So there are no anchored unbalanced findings to read (section 6.3, open question 1).
+- The by-anchor `duplicate_step` check fires 3 times on urea (NAGS, OTC, ARG1 each extracted twice); all three are true.
+
+## 2. What was wrong (each reproduced, then fixed)
+
+| # | what | how I saw it |
+|---|---|---|
+| A | `score()` assumed the OQ-00b draft format: `target_step` a string (a list is unhashable), `stated.place` a string, `proteins[].aka`, `implied`, `complete_parts`, `basis`, `non_proteins`, `non_molecules`, `notes`, regulation `note`/`quotes_extra` unknown | `oq00c-int-merged` (kit on `15316a65`, merged reference): 3 of 4 pathways FAILED; artemisinin scored with 6 `reference_problems` (the keys), recall 70.8%, T2 `equals` |
+| B1-B6, B8 | the review-4 findings | the 27 tests of `tests/test_oq_00c_output_checks.py`; 26 of them fail on `15316a65` code (`pytest-focused-f2.txt`), 1 passes by design (section 7) |
+| C | `duplicate_step` and `unbalanced_step` knew nothing of anchors; two `TODO(OQ-40)` | code |
+| D | provisional label | code, kit |
+| E (found by me) | the anchored balance looked a participant's coefficient up by `payload_name`, which the anchoring stage's docstring lists but **a saved run's `completion.participants[]` do not carry** (real keys: `name`, `name_at_anchoring`, `slot`) | the first real run (`oq00c-a` on `ef49c1e8`): urea CPS1 (RHEA:18029, 2 ATP, 2 ADP, 2 H+) read participant `payload_name` as `<absent>` (`probe_formula_urea.txt`). With every coefficient 1, a balanced step would have been an error. Fixed in `6422edbe` with a test in the real shape |
+
+## 3. What changed (`src/t2pw/vision/checks/output_checks.py`)
+
+**Score reads the merged format.** `_REF_KEYS` knows every key of the format; `reference_not_scored` is `stoichiometry`, `complete_alt`, `stated_implied` (what is truly unread). `target_step` list: a target matches its name variants plus the union of the enzymes (stated and implied) of every step named. `stated.place` null, string or list (`_place_texts`).
+
+Decisions on the new keys:
+
+| key | decision | why |
+|---|---|---|
+| `implied` (`in`, `out`, `enzymes`) | **read.** Implied molecules are neither a recall target nor a wrong addition, and they identify the step in the payload (candidate selection). Implied enzymes are not a recall target and not wrong. An unresolved implied name is a reference problem (`implied.in`). | OQ-00b section 3: the paper implies it, does not state it |
+| `complete_parts` | **read.** One combined record: substrates = used minus made, products = made minus used, intermediates cancel; extras are checked against the union; source shown as `RHEA:1 + RHEA:2`. `unverified` in any source makes it not usable. | artemisinin T2: FPP synthase gives IPP + DMAPP to FPP in two records; `equals` on OQ-00a code ignored the second record |
+| `proteins[].aka` | **read.** Extra names for enzyme, transporter and regulator/target matching, compared on `reference_key` (case-folded, punctuation-stripped); digit-only keys skipped (no accidental match on "1"). | OQ-00b section 3 asks for it |
+| `complete_alt` | **not read, still named in `reference_not_scored`.** On real data it would change nothing: the four steps that have alternates (artemisinin T6, T7, T9; urea A9) read `not_anchored`, never `wrong`; no payload step anchored to an alternate is accused. | read it only when a run accuses one |
+| `mentioned_not_placed` | **not read** (documentation). No wrong item of any pathway names one. | |
+| `basis`, `non_proteins`, `non_molecules`, `notes`, regulation `note`, `quotes_extra` | known, documentation | |
+
+An unknown key is still named under `reference_problems` (test: `test_a_every_key_of_the_merged_format_is_read_or_known_and_a_real_unknown_key_is_still_named`).
+
+**Review-4 findings.**
+
+| finding | change | test |
+|---|---|---|
+| 1 stated name with no `molecules` entry made its payload molecule wrong | the folded variants of an unresolved name make that payload molecule neutral (tier 1 and step extras) | `b1` |
+| 2 step place and enzyme never compared | a candidate payload step is rejected when it names enzymes and none matches the step's stated or implied ones, or when every stated place CONFLICTS with its place. A conflict is two named compartments that share none (`_place_conflict`); tissues, cell types, regions and 'cell' never conflict (a strict token-subset rule, my first try, produced false `missing` on artemisinin 'glandular trichomes' and urea 'activated hepatic stellate cells'; dropped). Rejected candidates are listed under the step's `rejected`; a payload step rejected by one reference step and accepted by none is a tier-1 wrong item (`step_fit`, total 0 so recall does not move) | `b2` x4 |
+| 3 'cells' did not fold | `_fold_plural`: trailing s on words of 5+ letters, not -ss, -us, -is | `b3` |
+| 4 payload place 'cell' at a transport end | `cell` equals `cell` at a transport end | `b4` |
+| 5 comma tails as identity keys | `_split_names` drops a tail that is only a qualifier (", mitochondrial") | `b5` |
+| 6 non-places in place text | `:` splits; a fragment that names a step id or a reference enzyme is a reference problem, not a place | `b6` |
+| 7 (nit) | **already fixed in `5d3f1801`** (`tests/test_oq_00a_output_checks.py:785` sets the reference place to 'cell'); `OQ-00a.md` said "not fixed": corrected in this docs commit | verified by reading |
+| 8 transport candidate through any move | a transport is a candidate only through the move of a stated cargo, ends matched with `end=True` | `b8` |
+
+**Review 5 addition (lumped group).** A molecule of another member of a lumped group is never counted as wrongly added, ATP and water included. I decided: yes, never wrongly added, because the reference splits one paper sentence in two and each half's molecules are expected on the one payload step. The merged format dropped `lumped_group`, so the rule is generalised: **one payload step that answers several reference steps** (it is a candidate for each, or it names the step's enzyme and one of its molecules) is not accused of the others' molecules. Real case: urea payload #9 "ASS1 and ASL", fumarate (U6's product) was a wrong addition to U5; now not. Tests: `test_r5_a_molecule_of_another_member...` (both sides, `lumped_group`; passes on OQ-00a code by design, the group existed there) and `test_r5_one_payload_step_for_two_reference_steps...` (both sides, fails on OQ-00a).
+
+**Anchor-aware invariants (C).**
+
+- `duplicate_step`: two steps with the same `completion.rhea_id` in the same place key: **error** for source `rhea`, **warning** for `rhea_generic` (a class record may stand for two different substrates). The detail says "one record, one step per place".
+- `unbalanced_step`: **error** for a step anchored (`rhea`, `rhea_generic`) whose participants all have formulas, balanced with `completion.participants[].coefficient` (found through `payload_name` or, in a saved run, `slot` and `name_at_anchoring` via the stage's own `current_name`). A participant the record does not list counts as 1 and the detail says so. Any other step: **info**, counted as 1, the detail says "not anchored". Both `TODO(OQ-40)` comments are gone.
+- Provisional label: `SCORE_PROVISIONAL` and the `provisional` key deleted.
+
+## 4. Edited existing tests
+
+One edit to `tests/test_oq_00a_output_checks.py` (listed as the brief asks):
+
+- old: `def test_score_carries_the_provisional_label(): assert OC.score(base(), REF)["provisional"] == "scored against an unreviewed reference (OQ-00b)"`
+- new: `def test_score_carries_no_provisional_label(): assert "provisional" not in OC.score(base(), REF)`
+
+The other 88 tests of the file are unchanged and pass. No golden-seam file was touched.
+
+## 5. Tests
+
+Focused run `OQ-00c-f2` on `6422edbe` (clean tree, queue, BW_EXIT 0, FINAL SURVIVING COUNT 0 on every wrapper; log `C:/t/vis-runs/logs/oq/OQ-00c-f2.log`, copy `evidence/OQ-00c/pytest-focused-f2.txt`, pins `pytest-focused-f2.*.pin.json`):
+
+| chunk | result |
+|---|---|
+| `test_oq_00a_output_checks.py` + `test_oq_00c_output_checks.py` | **116 passed** (89 + 27) |
+| the 27 new tests against the OQ-00a code (`15316a65` exported to scratch) | **26 failed, 1 passed**; the one is the lumped-group test, which the OQ-00a code already handled (by design) |
+| `tests/test_vision_*.py` | 456 passed, 1 skipped (baseline) |
+| `ruff --select E9,F63,F7,F82` on the three files | clean |
+
+`OQ-00c-f1` (`ef49c1e8`, 115 passed) is superseded; the log is kept (`pytest-focused-f1-superseded.txt`). I did not run SMOKE, the golden-seam files or the equivalence files: no file they cover changed (boundary: one module, tests, kit).
+
+## 6. Kit on real data
+
+Runs on `6422edbe`, tree clean, reference read from the tree (`OQ_REF_TREE` unset). `HEAD.txt` of each run shows the sha256 of the four reference files (LF-normalised, equal to the committed blobs: artemisinin `c4bf165c`, biotin `c9e5ed1b`, irinotecan `08e3212b`, urea_cycle `d60e1346`) and `score.json.reference_source` carries the same.
+
+| label | what | note |
+|---|---|---|
+| `oq00c-a` | anchoring on | |
+| `oq00c-b` | identical command | `a-vs-b.sha256.txt`: **all five files sha256-identical on all four pathways** |
+| `oq00c-off` | `OQ_RHEA_ANCHORING=0` | `stages.json` anchoring `on: false` |
+| `oq00c-int-merged` | OQ-00a/`15316a65` code, merged reference, anchoring off | shows what was wrong |
+| `oq00c-int-oldref` | `15316a65` code, `OQ_REF_TREE` = the old `a53b33d9` reference tree | `oq-base16` with only the integration merges added |
+
+The rhea cache had 635 files before and 635 after every run (the stage has no fetcher; `summary.md` prints both numbers per pathway).
+
+### 6.1 Stage counts (`oq00c-a`)
+
+| | reactions | anchored specific | anchored generic | not anchored | participants added |
+|---|---|---|---|---|---|
+| biotin | 9 | 1 | 1 | 7 | 6 |
+| irinotecan | 8 | 0 | 0 | 8 | 0 |
+| urea_cycle | 25 | 14 | 0 | 11 | 35 |
+| artemisinin | 12 | 2 | 0 | 10 | 4 |
+| total | **54** | **17** | **1** | **36** | **45** |
+
+Exactly the OQ-40 numbers. A pathway with no cache entry prints "no Rhea lookup answered"; none of the four did.
+
+### 6.2 Score, `oq-base16` (OQ-00a code, old reference) to `oq00c-a` (my code, merged reference, anchoring on)
+
+| pathway | recall % | stated wrong | completion (equals / not anchored / partial / incomplete / wrong / missing / ref problem) | wrongly added | reference problems |
+|---|---|---|---|---|---|
+| biotin | 78.9 -> 83.3 | 1 -> 1 | 1/0/0/5/0/1/0 -> 2/4/0/0/0/1/0 | 0 -> 0 | 0 -> 0 |
+| irinotecan | 80.0 -> 87.0 | 2 -> 1 | 1/0/0/6/0/0/2 -> 3/5/0/0/0/0/0 | 0 -> 0 | 4 -> 0 |
+| urea_cycle | 53.4 -> 37.7 | 4 -> 1 | 4/0/5/4/1/1/0 -> 10/3/0/0/0/5/0 | 3 -> 1 | 5 -> 0 |
+| artemisinin | 76.0 -> 73.9 | 1 -> 1 | 2/0/1/7/0/1/0 -> 4/5/0/0/0/1/0 | 0 -> 0 | 0 -> 0 |
+
+`provisional` is absent from all four `score.json`. Attribution, from the five runs:
+
+- **Reference (merged vs the `a53b33d9` draft)**: step counts (urea 15 -> 18, irinotecan 7 -> 8, artemisinin 11 -> 10), recall (urea 53.4 -> 36.8: 60 regulation links stated, 1 found), `reference_problems` 4/5 -> 0 (aka, implied, notes now known), biotin `must_not_hits` 1 -> 0, irinotecan I7/I8 `reference_problem` -> `equals`.
+- **My code fixes, anchoring off** (`oq00c-off` vs the OQ-00a code on the same reference is only measurable on artemisinin, the one pathway that code survives, `oq00c-int-merged`): T2 `equals` -> `incomplete` (the second record of `complete_parts` is now read), the place total 4 -> 3 (a step id in a place text), 6 reference problems -> 0. On urea the OQ-00a code cannot read the merged file, so code and reference cannot be separated there; `oq-base16` to `oq00c-off` shows A2 `wrong` -> `missing` and A6 `equals` -> `missing` (finding 2: the ARG1 step in hepatocytes is not the ARG2 step in stellate cells) and `wrongly_added` 3 -> 1 (L-arginine and tetrahydrobiopterin: the merged reference now names them for A1/A2 and has a `molecules` row for tetrahydrobiopterin, and finding 1 covers the case where it has none; fumarate: the answers-several-steps rule). The tests pin each of these separately.
+- **Anchoring** (`oq00c-off` vs `oq00c-a`): completion `incomplete`/`partial` -> `equals` or `not_anchored` (a payload step with a Rhea record is `equals` when it carries the record's participants; a step the stage looked at and could not anchor says `not_anchored`): biotin equals 1 -> 2, irinotecan 3 -> 3, urea 3 -> 10, artemisinin 2 -> 4. Tier 1 changes once: urea participants 22 -> 23 (dioxygen, added by the iNOS record; open question 2).
+- **Integration merges** (`oq-base16` vs `oq00c-int-oldref`, same reference, same anchoring-off): scores identical; checks differ by `sbml_layout` info +1 on every pathway and, on urea, `drawing_vs_sbml` 3 -> 1, `model_vs_drawing` error 2 -> 0, warning 15 -> 13; biotin drawing crossings 3 -> 0. Not mine (renderer and SBML work merged since `5d3f1801`).
+
+Urea's recall fell because the merged reference states 60 regulation links (only 1 drawn), not because anything got worse.
+
+### 6.3 The two new invariants on real data
+
+**`duplicate_step` by anchor, three read (all urea, all true):**
+
+1. #0 and #6 "NAGS reaction", RHEA:24292, "mitochondrial matrix (hepatocyte)": the payload carries the reaction twice (states "mitochondrial matrix state" and "hepatocyte mitochondrial matrix state"), both from the same sentence. A real duplicate.
+2. #2 and #8 "OTC reaction", RHEA:19513: same.
+3. #5 and #10 "ARG1 reaction", RHEA:20569, "cytosol (hepatocyte)": same (a third copy, #15, is in 'cytosol' and is named by the in/out check).
+
+The OTC and ARG1 pairs were already found by the in/out check with anchoring off; the NAGS pair was only a `duplicate_step_main` warning there and became an error when the stage added the same H+ to both copies. The by-anchor line is the one that names the cause. `biotin`, `artemisinin`, `irinotecan`: none (one anchored step per Rhea record in one place). Count in the summary column 5: urea 3 -> 8.
+
+**`unbalanced_step` anchored: none exists to read.** `probe_formula_urea.txt` lists all 14 anchored urea steps: every one has at least one participant with no formula in the payload (water, H+, Pi, ammonia and others carry none), so the check, which needs a formula on every participant, never evaluates them. Proof that the path fires and uses the record's coefficients on a real step: `probe_unbal2.py` takes urea CPS1 #7 (RHEA:18029, 1 HCO3-, 1 NH4+, 2 ATP, 1 carbamoyl phosphate, 2 ADP, 1 Pi, 2 H+), injects formulas by hand, and gets an anchored error with H +1 (the payload's "ammonia" is NH3, the record's NH4+; a protonation difference), then an error of `{C: 10, H: 17, N: 5, O: 13, P: 3}` when ATP's coefficient is changed from 2 to 1, and an info "not anchored ... counted as 1" when the step is unanchored. Summary column 6 shows `0 / 3`, `0 / 7`, `0 / 1`, `0 / 2` (anchored errors / info).
+
+### 6.4 Urea A6, biotin S7
+
+- Urea A6 (ARG2, mitochondria of stellate cells): **`missing`**, correct. Candidates #5, #10, #15 (ARG1) are rejected under `rejected` with "enzyme: the payload step names Arginase-1, the reference ARG2; place: ... 'cytosol (hepatocyte)', the reference says 'mitochondria'". On OQ-00a code A6 read `equals` via #15 (review 4 finding 2).
+- Biotin S7 (biotin cell to environment): **`missing`**, correct: no payload reaction or transport exports biotin. Biotin S6 (the BioY import) `equals` through #0 and #1. Biotin tier-1 transporters 0 / 1 (BioY): the four BioY transport rows have `transporters: []`, a payload gap, not an alias gap.
+
+Every other tier-1 miss was checked by identity (not alias gaps): urea spermidine/spermine synthase (the two reactions are named after the enzymes and list no enzyme), irinotecan butyrylcholinesterase, artemisinin CPR, CYB5, IDI1 (no such protein row), urea creatine, peroxynitrite, superoxide, N-hydroxy-arginine (no compound row).
+
+### 6.5 Every check whose count moves, `oq00c-off` to `oq00c-a`
+
+| pathway | check | off -> a | cause |
+|---|---|---|---|
+| urea | `invariants:duplicate_step` error | 3 -> 8 | three by-anchor errors (section 6.3) plus the NAGS in/out pair and the ARG1 three-way, which now carry the same added participants |
+| urea | `invariants:duplicate_step_main` warning | 5 -> 4 | the NAGS pair moved up to `duplicate_step` |
+| urea | `model_vs_drawing` error | 0 -> 3 | the spine drawing's selfcheck fails (glutamine synthetase stands next to the wrong step, a line runs through arginine) once the participants are added: a renderer layout problem, open question 4 |
+| artemisinin | `drawing_vs_sbml` error | 57 -> 65 | 8 new: participants the stage added (H+, NADPH, diphosphate, NADP+) have no `compound_locations` row, the drawing puts them in 'glandular trichomes', the SBML in 'unspecified location'. OQ-60/OQ-70 (placement and labels of DB-added molecules), open question 5 |
+| artemisinin | `unbalanced_step` info | 4 -> 2 | two steps are now anchored and have no formula-complete record: no finding (section 6.3) |
+| biotin | `unbalanced_step` info | 5 -> 3 | same, two steps anchored |
+| biotin | `duplicate_step_main` warning | 2 -> 1 | the BioB pair #4 / #8 (dethiobiotin to biotin, one a copy of the other) is no longer found: #4 was anchored (generic RHEA:22060) and got 5'-deoxyadenosine and L-methionine, #8 was not, so their main products differ. A real duplicate is hidden by an added participant. Open question 3 |
+| irinotecan | none | `checks.json` byte-identical | 8 reactions, 0 anchored (OQ-40 section 7); only the score moves (not anchored) |
+
+## 7. Not done, and what did not work
+
+- A strict token-subset place rule (finding 2, first try) gave false `missing` on real data; replaced by the compartment-conflict rule.
+- `complete_alt` and `mentioned_not_placed` are not read (section 3, with the reason).
+- I did not run SMOKE, the golden-seam files or the equivalence files (not in the boundary, no file under them changed). I did not run the reviewer, as ordered.
+- One `git worktree add --detach C:/t/vis-runs/scratch/oq/OQ-00c/wt-int 15316a65` was made for the `oq00c-int-*` runs; `git worktree remove` was denied by the permission system, so it is still registered. It holds no work and can be removed.
+
+## 8. Slips
+
+- `probe_unbal.py` (three runs, 2 s each) ran under `bounded_run` without the lock while the `oq00c-b` kit run held it. A single-pathway quick check is allowed; the overlap with a heavy job is not what the rule means, and it did not affect that run (read only, no shared files).
+- I changed `output_checks.py` while the first `oq00c-b` run was in its PNG phase. The python phase had finished and imported the module, so nothing it wrote changed; both first-head runs (`ef49c1e8`) were discarded and everything was rerun on the committed `6422edbe`.
+- Two code commits instead of one: the first real kit run found defect E (section 2).
+- One command with `python -I -` (stdin) was blocked by `guard.py`; it did nothing.
+
+## 9. Open questions
+
+1. **Anchored `unbalanced_step` never fires on today's saved runs** (no formula for water, H+, phosphate, ammonia). Options: (a) leave: it fires when formulas are present (enrichment in a live run, tested); cost none, but PLAN 8.6 has no teeth on saved runs. (b) A small formula table for the common small molecules inside `output_checks.py` (about 20 lines, in my boundary); cost: charge and protonation variants (NH3 vs NH4+ gave an H+1 false positive in the probe), so it needs a charge-insensitive comparison. (c) The anchoring stage writes `formula` from the ChEBI records it already fetched onto the rows it adds (OQ-40 code, outside my boundary). I recommend (c), then (a)'s check unchanged.
+2. **A participant a database added counts for tier-1 recall.** Urea participants 22 -> 23 on `oq00c-a` because the iNOS record added dioxygen, which the paper states. Options: count only participants the paper's extraction stated (`completion.participants[].added` false), or keep. Cost of the change: a few lines; it lowers recall a little where anchoring helps, and keeps the recall about extraction.
+3. **An added participant can hide a real duplicate** (biotin BioB #4 / #8, section 6.5): the by-anchor check needs both steps anchored, the in/out check sees different products. Option: the `duplicate_step` and `duplicate_step_main` comparisons ignore participants the stage added (`added: true`). Cost: small, in my module; I did not make it because the brief did not ask and it changes counts.
+4. **Renderer**: the spine drawing of urea fails its selfcheck once anchoring adds participants (3 errors, section 6.5). Needs the renderer owner.
+5. **DB-added participants have no place in the payload**, so the drawing and the SBML disagree on where they are (artemisinin +8). OQ-60/OQ-70 or the stage (give an added participant the compartment of its step).
+6. The anchoring stage's docstring promises `participants[].payload_name`; saved runs carry `name_at_anchoring` and `slot`. The checks now handle both; the stage's docstring or output should agree (OQ-40 owner).
+7. **Reference observations (OQ-00b; nothing edited)**: urea tier-1 places read `macrophage` as wrong because macrophages occur in regulation notes (`note` of the U7 regulators) but in no step's `stated.place`; if ARG1 in macrophages is a stated place of U7, add it. No reference defect changes a score: `reference_problems` is 0 on all four.
+8. Pre-existing and found by the `names` check (not new): biotin compound row 5 is displayed as "glycogen" while the paper says biotin (a wrong identifier; `names` error 1; the duplicate messages say "dethiobiotin -> glycogen"). Not mine; listed so it is not lost.
+
+## 10. Files
+
+Code and tests: `src/t2pw/vision/checks/output_checks.py`, `tests/test_oq_00a_output_checks.py` (the one edit), `tests/test_oq_00c_output_checks.py` (27 tests). Kit: `C:/t/vis-runs/oqkit/{oq_run.py, oq_inner.sh, oq_summary.py, oq_compare.py, README.md}` and `rhea_cache/` (635 files, not committed); copy in `evidence/OQ-00c/oqkit/`. Docs: this file, `results/OQ-00a.md` (item 7 and "3 of 4" corrected). Evidence: `evidence/OQ-00c/` (run outputs per label, `compare/`, `a-vs-b.sha256.txt`, test logs and pins, the probes).
