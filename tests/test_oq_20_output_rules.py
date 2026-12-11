@@ -413,8 +413,8 @@ def test_a_drop_the_put_back_refused_to_guess_is_still_reported_end_to_end(tmp_p
 
 def test_a_withheld_actor_given_as_a_dict_is_read_by_its_name() -> None:
     p = _payload()  # BioX acts on "A to B": a record whose actor is a dict naming it is hidden; one naming it on "B to C" is not
-    p["withheld_reaction_actors"] = [{"reaction": "A to B", "actor": {"entity": "BioX"}, "reason": "r"},
-                                     {"reaction": "B to C", "actor": {"entity": "BioX"}, "reason": "r"}]
+    p["withheld_reaction_actors"] = [{"reaction": "A to B", "actor": {"entity": "BioX"}, "name": "BioX", "reason": "r"},
+                                     {"reaction": "B to C", "actor": {"entity": "BioX"}, "name": "BioX", "reason": "r"}]
     from t2pw.clean_model.builder import build_from_payload
     got = [r for r in build_from_payload(p, {}).removed if r.kind == "reaction_actor"]
     assert [r.detail["reaction"] for r in got] == ["B to C"]
