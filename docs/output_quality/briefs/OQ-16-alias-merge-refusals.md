@@ -97,7 +97,8 @@ function run on the real shapes plus the unchanged-output check below, and the l
    - `rejected_mapped_ids`: **merged**, primary's entries win on a key clash. Entries are `namespace -> str` (the
      shape `map_ids.py` writes); keep each value as written. Skip an entry whose normalized value the **primary row
      itself ships as an id** (top level, `mapping_meta` scalar or `mapped_ids`; compare through
-     `compound_resolution._id_namespace`-style normalization: `"42280"` equals `"CHEBI:42280"`): the primary was
+     `compound_resolution._id_namespace` and `_refused_value` (as `honoured_refused_ids` does, `:482-495`):
+     `"42280"` equals `"CHEBI:42280"`): the primary was
      mapped by its own name, and a refusal made for the other name must not strip an id its own name earned. This is
      the only case where the carry is narrowed; say so in the docstring. Open question 1 asks whether to narrow it.
    - `full_name` (OQ-14's note, incl. `refused_candidate`): carry whole. If both have one, the primary's stays.
@@ -147,7 +148,7 @@ change only adds a record that was lost.
     `pathbank_compound_id`); no refusal on the extra: result equal to today's (build the expected value by hand);
   - a protein row (`uniprot` refusal) carries the same;
   - the strict_quarantine caller: a payload with two same-key rows of one kind, the later one refused, through the
-    D-120 name-form merge function (`strict_quarantine.py:2040-2086`, find its name): the kept row holds the record.
+    D-120 name-form merge function (`strict_quarantine._spell_references_canonically`, `:2040-2086`): the kept row holds the record.
     If building that payload needs a pre-freeze run, build the two rows directly and call the function.
 - Existing tests, run before and after, each must pass or fail exactly as on the base: `test_process_normalizer.py`,
   `test_process_normalizer_transport_states.py`, `test_research_mode_normalizer.py`, `test_orch797a_reference_key.py`,
