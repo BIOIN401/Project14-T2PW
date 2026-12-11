@@ -19,7 +19,7 @@ TODAY = "2026-12-10"
 
 @pytest.fixture(autouse=True)
 def _switches(monkeypatch):
-    monkeypatch.delenv(R.CONSOLIDATION_SWITCH, raising=False)
+    monkeypatch.setenv(R.CONSOLIDATION_SWITCH, "1")  # off in code, on in the kit and server environment
     monkeypatch.delenv(R.SWITCH, raising=False)  # anchoring off: the anchors in these tests are written by hand
 
 

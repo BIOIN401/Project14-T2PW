@@ -1161,7 +1161,7 @@ def anchor_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = No
 # =====================================================================================================================================
 
 CONSOLIDATION_NAME = "reaction_consolidation"
-CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # ON in code; 0 / false / no / off turns the stage off
+CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # OFF in code (PLAN 9: it changes the recorded-live-payload equivalence result); 1 / true / yes / on in the kit and server environment
 CONSOLIDATION_FIELD = "final_payload_consolidation"
 MERGED_REASON = "duplicate_locked_reaction"   # the reason ``final_payload_merge`` gives a duplicate folded into a kept row (KI-014: listed, not counted)
 DROP_UNEVIDENCED_REVERSE = True   # item 8: of two opposite directions, one with no quote behind its direction and one with, the first goes (an interpretation; see RESULT)
@@ -1172,7 +1172,7 @@ _SLASH = re.compile(r"\b([A-Za-z][A-Za-z0-9\-]*?)(\d+)\s*/\s*(\d+)\b")
 
 
 def consolidation_enabled() -> bool:
-    return os.environ.get(CONSOLIDATION_SWITCH, "").strip().casefold() not in ("0", "false", "no", "off")
+    return os.environ.get(CONSOLIDATION_SWITCH, "").strip().casefold() in ("1", "true", "yes", "on")
 
 
 def _toks(x: Any) -> str:
