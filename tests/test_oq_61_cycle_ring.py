@@ -330,3 +330,29 @@ def test_4_what_hangs_off_the_ring_lies_outside_it_and_the_branch_leaves_outward
             assert n.x < min(xs) - 20 or n.x > max(xs) + 20, n.label
     enz = [n for n in m.nodes.values() if n.kind == "protein"]
     assert enz and all(abs(n.x - mid) > 20 for n in enz)
+
+
+def urea_regulated():
+    """The urea with two regulation links (an activation and an inhibition): the page has the Show / Hide regulation toggle, two views."""
+    p = urea()
+    p["entities"]["compounds"] += _ent(["N-acetylglutamate"])
+    p["processes"]["interactions"] = [
+        {"name": "NAG activates OTC", "left": "N-acetylglutamate", "right": "OTC", "interaction_type": "activation", "biological_state": "matrix state"},
+        {"name": "ornithine inhibits NOS", "left": "ornithine", "right": "NOS", "interaction_type": "inhibition", "biological_state": "cyto state"}]
+    return p
+
+
+@pytest.mark.parametrize("shape", R.RING_SHAPES)
+def test_4_both_regulation_views_of_a_ring_pass_selfcheck_and_every_node_is_in_the_geometry(shape):
+    dm, (s, o, t, svg, m, lay, q, score) = ring_row(urea_regulated(), shape)
+    root = ET.fromstring(svg)
+    views = {g.get("class") for g in root.iter(NS + "g") if (g.get("class") or "") in ("view-core", "view-full")}
+    assert views == {"view-core", "view-full"} and m.full is not None  # the toggle exists: both views were laid out as rings
+    assert diagram.selfcheck(dm, svg) == {"ok": True, "failures": []}
+    g = diagram.drawing_geometry(dm, style="ring")
+    for v in (g, g["full"]):
+        held = {i for r in v["regions"] for i in r["nodes"]}
+        for i, n in enumerate(v["nodes"]):
+            if n["kind"] != "junction" and not n["side"] and n["comp"] is not None:
+                assert i in held, n["label"]
+            assert 0 <= n["x"] and n["x"] + n["w"] <= v["W"] and 0 <= n["y"] and n["y"] + n["h"] <= v["H"], n["label"]
