@@ -1,0 +1,35 @@
+== A. Stage 6 map_payload over a folded row
+ _paper_full_name('dihydroartemisinic acid') = ''
+  row 'dihydroartemisinic acid' -> keys: ['identity_admission', 'rejected_mapped_ids'] | full_name.decision: None | rejected: {'pathbank_compound_id': '977', 'hmdb': 'HMDB0001264', 'kegg': 'C00425', 'chebi': 'CHEBI:17242'}
+ _paper_full_name('DHAA') = 'dihydroartemisinic acid'
+  row 'DHAA' -> keys: ['full_name', 'identity_admission', 'rejected_mapped_ids'] | full_name.decision: refused | rejected: {'pathbank_compound_id': '977', 'hmdb': 'HMDB0001264', 'kegg': 'C00425', 'chebi': 'CHEBI:17242'}
+== B. name gate overwrite (_enforce_shipped_identity_names)
+  gate rejected: True | removed: {'hmdb': 'HMDB0000538', 'kegg': 'C00002', 'chebi': 'CHEBI:15422', 'pathbank_compound_id': '414'}
+  rejected_mapped_ids after: {'hmdb': 'HMDB0000538', 'kegg': 'C00002', 'chebi': 'CHEBI:15422', 'pathbank_compound_id': '414'}
+  prior entries kept (kegg C99999, chebi CHEBI:99999)? False
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq19-repro-base
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/OQ-19/repro.py C:/t/oq/OQ-19-proof
+cwd                     : C:\t\oq\OQ-19
+root PID / process group: 44488 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 1.63 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  52564:python.exe
+descendants terminated  : 1  52564
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq19-repro-base.json
+json report written     : True
+pre-existing (reported, NEVER killed): 12
+================================================
