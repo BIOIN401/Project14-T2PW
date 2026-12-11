@@ -104,8 +104,18 @@ def test_pi_keeps_its_id_through_map_payload(tmp_path) -> None:
     text = "The phosphatase releases inorganic phosphate (Pi) from the substrate."
     base = vis19._map(["Pi"], None, tmp_path)["Pi"]
     row = vis19._map(["Pi"], text, tmp_path)["Pi"]
-    assert vis19._pid(base) is not None and vis19._pid(row) == vis19._pid(base)
+    # the long form is refused, so Pi gets exactly the base result (the emulated DB's own, whatever it is) and no note
+    assert vis19._pid(row) == vis19._pid(base) and row["mapping_meta"]["candidates"] == base["mapping_meta"]["candidates"]
     assert "full_name" not in row["mapping_meta"] and "full_name" not in row["mapping_meta"]["query"]
+
+
+def test_pi_to_1104_is_kept_when_the_full_name_is_empty() -> None:
+    """map_payload calls _apply_full_name only for a non-empty full name; mirror that call for the mapped 1104 Phosphate
+    (the emulated DB used above leaves Pi tied between two rows, so it cannot show the kept id itself)."""
+    full = _full("Pi", "The phosphatase releases inorganic phosphate (Pi) from the substrate.")
+    result = _mapped(1104, "Phosphate", "Pi", {"kegg": "C00009"})
+    new, note = map_ids._apply_full_name({"name": "Pi"}, result, full, _NoRows()) if full else (result, {})
+    assert new is result and new["status"] == "mapped" and new["pathbank_compound_id"] == 1104 and note == {}
 
 
 def test_a_refused_long_form_is_the_same_as_no_pair() -> None:
