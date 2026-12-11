@@ -167,7 +167,7 @@ payload defect); artemisinin T2 (payload "dimethylallyl pyrophosphate": found af
 
 - Reference strings that are notes, not names, for OQ-00b to correct: irinotecan 'SN-38 in liver', 'SN-38 in gut lumen', 'SN-38G in liver', 'SN-38G in gut lumen' (steps I7, I8); urea '2 ATP' (U2, the 2 is stoichiometry). The kit names them in `reference_problems` (5 in all).
 - Granularity (CORRECTED in review 3, the round-2 diagnosis was false): I wrote that irinotecan 'ketoconazole -> CYP3A' and artemisinin T1 were questions about the reference's step granularity. They were not. The ketoconazole link was lost because the score ignored `target_step` and did not read parenthesised lists; it is found now (regulation 4/4). Artemisinin T1 is IPP to DMAPP by IDI1: the payload has no such reaction, so it reads `missing` (it read `wrong` only because the direction-blind matcher took the FPP synthase step for it).
-- Urea `wrong` lists (CORRECTED in review 3): I wrote that they only hold what the payload has beyond a narrower reference. Part of them is real: U2 adds AMP, U5 adds fumarate, A2 adds L-arginine and tetrahydrobiopterin against the reference's N-hydroxy-arginine, NADPH and oxygen. Those are now `wrongly_added` (4). The rest (NO, putrescine, GTP, cGMP...) is still payload beyond the reference's steps and is not an error.
+- Urea `wrong` lists (CORRECTED in review 3): I wrote that they only hold what the payload has beyond a narrower reference. Part of them is real: U2 adds AMP. (CORRECTED in review 4: U5 fumarate is the paper's lumped ASS1+ASL product, and A2 L-arginine and tetrahydrobiopterin are the paper's NOS substrate and cofactor on payload #24; neither is a wrong addition. Only AMP is real.) These were counted as `wrongly_added` (4) in round 3. The rest (NO, putrescine, GTP, cGMP...) is still payload beyond the reference's steps and is not an error.
 - Wrong identifiers are covered by no check in the brief and the kit is silent on them: irinotecan 'APC' carries Aminopropylcadaverine's ChEBI id, artemisinin 'dihydroartemisinic acid' carries dehydroascorbic acid's (review 2). A check "ChEBI id's name matches the displayed name" would need a ChEBI name source offline.
 - PLAN 8.5 "share an anchor" and PLAN 8.6 (unbalanced anchored step as an error): wait for OQ-40's anchor field.
 
@@ -190,7 +190,7 @@ Verdict CHANGES (`evidence/OQ-00a/review-3.md`, committed unchanged). Code commi
 |---|---|
 | 1 blocking: direction and place | Reaction candidates carry the direction of the drawn step; a reversed reaction (in and out swapped) no longer matches and reads `missing`. A transport matches only when its from and to places are the stated ones, so an import does not stand in for an export. Tests: reversed reaction, export vs import. |
 | 2 blocking: places | `_split_places` splits reference strings on `;`, `,`, `->` and `and`, parentheses dropped. Match is one-way: every reference token must be among the payload's tokens. 'cell', 'whole cell', 'unknown' and empty never match a payload place; a reference 'cell' is met only by a payload place that contains cytoplasm. A payload whose places are all 'cell' cannot reach 100% place recall. Tests for each. |
-| 3 blocking: unread reference | `secondary_steps` are scored (with their `tier`); `stated.cofactors` are read as inputs; `regulation[].target_step` names the enzymes of that step as targets; every matching link counts (no `break`); parenthesised lists are split in `_name_variants`. Every top-level or `stated` key the score does not read goes to `reference_problems` (`reference_not_scored` lists the known ones that are deliberately unscored: stoichiometry, lumped_group, complete_alt, stated_implied) and the summary count. |
+| 3 blocking: unread reference | `secondary_steps` are scored (with their `tier`); `stated.cofactors` are read as stated participants on no side (CORRECTED in review 4: not "as inputs"); `regulation[].target_step` names the enzymes of that step as targets; every matching link counts (no `break`); parenthesised lists are split in `_name_variants`. Every top-level or `stated` key the score does not read goes to `reference_problems` (`reference_not_scored` lists the known ones that are deliberately unscored: stoichiometry, lumped_group, complete_alt, stated_implied) and the summary count. |
 | 4 should-fix | A reference step whose names resolve to nothing is `reference_problem` and is left out of `completion_steps`. |
 | 5 should-fix | `HEAD.txt` and `score.json` record the reference folder, its git HEAD (none for the scratch folder) and the sha256 of each reference file. |
 | 6 should-fix | The two false diagnoses in "Reported, not fixed" (Review 2) are corrected in place. |
@@ -205,9 +205,9 @@ Verdict CHANGES (`evidence/OQ-00a/review-3.md`, committed unchanged). Code commi
 | urea_cycle | 3 / 15 | 53.4% | 4 | 4 | 5 |
 | artemisinin | 2 / 11 | 76.0% | 1 | 1 | 0 |
 
-The three targets the review named: biotin S7 `missing` (the payload only imports biotin), artemisinin T1 `missing` (no IDI1 reaction), urea `wrongly_added` AMP and fumarate (plus L-arginine and tetrahydrobiopterin in A2; the round-2 count was 10). Irinotecan regulation 4/4 (ketoconazole found); I7 and I8 are `reference_problem`. Biotin places 3/4 (missing 'cell membrane', wrong 'cell').
+The three targets the review named: biotin S7 `missing` (the payload only imports biotin), artemisinin T1 `missing` (no IDI1 reaction), urea `wrongly_added` AMP, fumarate, L-arginine and tetrahydrobiopterin (round-3 numbers; review 4 shows fumarate, L-arginine and tetrahydrobiopterin are not real additions; the round-2 count was 10). Irinotecan regulation 4/4 (ketoconazole found); I7 and I8 are `reference_problem`. Biotin places 3/4 (missing 'cell membrane', wrong 'cell').
 
-Hand-checked on `oq-base13`, one step per pathway, against payload and reference: biotin S7 (reference biotin cell to environment; no payload reaction or transport exports biotin: `missing`, correct); artemisinin T1 (IPP to DMAPP by IDI1; no payload reaction with IDI1 or that pair: `missing`, correct; the FPP synthase step #9 consumes both and is T2/T3); urea A2 (payload eNOS reaction takes arginine, NADPH, tetrahydrobiopterin; reference takes N-hydroxy-arginine, NADPH, oxygen: `wrong`, correct, arginine and tetrahydrobiopterin added); irinotecan I2 (SN-38 to SN-38G by UGT1A1/UGT1A9: payload equal on in, out, enzymes, nothing to add: `incomplete`, correct). 4 of 4 right.
+Hand-checked on `oq-base13`, one step per pathway, against payload and reference: biotin S7 (reference biotin cell to environment; no payload reaction or transport exports biotin: `missing`, correct); artemisinin T1 (IPP to DMAPP by IDI1; no payload reaction with IDI1 or that pair: `missing`, correct; the FPP synthase step #9 consumes both and is T2/T3); urea A2 (payload eNOS reaction takes arginine, NADPH, tetrahydrobiopterin; reference takes N-hydroxy-arginine, NADPH, oxygen: read as `wrong`; FALSE, corrected in review 4: arginine and tetrahydrobiopterin are not wrong additions, the real gaps are the missing O2 and N-hydroxy-arginine); irinotecan I2 (SN-38 to SN-38G by UGT1A1/UGT1A9: payload equal on in, out, enzymes, nothing to add: `incomplete`, correct). 4 of 4 right.
 
 ### For the orchestrator: OQ-00b reference problems (not edited here)
 
@@ -217,10 +217,87 @@ Hand-checked on `oq-base13`, one step per pathway, against payload and reference
 
 ### Open, not verified
 
-- Urea A2 `wrong` and artemisinin T3 `wrong` (payload adds DMAPP to the FPP synthase step): read, not hand-checked.
+- Urea A2 `wrong` and artemisinin T3 `wrong` (payload adds DMAPP to the FPP synthase step): read, not hand-checked (so the line above saying A2 was hand-checked was false; review 4 shows both `wrong` readings are false accusations, see Review 4 response).
 - Wrong identifiers (irinotecan 'APC', artemisinin 'dihydroartemisinic acid') are still covered by no check.
 - I did not run the new tests against `139d90f8`; the reviewer's probes use the same payloads.
 
 ### Rule slips
 
 None this round (no `sed -i`; no `python -` or `-c`). The round-1 slips stand.
+
+
+## Review 4 response
+
+Verdict CHANGES (`evidence/OQ-00a/review-4.md`, committed unchanged). The main orchestrator ruled (c): fix review 4's blocking item and any finding about the checks, label the score provisional, and hand every other finding to OQ-00c. Code commit `5d3f1801` (module and tests; kit changes outside the repo, copy in `evidence/OQ-00a/oqkit/`). Focused tests: 89 passed (was 86), run `OQ-00a-f8` on `5d3f1801`, BW_EXIT 0 (`pytest-focused-8.txt`, pin `pytest-focused-8.pin.json`). Kit runs `oq-base15` and `oq-base16` on `5d3f1801` with `OQ_REF_TREE` = the OQ-00b reference tree (`oq/OQ-00b-reference` @ `a53b33d9`; sha256 of all four reference files equal `git show a53b33d9:...`): `checks.json`, `score.json`, `served.sbml` and `auto.svg` are sha256-identical between the two runs on all four pathways (`compare-oq-base15-vs-oq-base16.md`). Change against round 3: `compare-oq-base13-vs-oq-base15.md` (the checks are unchanged; only the score moved).
+
+| item | what was done |
+|---|---|
+| 1 blocking: lumped steps and the record's own sides | The score reads `lumped_group`: a molecule stated for, or in the record of, any member of the same group is not `wrongly_added` for a candidate of a member. A reaction is also a candidate when its substrate side meets the record's `cin` and its product side the record's `cout` on a molecule that is not a currency molecule. Three new tests (89 in all). |
+| 2 provisional label | `score.json` top-level field `provisional`, the kit `summary.md` and the kit README all say "scored against an unreviewed reference (OQ-00b)". The score is not a gate until the PO rules on OQ-00b. |
+| the other findings | Not fixed here; listed below under OQ-00c, as ruled. |
+
+### Real-data numbers (`oq-base15`, identical in `oq-base16`)
+
+| pathway | completion equals / steps | stated recall | stated wrong | wrongly added |
+|---|---|---|---|---|
+| biotin | 1 / 7 | 78.9% | 1 | 0 |
+| irinotecan | 1 / 7 | 80.0% | 2 | 0 |
+| urea_cycle | 4 / 15 | 53.4% | 4 | 3 (AMP, L-arginine, tetrahydrobiopterin) |
+| artemisinin | 2 / 11 | 76.0% | 1 | 0 |
+
+Review 4's expectations, each checked in `oq-base15/<slug>/score.json`: artemisinin `wrongly_added` 0 (was 1); urea U5 `partial` with #13 `partial` (was `wrong` via #9); urea U6 `equals` via #14 (was `incomplete`); urea `wrongly_added` fell from 4 to 3 (fumarate gone). The remaining three are AMP (real, payload #1 outputs AMP where the reference has ADP and Pi) and L-arginine and tetrahydrobiopterin (not real: paper-stated NOS substrate and cofactor on payload #24; review 4 puts them on the reference, A1/A2 are one sentence split in two without `lumped_group`, and tetrahydrobiopterin has no `molecules` entry). They stay until OQ-00c.
+
+The `checks.json` files (and so every error and warning count) are byte-identical to `oq-base13` (round 4 touches `score()` only).
+
+### Not verified
+
+- Review 4's other should-fix items were not probed or fixed (ruling c).
+- The PNGs by eye; the kit with `apply_output_stages`.
+
+### Rule slips
+
+None this round that I know of. The round-1 slips and the `sed -i` slips of earlier rounds stand.
+
+## Owned by OQ-00c (starts after the PO rules on OQ-00b)
+
+Everything below is review 4's list, not fixed in OQ-00a (ruling c). Each item: location, failure scenario, and whether the OQ-00b reference format causes it. Line numbers are those of review 4 on `5acd18e1`; they moved a little in `5d3f1801`.
+
+### Findings
+
+| # | where | failure scenario | cause |
+|---|---|---|---|
+| 1 | `output_checks.py` 1132-1139, 1201-1206, 1292: a reference defect is named and scored | A stated name that resolves to no `molecules` entry goes to `reference_problems`, but the payload molecule it names still counts as tier-1 `wrong` and `wrongly_added`. Urea tetrahydrobiopterin (A1/A2 `cofactors`): in `participants.wrong` and in A2's `wrongly_added`. Fix: keep the folded variants of each unresolved stated name per step and exclude a matching payload molecule from that step's extras and tier-1 `wrong`. Test: stated cofactor with no `molecules` entry, payload has it: `wrong == []`, `wrongly_added == []`. | caused by the OQ-00b format (cofactor without a `molecules` entry) |
+| 2 | `output_checks.py` 1187-1197, 1274-1302 with 1215-1222: step place and step enzyme are never compared | A candidate is chosen on chemistry only. Moving the reference's cytoplasmic step into the extracellular state, or giving it another step's enzyme, still reads `equals` with recall 100%. Real data: urea A6 (ARG2, mitochondria of stellate cells) reads `equals` via #15, an ARG1 step in hepatocyte cytosol. Fix: per candidate report `place_ok` and `enzyme_ok`, prefer a candidate whose enzyme matches, count step-level mismatches in tier 1 `wrong`. Tests: the two reviewer probes (probe_b). | format-independent |
+| 3 | `output_checks.py` 985 (`len(w) > 5` plural fold skips "cells") | 'hepatic stellate cells' and 'stellate cells' read missing against the payload's 'cytosol (hepatic stellate cell)'; 'Kupffer cells' never matches 'Kupffer cell'. Fix: fold a trailing 's' on words of 4+ letters. | format-independent |
+| 4 | `output_checks.py` 997-998 with 1279: a payload place 'cell' matches nothing, also at a transport end | A payload export gamma 'cell' to 'extracellular space' against reference s3 "cell -> extracellular space" reads `missing`; the same export from 'cytoplasm' reads `equals`. Biotin's payload already uses 'cell' as a place, so its S7 export reads missing even when drawn. Fix: at a transport end a payload 'cell' matches a reference 'cell'. | format-independent (a reference stating 'cell' is OQ-00b's wording, the rule is the kit's) |
+| 5 | `output_checks.py` 1020-1026: name fragments as identity keys (`_name_variants` splits on ',' and `aliases()` applies it to UniProt names) | Reference enzyme "Ornithine carbamoyltransferase, mitochondrial", payload holds only "Carbamoyl-phosphate synthase, mitochondrial": OTC is 'found' via the shared key 'mitochondrial'. Does not bite on today's references (gene symbols), but the urea payload's enzymes do carry ", mitochondrial". Fix: never use a comma fragment that is a location or qualifier; test as in probe_c. | format-independent |
+| 6 | places: non-places in reference place text are scored as missing places | Irinotecan 'circulating CES1', 'plasma butyrylcholinesterase also named', 'whole body: blood' (':' not split); urea 'as A1', 'nNOS in the nervous system', 'eNOS in vascular endothelium', 'iNOS in inflamed hepatocytes'. Places recall 100% is unreachable on irinotecan and urea for any payload. Fix: split on ':' too and put every place fragment containing a reference step id or enzyme name in `reference_problems`, outside the places total. Also the kit scores sorafenib one entry for two targets as 2 `wrong` (CYP3A4, CYP3A5) instead of naming it. | caused by the OQ-00b format (place text holding notes and enzyme names; one entry for two targets) |
+| 7 | `tests/test_oq_00a_output_checks.py` 780-786 (nit) | `test_score_a_payload_that_places_everything_in_cell...` passes on the round-2 code too: REF has no 'cell' place. The unit test at 789-794 does fail on the old code. Give the score-level test a reference place containing 'cell', as biotin's. | format-independent |
+| 8 | `output_checks.py` 1279 (nit) | A transport is a candidate when ANY of its moves joins the stated places, not necessarily the move of the stated cargo. | format-independent |
+| 9 | `output_checks.py` ~815: `TODO(OQ-40)` PLAN 8.5 `duplicate_step` by shared anchor | PLAN 8.5 says no two steps share an anchor and a place. Needs OQ-40's anchor field on a step; today only identical in/out/enzyme duplicates are found. | format-independent (needs OQ-40's field) |
+| 10 | `output_checks.py` ~973: `TODO(OQ-40)` PLAN 8.6 unbalanced anchored step is an error | Every unbalanced step stays `info` because "anchored" is OQ-40's field, which does not exist. 17 unbalanced steps read `info` on the four pathways. | format-independent (needs OQ-40's field) |
+
+Also from OQ-40's review: the kit (`oq_run.py`, `oq.sh`) never sets `T2PW_RHEA_ANCHORING=1`, so a kit run never exercises the Rhea anchoring path. Note it before OQ-40 is scored with this kit.
+
+### Reference defects (OQ-00b, on hold; not counted against OQ-00a)
+
+- Urea A1/A2 are one sentence split in two without `lumped_group`; the payload's one-step NOS statement (#24) therefore matches both, and L-arginine reads as a wrong addition.
+- Urea cofactor tetrahydrobiopterin has no `molecules` entry (finding 1).
+- Urea U2 '2 ATP' (the 2 is stoichiometry); U5 out "arginine (net, with ASL)" and U6 in "citrulline (via ASS1)" are the lumped net, not the record's sides.
+- Place texts 'as A1' and the NOS-isoform place sentence (urea); irinotecan 'circulating CES1' and the like (finding 6).
+- Regulation entry 5 (urea) carries `note` and `quotes_extra`.
+- Irinotecan I7/I8 names with places in them ('SN-38 in liver' and the three others); sorafenib one entry for two targets; place text with enzyme names.
+- Artemisinin place 'glandular secretory trichomes of A. annua' (the paper's 'glandular trichomes' cannot match under the one-way rule).
+- Biotin 'cell membrane' is a transporter place the score never sees in a payload.
+- `mentioned_not_placed` is treated as documentation: urea GDH2 (paper: "glutamate dehydrogenase 2 reversibly aminates alpha-KG") scores enzyme `wrong` and 'oxoglutaricacid' participant `wrong`. Decide whether payload items on that list are neutral.
+
+### Corrections to false RESULT claims (made in place, marked "CORRECTED in review 4")
+
+- Line 170: U5 fumarate and A2 L-arginine/tetrahydrobiopterin are not real additions; only AMP is.
+- Line 193: cofactors are read as stated participants on no side, not "as inputs".
+- Lines 208 and 210: the `wrongly_added` list and the "A2 `wrong`, correct" hand-check are false; the real A2 gaps are missing O2 and N-hydroxy-arginine.
+- Line 220: A2 was "read, not hand-checked", which contradicts line 210; both readings are now marked false.
+
+### Known wrong identifiers (no check yet)
+
+Irinotecan 'APC' carries Aminopropylcadaverine's ChEBI id; artemisinin 'dihydroartemisinic acid' carries dehydroascorbic acid's. A "ChEBI id's name matches the displayed name" check needs an offline ChEBI name source.

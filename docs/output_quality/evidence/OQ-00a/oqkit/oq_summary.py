@@ -90,6 +90,7 @@ for slug in slugs:
     ])
 head = (ROOT / "HEAD.txt").read_text(encoding="utf-8").splitlines()[:4] if (ROOT / "HEAD.txt").is_file() else []
 out = ["# Output Quality check kit: %s" % label, ""] + ["    " + h for h in head] + [
+    "", "Column 1 is PROVISIONAL: scored against an unreviewed reference (OQ-00b).",
     "", "One row per pathway. Items are PLAN section 8; every cell is a count of findings (0 is the target) unless marked info. Detail: `<slug>/checks.json`, `<slug>/score.json`.",
     "", "| " + " | ".join(COLS) + " |", "|" + "---|" * len(COLS)]
 out += ["| " + " | ".join(r) + " |" for r in rows]
