@@ -1,0 +1,101 @@
+<ns0:reaction xmlns:ns0="http://www.sbml.org/sbml/level3/version2/core" xmlns:ns1="urn:t2pw:clean-model:1" id="r_2" metaid="m_r_2" name="CPS1 reaction" reversible="false" sboTerm="SBO:0000176">
+        <ns0:annotation>
+          <ns1:info>
+            <ns1:directionStated>false</ns1:directionStated>
+            <ns1:spontaneous>unstated</ns1:spontaneous>
+            <ns1:provenance label="paper" />
+            <ns1:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</ns1:reversibleNote>
+            <ns1:placeBasis basis="stated" />
+            <ns1:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <ns1:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. stated output 'AMP' is not in the record, which has 'phosphate' of the same cofactor pair</ns1:detail>
+            </ns1:completion>
+          </ns1:info>
+        </ns0:annotation>
+        <ns0:listOfReactants>
+          <ns0:speciesReference species="s_4_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+          <ns0:speciesReference species="s_19_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+          <ns0:speciesReference species="s_3_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+        </ns0:listOfReactants>
+        <ns0:listOfProducts>
+          <ns0:speciesReference species="s_9_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+          <ns0:speciesReference species="s_2_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+          <ns0:speciesReference species="s_5_mitochondrial_matrix_hepatocyte" constant="true">
+            <ns0:annotation>
+              <ns1:stoichiometry state="unstated" participantLabel="paper" />
+            </ns0:annotation>
+          </ns0:speciesReference>
+        </ns0:listOfProducts>
+        <ns0:listOfModifiers>
+          <ns0:modifierSpeciesReference species="s_54_mitochondrial_matrix_hepatocyte" sboTerm="SBO:0000013">
+            <ns0:annotation>
+              <ns1:info>
+                <ns1:provenance label="paper" />
+                <ns1:role>catalyst</ns1:role>
+              </ns1:info>
+            </ns0:annotation>
+          </ns0:modifierSpeciesReference>
+          <ns0:modifierSpeciesReference species="s_20_mitochondrial_matrix_hepatocyte" sboTerm="SBO:0000459">
+            <ns0:annotation>
+              <ns1:info>
+                <ns1:provenance label="paper" />
+                <ns1:role>activator</ns1:role>
+                <ns1:regulation interaction="i_1" target="Carbamoyl-phosphate synthase [ammonia], mitochondrial" kind="activation" sign="positive" relationship="activation" note="written on this reaction because the target catalyses it; the link itself stays in t2pw:interactions" />
+              </ns1:info>
+            </ns0:annotation>
+          </ns0:modifierSpeciesReference>
+        </ns0:listOfModifiers>
+      </ns0:reaction>
+
+<ns0:species xmlns:ns0="http://www.sbml.org/sbml/level3/version2/core" xmlns:ns2="http://biomodels.net/biology-qualifiers/" xmlns:ns3="urn:t2pw:clean-model:1" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" id="s_11_cytosol_hepatic_stellate_cell" metaid="m_s_11_cytosol_hepatic_stellate_cell" name="CO2" compartment="c_cytosol_hepatic_stellate_cell" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <ns0:annotation>
+          <rdf:RDF>
+            <rdf:Description rdf:about="#m_s_11_cytosol_hepatic_stellate_cell">
+              <ns2:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:16526" />
+                </rdf:Bag>
+              </ns2:is>
+            </rdf:Description>
+          </rdf:RDF>
+          <ns3:info>
+            <ns3:id label="db" qualifier="bqbiol:is" db="chebi" id="CHEBI:16526" />
+            <ns3:entity entityId="e_11" kind="compound" label="db" />
+            <ns3:dbAdded label="db" source="rhea" accession="RHEA:22964" chebiId="CHEBI:16526" chebiName="carbon dioxide" />
+            <ns3:synonym>carbon dioxide</ns3:synonym>
+            <ns3:synonym>Carbon dioxide</ns3:synonym>
+            <ns3:synonym>CARBON DIOXIDE</ns3:synonym>
+            <ns3:synonym>carbonic anhydride</ns3:synonym>
+            <ns3:synonym>[CO2]</ns3:synonym>
+          </ns3:info>
+        </ns0:annotation>
+      </ns0:species>
+
+<ns0:interaction id="i_1" source="e_20" target="e_54" sourceName="N-Acetyl-L-glutamic acid" targetName="Carbamoyl-phosphate synthase [ammonia], mitochondrial" kind="activation" sign="positive" sbo="SBO:0000170" relationship="activation" label="inferred" provenance="paper" modifierOn="r_2 r_8 r_12 r_13">
+            <ns0:note>Relationship as written: activation. Evidence: "NAG serves as an essential allosteric activator of CPS1"</ns0:note>
+          </ns0:interaction>
+          
+
+<ns0:interaction id="i_2" source="e_20" sourceName="N-Acetyl-L-glutamic acid" targetName="CPS1" kind="other_unsigned" sign="unsigned" sbo="SBO:0000342" relationship="allosteric activation" label="inferred" provenance="unknown" annotationOnlyBecause="the link has no sign (neither activation nor inhibition)">
+            <ns0:note>Relationship as written: allosteric activation. Evidence: "NAG serves as an essential allosteric activator of CPS1"</ns0:note>
+          </ns0:interaction>
+        
