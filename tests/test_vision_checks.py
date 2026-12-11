@@ -189,15 +189,16 @@ def test_missing_entity_in_one_format_is_flagged(run):
     assert consistency.cross_format(outs, pwml_ir=ir)["known"]["b_sbgn_entities_only_in_interactions"]["n"] == 1
 
 
-def test_an_arc_sbgn_cannot_resolve_through_a_wrapper_is_class_b_and_an_unexplained_one_is_still_a_failure(run):
-    """OQ-70 + OQ-20: heme inhibits ALAS2 (a single-protein wrapper "ALAS2 complex" in PWML). The SBML, on the output path, resolves the link and
-    writes heme as the inhibitor of both ALAS2 steps; SBGN, on the PWML path, cannot. PWML records the interaction, so the two missing arcs are
-    a known difference (class b). An SBML modifier PWML has no interaction for (test_sbgn_regulatory_arcs_are_compared_with_sbml) is a failure."""
+def test_an_arc_missing_in_sbgn_for_a_link_pwml_withheld_is_class_e_and_an_unexplained_one_is_still_a_failure(run):
+    """OQ-70 + OQ-20: heme inhibits ALAS2. PWML withheld that link (no bare-protein end: ALAS2 is a single-protein wrapper there) and the SBGN is
+    built from the PWML path; the SBML, on the output path, resolves it and writes heme as the inhibitor of both ALAS2 steps. The two missing arcs
+    are the reason PWML already records (class e). An SBML modifier PWML withheld nothing for (test_sbgn_regulatory_arcs_are_compared_with_sbml)
+    is a failure."""
     _, outs, ir = run
     rep = consistency.cross_format(outs, pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" not in classes(rep)
-    assert rep["known"]["b_sbgn_regulatory_arcs_via_wrapper"]["n"] == 2
-    assert all(x.startswith("heme -> ") for x in rep["known"]["b_sbgn_regulatory_arcs_via_wrapper"]["examples"])
+    k = rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]
+    assert k["n"] == 2 and all(x.startswith("heme -> ") for x in k["examples"])
 
 
 def test_injected_compartment_grouping_mismatch_is_flagged(run):

@@ -493,16 +493,15 @@ def cross_format(outputs: Dict[str, bytes], *, pwml_ir: Optional[dict] = None, s
                                if (f, a) in cl and (f, b) in cl and _rel_class(t)} if f in models else set()
         pair_set = reg_pairs("pwml") | reg_pairs("sbml") | Ds  # only a regulatory interaction explains an SBGN arc
         missing = sorted(Rs - Rg, key=str)
-        # Since OQ-20 the SBML (output path) renames a single-protein wrapper to its protein, so a link onto the protein resolves to the steps the
-        # wrapper catalyses and is written as a modifier; the SBGN (PWML path) keeps the wrapper and its V2 rule cannot resolve the link. The
-        # missing arc is then a known difference when PWML records that very regulatory interaction onto a wrapper that catalyses the step.
-        # An SBML modifier with no PWML interaction behind it (the injected one in the tests) stays a failure.
-        wrap = {cl[("pwml", c)] for c, _p in models["pwml"].wrappers if ("pwml", c) in cl} if "pwml" in models else set()
-        pw_reg = reg_pairs("pwml")
-        via_wrapper = [(x, s_) for x, s_ in missing if any((x, k) in pw_reg and k in wrap for k in cats_of.get(s_, ()))]
-        missing = [m for m in missing if m not in via_wrapper]
-        known["b_sbgn_regulatory_arcs_via_wrapper"] = {"n": len(via_wrapper), "examples": ["%s -> %s" % (name_of(x), show(s_)) for x, s_ in via_wrapper[:5]],
-                                                       "note": "SBML modifiers whose regulatory link PWML records onto a single-protein wrapper that catalyses the step; SBGN cannot resolve it (OQ-20 output path vs PWML path)"}
+        # A link PWML itself withheld (its own record in ir.processes.interactions[].withheld: it stores only some interaction types and no
+        # bare-protein end) never reaches the SBGN, which is built from the PWML path. Since OQ-20 the SBML (output path) resolves such a link and
+        # writes the regulator as a modifier, so the SBGN arc is missing for the reason PWML already records (class e), not a second difference.
+        # An SBML modifier PWML has no withheld record for (the injected one in the tests) stays a failure.
+        via_withheld = [(x, s_) for x, s_ in missing if any((x, k) in withheld for k in cats_of.get(s_, ()))]
+        missing = [m for m in missing if m not in via_withheld]
+        known["e_sbgn_regulatory_arcs_of_withheld_interactions"] = {
+            "n": len(via_withheld), "examples": ["%s -> %s" % (name_of(x), show(s_)) for x, s_ in via_withheld[:5]],
+            "note": "SBML modifiers whose link PWML withheld (ir withheld record): the SBGN is built from the PWML path and has no arc for it"}
         allowed = sum(((sbgn_report or {}).get("omitted") or {}).get("reaction_arcs", {}).values())
         for x, s_ in missing[allowed:]:
             _add(fails, "sbgn_regulatory_arc_missing", "%s -> %s" % (name_of(x), show(s_)))
