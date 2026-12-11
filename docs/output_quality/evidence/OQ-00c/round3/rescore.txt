@@ -1,0 +1,46 @@
+biotin NEW {'reference_problems': 0, 'stated_recall_pct': 83.3, 'stated_wrong': 1, 'completion_ok': 6, 'completion_steps': 7, 'wrongly_added': 0, 'must_not_hits': 0}
+biotin OLD {'completion_ok': 6, 'completion_steps': 7, 'must_not_hits': 0, 'reference_problems': 0, 'stated_recall_pct': 83.3, 'stated_wrong': 1, 'wrongly_added': 0}
+   completion identical: True | stated identical: True
+   wrongly_added new: []
+   wrongly_added old: []
+irinotecan NEW {'reference_problems': 0, 'stated_recall_pct': 87.0, 'stated_wrong': 1, 'completion_ok': 8, 'completion_steps': 8, 'wrongly_added': 0, 'must_not_hits': 0}
+irinotecan OLD {'completion_ok': 8, 'completion_steps': 8, 'must_not_hits': 0, 'reference_problems': 0, 'stated_recall_pct': 87.0, 'stated_wrong': 1, 'wrongly_added': 0}
+   completion identical: True | stated identical: True
+   wrongly_added new: []
+   wrongly_added old: []
+urea_cycle NEW {'reference_problems': 0, 'stated_recall_pct': 37.7, 'stated_wrong': 1, 'completion_ok': 13, 'completion_steps': 18, 'wrongly_added': 1, 'must_not_hits': 0}
+urea_cycle OLD {'completion_ok': 13, 'completion_steps': 18, 'must_not_hits': 0, 'reference_problems': 0, 'stated_recall_pct': 37.7, 'stated_wrong': 1, 'wrongly_added': 1}
+   completion identical: True | stated identical: True
+   wrongly_added new: [('U2', '#1 CPS1 reaction', 'AMP')]
+   wrongly_added old: [('U2', '#1 CPS1 reaction', 'AMP')]
+artemisinin NEW {'reference_problems': 0, 'stated_recall_pct': 73.9, 'stated_wrong': 1, 'completion_ok': 9, 'completion_steps': 10, 'wrongly_added': 0, 'must_not_hits': 0}
+artemisinin OLD {'completion_ok': 9, 'completion_steps': 10, 'must_not_hits': 0, 'reference_problems': 0, 'stated_recall_pct': 73.9, 'stated_wrong': 1, 'wrongly_added': 0}
+   completion identical: True | stated identical: True
+   wrongly_added new: []
+   wrongly_added old: []
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-00c\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ ca5b795cd573abbebc4b85b0f86e4976ba3eec4e  [git, worktree dirty=True]
+label                   : oq00c-r3-rescore
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/OQ-00c-r3/rescore.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 52472 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 2.88 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  55036:python.exe
+descendants terminated  : 1  55036
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/scratch/oq/OQ-00c-r3/rescore.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

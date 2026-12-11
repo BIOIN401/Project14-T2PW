@@ -230,3 +230,35 @@ Review: `evidence/OQ-00c/review-1.md`, verdict CHANGES (one blocking, one should
 3. `output_checks.py:383-387`: a place fragment that contains a reference step id as a word is dropped as "not a place" (a real place "S1 segment" when a step is S1). Named under `reference_problems`, so not silent.
 
 **Not verified:** no SMOKE, golden-seam or equivalence run (no file under them changed); vision chunk not rerun after this commit; the new rule on a live (non-saved) run with anchoring adding participants from a wrong sibling record. **Rule slips:** none. The scratch scripts `f5_oldcode_check.py` and the two `probe_mask.py` runs were quick single checks under `bounded_run` (the rules allow this), and the f5 dev tests ran through the queue.
+
+## 13. Review 2 response (code `48173c80`, `63076c7c`)
+
+Review: `evidence/OQ-00c/review-2.md`, verdict CHANGES (one blocking). Evidence: `evidence/OQ-00c/round3/`.
+
+**Cause, reproduced on `ca5b795c` first.** The reviewer's `probe_branch.py` under `bounded_run` (urea payload of `oq00c-d`, merged reference): putrescine added to #2 OTC, glutamine and glutamate added to #1 CPS1 left `wrongly_added` at `[U2 #1 AMP]`; spermine on #1 and #2 (controls) and on #18 (the review-1 shape) were reported. `answers` let a payload step answer a sibling reference step through the sibling's stated sides even when that sibling refused it (enzyme or place), so the step's own reference step excused the sibling's product (`lumped_with`) and the sibling refused the step: reported nowhere.
+
+**Defect class, read through the whole `score()` after the fix.** A wrong addition is reported when (1) the step is accepted by a reference step and the molecule is not in that step's `known | complete | lumped | lumped_with`, (2) the molecule is in no reference molecule (tier 1 `participants.wrong`), or (3) no reference step accepts the payload step (`step_fit`). The only excuse that can come from a step that does not accept the payload step was `answers`, and it had two routes (stated sides; enzyme plus a molecule), both missing the refusal tests. Candidates, statuses, `rejected` and `step_fit` already use those tests. Every other excuse is the accepting step's own (`stated`, `complete`, implied, neutral) or the legacy `lumped_group` (the reference itself declares the members one sentence; it does not test refusal, left as is, a group member that refuses a step is a reference problem, not a scorer one).
+
+**Fix (`48173c80`, `output_checks.py` +24/-10).** The two contradiction tests of the candidate loop moved into one helper `contradiction(sid, s, p)` (`want and have and not want & have`; place conflict against every stated place, transports skip the place test), used by the loop and by both `answers` routes. A reference step answers a payload step only if it does not refuse it. Judged against the reviewer's v1: v1 covered the stated-sides route only; the enzyme-plus-molecule route could still let a sibling that names the enzyme but sits in another place excuse products, so the helper is applied to both. Nothing else changes: `cands`, statuses, `rejected`, `step_fit` untouched.
+
+**Residual (genuinely ambiguous, by design).** A payload step that names no enzyme and sits in no contradicting place still answers both siblings, so a sibling's product on it is excused (test `test_review2_residual_...` documents it). A stricter rule (no `said` route) would raise two false additions on the as-run urea payload (A4 #19 spermine, A5 #18 putrescine), because #18 names no enzyme.
+
+**The cases, before (`ca5b795c`) and after (`48173c80`)**, real urea payload with the product appended, `round3/probe.txt`:
+
+| case | before | after |
+|---|---|---|
+| putrescine on #2 OTC | `[U2 AMP]` | adds `(U3, #2, putrescine)` |
+| glutamine on #1 CPS1 | `[U2 AMP]` | adds `(U2, #1, L-glutamine)` |
+| glutamate on #1 CPS1 | `[U2 AMP]` | adds `(U2, #1, L-glutamate)` |
+| spermine on #1, #2, #18 (controls) | reported | reported, unchanged |
+| urea on #18 | A4 and A5 | A4 and A5, unchanged |
+
+**Scores before/after on the four `oq00c-d` payloads** (`round3/rescore.py`, `rescore.txt`): the whole `completion` and `stated` blocks are byte-identical to the saved `score.json` (json.dumps sort_keys) on all four, so the `totals` are unchanged (biotin 83.3 / 1 / 6 of 7 / 0; irinotecan 87.0 / 1 / 8 of 8 / 0; urea 37.7 / 1 / 13 of 18 / 1 (AMP); artemisinin 73.9 / 1 / 9 of 10 / 0). The four false "added wrong" rows of the wave A table (2a #16 and 2b #21 iNOS 'L-arginine' under A2, 2c #19 spermine under A4, 2d #18 putrescine under A5) stay gone: `wrongly_added` has only AMP. No difference needed explaining: the fix adds a finding only where a refused sibling used to excuse a product, and the as-run payloads have none.
+
+**Tests (`tests/test_oq_00c_output_checks.py`, 8 new, 5 fail on `ca5b795c`).** Hand-made branch-point payload (ammonia feeds CPS1, glutamine synthetase and GDH2; ornithine feeds OTC and ODC1): as built nothing is wrong; putrescine on the OTC step is wrong for U3 and A3 lists it under `rejected`; glutamine and glutamate on the CPS1 step are wrong for U2; spermine on either step still reported (control); the reviewer's synthetic case (s1: alpha to beta, E1; s2: alpha to gamma, E2; gamma on the E1 step is wrong for s1); a sibling in another place does not excuse; the residual. The review-1 A4/A5 test stays and passes.
+
+**`duplicate_names` one-liner (`63076c7c`, outside the brief's boundary, separate commit).** Source: the OQ-60 RESULT (open question 2, `results/OQ-60.md` lines 101 and 167, by E; the handoff names it as "a one-line `duplicate_names` fix"). The metric (`layout_metrics.py:539`) skips currency molecules by exact name; OQ-60's stoichiometry stubs are drawn as '3 NADPH', '3 NADP+', '4 O2', '4 Water', '2 ATP', '2 ADP', '2 H+', so they count as duplicates of one entity. Demonstrated on real SVGs (`round3/dup.txt`): urea `auto.svg` of `oq60-khead3`, `oq60-khead4` and `oq61-khead2` read 24, 20 with the leading coefficient stripped; `oq60-kbase3` (no stubs) reads 20. Fix: strip a leading coefficient before the `CURRENCY` test. Test `test_duplicate_names_counts_a_drawn_duplicate_but_not_a_coefficient_stub_of_a_currency_molecule` fails on the old line and passes on the new. In this tree no drawing carries a coefficient stub (`oq00c-d` urea: 0 such names, 20 before and after), so no number of this branch moves; it matters after OQ-60 merges.
+
+**Tests run (dev run only, tree clean at `63076c7c`).** `test_oq_00a_output_checks.py` + `test_oq_00c_output_checks.py` + `test_vision_layout.py` (touched `layout_metrics`): 151 passed, 0 survivors (`round3/focus.json`, `focus.pin.json`); ruff E9,F63,F7,F82 on the three files: clean. Not run: the vision chunk and the kit (the orchestrator's runner does those on the committed head).
+
+**Not verified:** a live anchoring run that mis-chooses a record (the three cases are synthetic edits of a real payload, as in the review); the kit on the merge result with OQ-20/OQ-60; the coefficient-stub fix on a drawing of this tree (none has one). **Rule slips:** none.
