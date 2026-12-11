@@ -258,6 +258,10 @@ The `checks.json` files (and so every error and warning count) are byte-identica
 
 None this round that I know of. The round-1 slips and the `sed -i` slips of earlier rounds stand.
 
+### Reference used
+
+The kit numbers above (`oq-base15`, `oq-base16`) were scored against the OQ-00b reference at branch commit `a53b33d9`, not against the merged one. Checked again at the end of this round: `oq-base15/HEAD.txt` and each `score.json` (`reference_source`) record `OQ_REF_TREE` = `C:/t/vis-runs/scratch/oq/OQ-00a/reftree` (a scratch export, no git HEAD of its own), and the sha256 of its four files (artemisinin `fd3f5a1e...`, biotin `14601668...`, irinotecan `14e3889c...`, urea_cycle `e429313b...`) equal `git show a53b33d9:docs/output_quality/reference/<file>.json` today. I cannot prove from a log that the folder held those bytes at run time beyond the sha256 values the kit wrote into `HEAD.txt` then, but those recorded values match `a53b33d9`. OQ-00b is now merged (branch head `1630d227`, merge `194fc7d1`, reference revised in its review round 3); none of the four files at `1630d227` equals its `a53b33d9` version (artemisinin `c4bf165c`, biotin `c9e5ed1b`, irinotecan `08e3212b`, urea_cycle `d60e1346` at `1630d227`), so the provisional score is against an older reference. Ruling (c) stands: the label stays provisional, and OQ-00c re-scores against the merged reference and drops the label. The label text in the kit README (line 62), `summary.md` and `score.json` says only "scored against an unreviewed reference (OQ-00b)" and names no SHA, so it claims no different reference.
+
 ## Owned by OQ-00c (starts after the PO rules on OQ-00b)
 
 Everything below is review 4's list, not fixed in OQ-00a (ruling c). Each item: location, failure scenario, and whether the OQ-00b reference format causes it. Line numbers are those of review 4 on `5acd18e1`; they moved a little in `5d3f1801`.
