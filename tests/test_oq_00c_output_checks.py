@@ -1,0 +1,446 @@
+"""OQ-00c: the check kit's follow-ups. One test per behaviour that OQ-00c changed; each fails on the OQ-00a code and passes on this one,
+except the two marked "(guard)" which pin a behaviour that must stay.
+
+(A) the merged OQ-00b reference format: list-valued ``target_step`` and ``stated.place``, ``implied``, ``complete_parts``, ``proteins[].aka``;
+(B) review 4's findings 1 to 6 and 8; (C) anchor-aware invariants (PLAN 8.5, 8.6); (D) no provisional label.
+
+Hand-made payloads and references, offline, no database, no network, no LLM.
+"""
+from __future__ import annotations
+
+import copy
+
+from t2pw.vision.checks import output_checks as OC
+
+
+def state(name, place, **kw):
+    return dict({"name": name, "species": "Homo sapiens", "subcellular_location": place}, **kw)
+
+
+def cmp_(name, chebi, **kw):
+    return dict({"name": name, "raw_name": name, "chebi_id": chebi, "db_status": "matched"}, **kw)
+
+
+def base():
+    """alpha -> beta (Enz one), beta -> gamma (Enz two), both in the cytoplasm; gamma moves cytoplasm -> extracellular space (Trans one)."""
+    return {
+        "biological_states": [state("cyt", "cytoplasm"), state("ext", "extracellular space")],
+        "entities": {"species": [{"name": "Homo sapiens", "taxonomy_id": "9606"}],
+                     "compounds": [cmp_("alpha", "CHEBI:1001"), cmp_("beta", "CHEBI:1002"), cmp_("gamma", "CHEBI:1003")],
+                     "proteins": [{"name": "Enz one"}, {"name": "Enz two"}, {"name": "Trans one"}]},
+        "element_locations": {"compound_locations": [{"compound": c, "biological_state": "cyt"} for c in ("alpha", "beta", "gamma")]},
+        "processes": {
+            "reactions": [{"name": "alpha to beta", "inputs": ["alpha"], "outputs": ["beta"], "enzymes": ["Enz one"], "biological_state": "cyt"},
+                          {"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "enzymes": ["Enz two"], "biological_state": "cyt"}],
+            "transports": [{"name": "gamma export", "cargo": "gamma", "from_biological_state": "cyt", "to_biological_state": "ext",
+                            "transporters": [{"protein": "Trans one", "biological_state": "cyt"}]}],
+            "interactions": []}}
+
+
+REF = {"slug": "tiny", "pathway_place": {"value": "cytoplasm", "basis": "stated"},
+       "molecules": [{"name": "alpha", "chebi": ["CHEBI:1001"]}, {"name": "beta", "chebi": ["CHEBI:1002"]}, {"name": "gamma", "chebi": ["CHEBI:1003"]}],
+       "steps": [{"id": "s1", "kind": "reaction", "stated": {"in": ["alpha"], "out": ["beta"], "enzymes": ["Enz one"], "transporters": [], "place": "cytoplasm"}},
+                 {"id": "s2", "kind": "reaction", "stated": {"in": ["beta"], "out": ["gamma"], "enzymes": ["Enz two"], "transporters": [], "place": "cytoplasm"}},
+                 {"id": "s3", "kind": "transport", "stated": {"cargo": ["gamma"], "transporters": ["Trans one"], "place": "extracellular space"}}],
+       "regulation": [], "must_not_appear": []}
+
+
+def ref():
+    return copy.deepcopy(REF)
+
+
+def status_of(s, sid):
+    return next(x for x in s["completion"]["steps"] if x["id"] == sid)["status"]
+
+
+def step_of(s, sid):
+    return next(x for x in s["completion"]["steps"] if x["id"] == sid)
+
+
+def add_mol(p, name, chebi, **kw):
+    p["entities"]["compounds"].append(cmp_(name, chebi, **kw))
+
+
+# ------------------------------------------------------------------------------------------------------------ (A) the merged reference format
+
+def test_a_a_list_valued_target_step_is_the_union_of_the_enzymes_of_its_steps():
+    p = base()
+    p["entities"]["proteins"].append({"name": "Regulator one"})
+    p["processes"]["interactions"] = [{"name": "R1 inhibits %s" % t, "entity_1": "Regulator one", "entity_2": t, "relationship": "inhibition", "biological_state": "cyt"}
+                                      for t in ("Enz one", "Enz two")]
+    r = ref()
+    r["regulation"] = [{"regulator": "Regulator one", "target": "the enzymes of the first two steps", "target_step": ["s1", "s2"], "effect": "inhibition"}]
+    reg = OC.score(p, r)["stated"]["regulation"]  # on the OQ-00a code: TypeError, unhashable type 'list'
+    assert reg["found"] == 1 and reg["missing"] == [] and reg["wrong"] == []  # both drawn links are the one reference link
+    r["regulation"][0]["target_step"] = ["s2"]
+    assert OC.score(p, r)["stated"]["regulation"]["wrong"] == ["Regulator one -> Enz one"]  # a target is the enzymes of ITS steps only
+
+
+def test_a_a_list_valued_place_is_a_list_of_places():
+    r = ref()
+    r["steps"][0]["stated"]["place"] = ["cytoplasm", "extracellular space"]
+    pl = OC.score(base(), r)["stated"]["places"]
+    assert pl["total"] == 2 and pl["found"] == 2 and pl["missing"] == [] and pl["wrong"] == []  # OQ-00a read the list as the text "['cytoplasm', ...]"
+    r["steps"][0]["stated"]["place"] = ["cytoplasm", "nucleus"]
+    assert OC.score(base(), r)["stated"]["places"]["missing"] == ["nucleus"]
+    assert OC._place_texts(None) == [] and OC._place_texts("a") == ["a"] and OC._place_texts(["a", None, " b "]) == ["a", "b"]
+
+
+def test_a_implied_names_are_neither_a_recall_target_nor_wrong_and_they_identify_the_step():
+    r = ref()
+    r["steps"][0]["stated"]["in"] = []  # the paper names no substrate for the arrow; the sentence order implies alpha
+    r["steps"][0]["implied"] = {"in": ["alpha"]}
+    s = OC.score(base(), r)
+    assert s["stated"]["participants"]["wrong"] == [] and "alpha" not in s["stated"]["participants"]["missing"]
+    assert s["stated"]["participants"]["total"] == 2  # beta, gamma: alpha is no recall target (it is stated by no step)
+    assert status_of(s, "s1") == "equals" and s["completion"]["wrongly_added"] == [] and s["reference_problems"] == []
+    r["steps"][0]["implied"] = {"in": ["alpha"], "enzymes": ["Enz three"]}
+    p = base()
+    p["entities"]["proteins"].append({"name": "Enz three"})
+    p["processes"]["reactions"][0]["enzymes"] = ["Enz one", "Enz three"]
+    e = OC.score(p, r)["stated"]["enzymes"]
+    assert e["wrong"] == [] and e["total"] == 2  # an implied enzyme is no wrong item, and no recall target
+
+
+def test_a_an_unresolved_implied_name_is_a_reference_problem():
+    r = ref()
+    r["steps"][0]["implied"] = {"in": ["alpha in the liver"]}
+    s = OC.score(base(), r)
+    assert [(x["step"], x["field"]) for x in s["reference_problems"]] == [("s1", "implied.in")]
+
+
+def complete_parts_ref():
+    """One stated step alpha -> gamma, covered by two records: alpha + water -> beta, then beta -> gamma + phosphate (beta is the intermediate)."""
+    r = ref()
+    r["molecules"] += [{"name": "water", "chebi": ["CHEBI:15377"]}, {"name": "phosphate", "chebi": ["CHEBI:43474"]}]
+    r["steps"] = [{"id": "t1", "kind": "reaction", "stated": {"in": ["alpha"], "out": ["gamma"], "enzymes": ["Enz one"], "transporters": [], "place": "cytoplasm"},
+                   "complete": {"source": "unverified", "in": [], "out": []},
+                   "complete_parts": [{"source": "RHEA:1", "in": [{"name": "alpha", "chebi": "CHEBI:1001"}, {"name": "water", "chebi": "CHEBI:15377"}],
+                                       "out": [{"name": "beta", "chebi": "CHEBI:1002"}]},
+                                      {"source": "RHEA:2", "in": [{"name": "beta", "chebi": "CHEBI:1002"}],
+                                       "out": [{"name": "gamma", "chebi": "CHEBI:1003"}, {"name": "phosphate", "chebi": "CHEBI:43474"}]}]}]
+    return r
+
+
+def lumped_payload(*extra):
+    p = base()
+    add_mol(p, "water", "CHEBI:15377")
+    add_mol(p, "phosphate", "CHEBI:43474")
+    for n in extra:
+        add_mol(p, n, "CHEBI:9%s" % len(n))
+    p["processes"]["reactions"] = [{"name": "alpha to gamma", "inputs": ["alpha", "water"], "outputs": ["gamma", "phosphate"], "enzymes": ["Enz one"], "biological_state": "cyt"}]
+    p["processes"]["transports"] = []
+    return p
+
+
+def test_a_complete_parts_the_union_of_the_records_is_the_completion():
+    s = OC.score(lumped_payload(), complete_parts_ref())  # OQ-00a: 'unverified' and no molecules, so water and phosphate were wrong additions
+    assert status_of(s, "t1") == "equals" and s["completion"]["wrongly_added"] == [] and s["completion"]["counts"]["wrong"] == 0
+    assert step_of(s, "t1")["complete_source"] == "RHEA:1 + RHEA:2"
+    p = lumped_payload("intruder")
+    p["processes"]["reactions"][0]["outputs"].append("intruder")
+    assert [x["participant"] for x in OC.score(p, complete_parts_ref())["completion"]["wrongly_added"]] == ["intruder"]
+    q = lumped_payload()
+    q["processes"]["reactions"][0]["inputs"] = ["alpha"]  # adds nothing the paper did not state, and does not say so
+    q["processes"]["reactions"][0]["outputs"] = ["gamma"]
+    assert status_of(OC.score(q, complete_parts_ref()), "t1") == "incomplete"
+    assert OC.score(lumped_payload(), complete_parts_ref())["reference_problems"] == []
+
+
+def test_a_proteins_aka_name_an_enzyme_a_transporter_and_a_regulator_case_insensitively():
+    r = ref()
+    r["steps"][0]["stated"]["enzymes"] = ["Reference enzyme one"]
+    r["steps"][2]["stated"]["transporters"] = ["Reference transporter"]
+    r["proteins"] = [{"name": "Reference enzyme one", "role": "enzyme", "aka": ["ENZ ONE"]}, {"name": "Reference transporter", "role": "transporter", "aka": ["trans one"]}]
+    s = OC.score(base(), r)["stated"]
+    assert s["enzymes"]["missing"] == [] and s["enzymes"]["wrong"] == [] and s["transporters"]["missing"] == [] and s["transporters"]["wrong"] == []
+    del r["proteins"]
+    s = OC.score(base(), r)["stated"]  # without the aka the same payload is missing both and carries two wrong ones
+    assert s["enzymes"]["missing"] == ["Reference enzyme one"] and s["enzymes"]["wrong"] == ["Enz one"] and s["transporters"]["missing"] == ["Reference transporter"]
+    p = base()
+    p["entities"]["proteins"].append({"name": "Regulator one"})
+    p["processes"]["interactions"] = [{"name": "R inhibits", "entity_1": "Regulator one", "entity_2": "Enz one", "relationship": "inhibition", "biological_state": "cyt"}]
+    r["proteins"] = [{"name": "Reference regulator", "role": "regulation", "aka": ["regulator ONE"]}]
+    r["regulation"] = [{"regulator": "Reference regulator", "target": "Enz one", "target_step": ["s1"], "effect": "inhibition"}]
+    assert OC.score(p, r)["stated"]["regulation"]["found"] == 1
+
+
+def test_a_every_key_of_the_merged_format_is_read_or_known_and_a_real_unknown_key_is_still_named():
+    p = base()
+    r = complete_parts_ref()
+    r["steps"][0]["implied"] = {"in": ["alpha"]}
+    r["steps"][0]["basis"] = "figure legend only"
+    r["steps"][0]["quotes_extra"] = ["x"]
+    r["steps"][0]["tier"] = "core"
+    r["proteins"] = [{"name": "Enz one", "role": "enzyme", "aka": ["E1"]}]
+    r["non_proteins"], r["non_molecules"], r["notes"], r["not_stated"], r["mentioned_not_placed"], r["text_limit"] = [], [], "n", [], [], "t"
+    r["regulation"] = [{"regulator": "Enz one", "target": "Enz two", "target_step": ["t1"], "effect": "control", "note": "n", "quotes_extra": [], "tier": "x", "quote": "q"}]
+    assert OC.score(p, r)["reference_problems"] == []  # on the OQ-00a code: implied, complete_parts, basis, proteins, non_proteins, non_molecules, note, quotes_extra
+    r["steps"][0]["brand_new"] = 1
+    r["steps"][0]["implied"]["novel"] = ["x"]
+    r["proteins"][0]["colour"] = "red"
+    r["regulation"][0]["flavour"] = "x"
+    got = {(x["step"], x["field"]) for x in OC.score(p, r)["reference_problems"]}
+    assert got == {("t1", "brand_new"), ("t1", "novel"), ("proteins 0", "colour"), ("regulation 0", "flavour")}
+
+
+# --------------------------------------------------------------------------------------------------------------------- (B) review 4, findings
+
+def test_b1_a_stated_cofactor_with_no_molecules_entry_is_named_not_scored():
+    r = ref()
+    r["steps"][0]["stated"]["cofactors"] = ["delta"]  # the paper states it; the reference forgot its `molecules` entry
+    p = base()
+    add_mol(p, "delta", "CHEBI:1004")
+    p["processes"]["reactions"][0]["inputs"] = ["alpha", "delta"]
+    s = OC.score(p, r)
+    assert [(x["step"], x["field"], x["name"]) for x in s["reference_problems"]] == [("s1", "cofactors", "delta")]
+    assert s["stated"]["participants"]["wrong"] == [] and s["completion"]["wrongly_added"] == [] and s["totals"]["stated_wrong"] == 0
+    assert status_of(s, "s1") == "equals"  # the molecule is the reference's defect, so the step is not accused
+    q = copy.deepcopy(p)  # a molecule the reference does NOT name stays wrong
+    add_mol(q, "intruder", "CHEBI:9999")
+    q["processes"]["reactions"][0]["inputs"].append("intruder")
+    s = OC.score(q, r)
+    assert s["stated"]["participants"]["wrong"] == ["intruder"] and [x["participant"] for x in s["completion"]["wrongly_added"]] == ["intruder"]
+
+
+def test_b2_a_step_in_another_place_or_with_another_enzyme_is_not_the_reference_step():
+    p = base()
+    p["processes"]["reactions"][0]["biological_state"] = "ext"  # probe_b 1: s1 moved into the extracellular state
+    s = OC.score(p, ref())
+    assert status_of(s, "s1") == "missing" and "place" in step_of(s, "s1")["rejected"][0]["reason"]  # OQ-00a: equals
+    assert any(x.startswith("#0 (reaction): s1: place") for x in s["stated"]["step_fit"]["wrong"]) and s["totals"]["stated_wrong"] >= 1
+    q = base()
+    q["processes"]["reactions"][0]["enzymes"] = ["Enz two"]  # probe_b 2: s1 given the other step's enzyme
+    s = OC.score(q, ref())
+    assert status_of(s, "s1") == "missing" and "enzyme" in step_of(s, "s1")["rejected"][0]["reason"] and status_of(s, "s2") == "equals"
+    assert any("s1: enzyme" in x for x in s["stated"]["step_fit"]["wrong"])
+    ok = OC.score(base(), ref())
+    assert status_of(ok, "s1") == "equals" and ok["stated"]["step_fit"]["wrong"] == []
+
+
+def test_b2_a_step_that_one_reference_step_accepts_is_not_wrong_for_the_one_that_refuses_it():
+    r = ref()  # two reference steps with one chemistry: the payload's step is the first one's, and the second one is missing
+    r["steps"].append({"id": "s4", "kind": "reaction", "stated": {"in": ["alpha"], "out": ["beta"], "enzymes": ["Enz four"], "transporters": [], "place": "extracellular space"}})
+    s = OC.score(base(), r)
+    assert status_of(s, "s1") == "equals" and status_of(s, "s4") == "missing" and s["stated"]["step_fit"]["wrong"] == []
+
+
+def test_b2_two_candidates_the_one_with_the_stated_enzyme_is_the_step():
+    p = base()
+    p["entities"]["proteins"].append({"name": "Enz four"})
+    p["processes"]["reactions"].append({"name": "alpha to beta again", "inputs": ["alpha"], "outputs": ["beta"], "enzymes": ["Enz four"], "biological_state": "cyt"})
+    s = OC.score(p, ref())
+    one = step_of(s, "s1")
+    assert [m["payload_step"] for m in one["matches"]] == ["#0 alpha to beta"] and [x["payload_step"] for x in one["rejected"]] == ["#2 alpha to beta again"]
+    assert any("#2 (reaction)" in x for x in s["stated"]["step_fit"]["wrong"])
+
+
+def test_b2_guard_a_place_that_is_not_a_compartment_or_names_none_is_no_contradiction():
+    for place in ("liver", "glandular trichomes", "activated hepatic stellate cells", "cell"):
+        p = base()
+        p["biological_states"][0]["subcellular_location"] = place
+        s = OC.score(p, ref())
+        assert status_of(s, "s1") == "equals" and s["stated"]["step_fit"]["wrong"] == [], place
+    assert OC._place_conflict("mitochondria", "cytosol (hepatocyte)") and OC._place_conflict("cytoplasm", "extracellular space")
+    assert not OC._place_conflict("mitochondria", "mitochondrial matrix (hepatocyte)") and not OC._place_conflict("cytoplasm", "glandular trichomes")
+    assert not OC._place_conflict("nucleus", "nuclear") and not OC._place_conflict("liver", "cytosol")
+
+
+def test_b3_cells_fold_to_cell():
+    assert OC._place_eq("Kupffer cells", "Kupffer cell") and OC._place_eq("Kupffer cell", "Kupffer cells")
+    assert OC._place_eq("hepatic stellate cells", "cytosol (hepatic stellate cell)") and OC._place_eq("stellate cells", "cytosol (hepatic stellate cell)")
+    assert OC._place_eq("hepatocytes", "mitochondrial matrix (hepatocyte)")
+    assert not OC._place_eq("cells", "cells")  # the default place says nothing, plural or not
+    assert OC._place_eq("nucleus", "nucleus") and not OC._place_eq("nucleus", "cytosol")  # -us is not a plural
+    r = ref()
+    r["steps"][0]["stated"]["place"] = "hepatic stellate cells"
+    p = base()
+    p["biological_states"][0]["subcellular_location"] = "cytosol (hepatic stellate cell)"
+    s = OC.score(p, r)["stated"]["places"]
+    assert "hepatic stellate cells" not in s["missing"]  # OQ-00a: missing
+
+
+def end_ref(place):
+    r = ref()
+    r["steps"][2]["stated"]["place"] = place
+    return r
+
+
+def test_b4_a_payload_cell_matches_a_reference_cell_at_the_end_of_a_transport():
+    p = base()
+    p["biological_states"][0]["subcellular_location"] = "cell"  # biotin's payload places the cell as 'cell'
+    assert status_of(OC.score(p, end_ref("cell -> extracellular space")), "s3") == "equals"  # OQ-00a: missing
+    assert status_of(OC.score(base(), end_ref("cell -> extracellular space")), "s3") == "equals"  # the same export from the cytoplasm
+    assert status_of(OC.score(p, end_ref("cytoplasm -> extracellular space")), "s3") == "missing"  # a payload 'cell' is still no cytoplasm
+    assert not OC._place_eq("cell", "cell") and OC._place_eq("cell", "cell", True) and not OC._place_eq("cytoplasm", "cell", True)
+
+
+def test_b5_a_comma_qualifier_is_no_identity_key():
+    def with_enzyme(name):
+        p = base()
+        p["entities"]["proteins"][0]["name"] = name
+        p["processes"]["reactions"][0]["enzymes"] = [name]
+        return p
+    r = ref()
+    r["steps"][0]["stated"]["enzymes"] = ["Ornithine carbamoyltransferase, mitochondrial"]
+    e = OC.score(with_enzyme("Carbamoyl-phosphate synthase, mitochondrial"), r)["stated"]["enzymes"]
+    assert e["found"] == 1 and e["missing"] == ["Ornithine carbamoyltransferase, mitochondrial"]  # (Enz two is found) OQ-00a: both, through the key 'mitochondrial'
+    assert e["wrong"] == ["Carbamoyl-phosphate synthase, mitochondrial"]
+    for ok in ("Ornithine carbamoyltransferase, mitochondrial", "Ornithine carbamoyltransferase"):
+        assert OC.score(with_enzyme(ok), r)["stated"]["enzymes"]["found"] == 2, ok
+    assert "mitochondrial" not in OC._name_variants("Ornithine carbamoyltransferase, mitochondrial")
+    assert {"cyp3a4", "cyp3a5"} <= OC._name_variants("CYP3A4, CYP3A5") and {"ugt1a1", "ugt1a9"} <= OC._name_variants("UGT1A1 / UGT1A9")
+
+
+def test_b6_a_colon_splits_a_place_and_a_note_with_a_step_id_or_an_enzyme_is_no_place():
+    assert OC._split_places("whole body: blood") == ["whole body", "blood"]
+    r = ref()
+    r["steps"][1]["stated"]["place"] = "as s1"  # urea 'as A1'
+    r["steps"][0]["stated"]["place"] = ["cytoplasm", "circulating Enz two"]  # irinotecan 'circulating CES1'
+    s = OC.score(base(), r)
+    names = {(x["step"], x["name"]) for x in s["reference_problems"] if x["field"] == "place"}
+    assert names == {("s2", "as s1"), ("s1", "circulating Enz two")}
+    assert s["stated"]["places"]["total"] == 2 and s["stated"]["places"]["missing"] == []  # cytoplasm and extracellular space; the notes are no places
+    assert "as s1" not in s["stated"]["places"]["missing"] and "circulating Enz two" not in s["stated"]["places"]["missing"]
+
+
+def test_b8_a_transport_is_a_candidate_only_through_the_move_of_the_stated_cargo():
+    def swap(gamma_from, gamma_to):
+        p = base()
+        add_mol(p, "delta", "CHEBI:1004")
+        p["processes"]["transports"] = [{"name": "swap", "transporters": [{"protein": "Trans one", "biological_state": "cyt"}], "transport_elements": [
+            {"element": "gamma", "from_biological_state": gamma_from, "to_biological_state": gamma_to},
+            {"element": "delta", "from_biological_state": "cyt" if gamma_from == "ext" else "ext", "to_biological_state": "ext" if gamma_from == "ext" else "cyt"}]}]
+        return p
+    r = end_ref("cytoplasm -> extracellular space")
+    assert status_of(OC.score(swap("ext", "cyt"), r), "s3") == "missing"  # gamma is imported; delta is the one exported (OQ-00a: a candidate through delta's move)
+    assert status_of(OC.score(swap("cyt", "ext"), r), "s3") != "missing"
+
+
+# --------------------------------------------------------------------------------------------------------------- review 5: the lumped group
+
+def test_r5_a_molecule_of_another_member_of_a_lumped_group_is_never_wrongly_added_even_a_currency_one_and_a_stranger_is():
+    r = ref()
+    r["molecules"] += [{"name": "water", "chebi": ["CHEBI:15377"]}, {"name": "ATP", "chebi": ["CHEBI:30616"]}, {"name": "ADP", "chebi": ["CHEBI:456216"]}]
+    r["steps"] = r["steps"][:2]
+    r["steps"][0]["complete"] = {"source": "RHEA:1", "in": [{"name": "alpha", "chebi": "CHEBI:1001"}, {"name": "ATP", "chebi": "CHEBI:30616"}],
+                                 "out": [{"name": "beta", "chebi": "CHEBI:1002"}, {"name": "ADP", "chebi": "CHEBI:456216"}]}
+    r["steps"][1]["complete"] = {"source": "RHEA:2", "in": [{"name": "beta", "chebi": "CHEBI:1002"}, {"name": "water", "chebi": "CHEBI:15377"}],
+                                 "out": [{"name": "gamma", "chebi": "CHEBI:1003"}]}
+    for s_ in r["steps"]:
+        s_["lumped_group"] = "G"  # one paper sentence, two reference steps
+    p = base()
+    add_mol(p, "water", "CHEBI:15377")
+    p["processes"]["reactions"][0]["inputs"] = ["alpha", "water"]  # the second half's water on the first half's step
+    assert OC.score(p, r)["completion"]["wrongly_added"] == []
+    add_mol(p, "intruder", "CHEBI:9999")
+    p["processes"]["reactions"][0]["inputs"].append("intruder")
+    assert [x["participant"] for x in OC.score(p, r)["completion"]["wrongly_added"]] == ["intruder"]
+    for s_ in r["steps"]:
+        del s_["lumped_group"]  # no group: the same water is an addition
+    q = base()
+    add_mol(q, "water", "CHEBI:15377")
+    q["processes"]["reactions"][0]["inputs"] = ["alpha", "water"]
+    assert [x["participant"] for x in OC.score(q, r)["completion"]["wrongly_added"]] == ["water"]
+
+
+def test_r5_one_payload_step_for_two_reference_steps_is_not_accused_of_the_other_steps_molecules():
+    r = ref()
+    r["steps"] = r["steps"][:2]  # no lumped_group: the reference splits one paper sentence in two and says so by nothing
+    p = base()
+    p["processes"]["reactions"] = [{"name": "Enz one and Enz two", "inputs": ["alpha"], "outputs": ["beta", "gamma"],
+                                    "enzymes": ["Enz one", "Enz two"], "biological_state": "cyt"}]
+    s = OC.score(p, r)  # OQ-00a: gamma is a wrong addition to s1 (urea cycle U5 'ASS1 and ASL', fumarate)
+    assert s["completion"]["wrongly_added"] == [] and status_of(s, "s1") == "not_anchored"
+    p["processes"]["reactions"][0]["enzymes"] = ["Enz one"]  # the step no longer answers s2: gamma is an addition
+    assert [x["participant"] for x in OC.score(p, r)["completion"]["wrongly_added"]] == ["gamma"]
+
+
+# ------------------------------------------------------------------------------------------------------------------- (C) anchor-aware checks
+
+def anchored(p, idx, rid="RHEA:1", source="rhea", parts=None, **kw):
+    p["processes"]["reactions"][idx]["completion"] = dict({"source": source, "rhea_id": rid, "participants": parts or []}, **kw)
+    return p
+
+
+def dup(fs):
+    return [f for f in fs if f["check"] == "invariants:duplicate_step" and "Rhea record" in f["detail"]]
+
+
+def test_c_two_steps_with_one_rhea_record_in_one_place_are_a_duplicate_error():
+    p = anchored(anchored(base(), 0), 1)  # different substrates and products: no in / out duplicate, only the anchor says it
+    found = dup(OC.invariants(p))
+    assert len(found) == 1 and found[0]["severity"] == "error" and "#0" in found[0]["detail"] and "#1" in found[0]["detail"] and "RHEA:1" in found[0]["detail"]
+    assert not [f for f in OC.invariants(base()) if f["check"] == "invariants:duplicate_step"]
+    q = anchored(anchored(base(), 0), 1, rid="RHEA:2")  # two different records: no duplicate
+    assert dup(OC.invariants(q)) == []
+    n = anchored(anchored(base(), 0), 1)
+    n["processes"]["reactions"][1]["biological_state"] = "ext"  # the same record in another place is not a duplicate
+    assert dup(OC.invariants(n)) == []
+    z = anchored(anchored(base(), 0, source="none"), 1, source="none")
+    assert dup(OC.invariants(z)) == []  # not anchored: no record, nothing shared
+
+
+def test_c_a_class_record_on_two_steps_is_only_a_warning():
+    p = anchored(anchored(base(), 0, source="rhea_generic"), 1, source="rhea_generic")
+    found = dup(OC.invariants(p))
+    assert [f["severity"] for f in found] == ["warning"] and "class record" in found[0]["detail"]
+
+
+def formulas(p, **f):
+    for c in p["entities"]["compounds"]:
+        if c["name"] in f:
+            c["formula"] = f[c["name"]]
+    return p
+
+
+def part(side, name, coefficient):
+    return {"side": side, "name": name, "payload_name": name, "coefficient": coefficient}
+
+
+def unbalanced(fs):
+    return [f for f in fs if f["check"] == "invariants:unbalanced_step"]
+
+
+def test_c_an_unbalanced_anchored_step_is_an_error_and_says_so():
+    p = formulas(base(), alpha="C2H4O", beta="C2H5O")  # one hydrogen too many on the right
+    anchored(p, 0, parts=[part("input", "alpha", 1), part("output", "beta", 1)])
+    found = unbalanced(OC.invariants(p))
+    assert [(f["severity"], f["where"]) for f in found] == [("error", "reaction #0 'alpha to beta'")]
+    assert "anchored to RHEA:1" in found[0]["detail"] and '"H": 1' in found[0]["detail"]
+    g = formulas(base(), alpha="C2H4O", beta="C2H5O")
+    anchored(g, 0, source="rhea_generic", parts=[], placeholders_not_added=[{"side": "input", "name": "an alcohol"}])
+    found = unbalanced(OC.invariants(g))
+    assert [f["severity"] for f in found] == ["error"] and "class record: 1 placeholder(s) not added" in found[0]["detail"]
+
+
+def test_c_a_step_balanced_with_the_records_coefficients_is_not_unbalanced():
+    p = formulas(base(), alpha="CH2", beta="C2H4")  # 2 alpha = beta
+    assert [f["severity"] for f in unbalanced(OC.invariants(p))] == ["info"]  # not anchored: counted as 1, so it does not balance
+    anchored(p, 0, parts=[part("input", "alpha", 2), part("output", "beta", 1)])
+    assert unbalanced(OC.invariants(p)) == []  # OQ-00a: an 'info' for the false imbalance
+    anchored(p, 0, parts=[part("input", "alpha", 3), part("output", "beta", 1)])  # a record that does not balance
+    assert [f["severity"] for f in unbalanced(OC.invariants(p))] == ["error"]
+
+
+def test_c_an_unanchored_step_stays_info_counted_as_one():
+    p = formulas(base(), alpha="C2H4O", beta="C2H6O")
+    found = unbalanced(OC.invariants(p))
+    assert [f["severity"] for f in found] == ["info"] and "not anchored" in found[0]["detail"] and "counted as 1" in found[0]["detail"]
+    anchored(p, 0, source="none", reason="no_candidate_record")
+    found = unbalanced(OC.invariants(p))
+    assert [f["severity"] for f in found] == ["info"] and "not anchored" in found[0]["detail"]
+
+
+def test_c_a_participant_the_record_does_not_list_counts_as_one_and_the_detail_says_so():
+    p = formulas(base(), alpha="C2H4O", beta="C2H5O")
+    anchored(p, 0, parts=[part("output", "beta", 1)])  # alpha is the paper's only
+    found = unbalanced(OC.invariants(p))
+    assert found[0]["severity"] == "error" and "1 participant(s) the record does not list counted as 1" in found[0]["detail"]
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- (D) the label
+
+def test_d_the_score_has_no_provisional_label():
+    s = OC.score(base(), REF)
+    assert "provisional" not in s and not hasattr(OC, "SCORE_PROVISIONAL")
