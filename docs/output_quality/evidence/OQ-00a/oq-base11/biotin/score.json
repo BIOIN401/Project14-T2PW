@@ -1,0 +1,214 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 2,
+   "incomplete": 5,
+   "missing": 0,
+   "not_anchored": 0,
+   "partial": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:14781",
+    "id": "S1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 pimelic acid to pimeloyl-CoA (BioW)",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:20712",
+    "id": "S2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 pimeloyl-CoA to KAPA (BioF)",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#5 BioF reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:16861",
+    "id": "S3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 KAPA to DAPA (BioA)",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 BioA reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:15805",
+    "id": "S4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 DAPA to DTB (BioD)",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 BioD reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:22060",
+    "id": "S5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 DTB to biotin (BioB)",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#8 BioB reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "S6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 BioY-mediated biotin import",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 biotin import via BioY",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#2 BioY-mediated biotin uptake",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 BioY-mediated biotin transport",
+      "status": "equals"
+     }
+    ],
+    "status": "equals"
+   },
+   {
+    "complete_source": "RHEA:28458",
+    "id": "S7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 BioY-mediated biotin import",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 biotin import via BioY",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#2 BioY-mediated biotin uptake",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 BioY-mediated biotin transport",
+      "status": "equals"
+     }
+    ],
+    "status": "equals"
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": [
+   {
+    "shown_as": [
+     "glycogen"
+    ],
+    "term": "glycogen"
+   }
+  ]
+ },
+ "reference_problems": [],
+ "slug": "biotin",
+ "stated": {
+  "enzymes": {
+   "found": 5,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 5,
+   "wrong": []
+  },
+  "participants": {
+   "found": 7,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 7,
+   "wrong": []
+  },
+  "places": {
+   "found": 3,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 3,
+   "wrong": []
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 0,
+   "missing": [
+    "BirA -> endogenous biotin biosynthesis (bioDABFWX operon)",
+    "biotin -> endogenous biotin biosynthesis (bioDABFWX operon)"
+   ],
+   "recall_pct": 0.0,
+   "total": 2,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [
+    "BioY"
+   ],
+   "recall_pct": 0.0,
+   "total": 1,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 2,
+  "completion_steps": 7,
+  "must_not_hits": 1,
+  "reference_problems": 0,
+  "stated_recall_pct": 83.3,
+  "stated_wrong": 0,
+  "wrongly_added": 0
+ }
+}

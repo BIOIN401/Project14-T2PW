@@ -1,0 +1,226 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 1,
+   "incomplete": 6,
+   "missing": 2,
+   "not_anchored": 0,
+   "partial": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:21164 (generic)",
+    "id": "I1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 CPT-11 activation to SN-38",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CES2-mediated conversion of irinotecan to SN-38",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:63696",
+    "id": "I2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 SN-38 glucuronidation",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#4 SN-38G deconjugation by GUS",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 CYP3A4-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 CYP3A5-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 CPT-11 oxidation to M4",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#6 CPT-11 oxidation to NPC",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 biliary excretion of irinotecan",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 Biliary excretion of CPT-11",
+      "status": "equals"
+     }
+    ],
+    "status": "equals"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I7",
+    "matches": [],
+    "status": "missing"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I8",
+    "matches": [],
+    "status": "missing"
+   },
+   {
+    "complete_source": "RHEA:17633 (generic)",
+    "id": "I9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 SN-38 glucuronidation",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#4 SN-38G deconjugation by GUS",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete"
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_problems": [
+  {
+   "field": "in",
+   "name": "SN-38 in liver",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I7"
+  },
+  {
+   "field": "out",
+   "name": "SN-38 in gut lumen",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I7"
+  },
+  {
+   "field": "in",
+   "name": "SN-38G in liver",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I8"
+  },
+  {
+   "field": "out",
+   "name": "SN-38G in gut lumen",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I8"
+  }
+ ],
+ "slug": "irinotecan",
+ "stated": {
+  "enzymes": {
+   "found": 7,
+   "missing": [
+    "butyrylcholinesterase (minor; 'BES' in the Fig. 1 description)"
+   ],
+   "recall_pct": 87.5,
+   "total": 8,
+   "wrong": []
+  },
+  "participants": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": []
+  },
+  "places": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": []
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 2,
+   "missing": [
+    "ketoconazole -> CYP3A (CPT-11 to APC, step I3)",
+    "ritonavir -> CYP3A (step I3)"
+   ],
+   "recall_pct": 50.0,
+   "total": 4,
+   "wrong": [
+    "ketoconazole -> Cytochrome P450 3A4",
+    "ketoconazole -> Cytochrome P450 3A5",
+    "ritonavir -> Cytochrome P450 3A4",
+    "ritonavir -> Cytochrome P450 3A5",
+    "sorafenib -> Cytochrome P450 3A4",
+    "sorafenib -> Cytochrome P450 3A5"
+   ]
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 1,
+  "completion_steps": 9,
+  "must_not_hits": 0,
+  "reference_problems": 4,
+  "stated_recall_pct": 87.5,
+  "stated_wrong": 6,
+  "wrongly_added": 0
+ }
+}

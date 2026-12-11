@@ -1,0 +1,339 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 2,
+   "incomplete": 2,
+   "missing": 0,
+   "not_anchored": 0,
+   "partial": 3,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:24292",
+    "id": "U1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 NAGS reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 NAGS reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "partial"
+   },
+   {
+    "complete_source": "RHEA:18029",
+    "id": "U2",
+    "matches": [
+     {
+      "added_wrong": [
+       "AMP"
+      ],
+      "payload_step": "#1 CPS1 reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CPS1 reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#11 CPS1 reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial"
+   },
+   {
+    "complete_source": "RHEA:19513",
+    "id": "U3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 OTC reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#8 OTC reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#12 OTC reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "U4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 citrulline transport from mitochondrial matrix state to cytosolic state",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+      "status": "equals"
+     }
+    ],
+    "status": "equals"
+   },
+   {
+    "complete_source": "RHEA:10932",
+    "id": "U5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 ASS1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [
+       "fumarate"
+      ],
+      "payload_step": "#9 ASS1 and ASL reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [
+       "nitric oxide"
+      ],
+      "payload_step": "#21 iNOS reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [
+       "NADPH",
+       "nitric oxide",
+       "tetrahydrobiopterin"
+      ],
+      "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+      "status": "wrong"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:24020",
+    "id": "U6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 ASS1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#9 ASS1 and ASL reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [
+       "nitric oxide"
+      ],
+      "payload_step": "#21 iNOS reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [
+       "NADPH",
+       "nitric oxide",
+       "tetrahydrobiopterin"
+      ],
+      "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+      "status": "wrong"
+     }
+    ],
+    "status": "incomplete"
+   },
+   {
+    "complete_source": "RHEA:20569",
+    "id": "U7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#10 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#15 ARG1 reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals"
+   }
+  ],
+  "wrongly_added": [
+   {
+    "participant": "AMP",
+    "payload_step": "#1 CPS1 reaction",
+    "reference_step": "U2"
+   },
+   {
+    "participant": "fumarate",
+    "payload_step": "#9 ASS1 and ASL reaction",
+    "reference_step": "U5"
+   },
+   {
+    "participant": "nitric oxide",
+    "payload_step": "#21 iNOS reaction",
+    "reference_step": "U5"
+   },
+   {
+    "participant": "NADPH",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U5"
+   },
+   {
+    "participant": "nitric oxide",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U5"
+   },
+   {
+    "participant": "tetrahydrobiopterin",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U5"
+   },
+   {
+    "participant": "nitric oxide",
+    "payload_step": "#21 iNOS reaction",
+    "reference_step": "U6"
+   },
+   {
+    "participant": "NADPH",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U6"
+   },
+   {
+    "participant": "nitric oxide",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U6"
+   },
+   {
+    "participant": "tetrahydrobiopterin",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "U6"
+   }
+  ]
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_problems": [
+  {
+   "field": "in",
+   "name": "2 ATP",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "U2"
+  }
+ ],
+ "slug": "urea_cycle",
+ "stated": {
+  "enzymes": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": [
+    "ARG2 complex",
+    "Ornithine decarboxylase",
+    "eNOS complex",
+    "glutamate dehydrogenase 2 complex",
+    "glutamine synthetase",
+    "iNOS complex",
+    "soluble guanylate cyclase"
+   ]
+  },
+  "participants": {
+   "found": 13,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 13,
+   "wrong": [
+    "GTP",
+    "L-glutamine",
+    "NADPH",
+    "cyclic GMP",
+    "nitric oxide",
+    "oxoglutaricacid",
+    "putrescine",
+    "spermidine",
+    "spermine",
+    "tetrahydrobiopterin"
+   ]
+  },
+  "places": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": [
+    "macrophage"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 1,
+   "missing": [
+    "AMPK pathway -> ASS1",
+    "DNA methylation of the CPS1 promoter -> CPS1",
+    "DNA methylation of the OTC promoter -> OTC",
+    "HIF-1α -> ARG1",
+    "HNF-3β binding site affinity under NO and TGF-β (activated stellate cells) -> CPS1",
+    "O-GlcNAc glycosylation -> CPS1",
+    "SIRT5 -> CPS1",
+    "SIRT5 -> OTC",
+    "Sp1 and CREB (phosphorylated, via cAMP) -> NAGS",
+    "glucocorticoids -> ASL",
+    "glucose and cAMP pathways -> ASL",
+    "hepatic glucocorticoid receptor (GR) -> ARG1",
+    "hepatocyte nuclear factor 1 and nuclear factor Y (glucagon and glucocorticoid signals) -> NAGS",
+    "high nitric oxide -> ODC1",
+    "histone deacetylase 1 -> NAGS",
+    "nitric oxide (S-nitrosylation) -> CPS1 and ARG1",
+    "nitric oxide (nanomolar) -> soluble guanylate cyclase",
+    "p53 -> ASS1",
+    "peroxynitrite (ONOO-) -> CPS1"
+   ],
+   "recall_pct": 5.0,
+   "total": 20,
+   "wrong": [
+    "N-Acetyl-L-glutamic acid -> CPS1"
+   ]
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 2,
+  "completion_steps": 7,
+  "must_not_hits": 0,
+  "reference_problems": 1,
+  "stated_recall_pct": 57.8,
+  "stated_wrong": 19,
+  "wrongly_added": 10
+ }
+}
