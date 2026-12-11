@@ -185,8 +185,9 @@ def test_entity_placed_in_a_format_but_not_in_pwml_is_flagged(run):
 def test_injected_catalyst_mismatch_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    changed = sbml.replace('<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013"/>',
-                           '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000013"/>', 1)
+    # OQ-70: a modifier now carries its t2pw:provenance annotation, so the tag is no longer self-closing: swap the species in the opening tag
+    changed = sbml.replace('<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013">',
+                           '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000013">', 1)
     assert changed != sbml
     assert "catalyst_mismatch:pwml_vs_sbml" in classes(consistency.cross_format(dict(outs, sbml=changed.encode("utf-8")), pwml_ir=ir))
 
@@ -201,9 +202,9 @@ def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
     assert extra != sbgn  # an SBGN inhibition arc that nothing in SBML or PWML explains
     assert "sbgn_regulatory_arc_extra" in classes(consistency.cross_format(dict(outs, sbgn=extra.encode("utf-8")), pwml_ir=ir))
     sbml = outs["sbml"].decode("utf-8")
-    plus = sbml.replace('<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013"/>',
-                        '<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013"/>'
-                        '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>', 1)
+    plus = sbml.replace('<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013">',
+                        '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>'
+                        '<modifierSpeciesReference species="s_7_mitochondrial_matrix" sboTerm="SBO:0000013">', 1)  # OQ-70: inserted before the catalyst, whose tag now has a child
     assert plus != sbml  # an SBML regulator SBGN has no arc for
     bad = consistency.cross_format(dict(outs, sbml=plus.encode("utf-8")), pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" in classes(bad)

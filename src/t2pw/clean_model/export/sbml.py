@@ -1,12 +1,19 @@
 """Clean model -> SBML Level 3 Version 2 text. Stdlib only, deterministic (same model, same bytes).
 
-Nothing is invented: no initial amounts, no "Unknown" species, stoichiometry only when the model says the paper stated
-it, `reversible` is a labelled placeholder unless the paper stated the direction. `bqbiol:is` carries only ids
-labelled paper/db AND confirmed by what the row records (VIS-30: compound db_status matched, protein identity verified,
-never a legacy_pathwhiz_id_unverified match); other ids are `bqbiol:isRelatedTo`. Inferred values, suggestions and
-conflicts stay in the t2pw annotation. Only species a reaction or transport uses are declared; the rest are listed in
-`t2pw:unusedEntities`. KEGG ids appear only if
-the model already holds them. Interactions have no SBML core object and are written in the model annotation.
+Nothing is invented: no initial amounts, no "Unknown" species. Stoichiometry is written only from the paper (the OQ-30
+`stated_stoichiometry`, label paper, with its quote) or from the Rhea record OQ-40 anchored the reaction to (label db, with
+the Rhea accession); every reference says which in `t2pw:stoichiometry`, and an unstated one is omitted, never a default 1.
+`reversible` is a labelled placeholder unless the paper stated the direction (OQ-30 `reversible` beside its quote).
+`bqbiol:is` carries only ids labelled paper/db AND confirmed by what the row records (VIS-30: compound db_status matched,
+protein identity verified, never a legacy_pathwhiz_id_unverified match; a row a Rhea record added counts as confirmed by that
+record); other ids are `bqbiol:isRelatedTo`. Inferred values, suggestions and conflicts stay in the t2pw annotation. Only
+species a reaction or transport uses are declared; the rest are listed in `t2pw:unusedEntities`. KEGG ids appear only if the
+model already holds them.
+Modifiers (OQ-70): one reference per (species, SBO term), each with `t2pw:provenance`; a catalyst is SBO:0000013, a transporter
+SBO:0000284, an inhibitor 0000020, a stimulator 0000459, other roles read as the drawing reads them (`sbo.role_sbo`). A signed
+interaction is also written as an inhibitor / stimulator modifier on every reaction its target enzyme catalyses; the
+`t2pw:interaction` annotation stays and says where it was realised (`modifierOn`) or why it was not (`annotationOnlyBecause`).
+Identity and place logic is not changed here (OQ-50 owns it).
 """
 
 from __future__ import annotations
