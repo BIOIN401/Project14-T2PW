@@ -1,0 +1,315 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 1479 612" width="1479" height="612" role="img" aria-labelledby="b-t" data-style="spine" data-tiers="1" data-order="" data-core="1479 612" data-full="1445 612" data-hidden="int_1" data-reg-default="shown" onmouseover="var s=this,j=event.target.closest('.nodes .jn');s.querySelectorAll('.on').forEach(function(e){e.classList.remove('on')});s.classList.toggle('hl',!!j);if(j){s.querySelectorAll('[data-p~='+j.dataset.p+']').forEach(function(e){e.classList.add('on')})}" onmouseleave="this.classList.remove('hl')"><metadata id="t2pw-drawing">{"actors_not_proteins": [], "drawing_source": "payload", "location_merges": [], "merged_by_id": [], "merged_by_synonym": [], "merged_named_rows": [{"different_ids": false, "entity_type": "compound", "folded": ["/entities/compounds/7"], "kept": "/entities/compounds/2", "name": "7-keto-8-aminopelargonic acid", "note": "2 rows in data share this name"}, {"different_ids": false, "entity_type": "compound", "folded": ["/entities/compounds/8"], "kept": "/entities/compounds/4", "name": "dethiobiotin", "note": "2 rows in data share this name"}], "modifiers_not_drawn": [], "unresolved_names": []}</metadata><style>:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2631; --muted:#5B6877; --rule:#D5DBE3; --accent:#1F5F8B;
+  --canvas:#FBFCFD;
+  --c-fill:#FCE9C4; --c-line:#9A6A12;
+  --p-fill:#D7E6F6; --p-line:#2F5F96;
+  --x-fill:#D3EEE3; --x-line:#25765D;
+  --n-fill:#E7DDF3; --n-line:#6D4F9C;
+  --r-extra:#E5EFF8; --r-membrane:#F1E6D2; --r-cytosol:#EBF4EA; --r-organelle:#EFE9F5; --r-auto:#ECEDEF; --r-cell:#EEF3E8; --r-periplasm:#E9F0F4; --r-iface:#F7F2E8;
+  --lipid-h:#C9A26A; --lipid-t:#D9BE90;
+  --edge:#35424F; --act:#177A62; --inh:#BE3B28; --assoc:#76818D;
+  --node-bg:#FFFFFF; --cellline:#6A7F57; --sepline:#C9D0D9;
+  --jn-fill:#FFFFFF; --jn-line:#35424F;
+  --badge-fill:#FFF3C4; --badge-line:#B08900;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  color-scheme:dark;}
+
+.dg{display:block;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dg .canvas{fill:var(--canvas)}
+.dg text{fill:var(--ink);font-size:12px}
+/* bands and regions */
+.dg .band .bg{fill:var(--r-cytosol)}
+.dg .band.extra .bg{fill:var(--r-extra)}
+.dg .band.membrane .bg{fill:var(--r-membrane)}
+.dg .band.organelle .bg{fill:var(--r-organelle)}
+.dg .band.auto .bg{fill:var(--r-auto)}
+.dg .band.cell .bg{fill:var(--r-cell)}
+.dg .band.periplasm .bg{fill:var(--r-periplasm)}
+.dg .band.iface .bg{fill:var(--r-iface)}
+.dg .sep{stroke:var(--sepline);stroke-width:1}
+.dg .gutline{stroke:var(--sepline);stroke-width:1}
+.dg .blabel{font-size:13px;font-weight:600}
+.dg .bsub{font-size:10.5px;fill:var(--muted)}
+.dg .lipid-h{fill:var(--lipid-h)}
+.dg .lipid-t{stroke:var(--lipid-t);stroke-width:1.4;fill:none;stroke-linecap:round}
+.dg .cellfill{fill:var(--r-cell)}
+.dg .cellline{fill:none;stroke:var(--cellline);stroke-width:2.5}
+.dg .celltitle{font-size:12px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
+.dg .orgblob{fill:var(--r-organelle);stroke:var(--p-line);stroke-width:1.2;stroke-dasharray:none;opacity:.98}
+.dg .rlabel{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.dg .ifaceline{stroke:var(--cellline);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.dg text.ifacelbl{font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* nodes */
+.dg .n text{pointer-events:none}
+.dg .n.compound rect{fill:var(--c-fill);stroke:var(--c-line);stroke-width:1.4}
+.dg .n.compound.small rect{stroke-dasharray:none;fill:var(--node-bg);stroke-width:1.6}
+.dg .n.protein rect{fill:var(--p-fill);stroke:var(--p-line);stroke-width:1.6}
+.dg .n.complex polygon{fill:var(--x-fill);stroke:var(--x-line);stroke-width:1.8}
+.dg .n.nucleic polygon{fill:var(--n-fill);stroke:var(--n-line);stroke-width:1.6}
+.dg .n .chip{font-size:9.5px;fill:var(--muted)}
+.dg .jn rect{fill:var(--jn-fill);stroke:var(--jn-line);stroke-width:1.5}
+.dg .jn.transport rect.inner{fill:none;stroke-width:1}
+.dg .jn text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+/* edges */
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.dg .e.cat,.dg .e.enz{stroke-width:1.2}
+.dg .e.act{stroke:var(--act);stroke-width:1.9}
+.dg .e.inh{stroke:var(--inh);stroke-width:1.9}
+.dg .e.assoc{stroke:var(--assoc);stroke-width:1.3;stroke-dasharray:5 4}
+.dg .e.wh{opacity:.6}
+.dg .mk-fill{fill:var(--edge)}
+.dg .mk-act{fill:var(--canvas);stroke:var(--act);stroke-width:1.6}
+.dg .mk-inh{stroke:var(--inh);stroke-width:2.6;fill:none}
+.dg .mk-cat{fill:var(--canvas);stroke:var(--edge);stroke-width:1.2}
+.dg .mk-dot{fill:var(--assoc)}
+.dg .badge rect{fill:var(--badge-fill);stroke:var(--badge-line);stroke-width:1}
+.dg .badge text{font-size:10px;font-weight:600;fill:var(--ink)}
+
+.dg .spine{fill:var(--r-extra);opacity:.7}
+.dg .spinelbl{font-size:10.5px;font-weight:700;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* v2: directed links, merged-step badges, legend, regulation toggle, hover highlight */
+.dg .mk-dir{fill:var(--assoc)}
+.dg .e.assoc.dir{stroke-dasharray:none;stroke-width:1.4}
+.dg .e.wh{opacity:.6}
+.dg .badge.merged rect{fill:var(--p-fill);stroke:var(--p-line)}
+.dg .xcap{font-size:9.5px;fill:var(--accent);font-weight:600}
+.dg .legendbg{fill:var(--canvas)}
+.dg .legend text{font-size:12px}
+.dg .legend .jn text{font-size:10px}
+.dg .legend .xcap{font-size:10px}
+.dg .reghead{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.dg .regdet{font-size:11.5px;fill:var(--muted)}
+.dg .regtoggle{cursor:pointer}
+.dg .regtoggle rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.3}
+.dg .regtoggle text{font-size:11px;font-weight:600;fill:var(--accent)}
+.dg .regtoggle:hover rect,.dg .regtoggle:focus rect{fill:var(--p-fill)}
+.dg .regtoggle:focus{outline:none}
+.dg .regtoggle:focus-visible rect{stroke-width:2.5}
+.dg .view-full{display:none}
+.dg.show-reg .view-full{display:inline}
+.dg.show-reg .view-core{display:none}
+.dg .n,.dg .e,.dg .jn{transition:opacity .12s}
+.dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
+.dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
+.dg.hl .edges .e.wh.on{opacity:.85}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent)}
+
+/* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
+.dg .lane .bg{fill:none}
+.dg .lanesep{stroke:var(--sepline);stroke-width:1;stroke-dasharray:4 4}
+.dg .mt-er{--mb:#E3ECF9;--ml:#5B7FB8}
+.dg .mt-golgi{--mb:#F6E6F0;--ml:#A0588A}
+.dg .mt-mito{--mb:#FBE8DF;--ml:#B85C38}
+.dg .mt-nuc{--mb:#ECE7F8;--ml:#6E5BAA}
+.dg .mt-plastid,.dg .mt-plastid1{--mb:#E3F1DC;--ml:#4E8A3C}
+.dg .mt-vac{--mb:#E3F2F2;--ml:#3F8C8C}
+.dg .mt-lyso{--mb:#F6EDDB;--ml:#A07A2E}
+.dg .mt-perox{--mb:#EFF3DA;--ml:#7A8A2E}
+.dg .mt-outer{--mb:#EFE2CF;--ml:#9A6A12}
+.dg .mt-plasma{--mb:#F1E6D2;--ml:#9A6A12}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .dg .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root:not([data-theme="light"]) .dg .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root:not([data-theme="light"]) .dg .mt-mito{--mb:#36231B;--ml:#E59572}
+:root:not([data-theme="light"]) .dg .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root:not([data-theme="light"]) .dg .mt-plastid,:root:not([data-theme="light"]) .dg .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root:not([data-theme="light"]) .dg .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root:not([data-theme="light"]) .dg .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root:not([data-theme="light"]) .dg .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root:not([data-theme="light"]) .dg .mt-outer,:root:not([data-theme="light"]) .dg .mt-plasma{--mb:#352B1D;--ml:#E0B25A}}
+:root[data-theme="dark"] .dg .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root[data-theme="dark"] .dg .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root[data-theme="dark"] .dg .mt-mito{--mb:#36231B;--ml:#E59572}
+:root[data-theme="dark"] .dg .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root[data-theme="dark"] .dg .mt-plastid,:root[data-theme="dark"] .dg .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root[data-theme="dark"] .dg .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root[data-theme="dark"] .dg .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root[data-theme="dark"] .dg .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root[data-theme="dark"] .dg .mt-outer,:root[data-theme="dark"] .dg .mt-plasma{--mb:#352B1D;--ml:#E0B25A}
+.dg .band[class*=" mt-"] .bg,.dg .orgblob[class*=" mt-"]{fill:var(--mb)}
+.dg .orgblob[class*=" mt-"]{stroke:var(--ml);stroke-width:1.6}
+.dg .orgline2{fill:none;stroke:var(--ml);stroke-width:1.2}
+.dg .mline1,.dg .mline2{stroke:var(--ml);stroke-width:1.6}
+.dg .hopgap{fill:none;stroke:var(--canvas);stroke-width:5}
+.dg .hopgap.g-cytosol{stroke:var(--r-cytosol)}
+.dg .hopgap.g-extra{stroke:var(--r-extra)}
+.dg .hopgap.g-membrane{stroke:var(--r-membrane)}
+.dg .hopgap.g-organelle{stroke:var(--r-organelle)}
+.dg .hopgap.g-auto{stroke:var(--r-auto)}
+.dg .hopgap.g-cell{stroke:var(--r-cell)}
+.dg .hopgap.g-periplasm{stroke:var(--r-periplasm)}
+.dg .hopgap.g-iface{stroke:var(--r-iface)}
+.dg .hopgap.g-spine{stroke:var(--r-extra)}
+.dg .hopgap[class*=" mt-"]{stroke:var(--mb)}
+.dg .hop,.dg .hopv{fill:none;stroke:var(--edge);stroke-width:1.5}
+.dg .hop.k-cat,.dg .hopv.k-cat{stroke-width:1.2}
+.dg .hop.k-act,.dg .hopv.k-act{stroke:var(--act)}
+.dg .hop.k-inh,.dg .hopv.k-inh{stroke:var(--inh)}
+.dg .hop.k-assoc,.dg .hopv.k-assoc{stroke:var(--assoc)}
+.dg .spinecomp{font-size:10.5px;fill:var(--muted)}
+.dg .n.compound.cur rect{stroke-dasharray:3 2}
+.dg .n.side text{font-size:10.5px}
+.dg .n.compound.side rect{stroke-width:1.2}
+.dg .e.pair{stroke-width:1.3}
+.dg.hl .hops{opacity:.14}
+</style>
+<title id="b-t">b</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M10,0 L0,5 L10,10 z"/></marker>
+<marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
+<marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dir" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle class="mk-dot" cx="4" cy="4" r="3"/></marker>
+<pattern id="lipidTop" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="4" r="3"/><path class="lipid-t" d="M4.6,7 L4.6,13 M7.4,7 L7.4,13"/></pattern>
+<pattern id="lipidBot" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="10" r="3"/><path class="lipid-t" d="M4.6,1 L4.6,7 M7.4,1 L7.4,7"/></pattern>
+</defs>
+<g class="view-core">
+<rect class="canvas" x="0" y="0" width="1479" height="612"/>
+<rect class="spine" x="0" y="190.0" width="1478.9" height="72.0"/>
+<text class="spinelbl" x="10" y="204.0">main chain</text>
+<text class="spinecomp" x="10" y="20">all in cytoplasm unless labelled</text>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_1" d="M191.3,225.0 L269.0,225.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:cmp_2" d="M301.0,225.0 L341.7,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:prot_1" d="M285.0,170.0 L285.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_2" d="M446.3,225.0 L499.0,225.0"></path>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:cmp_3" d="M531.0,225.0 L569.6,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:prot_5" d="M515.0,170.0 L515.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_3" d="M718.4,225.0 L769.0,225.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:cmp_4" d="M801.0,225.0 L836.7,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:prot_2" d="M785.0,170.0 L785.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_4" d="M991.3,225.0 L1039.0,225.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:cmp_5" d="M1071.0,225.0 L1115.6,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:prot_6" d="M1055.0,170.0 L1055.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_5" d="M1212.4,225.0 L1259.0,225.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_7" d="M1275.0,253.0 L1275.0,235.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_6" d="M1291.0,225.0 L1334.3,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:prot_3" d="M1275.0,170.0 L1275.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:cmp_5" d="M1165.0,240.0 L1165.0,256.0 Q1165.0,265.0 1156.0,265.0 L1124.0,265.0 Q1115.0,265.0 1115.0,274.0 L1115.0,326.0 Q1115.0,335.0 1124.0,335.0 L1256.0,335.0 Q1265.0,335.0 1265.0,326.0 L1265.0,306.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_6" d="M1291.0,295.0 L1356.0,295.0 Q1365.0,295.0 1365.0,286.0 L1365.0,242.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:prot_3" d="M1285.0,360.0 L1285.0,306.0" marker-end="url(#cat)"></path>
+<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:cmp_6" d="M1165.0,317.0 L1165.0,436.0 Q1165.0,445.0 1174.0,445.0 L1259.0,445.0"></path>
+<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:cmp_6" d="M1291.0,445.0 L1376.0,445.0 Q1385.0,445.0 1385.0,436.0 L1385.0,242.0" marker-end="url(#arr)"></path>
+<path class="e xin" data-p="T3" data-ek="xin" data-e="compound:cmp_6" d="M1165.0,133.0 L1165.0,94.0 Q1165.0,85.0 1174.0,85.0 L1259.0,85.0"></path>
+<path class="e xout" data-p="T3" data-ek="xout" data-e="compound:cmp_6" d="M1291.0,85.0 L1376.0,85.0 Q1385.0,85.0 1385.0,94.0 L1385.0,208.0" marker-end="url(#arr)"></path>
+<path class="e inh" data-ik="int_1" data-ea="protein:prot_4" data-eb="nucleic_acid:na_1" d="M166.5,295.0 L208.1,295.0" marker-end="url(#inh)"><title>BirA represses biotin operon (inhibition)</title></path>
+</g>
+<g class="hops"><path class="hopgap " d="M1159.0,335.0 L1171.0,335.0"/><path class="hopv k-xin" d="M1165.0,331.0 L1165.0,339.0"/><path class="hop k-sub" d="M1160.0,335.0 A5,5 0 0 1 1170.0,335.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_1"><title>pimelic acid to pimeloyl-CoA (BioW)</title><rect x="270.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="285.0" y="228.6" text-anchor="middle">R1</text></g>
+<g class="n compound" data-ent="compound:cmp_1" data-comp="cytoplasm" data-p="R1"><title>pimelic acid [compound]</title><rect x="99.7" y="211.0" width="90.6" height="28.0" rx="14.0"/><text x="145.0" y="229.0" text-anchor="middle">pimelic acid</text></g>
+<g class="n compound" data-ent="compound:cmp_2" data-comp="cytoplasm" data-p="R1 R2"><title>pimeloyl-CoA [compound]</title><rect x="344.7" y="211.0" width="100.6" height="28.0" rx="14.0"/><text x="395.0" y="229.0" text-anchor="middle">pimeloyl-CoA</text></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="cytoplasm" data-p="R1"><title>BioW</title><rect x="261.2" y="141.0" width="47.7" height="28.0" rx="3"/><text x="285.0" y="159.0" text-anchor="middle">BioW</text></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_2 rxn_6"><title>pimeloyl-CoA to KAPA (BioF) | also stated as R6: BioF reaction  |  2 identical steps in the data (R2, R6); enzymes: BioF</title><rect x="500.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="515.0" y="228.6" text-anchor="middle">R2</text><g class="badge merged"><rect x="500.0" y="236.0" width="58.0" height="14" rx="7"/><text x="505.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_3" data-comp="cytoplasm" data-p="R2 R3"><title>7-keto-8-aminopelargonic acid (2 rows in data share this name) [compound]</title><rect x="572.6" y="204.0" width="144.8" height="42.0" rx="21.0"/><text x="645.0" y="222.0" text-anchor="middle">7-keto-8-</text><text x="645.0" y="236.0" text-anchor="middle">aminopelargonic acid</text></g>
+<g class="n protein" data-ent="protein:prot_5" data-comp="cytoplasm" data-p="R2"><title>BioF</title><rect x="494.0" y="141.0" width="42.0" height="28.0" rx="3"/><text x="515.0" y="159.0" text-anchor="middle">BioF</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_3 rxn_7"><title>KAPA to DAPA (BioA) | also stated as R7: BioA reaction  |  2 identical steps in the data (R3, R7); enzymes: BioA</title><rect x="770.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="785.0" y="228.6" text-anchor="middle">R3</text><g class="badge merged"><rect x="770.0" y="236.0" width="58.0" height="14" rx="7"/><text x="775.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_4" data-comp="cytoplasm" data-p="R3 R4"><title>7,8-diaminopelargonic acid [compound]</title><rect x="839.7" y="204.0" width="150.5" height="42.0" rx="21.0"/><text x="915.0" y="222.0" text-anchor="middle">7,8-diaminopelargonic</text><text x="915.0" y="236.0" text-anchor="middle">acid</text></g>
+<g class="n protein" data-ent="protein:prot_2" data-comp="cytoplasm" data-p="R3"><title>BioA</title><rect x="763.0" y="141.0" width="44.0" height="28.0" rx="3"/><text x="785.0" y="159.0" text-anchor="middle">BioA</text></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_4 rxn_8"><title>DAPA to DTB (BioD) | also stated as R8: BioD reaction  |  2 identical steps in the data (R4, R8); enzymes: BioD</title><rect x="1040.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="1055.0" y="228.6" text-anchor="middle">R4</text><g class="badge merged"><rect x="1040.0" y="236.0" width="58.0" height="14" rx="7"/><text x="1045.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="cytoplasm" data-p="R4 R5 R9"><title>dethiobiotin (2 rows in data share this name) [compound]</title><rect x="1118.6" y="211.0" width="92.8" height="28.0" rx="14.0"/><text x="1165.0" y="229.0" text-anchor="middle">dethiobiotin</text></g>
+<g class="n protein" data-ent="protein:prot_6" data-comp="cytoplasm" data-p="R4"><title>BioD</title><rect x="1032.6" y="141.0" width="44.7" height="28.0" rx="3"/><text x="1055.0" y="159.0" text-anchor="middle">BioD</text></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_5"><title>DTB to biotin (BioB)</title><rect x="1260.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="1275.0" y="228.6" text-anchor="middle">R5</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_7" data-comp="cytoplasm" data-p="R5"><title>S-adenosylmethionine [compound]</title><rect x="1215.7" y="254.0" width="118.6" height="22.0" rx="11.0"/><text x="1275.0" y="269.0" text-anchor="middle">S-adenosylmethionine</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="cytoplasm" data-p="R5 R9 T1 T3"><title>glycogen [compound]</title><rect x="1337.3" y="211.0" width="75.4" height="28.0" rx="14.0"/><text x="1375.0" y="229.0" text-anchor="middle">glycogen</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="cytoplasm" data-p="R5"><title>BioB</title><rect x="1253.4" y="141.0" width="43.1" height="28.0" rx="3"/><text x="1275.0" y="159.0" text-anchor="middle">BioB</text></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_9"><title>BioB reaction</title><rect x="1260.0" y="285.0" width="30.0" height="20.0" rx="10"/><text x="1275.0" y="298.6" text-anchor="middle">R9</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="cytoplasm" data-p="R9"><title>BioB</title><rect x="1253.4" y="361.0" width="43.1" height="28.0" rx="3"/><text x="1275.0" y="379.0" text-anchor="middle">BioB</text></g>
+<g class="jn transport" data-p="T1" data-k="tr_1 tr_2"><title>BioY-mediated biotin import | also stated as T2: biotin import via BioY  |  2 identical transports in the data (T1, T2); transporters: none stated</title><rect x="1260.0" y="435.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1263.0" y="438.0" width="24.0" height="14.0" rx="7"/><text x="1275.0" y="448.6" text-anchor="middle">T1</text><g class="badge merged"><rect x="1260.0" y="456.0" width="58.0" height="14" rx="7"/><text x="1265.0" y="466.5">×2 in data</text></g><text class="xcap" x="1275.0" y="480.0" text-anchor="middle">extracellular → cytoplasm</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="extracellular" data-p="T1"><title>glycogen [compound]</title><rect x="1127.3" y="274.0" width="75.4" height="28.0" rx="14.0"/><text x="1165.0" y="292.0" text-anchor="middle">glycogen</text><text class="chip" x="1165.0" y="314.0" text-anchor="middle">extracellular</text></g>
+<g class="jn transport" data-p="T3" data-k="tr_3 tr_4"><title>BioY-mediated biotin uptake | also stated as T4: BioY-mediated biotin transport  |  2 identical transports in the data (T3, T4); transporters: none stated</title><rect x="1260.0" y="75.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1263.0" y="78.0" width="24.0" height="14.0" rx="7"/><text x="1275.0" y="88.6" text-anchor="middle">T3</text><g class="badge merged"><rect x="1260.0" y="96.0" width="58.0" height="14" rx="7"/><text x="1265.0" y="106.5">×2 in data</text></g><text class="xcap" x="1275.0" y="120.0" text-anchor="middle">cell → cytoplasm</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="cell" data-p="T3"><title>glycogen [compound]</title><rect x="1127.3" y="134.0" width="75.4" height="28.0" rx="14.0"/><text x="1165.0" y="152.0" text-anchor="middle">glycogen</text><text class="chip" x="1165.0" y="174.0" text-anchor="middle">cell</text></g>
+<g class="n protein" data-ent="protein:prot_4" data-comp="cytoplasm" data-p=""><title>BirA</title><rect x="124.5" y="281.0" width="41.0" height="28.0" rx="3"/><text x="145.0" y="299.0" text-anchor="middle">BirA</text></g>
+<g class="n nucleic" data-ent="nucleic_acid:na_1" data-comp="cytoplasm" data-p=""><title>bioDABFWX operon</title><polygon points="221.1,281.0 358.9,281.0 348.9,309.0 211.1,309.0"/><text x="285.0" y="299.0" text-anchor="middle">bioDABFWX operon</text></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="508.0" width="1478.9" height="104.0"/><line class="sep" x1="0" x2="1478.9" y1="508.0" y2="508.0"/><g class="n compound"><rect x="16" y="519" width="26" height="14" rx="7"/></g><text x="54" y="530">molecule</text><g class="n protein"><rect x="126.979375" y="519" width="26" height="14" rx="3"/></g><text x="164.979375" y="530">protein / enzyme</text><g class="n nucleic"><polygon points="287.8928125,519 308.8928125,519 303.8928125,533 282.8928125,533"/></g><text x="320.8928125" y="530">nucleic acid</text><g class="jn reaction"><rect x="408.2815625" y="518" width="28" height="16" rx="8"/><text x="422.2815625" y="529.6" text-anchor="middle">R#</text></g><text x="446.2815625" y="530">reaction step (R + number from the data)</text><g class="jn transport"><rect x="699.61" y="518" width="28" height="16" rx="8"/><rect class="inner" x="702.61" y="521" width="22" height="10" rx="5"/><text x="713.61" y="529.6" text-anchor="middle">T#</text></g><text x="737.61" y="530">transport</text><path class="e prod" d="M811.0862500000001,526 h28" marker-end="url(#arr)"/><text x="849.0862500000001" y="530">substrate → product</text><path class="e cat" d="M984.9203125000001,526 h28" marker-end="url(#cat)"/><text x="1022.9203125000001" y="530">catalyses</text><path class="e inh" d="M1094.756875,526 h28" marker-end="url(#inh)"/><text x="1132.756875" y="530">inhibits</text><g class="badge"><rect x="16" y="543" width="30" height="14" rx="7"/><text x="31" y="553.5" text-anchor="middle">×N</text></g><text x="54" y="554">×N in data = N identical steps drawn once</text><g class="n compound small cur"><rect x="313.77125" y="543" width="26" height="14" rx="7"/></g><text x="351.77125" y="554">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><text class="xcap" x="878.75" y="553.5" text-anchor="middle">a → b</text><text x="902.75" y="554">compartments a transport joins</text><text class="reghead" x="16" y="584.0">Showing all 1 regulation link</text><g class="regtoggle" role="button" tabindex="0" aria-label="Hide regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="190.9" y="570.0" width="118.4" height="20" rx="10"/><text x="250.0" y="584.0" text-anchor="middle">Hide regulation links</text></g><text class="regdet" x="16" y="604.0">1 inhibit; 1 exported, 0 withheld; 2 molecules appear only in them</text></g>
+</g>
+<g class="view-full">
+<rect class="canvas" x="0" y="0" width="1445" height="612"/>
+<rect class="spine" x="0" y="190.0" width="1444.8" height="72.0"/>
+<text class="spinelbl" x="10" y="204.0">main chain</text>
+<text class="spinecomp" x="10" y="20">all in cytoplasm unless labelled</text>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_1" d="M191.3,225.0 L239.0,225.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:cmp_2" d="M271.0,225.0 L311.7,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:prot_1" d="M255.0,170.0 L255.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_2" d="M416.3,225.0 L459.0,225.0"></path>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:cmp_3" d="M491.0,225.0 L539.6,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:prot_5" d="M475.0,170.0 L475.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_3" d="M688.4,225.0 L729.0,225.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:cmp_4" d="M761.0,225.0 L806.7,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:prot_2" d="M745.0,170.0 L745.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_4" d="M961.3,225.0 L1009.0,225.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:cmp_5" d="M1041.0,225.0 L1075.6,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:prot_6" d="M1025.0,170.0 L1025.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_5" d="M1172.4,225.0 L1219.0,225.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_7" d="M1235.0,253.0 L1235.0,235.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_6" d="M1251.0,225.0 L1294.3,225.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:prot_3" d="M1235.0,170.0 L1235.0,214.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:cmp_5" d="M1125.0,240.0 L1125.0,256.0 Q1125.0,265.0 1116.0,265.0 L1084.0,265.0 Q1075.0,265.0 1075.0,274.0 L1075.0,326.0 Q1075.0,335.0 1084.0,335.0 L1216.0,335.0 Q1225.0,335.0 1225.0,326.0 L1225.0,306.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_6" d="M1251.0,295.0 L1316.0,295.0 Q1325.0,295.0 1325.0,286.0 L1325.0,242.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:prot_3" d="M1245.0,360.0 L1245.0,306.0" marker-end="url(#cat)"></path>
+<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:cmp_6" d="M1125.0,317.0 L1125.0,436.0 Q1125.0,445.0 1134.0,445.0 L1219.0,445.0"></path>
+<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:cmp_6" d="M1251.0,445.0 L1336.0,445.0 Q1345.0,445.0 1345.0,436.0 L1345.0,242.0" marker-end="url(#arr)"></path>
+<path class="e xin" data-p="T3" data-ek="xin" data-e="compound:cmp_6" d="M1125.0,133.0 L1125.0,94.0 Q1125.0,85.0 1134.0,85.0 L1219.0,85.0"></path>
+<path class="e xout" data-p="T3" data-ek="xout" data-e="compound:cmp_6" d="M1251.0,85.0 L1336.0,85.0 Q1345.0,85.0 1345.0,94.0 L1345.0,208.0" marker-end="url(#arr)"></path>
+</g>
+<g class="hops"><path class="hopgap " d="M1119.0,335.0 L1131.0,335.0"/><path class="hopv k-xin" d="M1125.0,331.0 L1125.0,339.0"/><path class="hop k-sub" d="M1120.0,335.0 A5,5 0 0 1 1130.0,335.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_1"><title>pimelic acid to pimeloyl-CoA (BioW)</title><rect x="240.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="255.0" y="228.6" text-anchor="middle">R1</text></g>
+<g class="n compound" data-ent="compound:cmp_1" data-comp="cytoplasm" data-p="R1"><title>pimelic acid [compound]</title><rect x="99.7" y="211.0" width="90.6" height="28.0" rx="14.0"/><text x="145.0" y="229.0" text-anchor="middle">pimelic acid</text></g>
+<g class="n compound" data-ent="compound:cmp_2" data-comp="cytoplasm" data-p="R1 R2"><title>pimeloyl-CoA [compound]</title><rect x="314.7" y="211.0" width="100.6" height="28.0" rx="14.0"/><text x="365.0" y="229.0" text-anchor="middle">pimeloyl-CoA</text></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="cytoplasm" data-p="R1"><title>BioW</title><rect x="231.2" y="141.0" width="47.7" height="28.0" rx="3"/><text x="255.0" y="159.0" text-anchor="middle">BioW</text></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_2 rxn_6"><title>pimeloyl-CoA to KAPA (BioF) | also stated as R6: BioF reaction  |  2 identical steps in the data (R2, R6); enzymes: BioF</title><rect x="460.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="475.0" y="228.6" text-anchor="middle">R2</text><g class="badge merged"><rect x="460.0" y="236.0" width="58.0" height="14" rx="7"/><text x="465.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_3" data-comp="cytoplasm" data-p="R2 R3"><title>7-keto-8-aminopelargonic acid (2 rows in data share this name) [compound]</title><rect x="542.6" y="204.0" width="144.8" height="42.0" rx="21.0"/><text x="615.0" y="222.0" text-anchor="middle">7-keto-8-</text><text x="615.0" y="236.0" text-anchor="middle">aminopelargonic acid</text></g>
+<g class="n protein" data-ent="protein:prot_5" data-comp="cytoplasm" data-p="R2"><title>BioF</title><rect x="454.0" y="141.0" width="42.0" height="28.0" rx="3"/><text x="475.0" y="159.0" text-anchor="middle">BioF</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_3 rxn_7"><title>KAPA to DAPA (BioA) | also stated as R7: BioA reaction  |  2 identical steps in the data (R3, R7); enzymes: BioA</title><rect x="730.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="745.0" y="228.6" text-anchor="middle">R3</text><g class="badge merged"><rect x="730.0" y="236.0" width="58.0" height="14" rx="7"/><text x="735.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_4" data-comp="cytoplasm" data-p="R3 R4"><title>7,8-diaminopelargonic acid [compound]</title><rect x="809.7" y="204.0" width="150.5" height="42.0" rx="21.0"/><text x="885.0" y="222.0" text-anchor="middle">7,8-diaminopelargonic</text><text x="885.0" y="236.0" text-anchor="middle">acid</text></g>
+<g class="n protein" data-ent="protein:prot_2" data-comp="cytoplasm" data-p="R3"><title>BioA</title><rect x="723.0" y="141.0" width="44.0" height="28.0" rx="3"/><text x="745.0" y="159.0" text-anchor="middle">BioA</text></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_4 rxn_8"><title>DAPA to DTB (BioD) | also stated as R8: BioD reaction  |  2 identical steps in the data (R4, R8); enzymes: BioD</title><rect x="1010.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="1025.0" y="228.6" text-anchor="middle">R4</text><g class="badge merged"><rect x="1010.0" y="236.0" width="58.0" height="14" rx="7"/><text x="1015.0" y="246.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="cytoplasm" data-p="R4 R5 R9"><title>dethiobiotin (2 rows in data share this name) [compound]</title><rect x="1078.6" y="211.0" width="92.8" height="28.0" rx="14.0"/><text x="1125.0" y="229.0" text-anchor="middle">dethiobiotin</text></g>
+<g class="n protein" data-ent="protein:prot_6" data-comp="cytoplasm" data-p="R4"><title>BioD</title><rect x="1002.6" y="141.0" width="44.7" height="28.0" rx="3"/><text x="1025.0" y="159.0" text-anchor="middle">BioD</text></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_5"><title>DTB to biotin (BioB)</title><rect x="1220.0" y="215.0" width="30.0" height="20.0" rx="10"/><text x="1235.0" y="228.6" text-anchor="middle">R5</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_7" data-comp="cytoplasm" data-p="R5"><title>S-adenosylmethionine [compound]</title><rect x="1175.7" y="254.0" width="118.6" height="22.0" rx="11.0"/><text x="1235.0" y="269.0" text-anchor="middle">S-adenosylmethionine</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="cytoplasm" data-p="R5 R9 T1 T3"><title>glycogen [compound]</title><rect x="1297.3" y="211.0" width="75.4" height="28.0" rx="14.0"/><text x="1335.0" y="229.0" text-anchor="middle">glycogen</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="cytoplasm" data-p="R5"><title>BioB</title><rect x="1213.4" y="141.0" width="43.1" height="28.0" rx="3"/><text x="1235.0" y="159.0" text-anchor="middle">BioB</text></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_9"><title>BioB reaction</title><rect x="1220.0" y="285.0" width="30.0" height="20.0" rx="10"/><text x="1235.0" y="298.6" text-anchor="middle">R9</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="cytoplasm" data-p="R9"><title>BioB</title><rect x="1213.4" y="361.0" width="43.1" height="28.0" rx="3"/><text x="1235.0" y="379.0" text-anchor="middle">BioB</text></g>
+<g class="jn transport" data-p="T1" data-k="tr_1 tr_2"><title>BioY-mediated biotin import | also stated as T2: biotin import via BioY  |  2 identical transports in the data (T1, T2); transporters: none stated</title><rect x="1220.0" y="435.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1223.0" y="438.0" width="24.0" height="14.0" rx="7"/><text x="1235.0" y="448.6" text-anchor="middle">T1</text><g class="badge merged"><rect x="1220.0" y="456.0" width="58.0" height="14" rx="7"/><text x="1225.0" y="466.5">×2 in data</text></g><text class="xcap" x="1235.0" y="480.0" text-anchor="middle">extracellular → cytoplasm</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="extracellular" data-p="T1"><title>glycogen [compound]</title><rect x="1087.3" y="274.0" width="75.4" height="28.0" rx="14.0"/><text x="1125.0" y="292.0" text-anchor="middle">glycogen</text><text class="chip" x="1125.0" y="314.0" text-anchor="middle">extracellular</text></g>
+<g class="jn transport" data-p="T3" data-k="tr_3 tr_4"><title>BioY-mediated biotin uptake | also stated as T4: BioY-mediated biotin transport  |  2 identical transports in the data (T3, T4); transporters: none stated</title><rect x="1220.0" y="75.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1223.0" y="78.0" width="24.0" height="14.0" rx="7"/><text x="1235.0" y="88.6" text-anchor="middle">T3</text><g class="badge merged"><rect x="1220.0" y="96.0" width="58.0" height="14" rx="7"/><text x="1225.0" y="106.5">×2 in data</text></g><text class="xcap" x="1235.0" y="120.0" text-anchor="middle">cell → cytoplasm</text></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="cell" data-p="T3"><title>glycogen [compound]</title><rect x="1087.3" y="134.0" width="75.4" height="28.0" rx="14.0"/><text x="1125.0" y="152.0" text-anchor="middle">glycogen</text><text class="chip" x="1125.0" y="174.0" text-anchor="middle">cell</text></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="508.0" width="1444.8" height="104.0"/><line class="sep" x1="0" x2="1444.8" y1="508.0" y2="508.0"/><g class="n compound"><rect x="16" y="519" width="26" height="14" rx="7"/></g><text x="54" y="530">molecule</text><g class="n protein"><rect x="126.979375" y="519" width="26" height="14" rx="3"/></g><text x="164.979375" y="530">protein / enzyme</text><g class="jn reaction"><rect x="282.8928125" y="518" width="28" height="16" rx="8"/><text x="296.8928125" y="529.6" text-anchor="middle">R#</text></g><text x="320.8928125" y="530">reaction step (R + number from the data)</text><g class="jn transport"><rect x="574.22125" y="518" width="28" height="16" rx="8"/><rect class="inner" x="577.22125" y="521" width="22" height="10" rx="5"/><text x="588.22125" y="529.6" text-anchor="middle">T#</text></g><text x="612.22125" y="530">transport</text><path class="e prod" d="M685.6975,526 h28" marker-end="url(#arr)"/><text x="723.6975" y="530">substrate → product</text><path class="e cat" d="M859.5315625000001,526 h28" marker-end="url(#cat)"/><text x="897.5315625000001" y="530">catalyses</text><g class="badge"><rect x="969.3681250000001" y="519" width="30" height="14" rx="7"/><text x="984.3681250000001" y="529.5" text-anchor="middle">×N</text></g><text x="1007.3681250000001" y="530">×N in data = N identical steps drawn once</text><g class="n compound small cur"><rect x="16" y="543" width="26" height="14" rx="7"/></g><text x="54" y="554">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><text class="xcap" x="580.97875" y="553.5" text-anchor="middle">a → b</text><text x="604.97875" y="554">compartments a transport joins</text><text class="reghead" x="16" y="584.0">1 regulation link hidden</text><g class="regtoggle" role="button" tabindex="0" aria-label="Show regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="165.5" y="570.0" width="122.0" height="20" rx="10"/><text x="226.5" y="584.0" text-anchor="middle">Show regulation links</text></g><text class="regdet" x="16" y="604.0">1 inhibit; 1 exported, 0 withheld; 2 molecules appear only in them</text></g>
+</g>
+</svg>

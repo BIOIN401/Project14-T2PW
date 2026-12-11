@@ -1,0 +1,153 @@
+{
+ "slug": "biotin",
+ "run": "C:/t/vis-runs/new1203-out/legs/biotin/2026-12-04_1652/papers/PMC12642757/strict",
+ "top_keys_extra": [
+  "mentioned_not_placed",
+  "output_recovered"
+ ],
+ "dm_entities": {
+  "protein": [
+   "BioA",
+   "BioB",
+   "BioD",
+   "BioF",
+   "BioW",
+   "BioX",
+   "BirA"
+  ],
+  "complex": [],
+  "nucleic_acid": [
+   "bioDABFWX operon"
+  ]
+ },
+ "dm_no_database_id": [
+  "BioD",
+  "BioF",
+  "BioX",
+  "BirA",
+  "bioDABFWX operon"
+ ],
+ "dm_regulation": [
+  [
+   "BirA",
+   "inhibition",
+   "bioDABFWX operon"
+  ]
+ ],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "pimelic acid to pimeloyl-CoA (BioW)": [
+   "BioW:protein",
+   "BioX:protein"
+  ],
+  "pimeloyl-CoA to KAPA (BioF)": [
+   "BioF:protein"
+  ],
+  "KAPA to DAPA (BioA)": [
+   "BioA:protein"
+  ],
+  "DAPA to DTB (BioD)": [
+   "BioD:protein"
+  ],
+  "DTB to biotin (BioB)": [
+   "BioB:protein"
+  ],
+  "BioF reaction": [
+   "BioF:protein"
+  ],
+  "BioA reaction": [
+   "BioA:protein"
+  ],
+  "BioD reaction": [
+   "BioD:protein"
+  ],
+  "BioB reaction": [
+   "BioB:protein"
+  ]
+ },
+ "dm_transporters": {
+  "BioY-mediated biotin import": [],
+  "biotin import via BioY": [],
+  "BioY-mediated biotin uptake": [],
+  "BioY-mediated biotin transport": []
+ },
+ "counts": {
+  "reactions": 9,
+  "transports": 4,
+  "interactions": 1,
+  "proteins": 7,
+  "complexes": 0,
+  "compounds": 7,
+  "nucleic_acids": 1
+ },
+ "mentioned_not_placed": [
+  {
+   "name": "acetyl-CoA carboxylase (Acc)",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "While S. aureus contains two biotinylated enzymes we identified the acetyl-coA carboxylase (Acc) as the major driver of this phenotype."
+  },
+  {
+   "name": "pyruvate carboxylase (Pyc)",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Streptavidin blot (bottom) and SDS-Page (top) of crude extracts of S. aureus USA300 JE2 WT and the pyruvate carboxylase mutant from the Nebraska Transposon Mutant Library (NTML) ( pyc:: Erm ) grown overnight in TSB."
+  },
+  {
+   "name": "BioY",
+   "entity_type": "protein",
+   "reason": "degree_zero_after_quarantine",
+   "source": "pre_export_strict_quarantine",
+   "evidence": "In addition, biotin can be transported by the ECF-type transporter BioY (SAUSA300_2233).",
+   "role": "transporter",
+   "role_source": "the paper's sentence"
+  }
+ ],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 1
+ },
+ "sbml": {
+  "species": [
+   "7,8-diaminopelargonic acid",
+   "7-keto-8-aminopelargonic acid",
+   "7-keto-8-aminopelarogonic acid",
+   "BioA",
+   "BioB",
+   "BioD",
+   "BioF",
+   "BioW",
+   "BioX",
+   "S-adenosylmethionine",
+   "dethibiotin",
+   "dethiobiotin",
+   "glycogen",
+   "glycogen",
+   "glycogen",
+   "pimelic acid",
+   "pimeloyl-CoA"
+  ],
+  "reactions": [
+   "BioA reaction",
+   "BioB reaction",
+   "BioD reaction",
+   "BioF reaction",
+   "BioY-mediated biotin import",
+   "BioY-mediated biotin transport",
+   "BioY-mediated biotin uptake",
+   "DAPA to DTB (BioD)",
+   "DTB to biotin (BioB)",
+   "KAPA to DAPA (BioA)",
+   "biotin import via BioY",
+   "pimelic acid to pimeloyl-CoA (BioW)",
+   "pimeloyl-CoA to KAPA (BioF)"
+  ],
+  "modifier_refs": 10,
+  "unknown_mentions": 0,
+  "sha": "a2f93b629057"
+ },
+ "pwml_sha": "refused: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and "
+}

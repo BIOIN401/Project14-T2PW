@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import hashlib
 import json
 import os
@@ -122,11 +123,177 @@ def _export_pwml(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) 
     return None, res.get("pwml_ir") or {}, str(res.get("error") or "PWML export failed")
 
 
+def _pwml_view(v: Dict[str, Any]) -> Dict[str, Any]:
+    """``v`` as the PWML export sees it: without the keys only the output path reads (``payload.OUTPUT_KEYS``), so the PWML of a
+    payload is the same with or without the rows ``recover_for_output`` carried."""
+    from t2pw.vision.payload import OUTPUT_KEYS
+    return {k: x for k, x in v.items() if k not in OUTPUT_KEYS} if any(k in v for k in OUTPUT_KEYS) else v
+
+
+def _paper_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
+    """The paper-only scope's own rule (``view._paper_only``) for the recovered rows: a step stays only with a ``paper`` provenance
+    record, the entities and places only when a kept step or actor names them."""
+    from t2pw.vision.payload import _row_names, norm, refs, row_provenance
+    rec = v.get("output_recovered")
+    if not rec:
+        return v
+    procs = {b: [r for r in rows if any(x["kind"] == "paper" for x in row_provenance(r, {}, "paper"))] for b, rows in (rec.get("processes") or {}).items()}
+    procs = {b: rows for b, rows in procs.items() if rows}
+    need = {norm(n) for b, rows in procs.items() for r in rows for n in refs("processes." + b, r)[0]} | {
+        norm(a["actor"]["entity"]) for a in rec.get("actors") or []
+        if sum(isinstance(r, dict) and norm(r.get("name")) == norm(a["step"]) for r in (v.get("processes") or {}).get(a["bucket"]) or []) == 1}  # only on a step this view has
+    ents = {b: [r for r in rows if set(_row_names(r)) & need] for b, rows in (rec.get("entities") or {}).items()}
+    ents = {b: rows for b, rows in ents.items() if rows}
+    kept = {n for rows in ents.values() for r in rows for n in _row_names(r)}
+    els = {k: [r for r in rows if refs("element_locations." + k, r)[0] and norm(refs("element_locations." + k, r)[0][0]) in kept] for k, rows in (rec.get("element_locations") or {}).items()}
+    new = {k: x for k, x in (("processes", procs), ("entities", ents), ("element_locations", {k: r for k, r in els.items() if r}), ("notes", rec.get("notes")),
+                              ("actors", rec.get("actors"))) if x}
+    return {**{k: x for k, x in v.items() if k != "output_recovered"}, **({"output_recovered": new} if new else {})}
+
+
+_WRAPPER = "single_protein_pathwhiz_wrapper"
+
+
+def _merge_recovered(v: Dict[str, Any]) -> Dict[str, Any]:
+    """A copy of ``v`` with the rows of ``v["output_recovered"]`` appended where the payload does not already have them."""
+    from t2pw.vision.payload import _row_names, norm, signature
+    w = copy.deepcopy(v)
+    rec = w.pop("output_recovered", None) or {}
+    for a in rec.get("actors") or []:  # an actor a PathWhiz identity rule took off a step, back on that one step
+        rows = [r for r in (w.get("processes") or {}).get(a["bucket"]) or [] if isinstance(r, dict) and norm(r.get("name")) == norm(a["step"])]
+        if len(rows) == 1:
+            lst = rows[0].setdefault(a["field"], [])
+            if not any(isinstance(x, dict) and norm(x.get("entity")) == norm(a["actor"]["entity"]) for x in lst):
+                lst.append(copy.deepcopy(a["actor"]))
+        else:  # the step is not in this view, or its name is not unique: the protein is listed, not lost
+            listed = w.setdefault("mentioned_not_placed", [])
+            if not any(isinstance(e, dict) and norm(e.get("name")) == norm(a["actor"]["entity"]) for e in listed):
+                listed.append({"name": a["actor"]["entity"], "entity_type": "protein", "source": "output_recovered",
+                               "reason": "removed from step '%s'; the step is not in this view or its name is not unique" % a["step"],
+                               **({"evidence": a["actor"]["evidence"]} if a["actor"].get("evidence") else {})})
+    for section in ("entities", "processes", "element_locations"):
+        for kind, rows in (rec.get(section) or {}).items():
+            mine = w.setdefault(section, {}).setdefault(kind, [])
+            path = "%s.%s" % (section, kind)
+            for row in rows:
+                same = (lambda x: set(_row_names(row)) & set(_row_names(x))) if section == "entities" \
+                    else (lambda x: signature(path, row) == signature(path, x))
+                if not any(same(x) for x in mine if isinstance(x, dict)):
+                    mine.append(row)
+    return w
+
+
+def _single_proteins(p: Dict[str, Any]) -> None:
+    """In place: a complex row marked ``single_protein_pathwhiz_wrapper`` is the protein it wraps, under the protein's own name
+    (OQ-20). Every reference to the wrapper, in steps, regulation links, other complexes and places, names the protein; the
+    PathBank "Unknown" placeholder is never kept (a wrapper over it becomes a protein of the wrapper's functional name, marked
+    ``no_database_id``). ``p`` is already a copy: the payload row PWML reads is not changed."""
+    from t2pw.clean_model.builder import _is_sentinel
+    from t2pw.vision.payload import iter_sections, norm, refs
+    ents = p.get("entities") if isinstance(p.get("entities"), dict) else {}
+    proteins, cxs = ents.setdefault("proteins", []), ents.get("protein_complexes") or []
+    rename: Dict[str, str] = {}
+    for c in [c for c in cxs if isinstance(c, dict) and c.get("generation_reason") == _WRAPPER and len(c.get("components") or []) == 1]:
+        comp = c["components"][0]
+        cname = comp.get("name") if isinstance(comp, dict) else comp
+        prow = next((r for r in proteins if isinstance(r, dict) and norm(r.get("name")) == norm(cname) and not _is_sentinel(r)), None)
+        if prow is None:  # the wrapper wraps the "Unknown" placeholder: the protein is named as the wrapper names its function
+            meta = c.get("mapping_meta") if isinstance(c.get("mapping_meta"), dict) else {}
+            pname = meta.get("functional_enzyme_name") or re.sub(r"\s+complex$", "", str(c.get("name") or ""), flags=re.I)
+            prow = next((r for r in proteins if isinstance(r, dict) and norm(r.get("name")) == norm(pname) and not _is_sentinel(r)), None)
+            if prow is None:
+                org = meta.get("target_organism") if meta.get("cross_species_placeholder") else None
+                prow = {"name": pname, "class": "protein", "provenance": c.get("provenance") or "extracted",
+                        "provenance_lineage": copy.deepcopy(c.get("provenance_lineage") or []), "unwrapped_from": c.get("name"),
+                        **({"species": org, "organism": org} if org else
+                           {k: c[k] for k in ("species", "organism", "species_id", "pathbank_species_id") if k in c})}
+                proteins.append(prow)
+        rename[norm(c.get("name"))] = prow["name"]
+    if rename:
+        ents["protein_complexes"] = [c for c in cxs if not (isinstance(c, dict) and norm(c.get("name")) in rename)]
+        fn = lambda s: rename.get(norm(s), s)  # noqa: E731
+        for section, rows in list(iter_sections(p)):
+            rows[:] = [refs(section, r, rename=fn)[2] for r in rows]
+        for row in (p.get("processes") or {}).values():
+            for r in row if isinstance(row, list) else []:
+                for f in ("enzymes", "modifiers", "transporters"):
+                    for a in r.get(f) or []:
+                        if isinstance(a, dict) and a.get("entity_type") == "protein_complex" and norm(a.get("entity") or a.get("protein")) in {norm(x) for x in rename.values()}:
+                            a["entity_type"] = "protein"
+        els = p.get("element_locations") if isinstance(p.get("element_locations"), dict) else {}
+        for r in els.pop("protein_complex_locations", None) or []:
+            name = fn(r.get("protein_complex"))
+            if name in rename.values():
+                if not any(x.get("protein") == name and x.get("biological_state") == r.get("biological_state") for x in els.get("protein_locations") or []):
+                    els.setdefault("protein_locations", []).append({**{k: x for k, x in r.items() if k != "protein_complex"}, "protein": name})
+            else:
+                els.setdefault("protein_complex_locations", []).append(r)
+    # the Unknown placeholder: no row, no member, no place, no actor
+    for section, rows in list(iter_sections(p)):
+        if section.startswith("entities."):
+            rows[:] = [r for r in rows if not (isinstance(r, dict) and _is_sentinel(r))]
+    for c in ents.get("protein_complexes") or []:
+        if isinstance(c, dict) and isinstance(c.get("components"), list):
+            c["components"] = [x for x in c["components"] if not _is_sentinel(x if isinstance(x, dict) else {"name": x})]
+
+
+def _mark_no_database_id(p: Dict[str, Any]) -> None:
+    """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier and every nucleic acid that carries no
+    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it."""
+    from t2pw.pipeline.entity_identity import has_protein_external_identity
+    ents = p.get("entities") or {}
+    for r in ents.get("proteins") or []:
+        if isinstance(r, dict) and not has_protein_external_identity(r):
+            r["no_database_id"] = True
+    for r in ents.get("nucleic_acids") or []:
+        if isinstance(r, dict) and not any(v for k, v in r.items() if k == "mapped_ids" or (k.endswith("_id") and "species" not in k and "taxonomy" not in k)):
+            r["no_database_id"] = True
+
+
+def _not_placed(p: Dict[str, Any]) -> None:
+    """In place: ``mentioned_not_placed`` is the entities the paper names that no step in this payload uses (the list the run
+    carried, minus the names that are placed now). They are never drawn as nodes."""
+    from t2pw.vision.payload import norm, refs
+    used = {norm(n) for k, rows in (p.get("processes") or {}).items() if isinstance(rows, list) for r in rows for n in refs("processes." + k, r)[0]}
+    for c in (p.get("entities") or {}).get("protein_complexes") or []:
+        used |= {norm(x.get("name") if isinstance(x, dict) else x) for x in (c.get("components") or [])} if isinstance(c, dict) else set()
+    keep = [e for e in p.get("mentioned_not_placed") or [] if isinstance(e, dict) and norm(e.get("name")) not in used]
+    if keep:
+        p["mentioned_not_placed"] = keep
+    else:
+        p.pop("mentioned_not_placed", None)
+
+
 def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict[str, Any]:
+    """The payload the drawing and the SBML are built from, under the OUTPUT rules (OQ-20), not the PathWhiz format rules.
+
+    The same quarantine as the PWML export (``quarantine_and_close``: rows the paper contradicts, rows out of scope, a step with
+    an empty side, a graph that does not close) with ``strict_db=False``: a protein with no database identifier stays, with the
+    steps it catalyses or carries and the regulation links it takes part in. Rows the freeze took out for that reason only are
+    merged back first (``output_recovered``). Then each generated single-protein wrapper is its protein, the "Unknown"
+    placeholder is dropped, a protein with no identifier is marked ``no_database_id``, and ``mentioned_not_placed`` is what the
+    paper names and no step uses. Research mode was not used: it applies no decision at all, so it would also keep the rows
+    this still removes. Raises GenerateError when the boundary refuses the whole view. ``v`` is not mutated."""
+    from t2pw.pipeline.export_mode import DEFAULT_EXPORT_MODE, coerce_mode
+    from t2pw.pipeline.strict_quarantine import quarantine_and_close
+    w = _merge_recovered(v)
+    with _env(offline):
+        r = quarantine_and_close(w, strict_db=False, pathway_context=opts.get("pathway_context"),
+                                 mode=coerce_mode(opts.get("export_mode", DEFAULT_EXPORT_MODE)))
+    if not r.ok:
+        raise GenerateError("quarantine boundary refused the view: " + "; ".join(r.refusal_reasons))
+    p = r.payload
+    _single_proteins(p)
+    _mark_no_database_id(p)
+    _not_placed(p)
+    return p
+
+
+def _kept_pwml(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict[str, Any]:
     """The graph the PWML export keeps: the strict quarantine decision ``run_pwml_export`` takes first, with the same
-    controls (strict_db, export mode, Stage-0 context). The structural formats are built from this, so SBML, SBGN and
-    KGML show exactly the reactions PWML shows (PWML drops a reaction the quarantine boundary refuses: PRODUCT_CONTRACT).
-    Raises GenerateError when the boundary refuses the whole view. ``v`` is not mutated."""
+    controls (strict_db, export mode, Stage-0 context). SBGN and KGML are built from this (SBGN takes its coordinates from
+    the PWML IR, which holds exactly these rows). Raises GenerateError when the boundary refuses the whole view. ``v`` is not
+    mutated."""
     from t2pw.pipeline.export_mode import DEFAULT_EXPORT_MODE, coerce_mode
     from t2pw.pipeline.strict_quarantine import quarantine_and_close
     with _env(offline):
@@ -197,8 +364,10 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     exporter's own. ``meta``: paper metadata for SBML/KGML (clean model ``read_run_meta``). Both, plus the two
     environment switches the PWML bytes depend on (T2PW_FINAL_PAYLOAD, T2PW_PWML_LAYOUT), are part of the
     cache key next to the view hash, so a different control never returns another control's bytes.
-    SBML, KGML and SBGN are built from the graph the PWML export keeps (the strict quarantine decision under the same
-    controls), so no format shows a reaction PWML drops; "json" is the view itself, before that decision.
+    The drawing (svg, html) and the SBML are built from ONE payload under the output rules (``_kept``, OQ-20: no database id
+    needed, regulation kept, a single enzyme is a protein, ``mentioned_not_placed``). SBGN and KGML are built from the graph the
+    PWML export keeps (``_kept_pwml``: the strict quarantine decision under the same controls). The PWML export never sees the
+    output-only keys, so its bytes do not depend on them; "json" is the view itself, before any decision.
     ``run_dir``: the run folder; SBML reads its ``removed_entity_report.json`` for the omission notes. The report's hash is
     part of the SBML cache key only; with ``run_dir=None`` every key and every output is what it was.
     Raises GenerateError, with the PWML export's own message, when "pwml" is asked and that export refuses the view. When the
@@ -211,6 +380,8 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
     if fmt not in FORMATS:
         raise ValueError("fmt must be one of %s, got %r" % (", ".join(FORMATS), fmt))
     v = view(big, scope)
+    if scope.paper_only:
+        v = _paper_recovered(v)
     opts, meta = dict(export or {}), dict(meta or {})
     from t2pw.pwml.layout import layout_version
     from t2pw.service.final_payload import final_payload_enabled
@@ -228,15 +399,16 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
         if k not in _MEMO:
             if len(_MEMO) >= 4:
                 _MEMO.pop(next(iter(_MEMO)))
-            _MEMO[k] = _export_pwml(v, opts) if offline else _export_pwml(v, opts, offline=False)  # default call shape unchanged
+            pv = _pwml_view(v)  # the PWML export never sees the output-only keys
+            _MEMO[k] = _export_pwml(pv, opts) if offline else _export_pwml(pv, opts, offline=False)  # default call shape unchanged
         return _MEMO[k]
 
-    def kept() -> Dict[str, Any]:
-        k = vh + oh
+    def kept(fn=_kept, tag="") -> Dict[str, Any]:  # the output payload (drawing, SBML); fn=_kept_pwml: what PWML keeps (SBGN, KGML)
+        k = tag + vh + oh
         if k not in _KEPT:
-            if len(_KEPT) >= 4:
+            if len(_KEPT) >= 8:
                 _KEPT.pop(next(iter(_KEPT)))
-            _KEPT[k] = _kept(v, opts) if offline else _kept(v, opts, offline=False)
+            _KEPT[k] = fn(v, opts) if offline else fn(v, opts, offline=False)
         return _KEPT[k]
 
     if fmt == "json":
@@ -254,10 +426,10 @@ def generate(big: Dict[str, Any], scope: ScopeSpec = DEFAULT, fmt: str = "pwml",
             kp = kept()  # from the kept payload alone (a PWML-only refusal does not block it); the layout is the drawing the svg shows
             out = _sbml(kp, meta, run_dir, _geometry(kp, opts)).encode("utf-8")
         elif fmt == "kgml":
-            out = _kgml(kept(), meta).encode("utf-8")
+            out = _kgml(kept(_kept_pwml, "pwml:"), meta).encode("utf-8")
         elif fmt == "sbgn":
             from t2pw.vision.export_sbgn import sbgn_text
-            out = sbgn_text(kept(), ir=ir if xml is not None else None).encode("utf-8")  # the IR's coordinates only when PWML exported
+            out = sbgn_text(kept(_kept_pwml, "pwml:"), ir=ir if xml is not None else None).encode("utf-8")  # the IR's coordinates only when PWML exported
         else:  # the drawing is ours: always from the kept payload, never from the PWML IR
             out = _drawing(kept(), fmt, opts).encode("utf-8")
     if hit is not None:

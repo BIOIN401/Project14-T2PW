@@ -1,0 +1,145 @@
+{
+ "slug": "irinotecan_live",
+ "run": "C:/t/vis-runs/show1209-out/legs/irinotecan/2026-12-09_1224/papers/PMC13246723/strict",
+ "top_keys_extra": [],
+ "dm_entities": {
+  "protein": [
+   "CES1",
+   "CES2",
+   "CYP3A4",
+   "CYP3A5",
+   "UGT1A1",
+   "UGT1A9"
+  ],
+  "complex": [
+   "Cocaine esterase",
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5",
+   "Liver carboxylesterase 1",
+   "UDP-glucuronosyltransferase 1-1",
+   "UDP-glucuronosyltransferase 1-9"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [],
+ "dm_regulation": [
+  [
+   "ketoconazole",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "ketoconazole",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "UDP-glucuronosyltransferase 1-1"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "sorafenib",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ],
+  [
+   "lopinavir",
+   "inhibition",
+   "UDP-glucuronosyltransferase 1-1"
+  ],
+  [
+   "ritonavir",
+   "inhibition",
+   "Cytochrome P450 3A4"
+  ],
+  [
+   "ritonavir",
+   "inhibition",
+   "Cytochrome P450 3A5"
+  ],
+  [
+   "M4",
+   "is_metabolite_of",
+   "irinotecan"
+  ],
+  [
+   "NPC",
+   "is_metabolite_of",
+   "irinotecan"
+  ]
+ ],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "CES-mediated conversion of irinotecan to SN-38": [
+   "Cocaine esterase:protein_complex",
+   "Liver carboxylesterase 1:protein_complex"
+  ],
+  "UGT1A1-mediated glucuronidation of SN-38 to SN-38G": [
+   "UDP-glucuronosyltransferase 1-1:protein_complex",
+   "UDP-glucuronosyltransferase 1-9:protein_complex"
+  ],
+  "CYP3A4/5-mediated oxidation of irinotecan to APC": [
+   "Cytochrome P450 3A4:protein_complex",
+   "Cytochrome P450 3A5:protein_complex"
+  ]
+ },
+ "dm_transporters": {
+  "Enterohepatic transport of irinotecan": [],
+  "Enterohepatic transport of SN-38": [],
+  "Enterohepatic transport of SN-38G": []
+ },
+ "counts": {
+  "reactions": 3,
+  "transports": 3,
+  "interactions": 10,
+  "proteins": 6,
+  "complexes": 6,
+  "compounds": 10,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 55
+ },
+ "sbml": {
+  "species": [
+   "APC",
+   "Cocaine esterase",
+   "Cytochrome P450 3A4",
+   "Cytochrome P450 3A5",
+   "Liver carboxylesterase 1",
+   "SN-38",
+   "SN-38",
+   "SN-38",
+   "SN-38G",
+   "SN-38G",
+   "SN-38G",
+   "UDP-glucuronosyltransferase 1-1",
+   "UDP-glucuronosyltransferase 1-9",
+   "irinotecan",
+   "irinotecan",
+   "irinotecan"
+  ],
+  "reactions": [
+   "CES-mediated conversion of irinotecan to SN-38",
+   "CYP3A4/5-mediated oxidation of irinotecan to APC",
+   "Enterohepatic transport of SN-38",
+   "Enterohepatic transport of SN-38G",
+   "Enterohepatic transport of irinotecan",
+   "UGT1A1-mediated glucuronidation of SN-38 to SN-38G"
+  ],
+  "modifier_refs": 6,
+  "unknown_mentions": 0,
+  "sha": "39fe8a4191ce"
+ },
+ "pwml_sha": "b21fbcb0b0d91d59464dc5fc0c12abef3ece5ca4afc82b8a303dfc1b3b20f920",
+ "pwml_bytes": 102950
+}

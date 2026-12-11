@@ -1,0 +1,182 @@
+{
+ "slug": "artemisinin",
+ "run": "C:/t/vis-runs/new1203-out/legs/artemisinin-r2/2026-12-04_2040/papers/PMC12022088/strict",
+ "top_keys_extra": [
+  "mentioned_not_placed"
+ ],
+ "dm_entities": {
+  "protein": [
+   "ADH1",
+   "ADS",
+   "ALDH1",
+   "AaDHAADH",
+   "AaDHAADH(P26L)",
+   "CYP71AV1",
+   "DBR2",
+   "FPS"
+  ],
+  "complex": [],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [
+  "AaDHAADH",
+  "AaDHAADH(P26L)"
+ ],
+ "dm_regulation": [],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA": [
+   "AaDHAADH(P26L):protein",
+   "AaDHAADH:protein"
+  ],
+  "AaDHAADH-catalyzed conversion of DHAA to AA": [
+   "AaDHAADH:protein"
+  ],
+  "ADS-catalyzed conversion of FPP to AD": [
+   "ADS:protein"
+  ],
+  "CYP71AV1-catalyzed oxidation of AD to AOH": [
+   "CYP71AV1:protein"
+  ],
+  "AO oxidation to AA": [
+   "CYP71AV1:protein",
+   "ALDH1:protein"
+  ],
+  "DBR2-catalyzed reduction of AO to DHAO": [
+   "DBR2:protein"
+  ],
+  "ALDH1-catalyzed oxidation of DHAO to DHAA": [
+   "ALDH1:protein",
+   "AaDHAADH:protein"
+  ],
+  "ADH1-catalyzed oxidation of AOH to AO": [
+   "ADH1:protein",
+   "CYP71AV1:protein"
+  ],
+  "spontaneous oxidation of DHAA to ART": [],
+  "FPP synthase reaction": [
+   "FPS:protein"
+  ],
+  "CYP71AV1 reaction": [
+   "CYP71AV1:protein"
+  ],
+  "ADH1 reaction": [
+   "ADH1:protein"
+  ]
+ },
+ "dm_transporters": {},
+ "counts": {
+  "reactions": 12,
+  "transports": 0,
+  "interactions": 0,
+  "proteins": 8,
+  "complexes": 0,
+  "compounds": 11,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [
+  {
+   "name": "CYB5",
+   "entity_type": "protein",
+   "reason": "dropped from the modifiers of step 'CYB5-catalyzed conversion of AD to AOH' (reaction_enzyme_protein_dropped_no_external_id); the step is not in the output payload",
+   "source": "map_payload.enzyme_complex_rewrite",
+   "evidence": "Cytochrome B5 (CYB5) can catalyze the conversion of AD into AOH, and AOH can further be oxidized to AO by alcohol dehydrogenase 1 (ADH1) 19 ."
+  },
+  {
+   "name": "CPR",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "IPP: Iopentenyl pyrophosphate; DMAPP: Dimethylpropenyl pyrophosphate; FPP: Farnesyl pyrophosphate; AD: Amorpha-4,11-diene; AOH: Artemisinol; AO: Artemisinic aldehyde; AA: Artemisinic acid; ART-B: Artemisinin B; DHAO: Dihydroartemisinic aldehyde; DHAA: Dihydroartemisinic acid; ART: Artemisinin; IDI1: Isopentenyl isomerase; FPS: Farnesyl pyrophosphate synthase; ADS: Amorpha-4,11-diene synthase; CPR:"
+  },
+  {
+   "name": "tHMG1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "Reconstruction of DHAA biosynthesis in S. cerevisiae ERG10 (GeneBank ID: 856230), ERG19 (GeneBank ID: 855889), ERG20 (GeneBank ID: AF112881 ), IDI1 (GeneBank ID: 851557) and tHMG1 (GeneBank ID: AF142473 ), the key genes in the MVA pathway, were cloned through the gDNA of S. cerevisiae BY4741 as a template."
+  },
+  {
+   "name": "ERG20",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "To construct a strain that produces AA from FPP, genes involved in AA biosynthesis (ERG20 from S. cerevisiae , ADS, CYP71AV1, CYB5, ADH1 and ALDH1 from A. annua and ATR1 from A. thaliana ) were integrated into FPP-3, respectively (Supplementary Fig. 28D–F , strain AA-1, AA-2 and AA-3)."
+  },
+  {
+   "name": "IDI1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "IPP: Iopentenyl pyrophosphate; DMAPP: Dimethylpropenyl pyrophosphate; FPP: Farnesyl pyrophosphate; AD: Amorpha-4,11-diene; AOH: Artemisinol; AO: Artemisinic aldehyde; AA: Artemisinic acid; ART-B: Artemisinin B; DHAO: Dihydroartemisinic aldehyde; DHAA: Dihydroartemisinic acid; ART: Artemisinin; IDI1: Isopentenyl isomerase; FPS: Farnesyl pyrophosphate synthase; ADS: Amorpha-4,11-diene synthase; CPR:"
+  },
+  {
+   "name": "ERG10",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "This module enhanced the expression of key genes ( t HMG1, ERG10, ERG19 and IDI1) in the endogenous MVA pathway of S. cerevisiae (Fig. 6A )."
+  },
+  {
+   "name": "ERG19",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "This module enhanced the expression of key genes ( t HMG1, ERG10, ERG19 and IDI1) in the endogenous MVA pathway of S. cerevisiae (Fig. 6A )."
+  },
+  {
+   "name": "ART1",
+   "entity_type": "protein",
+   "reason": "not_referenced_by_any_surviving_process",
+   "source": "drop_process_orphan_proteins",
+   "evidence": "In order to further improve AA production, ALDH1 (GeneBank ID: JQ609276.1 ) and ART1 (GeneBank ID: 820589) were cloned from A. annua cDNA and A. thaliana cDNA, respectively."
+  }
+ ],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 1
+ },
+ "sbml": {
+  "species": [
+   "ADH1",
+   "ADS",
+   "ALDH1",
+   "AaDHAADH",
+   "AaDHAADH(P26L)",
+   "CYP71AV1",
+   "DBR2",
+   "FPS",
+   "amorpha-4,11-diene",
+   "artemisinic acid",
+   "artemisinic alcohol",
+   "artemisinic aldehyde",
+   "artemisinin",
+   "artemisinol",
+   "dihydroartemisinic acid",
+   "dihydroartemisinic aldehyde",
+   "dimethylallyl pyrophosphate",
+   "farnesyl diphosphate",
+   "isopentenyl pyrophosphate"
+  ],
+  "reactions": [
+   "ADH1 reaction",
+   "ADH1-catalyzed oxidation of AOH to AO",
+   "ADS-catalyzed conversion of FPP to AD",
+   "ALDH1-catalyzed oxidation of DHAO to DHAA",
+   "AO oxidation to AA",
+   "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+   "AaDHAADH-catalyzed conversion of DHAA to AA",
+   "CYP71AV1 reaction",
+   "CYP71AV1-catalyzed oxidation of AD to AOH",
+   "DBR2-catalyzed reduction of AO to DHAO",
+   "FPP synthase reaction",
+   "spontaneous oxidation of DHAA to ART"
+  ],
+  "modifier_refs": 15,
+  "unknown_mentions": 0,
+  "sha": "b6113636856b"
+ },
+ "pwml_sha": "ee606ea69c1cb60830af08851855890bc718d372cb715e54f1410d5a20f9a25d",
+ "pwml_bytes": 105408
+}

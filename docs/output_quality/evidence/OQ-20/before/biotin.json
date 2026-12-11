@@ -1,0 +1,113 @@
+{
+ "slug": "biotin",
+ "run": "C:/t/vis-runs/new1203-out/legs/biotin/2026-12-04_1652/papers/PMC12642757/strict",
+ "top_keys_extra": [],
+ "dm_entities": {
+  "protein": [
+   "BioA",
+   "BioB",
+   "BioW",
+   "Unknown"
+  ],
+  "complex": [
+   "BioA complex",
+   "BioB complex",
+   "BioD",
+   "BioF",
+   "BioW complex"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [],
+ "dm_regulation": [],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "pimelic acid to pimeloyl-CoA (BioW)": [
+   "BioW complex:protein_complex"
+  ],
+  "pimeloyl-CoA to KAPA (BioF)": [
+   "BioF:protein_complex"
+  ],
+  "KAPA to DAPA (BioA)": [
+   "BioA complex:protein_complex"
+  ],
+  "DAPA to DTB (BioD)": [
+   "BioD:protein_complex"
+  ],
+  "DTB to biotin (BioB)": [
+   "BioB complex:protein_complex"
+  ],
+  "BioF reaction": [
+   "BioF:protein_complex"
+  ],
+  "BioA reaction": [
+   "BioA complex:protein_complex"
+  ],
+  "BioD reaction": [
+   "BioD:protein_complex"
+  ],
+  "BioB reaction": [
+   "BioB complex:protein_complex"
+  ]
+ },
+ "dm_transporters": {
+  "BioY-mediated biotin import": [],
+  "biotin import via BioY": [],
+  "BioY-mediated biotin uptake": [],
+  "BioY-mediated biotin transport": []
+ },
+ "counts": {
+  "reactions": 9,
+  "transports": 4,
+  "interactions": 0,
+  "proteins": 4,
+  "complexes": 5,
+  "compounds": 7,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 30
+ },
+ "sbml": {
+  "species": [
+   "7,8-diaminopelargonic acid",
+   "7-keto-8-aminopelargonic acid",
+   "7-keto-8-aminopelarogonic acid",
+   "BioA complex",
+   "BioB complex",
+   "BioD",
+   "BioF",
+   "BioW complex",
+   "S-adenosylmethionine",
+   "dethibiotin",
+   "dethiobiotin",
+   "glycogen",
+   "glycogen",
+   "glycogen",
+   "pimelic acid",
+   "pimeloyl-CoA"
+  ],
+  "reactions": [
+   "BioA reaction",
+   "BioB reaction",
+   "BioD reaction",
+   "BioF reaction",
+   "BioY-mediated biotin import",
+   "BioY-mediated biotin transport",
+   "BioY-mediated biotin uptake",
+   "DAPA to DTB (BioD)",
+   "DTB to biotin (BioB)",
+   "KAPA to DAPA (BioA)",
+   "biotin import via BioY",
+   "pimelic acid to pimeloyl-CoA (BioW)",
+   "pimeloyl-CoA to KAPA (BioF)"
+  ],
+  "modifier_refs": 9,
+  "unknown_mentions": 2,
+  "sha": "a80cd54620a5"
+ },
+ "pwml_sha": "refused: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and "
+}

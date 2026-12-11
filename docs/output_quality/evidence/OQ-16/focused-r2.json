@@ -1,0 +1,140 @@
+{
+  "label": "oq16-r2",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "C:/t/vis-runs/scratch/oq/OQ-16/focused.sh",
+    "C:/t/oq/OQ-16",
+    "oq16r2",
+    "tests/test_oq_16_alias_merge_refusals.py",
+    "tests/test_process_normalizer.py",
+    "tests/test_process_normalizer_transport_states.py",
+    "tests/test_research_mode_normalizer.py",
+    "tests/test_orch797a_reference_key.py",
+    "tests/test_orch797b_alias_and_family.py",
+    "tests/test_orch797c_identity_key.py",
+    "tests/test_c076_alias_holo_apo_identity.py",
+    "tests/test_c122_db_first_alias.py",
+    "tests/test_oq_14_abbreviations.py",
+    "tests/test_oq_15_refused_ids.py",
+    "tests/test_c078_refusal_durable_through_resolution.py",
+    "tests/test_prefreeze_compound_resolution.py",
+    "tests/test_compound_resolution_extraction.py"
+  ],
+  "cwd": "C:\\t\\oq\\OQ-16",
+  "started_at": "2026-12-11T03:31:49+00:00",
+  "finished_at": "2026-12-11T03:32:07+00:00",
+  "duration_seconds": 16.64542369999981,
+  "timeout_seconds": 900.0,
+  "root_pid": 331356,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 328052,
+      "name": "bash.exe",
+      "ppid": 331356
+    },
+    {
+      "pid": 332420,
+      "name": "mkdir.exe",
+      "ppid": 332540
+    },
+    {
+      "pid": 332540,
+      "name": "bash.exe",
+      "ppid": 328052
+    },
+    {
+      "pid": 329932,
+      "name": "git.exe",
+      "ppid": 332272
+    },
+    {
+      "pid": 332272,
+      "name": "bash.exe",
+      "ppid": 328052
+    },
+    {
+      "pid": 329268,
+      "name": "python.exe",
+      "ppid": 332264
+    },
+    {
+      "pid": 332264,
+      "name": "python.exe",
+      "ppid": 332744
+    },
+    {
+      "pid": 332744,
+      "name": "bash.exe",
+      "ppid": 328052
+    }
+  ],
+  "descendants_terminated": [
+    328052,
+    329268,
+    329932,
+    332264,
+    332272,
+    332420,
+    332540,
+    332744
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 276620,
+      "name": "python.exe"
+    },
+    {
+      "pid": 276900,
+      "name": "python.exe"
+    },
+    {
+      "pid": 328580,
+      "name": "python.exe"
+    },
+    {
+      "pid": 332664,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/oq16-r2.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "oq16-r2",
+    "token": "oq16-r2:332664:95d853db03dcec7f",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}
