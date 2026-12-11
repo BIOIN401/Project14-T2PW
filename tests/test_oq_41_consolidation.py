@@ -516,7 +516,7 @@ def test_it_never_raises_on_odd_payloads(bad):
 def test_a_failure_restores_the_payload(monkeypatch):
     p = chain()
     before = copy.deepcopy(p)
-    monkeypatch.setattr(R._Consol, "lumped", lambda self: (_ for _ in ()).throw(RuntimeError("boom")))
+    monkeypatch.setattr(R._Consol, "rewrite_references", lambda self: (_ for _ in ()).throw(RuntimeError("boom")))  # after the lump left the list
     rep = R.consolidate_reactions(p, ctx())
     assert rep == {"error": "RuntimeError: boom"} and p == before
 
