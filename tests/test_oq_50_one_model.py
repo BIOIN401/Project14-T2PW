@@ -335,3 +335,20 @@ def test_the_check_reads_the_spellings_the_sbml_merged_as_one_place_and_still_fa
     assert errs(sbml) == []
     moved = sbml.replace("<species ", "<species ", 1)
     assert errs(moved.replace('name="B"', 'name="Bee"', 1))  # a species the drawing does not have is still an error
+
+
+def _added(name):
+    """A compound row a database added to a step (D-OQ1): it carries db_added and states no place of its own."""
+    return {"name": name, "db_added": {"source": "rhea", "accession": "RHEA:1", "chebi_id": "CHEBI:1", "chebi_name": name}}
+
+
+def test_a_database_added_participant_gets_its_steps_place_in_the_sbml_as_in_the_drawing_and_never_a_made_up_one():
+    cases = [({"biological_state": "mito"}, "mitochondrion", L.STATED), ({}, NOT_STATED, L.NOT_STATED)]
+    for extra, want, basis in cases:
+        p = _payload(compounds=["A", "B", _added("H+")], reactions=[dict({"name": "r", "inputs": ["A", "H+"], "outputs": ["B"]}, **extra)])
+        dm, root = _drawing(p), _root(p)
+        assert dm["processes"]["reactions"][0]["place_basis"] == basis
+        assert sorted(e["name"] for e in dm["entities"]["compounds"]) == ["A", "B", "H+"]
+        assert _drawn_places(dm)["r"] == want
+        assert ("H+", want) in _species(root) and ("A", want) in _species(root)  # the added participant sits with its step, in the SBML
+        assert not [s for s in _species(root) if "unspecified" in s[1].lower()]
