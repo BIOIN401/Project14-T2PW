@@ -623,6 +623,18 @@ def test_the_last_resort_restore_path_is_checked_too(monkeypatch):
     assert STAGE_NAME not in rep["output_stages"] and "chebi_crosscheck_before_restore" in rep["output_stages"]  # no stale first-pass report
 
 
+def test_nine_ids_stamped_by_the_resolver_are_all_judged_by_the_second_pass(monkeypatch):
+    """review-2 should-fix 2: the seam proof of (a) for the 9-of-128 case (the replay cannot prove it): nine rows with no id, a resolver
+    that stamps a PathBank ChEBI id on each, and the second pass judges all nine (the first pass saw none)."""
+    resolve = _stamping_resolver(monkeypatch, 80630)
+    p = seam_payload(*[{"name": "cmp%d" % i} for i in range(9)])
+    _res, rep = _live(p, resolve, [route(80630, rec(80630, "irinotecan", "C33H38N4O6"))])
+    after = rep["output_stages"]["chebi_crosscheck_after_resolver"]
+    assert rep["output_stages"][STAGE_NAME]["ids_judged"] == 0 and after["ids_judged"] == 9
+    assert after["dropped"] == 0 and after["keep"] + after["keep_flagged"] == 9
+    assert [r.get("chebi_id") for r in p["entities"]["compounds"]] == ["80630"] * 9
+
+
 def test_the_canary_refused_by_the_budget_after_a_real_404_reports_the_refusal():
     class RefusesTheCanary:
         circuit_open = False
