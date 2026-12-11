@@ -856,7 +856,7 @@ class _Exporter:
                                                "Its provenance is the weaker of the link and of the target's role in this step."})]
 
     def _regulator_mods(self, targets: List[Tuple[_Ent, str]], step: str, seen: set, place: Any) -> Tuple[List[El], List[Tuple[Dict[str, Any], str]]]:
-        """The modifiers a step gets from signed links onto its catalysts (or transporters): ``targets`` is [(entity, strongest label of that
+        """The modifiers a step gets from signed links onto its catalysts: ``targets`` is [(entity, strongest label of that
         entity's role in this step)]. A regulator on a step needs two premises, the link and the target's role in it, so its label is the
         weaker of the two (paper only when both are paper). One regulator reached through several targets or links is one modifier with the
         strongest label any of them gives. Returns the elements and the (species, role word) pairs for the layout."""
@@ -1071,14 +1071,14 @@ class _Exporter:
             kids.append(El("t2pw:note", text=note))
         live = lambda x: x is not None and x.n in self.live  # noqa: E731  an entity with no species is named only
         rxs = self.ix_rx.get(j, [])
-        # OQ-70 item 4: a signed link whose target catalyses or transports in a written reaction is also a modifier on each of them;
+        # OQ-70 item 4: a signed link whose target catalyses a written reaction is also a modifier on each such reaction (never on a transport);
         # any other link (no sign, an operon or gene target that no reaction uses) is written here only, and no species is made for it
         why = None if rxs else ("the link has no sign (neither activation nor inhibition)" if sign == "unsigned" or kind not in ("activation", "inhibition")
                                 else "an end is not a declared entity" if es is None or et is None
                                 else "the link joins an entity to itself: it regulates no other participant" if es is et
                                 else "the target is the transporter of a transport and of no reaction: a regulator is written on reactions, not on transports "
                                      "(the drawing and the SBGN export carry none there)" if any(self._lookup(r.entity.value) is et for t in (self.m.transports or []) for r in (t.transporters or []))
-                                else "the target is the catalyst or transporter of no written reaction or transport")
+                                else "the target is the catalyst of no written reaction")
         return El("t2pw:interaction", {"id": "i_%d" % (j + 1), "source": es.eid if live(es) else None, "target": et.eid if live(et) else None,
                                         "sourceName": s, "targetName": t,
                                         "kind": kind, "sign": sign, "sbo": sbo, "relationship": _str(ix.relationship),
@@ -1149,8 +1149,8 @@ class _Exporter:
         extra = meta + [El("t2pw:licence", text=x) for x in lic]
         extra.append(El("t2pw:statedCounts", dict(self.cnt)))
         extra.append(El("t2pw:omissions", {"count": len(omis)}, omis))
-        extra.append(El("t2pw:interactions", {"count": len(ixs), "note": "SBML core has no interaction object; a signed link whose target catalyses or "
-                                                                          "transports in a written reaction is also a modifier on each (modifierOn); these are not reactions"}, ixs))
+        extra.append(El("t2pw:interactions", {"count": len(ixs), "note": "SBML core has no interaction object; a signed link whose target catalyses "
+                                                                          "a written reaction is also a modifier on each such reaction (modifierOn), never on a transport; these are not reactions"}, ixs))
         mnp = [x for x in m.extras["top"].get("mentioned_not_placed") or [] if isinstance(x, dict) and isinstance(x.get("name"), str)]
         if mnp:  # the paper names them and assigns them to no step: listed here, never written as species
             extra.append(El("t2pw:mentionedNotPlaced", {"count": len(mnp), "note": "named by the paper, assigned to no step; not written as species"},
@@ -1171,7 +1171,7 @@ class _Exporter:
                 self.cnt["directionStated"], self.cnt["reactions"], self.cnt["stoichiometryStated"], self.cnt["speciesReferences"],
                 self.cnt["stoichiometryFromDatabase"]),
             "A coefficient or a molecule that a database record gave is labelled db with the record's accession (t2pw:stoichiometry, t2pw:dbAdded); the rest is the paper's or unstated.",
-            "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses or transports in a written reaction is also written as an inhibitor or stimulator modifier on each such reaction.",
+            "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses a written reaction is also written as an inhibitor or stimulator modifier on each such reaction (never on a transport).",
         ]
         pcs += ["Database attribution: " + x for x in lic] or ["No database attribution lines are recorded in the model."]
         model_name = title or pmc

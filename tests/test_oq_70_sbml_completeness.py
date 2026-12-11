@@ -284,6 +284,22 @@ def test_a_regulator_of_a_transporter_stays_an_annotation_and_says_why():
     assert ix.get("modifierOn") is None and "transporter of a transport" in ix.get("annotationOnlyBecause")
 
 
+def test_the_notes_never_promise_a_regulator_on_a_transport():
+    """Review 2 finding 1: the model notes and the t2pw:interactions note must say what the code does (no regulator on a transport)."""
+    p = payload()
+    p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
+                                     "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
+    p["processes"]["interactions"] = [{"entity_1": "Inh1", "entity_2": "EnzY", "relationship": "inhibits"}]
+    root = doc(p)
+    texts = ["".join(n.itertext()) for n in root.iter(SB + "notes")] + [n.get("note") or "" for n in root.iter(TW + "interactions")]
+    said = [t for t in texts if "a signed link whose target catalyses" in t]
+    assert len(said) == 2  # the model notes and the t2pw:interactions note
+    for t in said:
+        assert "catalyses or transports" not in t and "never on a transport" in t
+    ix = next(root.iter(TW + "interaction"))
+    assert "of no written reaction or transport" not in (ix.get("annotationOnlyBecause") or "")
+
+
 def test_a_link_from_an_entity_to_itself_says_so():
     p = reg_payload()
     p["processes"]["interactions"] = [{"entity_1": "EnzX", "entity_2": "EnzX", "relationship": "activation", "evidence": "EnzX activates itself"}]
