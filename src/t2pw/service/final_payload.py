@@ -445,7 +445,10 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
         payload.clear()
         payload.update(snapshot)
         report.update(written=0, restored_after_resolver_error=f"{type(exc).__name__}: {exc}")
-        return resolve(payload), report
+        stages_report = report.get("output_stages")
+        if isinstance(stages_report, dict) and "chebi_crosscheck" in stages_report:  # its "removed" actions describe a payload that is gone
+            stages_report["chebi_crosscheck_before_restore"] = stages_report.pop("chebi_crosscheck")
+        return after_resolver(resolve(payload)), report  # OQ-18: a resolver that succeeds here can still stamp a PathBank ChEBI id
 
 
 # ---- pathway title and reference (D-W12: the PWML carries the paper title and one reference) -------------------------

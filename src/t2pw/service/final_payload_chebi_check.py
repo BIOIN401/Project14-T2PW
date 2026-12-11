@@ -17,7 +17,9 @@ The rule, per compound row and per distinct ChEBI id it holds (top-level ``chebi
   run is "no answer": the ids are kept, listed under ``unchecked_ids`` with their reason, and the report says ``canary: failed`` and
   ``skipped: <reason>``. The ChEBI host's own circuit (``open_hosts``) is read, not the fetcher's any-host ``circuit_open``.
 * The stage runs twice live: before the pre-freeze resolver (the fill's ids) and again after it (``final_payload.prefreeze_with_final_fill``),
-  because the resolver can still stamp a PathBank ChEBI id. Idempotent, so the second pass only judges what is new.
+  because the resolver can still stamp a PathBank ChEBI id (all four ``resolve()`` call sites there are followed by it). The second pass judges
+  EVERY id again, cheaply through the cache the first pass filled, so its report repeats the first pass's flags and unchecked ids: never add
+  the two reports together. Idempotent: a second pass over an unchanged payload changes nothing.
 * a ChEBI name / ascii name / synonym equals a name the PAPER gave the row (``name`` unless the resolver renamed the row, ``raw_name``,
   ``mapping_meta.query.name`` / ``full_name``, synonyms the database did not supply) -> **keep**.
 * no paper name agrees, but the id is consistent with the row's own database record (a ChEBI name equals a name the row carries, OR the
@@ -53,7 +55,7 @@ _TAGS = re.compile(r"<[^>]+>")
 _CHARGE = re.compile(r"\(\d*[+\-−]\)$")
 _STEREO = re.compile(r"^(?:\(\s*\d+[RSEZ](?:\s*,\s*\d+[RSEZ])*\s*\)-?)+")
 CANARY_ID = "15377"  # water: a 404 for an id is believed only after this one answered 200 in the same run
-_ERRORS_IN_A_ROW = 3 # failed requests in a row after which no further request is made (a dead network costs three, not a hundred)
+_ERRORS_IN_A_ROW = 3  # failed requests in a row after which no further request is made (a dead network costs three, not a hundred)
 
 
 class _NoAnswer(Exception):

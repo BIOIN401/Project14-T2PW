@@ -602,6 +602,44 @@ def test_the_second_pass_also_runs_when_the_resolver_refuses_once_and_the_stages
     assert rep["output_stages"]["chebi_crosscheck_after_resolver"]["ids_judged"] >= 1 and has_chebi(p["entities"]["compounds"][0]) == []
 
 
+def test_the_last_resort_restore_path_is_checked_too(monkeypatch):
+    """review-2 should-fix 1: the resolver raises twice (stage rollback retry fails too), the pre-fill payload is restored, and the
+    third call succeeds and stamps a wrong PathBank id: that last resolve() is followed by the second pass as well."""
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+    resolve_ok = _stamping_resolver(monkeypatch, 105985)
+    calls = []
+
+    def resolve(p):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PrefreezeResolutionError("c", "refused")
+        return resolve_ok(p)
+
+    p = seam_payload(irinotecan(105985))
+    _res, rep = _live(p, resolve, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    assert len(calls) == 3 and "restored_after_resolver_error" in rep and "output_stages_rollback_retry_failed" in rep
+    assert has_chebi(p["entities"]["compounds"][0]) == []  # dropped by the second pass, not shipped
+    assert rep["output_stages"]["chebi_crosscheck_after_resolver"]["dropped"] == 1
+    assert STAGE_NAME not in rep["output_stages"] and "chebi_crosscheck_before_restore" in rep["output_stages"]  # no stale first-pass report
+
+
+def test_the_canary_refused_by_the_budget_after_a_real_404_reports_the_refusal():
+    class RefusesTheCanary:
+        circuit_open = False
+
+        def __init__(self):
+            self.refused = 0
+
+        def get_json(self, url, params=None):
+            if "/15377/" in url:
+                self.refused += 1
+                raise FetchError("final payload fill time budget exhausted")
+            return None  # a plain 404 for the id itself
+
+    rep = run(mk_payload(mk_row("CoA", 1146900, pb=1099)), [], fetcher=RefusesTheCanary())
+    assert (rep["dropped"], rep["unchecked"], rep["canary"], rep["stopped"], rep["skipped"]) == (0, 1, "failed", "fetcher_refused", "fetcher_refused")
+
+
 def test_no_second_pass_when_the_stages_are_off(monkeypatch):
     monkeypatch.setenv("T2PW_OUTPUT_STAGES", "off")
     resolve = _stamping_resolver(monkeypatch, 105985)
