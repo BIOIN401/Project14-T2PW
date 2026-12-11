@@ -55,7 +55,9 @@ def test_an_id_on_one_side_only_is_not_a_conflict_and_case_does_not_matter():
 
 def test_a_listed_name_must_be_in_the_rows_own_synonyms_not_in_anothers_or_its_other_names():
     p = payload([{"name": "A"}, {"name": "B", "raw_name": "A", "short_name": "A", "common_name": "A"}, {"name": "other"}])
-    assert names(from_payload(p, "x")[0]) == ["A", "B", "other"]  # only the synonym list counts
+    dm, rep = from_payload(p, "x")
+    # only the synonym list counts: B is still its own row and entity. OQ-50: B is shown by its raw_name "A" (was: its name "B")
+    assert names(dm) == ["A", "A", "other"] and len(dm["entities"]["compounds"]) == 3 and rep["merged_by_synonym"] == []
 
 
 def test_a_complex_and_a_protein_never_merge():

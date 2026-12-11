@@ -111,16 +111,19 @@ def test_rule2_complex_has_part_confirmed_member_ids_only():
 
 def test_rule3_unused_species_absent_and_listed_with_no_dangling_id():
     root = doc()
-    assert species(root, "Idle") == [] and species(root, "IdleProt") == [] and species(root, "Idle complex") == []
+    # OQ-50 (one node per entity per place, a link's end is drawn): IdleProt is an interaction endpoint, so it has a species; it is
+    # no longer an unused entity (was: no species, listed with "Idle" and "Idle complex")
+    assert species(root, "Idle") == [] and len(species(root, "IdleProt")) == 1 and species(root, "Idle complex") == []
     listing = root.find("s:model/s:annotation/t:info/t:unusedEntities", NS)
     got = {e.get("name"): e for e in listing.findall("t:entity", NS)}
-    assert set(got) == {"Idle", "IdleProt", "Idle complex"} and listing.get("count") == "3"
+    assert set(got) == {"Idle", "Idle complex"} and listing.get("count") == "2"
     assert [i.get("id") for i in got["Idle"].findall("t:id", NS)] == ["CHEBI:300"] and got["Idle"].get("unusedIn") == "cytoplasm"
+    assert got["Idle complex"].get("unusedIn") == "location not stated"  # was: cytoplasm, the first state in the list
     assert [m.get("name") for m in got["Idle complex"].findall("t:member", NS)] == ["EnzV", "IdleProt"]  # a dropped complex keeps its members
     notes = "".join(root.find("s:model/s:notes", NS).itertext())
-    assert "3 entities are listed" in notes
-    ix = [i for i in root.iter(TW + "interaction")][0]  # IdleProt has no species: named only
-    assert ix.get("source") is None and ix.get("sourceName") == "IdleProt" and ix.get("target")
+    assert "2 entities are listed" in notes
+    ix = [i for i in root.iter(TW + "interaction")][0]  # IdleProt has a species now: the link ends on it
+    assert ix.get("source") and ix.get("sourceName") == "IdleProt" and ix.get("target") and ix.get("sourceSpecies")
     eids = {e.get("entityId") for sp in root.iter(SB + "species") for e in sp.iter(TW + "entity")}
     assert all(m.get("entityId") in eids for m in root.iter(TW + "member") if m.get("entityId"))
     # nothing is lost: every entity is a species or listed
@@ -244,6 +247,9 @@ def test_vis30fix_transport_between_two_merged_spellings_stays_a_move_between_tw
 def test_vis30fix_merged_group_keeps_every_location_records_evidence():
     p = _merge_payload()
     p["processes"]["transports"] = []  # no move: cytoplasm, cytosol and intracellular merge into one compartment
+    # OQ-50 rule 5: a place nothing is in is no compartment, so each spelling needs a step in it (was: one step, in cytoplasm only)
+    p["processes"]["reactions"] += [{"name": "r2", "inputs": ["A"], "outputs": ["B"], "biological_state": "b"},
+                                    {"name": "r3", "inputs": ["A"], "outputs": ["B"], "biological_state": "c"}]
     t = X.sbml_text(build_from_payload(p, {"pmcid": "PMC1"}))
     assert "EVID-CYTOPLASM" in t and "EVID-CYTOSOL" in t
     root = ET.fromstring(t.encode())
@@ -259,6 +265,7 @@ def test_vis30fix2_layer_items_filed_under_each_records_own_name_once():
         return {"kind": "location", "entity": name, "field": "go_id", "candidates": [cand], "prov": {"label": "inferred", "source": "GO"}}
     p = _merge_payload()
     p["processes"]["transports"] = []
+    p["processes"]["reactions"] += [{"name": "r2", "inputs": ["A"], "outputs": ["B"], "biological_state": "b"}]  # OQ-50 rule 5 (was: cytoplasm only)
     p["entities"]["subcellular_locations"] = [{"name": "nucleus"}, {"name": "cytosol"}, {"name": "cytoplasm"}, {"name": "cell"}]
     m = build_from_payload(p, {"pmcid": "PMC1"})
     slots = {"nucleus": {"parent": "cytoplasm"}, "cytosol": {"go_id": "GO:0005829", "kind": "lumen", "parent": "cell"}}

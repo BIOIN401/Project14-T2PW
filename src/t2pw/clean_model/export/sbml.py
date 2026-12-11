@@ -501,6 +501,9 @@ class _Exporter:
             n = self.reg.name("location", _str(lo.name))
             if n and self.ck(n) in self.comps:
                 self.comps[self.ck(n)]["objs"].append(lo)  # every spelling's record; the first is primary
+            elif n:  # rule 5: a place nothing is in is no compartment; the paper's record of it is not lost, it is listed
+                self.omissions.append({"kind": "location", "name": n, "source": "sbml_export",
+                                       "reason": "nothing is in this place (no step, transport or link uses it), so it is not a compartment"})
 
     def ck(self, name: Any) -> str:
         """Canonical (merged) compartment key of a location name."""
@@ -652,8 +655,9 @@ class _Exporter:
                 paras.append("The %s %s is written in the source as %s. These spellings differ only in case, spacing or singular / plural and are one term here." % (
                     mg["kind"], mg["kept"], "; ".join(mg["merged"])))
         up = next((self.parent_of[x] for x in c["members"] if x in self.parent_of), None)
-        if up and self.ck(up) in self.comps and self.ck(up) != k:
-            more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(up)]["id"]))
+        if up and self.ck(up) != k:  # a parent nothing is in is no compartment (rule 5): its name is still written, without a link
+            if self.ck(up) in self.comps:
+                more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(up)]["id"]))
             extra.append(El("t2pw:parent", {"label": "inferred", "source": "tissue > cell type > subcellular location of the biological states"}, text=up))
         kinds: set = set()
         for nm in dict.fromkeys(_str(lo.name) for lo in los if _str(lo.name)):  # layer items are filed under the record's own name
@@ -665,9 +669,10 @@ class _Exporter:
                 kinds.add(_str(lo.kind))
                 extra.append(El("t2pw:kind", _prov_attrs(lo.kind.prov), text=_str(lo.kind)))
             par = _str(lo.parent)
-            if par and par not in parents and self.ck(par) in self.comps and self.ck(par) != k:
+            if par and par not in parents and self.ck(par) != k:
                 parents.add(par)
-                more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(par)]["id"]))
+                if self.ck(par) in self.comps:
+                    more.append(("bqbiol:isPartOf", "#" + "m_" + self.comps[self.ck(par)]["id"]))
                 extra.append(El("t2pw:parent", _prov_attrs(lo.parent.prov), text=par))
         dim = 2 if any(re.search(r"membrane|leaflet", n, re.I) for n in [c["name"]] + c["also"]) else 3
         return El("compartment", {"id": c["id"], "metaid": "m_" + c["id"], "name": c["name"], "constant": True, "sboTerm": "SBO:0000290",
