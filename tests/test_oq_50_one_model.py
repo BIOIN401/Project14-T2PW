@@ -319,8 +319,19 @@ def test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per
     assert sorted(e["name"] for e in _drawing(p)["entities"]["proteins"]) == ["P1", "P2", "P3"]
 
 
-def test_the_check_reads_spellings_of_one_place_as_one_place_as_the_sbml_merges_them():
-    from t2pw.vision.checks.output_checks import _place_key
-    assert _place_key("periplasmic leaflet of the inner membrane") == _place_key("periplasmic leaflet of inner membrane")
-    assert _place_key("cytosol") == _place_key("cytoplasm") != _place_key("nucleus")
-    assert _place_key("location not stated") == _place_key("unspecified location")
+def test_the_check_reads_the_spellings_the_sbml_merged_as_one_place_and_still_fails_for_a_real_difference():
+    from t2pw.vision import diagram
+    from t2pw.vision.checks import output_checks as OC
+    p = _payload(locations=("periplasmic leaflet of the inner membrane", "periplasmic leaflet of inner membrane"), compounds=("A", "B", "C"),
+                 states=[{"name": "s1", "species": "Homo sapiens", "subcellular_location": "periplasmic leaflet of the inner membrane"},
+                         {"name": "s2", "species": "Homo sapiens", "subcellular_location": "periplasmic leaflet of inner membrane"}],
+                 reactions=[{"name": "r1", "inputs": ["A"], "outputs": ["B"], "biological_state": "s1"},
+                            {"name": "r2", "inputs": ["B"], "outputs": ["C"], "biological_state": "s2"}])
+    sbml = X.sbml_text(build_from_payload(copy.deepcopy(p), {}))
+    assert len(OC.sbml_facts(sbml)["compartments"]) == 1 and OC.sbml_facts(sbml)["aliases"]  # the SBML merged the two spellings
+    dm = _drawing(p)
+    geo = diagram.drawing_geometry(dm)
+    errs = lambda s: [f for f in OC.drawing_vs_sbml(dm, p, geo, s) if f["severity"] == "error"]  # noqa: E731
+    assert errs(sbml) == []
+    moved = sbml.replace("<species ", "<species ", 1)
+    assert errs(moved.replace('name="B"', 'name="Bee"', 1))  # a species the drawing does not have is still an error

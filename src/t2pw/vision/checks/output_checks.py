@@ -146,15 +146,17 @@ def _verified(row: dict) -> bool:
         row.get("identity_status") or _dict(row.get("mapping_meta")).get("identity_status") or "") == "verified"
 
 
+_PLACE_ALIAS: Dict[str, str] = {}  # spelling key -> the key of the compartment the SBML wrote it as (set while drawing_vs_sbml runs)
+
+
 def _place_key(name: Any) -> str:
-    """The key of a place name: the renderer's own family key (order-free words without the stop words, known synonyms joined), the
-    one the SBML exporter merges compartment spellings by, so a place drawn under one spelling and written under another is one place."""
-    from t2pw.vision.diagram.render import display_family
+    """The key of a place name. A spelling the SBML says it merged into a compartment ("Also written in the source as") is that
+    compartment's key, so a place drawn under one spelling and written under another is one place, exactly as far as the SBML merged."""
     t = _c(name).casefold()
     if t in _UNKNOWN_NAMES:
         return UNKNOWN
-    fam = display_family(t, None)
-    return repr((fam[0], sorted(fam[1]) if isinstance(fam[1], frozenset) else fam[1])) if fam[1] else _rk(t)
+    k = _rk(t)
+    return _PLACE_ALIAS.get(k, k)
 
 
 # --------------------------------------------------------------------------------------------- the model, read through dm
@@ -429,7 +431,13 @@ def sbml_facts(text: str) -> Dict[str, Any]:
     glyph = {"species": {g.get(lay + "species") for g in model.iter(lay + "speciesGlyph")},
              "reaction": {g.get(lay + "reaction") for g in model.iter(lay + "reactionGlyph")},
              "compartment": {g.get(lay + "compartment") for g in model.iter(lay + "compartmentGlyph")}}
-    return {"compartments": comps, "species": species, "reactions": reactions, "interactions": inter,
+    aliases: Dict[str, str] = {}
+    for c in model.iter(core + "compartment"):
+        notes = " ".join("".join(p.itertext()) for p in c.iter() if p.tag.endswith("}p"))
+        m = re.search(r"Also written in the source as: (.*?)\. These spellings name the same place", notes)
+        for other in (m.group(1).split("; ") if m else []):
+            aliases[_rk(other.casefold())] = _rk((c.get("name") or "").casefold())
+    return {"compartments": comps, "aliases": aliases, "species": species, "reactions": reactions, "interactions": inter,
             "counts": dict(sc.attrib) if sc is not None else {}, "glyphs": glyph, "has_layout": model.find(lay + "listOfLayouts") is not None}
 
 
@@ -517,6 +525,16 @@ def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]
 
 
 def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -> List[Dict[str, str]]:
+    """See ``_drawing_vs_sbml``; the spellings the SBML merged into one compartment are one place while it runs."""
+    _PLACE_ALIAS.clear()
+    _PLACE_ALIAS.update(sbml_facts(sbml)["aliases"])
+    try:
+        return _drawing_vs_sbml(dm, kept, geometry, sbml)
+    finally:
+        _PLACE_ALIAS.clear()
+
+
+def _drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -> List[Dict[str, str]]:
     """The drawing (``geometry``) and the SBML say the same: the same steps, the same participants with the same role in the same place,
     one SBML species for each drawn molecule in one place, the same regulation links."""
     C, out = "drawing_vs_sbml", []
