@@ -348,8 +348,73 @@ def test_a_removed_gene_is_not_hidden_by_a_protein_of_the_same_name(tmp_path) ->
     assert ("entity", "bioB") in got and ("entity", "BioX") not in got  # the gene stays; the protein BioX is written
 
 
+def _put_back(p: dict) -> dict:
+    p["processes"]["reactions"][0]["enzymes"][0]["output_recovery"] = {"reason": "put back"}  # BioX is back on "A to B"
+    return p
+
+
+def _twin_record(gone: str = "BioW reaction") -> dict:  # the payload's own record: `gone` was a duplicate of the kept "A to B" chemistry
+    return {"reaction_name": gone, "reason": "duplicate_locked_reaction", "action": "quarantined_from_active_reactions",
+            "original_reaction": {"name": gone, "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "BioX"}]}}
+
+
 def test_an_actor_put_back_on_a_merged_step_hides_its_drop_from_the_step_merged_away() -> None:
-    p = _payload()
-    p["processes"]["reactions"][0]["enzymes"][0]["output_recovery"] = {"reason": "put back"}
+    p = _put_back(_payload())
+    p["quarantined_locked_reactions"] = [_twin_record()]
     p["quarantined_proteins"] = [{"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "BioW reaction", "reason": "r"}]
-    assert not [x for x in _omitted(p) if x[1] == "BioX"]
+    assert not [x for x in _omitted(p) if x[1] == "BioX" and x[0] == "protein"]
+    p["quarantined_locked_reactions"] = [{**_twin_record(), "original_reaction": {"name": "BioW reaction", "inputs": ["X"], "outputs": ["Y"]}}]
+    assert ("protein", "BioX") in _omitted(p)  # not the same chemistry: not a twin of "A to B"
+    p["quarantined_locked_reactions"] = [{"reaction_name": "BioW reaction", "merged_into": {"reaction_name": "A to B"}}]
+    assert ("protein", "BioX") not in _omitted(p)  # a twin named by the record
+
+
+def test_an_actor_put_back_on_one_step_does_not_hide_its_drop_from_an_unrelated_gone_step() -> None:
+    p = _put_back(_payload())
+    p["quarantined_proteins"] = [{"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "X to Y", "reason": "r"}]
+    assert ("protein", "BioX") in _omitted(p)  # no twin record at all
+    p["quarantined_locked_reactions"] = [_twin_record("X to Y")]  # a record for X to Y, but its chemistry is that of "A to B": that IS a twin
+    assert ("protein", "BioX") not in _omitted(p)
+    p["quarantined_locked_reactions"] = [_twin_record("some other step")]  # a twin record for another step does not cover "X to Y"
+    assert ("protein", "BioX") in _omitted(p)
+
+
+def test_an_actor_put_back_on_one_step_does_not_hide_its_drop_from_a_step_that_is_drawn(tmp_path) -> None:
+    p = _put_back(_payload())  # BioX acts on "A to B" only; "B to C" is drawn and BioX is not on it
+    p["quarantined_proteins"] = [{"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "B to C", "reason": "r"}]
+    assert ("protein", "BioX") in _omitted(p)
+    (tmp_path / "removed_entity_report.json").write_text(json.dumps({"removed_entities": [
+        {"bucket": "enzymes", "name": "BioX", "reason": "r", "detail": {"actor_removed_from": [{"process_name": "B to C"}]}}]}), encoding="utf-8")
+    assert ("entity", "BioX") in _omitted(_put_back(_payload()), tmp_path)
+
+
+def test_a_drop_the_put_back_refused_to_guess_is_still_reported_end_to_end(tmp_path) -> None:
+    from t2pw.clean_model.builder import build_from_payload
+    final = _payload()  # BioX (no id) is dropped by the freeze from "A to B" and from "B to C"
+    final["processes"]["reactions"][0]["enzymes"] = [{"entity": "BioF"}]
+    final["entities"]["proteins"] = final["entities"]["proteins"][:1]
+    final["element_locations"]["protein_locations"] = final["element_locations"]["protein_locations"][:1]
+    drop = {"name": "BioX", "reason": "reaction_enzyme_protein_dropped_no_external_id", "pass": "map_payload.enzyme_complex_rewrite",
+            "action": "dropped_from_reaction_actor_list"}
+    final["quarantined_proteins"] = [{**drop, "process": "A to B", "json_pointer": "/processes/reactions/0/enzymes/1"},
+                                     {**drop, "process": "B to C", "json_pointer": "/processes/reactions/1/enzymes/1"}]
+    merged = {"processes": {"reactions": [  # "B to C" is listed twice with different evidence: the put-back refuses to guess
+        {"name": "A to B", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"protein": "BioF"}, {"protein": "BioX", "evidence": "E1"}]},
+        {"name": "B to C", "inputs": ["B"], "outputs": ["C"], "enzymes": [{"protein": "BioF"}, {"protein": "BioX", "evidence": "E2"}]},
+        {"name": "BioX reaction", "inputs": ["B"], "outputs": ["C"], "enzymes": [{"protein": "BioX", "evidence": "E3"}]}]},
+        "entities": {"proteins": [{"name": "BioX", "class": "protein"}]}}
+    (tmp_path / "merged_payload.json").write_text(json.dumps(merged), encoding="utf-8")
+    kept = G._kept(view(build_big_payload(final, run_dir=tmp_path), DEFAULT), {})
+    on = {r["name"]: [a.get("entity") for a in r.get("enzymes") or []] for r in kept["processes"]["reactions"]}
+    assert "BioX" in on["A to B"] and "BioX" not in on["B to C"]
+    om = [(r.kind, r.name, (r.detail or {}).get("process")) for r in build_from_payload(kept, {}, str(tmp_path)).removed]
+    assert ("protein", "BioX", "B to C") in om or any(e.get("name") == "BioX" for e in kept.get("mentioned_not_placed") or []), om
+
+
+def test_a_withheld_actor_given_as_a_dict_is_read_by_its_name() -> None:
+    p = _payload()  # BioX acts on "A to B": a record whose actor is a dict naming it is hidden; one naming it on "B to C" is not
+    p["withheld_reaction_actors"] = [{"reaction": "A to B", "actor": {"entity": "BioX"}, "reason": "r"},
+                                     {"reaction": "B to C", "actor": {"entity": "BioX"}, "reason": "r"}]
+    from t2pw.clean_model.builder import build_from_payload
+    got = [r for r in build_from_payload(p, {}).removed if r.kind == "reaction_actor"]
+    assert [r.detail["reaction"] for r in got] == ["B to C"]

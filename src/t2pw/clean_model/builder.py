@@ -233,16 +233,38 @@ def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str])
             written.setdefault(cf(_name(e.name)), set()).add(g)
     placed = {cf(_name(p.entity)) for lst in (model.placements or {}).values() for p in lst or []}
     procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
-    acts, back = set(), set()
+    def actor_name(a):
+        return a if isinstance(a, str) else next((a[k] for k in ("entity", "protein", "name") if isinstance(a, dict) and isinstance(a.get(k), str)), None)
+
+    def sides(r):  # a step's inputs and outputs as two sets of folded names
+        return tuple(frozenset(cf(actor_name(x)) for x in (r.get(f) or []) if actor_name(x)) for f in ("inputs", "outputs"))
+
+    acts = set()  # (step, actor) pairs the payload has
+    steps = {}  # folded step name -> (inputs, outputs)
     for rows in procs.values():
         for r in rows if isinstance(rows, list) else []:
+            if not isinstance(r, dict):
+                continue
+            steps[cf(r.get("name"))] = sides(r)
             for f in ("enzymes", "modifiers", "transporters"):
-                for a in (r.get(f) or []) if isinstance(r, dict) else []:
-                    n = a if isinstance(a, str) else next((a[k] for k in ("entity", "protein", "name") if isinstance(a, dict) and isinstance(a.get(k), str)), None)
-                    if n:
-                        acts.add((cf(r.get("name")), cf(n)))
-                        if isinstance(a, dict) and a.get("output_recovery"):
-                            back.add(cf(n))  # an actor the output path put back: its drop from a step merged away says the same thing
+                for a in r.get(f) or []:
+                    if actor_name(a):
+                        acts.add((cf(r.get("name")), cf(actor_name(a))))
+    twins = {}  # a step that is gone -> the kept steps it was a duplicate of (the payload's own locked-reaction record says which)
+    for rec in payload.get("quarantined_locked_reactions") or []:
+        if not isinstance(rec, dict):
+            continue
+        gone = cf(rec.get("reaction_name") or (rec.get("original_reaction") or {}).get("name") or "")
+        if not gone or gone in steps:
+            continue
+        mi = rec.get("merged_into")
+        t = {cf(mi.get("reaction_name") if isinstance(mi, dict) else mi)} if mi else set()
+        orig = rec.get("original_reaction")
+        if isinstance(orig, dict) and any(sides(orig)):
+            t |= {n for n, io in steps.items() if io == sides(orig)}
+        twins.setdefault(gone, set()).update(t & set(steps))
+    claim_buckets = {m.group(1) for rec in payload.get("quarantined_locked_reactions") or [] if isinstance(rec, dict)
+                     for m in [re.match(r"/processes/(\w+)/\d+", str(rec.get("json_pointer") or ""))] if m}
 
     def dropped_actors(kind, entry, name):  # [(step, actor)] an actor-drop record names, or None for any other record
         if kind == "protein" and entry.get("action") == "dropped_from_reaction_actor_list":
@@ -251,10 +273,12 @@ def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str])
             m = re.match(r"/processes/(\w+)/(\d+)/", str(entry.get("json_pointer") or ""))
             rows = procs.get(m.group(1)) if m else None
             i = int(m.group(2)) if m else 0
-            step = rows[i].get("name") if isinstance(rows, list) and i < len(rows) and isinstance(rows[i], dict) else None
-            return [(cf(step), cf(entry.get("actor") or name))] if step else []
+            # the pointer was written against the list before reaction dedup: when a row of that list was deduped the index is ambiguous
+            ok = m and m.group(1) not in claim_buckets and isinstance(rows, list) and i < len(rows) and isinstance(rows[i], dict)
+            step = rows[i].get("name") if ok else None
+            return [(cf(step), cf(actor_name(entry.get("actor")) or name))] if step else []
         if kind == "reaction_actor":
-            return [(cf(entry.get("reaction")), cf(entry.get("actor") or name))]
+            return [(cf(entry.get("reaction")), cf(actor_name(entry.get("actor")) or name))]
         det = entry.get("detail") if isinstance(entry.get("detail"), dict) else {}
         if kind == "entity" and det.get("actor_removed_from"):
             return [(cf(rm.get("process_name")), cf(name)) for rm in det["actor_removed_from"] if isinstance(rm, dict)]
@@ -265,7 +289,7 @@ def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str])
             return False
         pairs = dropped_actors(kind, entry, name)
         if pairs is not None:
-            return bool(pairs) and all(p in acts or p[1] in back for p in pairs)
+            return bool(pairs) and all(p in acts or any((t, p[1]) in acts for t in twins.get(p[0], ())) for p in pairs)
         if kind == "location":
             return cf(name) in written and cf(name) in placed
         g = "protein" if kind == "protein" else grp.get(str(entry.get("bucket"))) if kind == "entity" else None
