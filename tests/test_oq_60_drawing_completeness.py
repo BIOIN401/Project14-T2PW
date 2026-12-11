@@ -365,3 +365,11 @@ def test_paper_only_view_still_marks_the_database_additions():
     root = ET.fromstring(diagram.render_svg(dm))
     added = [g for g in groups(root, "n") if g.get("data-add")]
     assert len(added) == 1 and "added from Rhea" in legend_text(root)  # the view keeps the row (the stage put it in outputs); the drawing labels it
+
+
+def test_selfcheck_names_a_drawing_by_the_first_line_of_its_hover_text():
+    import importlib
+    S = importlib.import_module("t2pw.vision.diagram.selfcheck")
+    g = ET.fromstring(f'<g xmlns="{NS[1:-1]}" data-p="x"><title>glutamine synthetase\none protein: Solo\nEC 6.3.1.2</title></g>')
+    assert S._name(g) == "glutamine synthetase"
+    assert S._name(ET.fromstring(f'<g xmlns="{NS[1:-1]}" data-p="R3"/>')) == "R3"
