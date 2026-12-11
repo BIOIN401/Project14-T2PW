@@ -123,6 +123,7 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
     return bad
 
 
-from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
+from t2pw.service.final_payload_reactions import anchor_reactions, consolidate_reactions  # noqa: E402
 
 STAGES.append(("reaction_anchoring", anchor_reactions))
+STAGES.append(("reaction_consolidation", consolidate_reactions))
