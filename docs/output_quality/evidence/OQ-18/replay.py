@@ -85,10 +85,11 @@ for slug, p in RUNS.items():
     again = copy.deepcopy(after)
     rep2 = crosscheck_chebi(again, {**ctx, "fetcher": UrllibFetcher() if live else Replay(answers), "cache": Cache(None)})
     assert again == after, "not idempotent on " + slug
-    # OQ-18 fix a: the 128/128 proof. SHIPPED = rows holding a top-level chebi_id in the saved (post-resolver) payload. CHECKED = judged
-    # (keep, flag or drop). UNCHECKED = kept and listed under unchecked_ids. Then the worst live case: EVERY id is stamped by the resolver
-    # (pass 1 sees a payload with no ChEBI id at all, the "resolver" puts the saved rows back, pass 2 = prefreeze_with_final_fill's second
-    # pass via run_stage_again): the result must equal the replay above, byte for byte.
+    # OQ-18 coverage count, NOT a proof of the live seam. SHIPPED = rows holding a top-level chebi_id in the saved (post-resolver) payload.
+    # CHECKED = judged (keep, flag or drop) by one direct pass with the complete committed answers; UNCHECKED = kept and listed under
+    # unchecked_ids. It shows the stage reads and judges all 128 saved ids when the answers exist. The strip-and-restore run below only
+    # checks that run_stage_again is deterministic on the same rows (no resolver, no prefreeze_with_final_fill). The proof of the second
+    # pass on the live seam is the tests in tests/test_oq_18_chebi_crosscheck.py that go through fp.prefreeze_with_final_fill.
     rows_b = (before.get("entities") or before).get("compounds") or []
     shipped = [r for r in rows_b if r.get("chebi_id")]
     unch = {(u["entity"], u["chebi_id"]) for u in rep["unchecked_ids"]}
@@ -127,7 +128,7 @@ print("TOTAL", total)
 for slug, d in per.items():
     print(slug, d["counts"], "non-chebi diff paths:", len(d["diff_paths_not_about_chebi"]))
 tot = {k: sum(d["shipped_check"][k] for d in per.values()) for k in ("shipped", "unchecked", "checked", "sim_second_pass_judged", "sim_second_pass_dropped")}
-print("SHIPPED-ID PROOF (top-level chebi_id of the saved payloads):", tot, "canary:", sorted({d["shipped_check"]["canary"] for d in per.values()}))
+print("SHIPPED-ID COVERAGE (all saved top-level chebi_id judged, answers complete; not a seam proof):", tot, "canary:", sorted({d["shipped_check"]["canary"] for d in per.values()}))
 print("CHANGED IDS:", len(changes))
 for c in changes:
     print(" ", c["run"], "|", c["entity"], "|", c["before"], "->", c["after"])

@@ -12,7 +12,7 @@ show:lipid-a {'rows_with_chebi_id': 14, 'ids_judged': 15, 'keep': 10, 'keep_flag
 show:menaquinone {'rows_with_chebi_id': 9, 'ids_judged': 9, 'keep': 7, 'keep_flagged': 2, 'dropped': 0, 'unchecked': 0, 'already_refused_skipped': 0, 'requests': 9, 'cache_hits': 0} non-chebi diff paths: 0
 show:sour-taste {'rows_with_chebi_id': 2, 'ids_judged': 2, 'keep': 2, 'keep_flagged': 0, 'dropped': 0, 'unchecked': 0, 'already_refused_skipped': 0, 'requests': 2, 'cache_hits': 0} non-chebi diff paths: 0
 show:ent-item6 {'rows_with_chebi_id': 10, 'ids_judged': 11, 'keep': 11, 'keep_flagged': 0, 'dropped': 0, 'unchecked': 0, 'already_refused_skipped': 0, 'requests': 11, 'cache_hits': 0} non-chebi diff paths: 0
-SHIPPED-ID PROOF (top-level chebi_id of the saved payloads): {'shipped': 128, 'unchecked': 0, 'checked': 128, 'sim_second_pass_judged': 141, 'sim_second_pass_dropped': 5} canary: ['', 'ok']
+SHIPPED-ID COVERAGE (all saved top-level chebi_id judged, answers complete; not a seam proof): {'shipped': 128, 'unchecked': 0, 'checked': 128, 'sim_second_pass_judged': 141, 'sim_second_pass_dropped': 5} canary: ['', 'ok']
 CHANGED IDS: 5
   irinotecan | irinotecan (CPT-11) | {'chebi_id': '105985', 'mapped_ids.chebi': '105985', 'candidate': 'CHEBI:105985', 'db_row': None} -> {'chebi_id': None, 'mapped_ids.chebi': None, 'candidate': None, 'db_row': None}
   irinotecan | SN-38 | {'chebi_id': '161315', 'mapped_ids.chebi': '161315', 'candidate': 'CHEBI:161315', 'db_row': None} -> {'chebi_id': None, 'mapped_ids.chebi': None, 'candidate': None, 'db_row': None}
@@ -25,13 +25,13 @@ report schema version   : 1
 wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
 wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
 wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
-label                   : OQ-18-rp-inner
-command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/replay.py C:/t/oq/OQ-18 C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/chebi_cache.json C:/t/bt/OQ-18-rp
+label                   : OQ-18-rp2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/replay.py C:/t/oq/OQ-18 C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/chebi_cache.json C:/t/bt/OQ-18-rp2
 cwd                     : C:\t\oq\OQ-18
-root PID / process group: 102312 / None
+root PID / process group: 733132 / None
 isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
 timeout                 : 800 s
-duration                : 1.09 s
+duration                : 2.03 s
 exit reason             : completed
 exit code (real)        : 0
 returned code           : 0
@@ -43,13 +43,13 @@ report schema version   : 1
 wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
 wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
 wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
-label                   : OQ-18-rp
-command                 : env PYTHONPATH=C:/t/oq/OQ-18/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-18-rp-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-18-rp-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/replay.py C:/t/oq/OQ-18 C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/chebi_cache.json C:/t/bt/OQ-18-rp
+label                   : OQ-18-rp2
+command                 : env PYTHONPATH=C:/t/oq/OQ-18/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-18-rp2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-18-rp2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/replay.py C:/t/oq/OQ-18 C:/t/oq/OQ-18/docs/output_quality/evidence/OQ-18/chebi_cache.json C:/t/bt/OQ-18-rp2
 cwd                     : C:\t\oq\OQ-18
-root PID / process group: 102156 / None
+root PID / process group: 732268 / None
 isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
 timeout                 : 900 s
-duration                : 1.67 s
+duration                : 3.09 s
 exit reason             : completed
 exit code (real)        : 0
 returned code           : 0
