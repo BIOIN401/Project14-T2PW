@@ -1,0 +1,30 @@
+configured: True
+db rows: 109 of 109 | error: no
+9230 {'id': '9230', 'name': 'Irinotecan', 'hmdb_id': 'HMDB0014900', 'kegg_id': 'C16641', 'chebi_id': '105985'}
+40474 {'id': '40474', 'name': 'SN-38', 'hmdb_id': 'HMDB0060510', 'kegg_id': 'C11173', 'chebi_id': '161315'}
+1099 {'id': '1099', 'name': 'Coenzyme A', 'hmdb_id': 'HMDB0001423', 'kegg_id': 'C00010', 'chebi_id': '1146900'}
+57926 {'id': '57926', 'name': '3-deoxy-D-manno-2-octulosonate', 'hmdb_id': None, 'kegg_id': 'C01187', 'chebi_id': '85986'}
+40648 {'id': '40648', 'name': 'Dihydroartemisinin (DHA)', 'hmdb_id': 'HMDB0061088', 'kegg_id': None, 'chebi_id': None}
+rows whose shipped chebi == DB column of their PathBank id: 116 | differ: 12 | no db row: 10
+DIFF ('biotin', '7,8-diaminopelargonic acid', '109222', None, ['17830'])
+DIFF ('irinotecan', 'SN-38G', '40681', None, ['8990'])
+DIFF ('irinotecan', 'NPC', '40680', None, ['80552'])
+DIFF ('artemisinin', 'artemisinin', '40648', None, ['182445'])
+DIFF ('show:chlorophyll', 'chlorophyll b', '12341', None, ['27888'])
+DIFF ('show:coenzyme-a', 'aspartate', '108872', None, ['22660'])
+DIFF ('show:coenzyme-a', 'pantethine', '118678', None, ['31959'])
+DIFF ('show:enterobactin', 'Pyruvic acid', '108870', None, ['15361'])
+DIFF ('show:furochromone', 'noreugenin', '21430', None, ['67375'])
+DIFF ('show:furochromone', 'UDP-Glc', '193', None, ['167608'])
+DIFF ('show:menaquinone', 'MK', '15980', None, ['6619'])
+DIFF ('show:ent-item6', 'Pyruvic acid', '108870', None, ['15361'])
+NAMEROW {'id': '9230', 'name': 'Irinotecan', 'chebi_id': '105985', 'kegg_id': 'C16641'}
+NAMEROW {'id': '40474', 'name': 'SN-38', 'chebi_id': '161315', 'kegg_id': 'C11173'}
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+label                   : oq18-db
+root PID / process group: 461436 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 1.94 s
