@@ -27,6 +27,19 @@
     {"name": "NADPH", "aka": ["NADPH"], "chebi": ["CHEBI:16474", "CHEBI:57783"], "from_rhea_only": true},
     {"name": "artemisinin B", "aka": ["ART-B", "artemisinin B", "Artemisinin B"], "chebi": [], "note": "no ChEBI id retrieved: OLS4 searches for 'artemisinin B' and 'arteannuin B' (evidence/OQ-00b/chebi/ols) returned only artemether and artemisinin"}
   ],
+  "proteins": [
+    {"name": "IDI1", "role": "enzyme", "aka": ["IDI1", "Isopentenyl isomerase"]},
+    {"name": "FPS", "role": "enzyme", "aka": ["FPS", "Farnesyl pyrophosphate synthase", "farnesyl pyrophosphate synthase"]},
+    {"name": "ADS", "role": "enzyme", "aka": ["ADS", "Amorpha-4,11-diene synthase", "amorpha-4,11-diene synthase"]},
+    {"name": "CYP71AV1", "role": "enzyme", "aka": ["CYP71AV1"]},
+    {"name": "CYB5", "role": "enzyme", "aka": ["CYB5", "Cytochrome B5"]},
+    {"name": "CPR", "role": "enzyme", "aka": ["CPR", "Cytochrome P450 reductase"]},
+    {"name": "ADH1", "role": "enzyme", "aka": ["ADH1", "alcohol dehydrogenase 1"]},
+    {"name": "ALDH1", "role": "enzyme", "aka": ["ALDH1", "aldehyde dehydrogenase"]},
+    {"name": "DBR2", "role": "enzyme", "aka": ["DBR2", "Artemisinic aldehyde Δ11(13) double bond reductase"]},
+    {"name": "AaDHAADH", "role": "enzyme", "aka": ["AaDHAADH", "Aa DHAADH", "DHAADH", "dihydroartemisinic acid dehydrogenase"]},
+    {"name": "AaDHAADH P26L mutant", "role": "mentioned", "aka": ["Aa DHAADH (P26L)", "Aa DHAADH (p26l)", "AaDHAADH (P26L)", "AaDHAADH(P26L)", "Aa DHAADH(P26L)"]}
+  ],
   "steps": [
     {
       "id": "T1",
@@ -139,5 +152,6 @@
   "not_stated": ["the reaction and direction of IDI1 in a sentence (only the name 'isopentenyl isomerase' and 'its isomer')", "geranyl diphosphate as the intermediate of FPS", "the cofactor and oxidant of any step", "the cofactor of AaDHAADH in either direction", "the mechanism of the peroxide bridge and so of DHAA to ART", "the place of any upstream step inside the trichome cell"],
   "must_not_appear": [],
   "non_molecules": ["2-methylerythritol phosphate pathway", "AaDHAADH P26L mutant", "chemical reduction of AA to DHAA in semi-synthesis", "DHAA production in engineered yeast", "mevalonate pathway", "UV acceleration of DHAA to ART in N. benthamiana"],
+  "non_proteins": ["2-methylerythritol phosphate pathway", "chemical reduction of AA to DHAA in semi-synthesis", "DHAA production in engineered yeast", "mevalonate pathway", "UV acceleration of DHAA to ART in N. benthamiana"],
   "notes": "Artemisia annua L. (sweet wormwood). Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes. Step id T3 is deliberately unused (merged into T2 in fix round 1)."
 }

@@ -14,7 +14,12 @@ Per file it asserts:
      (match on name or aka); everything else named there is an enzyme/transporter of a step or is listed in `non_molecules` (and that list holds
      exactly the names that resolve to neither);
   5. `from_rhea_only` is true exactly on the molecules that no `stated` list and no regulation/mentioned_not_placed entry names;
-  6. every ChEBI id of every molecule has a saved record chebi/chebi/<n>.json, and every ChEBI id of every complete block is in `molecules`.
+  6. every ChEBI id of every molecule has a saved record chebi/chebi/<n>.json, and every ChEBI id of every complete block is in `molecules`;
+  7. (fix round 2) every `molecules` entry is used: named in a stated/implied list, a regulation or mentioned entry, or carried by a complete block (no orphan);
+  8. (fix round 2) `proteins`: one entry {name, role, aka} per enzyme/transporter of a step (role enzyme/transporter, taken from the stated and implied lists),
+     per protein named in a regulation entry and not a step enzyme (role regulation) and per protein named in mentioned_not_placed (role mentioned);
+     `non_proteins` lists the rest of `non_molecules` (conditions, modifications, processes, agonist classes), so non_molecules = proteins (regulation,
+     mentioned) + non_proteins, with no overlap.
  CONTENT
   7. every step has a non-empty quote, and every string under any key named "quote", in any list named "quotes_extra", and every quoted passage
      of 25 or more characters inside a `notes` string occurs verbatim in that paper's text after whitespace normalisation;
@@ -22,7 +27,9 @@ Per file it asserts:
      present, or "unverified" with non-empty notes and no equation; a generic block has `class_match`;
   9. for a RHEA source: complete.equation equals the saved equation character for character; every listed ChEBI id is in the record unless the
      participant is flagged "from_paper"; each id is on the correct side of the record (sides swapped when "reversed") with the record's
-     coefficient; for a specific record every record participant is listed.
+     coefficient; for a specific record every record participant is listed;
+ 10. (fix round 2) every `proteins[].aka` string occurs in the paper text as a whole token (case-sensitive, whitespace-normalised, not adjacent to a
+     letter or digit). For irinotecan the publisher's AI-generated Fig. 1 description is removed from the text first, so no quote or alias can rest on it.
 It then prints per pathway the step counts: specific / generic / none single Rhea record (a step with complete_parts counts as none).
 The paper text paths below are hard-coded to the run folders of RULES.md section 4.
 """
@@ -44,7 +51,11 @@ PAPERS = {
     "artemisinin": LEGS / "artemisinin-r2/2026-12-04_2040/papers/PMC12022088/01_source_text.txt",
 }
 TOP_KEYS = ["slug", "paper", "organism", "pathway_place", "molecules", "steps", "regulation", "mentioned_not_placed", "not_stated", "must_not_appear"]
-OPTIONAL_TOP = {"text_limit", "notes", "non_molecules"}
+OPTIONAL_TOP = {"text_limit", "notes", "non_molecules", "proteins", "non_proteins"}
+PROTEIN_KEYS = {"name", "role", "aka"}
+ROLES = {"enzyme", "transporter", "regulation", "mentioned"}
+# The publisher's AI-generated description of irinotecan Fig. 1 is not a source (independence rule of the brief): it is cut out of the text.
+AI_TEXT = {"irinotecan": "Diagram showing metabolic pathways of CPT-11 to SN-38 and SN-38G in blood, liver, bile, and intestine, indicating enzymes CES1,2, BES, CYP3A4,5, UGT1A1,9, and the formation of M4, APC, and NPC metabolites."}
 PLACE_KEYS = {"value", "basis", "quote", "note"}
 BASES = {"stated", "implied by organism", "not stated"}
 STEP_KEYS = {"id", "kind", "quote", "quotes_extra", "stated", "implied", "complete", "complete_alt", "complete_parts", "basis", "tier", "notes"}
@@ -253,6 +264,10 @@ def check_file(slug, paper):
         return None
     check_keys(slug, "top", d, set(TOP_KEYS) | OPTIONAL_TOP, TOP_KEYS)
     text = norm(paper.read_text(encoding="utf-8"))
+    if slug in AI_TEXT:
+        if norm(AI_TEXT[slug]) not in text:
+            fail(slug, "AI_TEXT", "the AI-generated description is no longer in the paper text; update AI_TEXT")
+        text = norm(text.replace(norm(AI_TEXT[slug]), " "))
     nq = 0
     for p, q in walk_quotes(d):
         nq += 1
@@ -294,6 +309,7 @@ def check_file(slug, paper):
         fail(slug, "steps", "duplicate step ids")
     counts = {"specific": 0, "generic": 0, "none": 0}
     stated_names, enzymes = set(), set()
+    used_names, used_chebi, enz_exact = set(), set(), {}
     for s in d.get("steps", []):
         sid = f"steps:{s.get('id')}"
         check_keys(slug, sid, s, STEP_KEYS, STEP_REQUIRED)
@@ -308,10 +324,12 @@ def check_file(slug, paper):
                 plain(slug, f"{sid}.stated.{k}", v, maxlen=60)
                 if k in ("in", "out", "cofactors"):
                     stated_names.add(nname(v))
+                    used_names.add(nname(v))
                     if nname(v) not in keymap:
                         fail(slug, f"{sid}.stated.{k}", f"{v!r} has no molecules entry")
                 else:
                     enzymes.add(nname(v))
+                    enz_exact[v] = "enzyme" if k == "enzymes" else "transporter"
         check_place(slug, f"{sid}.stated.place", st.get("place"))
         for k in st.get("stoichiometry", {}):
             if nname(k) not in {nname(v) for kk in ("in", "out") for v in st.get(kk, [])}:
@@ -322,8 +340,12 @@ def check_file(slug, paper):
             for k in ("in", "out", "cofactors"):
                 for v in im.get(k, []):
                     plain(slug, f"{sid}.implied.{k}", v, maxlen=60)
+                    used_names.add(nname(v))
                     if nname(v) not in keymap:
                         fail(slug, f"{sid}.implied.{k}", f"{v!r} has no molecules entry")
+            for k in ("enzymes", "transporters"):
+                for v in im.get(k, []):
+                    enz_exact.setdefault(v, "enzyme" if k == "enzymes" else "transporter")
         comp = s.get("complete", {})
         counts[check_complete(slug, sid, comp, s.get("notes"))] += 1
         for i, alt in enumerate(s.get("complete_alt", [])):
@@ -336,6 +358,8 @@ def check_file(slug, paper):
         for blk in [comp] + s.get("complete_alt", []) + s.get("complete_parts", []):
             for side in ("in", "out"):
                 for p in blk.get(side, []):
+                    if p.get("chebi"):
+                        used_chebi.add(p["chebi"])
                     if p.get("chebi") and p["chebi"] not in all_chebi:
                         fail(slug, sid, f"{p['name']} {p['chebi']} of a complete block is not in `molecules`")
 
@@ -379,6 +403,57 @@ def check_file(slug, paper):
     for n in nm:
         if nname(n) in keymap:
             fail(slug, "non_molecules", f"{n!r} is a molecule")
+
+    # proteins: alias lists (fix round 2)
+    prots = d.get("proteins", [])
+    pby = {}
+    reg_names = {r.get("regulator") for r in d.get("regulation", [])} | {r.get("target") for r in d.get("regulation", [])}
+    mnp_names = {r.get("name") for r in d.get("mentioned_not_placed", [])}
+    for i, p in enumerate(prots):
+        w = f"proteins[{i}]"
+        check_keys(slug, w, p, PROTEIN_KEYS, PROTEIN_KEYS)
+        if p.get("role") not in ROLES:
+            fail(slug, w, f"role {p.get('role')!r} not in {sorted(ROLES)}")
+        if p.get("name") in pby:
+            fail(slug, w, f"duplicate protein {p.get('name')!r}")
+        pby[p.get("name")] = p
+        aka = p.get("aka")
+        if not isinstance(aka, list) or not aka:
+            fail(slug, w, f"{p.get('name')!r}: aka must be a non-empty list")
+            continue
+        if len(set(aka)) != len(aka):
+            fail(slug, w, f"{p.get('name')!r}: duplicate alias")
+        for a in aka:
+            if not isinstance(a, str) or not a.strip():
+                fail(slug, w, f"bad alias {a!r}")
+            elif not re.search(r"(?<!\w)" + re.escape(norm(a)) + r"(?!\w)", text):
+                fail(slug, w, f"{p.get('name')!r}: alias {a!r} does not occur in the paper text")
+    for n, role in enz_exact.items():
+        if n not in pby:
+            fail(slug, "proteins", f"{n!r} (a step {role}) has no proteins entry")
+        elif pby[n].get("role") != role:
+            fail(slug, "proteins", f"{n!r} is a step {role} but its role is {pby[n].get('role')!r}")
+    nmset = set(nm)
+    for n, p in pby.items():
+        role = p.get("role")
+        if role in ("enzyme", "transporter") and n not in enz_exact:
+            fail(slug, "proteins", f"{n!r} has role {role} but is no enzyme/transporter of any step")
+        if role == "regulation" and (n not in reg_names or n in enz_exact):
+            fail(slug, "proteins", f"{n!r} has role regulation but is not a regulation name outside the step enzymes")
+        if role == "mentioned" and n not in mnp_names:
+            fail(slug, "proteins", f"{n!r} has role mentioned but is no mentioned_not_placed name")
+        if role in ("regulation", "mentioned") and n not in nmset:
+            fail(slug, "proteins", f"{n!r} is not in non_molecules")
+    nprot = d.get("non_proteins", [])
+    want = nmset - {n for n, p in pby.items() if p.get("role") in ("regulation", "mentioned")}
+    if sorted(nprot, key=str.lower) != sorted(want, key=str.lower):
+        fail(slug, "non_proteins", f"must equal non_molecules minus the proteins: extra {sorted(set(nprot) - want)}, missing {sorted(want - set(nprot))}")
+
+    # every molecule is used (no orphan)
+    used_names.update(nname(n or "") for n in names)
+    for i, m in enumerate(mols):
+        if not (mol_keys(m) & used_names or set(m.get("chebi", [])) & used_chebi):
+            fail(slug, f"molecules[{i}] {m['name']}", "molecule is used by no stated/implied list, regulation, mentioned entry or complete block (orphan)")
     for i, m in enumerate(mols):
         ks = mol_keys(m)
         named = any(k in stated_names or k in named_elsewhere for k in ks)
@@ -395,13 +470,15 @@ def main():
             summary.append((slug, res))
     for slug, (d, nq, c) in summary:
         print(f"{slug:12s} steps={len(d['steps']):2d} specific={c['specific']:2d} generic={c['generic']:2d} none={c['none']:2d}   "
-              f"regulation={len(d['regulation']):2d} mentioned={len(d['mentioned_not_placed']):2d} molecules={len(d['molecules']):2d}   (quotes checked in file: {nq})")
+              f"regulation={len(d['regulation']):2d} mentioned={len(d['mentioned_not_placed']):2d} molecules={len(d['molecules']):2d} "
+              f"proteins={len(d.get('proteins', [])):2d} aliases={sum(len(p.get('aka', [])) for p in d.get('proteins', [])):3d}   (quotes checked in file: {nq})")
     if fails:
         print(f"\nFAIL: {len(fails)} problem(s)")
         for x in fails:
             print(" -", x)
         return 1
-    print("\nPASS: format keys, plain names, regulation links, molecule coverage and from_rhea_only hold; every quote occurs verbatim in the paper text; "
+    print("\nPASS: format keys, plain names, regulation links, molecule coverage (no orphan) and from_rhea_only hold; every protein has an alias list and every alias "
+          "occurs in the paper text; every quote occurs verbatim in the paper text; "
           "every complete.source is a retrieved Rhea record (equation, ChEBI ids, sides and coefficients match the saved raw response) or 'unverified' with notes")
     return 0
 

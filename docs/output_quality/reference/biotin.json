@@ -6,7 +6,7 @@
   "molecules": [
     {"name": "pimelic acid", "aka": ["pimelic acid", "pimelate", "heptanedioate", "heptanedioic acid"], "chebi": ["CHEBI:30531", "CHEBI:17774", "CHEBI:36165"]},
     {"name": "pimeloyl-CoA", "aka": ["pimeloyl-CoA", "6-carboxyhexanoyl-CoA"], "chebi": ["CHEBI:15504", "CHEBI:57360"]},
-    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"], "from_rhea_only": true},
+    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"]},
     {"name": "coenzyme A", "aka": ["coenzyme A", "CoA", "CoA-SH"], "chebi": ["CHEBI:15346", "CHEBI:57287"], "from_rhea_only": true},
     {"name": "AMP", "aka": ["AMP", "adenosine 5'-monophosphate"], "chebi": ["CHEBI:16027", "CHEBI:456215", "CHEBI:40721"], "from_rhea_only": true},
     {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate", "PPi"], "chebi": ["CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:33019", "CHEBI:18361"], "from_rhea_only": true},
@@ -14,7 +14,6 @@
     {"name": "7-keto-8-aminopelargonic acid (KAPA)", "aka": ["KAPA", "7-keto-8-aminopelarogonic acid", "7-keto-8-aminopelargonic acid", "8-amino-7-oxononanoate", "8-amino-7-oxononanoic acid"], "chebi": ["CHEBI:15830", "CHEBI:12266", "CHEBI:57532", "CHEBI:149468"]},
     {"name": "carbon dioxide", "aka": ["carbon dioxide", "CO2"], "chebi": ["CHEBI:16526"], "from_rhea_only": true},
     {"name": "hydron", "aka": ["H+", "proton", "hydron"], "chebi": ["CHEBI:15378"], "from_rhea_only": true},
-    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"], "from_rhea_only": true},
     {"name": "S-adenosyl-L-methionine (SAM)", "aka": ["SAM", "S-adenosyl-methionine", "S-adenosyl-L-methionine", "AdoMet"], "chebi": ["CHEBI:15414", "CHEBI:59789", "CHEBI:67040"]},
     {"name": "S-adenosyl-4-methylthio-2-oxobutanoate", "aka": ["S-adenosyl-4-methylthio-2-oxobutanoate", "S-adenosyl-4-methylsulfanyl-2-oxobutanoate"], "chebi": ["CHEBI:16490", "CHEBI:8944"], "from_rhea_only": true},
     {"name": "7,8-diaminopelargonic acid (DAPA)", "aka": ["DAPA", "7,8-diaminopelargonic acid", "7,8-diaminononanoate", "7,8-diaminononanoic acid"], "chebi": ["CHEBI:2247", "CHEBI:17830", "CHEBI:58500", "CHEBI:42085", "CHEBI:149469"]},
@@ -28,6 +27,25 @@
     {"name": "5'-deoxyadenosine", "aka": ["5'-deoxyadenosine"], "chebi": ["CHEBI:17319"], "from_rhea_only": true},
     {"name": "L-methionine", "aka": ["L-methionine", "methionine"], "chebi": ["CHEBI:16643", "CHEBI:32631", "CHEBI:32632", "CHEBI:57844"], "from_rhea_only": true},
     {"name": "biotin", "aka": ["biotin", "vitamin B7", "vitamin H", "coenzyme R", "D-biotin"], "chebi": ["CHEBI:15956", "CHEBI:57586"]}
+  ],
+  "proteins": [
+    {"name": "BioW", "role": "enzyme", "aka": ["BioW", "pimeloyl-CoA synthase", "SAUSA300_2369"]},
+    {"name": "BioF", "role": "enzyme", "aka": ["BioF", "bioF", "KAPA synthase", "SAUSA300_2370"]},
+    {"name": "BioA", "role": "enzyme", "aka": ["BioA", "bioA", "DAPA aminotransferase", "SAUSA300_2372"]},
+    {"name": "BioD", "role": "enzyme", "aka": ["BioD", "bioD", "dethibiotin synthase", "SAUSA300_2373"]},
+    {"name": "BioB", "role": "enzyme", "aka": ["BioB", "bioB", "biotin synthase", "SAUSA300_2371"]},
+    {"name": "BioY", "role": "transporter", "aka": ["BioY", "bioY", "SAUSA300_2233"]},
+    {"name": "BirA", "role": "regulation", "aka": ["BirA", "biotin protein ligase"]},
+    {"name": "BioX", "role": "mentioned", "aka": ["BioX", "SAUSA_2368"]},
+    {"name": "YigM/BioP", "role": "mentioned", "aka": ["YigM/BioP", "yigM/bioP", "yigM / bioP", "yigM", "bioP"]},
+    {"name": "ECF transporter T component", "role": "mentioned", "aka": ["T component"]},
+    {"name": "ECF transporter A component", "role": "mentioned", "aka": ["A component", "ATPases"]},
+    {"name": "BioC", "role": "mentioned", "aka": ["BioC"]},
+    {"name": "BioH", "role": "mentioned", "aka": ["BioH"]},
+    {"name": "BioZ", "role": "mentioned", "aka": ["BioZ"]},
+    {"name": "BioI", "role": "mentioned", "aka": ["BioI"]},
+    {"name": "acetyl-CoA carboxylase", "role": "mentioned", "aka": ["acetyl-coA carboxylase", "acetyl-CoA carboxylase", "Acc"]},
+    {"name": "pyruvate carboxylase", "role": "mentioned", "aka": ["pyruvate carboxylase", "Pyc"]}
   ],
   "steps": [
     {
@@ -72,10 +90,11 @@
       "id": "S5",
       "kind": "reaction",
       "quote": "biotin is formed using the biotin synthase BioB",
-      "quotes_extra": ["the cleavage of two S-adenosyl-methionine (SAM) by BioB to form the tetrahydrothiophene ring"],
-      "stated": {"in": ["dethibiotin", "S-adenosyl-methionine"], "out": ["biotin"], "enzymes": ["BioB"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {"S-adenosyl-methionine": 2}},
+      "quotes_extra": ["the cleavage of two S-adenosyl-methionine (SAM) by BioB to form the tetrahydrothiophene ring", "Following the synthesis of dethibiotin (DTB) by BioD (dethibiotin synthase) biotin is formed using the biotin synthase BioB"],
+      "stated": {"in": ["S-adenosyl-methionine"], "out": ["biotin"], "enzymes": ["BioB"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {"S-adenosyl-methionine": 2}},
+      "implied": {"in": ["dethibiotin"]},
       "complete": {"source": "RHEA:22060", "ec": "2.8.1.6", "equation": "(4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin]", "in": [{"name": "(4R,5S)-dethiobiotin (DTB)", "chebi": "CHEBI:149473", "n": 1}, {"name": "(sulfur carrier)-SH", "chebi": "CHEBI:29917", "n": 1}, {"name": "reduced [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33738", "n": 2}, {"name": "S-adenosyl-L-methionine", "chebi": "CHEBI:59789", "n": 2}], "out": [{"name": "(sulfur carrier)-H", "chebi": "CHEBI:64428", "n": 1}, {"name": "biotin", "chebi": "CHEBI:57586", "n": 1}, {"name": "5'-deoxyadenosine", "chebi": "CHEBI:17319", "n": 2}, {"name": "L-methionine", "chebi": "CHEBI:57844", "n": 2}, {"name": "oxidized [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33737", "n": 2}]},
-      "notes": "The two SAM per biotin come from the paper and agree with the record. UniProt lists RHEA:22060 for S. aureus BioB entries. The paper says 'six ATP equivalents' for this reaction; that is an energetic estimate, not a participant, and is not used."
+      "notes": "The two SAM per biotin come from the paper and agree with the record. UniProt lists RHEA:22060 for S. aureus BioB entries. The paper says 'six ATP equivalents' for this reaction; that is an energetic estimate, not a participant, and is not used. Fix round 2: dethibiotin as the substrate of BioB is not stated, it is implied by sentence order exactly as pimeloyl-CoA (S2) and DAPA (S4): the sentence 'Following the synthesis of dethibiotin (DTB) by BioD (dethibiotin synthase) biotin is formed using the biotin synthase BioB' names no substrate of BioB, and the only other BioB sentence names only SAM ('the cleavage of two S-adenosyl-methionine (SAM) by BioB to form the tetrahydrothiophene ring'). So dethibiotin is in `implied`; stated.in holds the SAM that the paper does name."
     },
     {
       "id": "S6",
@@ -110,11 +129,13 @@
     {"name": "BioZ", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
     {"name": "BioI", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
     {"name": "acetyl-CoA carboxylase", "why": "biotin-dependent enzyme (use of biotin, not its synthesis or transport); the paper abbreviates it Acc; no step assigned", "quote": "we identified the acetyl-coA carboxylase (Acc) as the major driver of this phenotype"},
-    {"name": "pyruvate carboxylase", "why": "second biotin-dependent enzyme (Pyc); its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"}
+    {"name": "pyruvate carboxylase", "why": "second biotin-dependent enzyme (Pyc); its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"},
+    {"name": "ATP", "why": "named only as the energy cost of the pathway ('19-20 molecules of ATP equivalents' per biotin, 'six ATP equivalents' for the BioB reaction); no step or participant is assigned, the ATP of the BioW and BioD steps comes from the Rhea records", "quote": "at least six enzymes and 19–20 molecules of ATP equivalents are needed to produce one molecule of biotin"}
   ],
   "not_stated": ["the substrate of BioF, BioD and BioB as an explicit 'X to Y' statement (only implied by sentence order, Fig. 1 text is not available)", "ATP or alanine or CO2 for any biosynthetic step (the paper names none; every participant beyond the main substrate and product comes from the Rhea record)", "the compartment of the biosynthetic steps (cytoplasm is implied by the organism, never written)", "the mechanism of biotin release by S. aureus", "the stoichiometry or nucleotide use of the BioY ECF import", "reversibility of any step"],
   "must_not_appear": [],
   "non_molecules": ["acetyl-CoA carboxylase", "BioC", "BioH", "BioI", "BioX", "BioZ", "BirA", "ECF transporter A component", "ECF transporter T component", "endogenous biotin biosynthesis", "pyruvate carboxylase", "YigM/BioP"],
+  "non_proteins": ["endogenous biotin biosynthesis"],
   "notes": "Strain USA300 (Fig. 1 legend: 'Schematic diagram of biotin biosynthesis and transport in S. aureus USA300'). Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes.",
   "text_limit": "The source text we have is cut inside the legend of Fig. 2G ('( P 0.2 after 30 h was regarded as growth'): the part of the Results between Fig. 2G and Fig. 4 (including Suppl. data on biotin uptake and operon regulation) is missing. Anything stated only there could not be read."
 }

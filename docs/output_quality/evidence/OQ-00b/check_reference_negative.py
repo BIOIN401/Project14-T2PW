@@ -1,4 +1,4 @@
-"""Negative tests for check_reference.py (OQ-00b fix round 1).
+"""Negative tests for check_reference.py (OQ-00b fix rounds 1 and 2; the last seven cases are round 2).
 
 Each case copies one reference file, injects one defect of the kinds the first review found (extra top-level key, note text in a name or place,
 several links in one regulation entry, a molecule with no `molecules` entry, a wrong Rhea side or coefficient, a bad from_rhea_only flag, ...), runs
@@ -42,7 +42,7 @@ CASES = [
     ("biotin", "wrong coefficient", lambda d: st(d, "S5")["complete"]["in"][2].update({"n": 1}), "but the record has"),
     ("irinotecan", "qualifier inside a place", lambda d: st(d, "I1")["stated"].update({"place": "liver and intestine (CES expressed in both)"}), "not a plain name"),
     ("urea_cycle", "prose in an effect", lambda d: d["regulation"][1].update({"effect": "activation (deacetylation at K55 and K287)"}), "not in ["),
-    ("biotin", "from_rhea_only missing on a Rhea-only molecule", lambda d: [m.pop("from_rhea_only", None) for m in d["molecules"] if m["name"] == "water"], "from_rhea_only"),
+    ("biotin", "from_rhea_only missing on a Rhea-only molecule", lambda d: [m.pop("from_rhea_only", None) for m in d["molecules"] if m["name"] == "coenzyme A"], "from_rhea_only"),
     ("biotin", "from_rhea_only on a paper-named molecule", lambda d: [m.update({"from_rhea_only": True}) for m in d["molecules"] if m["name"] == "biotin"], "from_rhea_only"),
     ("irinotecan", "generic record without class_match", lambda d: st(d, "I3")["complete"].pop("class_match"), "class_match"),
     ("biotin", "non_molecules out of step with the names", lambda d: d["non_molecules"].pop(), "non_molecules"),
@@ -52,6 +52,14 @@ CASES = [
     ("biotin", "several proteins in one mentioned entry", lambda d: d["mentioned_not_placed"].append({"name": "BioC, BioH", "why": "x", "quote": "BioX may also act as an acyl carrier protein involved in the synthesis of pimeloyl-CoA"}), "not a plain name"),
     ("urea_cycle", "duplicate regulation link", lambda d: d["regulation"].append(copy.deepcopy(d["regulation"][0])), "duplicate link"),
     ("biotin", "a stated name with no molecules entry", lambda d: st(d, "S2")["stated"].update({"in": ["pimeloyl-CoA", "somethingnew"]}), "no molecules entry"),
+    # fix round 2: alias lists, orphan molecules, an alias that rests on the AI-generated description
+    ("biotin", "alias that is not in the paper", lambda d: d["proteins"][0]["aka"].append("BioQ9z"), "does not occur in the paper text"),
+    ("urea_cycle", "step enzyme without a proteins entry", lambda d: d.update({"proteins": [p for p in d["proteins"] if p["name"] != "OTC"]}), "has no proteins entry"),
+    ("urea_cycle", "orphan molecule (guanidinoacetate in no step)", lambda d: d["molecules"].append({"name": "guanidinoacetate", "aka": ["guanidinoacetate"], "chebi": ["CHEBI:16344"], "from_rhea_only": True}), "(orphan)"),
+    ("urea_cycle", "non_proteins out of step with non_molecules", lambda d: d["non_proteins"].pop(), "non_proteins"),
+    ("irinotecan", "alias taken only from the AI-generated description (BES)", lambda d: next(p for p in d["proteins"] if p["name"] == "butyrylcholinesterase")["aka"].append("BES"), "does not occur in the paper text"),
+    ("biotin", "protein role that does not match the step list", lambda d: d["proteins"][5].update({"role": "enzyme"}), "is a step transporter"),
+    ("urea_cycle", "target_step naming a step that does not exist (last urea regulation entry)", lambda d: d["regulation"][-1].update({"target_step": ["U99"]}), "target_step must be a non-empty list of step ids"),
 ]
 
 missed = 0

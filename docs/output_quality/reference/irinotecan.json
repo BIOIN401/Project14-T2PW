@@ -23,6 +23,23 @@
     {"name": "lopinavir", "aka": ["lopinavir", "LPV"], "chebi": ["CHEBI:31781"]},
     {"name": "ritonavir", "aka": ["ritonavir", "RTV"], "chebi": ["CHEBI:45409"]}
   ],
+  "proteins": [
+    {"name": "CES2", "role": "enzyme", "aka": ["CES2", "carboxylesterase-2", "carboxylesterase 2", "CES1,2", "CES1/2", "CES", "carboxylesterase"]},
+    {"name": "CES1", "role": "enzyme", "aka": ["CES1", "carboxylesterase-1", "CES1,2", "CES1/2", "CES", "carboxylesterase"]},
+    {"name": "butyrylcholinesterase", "role": "enzyme", "aka": ["butyrylcholinesterase"]},
+    {"name": "UGT1A1", "role": "enzyme", "aka": ["UGT1A1", "UGT1A", "UGT", "UGTs", "ugt", "Uridine diphosphate–glucuronosyltransferase"]},
+    {"name": "UGT1A9", "role": "enzyme", "aka": ["UGT1A9", "UGT1A", "UGT", "UGTs", "ugt", "Uridine diphosphate–glucuronosyltransferase"]},
+    {"name": "CYP3A4", "role": "enzyme", "aka": ["CYP3A4", "CYP3A4/5", "CYP3A", "cyp3a", "CYP", "Cytochrome P450"]},
+    {"name": "CYP3A5", "role": "enzyme", "aka": ["CYP3A5", "CYP3A4/5", "CYP3A", "cyp3a", "CYP", "Cytochrome P450"]},
+    {"name": "beta-glucuronidase", "role": "enzyme", "aka": ["β-glucuronidase", "microbial β-glucuronidase", "beta-glucuronidase", "GUS"]},
+    {"name": "CYP3A", "role": "regulation", "aka": ["CYP3A", "cyp3a", "CYP3A4/5"]},
+    {"name": "P-glycoprotein", "role": "mentioned", "aka": ["P-glycoprotein", "P-gp"]},
+    {"name": "breast cancer resistance protein", "role": "mentioned", "aka": ["breast cancer resistance protein", "BCRP"]},
+    {"name": "OATP1B1", "role": "mentioned", "aka": ["OATP1B1", "OATP-C", "Organic anion transporting polypeptide 1B1", "OATP1B1/1B3/2B1", "OATP"]},
+    {"name": "OATP1B3", "role": "mentioned", "aka": ["OATP1B3", "OATP1B1/1B3/2B1", "OATP"]},
+    {"name": "OATP2B1", "role": "mentioned", "aka": ["OATP2B1", "OATP1B1/1B3/2B1", "OATP"]},
+    {"name": "MRP2", "role": "mentioned", "aka": ["MRP2", "Multidrug resistance-associated protein 2"]}
+  ],
   "steps": [
     {
       "id": "I1",
@@ -99,11 +116,11 @@
     }
   ],
   "regulation": [
-    {"regulator": "ketoconazole", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "ketoconazole, a potent CYP3A inhibitor, suppresses APC formation", "note": "CYP3A is the enzyme of I3 and, by 'this oxidative route', of I4, so the link is listed for both steps."},
+    {"regulator": "ketoconazole", "target": "CYP3A", "target_step": ["I3"], "effect": "inhibition", "quote": "ketoconazole, a potent CYP3A inhibitor, suppresses APC formation", "note": "CYP3A is the enzyme of I3 (CYP3A4/5). The paper says ketoconazole 'suppresses APC formation' and nothing about M4 or NPC, so the link is entered for I3 only. I4 (M4 and NPC) rests on 'This oxidative route' with implied enzymes (CYP3A4/5); the same CYP3A route may apply there, but the paper does not say so for the inhibitor."},
     {"regulator": "sorafenib", "target": "UGT1A1", "target_step": ["I2"], "effect": "inhibition", "quote": "primarily inhibits UGT1A1", "quotes_extra": ["primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"], "note": "primary target; the paper prints the name 'Sora+nib' (ligature lost in extraction)."},
-    {"regulator": "sorafenib", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "with ancillary CYP3A inhibition", "quotes_extra": ["primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"], "note": "ancillary target."},
+    {"regulator": "sorafenib", "target": "CYP3A", "target_step": ["I3"], "effect": "inhibition", "quote": "with ancillary CYP3A inhibition", "quotes_extra": ["primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"], "note": "ancillary target. CYP3A is the enzyme of I3 (CYP3A4/5); the paper states no step for this inhibition, so only I3, the step with stated CYP3A enzymes, is entered. I4 has implied enzymes only and is not listed."},
     {"regulator": "lopinavir", "target": "UGT1A1", "target_step": ["I2"], "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"},
-    {"regulator": "ritonavir", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"}
+    {"regulator": "ritonavir", "target": "CYP3A", "target_step": ["I3"], "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)", "note": "CYP3A is the enzyme of I3 (CYP3A4/5); the paper states no step for the ritonavir inhibition, so only I3 is entered. I4 has implied enzymes only and is not listed."}
   ],
   "mentioned_not_placed": [
     {"name": "P-glycoprotein", "why": "named as implicated in disposition (abbreviated P-gp); no step assigned; the paper says transporters were not modeled", "quote": "Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been implicated in systemic and tissue disposition"},
@@ -122,5 +139,6 @@
   "not_stated": ["the products of irinotecan hydrolysis other than SN-38 (an amine fragment and CO2 for a carbamate)", "the chemistry and the enzyme-specific equation of CPT-11 to APC, M4 and NPC (only the 'oxidation' and CYP3A4/5 are named)", "the precursor of M4 and NPC beyond 'this oxidative route'", "any transporter for biliary excretion, and the split of liver to bile to gut lumen", "the molecule that is reabsorbed in the enterohepatic loop", "the place of CYP3A activity beyond 'hepatic versus intestinal contributions'", "reversibility of any step", "the full names or structures of APC, M4 and NPC"],
   "must_not_appear": [],
   "non_molecules": ["breast cancer resistance protein", "CYP3A", "hypothetical CES inhibitor", "intestinal reabsorption", "intravenous administration of irinotecan", "MRP2", "OATP1B1", "OATP1B3", "OATP2B1", "P-glycoprotein", "systemic elimination of APC", "systemic elimination of SN-38G", "tissue distribution"],
-  "notes": "Adult human whole-body PBPK model. The beta-glucuronidase step (I9) is done by the intestinal microbiota, not by human tissue. The paper's Fig. 1 alternative text is AI-generated by the publisher ('Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence'); nothing in this file rests on that text. Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes. Step id I5 is deliberately unused (merged into I4 in fix round 1)."
+  "non_proteins": ["hypothetical CES inhibitor", "intestinal reabsorption", "intravenous administration of irinotecan", "systemic elimination of APC", "systemic elimination of SN-38G", "tissue distribution"],
+  "notes": "Adult human whole-body PBPK model. The beta-glucuronidase step (I9) is done by the intestinal microbiota, not by human tissue. The paper's Fig. 1 alternative text is AI-generated by the publisher ('Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence'); nothing in this file rests on that text. Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes. Step id I5 is deliberately unused (merged into I4 in fix round 1). Fix round 2: the CYP3A inhibition links target I3 only (the step with stated CYP3A enzymes); I4 is not a target_step."
 }
