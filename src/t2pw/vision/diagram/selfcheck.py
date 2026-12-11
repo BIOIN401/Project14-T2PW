@@ -165,8 +165,8 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
     for tag, rs in merged.items():
         el = jn[tag][0]
         d = rs[0].get("direction") or ">"
-        if el.get("data-dir") != d:
-            issues.append(f"{label}: {tag} is stated {d!r}, drawn {el.get('data-dir')!r}")
+        if (el.get("data-dir") or ">") != d:  # an absent attribute is a forward step
+            issues.append(f"{label}: {tag} is stated {d!r}, drawn {el.get('data-dir') or '>'!r}")
         want, adds = {}, {}
         for r in rs:
             for side, kind in (("left", "sub"), ("right", "prod")):

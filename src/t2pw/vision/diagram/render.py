@@ -2278,7 +2278,7 @@ def _hit(a, b):
 def unoverlap(nodes):
     """OQ-60: snapping the centres to the routing grid moves two neighbours by up to one cell each, which can push a side stub (its row is
     only half a row high) a few px into the main drawing beside it. A stub group that overlaps one is moved by one grid cell, away from
-    it, when that leaves fewer overlaps; a drawing with no overlap is not touched."""
+    it (a cell, else half a cell), when that leaves fewer overlaps; a drawing with no overlap is not touched."""
     movable = list(nodes)  # every drawing counts (a step too); only stubs are moved
     for _ in range(4):
         pairs = [(a, b) for i, a in enumerate(movable) for b in movable[i + 1:] if _hit(a, b)]
@@ -2291,7 +2291,8 @@ def unoverlap(nodes):
                 continue
             grp = list(s.slot) if getattr(s, "slot", None) else [s]
             before = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
-            for dy in ((CELL if s.y >= o.y else -CELL), (-CELL if s.y >= o.y else CELL)):
+            away = 1 if s.y >= o.y else -1
+            for dy in (away * CELL, -away * CELL, away * CELL / 2, -away * CELL / 2):  # a cell, else half a cell (two rows can be 30 px apart)
                 for g in grp:
                     g.y += dy
                 after = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
@@ -2604,7 +2605,7 @@ def hops_svg(m, lay):
                 V.append((min(y0, y1), max(y0, y1), x0, e))
     def tips(e):  # where the arrowheads of a line are
         pts = e.pts
-        return ([pts[-1]] if (e.kind in ARROW_END or e.kind == "cat") and not e.nofwd else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
+        return ([pts[-1]] if (e.kind in ARROW_END or e.kind == "cat") and not getattr(e, "nofwd", False) else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
 
     heads = [t for e in m.edges if e.pts for t in tips(e)]
     out = []
@@ -2677,7 +2678,8 @@ def node_svg(n, style, m=None):
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
         if n.jkind == "reaction":
-            da += f' data-dir="{escape(getattr(n, "dir", ">"))}"'
+            if getattr(n, "dir", ">") != ">":  # absent = forward: a drawing of data that states nothing is byte for byte what it was
+                da += f' data-dir="{escape(n.dir)}"'
             if getattr(n, "nocomp", False):
                 da += ' data-nc="1"'
             if pbn:
