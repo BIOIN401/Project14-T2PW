@@ -182,7 +182,9 @@ def test_a_folded_rows_synonym_resolves_a_name_and_an_enzyme_that_is_a_compound_
     dm, rep = from_payload(p, "x")
     assert rep["unresolved_names"] == [] and dm["processes"]["reactions"][0]["left"][0]["entity_key"] == "cmp_1"
     assert dm["processes"]["reactions"][0]["enzymes"] == []
-    assert [(a["role"], a["name"]) for a in rep["actors_not_proteins"]] == [("enzyme", "beta"), ("transporter", "gamma")]
+    # OQ-50: transports are resolved before reactions (a step's place can come from a transport's sides), so the report lists the
+    # transporter first; the content is unchanged (was: [("enzyme", "beta"), ("transporter", "gamma")])
+    assert sorted((a["role"], a["name"]) for a in rep["actors_not_proteins"]) == [("enzyme", "beta"), ("transporter", "gamma")]
 
 
 def test_exported_pwml_draws_from_the_payload_too_the_ir_is_never_the_drawing_source(monkeypatch):

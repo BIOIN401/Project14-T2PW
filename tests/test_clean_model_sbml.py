@@ -132,7 +132,7 @@ def test_quotes_in_notes_and_transport_with_missing_side():
     assert "EntX converts A to B in the cytoplasm" in "".join(rxs["A to B"].find("s:notes", NS).itertext())
     t = rxs["A export"]
     notes = "".join(t.find("s:notes", NS).itertext())
-    assert t.get("sboTerm") == "SBO:0000655" and "to-location" in notes and "A is exported to somewhere" in notes
+    assert t.get("sboTerm") == "SBO:0000655" and "arrives in is not stated" in notes and "A is exported to somewhere" in notes
     assert t.find("s:listOfModifiers", NS) is not None
     assert X.UNSPEC_ID in {c.get("id") for c in root.iter(SB + "compartment")}
 

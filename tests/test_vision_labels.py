@@ -5,7 +5,7 @@ import t2pw.vision.diagram as dg
 from test_vision_diagram import _tiny
 
 R = dg._R
-JARGON = re.compile(r"unplaced|auto state|recorded|not stated|organelle boundary|cell type", re.I)
+JARGON = re.compile(r"unplaced|auto state|recorded|(?<!location )not stated|organelle boundary|cell type", re.I)
 
 
 def _texts(svg):
@@ -86,7 +86,7 @@ def test_unknown_place_and_unnamed_cell_use_plain_words():
     for style in ("bands", "cell", "spine"):
         svg = R.render(ir, style, "b")[0]
         assert dg.selfcheck(ir, svg)["failures"] == [] and not JARGON.search(_texts(svg)), style
-    m = R.build(ir)  # an auto state that names its location is drawn there; one without a place is "location unknown"
+    m = R.build(ir)  # an auto state that names its location is drawn there; one without a place is "location not stated" (OQ-50: the one name; was "location unknown")
     assert {c["name"] for c in m.comps.values()} >= {"cell", R.NOT_STATED}
 
 

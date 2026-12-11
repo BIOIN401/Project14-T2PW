@@ -37,7 +37,7 @@ SC = importlib.import_module("t2pw.vision.diagram.selfcheck")  # (the package al
 
 SEVERITY = ("error", "warning", "info")
 UNKNOWN = "?"  # the place key of a step the data does not place
-_UNKNOWN_NAMES = {"", "location unknown", "unspecified location", "unspecified", "unknown"}
+_UNKNOWN_NAMES = {"", "location not stated", "location unknown", "unspecified location", "unspecified", "unknown"}
 BUCKETS = tuple((b, et) for b, et, _ in KINDS)
 CHECKS = ("model_vs_drawing", "drawing_vs_sbml", "names", "invariants")
 
@@ -106,6 +106,9 @@ def _carried_names(row: dict) -> List[str]:
     out += [comp.get("primary_name"), *_list(comp.get("synonyms")), _dict(row.get("mapping_meta")).get("resolved_name")]
     uni = _dict(_dict(enr.get("protein")).get("uniprot"))
     out += [uni.get("recommended_name"), *_list(uni.get("alternative_names")), *_list(uni.get("gene_names"))]
+    comps = _list(row.get("components"))
+    if len(comps) == 1:  # a complex of one protein is that protein: the paper's name for it is the protein's (OQ-50 rule 2)
+        out.append(comps[0].get("name") if isinstance(comps[0], dict) else comps[0])
     return [x for x in out if isinstance(x, str) and x.strip()]
 
 
@@ -158,7 +161,7 @@ def _states(dm: dict) -> Dict[str, Dict[str, Any]]:
         auto = s["name"].startswith("__auto") and s.get("subcellular_location_key") not in locs
         ck = ("auto",) if auto else (s.get("subcellular_location_key"), s.get("cell_type_key"))
         name = "" if auto else (s.get("place") or locs.get(s.get("subcellular_location_key")) or s["name"])
-        out[s["key"]] = {"ck": ck, "name": name or "location unknown"}
+        out[s["key"]] = {"ck": ck, "name": name or "location not stated"}
     return out
 
 
@@ -181,15 +184,15 @@ def _model_steps(dm: dict) -> List[dict]:
     with entity refs 'type:key' and place keys (tuples); a transport is a list of cargo moves."""
     st, out = _states(dm), []
     for r in dm["processes"]["reactions"]:
-        s = st.get(r.get("biological_state_key")) or {"ck": ("none",), "name": "location unknown"}
+        s = st.get(r.get("biological_state_key")) or {"ck": ("none",), "name": "location not stated"}
         out.append({"id": r["key"], "kind": "reaction", "idx": r.get("payload_index"), "name": r.get("name", ""),
                     "left": [_ref(x) for x in r["left"]], "right": [_ref(x) for x in r["right"]], "enz": [_ref(x) for x in r.get("enzymes", [])],
                     "ck": s["ck"], "place": s["name"], "direction": r.get("direction", ">")})
     for t in dm["processes"]["transports"]:
         moves = []
         for el in t.get("transport_elements", []):
-            a = st.get(el.get("left_biological_state_key")) or {"ck": ("none",), "name": "location unknown"}
-            b = st.get(el.get("right_biological_state_key")) or {"ck": ("none",), "name": "location unknown"}
+            a = st.get(el.get("left_biological_state_key")) or {"ck": ("none",), "name": "location not stated"}
+            b = st.get(el.get("right_biological_state_key")) or {"ck": ("none",), "name": "location not stated"}
             moves.append({"ent": _ref(el), "from": a["ck"], "to": b["ck"], "from_name": a["name"], "to_name": b["name"]})
         out.append({"id": t["key"], "kind": "transport", "idx": t.get("payload_index"), "name": t.get("name", ""), "moves": moves,
                     "trn": [_ref(x) for x in t.get("transporters", [])]})
@@ -413,7 +416,8 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
                           "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
                           "modifiers": [(x.get("species"), x.get("sboTerm") or "") for x in r.iter(core + "modifierSpeciesReference")]})
-    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or ""}
+    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or "",
+              "source_species": x.get("sourceSpecies") or "", "target_species": x.get("targetSpecies") or ""}  # OQ-50: the species a link ends on (a name can be two entities)
              for x in model.iter(t2 + "interaction")]
     sc = model.find(core + "annotation/" + t2 + "info/" + t2 + "statedCounts")
     glyph = {"species": {g.get(lay + "species") for g in model.iter(lay + "speciesGlyph")},
@@ -456,7 +460,7 @@ def _node_place(view: dict, n: dict) -> Tuple[str, str]:
     """(place key, place name) a drawn node sits in: the place its compartment stands for (the SBML compartment name)."""
     c = view["comps"][n["comp"]] if n.get("comp") is not None else None
     name = (c.get("place") or c.get("name")) if c and c.get("role") != "auto" else ""
-    return _place_key(name), name or "location unknown"
+    return _place_key(name), name or "location not stated"
 
 
 def _drawing_steps(geometry: dict) -> List[dict]:
@@ -610,8 +614,10 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
         s = _c(sign).casefold()
         return "inhibition" if s.startswith("neg") or s == "-" else "activation" if s.startswith("pos") or s == "+" else "other"
     drawn_int = Counter((_ref(it["left"]), _ref(it["right"]), eff(it.get("interaction_type"), "", it.get("relationship"))) for it in dm["processes"]["interactions"])
-    sbml_int = Counter((_species_entity(x["source"], "", drawn) or "?:" + _k(x["source"]), _species_entity(x["target"], "", drawn) or "?:" + _k(x["target"]),
-                        eff(x["kind"], x["sign"], x["relationship"])) for x in sf["interactions"])
+    def end(x: dict, side: str) -> str:
+        sp = sf["species"].get(x.get(side + "_species"))  # the species the link ends on, when the SBML names it; else the name as written
+        return (_species_entity(sp["name"], sp["kind"], drawn) if sp else None) or _species_entity(x[side], "", drawn) or "?:" + _k(x[side])
+    sbml_int = Counter((end(x, "source"), end(x, "target"), eff(x["kind"], x["sign"], x["relationship"])) for x in sf["interactions"])
     if drawn_int != sbml_int:
         label = lambda e: (drawn.get(e) or {}).get("name", e)  # noqa: E731
         only_d, only_s = sorted(drawn_int - sbml_int), sorted(sbml_int - drawn_int)
@@ -624,18 +630,22 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
 # ------------------------------------------------------------------------------------------------------------------ names
 
 def names(kept: dict, sbml: Optional[str] = None) -> List[Dict[str, str]]:
-    """Every displayed name is the paper's own name (``raw_name`` when the row has one) or a name or synonym its mapped record carries."""
+    """Every DISPLAYED name (OQ-50: the one the drawing and the SBML both show) is the paper's own name (``raw_name`` when the row has one) or
+    a name or synonym its mapped record carries."""
+    from t2pw.vision.drawing_model import Ents
     C, out = "names", []
-    for b, et in BUCKETS:
-        for i, row in enumerate(_rows(kept, b)):
-            nm, raw = _c(row.get("name")), _c(row.get("raw_name"))
-            if not nm or not raw or _k(nm) == _k(raw) or _k(nm) in {_k(x) for x in _carried_names(row)}:
-                continue
-            out.append(_f(C, "error", "%s row %d" % (et.replace("_", " "), i),
-                          "displayed name %r is a database name, not the paper's name %r, and not a name or synonym its mapped record carries (%s)" % (
-                              nm, raw, ", ".join(sorted(map(repr, set(_carried_names(row)))))[:160] or "no names carried")))
+    E = Ents(_dict(kept.get("entities")))
+    for rec in E.by_key.values():
+        rows = E.members.get(rec["key"]) or []
+        ok = {_k(x) for r in rows for x in (_c(r.get("raw_name")), *_carried_names(r), _c(r.get("name")) if not _c(r.get("raw_name")) else "")}
+        if not rows or _k(rec["name"]) in ok:
+            continue
+        out.append(_f(C, "error", "%s %s" % (rec["entity_type"].replace("_", " "), rec["pointer"] or rec["key"]),
+                      "displayed name %r is a database name, not the paper's name, and not a name or synonym its mapped record carries (%s)" % (
+                          rec["name"], ", ".join(sorted(map(repr, {x for r in rows for x in _carried_names(r)})))[:160] or "no names carried")))
     if sbml:
-        row_names = {_k(x) for b, _ in BUCKETS for r in _rows(kept, b) for x in [r.get("name")]}
+        row_names = {_k(x) for rec in E.by_key.values() for x in (rec["name"], rec.get("row_name"), rec.get("db_name")) if x}
+        row_names |= {_k(x) for b, _ in BUCKETS for r in _rows(kept, b) for x in (r.get("name"), r.get("raw_name")) if x}
         for s in sbml_facts(sbml)["species"].values():
             if s["kind"] == "undeclared" or (_k(s["name"]) not in row_names):
                 out.append(_f(C, "warning", "sbml species " + s["id"], "species %r (%s) is not the name of any entity row (a step names it, nothing declares it)" % (s["name"], s["comp"])))
@@ -771,7 +781,7 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
     dm = dm if dm is not None else from_payload(kept, "pathway")[0]
     ents, steps, st = _ent(dm), _model_steps(dm), _states(dm)
     nm = lambda e: ents[e]["name"] if e in ents else e  # noqa: E731
-    pl = lambda ck, name: name if not _unplaced(ck) else "location unknown"  # noqa: E731
+    pl = lambda ck, name: name if not _unplaced(ck) else "location not stated"  # noqa: E731
 
     # no two entities of one kind share an identifier; no row repeats a name
     for b, et in BUCKETS:
@@ -893,7 +903,7 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
                     + [_c(paper_text)]).casefold()
     for s_, d_ in zip(raw_states, dm.get("biological_states", [])):
         place = st.get(d_["key"], {}).get("name", "")
-        if place and place != "location unknown" and _place_basis(s_, place, pool) == "unsupported":
+        if place and place != "location not stated" and _place_basis(s_, place, pool) == "unsupported":
             out.append(_f("invariants:place_label", "error", "state %r" % _c(s_.get("name")), "place %r is not stated in the data, not database-backed and not marked as a default" % place))
     if sbml:
         sf = sbml_facts(sbml)
@@ -944,8 +954,8 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
                 continue
             have2 = _carried(made2[e], moves2[e])
             for c in sorted(used2[e] - have2):
-                if made2[e] - {"unspecified location"} and c != "unspecified location":
-                    detail = "used in %r but made only in %s, and no transport brings it" % (c, " and ".join(sorted(repr(x) for x in made2[e] if x != "unspecified location")))
+                if made2[e] - {"unspecified location", "location not stated"} and c not in ("unspecified location", "location not stated"):
+                    detail = "used in %r but made only in %s, and no transport brings it" % (c, " and ".join(sorted(repr(x) for x in made2[e] if x not in ("unspecified location", "location not stated"))))
                     if not any(f_["where"] == "molecule " + nm(e) and f_["detail"] == detail for f_ in out):  # the model-level finding above already says it
                         out.append(_f("invariants:place_gap", "error", "sbml molecule " + nm(e), detail))
         for r in sf["reactions"]:
@@ -1220,7 +1230,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     ref_texts = [_c(_dict(s.get("stated")).get("place")) for s in rsteps] \
         + ([_c(rp.get("value"))] if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else [])
     ref_places = sorted({p for t in ref_texts for p in _split_places(t)})  # single places: "environment -> cell" is two
-    pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location unknown"})
+    pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location not stated"})
     got_pl = [r for r in ref_places if any(_place_eq(r, p) for p in pay_places)]
     t1["places"] = {"total": len(ref_places), "found": len(got_pl), "recall_pct": _ratio(len(got_pl), len(ref_places)), "missing": sorted(set(ref_places) - set(got_pl)),
                     "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places))}

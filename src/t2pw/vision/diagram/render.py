@@ -71,7 +71,7 @@ def norm_name(s):
 
 
 # shown (and written to data-comp) for a state with no place; selfcheck.py spells the same string
-NOT_STATED = "location unknown"
+NOT_STATED = "location not stated"  # OQ-50: one name for it in the drawing, the SBML and the checks
 
 
 def comp_role(name, auto=False):
@@ -236,6 +236,8 @@ def build(ir):
         n.et = etype
         if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
             n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
+        elif e.get("db_name"):  # OQ-50: the node shows the paper's name, the hover text the database's
+            n.full = "%s (database name: %s)" % (name, e["db_name"])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
@@ -283,13 +285,23 @@ def build(ir):
                 if a != b and (pa and pb or pa and len(used[k]) == 1 or pb and len(made[k]) == 1):
                     linked |= {(k[0], k[1], a), (k[0], k[1], b)}
     sigs = defaultdict(list)
+    late_regs = []  # OQ-50 B: regulators are linked after every main node exists, so a regulator that is also drawn is ONE node
+
+    def anchor(et, ek, ck):
+        """The node an entity already has in this place: its main drawing, else its first enzyme / regulator drawing (never a side stub)."""
+        n = m.nodes.get((et, ek, ck))
+        if n is not None:
+            return n
+        return next((v for k, v in m.nodes.items() if len(k) == 4 and k[:3] == (et, ek, ck) and not (isinstance(k[3], tuple) and k[3][0] == "cur")), None)
 
     def add_regulators(r, J, ck):
         """OQ-13: what the data states a step is regulated by. An activator / inhibitor is the same link a regulation interaction of that
         kind is (arrow / bar); any other role is a link labelled with the role. The molecule is drawn in the step's place, one copy
         per step, and the link carries the key ``rxn_N.mK`` so the hidden list and the selfcheck can name it."""
         for g in r.get("regulators", []):
-            z = inst(g["entity_type"], g["entity_key"], ck, ("reg", J.proc["key"]))  # a step drawn for several copies has one drawing of it
+            z = (anchor(g["entity_type"], g["entity_key"], ck)
+                 or m.nodes.get((g["entity_type"], g["entity_key"], ck, ("cur", J.proc["key"])))
+                 or inst(g["entity_type"], g["entity_key"], ck, ("reg", J.proc["key"])))  # one node per entity per place (OQ-50 B)
             if z is None:
                 m.skipped += 1
                 continue
@@ -322,7 +334,7 @@ def build(ir):
                 if z and z not in J0.enz:
                     J0.enz.append(z)
                     m.edges.append(Edge(z, J0, "cat"))
-            add_regulators(r, J0, ck)
+            late_regs.append((r, J0, ck))
             J0.merged.append(r)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + r.get("name", "")
@@ -359,7 +371,7 @@ def build(ir):
             m.edges.append(Edge(z, J, "cat"))
         J.enz = enz
         J.regs = []
-        add_regulators(r, J, ck)
+        late_regs.append((r, J, ck))
         J.subs, J.prods = subs, prods
         J.tip = r.get("name", "")
         sigs[("rx", frozenset(norm_name(s.label) for s in subs), frozenset(norm_name(p.label) for p in prods), ck)].append(J)
@@ -425,13 +437,16 @@ def build(ir):
                          enz=[ent[(e[0], e[1])]["name"] for e in J.trn_ents if (e[0], e[1]) in ent],
                          notr=not trs)
         m.procs.append(J.procrec)
+    for r, J, ck in late_regs:
+        add_regulators(r, J, ck)
     # interactions
     ni = 0
     for it in P.get("interactions", []):
-        ck = cof(it.get("biological_state_key"))
         l, r = it["left"], it["right"]
-        a = inst(l["entity_type"], l["entity_key"], ck)
-        b = inst(r["entity_type"], r["entity_key"], ck)
+        ck = cof(it.get("left_biological_state_key", it.get("biological_state_key")))
+        ck2 = cof(it.get("right_biological_state_key", it.get("biological_state_key")))
+        a = anchor(l["entity_type"], l["entity_key"], ck) or inst(l["entity_type"], l["entity_key"], ck)
+        b = anchor(r["entity_type"], r["entity_key"], ck2) or inst(r["entity_type"], r["entity_key"], ck2)
         if not a or not b:
             m.skipped += 1
             continue

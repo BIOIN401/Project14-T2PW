@@ -123,6 +123,8 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
     return bad
 
 
+from t2pw.service.final_payload_merge import resolve_states  # noqa: E402
 from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
 
+STAGES.append(("resolve_states", resolve_states))  # OQ-50: first, so the later stages read the merged states
 STAGES.append(("reaction_anchoring", anchor_reactions))

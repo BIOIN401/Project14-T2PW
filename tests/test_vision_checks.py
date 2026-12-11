@@ -127,10 +127,11 @@ def test_payload_formats_that_disagree_on_a_name_fail(run):
 def test_missing_entity_in_one_format_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    # heme, only in an interaction: VIS-30 lists it under t2pw:unusedEntities (no species); remove it from there too
-    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", sbml, count=1, flags=re.S)
-    assert cut != sbml and 'name="heme"' not in cut.split("unusedEntities")[1]
-    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # listed = present
+    # heme, only in an interaction: OQ-50 gives an interaction's end its own species (it used to be listed under t2pw:unusedEntities
+    # with no species), so the injected defect is now the removal of that species
+    cut = re.sub(r'<species\b[^>]*name="heme".*?</species>', "", sbml, count=1, flags=re.S)
+    assert cut != sbml and 'name="heme"' not in re.sub(r"<t2pw:interaction\b[^>]*>", "", cut.split("unusedEntities")[0].split("listOfSpecies")[1])
+    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # present
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert "entity_missing_in_sbml" in classes(rep)
     # SBGN does not draw heme (only in an interaction): known class b, not a failure
@@ -141,7 +142,7 @@ def test_missing_entity_in_one_format_is_flagged(run):
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    moved = sbml.replace('name="Glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
+    moved = sbml.replace('name="glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
     assert moved != sbml
     rep = consistency.cross_format(dict(outs, sbml=moved.encode("utf-8")), pwml_ir=ir)
     assert "compartment_placement_differs:sbml_vs_sbgn" in classes(rep)  # one placement each, and they differ
@@ -156,8 +157,8 @@ def test_nonanchored_entity_with_no_placement_overlap_is_counted(run):
     base = consistency.cross_format(outs, pwml_ir=ir)
     assert base["known"]["m_nonanchored_no_placement_overlap"]["n"] == 0
     sbml = outs["sbml"].decode("utf-8")
-    moved = sbml.replace('name="Glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
-    two = moved.replace("</listOfSpecies>", '<species id="s_99_x" name="Glycine" compartment="c_elsewhere"/></listOfSpecies>', 1)
+    moved = sbml.replace('name="glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
+    two = moved.replace("</listOfSpecies>", '<species id="s_99_x" name="glycine" compartment="c_elsewhere"/></listOfSpecies>', 1)
     assert two != moved != sbml  # SBML now has Glycine in two compartments, neither PWML's
     m = consistency.cross_format(dict(outs, sbml=two.encode("utf-8")), pwml_ir=ir)["known"]["m_nonanchored_no_placement_overlap"]
     assert m["n"] == 1 and m["examples"][0].startswith("Glycine:")
@@ -215,7 +216,7 @@ def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
 def test_unknown_sentinel_is_only_a_protein_in_pwml_and_never_in_the_clean_model(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    renamed = sbml.replace('name="Glycine"', 'name="Unknown"', 1)
+    renamed = sbml.replace('name="glycine"', 'name="Unknown"', 1)  # OQ-50: the species shows the paper's spelling, "glycine" (was "Glycine")
     assert renamed != sbml
     rep = consistency.cross_format(dict(outs, sbml=renamed.encode("utf-8")), pwml_ir=ir)
     assert "unknown_sentinel_in_sbml" in classes(rep) and rep["known"]["f_unknown_sentinel"]["per_format"]["sbml"] == 1

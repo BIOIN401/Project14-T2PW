@@ -194,7 +194,8 @@ def test_drawing_vs_sbml_fails_when_a_reaction_sits_in_another_place():
 
 def test_drawing_vs_sbml_fails_when_a_drawn_molecule_is_two_species():
     p = base()
-    p["entities"]["compounds"][0]["raw_name"] = "alfa"  # a second spelling of the drawn row: a step in another file may use it
+    p["entities"]["compounds"][0]["synonyms"] = ["alfa"]  # a second spelling of the drawn row: a step in another file may use it
+    # OQ-50: the displayed name is the row's raw_name, so the second spelling is now a synonym (it used to be a raw_name that differed)
     w = World(p)
     first = re.search(r'<species\b[^>]*name="alpha".*?</species>', w.sbml, re.S).group(0)
     clone = first.replace('id="s_1_cytoplasm"', 'id="s_99_cytoplasm"').replace('metaid="m_s_1_cytoplasm"', 'metaid="m_s_99_cytoplasm"').replace('name="alpha"', 'name="alfa"')
@@ -255,11 +256,23 @@ def test_names_pass_when_the_name_is_the_papers_name(good):
     assert errs(good.findings("names")) == []
 
 
-def test_names_fail_when_a_displayed_name_is_not_the_papers_nor_a_synonym():
+def test_names_fail_when_a_displayed_name_is_not_the_papers_nor_a_synonym(monkeypatch):
+    # OQ-50: the displayed name is the row's raw_name (the paper's), so a row with a raw_name can no longer display the database name.
+    # The check still catches a model that shows a name no row of the entity carries: here the drawing model is made to show "gamma".
     p = base()
-    p["entities"]["compounds"][2]["raw_name"] = "biotin"  # displayed "gamma", the paper wrote "biotin", the record carries no such name
+    p["entities"]["compounds"][2]["raw_name"] = "biotin"
+    assert errs(OC.names(p)) == []  # was: an error, "gamma" (the database name) was displayed
+    from t2pw.vision import drawing_model as DM
+    real = DM.Ents._display
+
+    def display(self):
+        real(self)
+        for rec in self.by_key.values():
+            if rec["name"] == "biotin":
+                rec["name"] = "gamma"
+    monkeypatch.setattr(DM.Ents, "_display", display)
     found = errs(OC.names(p))
-    assert len(found) == 1 and "'gamma'" in found[0]["detail"] and "'biotin'" in found[0]["detail"] and "database name, not the paper's" in found[0]["detail"]
+    assert len(found) == 1 and "'gamma'" in found[0]["detail"] and "database name, not the paper's" in found[0]["detail"]
 
 
 def test_names_pass_when_the_mapped_record_carries_the_displayed_name():
@@ -274,8 +287,10 @@ def test_names_pass_when_the_displayed_name_is_the_resolved_name_of_the_record_a
     p["entities"]["compounds"][2].update(raw_name="H2O", mapping_meta={"resolved_name": "gamma"})  # urea 'Water' for 'H2O'
     assert errs(OC.names(p)) == []
     p["entities"]["compounds"][2].update(raw_name="biotin", name="glycogen", mapping_meta={"resolved_name": "Biotin"})  # biotin 'glycogen': the record is Biotin
-    found = errs(OC.names(p))
-    assert len(found) == 1 and "'glycogen'" in found[0]["detail"] and "'Biotin'" in found[0]["detail"]
+    # OQ-50: the paper's name "biotin" is what both outputs show; the wrong database name "glycogen" stays hover text / annotation only.
+    # Was: an error naming 'glycogen' and 'Biotin'.
+    assert errs(OC.names(p)) == []
+    assert "biotin" in [e["name"] for e in from_payload(p, "x")[0]["entities"]["compounds"]]
 
 
 # ------------------------------------------------------------------------------------------------------------------------ invariants
