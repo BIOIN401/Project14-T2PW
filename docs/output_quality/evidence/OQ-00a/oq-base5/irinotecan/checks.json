@@ -1,0 +1,424 @@
+{
+ "counts": {
+  "drawing_vs_sbml": {
+   "error": 36
+  },
+  "invariants:duplicate_step": {
+   "error": 2
+  },
+  "invariants:place_label": {
+   "error": 1
+  },
+  "invariants:stoichiometry_not_stated": {
+   "warning": 1
+  },
+  "invariants:transport_without_transporter": {
+   "warning": 6
+  },
+  "invariants:unbalanced_step": {
+   "info": 7
+  },
+  "model_vs_drawing": {
+   "warning": 7
+  }
+ },
+ "findings": [
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cocaine esterase': the drawing places it in 'liver', the SBML (r_1/r_8) in 'unspecified location'",
+   "severity": "error",
+   "where": "R1 (payload 0,7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Liver carboxylesterase 1': the drawing places it in 'liver', the SBML (r_1/r_8) in 'unspecified location'",
+   "severity": "error",
+   "where": "R1 (payload 0,7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'SN-38': the drawing places it in 'liver', the SBML (r_1/r_8) in 'unspecified location'",
+   "severity": "error",
+   "where": "R1 (payload 0,7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'irinotecan (CPT-11)': the drawing places it in 'liver', the SBML (r_1/r_8) in 'unspecified location'",
+   "severity": "error",
+   "where": "R1 (payload 0,7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'UDP-glucuronosyltransferase 1-1': the drawing places it in 'liver', the SBML (r_2) in 'unspecified location'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'UDP-glucuronosyltransferase 1-9': the drawing places it in 'liver', the SBML (r_2) in 'unspecified location'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'SN-38G': the drawing places it in 'liver', the SBML (r_2) in 'unspecified location'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'SN-38': the drawing places it in 'liver', the SBML (r_2) in 'unspecified location'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A4': the drawing places it in 'liver', the SBML (r_3/r_4) in 'unspecified location'",
+   "severity": "error",
+   "where": "R3 (payload 2,3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A5': the drawing places it in 'liver', the SBML (r_3/r_4) in 'unspecified location'",
+   "severity": "error",
+   "where": "R3 (payload 2,3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'APC': the drawing places it in 'liver', the SBML (r_3/r_4) in 'blood'",
+   "severity": "error",
+   "where": "R3 (payload 2,3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'irinotecan (CPT-11)': the drawing places it in 'liver', the SBML (r_3/r_4) in 'blood'",
+   "severity": "error",
+   "where": "R3 (payload 2,3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A4': the drawing places it in 'liver', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A5': the drawing places it in 'liver', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'M4': the drawing places it in 'liver', the SBML (r_6) in 'cell'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'irinotecan (CPT-11)': the drawing places it in 'liver', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A4': the drawing places it in 'liver', the SBML (r_7) in 'unspecified location'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'Cytochrome P450 3A5': the drawing places it in 'liver', the SBML (r_7) in 'unspecified location'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'NPC': the drawing places it in 'liver', the SBML (r_7) in 'cell'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'irinotecan (CPT-11)': the drawing places it in 'liver', the SBML (r_7) in 'unspecified location'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'blood'",
+   "severity": "error",
+   "where": "molecule APC"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule Cocaine esterase"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule Cytochrome P450 3A4"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule Cytochrome P450 3A5"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule Liver carboxylesterase 1"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule M4"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule NPC"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'bile' and 'gut lumen' and 'liver'; the SBML has 4 species of it, in 'bile' and 'gut lumen' and 'liver' and 'unspecified location'",
+   "severity": "error",
+   "where": "molecule SN-38"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'bile' and 'gut lumen' and 'liver'; the SBML has 4 species of it, in 'bile' and 'gut lumen' and 'liver' and 'unspecified location'",
+   "severity": "error",
+   "where": "molecule SN-38G"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule UDP-glucuronosyltransferase 1-1"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'liver'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule UDP-glucuronosyltransferase 1-9"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'bile' and 'gut lumen' and 'liver'; the SBML has 5 species of it, in 'bile' and 'blood' and 'gut lumen' and 'liver' and 'unspecified location'",
+   "severity": "error",
+   "where": "molecule irinotecan (CPT-11)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "drawn in 'liver' but has no SBML species",
+   "severity": "error",
+   "where": "molecule ketoconazole"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "drawn in 'liver' but has no SBML species",
+   "severity": "error",
+   "where": "molecule lopinavir"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "drawn in 'liver' but has no SBML species",
+   "severity": "error",
+   "where": "molecule ritonavir"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "drawn in 'liver' but has no SBML species",
+   "severity": "error",
+   "where": "molecule sorafenib"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#0 'CPT-11 activation to SN-38', #7 'CES2-mediated conversion of irinotecan to SN-38' are the same substrates and products in the same place (liver): irinotecan (CPT-11) -> SN-38",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#2 'CYP3A4-mediated oxidation of irinotecan to APC', #3 'CYP3A5-mediated oxidation of irinotecan to APC' are the same substrates and products in the same place (liver): irinotecan (CPT-11) -> APC",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:place_label",
+   "detail": "place 'cell' is not stated in the data, not database-backed and not marked as a default",
+   "severity": "error",
+   "where": "state 'blood state'"
+  },
+  {
+   "check": "invariants:stoichiometry_not_stated",
+   "detail": "stoichiometry is stated for 0 of 28 participant references",
+   "severity": "warning",
+   "where": "sbml"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #0 'biliary excretion of irinotecan'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #1 'biliary excretion of SN-38'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #2 'biliary excretion of SN-38G'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #3 'Biliary excretion of CPT-11'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #4 'Biliary excretion of SN-38'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #5 'Biliary excretion of SN-38G'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -11, \"H\": -18, \"N\": -2, \"O\": -1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #0 'CPT-11 activation to SN-38'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": 6, \"H\": 8, \"O\": 6} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #1 'SN-38 glucuronidation'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -25, \"H\": -17, \"N\": -1, \"O\": -6} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #2 'CYP3A4-mediated oxidation of irinotecan to APC'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -25, \"H\": -17, \"N\": -1, \"O\": -6} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #3 'CYP3A5-mediated oxidation of irinotecan to APC'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -6, \"H\": -8, \"O\": -6} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #4 'SN-38G deconjugation by GUS'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -5, \"H\": -8} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #6 'CPT-11 oxidation to NPC'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -11, \"H\": -18, \"N\": -2, \"O\": -1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #7 'CES2-mediated conversion of irinotecan to SN-38'"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'CES1' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'CES2' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'CYP3A4' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'CYP3A5' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'UGT1A1' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'UGT1A9' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'β-glucuronidase (GUS)' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  }
+ ],
+ "meta": {
+  "drawing_input": {
+   "entities": 24,
+   "interactions": 8,
+   "reactions": 8,
+   "transports": 6
+  },
+  "drawing_model": {
+   "entities": 24,
+   "interactions": 8,
+   "reactions": 8,
+   "transports": 6
+  },
+  "payload": {
+   "entities": 24,
+   "interactions": 8,
+   "reactions": 8,
+   "transports": 6
+  },
+  "pwml_export": "ok",
+  "sbml": {
+   "compartments": 7,
+   "participant_references": 28,
+   "reactions": 14,
+   "species": 23,
+   "stoichiometry_stated": 0
+  },
+  "stages_applied": false,
+  "style_drawn": "spine",
+  "styles": [
+   "auto",
+   "bands",
+   "cell",
+   "spine"
+  ]
+ },
+ "slug": "irinotecan"
+}
