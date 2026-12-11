@@ -18,6 +18,7 @@ RHEA = "https://www.rhea-db.org/rhea"
 _SAFE = re.compile(r"^[A-Za-z0-9_.\-]+$")
 _EC = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
 _CHARGED = re.compile(r"\(\d*[+\-−]\)$")
+CHEBI_FAMILY_RELATIONS = ("is conjugate acid of", "is conjugate base of", "is tautomer of")  # one molecule, two forms (OQ-40)
 
 
 def _cf(s: Any) -> str:
@@ -105,8 +106,16 @@ def chebi_compound(f: Any, chebi_id: Any) -> Optional[Dict[str, Any]]:
                 xr["drugbank"].append(acc)
     xr = {k: list(dict.fromkeys(v)) for k, v in xr.items()}
     syn = [x["name"] for k, rows in (d.get("names") or {}).items() if k != "IUPAC NAME" for x in rows]
+    # OQ-40: the relations that say two ChEBI entries are one molecule in two forms (conjugate acid / base, tautomer), and the
+    # direct "is a" parents; both directions, from the one record. ``is_r_group`` marks a class placeholder ("an alcohol", "R-H").
+    rel = d.get("ontology_relations") or {}
+    relations = [{"type": r.get("relation_type"), "id": str(r["init_id" if side == "incoming_relations" else "final_id"])}
+                 for side in ("outgoing_relations", "incoming_relations") for r in rel.get(side) or []
+                 if r.get("relation_type") in CHEBI_FAMILY_RELATIONS
+                 or (side == "outgoing_relations" and r.get("relation_type") == "is a")]
     return {"id": str(d["id"]), "name": d.get("name"), "ascii_name": d.get("ascii_name"), "formula": cd.get("formula"),
             "charge": cd.get("charge"), "inchikey": st.get("standard_inchi_key"), "smiles": st.get("smiles"),
+            "is_r_group": bool(st.get("is_r_group")), "relations": relations,
             "synonyms": list(dict.fromkeys(syn)), "xrefs": xr}
 
 
@@ -203,3 +212,51 @@ def rhea_by_ec(f: Any, ec: str) -> List[str]:
     t = f.get_text(RHEA, {"query": f"ec:{ec}", "columns": "rhea-id,equation,ec", "format": "tsv"})
     rows = [ln.split("\t")[0] for ln in (t or "").splitlines()[1:] if ln.strip()]
     return [r for r in rows if r.startswith("RHEA:")]
+
+
+_RHEA_PART = re.compile(r'<span class="participant"><span class="stoichiometry">(.*?)</span><a data-molid="([^"]*)">(.*?)</a>'
+                        r'<span class="location">(.*?)</span></span>', re.S)
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _rhea_side(markup: str) -> Optional[List[Dict[str, Any]]]:
+    """One side of ``htmlequation`` as [{coef, name, molid, location}]; None when anything else than participants and " + " is there."""
+    import html
+    if _RHEA_PART.sub("", markup).replace(" + ", "").strip():
+        return None
+    out = []
+    for stoich, molid, name, loc in _RHEA_PART.findall(markup):
+        s = stoich.strip()
+        out.append({"coef": 1 if not s else (int(s) if s.isdigit() else None),  # None: "n", "(n+1)", a fraction (a polymer)
+                    "name": html.unescape(_TAG.sub("", name)).strip(), "molid": molid.strip(), "location": html.unescape(_TAG.sub("", loc)).strip()})
+    return out or None
+
+
+class RheaHits(list):
+    """The hits of one Rhea search; ``returned`` is how many results Rhea sent (some may be unusable and left out of the list), so a
+    caller that passed ``limit`` can tell an answer cut at the limit (``returned >= limit``) from a complete one."""
+    returned: int = 0
+
+
+def rhea_reactions(f: Any, query: str, limit: Optional[int] = None) -> Optional[List[Dict[str, Any]]]:
+    """Rhea search (JSON). None = no usable answer; [] = answered, nothing found. Rhea answers with its master (undirected)
+    records. Each hit: {rhea_id, equation (exactly as Rhea prints it), status, balanced, transport, left, right} where a side is
+    a list of {coef, name, molid ("chebi:15378", "rhea-comp:10001" ...), location}; a hit whose equation is not "A + B = C + D"
+    in Rhea's participant markup has ``left`` and ``right`` None. Without ``limit`` Rhea sends every record (checked 2026-12-10:
+    ``chebi:15377`` gave 6877, the same with limit 20000); with it, at most ``limit``."""
+    params: Dict[str, Any] = {"query": query, "format": "json"}
+    if limit:
+        params["limit"] = limit
+    d = f.get_json(RHEA, params)
+    if not isinstance(d, dict) or not isinstance(d.get("results"), list):
+        return None
+    out = RheaHits()
+    out.returned = len(d["results"])
+    for r in d["results"]:
+        if not isinstance(r, dict) or not r.get("id"):
+            continue
+        halves = str(r.get("htmlequation") or "").split(" = ")
+        left, right = (_rhea_side(halves[0]), _rhea_side(halves[1])) if len(halves) == 2 else (None, None)
+        out.append({"rhea_id": f"RHEA:{r['id']}", "equation": str(r.get("equation") or ""), "status": r.get("status"),
+                    "balanced": r.get("balanced"), "transport": r.get("transport"), "left": left, "right": right})
+    return out

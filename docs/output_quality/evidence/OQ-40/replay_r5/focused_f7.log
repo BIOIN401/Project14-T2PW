@@ -1,0 +1,36 @@
+HEAD bba62772c0c518d4f10f11a02c0cfc1e9c8bbae1
+STATUS_BEGIN
+?? docs/output_quality/evidence/OQ-40/review-2.md
+STATUS_END
+T2PW: C:\t\oq\OQ-40\src\t2pw\__init__.py
+......................................................                   [100%]
+54 passed in 0.55s
+EXIT_pytest=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-f7
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-40/focused.sh oq40-f7
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 459172 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.69 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 7  459196:bash.exe, 459220:bash.exe, 459320:bash.exe, 459496:bash.exe, 459520:bash.exe, 459528:python.exe, 459540:python.exe
+descendants terminated  : 7  459196, 459220, 459320, 459496, 459520, 459528, 459540
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-f7.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-f7  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

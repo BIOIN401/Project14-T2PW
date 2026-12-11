@@ -1,0 +1,86 @@
+HEAD 484020c1b8a91bd4dbcb44b30cc08df593ceaa93
+== mutant none: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant no_recounts_at_all: rc 0
+FAIL test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers () [{'reaction': 'pimelic acid to pimeloyl-CoA (BioW)', 'outcome': 'none', 'reason': 'candidates_incomplete', 'detail': 'Ch
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant memo_gap_not_recounted: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant family_gap_not_recounted: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant mol_gap_not_recounted: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant no_enzyme_pass: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+ERROR test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record () KeyError 'reason'
+ERROR test_enzymes_past_the_query_caps_are_judged_too () KeyError 'reason'
+PASS test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+== mutant current_name_trusts_slot: rc 0
+PASS test_a_gap_found_in_an_earlier_reaction_is_still_a_gap_for_a_reaction_that_reuses_its_answers ()
+PASS test_an_enzyme_with_only_an_ec_number_is_asked_even_when_the_accession_tier_already_found_the_record ()
+PASS test_enzymes_past_the_query_caps_are_judged_too ()
+FAIL test_current_name_is_none_when_the_slot_no_longer_holds_that_molecule ()     assert R.current_name(p, rx, atp) is None and R.current_name(p, rx, coa) is None  # never the other molecule's name           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PASS test_the_gap_is_counted_for_every_reaction_that_uses_a_remembered_answer ()
+PASS test_a_chebi_lookup_that_goes_unanswered_never_leaves_a_rival_record_unjudged ()
+PASS test_a_step_is_not_anchored_when_another_identified_enzyme_has_no_fitting_record ()
+MUT6_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-m6
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-40/rr/mut6.sh
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 566964 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 7.63 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 19  543396:bash.exe, 567956:bash.exe, 559384:bash.exe, 567988:python.exe, 568184:python.exe, 567552:python.exe, 563156:python.exe, 553692:python.exe, 566180:python.exe, 560988:python.exe, 568200:python.exe, 567144:python.exe, 567940:python.exe, 531784:python.exe, 567844:python.exe, 565928:python.exe, 567952:python.exe, 565596:python.exe, 568096:python.exe
+descendants terminated  : 19  531784, 543396, 553692, 559384, 560988, 563156, 565596, 565928, 566180, 567144, 567552, 567844, 567940, 567952, 567956, 567988, 568096, 568184, 568200
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-m6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-m6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0

@@ -1,0 +1,2028 @@
+[
+ {
+  "name": "NAGS reaction",
+  "biological_state": "mitochondrial matrix state",
+  "enzymes": [
+   "NAGS complex"
+  ],
+  "paper_inputs": [
+   "glutamate",
+   "Acetyl-CoA"
+  ],
+  "paper_outputs": [
+   "N-Acetyl-L-glutamic acid",
+   "CoA"
+  ],
+  "inputs_after": [
+   "glutamate",
+   "Acetyl-CoA"
+  ],
+  "outputs_after": [
+   "N-Acetyl-L-glutamic acid",
+   "CoA",
+   "H+"
+  ],
+  "evidence": "NAGS catalyzes the formation of N-acetylglutamate from glutamate and acetyl-CoA",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:24292",
+   "rhea_uri": "https://www.rhea-db.org/rhea/24292",
+   "ec": "2.3.1.1",
+   "equation": "L-glutamate + acetyl-CoA = N-acetyl-L-glutamate + CoA + H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q8N159",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-glutamate",
+     "chebi_id": "CHEBI:29985",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glutamate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "acetyl-CoA",
+     "chebi_id": "CHEBI:57288",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "Acetyl-CoA",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "N-acetyl-L-glutamate",
+     "chebi_id": "CHEBI:44337",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "N-Acetyl-L-glutamic acid",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "CoA",
+     "chebi_id": "CHEBI:57287",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "CoA",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "CPS1 reaction",
+  "biological_state": "mitochondrial matrix state",
+  "enzymes": [
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  "paper_inputs": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "paper_outputs": [
+   "carbamoyl phosphate",
+   "Adenosine diphosphate",
+   "AMP"
+  ],
+  "inputs_after": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "outputs_after": [
+   "carbamoyl phosphate",
+   "Adenosine diphosphate",
+   "AMP"
+  ],
+  "evidence": "CPS1, driving the formation of carbamoyl phosphate from ammonia and bicarbonate in the presence of two ATP molecules",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. stated output 'AMP' is not in the record, which has 'phosphate' of the same cofactor pair",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:18029",
+     "equation": "hydrogencarbonate + NH4(+) + 2 ATP = carbamoyl phosphate + 2 ADP + phosphate + 2 H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "OTC reaction",
+  "biological_state": "mitochondrial matrix state",
+  "enzymes": [
+   "Ornithine carbamoyltransferase, mitochondrial"
+  ],
+  "paper_inputs": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "paper_outputs": [
+   "citrulline"
+  ],
+  "inputs_after": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "outputs_after": [
+   "citrulline",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "OTC then combines carbamoyl phosphate and ornithine to produce citrulline",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19513",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19513",
+   "ec": "2.1.3.3",
+   "equation": "carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P00480",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "carbamoyl phosphate",
+     "chebi_id": "CHEBI:58228",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "carbamoyl phosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-citrulline",
+     "chebi_id": "CHEBI:57743",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "citrulline",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "ASS1 reaction",
+  "biological_state": "cytosolic state",
+  "enzymes": [
+   "Argininosuccinate synthase"
+  ],
+  "paper_inputs": [
+   "citrulline"
+  ],
+  "paper_outputs": [
+   "arginine"
+  ],
+  "inputs_after": [
+   "citrulline"
+  ],
+  "outputs_after": [
+   "arginine"
+  ],
+  "evidence": "ASS1 and ASL sequentially convert it into arginine and fumarate",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'arginine' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:10932",
+     "equation": "L-citrulline + L-aspartate + ATP = 2-(N(omega)-L-arginino)succinate + AMP + diphosphate + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ASL reaction",
+  "biological_state": "cytosolic state",
+  "enzymes": [
+   "Argininosuccinate lyase"
+  ],
+  "paper_inputs": [
+   "arginine"
+  ],
+  "paper_outputs": [
+   "Fumaric acid"
+  ],
+  "inputs_after": [
+   "arginine"
+  ],
+  "outputs_after": [
+   "Fumaric acid"
+  ],
+  "evidence": "ASS1 and ASL sequentially convert it into arginine and fumarate",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. input 'arginine' is on the other side of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:24020",
+     "equation": "2-(N(omega)-L-arginino)succinate = fumarate + L-arginine",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ARG1 reaction",
+  "biological_state": "cytosolic state",
+  "enzymes": [
+   "Arginase-1"
+  ],
+  "paper_inputs": [
+   "arginine"
+  ],
+  "paper_outputs": [
+   "ornithine",
+   "urea"
+  ],
+  "inputs_after": [
+   "arginine",
+   "Water"
+  ],
+  "outputs_after": [
+   "ornithine",
+   "urea"
+  ],
+  "evidence": "ARG1 hydrolyzes arginine into ornithine and urea",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:20569",
+   "rhea_uri": "https://www.rhea-db.org/rhea/20569",
+   "ec": "3.5.3.1",
+   "equation": "L-arginine + H2O = urea + L-ornithine",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P05089",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-arginine",
+     "chebi_id": "CHEBI:32682",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "arginine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Water",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "urea",
+     "chebi_id": "CHEBI:16199",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "urea",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "NAGS reaction",
+  "biological_state": "hepatocyte mitochondrial matrix state",
+  "enzymes": [
+   "NAGS complex"
+  ],
+  "paper_inputs": [
+   "glutamate",
+   "Acetyl-CoA"
+  ],
+  "paper_outputs": [
+   "N-Acetyl-L-glutamic acid"
+  ],
+  "inputs_after": [
+   "glutamate",
+   "Acetyl-CoA"
+  ],
+  "outputs_after": [
+   "N-Acetyl-L-glutamic acid",
+   "CoA",
+   "H+"
+  ],
+  "evidence": "NAGS catalyzes the formation of N-acetylglutamate from glutamate and acetyl-CoA",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:24292",
+   "rhea_uri": "https://www.rhea-db.org/rhea/24292",
+   "ec": "2.3.1.1",
+   "equation": "L-glutamate + acetyl-CoA = N-acetyl-L-glutamate + CoA + H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q8N159",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-glutamate",
+     "chebi_id": "CHEBI:29985",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glutamate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "acetyl-CoA",
+     "chebi_id": "CHEBI:57288",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "Acetyl-CoA",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "N-acetyl-L-glutamate",
+     "chebi_id": "CHEBI:44337",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "N-Acetyl-L-glutamic acid",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "CoA",
+     "chebi_id": "CHEBI:57287",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "CoA",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "CPS1 reaction",
+  "biological_state": "hepatocyte mitochondrial matrix state",
+  "enzymes": [
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  "paper_inputs": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "paper_outputs": [
+   "carbamoyl phosphate"
+  ],
+  "inputs_after": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "outputs_after": [
+   "carbamoyl phosphate",
+   "Adenosine diphosphate",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "CPS1 drives the formation of carbamoyl phosphate from ammonia and bicarbonate in the presence of two ATP molecules",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:18029",
+   "rhea_uri": "https://www.rhea-db.org/rhea/18029",
+   "ec": "6.3.4.16",
+   "equation": "hydrogencarbonate + NH4(+) + 2 ATP = carbamoyl phosphate + 2 ADP + phosphate + 2 H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P31327",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "hydrogencarbonate",
+     "chebi_id": "CHEBI:17544",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "Hydrogen carbonate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NH4+",
+     "chebi_id": "CHEBI:28938",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "ammonia",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "ATP",
+     "chebi_id": "CHEBI:30616",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine triphosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "carbamoyl phosphate",
+     "chebi_id": "CHEBI:58228",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "carbamoyl phosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "ADP",
+     "chebi_id": "CHEBI:456216",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine diphosphate",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "OTC reaction",
+  "biological_state": "hepatocyte mitochondrial matrix state",
+  "enzymes": [
+   "Ornithine carbamoyltransferase, mitochondrial"
+  ],
+  "paper_inputs": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "paper_outputs": [
+   "citrulline"
+  ],
+  "inputs_after": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "outputs_after": [
+   "citrulline",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "OTC then combines carbamoyl phosphate and ornithine to produce citrulline",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19513",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19513",
+   "ec": "2.1.3.3",
+   "equation": "carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P00480",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "carbamoyl phosphate",
+     "chebi_id": "CHEBI:58228",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "carbamoyl phosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-citrulline",
+     "chebi_id": "CHEBI:57743",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "citrulline",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "ASS1 and ASL reaction",
+  "biological_state": "hepatocyte cytosol state",
+  "enzymes": [
+   "Argininosuccinate synthase",
+   "Argininosuccinate lyase"
+  ],
+  "paper_inputs": [
+   "citrulline"
+  ],
+  "paper_outputs": [
+   "arginine",
+   "Fumaric acid"
+  ],
+  "inputs_after": [
+   "citrulline"
+  ],
+  "outputs_after": [
+   "arginine",
+   "Fumaric acid"
+  ],
+  "evidence": "ASS1 and ASL sequentially convert it into arginine and fumarate",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'arginine' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:10932",
+     "equation": "L-citrulline + L-aspartate + ATP = 2-(N(omega)-L-arginino)succinate + AMP + diphosphate + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:24020",
+     "equation": "2-(N(omega)-L-arginino)succinate = fumarate + L-arginine",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ARG1 reaction",
+  "biological_state": "hepatocyte cytosol state",
+  "enzymes": [
+   "Arginase-1",
+   "ARG2 complex"
+  ],
+  "paper_inputs": [
+   "arginine"
+  ],
+  "paper_outputs": [
+   "ornithine",
+   "urea"
+  ],
+  "inputs_after": [
+   "arginine",
+   "Water"
+  ],
+  "outputs_after": [
+   "ornithine",
+   "urea"
+  ],
+  "evidence": "ARG1 hydrolyzes arginine into ornithine and urea",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:20569",
+   "rhea_uri": "https://www.rhea-db.org/rhea/20569",
+   "ec": "3.5.3.1",
+   "equation": "L-arginine + H2O = urea + L-ornithine",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P05089",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-arginine",
+     "chebi_id": "CHEBI:32682",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "arginine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Water",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "urea",
+     "chebi_id": "CHEBI:16199",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "urea",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "CPS1 reaction",
+  "biological_state": "hepatocyte mitochondrial matrix",
+  "enzymes": [
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  "paper_inputs": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "paper_outputs": [
+   "carbamoyl phosphate",
+   "Adenosine diphosphate",
+   "Pi"
+  ],
+  "inputs_after": [
+   "ammonia",
+   "Hydrogen carbonate",
+   "Adenosine triphosphate"
+  ],
+  "outputs_after": [
+   "carbamoyl phosphate",
+   "Adenosine diphosphate",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "CPS1 catalyzes the entry step of the urea cycle",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:18029",
+   "rhea_uri": "https://www.rhea-db.org/rhea/18029",
+   "ec": "6.3.4.16",
+   "equation": "hydrogencarbonate + NH4(+) + 2 ATP = carbamoyl phosphate + 2 ADP + phosphate + 2 H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P31327",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "hydrogencarbonate",
+     "chebi_id": "CHEBI:17544",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "Hydrogen carbonate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NH4+",
+     "chebi_id": "CHEBI:28938",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "ammonia",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "ATP",
+     "chebi_id": "CHEBI:30616",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine triphosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "carbamoyl phosphate",
+     "chebi_id": "CHEBI:58228",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "carbamoyl phosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "ADP",
+     "chebi_id": "CHEBI:456216",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine diphosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "OTC reaction",
+  "biological_state": "hepatocyte mitochondrial matrix",
+  "enzymes": [
+   "Ornithine carbamoyltransferase, mitochondrial",
+   "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+  ],
+  "paper_inputs": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "paper_outputs": [
+   "citrulline",
+   "Pi"
+  ],
+  "inputs_after": [
+   "carbamoyl phosphate",
+   "ornithine"
+  ],
+  "outputs_after": [
+   "citrulline",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "key enzymes such as CPS1 and OTC",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19513",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19513",
+   "ec": "2.1.3.3",
+   "equation": "carbamoyl phosphate + L-ornithine = L-citrulline + phosphate + H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P00480",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "carbamoyl phosphate",
+     "chebi_id": "CHEBI:58228",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "carbamoyl phosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-citrulline",
+     "chebi_id": "CHEBI:57743",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "citrulline",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "ASS1 reaction",
+  "biological_state": "hepatocyte cytosol",
+  "enzymes": [
+   "Argininosuccinate synthase"
+  ],
+  "paper_inputs": [
+   "citrulline",
+   "aspartate",
+   "Adenosine triphosphate"
+  ],
+  "paper_outputs": [
+   "Argininosuccinic acid",
+   "AMP",
+   "Pyrophosphate"
+  ],
+  "inputs_after": [
+   "citrulline",
+   "aspartate",
+   "Adenosine triphosphate"
+  ],
+  "outputs_after": [
+   "Argininosuccinic acid",
+   "AMP",
+   "Pyrophosphate"
+  ],
+  "evidence": "CPS1, OTC, ASS1 and ASL",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'Argininosuccinic acid' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:10932",
+     "equation": "L-citrulline + L-aspartate + ATP = 2-(N(omega)-L-arginino)succinate + AMP + diphosphate + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ASL reaction",
+  "biological_state": "hepatocyte cytosol",
+  "enzymes": [
+   "Argininosuccinate lyase"
+  ],
+  "paper_inputs": [
+   "Argininosuccinic acid"
+  ],
+  "paper_outputs": [
+   "arginine",
+   "Fumaric acid"
+  ],
+  "inputs_after": [
+   "Argininosuccinic acid"
+  ],
+  "outputs_after": [
+   "arginine",
+   "Fumaric acid"
+  ],
+  "evidence": "CPS1, OTC, ASS1 and ASL",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'Argininosuccinic acid' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:24020",
+     "equation": "2-(N(omega)-L-arginino)succinate = fumarate + L-arginine",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ARG1 reaction",
+  "biological_state": "hepatocyte cytosol",
+  "enzymes": [
+   "Arginase-1"
+  ],
+  "paper_inputs": [
+   "arginine",
+   "Water"
+  ],
+  "paper_outputs": [
+   "ornithine",
+   "urea"
+  ],
+  "inputs_after": [
+   "arginine",
+   "Water"
+  ],
+  "outputs_after": [
+   "ornithine",
+   "urea"
+  ],
+  "evidence": "ornithine generated by Arg1",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:20569",
+   "rhea_uri": "https://www.rhea-db.org/rhea/20569",
+   "ec": "3.5.3.1",
+   "equation": "L-arginine + H2O = urea + L-ornithine",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P05089",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-arginine",
+     "chebi_id": "CHEBI:32682",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "arginine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "Water",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "urea",
+     "chebi_id": "CHEBI:16199",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "urea",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "iNOS reaction",
+  "biological_state": "hepatic macrophage",
+  "enzymes": [
+   "iNOS complex"
+  ],
+  "paper_inputs": [
+   "arginine"
+  ],
+  "paper_outputs": [
+   "nitric oxide"
+  ],
+  "inputs_after": [
+   "arginine",
+   "NADPH",
+   "O2",
+   "H+"
+  ],
+  "outputs_after": [
+   "nitric oxide",
+   "citrulline",
+   "NADP+",
+   "Water"
+  ],
+  "evidence": "iNOS-mediated NO production",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19897",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19897",
+   "ec": "1.14.13.39",
+   "equation": "2 L-arginine + 3 NADPH + 4 O2 + H(+) = 2 L-citrulline + 2 nitric oxide + 3 NADP(+) + 4 H2O",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q9UM94",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-arginine",
+     "chebi_id": "CHEBI:32682",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "arginine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NADPH",
+     "chebi_id": "CHEBI:57783",
+     "rhea_component": null,
+     "coefficient": 3,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "NADPH",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "O2",
+     "chebi_id": "CHEBI:15379",
+     "rhea_component": null,
+     "coefficient": 4,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "O2",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-citrulline",
+     "chebi_id": "CHEBI:57743",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": "chebi_family",
+     "payload_name": "citrulline",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "nitric oxide",
+     "chebi_id": "CHEBI:16480",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "nitric oxide",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "NADP+",
+     "chebi_id": "CHEBI:58349",
+     "rhea_component": null,
+     "coefficient": 3,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "NADP+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 4,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Water",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "ODC1 reaction",
+  "biological_state": "HSC cytosol state",
+  "enzymes": [
+   "Ornithine decarboxylase"
+  ],
+  "paper_inputs": [
+   "ornithine"
+  ],
+  "paper_outputs": [
+   "putrescine"
+  ],
+  "inputs_after": [
+   "ornithine",
+   "H+"
+  ],
+  "outputs_after": [
+   "putrescine",
+   "CO2"
+  ],
+  "evidence": "ODC1 is markedly upregulated in activated HSCs, catalyzing the decarboxylation of ornithine to produce putrescine",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:22964",
+   "rhea_uri": "https://www.rhea-db.org/rhea/22964",
+   "ec": "4.1.1.17",
+   "equation": "L-ornithine + H(+) = putrescine + CO2",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:P11926",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-ornithine",
+     "chebi_id": "CHEBI:46911",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "ornithine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "putrescine",
+     "chebi_id": "CHEBI:326268",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "putrescine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "CO2",
+     "chebi_id": "CHEBI:16526",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "CO2",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "spermidine synthase reaction",
+  "biological_state": "HSC cytosol state",
+  "enzymes": [],
+  "paper_inputs": [
+   "putrescine"
+  ],
+  "paper_outputs": [
+   "spermidine"
+  ],
+  "inputs_after": [
+   "putrescine",
+   "S-adenosyl 3-(methylsulfanyl)propylamine"
+  ],
+  "outputs_after": [
+   "spermidine",
+   "S-methyl-5'-thioadenosine",
+   "H+"
+  ],
+  "evidence": "spermidine synthase and spermine synthase convert putrescine into spermidine and spermine",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:12721",
+   "rhea_uri": "https://www.rhea-db.org/rhea/12721",
+   "ec": null,
+   "equation": "S-adenosyl 3-(methylsulfanyl)propylamine + putrescine = S-methyl-5'-thioadenosine + spermidine + H(+)",
+   "orientation": "as_written",
+   "via": "chebi_pair",
+   "via_query": "chebi:17148 chebi:16610",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "S-adenosyl 3-(methylsulfanyl)propylamine",
+     "chebi_id": "CHEBI:57443",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "S-adenosyl 3-(methylsulfanyl)propylamine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "putrescine",
+     "chebi_id": "CHEBI:326268",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "putrescine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "S-methyl-5'-thioadenosine",
+     "chebi_id": "CHEBI:17509",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "S-methyl-5'-thioadenosine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "spermidine",
+     "chebi_id": "CHEBI:57834",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "spermidine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "spermine synthase reaction",
+  "biological_state": "HSC cytosol state",
+  "enzymes": [],
+  "paper_inputs": [
+   "spermidine"
+  ],
+  "paper_outputs": [
+   "spermine"
+  ],
+  "inputs_after": [
+   "spermidine",
+   "S-adenosyl 3-(methylsulfanyl)propylamine"
+  ],
+  "outputs_after": [
+   "spermine",
+   "S-methyl-5'-thioadenosine",
+   "H+"
+  ],
+  "evidence": "spermidine synthase and spermine synthase convert putrescine into spermidine and spermine",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19973",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19973",
+   "ec": null,
+   "equation": "S-adenosyl 3-(methylsulfanyl)propylamine + spermidine = spermine + S-methyl-5'-thioadenosine + H(+)",
+   "orientation": "as_written",
+   "via": "chebi_pair",
+   "via_query": "chebi:16610 chebi:15746",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "S-adenosyl 3-(methylsulfanyl)propylamine",
+     "chebi_id": "CHEBI:57443",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "chebi_id",
+     "payload_name": "S-adenosyl 3-(methylsulfanyl)propylamine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "spermidine",
+     "chebi_id": "CHEBI:57834",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "spermidine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "spermine",
+     "chebi_id": "CHEBI:45725",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "spermine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "S-methyl-5'-thioadenosine",
+     "chebi_id": "CHEBI:17509",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "chebi_id",
+     "payload_name": "S-methyl-5'-thioadenosine",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "glutamine synthetase reaction",
+  "biological_state": "hepatocyte cytosol state",
+  "enzymes": [
+   "glutamine synthetase"
+  ],
+  "paper_inputs": [
+   "ammonia",
+   "glutamate"
+  ],
+  "paper_outputs": [
+   "glutamine"
+  ],
+  "inputs_after": [
+   "ammonia",
+   "glutamate",
+   "Adenosine triphosphate"
+  ],
+  "outputs_after": [
+   "glutamine",
+   "Adenosine diphosphate",
+   "Pi",
+   "H+"
+  ],
+  "evidence": "ammonia escaping to the pericentral region is converted to glutamine by glutamine synthetase",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:16169",
+   "rhea_uri": "https://www.rhea-db.org/rhea/16169",
+   "ec": null,
+   "equation": "L-glutamate + NH4(+) + ATP = L-glutamine + ADP + phosphate + H(+)",
+   "orientation": "as_written",
+   "via": "chebi_pair",
+   "via_query": "chebi:14321 chebi:18050",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-glutamate",
+     "chebi_id": "CHEBI:29985",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glutamate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NH4+",
+     "chebi_id": "CHEBI:28938",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "currency_family",
+     "payload_name": "ammonia",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "ATP",
+     "chebi_id": "CHEBI:30616",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine triphosphate",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-glutamine",
+     "chebi_id": "CHEBI:58359",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "glutamine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "ADP",
+     "chebi_id": "CHEBI:456216",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Adenosine diphosphate",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "phosphate",
+     "chebi_id": "CHEBI:43474",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Pi",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "iNOS reaction",
+  "biological_state": "macrophage cytosol state",
+  "enzymes": [
+   "iNOS complex"
+  ],
+  "paper_inputs": [
+   "arginine"
+  ],
+  "paper_outputs": [
+   "nitric oxide",
+   "citrulline"
+  ],
+  "inputs_after": [
+   "arginine",
+   "NADPH",
+   "O2",
+   "H+"
+  ],
+  "outputs_after": [
+   "nitric oxide",
+   "citrulline",
+   "NADP+",
+   "Water"
+  ],
+  "evidence": "All NOS enzymes oxidize arginine to Nω-hydroxyarginine and subsequently to NO and citrulline",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:19897",
+   "rhea_uri": "https://www.rhea-db.org/rhea/19897",
+   "ec": "1.14.13.39",
+   "equation": "2 L-arginine + 3 NADPH + 4 O2 + H(+) = 2 L-citrulline + 2 nitric oxide + 3 NADP(+) + 4 H2O",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q9UM94",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "L-arginine",
+     "chebi_id": "CHEBI:32682",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "arginine",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NADPH",
+     "chebi_id": "CHEBI:57783",
+     "rhea_component": null,
+     "coefficient": 3,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "NADPH",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "O2",
+     "chebi_id": "CHEBI:15379",
+     "rhea_component": null,
+     "coefficient": 4,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "O2",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "L-citrulline",
+     "chebi_id": "CHEBI:57743",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "citrulline",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "nitric oxide",
+     "chebi_id": "CHEBI:16480",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "nitric oxide",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "NADP+",
+     "chebi_id": "CHEBI:58349",
+     "rhea_component": null,
+     "coefficient": 3,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "NADP+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 4,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "Water",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "soluble guanylate cyclase reaction",
+  "biological_state": "hepatocyte cytosol state",
+  "enzymes": [
+   "soluble guanylate cyclase"
+  ],
+  "paper_inputs": [
+   "GTP"
+  ],
+  "paper_outputs": [
+   "cyclic GMP"
+  ],
+  "inputs_after": [
+   "GTP"
+  ],
+  "outputs_after": [
+   "cyclic GMP"
+  ],
+  "evidence": "activates soluble guanylate cyclase (sGC) to catalyze GTP to cyclic GMP (cGMP)",
+  "completion": {
+   "source": "none",
+   "reason": "no_main_participant_on_a_side",
+   "detail": "every stated participant on one side is a side molecule",
+   "candidates": []
+  }
+ },
+ {
+  "name": "glutamate dehydrogenase 2 reaction",
+  "biological_state": "hepatocyte mitochondrial matrix state",
+  "enzymes": [
+   "glutamate dehydrogenase 2 complex"
+  ],
+  "paper_inputs": [
+   "Oxoglutaric acid",
+   "ammonia"
+  ],
+  "paper_outputs": [
+   "glutamate"
+  ],
+  "inputs_after": [
+   "Oxoglutaric acid",
+   "ammonia"
+  ],
+  "outputs_after": [
+   "glutamate"
+  ],
+  "evidence": "glutamate dehydrogenase 2 reversibly aminates α-ketoglutarate (α-KG)",
+  "completion": {
+   "source": "none",
+   "reason": "several_fitting_records",
+   "detail": "2 Rhea records fit and none was chosen",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:11612",
+     "equation": "L-glutamate + NADP(+) + H2O = 2-oxoglutarate + NH4(+) + NADPH + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:15133",
+     "equation": "L-glutamate + NAD(+) + H2O = 2-oxoglutarate + NH4(+) + NADH + H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "eNOS reaction (hepatocyte cytosol)",
+  "biological_state": "hepatocyte cytosol state",
+  "enzymes": [
+   "eNOS complex"
+  ],
+  "paper_inputs": [
+   "arginine",
+   "NADPH",
+   "tetrahydrobiopterin"
+  ],
+  "paper_outputs": [
+   "citrulline",
+   "nitric oxide"
+  ],
+  "inputs_after": [
+   "arginine",
+   "NADPH",
+   "tetrahydrobiopterin"
+  ],
+  "outputs_after": [
+   "citrulline",
+   "nitric oxide"
+  ],
+  "evidence": "Basal NO in hepatocytes primarily derives from endogenous eNOS activity; requires NADPH and tetrahydrobiopterin",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'tetrahydrobiopterin' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:19897",
+     "equation": "2 L-arginine + 3 NADPH + 4 O2 + H(+) = 2 L-citrulline + 2 nitric oxide + 3 NADP(+) + 4 H2O",
+     "via": "uniprot"
+    }
+   ]
+  }
+ }
+]

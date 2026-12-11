@@ -1,0 +1,81 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_family\src\t2pw\__init__.py
+......................................................F                  [100%]
+================================== FAILURES ===================================
+_ test_a_gap_met_inside_a_remembered_family_is_a_gap_for_the_reaction_that_reuses_it _
+
+    def test_a_gap_met_inside_a_remembered_family_is_a_gap_for_the_reaction_that_reuses_it():
+        # Reaction 2 states the same row under another name ("Pimelate"): its match is not in the match memo, so it is judged again, and
+        # that judgement asks for the family of 999002, which _Chebi remembers from reaction 1 together with the one look-up (999777) that
+        # did not answer. Only the count kept with the remembered family (_Chebi.family) tells reaction 2 about it. Without it reaction 2
+        # anchors RHEA:14781 on the twin's missing judgement; with the gap counted it is not anchored.
+        k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
+        full = _twice(biow(), "Pimelate")
+        _rep, why = _ran(full, {k: answer, **docs})
+        assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
+        gap = _twice(biow(), "Pimelate")
+        rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
+>       assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+E       AssertionError: [{'detail': 'ChEBI did not answer 2 look-up(s) while the candidates were judged', 'outcome': 'none', 'reaction': 'pime...tput: AMP', 'output: diphosphate'], 'outcome': 'anchored', 'reaction': 'the same step again', 'rhea_id': 'RHEA:14781'}]
+E       assert ['candidates_...mplete', None] == ['candidates_...s_incomplete']
+E         
+E         At index 1 diff: None != 'candidates_incomplete'
+E         Use -v to get more diff
+
+tests\test_oq_40_rhea_anchoring.py:954: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_40_rhea_anchoring.py::test_a_gap_met_inside_a_remembered_family_is_a_gap_for_the_reaction_that_reuses_it
+1 failed, 54 passed in 1.72s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g4-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_family/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_family --pin-verdict C:/t/vis-runs/logs/oq/oq40-g4.pin.json -q --basetemp=C:/t/bt/oq40-g4 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_family
+root PID / process group: 71980 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 2.45 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  71992:python.exe
+descendants terminated  : 1  71992
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g4-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 10
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g4
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_family/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq40-g4-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq40-g4-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_family/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_family --pin-verdict C:/t/vis-runs/logs/oq/oq40-g4.pin.json -q --basetemp=C:/t/bt/oq40-g4 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_family
+root PID / process group: 70448 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 3.11 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  32420:python.exe, 71640:python.exe, 46520:git.exe, 71868:git.exe, 71980:python.exe, 71992:python.exe
+descendants terminated  : 6  32420, 46520, 71640, 71868, 71980, 71992
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-g4  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=1

@@ -1,0 +1,41 @@
+HEAD 484020c1b8a91bd4dbcb44b30cc08df593ceaa93
+tree C:\t\vis-runs\scratch\oq\OQ-40\rr\tree_r6\src\t2pw\service\final_payload_reactions.py head 484020c1b8a91bd4dbcb44b30cc08df593ceaa93
+biotin stage {'reactions': 9, 'anchored_specific': 1, 'anchored_generic': 1, 'not_anchored': {'no_candidate_record': 3, 'no_fitting_record': 2, 'direction_not_evidenced': 2}, 'already_anchored': 0, 'unavailable': 0, 'participants_added': 6, 'compounds_added': 6, 'compounds_reused': 0, 'multi_candidate': 0, 'model_calls': 0, 'net': {'requests': 0, 'cache_hits': 38, 'unanswered': 0, 'errors': 0, 'rhea_answers': 7, 'stopped': None}} 0 s
+biotin idempotent: True
+irinotecan stage {'reactions': 8, 'anchored_specific': 0, 'anchored_generic': 0, 'not_anchored': {'no_fitting_record': 8}, 'already_anchored': 0, 'unavailable': 0, 'participants_added': 0, 'compounds_added': 0, 'compounds_reused': 0, 'multi_candidate': 0, 'model_calls': 0, 'id_conflicts': 2, 'net': {'requests': 0, 'cache_hits': 272, 'unanswered': 0, 'errors': 0, 'rhea_answers': 17, 'stopped': None}} 0 s
+irinotecan idempotent: True
+urea_cycle stage {'reactions': 25, 'anchored_specific': 14, 'anchored_generic': 0, 'not_anchored': {'no_fitting_record': 5, 'direction_not_evidenced': 4, 'no_main_participant_on_a_side': 1, 'several_fitting_records': 1}, 'already_anchored': 0, 'unavailable': 0, 'participants_added': 35, 'compounds_added': 6, 'compounds_reused': 29, 'multi_candidate': 1, 'model_calls': 0, 'model_skipped': 1, 'id_conflicts': 1, 'net': {'requests': 0, 'cache_hits': 199, 'unanswered': 0, 'errors': 0, 'rhea_answers': 25, 'stopped': None}} 0 s
+urea_cycle idempotent: True
+artemisinin stage {'reactions': 12, 'anchored_specific': 2, 'anchored_generic': 0, 'not_anchored': {'no_candidate_record': 3, 'no_fitting_record': 3, 'enzymes_disagree': 1, 'several_fitting_records': 1, 'direction_not_evidenced': 2}, 'already_anchored': 0, 'unavailable': 0, 'participants_added': 4, 'compounds_added': 4, 'compounds_reused': 0, 'multi_candidate': 1, 'model_calls': 0, 'model_skipped': 1, 'id_conflicts': 2, 'net': {'requests': 0, 'cache_hits': 54, 'unanswered': 0, 'errors': 0, 'rhea_answers': 14, 'stopped': None}} 0 s
+artemisinin idempotent: True
+done
+EXIT_replay=0
+OQ40_REPLAY_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-r6
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-40/rr/replay4.sh
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 559608 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 1.32 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  558856:bash.exe, 563708:bash.exe, 541628:python.exe, 564256:bash.exe, 566228:python.exe
+descendants terminated  : 5  541628, 558856, 563708, 564256, 566228
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-r6.log.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-r6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

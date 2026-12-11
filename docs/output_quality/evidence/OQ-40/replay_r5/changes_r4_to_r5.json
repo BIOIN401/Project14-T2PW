@@ -1,0 +1,39 @@
+{
+ "totals_by_source": {
+  "r4": {
+   "rhea": 18,
+   "none": 35,
+   "rhea_generic": 1
+  },
+  "r5": {
+   "rhea": 17,
+   "none": 36,
+   "rhea_generic": 1
+  }
+ },
+ "changed": [
+  {
+   "pathway": "artemisinin",
+   "reaction": "AO oxidation to AA",
+   "enzymes": [
+    "CYP71AV1 complex",
+    "ALDH1 complex"
+   ],
+   "r4": [
+    "rhea",
+    "RHEA:60680"
+   ],
+   "r5": [
+    "none",
+    "enzymes_disagree"
+   ],
+   "r5_detail": "'ALDH1 complex': a fitting Rhea record; 'CYP71AV1 complex': none, so the step's other enzymes would be drawn with this chemistry",
+   "r4_added": [
+    "NADP+",
+    "H2O",
+    "NADPH",
+    "H+"
+   ]
+  }
+ ]
+}

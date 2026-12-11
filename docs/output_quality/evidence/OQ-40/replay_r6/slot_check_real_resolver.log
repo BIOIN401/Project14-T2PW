@@ -1,0 +1,41 @@
+HEAD 484020c1b8a91bd4dbcb44b30cc08df593ceaa93
+== biotin: renames {}
+   checked 11 entries; slot -> one entry and one row: 11/11; entries whose name the resolver changed: 0
+== irinotecan: renames {}
+   checked 0 entries; slot -> one entry and one row: 0/0; entries whose name the resolver changed: 0
+== urea_cycle: renames {'H+': 'Hydrogen Ion', 'CO2': 'Carbon dioxide'}
+   checked 76 entries; slot -> one entry and one row: 76/76; entries whose name the resolver changed: 12
+== artemisinin: renames {'H+': 'Hydrogen Ion'}
+   checked 8 entries; slot -> one entry and one row: 8/8; entries whose name the resolver changed: 1
+BAD_TOTAL 0
+done
+EXIT_slot=0
+OQ40_SLOT_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-sl6
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-40/rr/slot_check6.sh
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 568188 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 0.76 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  565524:bash.exe, 568172:bash.exe, 542652:python.exe, 565256:bash.exe, 567864:python.exe
+descendants terminated  : 5  542652, 565256, 565524, 567864, 568172
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-sl6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-sl6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

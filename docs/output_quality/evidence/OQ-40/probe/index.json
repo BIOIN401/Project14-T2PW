@@ -1,0 +1,607 @@
+[
+ {
+  "tag": "rhea_ec_6.2.1.14",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:6.2.1.14",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_6.2.1.14.tsv",
+  "bytes": 347
+ },
+ {
+  "tag": "rhea_ec_2.4.1.17",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:2.4.1.17",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 8
+  },
+  "file": "rhea_ec_2.4.1.17.tsv",
+  "bytes": 349
+ },
+ {
+  "tag": "rhea_ec_4.1.1.17",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:4.1.1.17",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_4.1.1.17.tsv",
+  "bytes": 253
+ },
+ {
+  "tag": "rhea_uniprot_Q6GE10",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "uniprot:Q6GE10",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_uniprot_Q6GE10.tsv",
+  "bytes": 347
+ },
+ {
+  "tag": "rhea_chebi_30616_ATP",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:30616",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "file": "rhea_chebi_30616_ATP.tsv",
+  "bytes": 1381
+ },
+ {
+  "tag": "rhea_chebi_pair_pimelate_pimeloylCoA",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:CHEBI:76308 AND chebi:CHEBI:57393",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "error": "HTTP 500 after 4 tries for https://www.rhea-db.org/rhea?query=chebi%3ACHEBI%3A76308+AND+chebi%3ACHEBI%3A57393&columns=rhea-id%2Cequation%2Cchebi-id%2Cchebi%2Cec%2Cuniprot&format=tsv&limit=5"
+ },
+ {
+  "tag": "rhea_text_pimelate",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "pimelate",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "file": "rhea_text_pimelate.tsv",
+  "bytes": 503
+ },
+ {
+  "tag": "rhea_id_RHEA_29647",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "rhea:29647",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_id_RHEA_29647.tsv",
+  "bytes": 313
+ },
+ {
+  "tag": "rhea_cols_probe_all",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "rhea:29647",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot,status,direction,pubmed,reaction-xref(KEGG),reaction-xref(MetaCyc)",
+   "format": "tsv"
+  },
+  "file": "rhea_cols_probe_all.tsv",
+  "bytes": 379
+ },
+ {
+  "tag": "chebi_15422",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/15422/",
+  "params": null,
+  "file": "chebi_15422.json",
+  "bytes": 13797
+ },
+ {
+  "tag": "chebi_30616",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/30616/",
+  "params": null,
+  "file": "chebi_30616.json",
+  "bytes": 5726
+ },
+ {
+  "tag": "chebi_ontology_parents_30616",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/30616/",
+  "params": null,
+  "file": "chebi_ontology_parents_30616.json",
+  "bytes": 945
+ },
+ {
+  "tag": "chebi_ontology_children_15422",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/children/15422/",
+  "params": null,
+  "file": "chebi_ontology_children_15422.json",
+  "bytes": 2408
+ },
+ {
+  "tag": "ols4_term_30616",
+  "url": "https://www.ebi.ac.uk/ols4/api/ontologies/chebi/terms",
+  "params": {
+   "obo_id": "CHEBI:30616"
+  },
+  "file": "ols4_term_30616.json",
+  "bytes": 5093
+ },
+ {
+  "tag": "rhea_chebi_15422_neutralATP",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:15422",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 3
+  },
+  "file": "rhea_chebi_15422_neutralATP.tsv",
+  "bytes": 811
+ },
+ {
+  "tag": "rhea_chebi_prefixed_30616",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:CHEBI:30616",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 3
+  },
+  "error": "HTTP 500 after 4 tries for https://www.rhea-db.org/rhea?query=chebi%3ACHEBI%3A30616&columns=rhea-id%2Cequation%2Cchebi-id%2Cchebi%2Cec%2Cuniprot&format=tsv&limit=3"
+ },
+ {
+  "tag": "rhea_chebi_pair_nowrap",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:36165 AND chebi:57360",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "file": "rhea_chebi_pair_nowrap.tsv",
+  "bytes": 347
+ },
+ {
+  "tag": "rhea_chebi_pair_space",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:36165 chebi:57360",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "file": "rhea_chebi_pair_space.tsv",
+  "bytes": 347
+ },
+ {
+  "tag": "rhea_chebi_pair_neutral_pimelic_30531",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:30531 chebi:15504",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 5
+  },
+  "file": "rhea_chebi_pair_neutral_pimelic_30531.tsv",
+  "bytes": 347
+ },
+ {
+  "tag": "rhea_ec_2.8.1.6_biotin_synthase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:2.8.1.6",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_2.8.1.6_biotin_synthase.tsv",
+  "bytes": 605
+ },
+ {
+  "tag": "rhea_ec_6.3.4.5_ass1",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:6.3.4.5",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_6.3.4.5_ass1.tsv",
+  "bytes": 422
+ },
+ {
+  "tag": "rhea_ec_3.1.1.1_carboxylesterase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:3.1.1.1",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 6
+  },
+  "file": "rhea_ec_3.1.1.1_carboxylesterase.tsv",
+  "bytes": 286
+ },
+ {
+  "tag": "rhea_ec_1.14.14.1_cyp_generic",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:1.14.14.1",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv",
+   "limit": 6
+  },
+  "file": "rhea_ec_1.14.14.1_cyp_generic.tsv",
+  "bytes": 378
+ },
+ {
+  "tag": "rhea_ec_3.2.1.31_glucuronidase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:3.2.1.31",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_3.2.1.31_glucuronidase.tsv",
+  "bytes": 268
+ },
+ {
+  "tag": "rhea_ec_1.14.13.39_nos",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:1.14.13.39",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "tsv"
+  },
+  "file": "rhea_ec_1.14.13.39_nos.tsv",
+  "bytes": 389
+ },
+ {
+  "tag": "rhea_json_ec_4.1.1.17",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:4.1.1.17",
+   "columns": "rhea-id,equation,chebi-id,chebi,ec,uniprot",
+   "format": "json"
+  },
+  "file": "rhea_json_ec_4.1.1.17.json",
+  "bytes": 900
+ },
+ {
+  "tag": "chebi_parents_15422",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/15422/",
+  "params": null,
+  "file": "chebi_parents_15422.json",
+  "bytes": 1231
+ },
+ {
+  "tag": "chebi_parents_57299_ATP3-",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/57299/",
+  "params": null,
+  "file": "chebi_parents_57299_ATP3-.json",
+  "bytes": 1382
+ },
+ {
+  "tag": "ols4_chebi_30616_parents",
+  "url": "https://www.ebi.ac.uk/ols4/api/ontologies/chebi/terms/http%253A%252F%252Fpurl.obolibrary.org%252Fobo%252FCHEBI_30616/parents",
+  "params": null,
+  "file": "ols4_chebi_30616_parents.json",
+  "bytes": 5387
+ },
+ {
+  "tag": "ols4_exact_arginine",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "arginine",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_arginine.json",
+  "bytes": 2287
+ },
+ {
+  "tag": "rheaJ_ec_2.8.1.6",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:2.8.1.6",
+   "format": "json"
+  },
+  "file": "rheaJ_ec_2.8.1.6.json",
+  "bytes": 1941
+ },
+ {
+  "tag": "rheaJ_ec_3.1.1.1",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:3.1.1.1",
+   "format": "json"
+  },
+  "file": "rheaJ_ec_3.1.1.1.json",
+  "bytes": 1070
+ },
+ {
+  "tag": "rheaJ_ec_3.5.3.1_arginase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:3.5.3.1",
+   "format": "json"
+  },
+  "file": "rheaJ_ec_3.5.3.1_arginase.json",
+  "bytes": 890
+ },
+ {
+  "tag": "rheaJ_pair_30531_15504",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:30531 chebi:15504",
+   "format": "json"
+  },
+  "file": "rheaJ_pair_30531_15504.json",
+  "bytes": 1179
+ },
+ {
+  "tag": "rheaJ_chebi_30616_limit3",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "chebi:30616",
+   "format": "json",
+   "limit": 3
+  },
+  "file": "rheaJ_chebi_30616_limit3.json",
+  "bytes": 3952
+ },
+ {
+  "tag": "rheaJ_uniprot_P11509",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "uniprot:P11509",
+   "format": "json"
+  },
+  "file": "rheaJ_uniprot_P11509.json",
+  "bytes": 1553
+ },
+ {
+  "tag": "rheaJ_text_irinotecan",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "irinotecan",
+   "format": "json",
+   "limit": 5
+  },
+  "file": "rheaJ_text_irinotecan.json",
+  "bytes": 34
+ },
+ {
+  "tag": "rheaJ_id_14781",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "rhea:14781",
+   "format": "json"
+  },
+  "file": "rheaJ_id_14781.json",
+  "bytes": 1179
+ },
+ {
+  "tag": "chebi_30879",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/30879/",
+  "params": null,
+  "file": "chebi_30879.json",
+  "bytes": 16372
+ },
+ {
+  "tag": "chebi_33308",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/33308/",
+  "params": null,
+  "file": "chebi_33308.json",
+  "bytes": 196011
+ },
+ {
+  "tag": "chebi_132368",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/132368/",
+  "params": null,
+  "file": "chebi_132368.json",
+  "bytes": 1937
+ },
+ {
+  "tag": "chebi_142491",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/142491/",
+  "params": null,
+  "file": "chebi_142491.json",
+  "bytes": 1266
+ },
+ {
+  "tag": "chebi_36165",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/36165/",
+  "params": null,
+  "file": "chebi_36165.json",
+  "bytes": 3752
+ },
+ {
+  "tag": "chebi_16467",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/compound/16467/",
+  "params": null,
+  "file": "chebi_16467.json",
+  "bytes": 28802
+ },
+ {
+  "tag": "chebi_parents_36165",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/36165/",
+  "params": null,
+  "file": "chebi_parents_36165.json",
+  "bytes": 624
+ },
+ {
+  "tag": "chebi_parents_16467",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/16467/",
+  "params": null,
+  "file": "chebi_parents_16467.json",
+  "bytes": 2347
+ },
+ {
+  "tag": "chebi_parents_32682",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/32682/",
+  "params": null,
+  "file": "chebi_parents_32682.json",
+  "bytes": 1320
+ },
+ {
+  "tag": "chebi_parents_161315",
+  "url": "https://www.ebi.ac.uk/chebi/backend/api/public/ontology/parents/161315/",
+  "params": null,
+  "file": "chebi_parents_161315.json",
+  "bytes": 274
+ },
+ {
+  "tag": "ols4_exact_SN-38",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "SN-38",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_SN-38.json",
+  "bytes": 1390
+ },
+ {
+  "tag": "ols4_exact_ornithine",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "ornithine",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_ornithine.json",
+  "bytes": 1731
+ },
+ {
+  "tag": "ols4_exact_aspartate",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "aspartate",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_aspartate.json",
+  "bytes": 1507
+ },
+ {
+  "tag": "ols4_exact_7-keto-8-aminopelargonic_acid",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "7-keto-8-aminopelargonic acid",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_7-keto-8-aminopelargonic_acid.json",
+  "bytes": 402
+ },
+ {
+  "tag": "ols4_exact_glutamate",
+  "url": "https://www.ebi.ac.uk/ols4/api/search",
+  "params": {
+   "q": "glutamate",
+   "ontology": "chebi",
+   "exact": "true",
+   "queryFields": "label,synonym",
+   "fieldList": "obo_id,label,synonym",
+   "rows": 50
+  },
+  "file": "ols4_exact_glutamate.json",
+  "bytes": 2606
+ },
+ {
+  "tag": "rheaJ_text_spermidine_synthase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "spermidine synthase",
+   "format": "json"
+  },
+  "file": "rheaJ_text_spermidine_synthase.json",
+  "bytes": 11397
+ },
+ {
+  "tag": "rheaJ_text_putrescine_spermidine",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "putrescine spermidine",
+   "format": "json"
+  },
+  "file": "rheaJ_text_putrescine_spermidine.json",
+  "bytes": 5390
+ },
+ {
+  "tag": "rheaJ_text_ornithine_decarboxylase",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ornithine decarboxylase",
+   "format": "json"
+  },
+  "file": "rheaJ_text_ornithine_decarboxylase.json",
+  "bytes": 10844
+ },
+ {
+  "tag": "rheaJ_rhea_14782",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "rhea:14782",
+   "format": "json"
+  },
+  "file": "rheaJ_rhea_14782.json",
+  "bytes": 34
+ },
+ {
+  "tag": "rheaJ_rhea_14784",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "rhea:14784",
+   "format": "json"
+  },
+  "file": "rheaJ_rhea_14784.json",
+  "bytes": 34
+ },
+ {
+  "tag": "rheaJ_ec_3.5.3.1_noformat_limit",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:2.7.11.1",
+   "format": "json",
+   "limit": 3
+  },
+  "file": "rheaJ_ec_3.5.3.1_noformat_limit.json",
+  "bytes": 2183
+ },
+ {
+  "tag": "rheaJ_ec_2.7.11.1_nolimit",
+  "url": "https://www.rhea-db.org/rhea",
+  "params": {
+   "query": "ec:2.7.11.1",
+   "format": "json"
+  },
+  "file": "rheaJ_ec_2.7.11.1_nolimit.json",
+  "bytes": 2183
+ }
+]

@@ -1,0 +1,57 @@
+T2PW: C:\t\oq\OQ-40\src\t2pw\__init__.py
+.............................................................            [100%]
+61 passed in 0.68s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g5-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-40/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-40 --pin-verdict C:/t/vis-runs/logs/oq/oq40-g5.pin.json -q --basetemp=C:/t/bt/oq40-g5 tests/test_oq_40_rhea_anchoring.py tests/test_clean_model_fill_sources.py
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 89272 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 1.36 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  89232:python.exe
+descendants terminated  : 1  89232
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g5-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g5
+command                 : env PYTHONPATH=C:/t/oq/OQ-40/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq40-g5-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq40-g5-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-40/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-40 --pin-verdict C:/t/vis-runs/logs/oq/oq40-g5.pin.json -q --basetemp=C:/t/bt/oq40-g5 tests/test_oq_40_rhea_anchoring.py tests/test_clean_model_fill_sources.py
+cwd                     : C:\t\oq\OQ-40
+root PID / process group: 89812 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.93 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  89836:python.exe, 89852:python.exe, 89908:git.exe, 90072:git.exe, 89232:python.exe, 89272:python.exe
+descendants terminated  : 6  89232, 89272, 89836, 89852, 89908, 90072
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g5.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-g5  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

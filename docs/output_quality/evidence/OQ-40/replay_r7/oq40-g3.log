@@ -1,0 +1,82 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_memo\src\t2pw\__init__.py
+.....................................................F.                  [100%]
+================================== FAILURES ===================================
+_ test_a_gap_met_inside_a_remembered_match_is_a_gap_for_the_reaction_that_reuses_it _
+
+    def test_a_gap_met_inside_a_remembered_match_is_a_gap_for_the_reaction_that_reuses_it():
+        # The same two reactions, word for word. Reaction 1 judges the twin: the match of pimelic acid with 999002 needs the family of
+        # 999002, which needs 999777, which does not answer. Reaction 2 gets that match from the match memo (_Run._memo): neither
+        # _Chebi.family nor any ChEBI request is made again, so the count stored with the memoised match is the only way it learns of the gap.
+        # Without it reaction 2 anchors RHEA:14781 as "the only fitting record" on the twin's missing judgement, and adds ATP, CoA, AMP and
+        # diphosphate; with every answer present neither reaction is anchored (two records fit).
+        k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
+        full = _twice(biow())
+        _rep, why = _ran(full, {k: answer, **docs})
+        assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
+        gap = _twice(biow())
+        rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
+>       assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+E       AssertionError: [{'detail': 'ChEBI did not answer 2 look-up(s) while the candidates were judged', 'outcome': 'none', 'reaction': 'pime...tput: AMP', 'output: diphosphate'], 'outcome': 'anchored', 'reaction': 'the same step again', 'rhea_id': 'RHEA:14781'}]
+E       assert ['candidates_...mplete', None] == ['candidates_...s_incomplete']
+E         
+E         At index 1 diff: None != 'candidates_incomplete'
+E         Use -v to get more diff
+
+tests\test_oq_40_rhea_anchoring.py:939: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_40_rhea_anchoring.py::test_a_gap_met_inside_a_remembered_match_is_a_gap_for_the_reaction_that_reuses_it
+1 failed, 54 passed in 1.56s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g3-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_memo/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_memo --pin-verdict C:/t/vis-runs/logs/oq/oq40-g3.pin.json -q --basetemp=C:/t/bt/oq40-g3 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_memo
+root PID / process group: 53088 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 2.31 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  64816:python.exe
+descendants terminated  : 1  64816
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g3-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g3
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_memo/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq40-g3-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq40-g3-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_memo/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_memo --pin-verdict C:/t/vis-runs/logs/oq/oq40-g3.pin.json -q --basetemp=C:/t/bt/oq40-g3 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_memo
+root PID / process group: 65948 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.87 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  66108:python.exe, 54200:git.exe, 65852:python.exe, 55632:git.exe, 53088:python.exe, 64816:python.exe
+descendants terminated  : 6  53088, 54200, 55632, 64816, 65852, 66108
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-g3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1

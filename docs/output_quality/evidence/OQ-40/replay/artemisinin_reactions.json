@@ -1,0 +1,642 @@
+[
+ {
+  "name": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+  "biological_state": null,
+  "enzymes": [
+   "AaDHAADH(P26L)",
+   "AaDHAADH"
+  ],
+  "paper_inputs": [
+   "artemisinic acid"
+  ],
+  "paper_outputs": [
+   "dihydroartemisinic acid"
+  ],
+  "inputs_after": [
+   "artemisinic acid"
+  ],
+  "outputs_after": [
+   "dihydroartemisinic acid"
+  ],
+  "evidence": "mutant AaDHAADH (P26L) exhibited the highest catalytic activity toward AA",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "AaDHAADH-catalyzed conversion of DHAA to AA",
+  "biological_state": null,
+  "enzymes": [
+   "AaDHAADH"
+  ],
+  "paper_inputs": [
+   "dihydroartemisinic acid"
+  ],
+  "paper_outputs": [
+   "artemisinic acid"
+  ],
+  "inputs_after": [
+   "dihydroartemisinic acid"
+  ],
+  "outputs_after": [
+   "artemisinic acid"
+  ],
+  "evidence": "AaDHAADH catalyzes the bidirectional conversion between AA and DHAA",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "ADS-catalyzed conversion of FPP to AD",
+  "biological_state": null,
+  "enzymes": [
+   "ADS complex"
+  ],
+  "paper_inputs": [
+   "farnesyl diphosphate"
+  ],
+  "paper_outputs": [
+   "amorpha-4,11-diene"
+  ],
+  "inputs_after": [
+   "farnesyl diphosphate"
+  ],
+  "outputs_after": [
+   "amorpha-4,11-diene",
+   "diphosphate"
+  ],
+  "evidence": "FPP is first converted into amorpha-4,11-diene (AD) by amorpha-4,11-diene synthase (ADS)",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:18325",
+   "rhea_uri": "https://www.rhea-db.org/rhea/18325",
+   "ec": "4.2.3.24",
+   "equation": "(2E,6E)-farnesyl diphosphate = (+)-amorpha-4,11-diene + diphosphate",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:Q9AR04",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(2E,6E)-farnesyl diphosphate",
+     "chebi_id": "CHEBI:175763",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "farnesyl diphosphate",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(+)-amorpha-4,11-diene",
+     "chebi_id": "CHEBI:52026",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "amorpha-4,11-diene",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "diphosphate",
+     "chebi_id": "CHEBI:33019",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "diphosphate",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "CYP71AV1-catalyzed oxidation of AD to AOH",
+  "biological_state": null,
+  "enzymes": [
+   "CYP71AV1 complex"
+  ],
+  "paper_inputs": [
+   "amorpha-4,11-diene"
+  ],
+  "paper_outputs": [
+   "artemisinol"
+  ],
+  "inputs_after": [
+   "amorpha-4,11-diene"
+  ],
+  "outputs_after": [
+   "artemisinol"
+  ],
+  "evidence": "AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinol' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:32999",
+     "equation": "(+)-amorpha-4,11-diene + 3 reduced [NADPH--hemoprotein reductase] + 3 O2 = (+)-artemisinate + 3 oxidized [NADPH--hemoprotein reductase] + 4 H2O + 4 H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "AO oxidation to AA",
+  "biological_state": null,
+  "enzymes": [
+   "CYP71AV1 complex",
+   "ALDH1 complex"
+  ],
+  "paper_inputs": [
+   "artemisinic aldehyde"
+  ],
+  "paper_outputs": [
+   "artemisinic acid"
+  ],
+  "inputs_after": [
+   "artemisinic aldehyde",
+   "NADP+",
+   "H2O"
+  ],
+  "outputs_after": [
+   "artemisinic acid",
+   "NADPH",
+   "H+"
+  ],
+  "evidence": "aldehyde dehydrogenase (ALDH1) can catalyze the oxidation of AO or DHAO to produce AA and DHAA",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:60680",
+   "rhea_uri": "https://www.rhea-db.org/rhea/60680",
+   "ec": null,
+   "equation": "(+)-artemisinic aldehyde + NADP(+) + H2O = (+)-artemisinate + NADPH + 2 H(+)",
+   "orientation": "as_written",
+   "via": "uniprot",
+   "via_query": "uniprot:C5I9X1",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(+)-artemisinic aldehyde",
+     "chebi_id": "CHEBI:64688",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "artemisinic aldehyde",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NADP+",
+     "chebi_id": "CHEBI:58349",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "NADP+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H2O",
+     "chebi_id": "CHEBI:15377",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "H2O",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(+)-artemisinate",
+     "chebi_id": "CHEBI:64782",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_family",
+     "payload_name": "artemisinic acid",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "NADPH",
+     "chebi_id": "CHEBI:57783",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "NADPH",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 2,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "DBR2-catalyzed reduction of AO to DHAO",
+  "biological_state": null,
+  "enzymes": [
+   "DBR2 complex"
+  ],
+  "paper_inputs": [
+   "artemisinic aldehyde"
+  ],
+  "paper_outputs": [
+   "dihydroartemisinic aldehyde"
+  ],
+  "inputs_after": [
+   "artemisinic aldehyde",
+   "NADPH",
+   "H+"
+  ],
+  "outputs_after": [
+   "dihydroartemisinic aldehyde",
+   "NADP+"
+  ],
+  "evidence": "Artemisinic aldehyde Δ11(13) double bond reductase (DBR2) catalyzes the reduction of AO to dihydroartemisinic aldehyde (DHAO)",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:32883",
+   "rhea_uri": "https://www.rhea-db.org/rhea/32883",
+   "ec": "1.3.1.92",
+   "equation": "(11R)-dihydroartemisinic aldehyde + NADP(+) = (+)-artemisinic aldehyde + NADPH + H(+)",
+   "orientation": "reversed",
+   "via": "uniprot",
+   "via_query": "uniprot:C5H429",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(+)-artemisinic aldehyde",
+     "chebi_id": "CHEBI:64688",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "artemisinic aldehyde",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NADPH",
+     "chebi_id": "CHEBI:57783",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "NADPH",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(11R)-dihydroartemisinic aldehyde",
+     "chebi_id": "CHEBI:64691",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "dihydroartemisinic aldehyde",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "NADP+",
+     "chebi_id": "CHEBI:58349",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "NADP+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ },
+ {
+  "name": "ALDH1-catalyzed oxidation of DHAO to DHAA",
+  "biological_state": null,
+  "enzymes": [
+   "ALDH1 complex",
+   "AaDHAADH"
+  ],
+  "paper_inputs": [
+   "dihydroartemisinic aldehyde"
+  ],
+  "paper_outputs": [
+   "dihydroartemisinic acid"
+  ],
+  "inputs_after": [
+   "dihydroartemisinic aldehyde"
+  ],
+  "outputs_after": [
+   "dihydroartemisinic acid"
+  ],
+  "evidence": "aldehyde dehydrogenase (ALDH1) can catalyze the oxidation of AO or DHAO to produce AA and dihydroartemisinic acid (DHAA)",
+  "completion": {
+   "source": "none",
+   "reason": "several_fitting_records",
+   "detail": "2 Rhea records fit and none was chosen",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:60684",
+     "equation": "(11R)-dihydroartemisinic aldehyde + NADP(+) + H2O = (11R)-dihydroartemisinate + NADPH + 2 H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:60688",
+     "equation": "(11R)-dihydroartemisinic aldehyde + NAD(+) + H2O = (11R)-dihydroartemisinate + NADH + 2 H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ADH1-catalyzed oxidation of AOH to AO",
+  "biological_state": null,
+  "enzymes": [
+   "ADH1 complex",
+   "CYP71AV1 complex"
+  ],
+  "paper_inputs": [
+   "artemisinol"
+  ],
+  "paper_outputs": [
+   "artemisinic aldehyde"
+  ],
+  "inputs_after": [
+   "artemisinol"
+  ],
+  "outputs_after": [
+   "artemisinic aldehyde"
+  ],
+  "evidence": "AOH can further be oxidized to AO by alcohol dehydrogenase 1 (ADH1)",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'artemisinol' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:60712",
+     "equation": "(+)-artemisinic alcohol + NAD(+) = (+)-artemisinic aldehyde + NADH + H(+)",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:32999",
+     "equation": "(+)-amorpha-4,11-diene + 3 reduced [NADPH--hemoprotein reductase] + 3 O2 = (+)-artemisinate + 3 oxidized [NADPH--hemoprotein reductase] + 4 H2O + 4 H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "spontaneous oxidation of DHAA to ART",
+  "biological_state": null,
+  "enzymes": [],
+  "paper_inputs": [
+   "dihydroartemisinic acid"
+  ],
+  "paper_outputs": [
+   "artemisinin"
+  ],
+  "inputs_after": [
+   "dihydroartemisinic acid"
+  ],
+  "outputs_after": [
+   "artemisinin"
+  ],
+  "evidence": "DHAA can spontaneously oxidize to form ART",
+  "completion": {
+   "source": "none",
+   "reason": "no_candidate_record",
+   "detail": "Rhea has no record with these molecules",
+   "candidates": []
+  }
+ },
+ {
+  "name": "FPP synthase reaction",
+  "biological_state": null,
+  "enzymes": [
+   "FPS complex"
+  ],
+  "paper_inputs": [
+   "isopentenyl pyrophosphate",
+   "dimethylallyl pyrophosphate"
+  ],
+  "paper_outputs": [
+   "farnesyl diphosphate"
+  ],
+  "inputs_after": [
+   "isopentenyl pyrophosphate",
+   "dimethylallyl pyrophosphate"
+  ],
+  "outputs_after": [
+   "farnesyl diphosphate"
+  ],
+  "evidence": "FPP is generated from isopentenyl pyrophosphate (IPP) and its isomer 2-methylallyl pyrophosphate (DMAPP)",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'dimethylallyl pyrophosphate' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:19361",
+     "equation": "isopentenyl diphosphate + (2E)-geranyl diphosphate = (2E,6E)-farnesyl diphosphate + diphosphate",
+     "via": "uniprot"
+    },
+    {
+     "rhea_id": "RHEA:22408",
+     "equation": "isopentenyl diphosphate + dimethylallyl diphosphate = (2E)-geranyl diphosphate + diphosphate",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "CYP71AV1 reaction",
+  "biological_state": null,
+  "enzymes": [
+   "CYP71AV1 complex"
+  ],
+  "paper_inputs": [
+   "amorpha-4,11-diene"
+  ],
+  "paper_outputs": [
+   "artemisinic aldehyde"
+  ],
+  "inputs_after": [
+   "amorpha-4,11-diene"
+  ],
+  "outputs_after": [
+   "artemisinic aldehyde"
+  ],
+  "evidence": "CYP71AV1 (GeneBank ID: Q1PS23) were cloned from A. annua cDNA",
+  "completion": {
+   "source": "none",
+   "reason": "no_fitting_record",
+   "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinic aldehyde' is not a participant of the record",
+   "candidates": [
+    {
+     "rhea_id": "RHEA:32999",
+     "equation": "(+)-amorpha-4,11-diene + 3 reduced [NADPH--hemoprotein reductase] + 3 O2 = (+)-artemisinate + 3 oxidized [NADPH--hemoprotein reductase] + 4 H2O + 4 H(+)",
+     "via": "uniprot"
+    }
+   ]
+  }
+ },
+ {
+  "name": "ADH1 reaction",
+  "biological_state": null,
+  "enzymes": [
+   "ADH1 complex"
+  ],
+  "paper_inputs": [
+   "artemisinic aldehyde"
+  ],
+  "paper_outputs": [
+   "artemisinic alcohol"
+  ],
+  "inputs_after": [
+   "artemisinic aldehyde",
+   "NADH",
+   "H+"
+  ],
+  "outputs_after": [
+   "artemisinic alcohol",
+   "NAD+"
+  ],
+  "evidence": "ADH1 (GeneBank ID: JF910157.1) were cloned from A. annua cDNA",
+  "completion": {
+   "source": "rhea",
+   "rhea_id": "RHEA:60712",
+   "rhea_uri": "https://www.rhea-db.org/rhea/60712",
+   "ec": null,
+   "equation": "(+)-artemisinic alcohol + NAD(+) = (+)-artemisinic aldehyde + NADH + H(+)",
+   "orientation": "reversed",
+   "via": "uniprot",
+   "via_query": "uniprot:A0A2U1Q018",
+   "chosen_by": "only_fitting_record",
+   "retrieved": "2026-12-10",
+   "participants": [
+    {
+     "side": "input",
+     "name": "(+)-artemisinic aldehyde",
+     "chebi_id": "CHEBI:64688",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "artemisinic aldehyde",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "NADH",
+     "chebi_id": "CHEBI:57945",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "NADH",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "input",
+     "name": "H+",
+     "chebi_id": "CHEBI:15378",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": "currency_family",
+     "payload_name": "H+",
+     "added": true,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "(+)-artemisinic alcohol",
+     "chebi_id": "CHEBI:64783",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": true,
+     "matched_by": "chebi_id",
+     "payload_name": "artemisinic alcohol",
+     "added": false,
+     "placeholder": false
+    },
+    {
+     "side": "output",
+     "name": "NAD+",
+     "chebi_id": "CHEBI:57540",
+     "rhea_component": null,
+     "coefficient": 1,
+     "stated_by_paper": false,
+     "matched_by": null,
+     "payload_name": "NAD+",
+     "added": true,
+     "placeholder": false
+    }
+   ],
+   "paper_only": [],
+   "balance": "balanced"
+  }
+ }
+]

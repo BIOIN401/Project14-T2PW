@@ -1,0 +1,82 @@
+{
+ "id": 132368,
+ "chebi_accession": "CHEBI:132368",
+ "name": "glucuronate acceptor",
+ "stars": 3,
+ "definition": "Any organic molecular entity that acts as a glucuronate acceptor.",
+ "ascii_name": "glucuronate acceptor",
+ "names": {
+  "UNIPROT NAME": [
+   {
+    "name": "glucuronate acceptor",
+    "status": "C",
+    "type": "UNIPROT NAME",
+    "source": "UniProt",
+    "ascii_name": "glucuronate acceptor",
+    "adapted": false,
+    "language_code": "en"
+   }
+  ]
+ },
+ "chemical_data": {
+  "formula": "HR",
+  "charge": 0,
+  "mass": "1.008",
+  "monoisotopic_mass": "1.00783"
+ },
+ "modified_on": "2016-10-25T09:56:02Z",
+ "secondary_ids": [],
+ "default_structure": {
+  "id": 3070121,
+  "smiles": "*[H]",
+  "standard_inchi": "",
+  "standard_inchi_key": null,
+  "wurcs": null,
+  "is_r_group": true
+ },
+ "compound_origins": [],
+ "created_by": [
+  "Kristian Axelsen"
+ ],
+ "ontology_relations": {
+  "incoming_relations": [
+   {
+    "init_id": 149480,
+    "init_name": "alcohol glucuronate acceptor",
+    "relation_type": "is a",
+    "final_id": 132368,
+    "final_name": "glucuronate acceptor"
+   }
+  ],
+  "outgoing_relations": [
+   {
+    "init_id": 132368,
+    "init_name": "glucuronate acceptor",
+    "relation_type": "has functional parent",
+    "final_id": 24297,
+    "final_name": "glucuronate"
+   },
+   {
+    "init_id": 132368,
+    "init_name": "glucuronate acceptor",
+    "relation_type": "is a",
+    "final_id": 50860,
+    "final_name": "organic molecular entity"
+   }
+  ]
+ },
+ "database_accessions": {
+  "MANUAL_X_REF": [
+   {
+    "id": 973620,
+    "accession_number": "Non-Glucur-Glucuronoside-Acceptors",
+    "type": "MANUAL_X_REF",
+    "source_name": "MetaCyc",
+    "url": "https://bioregistry.io/metacyc.compound:Non-Glucur-Glucuronoside-Acceptors",
+    "prefix": "metacyc.compound"
+   }
+  ]
+ },
+ "roles_classification": null,
+ "is_released": true
+}

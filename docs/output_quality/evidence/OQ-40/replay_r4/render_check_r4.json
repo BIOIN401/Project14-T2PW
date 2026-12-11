@@ -1,0 +1,265 @@
+{
+ "biotin": {
+  "stage_seconds": 0.0,
+  "stage_report": {
+   "reactions": 9,
+   "anchored_specific": 1,
+   "anchored_generic": 1,
+   "not_anchored": {
+    "no_candidate_record": 3,
+    "no_fitting_record": 2,
+    "direction_not_evidenced": 2
+   },
+   "already_anchored": 0,
+   "unavailable": 0,
+   "participants_added": 6,
+   "compounds_added": 6,
+   "compounds_reused": 0,
+   "multi_candidate": 0,
+   "model_calls": 0,
+   "net": {
+    "requests": 0,
+    "cache_hits": 38,
+    "unanswered": 0,
+    "errors": 0,
+    "rhea_answers": 7,
+    "stopped": null
+   }
+  },
+  "before": {
+   "svg_bytes": 25422,
+   "pwml_bytes": 0,
+   "sbml": {
+    "errors": 0,
+    "species": 16,
+    "reactions": 13
+   },
+   "pwml_error": "GenerateError: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and "
+  },
+  "after": {
+   "svg_bytes": 29046,
+   "pwml_bytes": 0,
+   "sbml": {
+    "errors": 0,
+    "species": 22,
+    "reactions": 13
+   },
+   "pwml_error": "GenerateError: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and "
+  },
+  "compound_rows_added_by_stage": [
+   "5'-deoxyadenosine",
+   "AMP",
+   "ATP",
+   "CoA",
+   "L-methionine",
+   "diphosphate"
+  ],
+  "added_names_in_sbml": {
+   "5'-deoxyadenosine": true,
+   "AMP": true,
+   "ATP": true,
+   "CoA": true,
+   "L-methionine": true,
+   "diphosphate": true
+  },
+  "added_names_in_svg": {
+   "5'-deoxyadenosine": true,
+   "AMP": true,
+   "ATP": true,
+   "CoA": true,
+   "L-methionine": true,
+   "diphosphate": true
+  }
+ },
+ "irinotecan": {
+  "stage_seconds": 0.2,
+  "stage_report": {
+   "reactions": 8,
+   "anchored_specific": 0,
+   "anchored_generic": 0,
+   "not_anchored": {
+    "no_fitting_record": 8
+   },
+   "already_anchored": 0,
+   "unavailable": 0,
+   "participants_added": 0,
+   "compounds_added": 0,
+   "compounds_reused": 0,
+   "multi_candidate": 0,
+   "model_calls": 0,
+   "id_conflicts": 2,
+   "net": {
+    "requests": 0,
+    "cache_hits": 272,
+    "unanswered": 0,
+    "errors": 0,
+    "rhea_answers": 17,
+    "stopped": null
+   }
+  },
+  "before": {
+   "svg_bytes": 56842,
+   "pwml_bytes": 135887,
+   "sbml": {
+    "errors": 0,
+    "species": 23,
+    "reactions": 14
+   }
+  },
+  "after": {
+   "svg_bytes": 56842,
+   "pwml_bytes": 135887,
+   "sbml": {
+    "errors": 0,
+    "species": 23,
+    "reactions": 14
+   }
+  },
+  "compound_rows_added_by_stage": [],
+  "added_names_in_sbml": {},
+  "added_names_in_svg": {}
+ },
+ "urea_cycle": {
+  "stage_seconds": 0.1,
+  "stage_report": {
+   "reactions": 25,
+   "anchored_specific": 14,
+   "anchored_generic": 0,
+   "not_anchored": {
+    "no_fitting_record": 5,
+    "direction_not_evidenced": 4,
+    "no_main_participant_on_a_side": 1,
+    "several_fitting_records": 1
+   },
+   "already_anchored": 0,
+   "unavailable": 0,
+   "participants_added": 35,
+   "compounds_added": 6,
+   "compounds_reused": 29,
+   "multi_candidate": 1,
+   "model_calls": 0,
+   "model_skipped": 1,
+   "id_conflicts": 1,
+   "net": {
+    "requests": 0,
+    "cache_hits": 199,
+    "unanswered": 0,
+    "errors": 0,
+    "rhea_answers": 25,
+    "stopped": null
+   }
+  },
+  "before": {
+   "svg_bytes": 122624,
+   "pwml_bytes": 322623,
+   "sbml": {
+    "errors": 0,
+    "species": 75,
+    "reactions": 27
+   }
+  },
+  "after": {
+   "svg_bytes": 153489,
+   "pwml_bytes": 389091,
+   "sbml": {
+    "errors": 0,
+    "species": 97,
+    "reactions": 27
+   }
+  },
+  "compound_rows_added_by_stage": [
+   "CO2",
+   "H+",
+   "NADP+",
+   "O2",
+   "S-adenosyl 3-(methylsulfanyl)propylamine",
+   "S-methyl-5'-thioadenosine"
+  ],
+  "added_names_in_sbml": {
+   "CO2": true,
+   "H+": true,
+   "NADP+": true,
+   "O2": true,
+   "S-adenosyl 3-(methylsulfanyl)propylamine": true,
+   "S-methyl-5'-thioadenosine": true
+  },
+  "added_names_in_svg": {
+   "CO2": true,
+   "H+": true,
+   "NADP+": true,
+   "O2": true,
+   "S-adenosyl 3-(methylsulfanyl)propylamine": true,
+   "S-methyl-5'-thioadenosine": true
+  }
+ },
+ "artemisinin": {
+  "stage_seconds": 0.0,
+  "stage_report": {
+   "reactions": 12,
+   "anchored_specific": 3,
+   "anchored_generic": 0,
+   "not_anchored": {
+    "no_candidate_record": 3,
+    "no_fitting_record": 3,
+    "several_fitting_records": 1,
+    "direction_not_evidenced": 2
+   },
+   "already_anchored": 0,
+   "unavailable": 0,
+   "participants_added": 8,
+   "compounds_added": 5,
+   "compounds_reused": 3,
+   "multi_candidate": 1,
+   "model_calls": 0,
+   "model_skipped": 1,
+   "id_conflicts": 2,
+   "net": {
+    "requests": 0,
+    "cache_hits": 54,
+    "unanswered": 0,
+    "errors": 0,
+    "rhea_answers": 14,
+    "stopped": null
+   }
+  },
+  "before": {
+   "svg_bytes": 29783,
+   "pwml_bytes": 105408,
+   "sbml": {
+    "errors": 0,
+    "species": 19,
+    "reactions": 12
+   }
+  },
+  "after": {
+   "svg_bytes": 34130,
+   "pwml_bytes": 124928,
+   "sbml": {
+    "errors": 0,
+    "species": 24,
+    "reactions": 12
+   }
+  },
+  "compound_rows_added_by_stage": [
+   "H+",
+   "H2O",
+   "NADP+",
+   "NADPH",
+   "diphosphate"
+  ],
+  "added_names_in_sbml": {
+   "H+": true,
+   "H2O": true,
+   "NADP+": true,
+   "NADPH": true,
+   "diphosphate": true
+  },
+  "added_names_in_svg": {
+   "H+": true,
+   "H2O": true,
+   "NADP+": true,
+   "NADPH": true,
+   "diphosphate": true
+  }
+ }
+}
