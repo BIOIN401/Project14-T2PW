@@ -1112,6 +1112,7 @@ def make_pills(m, ent_lookup):
 
 def layout(m, style, tiers=1, order="flow"):
     """Returns canvas dict with regions, boxes, size. Mutates node x,y."""
+    ring, style = style == "ring", "cell" if style == "ring" else style  # OQ-61: the ring is a panel laid out after the cell style's preparation
     place_transports(m, style)
     # attach transporter pill nodes
     ent = m._ent
@@ -1142,6 +1143,8 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.layer = n.layer
     # reaction junction compartments / enzymes stay with their reaction compartment
     # collect region membership
+    if ring:
+        return layout_ring(m, order)
     if style == "spine":
         return layout_spine(m, tiers)
     if style == "bands":
@@ -2081,6 +2084,427 @@ def main_chain(m):
     return chain
 
 
+# --------------------------------------------------------------------------- closed loops (OQ-61)
+RING_MIN = 4       # a loop has at least this many steps (a transport is a step)
+RING_MAXLEN = 30   # longest loop looked for
+RING_BUDGET = 20000  # extension attempts per model; a pathway with more branching than that is left alone (no loop is reported)
+
+
+def find_loops(m):
+    """Closed loops of the main-molecule graph, longest first: [{"steps": [junction ...], "mols": [node ...]}]. A loop is a ring of at
+    least RING_MIN distinct steps in which each step's main product is the next step's main substrate and the last returns to the
+    first. ``mols[i]`` is that shared molecule between ``steps[i]`` and ``steps[i + 1]`` (the first of them in id order; a loop that
+    would need one molecule at two places is not a ring and is skipped). A side stub (cofactor copy) never links two steps, and a
+    step whose own product is its substrate (a cargo drawn the same on both sides) is no link. Data only: reads the model's edges,
+    changes nothing. Past RING_BUDGET attempts the search stops and returns the loops found so far (a graph that dense has no readable
+    ring)."""
+    ins, outs, users, J = defaultdict(dict), defaultdict(dict), defaultdict(set), {}
+    for n in m.nodes.values():
+        if n.kind == "junction":
+            J[n.id] = n
+    for e in m.edges:
+        if e.kind in ("sub", "xin") and not e.a.side and e.b.id in J:
+            ins[e.b.id][e.a.id] = e.a
+            users[e.a.id].add(e.b.id)
+        elif e.kind in ("prod", "xout") and not e.b.side and e.a.id in J:
+            outs[e.a.id][e.b.id] = e.b
+    link = {j: set(outs[j]) & set(ins[j]) for j in J}
+    ok = sorted((j for j in J if not link[j]), key=str)
+    nxt = {j: sorted({k for p in outs[j] for k in users[p] if k != j and not link[k]}, key=str) for j in ok}
+    idx = {j: i for i, j in enumerate(ok)}
+    found, budget = [], [RING_BUDGET]
+
+    def close(path):
+        used, mols = set(), []
+        for a, b in zip(path, path[1:] + path[:1]):
+            pick = [p for p in sorted(set(outs[a]) & set(ins[b]), key=str) if p not in used]
+            if not pick:
+                return
+            used.add(pick[0])
+            mols.append(outs[a][pick[0]])
+        found.append({"steps": [J[j] for j in path], "mols": mols})
+
+    def walk(s, path, seen):
+        for k in nxt[path[-1]]:
+            budget[0] -= 1
+            if budget[0] < 0:
+                return
+            if k == s:
+                if len(path) >= RING_MIN:
+                    close(path)
+            elif idx[k] > idx[s] and k not in seen and len(path) < RING_MAXLEN:
+                walk(s, path + [k], seen | {k})
+
+    for s in ok:
+        walk(s, [s], {s})
+        if budget[0] < 0:
+            break
+    found.sort(key=lambda L: (-len(L["steps"]), [str(j.id) for j in L["steps"]]))
+    return found
+
+
+def _cell_group(m, ck):
+    """The cell a compartment is drawn in (layout_cell's grouping): its cell type, else the pathway's one named cell type, else "cell"."""
+    c = m.comps[ck]
+    if c["role"] in ("extra", "auto"):
+        return "__" + c["role"]
+    named = {d["group"] for d in m.comps.values() if d["group"]}
+    return c["group"] or (next(iter(named)) if len(named) == 1 else "cell")
+
+
+def _place_key(m, ck):
+    """The box the cell style draws a compartment in: spellings of one place (cytoplasm / cytosol / intracellular) are one box."""
+    c = m.comps[ck]
+    f = display_family(c["name"], c["role"])
+    return (f, eff_group(m, c)) if f[0] in ("syn", "lane") else ck
+
+
+def ring_plan(m, loop):
+    """Can this loop be drawn as a ring? -> (plan, "") or (None, why). The ring has one place, or two: an organelle and the cell interior
+    of the same cell, side by side, the two transports that cross between them on the border (the loop leaves the organelle by one and
+    comes back by the other). Anything else (a third place, a loop that crosses more than twice, an outer membrane, an unplaced
+    molecule) is left to the ordinary layouts. plan: ``seq`` the ring's drawings in flow order (step, molecule, step ...); ``R`` / ``L``
+    the two arcs (right: the cell interior or the first half, flow runs down; left: the organelle, flow runs up) with ``tr`` the transport
+    on the top border and the one on the bottom border (None when the ring has one place), ``places`` the boxes' keys."""
+    steps, mols = loop["steps"], loop["mols"]
+    k = len(steps)
+    if any(x.comp not in m.comps for x in mols):
+        return None, "a molecule of the loop has no compartment"
+    reg = [_place_key(m, x.comp) for x in mols]
+    role = {rk: m.comps[x.comp]["role"] for rk, x in zip(reg, mols)}
+    if len(set(reg)) == 1:
+        if role[reg[0]] in ("extra", "auto", "membrane"):
+            return None, "the loop lies in a place the cell style draws as a strip or a membrane"
+        seq = [x for pair in zip(steps, mols) for x in pair]
+        return dict(seq=seq, R=seq[:k], L=seq[k:], tr=None, places=[reg[0]], loop=loop), ""
+    if len(set(reg)) != 2:
+        return None, "the loop crosses three or more places"
+    org = [rk for rk in role if role[rk] == "organelle"]
+    cyt = [rk for rk in role if role[rk] in ("cytosol", "cell")]
+    if len(org) != 1 or len(cyt) != 1:
+        return None, "the two places are not one organelle and one cell interior"
+    O, C = org[0], cyt[0]
+    ca = next(x.comp for x in mols if _place_key(m, x.comp) == O)
+    cb = next(x.comp for x in mols if _place_key(m, x.comp) == C)
+    if _cell_group(m, ca) != _cell_group(m, cb):
+        return None, "the two places belong to two cells"
+    changes = [i for i in range(k) if reg[i - 1] != reg[i]]  # step i lies between mols[i - 1] and mols[i]
+    if len(changes) != 2 or any(steps[i].jkind != "transport" for i in changes):
+        return None, "the loop does not cross between the places exactly twice, by a transport each"
+    a = next(i for i in changes if reg[i - 1] == O)  # leaves the organelle: the top border, flow runs clockwise
+    b = next(i for i in changes if i != a)
+    S, M = steps[a:] + steps[:a], mols[a:] + mols[:a]
+    j = (b - a) % k  # S[0] is the top transport, S[j] the bottom one
+    R, L = [], []
+    for i in range(k):
+        (R if i < j else L).append(M[i])
+        if 0 < i + 1 < k and i + 1 != j:
+            (R if i < j else L).append(S[i + 1])
+    return dict(seq=[x for pair in zip(S, M) for x in pair], R=R, L=L, tr=(S[0], S[j]), places=[O, C], loop=loop), ""
+
+
+def ring_pick(m):
+    """The ring a model can be drawn as: (plan, "") for its longest eligible loop, else (None, why)."""
+    why = "no closed loop of four steps or more"
+    for L in find_loops(m):
+        plan, w = ring_plan(m, L)
+        if plan:
+            return plan, ""
+        why = w
+    return None, why
+
+
+RING_GAP, RING_HOP, RING_VP = 60, 56, 96  # px: between two drawings of a row / from the border to the first one / between rows of an arc's side
+RING_SHAPES = ("wide", "tall")  # wide: an arc has a top row, a side and a bottom row; tall: an arc is one column of its drawings
+
+
+def _ring_split(n, shape):
+    """(drawings on the first row, on the side, on the last row) of an arc of n drawings."""
+    if shape == "tall" or n <= 2:
+        return 0, n, 0
+    s = 1 if n % 2 else 2
+    return (n - s) // 2, s, (n - s) // 2
+
+
+def ring_family(m, plan, nb):
+    """Ids of the drawings that belong to the ring's panel: every molecule and step placed in one of its boxes, a transport whose cargo
+    lies only in them, and the transporter pills of such a step."""
+    places, F = set(plan["places"]), set()
+    for n in m.nodes.values():
+        if n.kind != "junction":
+            if n.comp in m.comps and _place_key(m, n.comp) in places:
+                F.add(n.id)
+        elif n.jkind == "reaction":
+            if n.comp in m.comps and _place_key(m, n.comp) in places:
+                F.add(n.id)
+        else:
+            cargo = [z for z, e in nb[n.id] if e.kind in ("xin", "xout")]
+            if cargo and all(z.comp in m.comps and _place_key(m, z.comp) in places for z in cargo):
+                F.add(n.id)
+    for n in m.nodes.values():
+        if getattr(n, "attached", None) is not None and n.attached.id in F:
+            F.add(n.id)
+    return F
+
+
+RING_BIAS = 60  # px of preference for the upstream / downstream side of a step along the ring's flow
+_RING_CANDS = sorted(((1.3 * 16 * k + 22 * abs(t), k, t) for k in range(40) for t in range(-8, 9)), key=lambda c: (c[0], c[1], c[2]))
+
+
+def layout_ring(m, shape="wide"):
+    """OQ-61: a closed loop drawn as a ring. The ring is a panel: the cell box of the loop's cell, with the loop's one or two places as
+    boxes side by side and the loop's steps around a rounded rectangle, flow clockwise; the transports that cross between the two places
+    sit on the border between the boxes (top and bottom). What hangs off the loop (enzymes, side molecules, the other molecules of a step,
+    branch steps) is placed outward from its step; what has no link to the loop but lies in the same boxes goes in rows under it.
+    Everything else (other cells, other places) is laid out by the cell style below the panel. Needs ``place_transports`` / ``assign_layers``
+    to have run with the cell style. ValueError when the model has no ring it can draw."""
+    plan, why = ring_pick(m)
+    if plan is None:
+        raise ValueError("no ring: " + why)
+    nodes = list(m.nodes.values())
+    nb = defaultdict(list)
+    for e in m.edges:
+        if e.a is not e.b:
+            nb[e.a.id].append((e.b, e))
+            nb[e.b.id].append((e.a, e))
+    F = ring_family(m, plan, nb)
+    fam = [n for n in nodes if n.id in F]
+    for n in fam:  # a cofactor pair is drawn as one curved arrow only where the row layout gave the step slots; here each stub has its own line
+        n.pair = None if n.kind == "junction" else getattr(n, "pair", None)
+        n.pair_role = n.mate = None
+    two = plan["tr"] is not None
+    TA, TB = plan["tr"] if two else (None, None)
+    O = plan["places"][0] if two else None
+
+    def side_of(z):  # -1: the organelle's side of the border, +1: the cell interior's, 0: free
+        if not two or z.kind == "junction" and z.jkind == "transport" or z.comp not in m.comps:
+            return 0
+        return -1 if _place_key(m, z.comp) == O else 1
+
+    # ---- the ring: left arc flows up, right arc flows down, the border at x = 0, the top row at y = 0
+    vp = max(RING_VP, max(z.h for z in plan["seq"]) + 44)
+    need = 2 * vp
+    for arc in (plan["R"], plan["L"]):
+        f, s, l = _ring_split(len(arc), shape)
+        need = max(need, (s + 1) * vp if f or l else (s - 1) * vp)
+    H = need
+    g_top = (TA.w / 2 if two else 0) + (RING_HOP if two else RING_HOP / 2)
+    g_bot = (TB.w / 2 if two else 0) + (RING_HOP if two else RING_HOP / 2)
+    slot = {}  # id -> (x, y, outward ux, uy)
+
+    def arc_slots(arc, sigma, y_first, g_first, g_last):
+        f, s, l = _ring_split(len(arc), shape)
+        row_f, side, row_l = arc[:f], arc[f:f + s], arc[f + s:]
+        y_last = H - y_first
+        down = y_first < y_last
+        xs, x = [], g_first
+        for z in row_f:
+            xs.append(x + z.w / 2)
+            x += z.w + RING_GAP
+        ef = x - RING_GAP if row_f else 0
+        xl, x = [], g_last
+        for z in row_l[::-1]:
+            xl.append(x + z.w / 2)
+            x += z.w + RING_GAP
+        el = x - RING_GAP if row_l else 0
+        wmax = max((z.w for z in side), default=0)
+        xside = (max(ef, el) + RING_GAP + wmax / 2) if (row_f or row_l) else (max(g_first, g_last) + wmax / 2)
+        for z, x in zip(row_f, xs):
+            slot[z.id] = (sigma * x, y_first, 0, -1 if down else 1)
+        for z, x in zip(row_l[::-1], xl):
+            slot[z.id] = (sigma * x, y_last, 0, 1 if down else -1)
+        lo, hi = 0, H
+        if f or l:
+            ya = [lo + (i + 1) * (hi - lo) / (s + 1) for i in range(s)]
+        else:
+            ya = [lo + i * (hi - lo) / (s - 1) for i in range(s)] if s > 1 else [(lo + hi) / 2]
+        for z, y in zip(side, ya if down else ya[::-1]):
+            slot[z.id] = (sigma * xside, y, sigma, 0)
+
+    arc_slots(plan["R"], 1, 0, g_top, g_bot)
+    arc_slots(plan["L"], -1, H, g_bot, g_top)
+    if two:
+        slot[TA.id] = (0, 0, 0, -1)
+        slot[TB.id] = (0, H, 0, 1)
+    for z in plan["seq"] + ([TA, TB] if two else []):
+        z.x, z.y = slot[z.id][0], slot[z.id][1]
+    ring_ids = set(slot)
+    rects = [z.rect(0) for z in nodes if z.id in ring_ids]
+    # the inside of the ring is kept free
+    lefts = [z.x + z.w / 2 for z in plan["L"] if slot[z.id][2] == -1]
+    rights = [z.x - z.w / 2 for z in plan["R"] if slot[z.id][2] == 1]
+    xi0 = max(lefts) + 8 if lefts else -RING_HOP
+    xi1 = min(rights) - 8 if rights else RING_HOP
+    holes = [(xi0, 34, xi1, H - 34)] if xi0 < xi1 and H > 68 else []
+
+    # ---- what hangs off the ring, outward, nearest free spot (enzymes first, then side molecules, steps, molecules)
+    udir = {i: (slot[i][2], slot[i][3]) for i in slot}
+    rank = lambda z: 0 if z.kind in ("protein", "complex") else 1 if z.side else 2 if z.kind == "junction" else 3  # noqa: E731
+    gapz = {0: 30, 1: 22, 2: 56, 3: 56}
+    placed = set(ring_ids)
+
+    def box(z, x, y, pad=9):
+        return (x - z.w / 2 - pad, y - z.h / 2 - pad, x + z.w / 2 + pad, y + z.h / 2 + pad)
+
+    def free(z, x, y):
+        r = box(z, x, y)
+        if two:
+            sd = side_of(z)
+            if sd < 0 and x + z.w / 2 > -22 or sd > 0 and x - z.w / 2 < 22:
+                return False
+        return not any(r[0] < b[2] and b[0] < r[2] and r[1] < b[3] and b[1] < r[3] for b in rects + holes)
+
+    def spot(a, z, u, bias=0):  # bias -1: z feeds a, so it sits upstream along the flow; +1: a feeds z, downstream; 0: straight out
+        ext = lambda q: abs(u[0]) * q.w / 2 + abs(u[1]) * q.h / 2  # noqa: E731
+        d0 = ext(a) + gapz[rank(z)] + ext(z)
+        for _, kk, t in sorted(_RING_CANDS, key=lambda c: c[0] + (RING_BIAS if bias * c[2] < 0 else 0)):
+            d, tt = d0 + kk * 16, t * 22
+            x, y = a.x + u[0] * d - u[1] * tt, a.y + u[1] * d + u[0] * tt
+            if free(z, x, y):
+                return x, y
+        return None
+
+    queue = [z for z in plan["seq"]] + ([TA, TB] if two else [])
+    qi = 0
+    while qi < len(queue):
+        a = queue[qi]
+        qi += 1
+        bias = {}
+        for z, e in nb[a.id]:
+            bias.setdefault(z.id, 0 if e.kind in ("cat", "act", "inh", "assoc", "enz") else -1 if e.a is z else 1)
+        for z in sorted((z for z, e in nb[a.id] if z.id in F and z.id not in placed), key=lambda z: ((0, 2, 1, 1)[rank(z)], str(z.id))):
+            if z.id in placed:
+                continue
+            p = spot(a, z, udir[a.id], bias[z.id])
+            if p is None:
+                raise ValueError("no room next to " + str(a.label))
+            z.x, z.y = p
+            rects.append(z.rect(0))
+            placed.add(z.id)
+            udir[z.id] = udir[a.id]
+            queue.append(z)
+    # ---- what lies in the boxes but is joined to the loop by nothing in them: rows under the rest
+    islands, seen = [], set()
+    for z in sorted((z for z in fam if z.id not in placed), key=lambda z: (z.layer, str(z.id))):
+        if z.id in seen:
+            continue
+        cur, todo = [], [z]
+        seen.add(z.id)
+        while todo:
+            q = todo.pop()
+            cur.append(q)
+            for r_, e in nb[q.id]:
+                if r_.id in F and r_.id not in placed and r_.id not in seen:
+                    seen.add(r_.id)
+                    todo.append(r_)
+        cols = defaultdict(list)  # a small column layout of its own: the steps' columns left to right, one above another in a column
+        for q in cur:
+            cols[q.layer].append(q)
+        x, hei = 0.0, 0.0
+        for ly in sorted(cols):
+            col = sorted(cols[ly], key=lambda q: (rank(q), str(q.id)))
+            cw, y = max(q.w for q in col), 0.0
+            for q in col:
+                q.x, q.y = x + cw / 2, y + q.h / 2
+                y += q.h + 30
+            hei, x = max(hei, y - 30), x + cw + RING_GAP
+        sd = next((side_of(q) for q in cur if side_of(q)), 1)
+        islands.append((cur, x - RING_GAP, hei, sd if two else 1))
+    xmin = min([q.x - q.w / 2 for q in nodes if q.id in placed] or [0])
+    xmax = max([q.x + q.w / 2 for q in nodes if q.id in placed] or [0])
+    ytop = max([q.y + q.h / 2 for q in nodes if q.id in placed] or [H]) + 70
+    start = {-1: -30.0, 1: 30.0 if two else xmin}
+    cx, cy, ch = dict(start), {-1: ytop, 1: ytop}, {-1: 0.0, 1: 0.0}
+    for cur, wid, hei, sd in islands:
+        if sd < 0:  # the organelle's islands grow leftwards from the border
+            x0 = cx[sd] - wid
+            if x0 < xmin - 200 and cx[sd] != start[sd]:
+                cy[sd], ch[sd], cx[sd] = cy[sd] + ch[sd] + 50, 0.0, start[sd]
+                x0 = start[sd] - wid
+            cx[sd] = x0 - 50
+        else:
+            x0 = cx[sd]
+            if x0 + wid > xmax + 200 and x0 != start[sd]:
+                cy[sd], ch[sd], cx[sd] = cy[sd] + ch[sd] + 50, 0.0, start[sd]
+                x0 = start[sd]
+            cx[sd] = x0 + wid + 50
+        ch[sd] = max(ch[sd], hei)
+        for q in cur:
+            q.x, q.y = x0 + q.x, cy[sd] + q.y
+            placed.add(q.id)
+    # ---- the boxes, then the panel in the canvas
+    for z in fam:
+        z.x, z.y = math.floor(z.x / CELL) * CELL + CELL / 2, math.floor(z.y / CELL) * CELL + CELL / 2
+    x0, x1 = min(z.x - z.w / 2 for z in fam), max(z.x + z.w / 2 for z in fam)
+    y0, y1 = min(z.y - z.h / 2 for z in fam), max(z.y + z.h / 2 for z in fam)
+    top, bot = y0 - 40, y1 + 24  # room for a box's name above its drawings
+    regs = []
+    for pk in plan["places"]:
+        cks = [ck for ck in m.comps if m.comps[ck]["role"] not in ("extra", "auto", "membrane") and _place_key(m, ck) == pk
+               and any(n.comp == ck and n.id in F for n in nodes)]
+        c = m.comps[cks[0]]
+        r = Region(pk, c["name"], c["role"], c["group"] or "")
+        r.names = list(dict.fromkeys(m.comps[ck]["name"] for ck in cks))
+        r.owng = {m.comps[ck]["group"] for ck in cks} - {None}
+        r.note = c.get("note", "")
+        if len(r.names) > 1:
+            r.label = r.names[0] + " = " + ", ".join(r.names[1:])
+        r.nodes = [n for n in fam if n.comp in m.comps and _place_key(m, n.comp) == pk and not (n.kind == "junction" and n.jkind == "transport")]
+        r.y, r.h = top, bot - top
+        regs.append(r)
+    plan_regs = list(regs)
+    xl, xr = x0 - 28, x1 + 28
+    if two:  # the organelle left of the border (x = 0), the cell interior right of it: its band is drawn 10 px in from its x
+        xl, xr = min(xl, -28.0), max(xr, 28.0)
+        regs[0].x, regs[0].w = xl, -xl
+        regs[1].x, regs[1].w = -10.0, xr + 20.0
+        regs = [regs[1], regs[0]]  # the cell interior first: the organelle is drawn over it
+    elif regs[0].role == "organelle":
+        regs[0].x, regs[0].w = xl, xr - xl
+    else:
+        regs[0].x, regs[0].w = xl - 10, xr - xl + 20
+    cell = dict(x=xl - 24, y=top - 46, w=xr - xl + 48, h=(bot + 20) - (top - 46))
+    named = {g for rr in regs for g in rr.owng}
+    cell["name"] = next(iter(named)) if len(named) == 1 else "cell"
+    dx, dy = 30 - cell["x"], 24 - cell["y"]
+    for z in fam:
+        z.x += dx
+        z.y += dy
+    for r in regs:
+        r.x += dx
+        r.y += dy
+    cell["x"] += dx
+    cell["y"] += dy
+    Wp, Hp = cell["x"] + cell["w"] + 30, cell["y"] + cell["h"]
+    # ---- everything else: the cell style, below
+    rest = [n for n in nodes if n.id not in F]
+    m.regions, m.cell_boxes = list(regs), [cell]
+    W, H_ = Wp, Hp + 10
+    if rest:
+        sh = Model()
+        sh.comps, sh.nodes = m.comps, {n.id: n for n in rest}
+        sh.edges = [e for e in m.edges if e.a.id not in F and e.b.id not in F]
+        sh._ent = getattr(m, "_ent", {})
+        lay = layout_cell(sh)
+        off = Hp + 20 - 24
+        for n in rest:
+            n.y += off
+        for r in sh.regions:
+            r.y += off
+        for cb in sh.cell_boxes:
+            cb["y"] += off
+        W = max(Wp, lay["W"])
+        for r in sh.regions:
+            if r.role in ("extra", "auto"):
+                r.x, r.w = 0, W
+        m.regions += sh.regions
+        m.cell_boxes += sh.cell_boxes
+        H_ = lay["H"] + off
+    m.ring = dict(steps=[z.label for z in plan["seq"] if z.kind == "junction"], places=[r.label for r in plan_regs],
+                  shape=shape, family=len(F), rest=len(rest))
+    return dict(W=max(W, 400), H=H_, kind="ring", tiers=1, order=shape)
+
+
 # --------------------------------------------------------------------------- obstacles and ports
 def text_boxes(m, lay, style, nodes):
     """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
@@ -2105,7 +2529,7 @@ def text_boxes(m, lay, style, nodes):
                 ty = y0 + h / 2 - (len(L.text) - 1) * 8 + 4
                 for i, (t, _) in enumerate(L.text):
                     out.append((18, ty + i * 16 - 12, 18 + tw(t, True) + 4, ty + i * 16 + 4))
-    elif style == "cell":
+    elif style in ("cell", "ring"):
         for r in getattr(m, "regions", []):
             if r.kind == "iface":
                 if not r.label:
@@ -2459,7 +2883,7 @@ def draw_view(m, lay, vcls):
                                + (f'<line class="lanesep" x1="{gut}" x2="{W:.1f}" y1="{L.y:.1f}" y2="{L.y:.1f}"/>' if k else "")
                                + labels(L, L.y, L.h) + "</g>")
         out.append(f'<line class="gutline" x1="{gut}" x2="{gut}" y1="0" y2="{lay.get("Hc", H):.0f}"/>')
-    elif style == "cell":
+    elif style in ("cell", "ring"):
         for r in [x for x in m.regions if x.role in ("extra", "auto")]:
             out.append(f'<g class="band {r.role}"><rect class="bg" x="0" y="{r.y:.1f}" width="{r.w:.1f}" height="{r.h:.1f}" rx="0"/></g>')
         for cb in m.cell_boxes:
