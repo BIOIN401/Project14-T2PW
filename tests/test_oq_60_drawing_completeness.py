@@ -84,7 +84,7 @@ def test_1_coefficients_from_the_paper_and_from_the_record():
     assert "2 ATP" in node_texts(root)  # a side stub of its own step: the number is part of its label
     assert sorted(e.get("data-coef") for e in edges(root, "R1") if e.get("data-coef")) == ["2", "3", "4"]
     pills = [g for g in groups(root, "cpill") if g.get("data-pc") == "coef"]
-    assert sorted("".join(g.itertext()) for g in pills) == ["×3", "×4"]  # a main molecule: a pill on its line
+    assert sorted("".join(g.itertext()) for g in pills) == ["3×", "4×"]  # a main molecule: a pill on its line
     assert "number of molecules" in legend_text(root)
     ok(dm, svg)
     p2 = payload()  # a coefficient of 1 is nothing to say; a name that is no participant is listed, not drawn
@@ -140,11 +140,11 @@ def test_3_reversible_step_has_its_own_arrow_and_backward_is_not_it():
 def test_4_enzymes_single_protein_alternatives_and_mismatch():
     p = payload()
     r = rx(p)
-    r["enzymes"] = [{"entity": "EnzA", "entity_type": "protein", "role": "catalyst", "alternative_group": "g1"},
-                    {"entity": "EnzC", "entity_type": "protein", "role": "catalyst", "alternative_group": "g1"},
+    r["enzymes"] = [{"entity": "EnzA", "entity_type": "protein", "role": "catalyst", "alternative_group": 0},  # OQ-41 writes the group as an int index (0 is a group)
+                    {"entity": "EnzC", "entity_type": "protein", "role": "catalyst", "alternative_group": 0},
                     {"entity": "Solo complex", "entity_type": "protein_complex", "role": "catalyst"},
                     {"entity": "EnzB", "entity_type": "protein", "role": "catalyst"}]
-    r["flags"] = [{"flag": "enzyme_mismatch", "enzyme": "EnzB", "ec": "1.1.1.1", "anchor_ec": "2.7.1.1"}]
+    r["flags"] = [{"flag": "enzyme_mismatch", "enzyme": "EnzB", "enzyme_ec": "1.1.1.1", "anchor_ec": "2.7.1.1"}]
     dm, rep, svg, root = draw(p)
     r1 = dm["processes"]["reactions"][0]
     assert [e["entity_key"] for e in r1["enzymes"]] == ["prot_1", "prot_3", "pc_1"] and r1["enzyme_mismatch"][0]["name"] == "EnzB"
@@ -184,16 +184,29 @@ def test_5_transporter_on_its_step_and_inferred_transport_marked():
         {"name": "beta out", "cargo": "beta", "from_biological_state": "cyto state", "to_biological_state": "outside",
          "transporters": [{"entity": "TranP", "entity_type": "protein", "biological_state": "cyto state"}]},
         {"name": "gamma out", "cargo": "gamma", "from_biological_state": "cyto state", "to_biological_state": "outside",
-         "provenance": "inferred", "basis": "inferred: no transport stated in the paper"}]
+         # the real OQ-42 shape (final_payload_compartment_gaps._transport): the basis sits in ``inferred_transport``
+         "provenance": "inferred", "inferred_transport": {"kind": "compartment_gap", "basis": "made in cyto by R1, used in outside by R2, no transport stated"}}]
     dm, rep, svg, root = draw(p)
     cat = edges(root, "T1", "cat")
     assert len(cat) == 1 and cat[0].get("data-e") == "protein:prot_4"  # the transporter is drawn on its own transport step
     jns = {g.get("data-p"): g for g in groups(root, "jn") if g.get("data-k")}
     assert jns["T2"].get("data-prov") == "inferred" and not jns["T1"].get("data-prov")
     assert "prov-inferred" in cls(jns["T2"]) and "inferred: no transport stated in the paper" in legend_text(root)
+    assert "made in cyto by R1, used in outside by R2, no transport stated" in "".join(t.text or "" for t in jns["T2"] if t.tag == NS + "title")
     ok(dm, svg)
     assert "inferred: no transport" not in legend_text(draw(payload(processes=dict(payload()["processes"], transports=[{
         "name": "beta out", "cargo": "beta", "from_biological_state": "cyto state", "to_biological_state": "outside"}])))[3])
+
+
+def test_5b_transporter_the_paper_does_not_state_wears_the_actor_mark():
+    p = payload()
+    p["processes"]["transports"] = [{"name": "beta out", "cargo": "beta", "from_biological_state": "cyto state", "to_biological_state": "outside",
+                                     "transporters": [{"entity": "TranP", "entity_type": "protein", "biological_state": "cyto state", "provenance": "inferred"}]}]
+    dm, rep, svg, root = draw(p)
+    assert dm["processes"]["transports"][0]["transporters"][0]["provenance"] == "inferred"
+    assert [g.get("data-prov") for g in groups(root, "n") if g.get("data-ent") == "protein:prot_4"] == ["inferred"]
+    assert "actor the paper does not state" in legend_text(root)
+    ok(dm, svg)
 
 
 # 6. honest gaps ------------------------------------------------------------------------------------------------------------------
@@ -218,15 +231,73 @@ def test_6_not_completed_and_default_place_say_so():
 
 
 def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
+    # OQ-50 writes the basis on the drawing model, not on the payload: ``place_basis`` on a reaction, ``left_/right_place_basis`` on the
+    # elements of a transport. Built here the way its ``tag(sp)`` builds it (a drawing-model-level input); this branch never derives it.
     p = payload()
-    rx(p)["place_basis"] = "pathway"  # OQ-50 addition A: carried, never derived
-    p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state",
-                                        "place_basis": "stated"})
-    dm, rep, svg, root = draw(p)
+    p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state"})
+    p["processes"]["transports"] = [
+        {"name": "gamma out", "cargo": "gamma", "from_biological_state": "cyto state", "to_biological_state": "outside"},
+        {"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+    rx(p)["place_basis"] = "pathway"  # a payload row is not where the field lives: read by nobody
+    dm, rep = from_payload(p, "OQ-60 test")
+    assert not any(r.get("place_basis") for r in dm["processes"]["reactions"])
+    assert not any(g.get("data-pb") for g in groups(ET.fromstring(diagram.render_svg(dm)), "jn"))  # no basis anywhere: nothing marked
+    dm["processes"]["reactions"][0]["place_basis"] = "pathway"
+    dm["processes"]["reactions"][1]["place_basis"] = "stated"
+    t1, t2 = dm["processes"]["transports"]
+    t1["transport_elements"][0]["left_place_basis"] = "pathway"
+    t1["transport_elements"][0]["right_place_basis"] = "stated"
+    t2["transport_elements"][0]["left_place_basis"] = "not_stated"
+    svg = diagram.render_svg(dm, style="bands")
+    root = ET.fromstring(svg)
     jns = {g.get("data-p"): g for g in groups(root, "jn") if g.get("data-k")}
     assert jns["R1"].get("data-pb") == "pathway" and not jns["R2"].get("data-pb")
+    assert jns["T1"].get("data-pb") == "pathway" and jns["T2"].get("data-pb") == "not_stated"  # the molecule half is drawn too
     assert "the paper does not say where" in legend_text(root)
     ok(dm, svg)
+    bad = svg.replace('data-pb="not_stated"', "", 1)
+    assert any("place basis" in f for f in diagram.selfcheck(dm, bad)["failures"])
+
+
+def _added_delta(p):
+    rx(p).update(outputs=["beta", "delta"])
+    rx(p)["completion"] = {"source": "rhea", "rhea_id": "RHEA:12345", "participants": [
+        {"side": "output", "name": "delta", "slot": 1, "name_at_anchoring": "delta", "added": True, "chebi_id": "CHEBI:1"}]}
+
+
+def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database():
+    # citrulline-like case: ``delta`` is a Rhea-added product of R1 and also stated by the paper as a transport cargo. The node must not
+    # carry the whole-node "added" label; only R1's own product line does.
+    p = payload()
+    _added_delta(p)
+    p["processes"]["transports"] = [{"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+    dm, rep, svg, root = draw(p)
+    delta = [g for g in groups(root, "n") if g.get("data-ent") and "delta" in "".join(g.itertext())]
+    assert delta and not any(g.get("data-add") for g in delta)
+    assert any(e.get("data-add") for e in edges(root, "R1", "prod")) or any(e.get("data-add") for e in edges(root, "R1"))
+    ok(dm, svg)
+    # the same molecule with no other statement does get the label (the rule is "every line that ends here is an addition")
+    p2 = payload()
+    _added_delta(p2)
+    dm2, rep2, svg2, root2 = draw(p2)
+    assert any(g.get("data-add") for g in groups(root2, "n") if g.get("data-ent") and "delta" in "".join(g.itertext()))
+    # a drawing that marks the node while a stated transport ends there is a selfcheck failure
+    ent = delta[0].get("data-ent")
+    bad = svg.replace(f'data-ent="{ent}"', f'data-ent="{ent}" data-add="rhea"', 1)
+    assert bad != svg and any("states it" in f for f in diagram.selfcheck(dm, bad)["failures"])
+
+
+def test_9c_generate_carries_what_is_not_drawn_into_the_svg_metadata():
+    from t2pw.vision import generate as G
+    import json
+    import html as H
+    p = payload()
+    rx(p)["stated_stoichiometry"] = {"nobody": 2}  # a name that is no participant: listed, not drawn
+    out = G._drawing(p, "svg", {"pathway_name": "x"})
+    meta = json.loads(H.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', out, re.S).group(1)))
+    assert meta["stoichiometry_not_drawn"]
+    clean = json.loads(H.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', G._drawing(payload(), "svg", {"pathway_name": "x"}), re.S).group(1)))
+    assert "stoichiometry_not_drawn" not in clean and "enzymes_not_drawn" not in clean
 
 
 # 7. named, not placed -------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,84 @@
+== tree C:/t/oq/OQ-20
+HEAD 711a10e21dadc01e2e78489b42bb0f10eeceb11a
+STATUS_BEGIN
+STATUS_END
+== oq20
+
+tests\test_oq_20_output_rules.py:152: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_20_output_rules.py::test_unidentified_protein_and_its_step_survive_to_the_drawing_model_and_the_sbml
+FAILED tests/test_oq_20_output_rules.py::test_a_generated_wrapper_is_its_protein_and_unknown_never_appears
+2 failed, 3 passed in 1.47s
+EXIT_oq20=1
+== vision
+
+tests\test_vision_checks.py:207: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vision_checks.py::test_injected_catalyst_mismatch_is_flagged
+FAILED tests/test_vision_checks.py::test_sbgn_regulatory_arcs_are_compared_with_sbml
+2 failed, 454 passed, 1 skipped in 53.33s
+EXIT_vision=1
+== clean
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+...................s.................................................... [ 75%]
+.......................                                                  [100%]
+94 passed, 1 skipped in 4.92s
+EXIT_clean=0
+== norm
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+........................................................................ [ 71%]
+.............................                                            [100%]
+101 passed in 1.44s
+EXIT_norm=0
+== g-batch
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.49s
+EXIT_g-batch=0
+== g-c011
+tests\test_c011_freeze_seam_golden_equivalence.py:414: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_c011_freeze_seam_golden_equivalence.py::test_the_extracted_seam_reproduces_the_before_fixture_byte_for_byte
+FAILED tests/test_c011_freeze_seam_golden_equivalence.py::test_the_fixture_regenerates_byte_identically_from_the_base_blob
+FAILED tests/test_c011_freeze_seam_golden_equivalence.py::test_the_override_regenerates_and_absorbs_exactly_the_one_way_delta
+3 failed, 5 passed in 34.69s
+EXIT_g-c011=1
+== g-stage8
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.38s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-20\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 38.29s
+EXIT_g-quar=0
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-20-t1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-20/tests_chunks.sh C:/t/oq/OQ-20 OQ-20-t1
+cwd                     : C:\t\oq\OQ-20
+root PID / process group: 335780 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 148.95 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 54  361148:mkdir.exe, 365792:bash.exe, 366548:bash.exe, 367128:bash.exe, 367156:git.exe, 359724:python.exe, 360324:python.exe, 365804:bash.exe, 367896:bash.exe, 367952:python.exe, 367984:python.exe, 367604:git.exe, 358904:python.exe, 368616:python.exe, 361244:bash.exe, 366152:bash.exe, 366388:python.exe, 344244:python.exe, 355844:python.exe, 359944:tail.exe, 369616:bash.exe, 369640:bash.exe, 369660:python.exe, 355392:python.exe, 364756:bash.exe, 366000:python.exe, 363920:python.exe, 366936:python.exe, 368752:bash.exe, 369400:git.exe, 369860:python.exe, 369864:python.exe, 366728:python.exe, 369884:python.exe, 369716:python.exe, 370524:python.exe, 370484:python.exe, 370612:python.exe, 362044:python.exe, 369116:python.exe, 346868:python.exe, 368792:python.exe, 312348:python.exe, 370160:python.exe, 370152:python.exe, 370296:python.exe, 361328:bash.exe, 369712:python.exe, 370024:python.exe, 358308:tail.exe, 367524:python.exe, 368312:python.exe, 369068:bash.exe, 369552:bash.exe
+descendants terminated  : 54  312348, 344244, 346868, 355392, 355844, 358308, 358904, 359724, 359944, 360324, 361148, 361244, 361328, 362044, 363920, 364756, 365792, 365804, 366000, 366152, 366388, 366548, 366728, 366936, 367128, 367156, 367524, 367604, 367896, 367952, 367984, 368312, 368616, 368752, 368792, 369068, 369116, 369400, 369552, 369616, 369640, 369660, 369712, 369716, 369860, 369864, 369884, 370024, 370152, 370160, 370296, 370484, 370524, 370612
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-20-t1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-20  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

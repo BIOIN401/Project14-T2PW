@@ -1,0 +1,255 @@
+{
+ "tree": "C:/t/oq/OQ-20",
+ "slug": "biotin",
+ "sbml_omissions": 9,
+ "sbml_omission_list": [
+  "biological_state|cell membrane state|state_unreferenced_after_quarantine",
+  "compound|7-keto-8-aminopelargonic acid|row repeats the name of an earlier row of the same kind; the two rows are one entity (the first is kept)",
+  "compound|dethiobiotin|row repeats the name of an earlier row of the same kind; the two rows are one entity (the first is kept)",
+  "location|BioY|location_entity_removed",
+  "location|BirA|location_entity_removed",
+  "protein|acetyl-CoA carboxylase (Acc)|not_referenced_by_any_surviving_process",
+  "protein|pyruvate carboxylase (Pyc)|not_referenced_by_any_surviving_process",
+  "reaction|BioB (biotin synthase) reaction|duplicate_locked_reaction",
+  "reaction|BioW reaction|duplicate_locked_reaction"
+ ],
+ "legacy_removed": 20,
+ "legacy_list": [
+  "biological_state|cell membrane state|state_unreferenced_after_quarantine",
+  "entity|BioX|degree_zero_after_quarantine",
+  "entity|BioY|degree_zero_after_quarantine",
+  "entity|BirA|degree_zero_after_quarantine",
+  "entity|bioDABFWX operon|unreferenced_after_quarantine",
+  "location|BioX|location_entity_removed",
+  "location|BioY|location_entity_removed",
+  "location|BirA|location_entity_removed",
+  "process_claim|BioY|declared_role_is_not_a_transporter_claim",
+  "process_claim|BioY|declared_role_is_not_a_transporter_claim",
+  "process_claim|BioY|declared_role_is_not_a_transporter_claim",
+  "process_claim|BioY|declared_role_is_not_a_transporter_claim",
+  "protein|BioX|reaction_enzyme_protein_dropped_no_external_id",
+  "protein|BioX|reaction_enzyme_protein_dropped_no_external_id",
+  "protein|BioX|reaction_enzyme_protein_dropped_no_external_id",
+  "protein|BioX|reaction_enzyme_protein_dropped_no_external_id",
+  "protein|acetyl-CoA carboxylase (Acc)|not_referenced_by_any_surviving_process",
+  "protein|pyruvate carboxylase (Pyc)|not_referenced_by_any_surviving_process",
+  "reaction|BioB (biotin synthase) reaction|duplicate_locked_reaction",
+  "reaction|BioW reaction|duplicate_locked_reaction"
+ ],
+ "all_records_on_output_payload": 20,
+ "put_back_actors": {
+  "biox": [
+   "pimelic acid to pimeloyl-CoA (BioW)",
+   "pimelic acid to pimeloyl-CoA (BioW)"
+  ],
+  "bioy": [
+   "BioY-mediated biotin import",
+   "biotin import via BioY",
+   "BioY-mediated biotin uptake",
+   "BioY-mediated biotin transport"
+  ]
+ },
+ "hidden": [
+  {
+   "kind": "protein",
+   "name": "BioX",
+   "reason": "reaction_enzyme_protein_dropped_no_external_id",
+   "action": "dropped_from_reaction_actor_list",
+   "process": "pimelic acid to pimeloyl-CoA (BioW)",
+   "bucket": null,
+   "ptr": "/processes/reactions/0/modifiers/0",
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "protein",
+   "name": "BioX",
+   "reason": "reaction_enzyme_protein_dropped_no_external_id",
+   "action": "dropped_from_reaction_actor_list",
+   "process": "pimelic acid to pimeloyl-CoA (BioW)",
+   "bucket": null,
+   "ptr": "/processes/reactions/0/enzymes/0",
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "protein",
+   "name": "BioX",
+   "reason": "reaction_enzyme_protein_dropped_no_external_id",
+   "action": "dropped_from_reaction_actor_list",
+   "process": "BioW reaction",
+   "bucket": null,
+   "ptr": "/processes/reactions/6/modifiers/1",
+   "by": [
+    "back"
+   ]
+  },
+  {
+   "kind": "protein",
+   "name": "BioX",
+   "reason": "reaction_enzyme_protein_dropped_no_external_id",
+   "action": "dropped_from_reaction_actor_list",
+   "process": "BioW reaction",
+   "bucket": null,
+   "ptr": "/processes/reactions/6/enzymes/1",
+   "by": [
+    "back"
+   ]
+  },
+  {
+   "kind": "process_claim",
+   "name": "BioY",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "action": "quarantined_from_process_actors",
+   "process": null,
+   "bucket": null,
+   "ptr": "/processes/transports/0/transporters/0",
+   "step_in_kept": "BioY-mediated biotin import",
+   "step_in_final_mapped": "BioY-mediated biotin import",
+   "step_in_merged": "BioY-mediated biotin import",
+   "pass": null,
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "process_claim",
+   "name": "BioY",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "action": "quarantined_from_process_actors",
+   "process": null,
+   "bucket": null,
+   "ptr": "/processes/transports/1/transporters/0",
+   "step_in_kept": "biotin import via BioY",
+   "step_in_final_mapped": "biotin import via BioY",
+   "step_in_merged": "biotin import via BioY",
+   "pass": null,
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "process_claim",
+   "name": "BioY",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "action": "quarantined_from_process_actors",
+   "process": null,
+   "bucket": null,
+   "ptr": "/processes/transports/2/transporters/0",
+   "step_in_kept": "BioY-mediated biotin uptake",
+   "step_in_final_mapped": "BioY-mediated biotin uptake",
+   "step_in_merged": "BioY-mediated biotin uptake",
+   "pass": null,
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "process_claim",
+   "name": "BioY",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "action": "quarantined_from_process_actors",
+   "process": null,
+   "bucket": null,
+   "ptr": "/processes/transports/3/transporters/0",
+   "step_in_kept": "BioY-mediated biotin transport",
+   "step_in_final_mapped": "BioY-mediated biotin transport",
+   "step_in_merged": "BioY-mediated biotin transport",
+   "pass": null,
+   "by": [
+    "acts"
+   ]
+  },
+  {
+   "kind": "entity",
+   "name": "BioX",
+   "reason": "degree_zero_after_quarantine",
+   "action": null,
+   "process": null,
+   "bucket": "proteins",
+   "ptr": null,
+   "by": "written/placed"
+  },
+  {
+   "kind": "entity",
+   "name": "BioY",
+   "reason": "degree_zero_after_quarantine",
+   "action": null,
+   "process": null,
+   "bucket": "proteins",
+   "ptr": null,
+   "by": "written/placed"
+  },
+  {
+   "kind": "entity",
+   "name": "BirA",
+   "reason": "degree_zero_after_quarantine",
+   "action": null,
+   "process": null,
+   "bucket": "proteins",
+   "ptr": null,
+   "by": "written/placed"
+  },
+  {
+   "kind": "entity",
+   "name": "bioDABFWX operon",
+   "reason": "unreferenced_after_quarantine",
+   "action": null,
+   "process": null,
+   "bucket": "nucleic_acids",
+   "ptr": null,
+   "by": "written/placed"
+  },
+  {
+   "kind": "location",
+   "name": "BioX",
+   "reason": "location_entity_removed",
+   "action": null,
+   "process": null,
+   "bucket": "element_locations/protein_locations",
+   "ptr": null,
+   "by": "written/placed"
+  }
+ ],
+ "hidden_count": 13,
+ "process_claims": [
+  {
+   "actor": "BioY",
+   "ptr": "/processes/transports/0/transporters/0",
+   "action": "quarantined_from_process_actors",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "kept": "BioY-mediated biotin import",
+   "final_mapped": "BioY-mediated biotin import",
+   "merged": "BioY-mediated biotin import"
+  },
+  {
+   "actor": "BioY",
+   "ptr": "/processes/transports/1/transporters/0",
+   "action": "quarantined_from_process_actors",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "kept": "biotin import via BioY",
+   "final_mapped": "biotin import via BioY",
+   "merged": "biotin import via BioY"
+  },
+  {
+   "actor": "BioY",
+   "ptr": "/processes/transports/2/transporters/0",
+   "action": "quarantined_from_process_actors",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "kept": "BioY-mediated biotin uptake",
+   "final_mapped": "BioY-mediated biotin uptake",
+   "merged": "BioY-mediated biotin uptake"
+  },
+  {
+   "actor": "BioY",
+   "ptr": "/processes/transports/3/transporters/0",
+   "action": "quarantined_from_process_actors",
+   "reason": "declared_role_is_not_a_transporter_claim",
+   "kept": "BioY-mediated biotin transport",
+   "final_mapped": "BioY-mediated biotin transport",
+   "merged": "BioY-mediated biotin transport"
+  }
+ ]
+}
