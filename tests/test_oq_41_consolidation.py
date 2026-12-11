@@ -193,6 +193,28 @@ def test_item2_two_spellings_of_one_molecule_that_share_a_compound_row_are_the_s
     assert len(p["processes"]["reactions"]) == 1
 
 
+def test_item2_a_copy_that_states_reversible_and_one_that_says_nothing_are_one_reversible_step_but_true_against_false_is_not():
+    # final_payload_merge keys its duplicate signature on str(reversible), so these two survive it as two rows
+    p = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], ev="ENZ1 makes B from A"),
+                 rxn("A to B again", ["MolA"], ["MolB"], ["ENZ1"], ev="ENZ1 interconverts A and B", reversible=True, direction="<>")], proteins=[prot("ENZ1")])
+    before = copy.deepcopy(p)
+    rep = R.consolidate_reactions(p, ctx())
+    assert len(p["processes"]["reactions"]) == 1
+    r = p["processes"]["reactions"][0]
+    assert (r["reversible"], r["direction"]) == (True, "<>") and len(r["evidence_quotes"]) == 2  # the one step states what a copy states
+    accounted(before, p, rep)
+    q = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], reversible=False), rxn("A to B again", ["MolA"], ["MolB"], ["ENZ1"], reversible=True)], proteins=[prot("ENZ1")])
+    R.consolidate_reactions(q, ctx())
+    assert len(q["processes"]["reactions"]) == 2  # the paper says both things: not ours to pick one
+
+
+def test_the_pending_state_merge_report_lists_transports_too():
+    states = STATES + [state("far matrix", "mitochondrial matrix", "hepatocytes")]
+    p = payload([], transports=[tr("A import", frm="cytosol state", to="matrix state"), tr("A import b", frm="cytosol state", to="far matrix")], states=states)
+    rep = R.consolidate_reactions(p, ctx())
+    assert len(p["processes"]["transports"]) == 2 and any(x.get("kind") == "transport" and {x["a"], x["b"]} == {"A import", "A import b"} for x in rep["pending_state_merge"])
+
+
 # ---- item 3: enzymes of a merged step ------------------------------------------------------------------------------------------
 
 def test_item3_an_enzyme_no_copys_quote_names_is_taken_out_and_recorded():
@@ -423,18 +445,14 @@ def test_item8_not_stated_reversible_keeps_both_and_flags_both():
     assert rep["flagged"][0]["flag"] == "stated_in_both_directions"
 
 
-def test_item8_of_two_directions_only_the_one_no_quote_backs_goes():
+def test_item8_two_directions_stay_both_even_when_no_quote_backs_one_and_the_flag_says_which():
     checks = [{"kind": "reaction", "check": "evidence_names_no_participant"}]
     p = both(evidence_checks=checks)
     before = copy.deepcopy(p)
     rep = R.consolidate_reactions(p, ctx())
-    assert names(p) == ["A to B"]
-    assert rep["removed"][0]["reason"] == "stated_in_both_directions" and rep["removed"][0]["kept_instead"] == "A to B" and rep["removed"][0]["why"]
+    assert names(p) == ["A to B", "B to A"] and not rep["removed"] and not rep["merged"]  # the brief: both stay, flagged for review
+    assert [r["flags"][0].get("no_quote_backs_this_direction") for r in p["processes"]["reactions"]] == [None, "evidence_names_no_participant"]
     accounted(before, p, rep)
-    p = both(evidence_checks=checks)
-    p["processes"]["reactions"][0]["evidence_checks"] = copy.deepcopy(checks)  # no quote backs either: both stay, flagged
-    R.consolidate_reactions(p, ctx())
-    assert len(p["processes"]["reactions"]) == 2
 
 
 # ---- references ---------------------------------------------------------------------------------------------------------------------------
@@ -476,9 +494,9 @@ def test_references_to_a_removed_row_go_to_the_row_that_stands_for_it():
     p = refs(contra(), "B to C (variant)")  # a contradicting variant: its correct copy
     R.consolidate_reactions(p, ctx())
     assert where(p)["withheld"] == ["A to B + C (correct)"]
-    p = refs(both(evidence_checks=[{"kind": "reaction", "check": "evidence_names_no_participant"}]), "B to A")  # the direction that stayed
+    p = refs(both(), "B to A")  # both directions stay (item 8): a reference to either is left alone
     R.consolidate_reactions(p, ctx())
-    assert where(p)["withheld"] == ["A to B"]
+    assert [e["reaction"] for e in p["withheld_reaction_actors"]] == ["B to A"] and names(p) == ["A to B", "B to A"]
 
 
 def test_a_name_a_surviving_row_still_carries_is_not_rewritten():

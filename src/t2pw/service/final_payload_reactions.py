@@ -1164,7 +1164,6 @@ CONSOLIDATION_NAME = "reaction_consolidation"
 CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # OFF in code (PLAN 9: it changes the recorded-live-payload equivalence result); 1 / true / yes / on in the kit and server environment
 CONSOLIDATION_FIELD = "final_payload_consolidation"
 MERGED_REASON = "duplicate_locked_reaction"   # the reason ``final_payload_merge`` gives a duplicate folded into a kept row (KI-014: listed, not counted)
-DROP_UNEVIDENCED_REVERSE = True   # item 8: of two opposite directions, one with no quote behind its direction and one with, the first goes (an interpretation; see RESULT)
 _REVERSIBLE_WORDS = re.compile(r"reversib|bidirection|bi-direction|both directions|both ways|interconver|inter-conver|<\s*[-=]+\s*>|<=>|⇌|⇄|↔|⇋", re.I)
 
 
@@ -1269,8 +1268,11 @@ class _V:
         self.quotes = _quotes(rx)
         self.enz = [c.M._actor_name(a) for a in _as_list(rx.get("enzymes"))]
         self.enz_keys = {_nk(n) for n in self.enz if n}
-        self.bucket = (self.place, c.M_direction(rx.get("direction")), str(rx.get("reversible")), bool(rx.get("spontaneous")), c.out_of_scope(rx),
-                       bool(rx.get("enzymes") or rx.get("modifiers")))
+        d = c.M_direction(rx.get("direction"))
+        # reversibility the step itself states: True ("<>" or reversible), False (reversible: false), None (nothing). Two copies of one step
+        # are one step when they do not contradict each other here (final_payload_merge keys on the spelling and keeps them apart)
+        self.rev: Optional[bool] = True if (rx.get("reversible") is True or d == "<>") else (False if rx.get("reversible") is False else None)
+        self.bucket = (self.place, "<" if d == "<" else ">", bool(rx.get("spontaneous")), c.out_of_scope(rx), bool(rx.get("enzymes") or rx.get("modifiers")))
 
     @property
     def name(self) -> str:
@@ -1392,7 +1394,7 @@ class _Consol:
 
     def compat(self, a: _V, b: _V) -> Optional[str]:
         """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None."""
-        if a.bucket != b.bucket:
+        if a.bucket != b.bucket or (a.rev is not None and b.rev is not None and a.rev != b.rev):
             return None
         if a.anchor and b.anchor:
             if a.anchor[:2] != b.anchor[:2]:
@@ -1435,9 +1437,9 @@ class _Consol:
         extra = extra or {}
         if kept is not None:
             self.rename[str(original.get("name"))] = into
-        else:  # a reference to a removed step goes to the step that stands for it: its correct copy, the direction kept, or its parts
+        else:  # a reference to a removed step goes to the step that stands for it: its correct copy, or its parts
             parts = [str(n) for n in extra.get("parts") or []]
-            target = extra.get("correct_copy") or extra.get("kept_instead") or (parts[0] if parts else None)
+            target = extra.get("correct_copy") or (parts[0] if parts else None)
             if target:
                 self.rename[str(original.get("name"))] = str(target)
             if parts:
@@ -1503,6 +1505,8 @@ class _Consol:
             reason=f"{len(cl)} stated copies of one step written once (OQ-41 consolidation): " + "; ".join(group_names)[:300],
             review_required=False, sources=(LIN.LineageSource(source_id="paper", source_type="paper", locator="evidence quotes of the copies"),)))
         self.enzymes_of_merged(kept, cl)
+        if not opposite and any(v.rev for v in cl) and not kept.rev:  # a copy states it reversible: the one step states it
+            rx["reversible"], rx["direction"] = True, "<>"
         self.changes.append(1)
         return kept
 
@@ -1623,14 +1627,9 @@ class _Consol:
             kept.rx["reversible_basis"] = proof
             self.merged[-1]["reversible_basis"] = proof
             return
-        ua, ub = _unevidenced_direction(a.rx), _unevidenced_direction(b.rx)
-        if DROP_UNEVIDENCED_REVERSE and bool(ua) != bool(ub):
-            gone, kept = (a, b) if ua else (b, a)
-            self.retire(gone, None, "stated_in_both_directions", f"the paper does not state it reversible; this direction has no quote behind it ({_unevidenced_direction(gone.rx)}), "
-                        f"the other has", 8, {"kept_instead": kept.name})
-            return
-        for v, o in ((a, b), (b, a)):
-            _flag(v.rx, {"flag": "stated_in_both_directions", "other": o.name}, self.changes)
+        for v, o in ((a, b), (b, a)):  # both stay (the brief): a direction whose own quote does not back it is said so in the flag, for the reviewer
+            nq = _unevidenced_direction(v.rx)
+            _flag(v.rx, {"flag": "stated_in_both_directions", "other": o.name, **({"no_quote_backs_this_direction": nq} if nq else {})}, self.changes)
             _review(v.rx, f"stated_in_both_directions: also written the other way as '{o.name}'; the paper does not say it is reversible; both kept", self.changes)
         self.flagged.append({"item": 8, "reaction": a.name, "other": b.name, "flag": "stated_in_both_directions"})
 
@@ -1643,10 +1642,12 @@ class _Consol:
             for P in vs:
                 if P is L or id(P.rx) in self.drop or not self.places.compatible(P.place, L.place):
                     continue
+                if not self.covers(P.mi, L.mi):
+                    continue
                 for Q in vs:
                     if Q is L or Q is P or id(Q.rx) in self.drop or not self.places.compatible(Q.place, L.place) or Q.place != P.place:
                         continue
-                    if not (self.covers(P.mi, L.mi) and self.covers(Q.mo, L.mo)):
+                    if not self.covers(Q.mo, L.mo):
                         continue
                     mid = [x for x in P.mo if any(self.same(x, y) for y in Q.mi) and not any(self.same(x, z) for z in L.mi + L.mo)]
                     if not mid or any(self.same(x, y) for x in Q.mo for y in P.mi):  # a chain, not a cycle (arginine -> citrulline -> arginine + fumarate is no lump of arginine -> fumarate)
@@ -1826,7 +1827,7 @@ class _Consol:
 
     def rewrite_references(self) -> None:
         """Every reference to a row that is gone or renamed points at the row it became (the ``merge_states_and_duplicates`` pattern); a
-        removed step's references go to its correct copy, the direction that stayed, or (a lumped step) its parts."""
+        removed step's references go to its correct copy or (a lumped step) its parts."""
         p = self.payload
         self.alive = {r.get("name") for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop}
         order = p.get("reaction_order")
@@ -1883,6 +1884,15 @@ class _Consol:
                     if a.bucket == shadow.bucket and self.compat(a, shadow):
                         out.append({"a": a.name, "b": b.name, "state_a": a.rx.get("biological_state"), "state_b": b.rx.get("biological_state"),
                                     "why": "same step; the two states are one place only once the state merge (OQ-50) has run"})
+        ts = [t for t in self.procs.get("transports") or [] if isinstance(t, dict) and isinstance(t.get("cargo"), str) and t["cargo"].strip()]
+        for k, a in enumerate(ts):
+            ka = (self.places.key(a.get("from_biological_state")), self.places.key(a.get("to_biological_state")))
+            for b in ts[k + 1:]:
+                kb = (self.places.key(b.get("from_biological_state")), self.places.key(b.get("to_biological_state")))
+                if ka != kb and all(self.places.compatible(x, y) for x, y in zip(ka, kb)) and self.same(a["cargo"], b["cargo"]):
+                    out.append({"a": a.get("name"), "b": b.get("name"), "state_a": f"{a.get('from_biological_state')} -> {a.get('to_biological_state')}",
+                                "state_b": f"{b.get('from_biological_state')} -> {b.get('to_biological_state')}", "kind": "transport",
+                                "why": "same cargo and places; the states are one place only once the state merge (OQ-50) has run"})
         return out
 
     # -- the stage -----------------------------------------------------------------------------------------------------------
