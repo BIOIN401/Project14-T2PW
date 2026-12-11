@@ -591,3 +591,18 @@ def test_review2_residual_a_payload_step_naming_no_enzyme_in_no_contradicting_pl
     steps = [("s1", ["alpha"], ["beta"], "E1"), ("s2", ["alpha"], ["gamma"], "E2")]
     p, r = mini(mols, steps, [("one", ["alpha"], ["beta", "gamma"], None, None)])
     assert OC.score(p, r)["completion"]["wrongly_added"] == []  # genuinely ambiguous: it may be the lumped step of both (documented, not a defect)
+
+
+# ------------------------------------------------------------------------- layout_metrics.duplicate_names: a coefficient stub of a currency molecule
+
+def _dup_svg(*names):
+    return ('<svg xmlns="http://www.w3.org/2000/svg"><g class="view-core">%s</g></svg>'
+            % "".join('<g data-ent="compound:%s"><text>%s</text></g>' % (n.split()[-1].lower(), n) for n in names))
+
+
+def test_duplicate_names_counts_a_drawn_duplicate_but_not_a_coefficient_stub_of_a_currency_molecule():
+    from t2pw.vision.checks.layout_metrics import svg_layout_metrics as m
+    assert m(_dup_svg("L-arginine", "L-arginine"))["duplicate_names"] == 1  # a real duplicate
+    assert m(_dup_svg("NADPH", "NADPH"))["duplicate_names"] == 0  # currency: local copies on purpose
+    assert m(_dup_svg("3 NADPH", "3 NADPH"))["duplicate_names"] == 0  # the same copies drawn as a stub with a coefficient (urea iNOS step; 24 -> 20)
+    assert m(_dup_svg("2 L-arginine", "2 L-arginine"))["duplicate_names"] == 1  # a non-currency stub stays a duplicate
