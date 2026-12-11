@@ -228,12 +228,27 @@ def test_3_a_ring_that_crosses_or_runs_backward_more_than_the_best_drawing_is_no
 
 
 def test_3_an_ordinary_drawing_that_wins_is_byte_identical_to_the_one_without_the_ring_code(monkeypatch):
-    p = urea()  # a loop, but the matrix / cytosol bands draw it with no crossing at all: the ring loses the gate
+    p = cycle_with_branch()  # a loop in one place: the ring's corner arrow runs backward once, the cell drawing has none, so the ring loses the gate
     dm = model(p)[0]
+    rows = list(diagram.candidates(dm))
+    best = min((r for r in rows if r[0] != "ring"), key=lambda r: r[7])
+    assert best[6]["backward_products"] == 0 and not [r for r in rows if r[0] == "ring"]
     with_code = diagram.render_svg(dm)
     assert "data-style=\"ring\"" not in with_code
     _no_ring(monkeypatch)
     assert diagram.render_svg(dm) == with_code
+
+
+@pytest.mark.parametrize("branch", [True, False])
+def test_3_the_urea_cycle_is_drawn_as_a_ring_when_that_is_no_worse_and_scores_lower(branch):
+    dm = model(urea(branch=branch))[0]
+    rows = list(diagram.candidates(dm))
+    best = min((r for r in rows if r[0] != "ring"), key=lambda r: r[7])
+    chosen = diagram._draw(dm)
+    assert chosen[0] == "ring" and 'data-style="ring"' in chosen[1]
+    ring = min((r for r in rows if r[0] == "ring"), key=lambda r: r[7])
+    assert ring[6]["crossings"] <= best[6]["crossings"] and ring[6]["backward_products"] <= best[6]["backward_products"] and ring[7] < best[7]
+    assert ring[6]["crossings"] == 0 and diagram.selfcheck(dm, chosen[1])["ok"]
 
 
 def test_3_style_ring_without_a_loop_falls_back_to_the_ordinary_choice():

@@ -2247,7 +2247,7 @@ def ring_family(m, plan, nb):
     return F
 
 
-RING_BIAS = 60  # px of preference for the upstream / downstream side of a step along the ring's flow
+RING_BIAS = 150  # px of preference for the upstream / downstream side of a step along the ring's flow (60 left the urea's step 2 with one crossing)
 _RING_CANDS = sorted(((1.3 * 16 * k + 22 * abs(t), k, t) for k in range(40) for t in range(-8, 9)), key=lambda c: (c[0], c[1], c[2]))
 
 
