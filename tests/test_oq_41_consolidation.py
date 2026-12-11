@@ -470,7 +470,7 @@ def test_references_to_a_removed_row_go_to_the_row_that_stands_for_it():
 
 def test_a_name_a_surviving_row_still_carries_is_not_rewritten():
     p = chain()
-    p["processes"]["reactions"][1]["name"] = "A to C (lumped)"  # a part carries the lump's name: a reference to that name stays
+    p["processes"]["reactions"][2]["name"] = "A to C (lumped)"  # the SECOND part carries the lump's name (the first is what a single reference would go to)
     p["withheld_reaction_actors"] = [{"reaction": "A to C (lumped)", "entity": "X"}]
     R.consolidate_reactions(p, ctx())
     assert p["withheld_reaction_actors"][0]["reaction"] == "A to C (lumped)"
