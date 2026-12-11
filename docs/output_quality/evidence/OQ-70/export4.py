@@ -44,6 +44,11 @@ out = {}
 for slug, rd in RUNS.items():
     rdir = LEGS / rd
     fm = json.loads((R6 / slug / "payload_after.json").read_text(encoding="utf-8") if src == "r6" else (rdir / "final_mapped.json").read_text(encoding="utf-8"))
+    if os.environ.get("OQ70_ADD_TRANSPORTER"):  # the study payloads have no transporter before OQ-20: add one to the first transport of each
+        prots = [p["name"] for p in fm["entities"].get("proteins", []) if p.get("name")]
+        trs = fm["processes"].get("transports") or []
+        if prots and trs:
+            trs[0]["transporters"] = [{"entity": prots[0], "entity_type": "protein", "role": "transporter", "provenance": "extracted"}]
     if os.environ.get("OQ70_STAGES"):  # the kit's route: the output stages of this tree (OQ-20 and later) on the payload
         from t2pw.service.final_payload_stages import apply_output_stages
         ctx = {"offline": True}
