@@ -18,3 +18,5 @@ What the failure is on the memo and family mutants: reaction 1 is `candidates_in
 (`ATP`, `CoA`, `AMP`, `diphosphate` added) although the full answers give two fitting records (control inside each test: `several_fitting_records`
 for both reactions). On the mol mutant reaction 2 reads `no_fitting_record` instead of `candidates_incomplete`.
 Every log shows 0 surviving processes.
+
+Final focused run on the clean committed tree (`git status --porcelain` empty, HEAD `cf1747eb`, code `c68b5a0d`): `oq40-g5.log`, file + `tests/test_clean_model_fill_sources.py`, **61 passed**, 0 survivors.
