@@ -853,3 +853,103 @@ def test_enzymes_past_the_query_caps_are_judged_too():
     never_answered = _step_with_enzymes(*xs)
     R.anchor_reactions(never_answered, ctx(Fake(answers)))
     assert completion(never_answered)["reason"] == "candidates_incomplete"
+
+
+# ---- review 4: each of the three places that count a remembered gap again is needed on its own ------------------------------------
+# A look-up that went unanswered is counted every time an answer that depends on it is used (_Chebi.family, _Run.mol, _Run._memo). The
+# three lines are not redundant: each test below builds a gap that reaches the second reaction through ONE of them only, and fails when
+# only that line is removed (checked on three single-line mutants of the module).
+
+def _twice(p, label=None):
+    """A second reaction, the same step again; ``label`` replaces the stated substrate by another name of the same row."""
+    second = copy.deepcopy(p["processes"]["reactions"][0])
+    second["name"] = "the same step again"
+    if label:
+        second["inputs"] = [label if n == "pimelic acid" else n for n in second["inputs"]]
+    p["processes"]["reactions"].append(second)
+    return p
+
+
+def _reasons(p):
+    return [(r.get("completion") or {}).get("reason") for r in p["processes"]["reactions"]]
+
+
+class NoOls(Fake):
+    """The recorded answers, but the ChEBI look-up by name (OLS4) is never answered."""
+
+    def get_json(self, url, params=None):
+        if url == S.OLS4:
+            self.calls.append((url, params))
+            raise FetchError("OLS4 unanswered")
+        return super().get_json(url, params)
+
+
+def test_a_name_lookup_that_goes_unanswered_is_a_gap_for_every_reaction_that_reuses_the_molecule():
+    # "pimelic acid" has no ChEBI id on its row, so ChEBI is asked for it by name; OLS4 does not answer. Reaction 1 meets the gap in
+    # _Run.mol. Reaction 2 gets the molecule from the Mol memo: no ChEBI request is made again, so the remembered count (Mol.gap, added
+    # back in mol()) is the only way it learns that the molecule is unidentified. Without it reaction 2 reads "no_fitting_record", a
+    # settled answer about records that were never judged against a molecule nobody could identify.
+    p = _twice(biow())
+    row = p["entities"]["compounds"][0]
+    row.pop("chebi_id"), row.pop("mapped_ids")
+    rep = R.anchor_reactions(p, ctx(NoOls()))
+    assert _reasons(p) == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert rep["not_anchored"] == {"candidates_incomplete": 2} and rep["participants_added"] == 0
+
+
+def _rival_joined_to_the_substrate_through_one_entry():
+    """SYNTHETIC. The real RHEA:14781 plus a twin RHEA:99999 whose substrate is ChEBI 999002 (a copy of heptanedioate(2-) under another
+    id and name, with no synonyms). 999002 is the same molecule as pimelic acid (30531) only through ChEBI entry 999777 ("is conjugate
+    base of" 30531). Returns (the Rhea key, the Rhea answer, the three ChEBI answers by key, the key of 999777).
+    With 999777 answered the twin fits as well as the real record (two fitting records); with 999777 unanswered it cannot be joined to
+    pimelic acid, does not fit, and RHEA:14781 looks like the only fitting record."""
+    base = Fake()
+    k = _rk("uniprot:Q6GE10")
+    rec = base.map[k]["results"][0]
+    twin = copy.deepcopy(rec)
+    twin["id"] = "99999"
+    old = 'data-molid="chebi:36165">heptanedioate<'
+    assert twin["htmlequation"].count(old) == 1
+    twin["htmlequation"] = twin["htmlequation"].replace(old, 'data-molid="chebi:999002">twin dioate<')
+    doc = copy.deepcopy(base.map[request_key("json", f"{S.CHEBI}36165/", None)])
+    doc.update(id=999002, chebi_accession="CHEBI:999002", name="twin dioate", ascii_name="twin dioate", names={})
+    doc["ontology_relations"] = {"outgoing_relations": [{"relation_type": "is conjugate base of", "init_id": 999002, "final_id": 999777}], "incoming_relations": []}
+    link = _doc(999777, "twin dioate(1-)", "C7H11O4", ("is conjugate base of", 30531))
+    docs = {request_key("json", f"{S.CHEBI}{d['id']}/", None): d for d in (doc, link)}
+    return k, {"count": 2, "results": [rec, twin]}, docs, request_key("json", f"{S.CHEBI}999777/", None)
+
+
+def _ran(p, extra):
+    rep = R.anchor_reactions(p, ctx(Fake(extra)))
+    return rep, _reasons(p)
+
+
+def test_a_gap_met_inside_a_remembered_match_is_a_gap_for_the_reaction_that_reuses_it():
+    # The same two reactions, word for word. Reaction 1 judges the twin: the match of pimelic acid with 999002 needs the family of
+    # 999002, which needs 999777, which does not answer. Reaction 2 gets that match from the match memo (_Run._memo): neither
+    # _Chebi.family nor any ChEBI request is made again, so the count stored with the memoised match is the only way it learns of the gap.
+    # Without it reaction 2 anchors RHEA:14781 as "the only fitting record" on the twin's missing judgement, and adds ATP, CoA, AMP and
+    # diphosphate; with every answer present neither reaction is anchored (two records fit).
+    k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
+    full = _twice(biow())
+    _rep, why = _ran(full, {k: answer, **docs})
+    assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
+    gap = _twice(biow())
+    rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
+    assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert rep["anchored_specific"] == 0 and rep["participants_added"] == 0 and len(gap["entities"]["compounds"]) == 2
+
+
+def test_a_gap_met_inside_a_remembered_family_is_a_gap_for_the_reaction_that_reuses_it():
+    # Reaction 2 states the same row under another name ("Pimelate"): its match is not in the match memo, so it is judged again, and
+    # that judgement asks for the family of 999002, which _Chebi remembers from reaction 1 together with the one look-up (999777) that
+    # did not answer. Only the count kept with the remembered family (_Chebi.family) tells reaction 2 about it. Without it reaction 2
+    # anchors RHEA:14781 on the twin's missing judgement; with the gap counted it is not anchored.
+    k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
+    full = _twice(biow(), "Pimelate")
+    _rep, why = _ran(full, {k: answer, **docs})
+    assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
+    gap = _twice(biow(), "Pimelate")
+    rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
+    assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert rep["anchored_specific"] == 0 and rep["participants_added"] == 0 and len(gap["entities"]["compounds"]) == 2
