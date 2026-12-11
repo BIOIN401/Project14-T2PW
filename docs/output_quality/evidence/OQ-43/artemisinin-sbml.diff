@@ -1,0 +1,18 @@
+11c11
+<         <p>Direction stated for 0 of 10 reactions and transports; stoichiometry stated for 0 of 25 participant references. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible="false" and flagged t2pw:directionStated=false.</p>
+---
+>         <p>Direction stated for 1 of 10 reactions and transports; stoichiometry stated for 0 of 25 participant references. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible="false" and flagged t2pw:directionStated=false.</p>
+43c43
+<         <t2pw:statedCounts reactions="10" directionStated="0" speciesReferences="25" stoichiometryStated="0"/>
+---
+>         <t2pw:statedCounts reactions="10" directionStated="1" speciesReferences="25" stoichiometryStated="0"/>
+731c731
+<       <reaction id="r_1" metaid="m_r_1" name="AaDHAADH(P26L)-catalyzed conversion of AA to DHAA" reversible="false" sboTerm="SBO:0000176">
+---
+>       <reaction id="r_1" metaid="m_r_1" name="AaDHAADH(P26L)-catalyzed conversion of AA to DHAA" reversible="true" sboTerm="SBO:0000176">
+742c742
+<             <t2pw:directionStated>false</t2pw:directionStated>
+---
+>             <t2pw:directionStated>true</t2pw:directionStated>
+745d744
+<             <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
