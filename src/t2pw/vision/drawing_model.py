@@ -683,6 +683,9 @@ class Resolved:
             else:
                 ends = self._ends(a, b)
             self.interactions.append({"left": a, "right": b, "left_place": ends[0], "right_place": ends[1]})
+            for rec, sp in ((a, ends[0]), (b, ends[1])):  # a later link ends on the node this one drew (one node per entity per place)
+                if sp.place is not None:
+                    self._draw(rec, sp)
             self.report["step_places"].append({"kind": "interaction", "index": iidx, "left": ends[0].name, "right": ends[1].name,
                                                "left_basis": ends[0].basis, "right_basis": ends[1].basis})
 

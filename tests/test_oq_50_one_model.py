@@ -303,3 +303,24 @@ def test_the_drawing_model_and_the_sbml_have_the_same_entities_places_and_names(
     drawn_names = sorted(e["name"] for rows in dm["entities"].values() for e in rows)
     assert drawn_names == sorted({n for n, _ in _species(root)})
     assert _drawn_places(dm) == {k: v for k, v in _sbml_places(root).items() if k in ("r1", "r2")}
+
+
+def test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per_place_in_both_outputs():
+    p = _payload(proteins=["P1", "P2", "P3"], locations=("cytosol", "nucleus"),
+                 states=[{"name": "nuc", "species": "Homo sapiens", "subcellular_location": "nucleus"},
+                         {"name": "cytosol", "species": "Homo sapiens", "subcellular_location": "cytosol"}],
+                 interactions=[{"name": "P1 binds P2", "left": "P1", "right": "P2", "type": "binds", "biological_state": "nuc"},
+                               {"name": "P1 binds P3", "left": "P1", "right": "P3", "type": "binds"}])
+    res = D.resolve_model(p)
+    assert [i["right_place"].name for i in res.interactions] == ["nucleus", "nucleus"]  # P3 takes the place of the end it is linked to
+    assert res.interactions[1]["right_place"].basis == L.SHARED
+    species = _species(_root(p))
+    assert sorted(species) == [("P1", "nucleus"), ("P2", "nucleus"), ("P3", "nucleus")]
+    assert sorted(e["name"] for e in _drawing(p)["entities"]["proteins"]) == ["P1", "P2", "P3"]
+
+
+def test_the_check_reads_spellings_of_one_place_as_one_place_as_the_sbml_merges_them():
+    from t2pw.vision.checks.output_checks import _place_key
+    assert _place_key("periplasmic leaflet of the inner membrane") == _place_key("periplasmic leaflet of inner membrane")
+    assert _place_key("cytosol") == _place_key("cytoplasm") != _place_key("nucleus")
+    assert _place_key("location not stated") == _place_key("unspecified location")

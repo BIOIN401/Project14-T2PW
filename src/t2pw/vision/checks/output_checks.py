@@ -147,8 +147,14 @@ def _verified(row: dict) -> bool:
 
 
 def _place_key(name: Any) -> str:
+    """The key of a place name: the renderer's own family key (order-free words without the stop words, known synonyms joined), the
+    one the SBML exporter merges compartment spellings by, so a place drawn under one spelling and written under another is one place."""
+    from t2pw.vision.diagram.render import display_family
     t = _c(name).casefold()
-    return UNKNOWN if t in _UNKNOWN_NAMES else _rk(t)
+    if t in _UNKNOWN_NAMES:
+        return UNKNOWN
+    fam = display_family(t, None)
+    return repr((fam[0], sorted(fam[1]) if isinstance(fam[1], frozenset) else fam[1])) if fam[1] else _rk(t)
 
 
 # --------------------------------------------------------------------------------------------- the model, read through dm
@@ -517,7 +523,20 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
     kept = kept or {}
     sf = sbml_facts(sbml)
     drawn = _drawn_entities(dm, kept)
+    # the SBML holds every step and link; the default view hides some on-step links the full view draws (and the reverse), so a step's
+    # parts are what either view draws of it
     dsteps, ssteps = _drawing_steps(geometry), _sbml_steps(sf, drawn)
+    if isinstance(geometry.get("full"), dict):
+        by = {(s["kind"], tuple(s["idx"])): s for s in dsteps}
+        for s in _drawing_steps(geometry["full"]):
+            k = (s["kind"], tuple(s["idx"]))
+            if k not in by:
+                by[k] = s
+                dsteps.append(s)
+                continue
+            for role, ps in s["parts"].items():
+                by[k]["parts"][role] |= ps
+            by[k]["names"].update(s["names"])
     covered = set()
     for st in dsteps:
         label = "%s (payload %s)" % (st["label"], ",".join(str(i) for i in st["idx"]))
@@ -571,9 +590,15 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
     for view in [geometry] + ([geometry["full"]] if "full" in geometry else []):  # the full view also draws molecules only a link names
         for n in view["nodes"]:
             ent = "%s:%s" % (n.get("et"), n.get("ent"))
-            if n["kind"] != "junction" and n.get("et") and n.get("comp") is not None and ent not in d_places and ent not in only_trn:
+            if n["kind"] != "junction" and n.get("et") and n.get("comp") is not None and ent not in only_trn:  # every node: a link's end is a second node of a step's molecule in another place
                 pk, pn = _node_place(view, n)
                 d_places[ent].setdefault(pk, pn)
+    # a species the SBML only uses as the transporter of a transport sits on the membrane, which the drawing places by style: it is not
+    # a place of the molecule when the molecule has a species for its other roles
+    other_use = {sid for r in sf["reactions"] for sid, _ in r["reactants"] + r["products"]}
+    other_use |= {sid for r in sf["reactions"] for sid, sbo in r["modifiers"] if not (r["kind"] == "transport" and sbo == "SBO:0000013")}
+    other_use |= {x for i in sf["interactions"] for x in (i["source_species"], i["target_species"])}
+    trn_only = {sid for r in sf["reactions"] if r["kind"] == "transport" for sid, sbo in r["modifiers"] if sbo == "SBO:0000013"} - other_use
     s_by_ent: Dict[str, List[dict]] = defaultdict(list)
     for s in sf["species"].values():
         ent = _species_entity(s["name"], s["kind"], drawn)
@@ -581,6 +606,10 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
             out.append(_f(C, "error", "species " + s["id"], "SBML species %r (%s) is no entity of the drawing" % (s["name"], s["comp"])))
         else:
             s_by_ent[ent].append(s)
+    for ent, ss in s_by_ent.items():
+        kept_ss = [s for s in ss if s["id"] not in trn_only]
+        if kept_ss and len(kept_ss) < len(ss):
+            s_by_ent[ent] = kept_ss
     for ent in sorted(set(d_places) | set(s_by_ent)):
         nm = (drawn.get(ent) or {}).get("name", ent)
         sp = sorted(s_by_ent.get(ent, []), key=lambda s: (s["comp"], s["name"]))

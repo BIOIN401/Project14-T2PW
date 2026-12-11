@@ -194,13 +194,13 @@ def test_drawing_vs_sbml_fails_when_a_reaction_sits_in_another_place():
 
 def test_drawing_vs_sbml_fails_when_a_drawn_molecule_is_two_species():
     p = base()
-    p["entities"]["compounds"][0]["synonyms"] = ["alfa"]  # a second spelling of the drawn row: a step in another file may use it
-    # OQ-50: the displayed name is the row's raw_name, so the second spelling is now a synonym (it used to be a raw_name that differed)
+    p["entities"]["compounds"][0]["raw_name"] = "alfa"  # a second spelling of the drawn row: a step in another file may use it
+    # OQ-50: the displayed name is the row's raw_name, so the SBML species is "alfa" and the clone carries the row's other spelling "alpha"
     w = World(p)
-    first = re.search(r'<species\b[^>]*name="alpha".*?</species>', w.sbml, re.S).group(0)
-    clone = first.replace('id="s_1_cytoplasm"', 'id="s_99_cytoplasm"').replace('metaid="m_s_1_cytoplasm"', 'metaid="m_s_99_cytoplasm"').replace('name="alpha"', 'name="alfa"')
+    first = re.search(r'<species\b[^>]*name="alfa".*?</species>', w.sbml, re.S).group(0)
+    clone = first.replace('id="s_1_cytoplasm"', 'id="s_99_cytoplasm"').replace('metaid="m_s_1_cytoplasm"', 'metaid="m_s_99_cytoplasm"').replace('name="alfa"', 'name="alpha"')
     found = errs(OC.drawing_vs_sbml(w.dm, w.kept, w.geometry, w.sbml.replace(first, first + "\n" + clone, 1)))
-    assert any(f["where"] == "molecule alpha" and "is 2 SBML species" in f["detail"] for f in found)
+    assert any(f["where"] == "molecule alfa" and "is 2 SBML species" in f["detail"] for f in found)
 
 
 def test_drawing_vs_sbml_fails_for_a_species_that_is_no_drawn_entity(good):
