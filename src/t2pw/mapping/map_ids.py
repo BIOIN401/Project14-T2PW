@@ -7419,7 +7419,8 @@ def _enforce_shipped_identity_names(
         report["identity_status"] = IDENTITY_UNRESOLVED
         meta["identity_status"] = IDENTITY_UNRESOLVED
         meta["name_gate"] = gate
-        meta["rejected_mapped_ids"] = removed
+        # OQ-19: merge, do not overwrite -- ids an earlier step refused (OQ-14 reject(), an OQ-16 fold) stay refused.
+        meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")), **removed}
         meta["chosen_rule"] = "novel_protein"
         meta["confidence"] = 0.0
         # One issue code for "this identifier does not name this entity",
@@ -7464,7 +7465,7 @@ def _enforce_shipped_identity_names(
     report["rejected"] = True
     report["removed_ids"] = removed
     meta["name_gate"] = gate
-    meta["rejected_mapped_ids"] = removed
+    meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")), **removed}  # OQ-19: merge, see above
     meta["chosen_rule"] = "novel_protein" if kind == "protein" else "novel_compound"
     meta["confidence"] = 0.0
     # A fresh dict: mapping_meta["resolution"] is the very object the resolver
@@ -13017,7 +13018,9 @@ def map_payload(
         if full_name:
             compound["mapping_meta"]["query"]["full_name"] = full_name
             compound["mapping_meta"]["full_name"] = full_name_note
-        else:
+        elif _safe_dict(compound["mapping_meta"].get("full_name")).get("decision") != "refused":
+            # OQ-19: a "refused" note on a row with no full name this pass is the one OQ-16 carried from a folded
+            # abbreviation row; it is the only reason the row ships unmapped, so it stays. Any other note is popped.
             compound["mapping_meta"].pop("full_name", None)
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:
