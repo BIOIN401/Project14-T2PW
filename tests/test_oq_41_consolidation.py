@@ -439,6 +439,14 @@ def test_item5b_a_variant_that_contradicts_its_enzymes_own_rhea_record_is_remove
         accounted(before, p, rep)
 
 
+def test_the_anchoring_that_runs_again_after_a_change_is_in_the_report(monkeypatch):
+    monkeypatch.setenv(R.SWITCH, "1")
+    rep = R.consolidate_reactions(enzyme_record_payload(), ctx(fetcher=_Fake()))
+    assert rep["rounds"] >= 2 and rep["anchoring_rounds"] and all("participants_added" in r for r in rep["anchoring_rounds"])
+    rep = R.consolidate_reactions(two_anchored(), ctx())  # anchoring off: nothing to run again, no entry
+    assert "anchoring_rounds" not in rep
+
+
 def test_item5b_without_a_correct_copy_the_variant_stays_flagged(monkeypatch):
     monkeypatch.setenv(R.SWITCH, "1")
     p = enzyme_record_payload()
@@ -460,11 +468,12 @@ def test_item7_transports_with_the_same_cargo_and_places_are_one_with_the_union_
                                 tr("A export", frm="matrix state", to="cytosol state")])
     rep = R.consolidate_reactions(p, ctx())
     ts = p["processes"]["transports"]
-    assert [t["name"] for t in ts] == ["A import by T2", "B import", "A export"] or [t["name"] for t in ts] == ["A import", "B import", "A export"]
+    assert [t["name"] for t in ts] == ["A import", "B import", "A export"]  # the name of the copy whose states the kept row has (not "A import by T2", written for cytosolic state)
+    assert (ts[0]["from_biological_state"], ts[0]["to_biological_state"]) == ("cytosol state", "matrix state")
     assert sorted(x["entity"] for x in ts[0]["transporters"]) == ["T1", "T2"]
     assert len(ts[0]["elements_with_states"]) == 3 and [q["quote"] for q in ts[0]["evidence_quotes"]] == ["quote of A import", "quote of A import by T2"]
     assert rep["transports_merged"][0]["reason"] == "same cargo, from-place and to-place" and rep["transports_merged"][0]["original"]["cargo"] == "MolA"
-    assert p[R.CONSOLIDATION_FIELD]["transports_merged"][0]["transport"] in ("A import", "A import by T2")
+    assert p[R.CONSOLIDATION_FIELD]["transports_merged"][0]["transport"] == "A import by T2"
 
 
 def test_item7_a_transport_out_of_a_placeholder_and_one_out_of_a_whole_cell_state_are_one():
@@ -544,6 +553,15 @@ def test_every_reference_to_a_merged_row_follows_the_kept_row_and_the_compartmen
     assert kept == "ENZ1 reaction (long specific name for A to B)"
     w = where(p)
     assert w["withheld"] == w["proteins"] == w["merge"] == w["quarantine"] == [kept, kept] and w["compartments"] == [kept] and w["via"] == [kept]
+
+
+def test_a_via_list_of_an_evidence_check_follows_the_renames_too():
+    """``final_payload_evidence.step_skips_intermediate`` writes ``via`` as a list of step names."""
+    p = refs(two_anchored(), "A to B", "ENZ1 reaction (long specific name for A to B)")
+    p["processes"]["reactions"][0]["evidence_checks"][0]["via"] = ["A to B", "ENZ1 reaction (long specific name for A to B)", "other step"]
+    R.consolidate_reactions(p, ctx())
+    kept = p["processes"]["reactions"][0]["name"]
+    assert [c["via"] for r in p["processes"]["reactions"] for c in r.get("evidence_checks") or []] == [[kept, kept, "other step"]]
 
 
 def test_references_to_a_removed_row_go_to_the_row_that_stands_for_it():

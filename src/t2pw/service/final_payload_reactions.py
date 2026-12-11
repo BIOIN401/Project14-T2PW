@@ -1161,7 +1161,7 @@ def anchor_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = No
 # =====================================================================================================================================
 
 CONSOLIDATION_NAME = "reaction_consolidation"
-CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # OFF in code (PLAN 9: it changes the recorded-live-payload equivalence result); 1 / true / yes / on in the kit and server environment
+CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # OFF in code (PLAN 9: it changes the recorded-live-payload equivalence result); 1 / true / yes / on: the kit (oqkit/oq_run.py) and the server environment must set it, neither does yet
 CONSOLIDATION_FIELD = "final_payload_consolidation"
 MERGED_REASON = "duplicate_locked_reaction"   # the reason ``final_payload_merge`` gives a duplicate folded into a kept row (KI-014: listed, not counted)
 _REVERSIBLE_WORDS = re.compile(r"reversib|bidirection|bi-direction|both directions|both ways|interconver|inter-conver|<\s*[-=]+\s*>|<=>|⇌|⇄|↔|⇋", re.I)
@@ -1816,7 +1816,8 @@ class _Consol:
             kept_i, kept = min(g, key=lambda x: (-len(x[1].get("transporters") or []), x[0]))
             _keep_paper_label(kept)
             words = [kept["cargo"]]
-            best = max(g, key=lambda x: (sum(1 for w in words if _nk(w) in _nk(x[1].get("name"))), len(_nk(x[1].get("name"))), -x[0]))
+            same_states = lambda x: (x[1].get("from_biological_state"), x[1].get("to_biological_state")) == (kept.get("from_biological_state"), kept.get("to_biological_state"))
+            best = max(g, key=lambda x: (same_states(x), sum(1 for w in words if _nk(w) in _nk(x[1].get("name"))), len(_nk(x[1].get("name"))), -x[0]))  # a name that tells the kept row's own states
             new_name = best[1].get("name") or kept.get("name")
             quotes = list(kept.get("evidence_quotes") or [])
             for i, t in g:
@@ -1882,8 +1883,11 @@ class _Consol:
         for r in self.reactions:
             if isinstance(r, dict) and id(r) not in self.drop:
                 for c in r.get("evidence_checks") or []:
-                    if isinstance(c, dict) and isinstance(c.get("via"), str):
-                        c["via"] = self.final_name(c["via"])
+                    via = c.get("via") if isinstance(c, dict) else None
+                    if isinstance(via, str):
+                        c["via"] = self.final_name(via)
+                    elif isinstance(via, list):  # the producer (step_skips_intermediate) writes a list of step names
+                        c["via"] = [self.final_name(x) if isinstance(x, str) else x for x in via]
         for q in p.get("quarantined_locked_reactions") or []:
             mi = q.get("merged_into") if isinstance(q, dict) else None
             if isinstance(mi, dict) and isinstance(mi.get("reaction_name"), str):
@@ -1958,7 +1962,7 @@ class _Consol:
 def consolidate_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The stage. Changes ``payload`` in place; returns the report. Never raises: a failure restores the payload. Idempotent: a payload
     it has consolidated is returned unchanged (and without a record). OFF in code: it does nothing unless ``T2PW_CONSOLIDATION`` is 1 / true /
-    yes / on (the kit and the server environment set it; PLAN 9, section 10 of the OQ-41 RESULT)."""
+    yes / on (the kit and the server environment must set it, neither does yet; PLAN 9, section 3 of the OQ-41 RESULT)."""
     if not consolidation_enabled():
         return {"skipped": "switch_off", "switch": CONSOLIDATION_SWITCH}
     ctx = ctx if isinstance(ctx, dict) else {}
@@ -1986,7 +1990,8 @@ def consolidate_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
             changed = True
             if not anchoring_enabled():
                 break
-            anchor_reactions(payload, ctx)
+            rr = anchor_reactions(payload, ctx)
+            report.setdefault("anchoring_rounds", []).append({k: rr[k] for k in ("anchored_specific", "anchored_generic", "already_anchored", "participants_added", "compounds_added", "compounds_reused") if k in rr})
         report["reactions_after"], report["transports_after"] = len(procs.get("reactions") or []), len(procs.get("transports") or [])
         if changed:
             rec = payload.get(CONSOLIDATION_FIELD) if isinstance(payload.get(CONSOLIDATION_FIELD), dict) else {"schema": 1, "merged": [], "removed": [], "flagged": [],
