@@ -316,3 +316,40 @@ def test_the_sbml_does_not_list_a_put_back_row_as_omitted(tmp_path) -> None:
     kept = G._kept(view(build_big_payload(final, run_dir=tmp_path), DEFAULT), {})
     assert "BioX" in _names(kept, "proteins") and any(q.get("name") == "BioX" for q in kept["quarantined_proteins"])
     assert not [r for r in build_from_payload(kept, {}).removed if r.name == "BioX"]
+
+
+# ---------------------------------------------------------------- review 3 round
+
+def _omitted(payload: dict, run_dir=None) -> set:
+    from t2pw.clean_model.builder import build_from_payload
+    return {(r.kind, r.name) for r in build_from_payload(payload, {}, str(run_dir) if run_dir else None).removed}
+
+
+def test_an_actor_dropped_from_a_step_that_is_gone_stays_omitted_even_if_the_protein_is_written_elsewhere() -> None:
+    p = _payload()  # BioX is written, an enzyme of "A to B"
+    p["quarantined_proteins"] = [
+        {"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "a step that is gone", "reason": "reaction_enzyme_protein_dropped_no_external_id"},
+        {"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "A to B", "reason": "reaction_enzyme_protein_dropped_no_external_id"}]
+    p["quarantined_process_claims"] = [{"json_pointer": "/processes/reactions/1/enzymes/0", "actor": "BioX", "reason": "declared_role_is_not_a_transporter_claim"}]
+    got = _omitted(p)
+    assert ("protein", "BioX") in got  # the gone step's omission stays (one entry per record; the two others name steps BioX acts on, and are hidden)
+    p["quarantined_proteins"] = p["quarantined_proteins"][1:]
+    assert not [x for x in _omitted(p) if x[1] == "BioX" and x[0] == "protein"]  # put back on "A to B": not omitted
+    assert ("process_claim", "BioX") in _omitted(p)  # reactions/1 is "B to C", where BioX is no actor
+
+
+def test_a_removed_gene_is_not_hidden_by_a_protein_of_the_same_name(tmp_path) -> None:
+    p = _payload()
+    p["entities"]["proteins"].append({"name": "bioB", "class": "protein", "species": "Homo sapiens"})
+    (tmp_path / "removed_entity_report.json").write_text(json.dumps({"removed_entities": [
+        {"bucket": "nucleic_acids", "name": "bioB", "reason": "degree_zero_after_quarantine"},
+        {"bucket": "proteins", "name": "BioX", "reason": "degree_zero_after_quarantine"}]}), encoding="utf-8")
+    got = _omitted(p, tmp_path)
+    assert ("entity", "bioB") in got and ("entity", "BioX") not in got  # the gene stays; the protein BioX is written
+
+
+def test_an_actor_put_back_on_a_merged_step_hides_its_drop_from_the_step_merged_away() -> None:
+    p = _payload()
+    p["processes"]["reactions"][0]["enzymes"][0]["output_recovery"] = {"reason": "put back"}
+    p["quarantined_proteins"] = [{"name": "BioX", "action": "dropped_from_reaction_actor_list", "process": "BioW reaction", "reason": "r"}]
+    assert not [x for x in _omitted(p) if x[1] == "BioX"]

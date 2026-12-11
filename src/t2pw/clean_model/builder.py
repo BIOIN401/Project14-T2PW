@@ -222,17 +222,60 @@ def _mapping_records(model: CleanModel) -> None:
 
 
 def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str]) -> None:
-    # OQ-20: the output path puts rows back that the PWML freeze took out; an omission naming an entity this model writes is not true here
-    written = {_name(e.name).casefold().strip() for lst in (model.proteins, model.compounds, model.complexes, model.nucleic_acids) for e in lst or []}
+    # OQ-20: the output path puts rows back that the PWML freeze took out. An omission that the model written here contradicts is not
+    # listed: an actor drop only when that entity is an actor of the named step in the payload; an entity removal only when an entity of
+    # the same kind (protein or complex / compound / nucleic acid) of that name is written; a place only when that entity is placed.
+    cf = lambda s: str(s).casefold().strip()  # noqa: E731
+    grp = {"proteins": "protein", "protein_complexes": "protein", "compounds": "compound", "nucleic_acids": "nucleic_acid"}
+    written: Dict[str, set] = {}
+    for attr, g in (("proteins", "protein"), ("complexes", "protein"), ("compounds", "compound"), ("nucleic_acids", "nucleic_acid")):
+        for e in getattr(model, attr) or []:
+            written.setdefault(cf(_name(e.name)), set()).add(g)
+    placed = {cf(_name(p.entity)) for lst in (model.placements or {}).values() for p in lst or []}
+    procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
+    acts, back = set(), set()
+    for rows in procs.values():
+        for r in rows if isinstance(rows, list) else []:
+            for f in ("enzymes", "modifiers", "transporters"):
+                for a in (r.get(f) or []) if isinstance(r, dict) else []:
+                    n = a if isinstance(a, str) else next((a[k] for k in ("entity", "protein", "name") if isinstance(a, dict) and isinstance(a.get(k), str)), None)
+                    if n:
+                        acts.add((cf(r.get("name")), cf(n)))
+                        if isinstance(a, dict) and a.get("output_recovery"):
+                            back.add(cf(n))  # an actor the output path put back: its drop from a step merged away says the same thing
 
-    placed = {_name(p.entity).casefold().strip() for lst in (model.placements or {}).values() for p in lst or []}
+    def dropped_actors(kind, entry, name):  # [(step, actor)] an actor-drop record names, or None for any other record
+        if kind == "protein" and entry.get("action") == "dropped_from_reaction_actor_list":
+            return [(cf(entry.get("process")), cf(name))]
+        if kind == "process_claim":
+            m = re.match(r"/processes/(\w+)/(\d+)/", str(entry.get("json_pointer") or ""))
+            rows = procs.get(m.group(1)) if m else None
+            i = int(m.group(2)) if m else 0
+            step = rows[i].get("name") if isinstance(rows, list) and i < len(rows) and isinstance(rows[i], dict) else None
+            return [(cf(step), cf(entry.get("actor") or name))] if step else []
+        if kind == "reaction_actor":
+            return [(cf(entry.get("reaction")), cf(entry.get("actor") or name))]
+        det = entry.get("detail") if isinstance(entry.get("detail"), dict) else {}
+        if kind == "entity" and det.get("actor_removed_from"):
+            return [(cf(rm.get("process_name")), cf(name)) for rm in det["actor_removed_from"] if isinstance(rm, dict)]
+        return None
+
+    def hidden(kind, entry, name):
+        if not isinstance(name, str):
+            return False
+        pairs = dropped_actors(kind, entry, name)
+        if pairs is not None:
+            return bool(pairs) and all(p in acts or p[1] in back for p in pairs)
+        if kind == "location":
+            return cf(name) in written and cf(name) in placed
+        g = "protein" if kind == "protein" else grp.get(str(entry.get("bucket"))) if kind == "entity" else None
+        return g is not None and g in written.get(cf(name), set())
 
     def add(kind, entry, source):
         if isinstance(entry, dict):
             name = next((entry[k] for k in ("name", "entity", "reaction_name", "actor") if isinstance(entry.get(k), str)), None)
             reason = next((entry[k] for k in ("reason", "rule") if isinstance(entry.get(k), str)), None)
-            if isinstance(name, str) and name.casefold().strip() in written and (
-                    kind in ("protein", "entity", "reaction_actor", "process_claim") or (kind == "location" and name.casefold().strip() in placed)):
+            if hidden(kind, entry, name):
                 return
             model.removed.append(Removed(kind, name, reason, source, copy.deepcopy(entry)))
 
