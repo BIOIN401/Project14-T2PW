@@ -1,0 +1,157 @@
+{
+  "slug": "artemisinin",
+  "paper": "PMC12022088",
+  "organism": "Artemisia annua",
+  "pathway_place": {"value": "glandular secretory trichomes", "basis": "stated", "quote": "glandular secretory trichomes ( Aa GSTs) are the sites of ART biosynthesis and accumulation", "note": "AaDHAADH itself is cytoplasmic and nuclear (measured in Arabidopsis protoplasts) and DBR2 is cytoplasmic; those places are in steps T10 and T8."},
+  "molecules": [
+    {"name": "isopentenyl diphosphate", "aka": ["IPP", "isopentenyl pyrophosphate", "Iopentenyl pyrophosphate"], "chebi": ["CHEBI:16584", "CHEBI:128769"]},
+    {"name": "dimethylallyl diphosphate", "aka": ["DMAPP", "2-methylallyl pyrophosphate", "Dimethylpropenyl pyrophosphate"], "chebi": ["CHEBI:16057", "CHEBI:57623"]},
+    {"name": "geranyl diphosphate", "aka": ["GPP", "(2E)-geranyl diphosphate"], "chebi": ["CHEBI:17211", "CHEBI:58057"], "from_rhea_only": true, "note": "the paper never names this intermediate; it states FPP is made from IPP and DMAPP"},
+    {"name": "farnesyl diphosphate", "aka": ["FPP", "farnesyl pyrophosphate", "Farnesyl pyrophosphate"], "chebi": ["CHEBI:17407", "CHEBI:50277", "CHEBI:175763"]},
+    {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate"], "chebi": ["CHEBI:33019", "CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:18361"], "from_rhea_only": true},
+    {"name": "amorpha-4,11-diene", "aka": ["AD", "amorpha-4,11-diene"], "chebi": ["CHEBI:52026"]},
+    {"name": "artemisinic alcohol", "aka": ["AOH", "artemisinol", "artemisinic alcohol"], "chebi": ["CHEBI:64783"]},
+    {"name": "artemisinic aldehyde", "aka": ["AO", "artemisinic aldehyde"], "chebi": ["CHEBI:64688"]},
+    {"name": "artemisinic acid", "aka": ["AA", "artemisinic acid", "artemisinate"], "chebi": ["CHEBI:63749", "CHEBI:64782"]},
+    {"name": "dihydroartemisinic aldehyde", "aka": ["DHAO", "dihydroartemisinic aldehyde"], "chebi": ["CHEBI:64691"]},
+    {"name": "dihydroartemisinic acid", "aka": ["DHAA", "dihydroartemisinic acid", "dihydroartemisinate"], "chebi": ["CHEBI:144078", "CHEBI:143905"]},
+    {"name": "artemisinin", "aka": ["ART", "artemisinin"], "chebi": ["CHEBI:223316"]},
+    {"name": "reduced [NADPH--hemoprotein reductase]", "aka": ["cytochrome P450 reductase (reduced)", "CPR (reduced)"], "chebi": ["CHEBI:57618"], "from_rhea_only": true, "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMNH2(2-) in ChEBI); the paper names CPR in the Fig. 1 legend only"},
+    {"name": "oxidized [NADPH--hemoprotein reductase]", "aka": ["cytochrome P450 reductase (oxidized)", "CPR (oxidized)"], "chebi": ["CHEBI:58210"], "from_rhea_only": true, "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMN(3-) in ChEBI)"},
+    {"name": "dioxygen", "aka": ["O2", "oxygen"], "chebi": ["CHEBI:15379"], "from_rhea_only": true},
+    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"], "from_rhea_only": true},
+    {"name": "hydron", "aka": ["H+", "proton"], "chebi": ["CHEBI:15378"], "from_rhea_only": true},
+    {"name": "NAD+", "aka": ["NAD+", "NAD"], "chebi": ["CHEBI:15846", "CHEBI:57540", "CHEBI:44215"], "from_rhea_only": true},
+    {"name": "NADH", "aka": ["NADH"], "chebi": ["CHEBI:16908", "CHEBI:57945"], "from_rhea_only": true},
+    {"name": "NADP+", "aka": ["NADP+", "NADP"], "chebi": ["CHEBI:18009", "CHEBI:58349", "CHEBI:44409"], "from_rhea_only": true},
+    {"name": "NADPH", "aka": ["NADPH"], "chebi": ["CHEBI:16474", "CHEBI:57783"], "from_rhea_only": true},
+    {"name": "artemisinin B", "aka": ["ART-B", "artemisinin B", "Artemisinin B"], "chebi": [], "note": "no ChEBI id retrieved: OLS4 searches for 'artemisinin B' and 'arteannuin B' (evidence/OQ-00b/chebi/ols) returned only artemether and artemisinin"}
+  ],
+  "proteins": [
+    {"name": "IDI1", "role": "enzyme", "aka": ["IDI1", "Isopentenyl isomerase"]},
+    {"name": "FPS", "role": "enzyme", "aka": ["FPS", "Farnesyl pyrophosphate synthase", "farnesyl pyrophosphate synthase"]},
+    {"name": "ADS", "role": "enzyme", "aka": ["ADS", "Amorpha-4,11-diene synthase", "amorpha-4,11-diene synthase"]},
+    {"name": "CYP71AV1", "role": "enzyme", "aka": ["CYP71AV1"]},
+    {"name": "CYB5", "role": "enzyme", "aka": ["CYB5", "Cytochrome B5"]},
+    {"name": "CPR", "role": "enzyme", "aka": ["CPR", "Cytochrome P450 reductase"]},
+    {"name": "ADH1", "role": "enzyme", "aka": ["ADH1", "alcohol dehydrogenase 1"]},
+    {"name": "ALDH1", "role": "enzyme", "aka": ["ALDH1", "aldehyde dehydrogenase"]},
+    {"name": "DBR2", "role": "enzyme", "aka": ["DBR2", "Artemisinic aldehyde Δ11(13) double bond reductase"]},
+    {"name": "AaDHAADH", "role": "enzyme", "aka": ["AaDHAADH", "Aa DHAADH", "DHAADH", "dihydroartemisinic acid dehydrogenase"]},
+    {"name": "AaDHAADH P26L mutant", "role": "mentioned", "aka": ["Aa DHAADH (P26L)", "Aa DHAADH (p26l)", "AaDHAADH (P26L)", "AaDHAADH(P26L)", "Aa DHAADH(P26L)"]}
+  ],
+  "steps": [
+    {
+      "id": "T1",
+      "kind": "reaction",
+      "quote": "farnesyl diphosphate (FPP), which is generated from isopentenyl pyrophosphate (IPP) and its isomer 2-methylallyl pyrophosphate (DMAPP)",
+      "quotes_extra": ["IDI1: Isopentenyl isomerase", "IPP: Iopentenyl pyrophosphate; DMAPP: Dimethylpropenyl pyrophosphate"],
+      "stated": {"in": ["isopentenyl pyrophosphate"], "out": ["2-methylallyl pyrophosphate"], "enzymes": ["IDI1"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "basis": "figure legend only",
+      "complete": {"source": "RHEA:23284", "ec": "5.3.3.2", "equation": "isopentenyl diphosphate = dimethylallyl diphosphate", "in": [{"name": "isopentenyl diphosphate", "chebi": "CHEBI:128769", "n": 1}], "out": [{"name": "dimethylallyl diphosphate", "chebi": "CHEBI:57623", "n": 1}]},
+      "notes": "The quote supports only that DMAPP is the isomer of IPP; it states no reaction and no direction. The enzyme IDI1 ('IDI1: Isopentenyl isomerase') and the IPP-first order come only from the Fig. 1 legend (`basis`: figure legend only), where black arrows mark reported routes. The step is IPP to DMAPP by IDI1; the Rhea record is reversible. The paper says the enzymes of this upstream part 'have been well characterized' but does not describe the reactions."
+    },
+    {
+      "id": "T2",
+      "kind": "reaction",
+      "quote": "farnesyl diphosphate (FPP), which is generated from isopentenyl pyrophosphate (IPP) and its isomer 2-methylallyl pyrophosphate (DMAPP)",
+      "quotes_extra": ["FPS: Farnesyl pyrophosphate synthase"],
+      "stated": {"in": ["isopentenyl pyrophosphate", "2-methylallyl pyrophosphate"], "out": ["farnesyl diphosphate"], "enzymes": ["FPS"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
+      "complete_parts": [{"source": "RHEA:22408", "ec": "2.5.1.1", "equation": "isopentenyl diphosphate + dimethylallyl diphosphate = (2E)-geranyl diphosphate + diphosphate", "in": [{"name": "isopentenyl diphosphate", "chebi": "CHEBI:128769", "n": 1}, {"name": "dimethylallyl diphosphate", "chebi": "CHEBI:57623", "n": 1}], "out": [{"name": "(2E)-geranyl diphosphate", "chebi": "CHEBI:58057", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]}, {"source": "RHEA:19361", "ec": "2.5.1.10", "equation": "isopentenyl diphosphate + (2E)-geranyl diphosphate = (2E,6E)-farnesyl diphosphate + diphosphate", "in": [{"name": "isopentenyl diphosphate", "chebi": "CHEBI:128769", "n": 1}, {"name": "(2E)-geranyl diphosphate", "chebi": "CHEBI:58057", "n": 1}], "out": [{"name": "(2E,6E)-farnesyl diphosphate", "chebi": "CHEBI:175763", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]}],
+      "notes": "The paper states ONE conversion ('farnesyl diphosphate (FPP), which is generated from isopentenyl pyrophosphate (IPP) and its isomer 2-methylallyl pyrophosphate (DMAPP)'; Fig. 1 legend 'FPS: Farnesyl pyrophosphate synthase'). Geranyl diphosphate appears nowhere in the paper. Fix round 1 merges the former T2 and T3 into this single step. No single Rhea record covers it, so complete.source is unverified and the two Rhea records that together make FPP are carried in `complete_parts` (RHEA:22408 IPP + DMAPP to geranyl diphosphate; RHEA:19361 IPP + geranyl diphosphate to farnesyl diphosphate; both retrieved, EC 2.5.1.1 and 2.5.1.10). Geranyl diphosphate and diphosphate come from Rhea only; the net equation is not written here because no retrieved record states it. The step is counted as 'none' (no single record) in the counts."
+    },
+    {
+      "id": "T4",
+      "kind": "reaction",
+      "quote": "FPP is first converted into amorpha-4,11-diene (AD) by amorpha-4,11-diene synthase (ADS)",
+      "quotes_extra": ["ADS: Amorpha-4,11-diene synthase"],
+      "stated": {"in": ["farnesyl diphosphate"], "out": ["amorpha-4,11-diene"], "enzymes": ["ADS"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:18325", "ec": "4.2.3.24", "equation": "(2E,6E)-farnesyl diphosphate = (+)-amorpha-4,11-diene + diphosphate", "in": [{"name": "(2E,6E)-farnesyl diphosphate", "chebi": "CHEBI:175763", "n": 1}], "out": [{"name": "(+)-amorpha-4,11-diene", "chebi": "CHEBI:52026", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]},
+      "notes": "Specific record. Diphosphate comes from the record only."
+    },
+    {
+      "id": "T5",
+      "kind": "reaction",
+      "quote": "Subsequently, AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1",
+      "quotes_extra": ["Cytochrome B5 (CYB5) can catalyze the conversion of AD into AOH", "CPR: Cytochrome P450 reductase"],
+      "stated": {"in": ["amorpha-4,11-diene"], "out": ["artemisinol"], "enzymes": ["CYP71AV1", "CYB5", "CPR"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:33003", "ec": null, "equation": "(+)-amorpha-4,11-diene + reduced [NADPH--hemoprotein reductase] + O2 = (+)-artemisinic alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)", "in": [{"name": "(+)-amorpha-4,11-diene", "chebi": "CHEBI:52026", "n": 1}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}], "out": [{"name": "(+)-artemisinic alcohol", "chebi": "CHEBI:64783", "n": 1}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]},
+      "notes": "Specific record for the first of the three CYP71AV1 oxidations (the record for the whole AD to AA conversion is RHEA:32999, EC 1.14.14.114, in evidence/rhea). The paper says CYB5 'can catalyze' this conversion and CPR appears only in the Fig. 1 legend; both are listed as stated enzymes, the Rhea record names the reductase partner only as the hemoprotein reductase. 'Artemisinol' in the paper is 'artemisinic alcohol' in Rhea and ChEBI."
+    },
+    {
+      "id": "T6",
+      "kind": "reaction",
+      "quote": "AOH can further be oxidized to AO by alcohol dehydrogenase 1 (ADH1)",
+      "quotes_extra": ["Subsequently, AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1"],
+      "stated": {"in": ["artemisinol"], "out": ["artemisinic aldehyde"], "enzymes": ["ADH1", "CYP71AV1"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:60712", "ec": null, "equation": "(+)-artemisinic alcohol + NAD(+) = (+)-artemisinic aldehyde + NADH + H(+)", "in": [{"name": "(+)-artemisinic alcohol", "chebi": "CHEBI:64783", "n": 1}, {"name": "NAD(+)", "chebi": "CHEBI:57540", "n": 1}], "out": [{"name": "(+)-artemisinic aldehyde", "chebi": "CHEBI:64688", "n": 1}, {"name": "NADH", "chebi": "CHEBI:57945", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]},
+      "complete_alt": [{"source": "RHEA:33007", "ec": null, "equation": "(+)-artemisinic alcohol + reduced [NADPH--hemoprotein reductase] + O2 = (+)-artemisinic aldehyde + oxidized [NADPH--hemoprotein reductase] + 2 H2O + H(+)", "in": [{"name": "(+)-artemisinic alcohol", "chebi": "CHEBI:64783", "n": 1}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}], "out": [{"name": "(+)-artemisinic aldehyde", "chebi": "CHEBI:64688", "n": 1}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 2}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}], "for_enzyme": "CYP71AV1"}],
+      "notes": "Judgement call: the paper gives this step to two enzymes (ADH1 in the sentence quoted; CYP71AV1 in the sentence 'AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1'). The primary record is the ADH1 one (NAD-dependent, RHEA:60712); the CYP71AV1 record (RHEA:33007) is given as complete_alt. The two have different cofactors, so they are not the same equation. The paper also assigns AOH to AO to CYP71AV1 ('AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1')."
+    },
+    {
+      "id": "T7",
+      "kind": "reaction",
+      "quote": "aldehyde dehydrogenase (ALDH1) can catalyze the oxidation of AO or DHAO to produce AA and dihydroartemisinic acid (DHAA)",
+      "quotes_extra": ["Subsequently, AD is oxidized to artemisinol (AOH), artemisinic aldehyde (AO), and AA through the action of CYP71AV1", "the K m of ALDH1 catalyzed AO to form AA is 2.58 μM"],
+      "stated": {"in": ["artemisinic aldehyde"], "out": ["artemisinic acid"], "enzymes": ["ALDH1", "CYP71AV1"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:60680", "ec": null, "equation": "(+)-artemisinic aldehyde + NADP(+) + H2O = (+)-artemisinate + NADPH + 2 H(+)", "in": [{"name": "(+)-artemisinic aldehyde", "chebi": "CHEBI:64688", "n": 1}, {"name": "NADP(+)", "chebi": "CHEBI:58349", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}], "out": [{"name": "(+)-artemisinate", "chebi": "CHEBI:64782", "n": 1}, {"name": "NADPH", "chebi": "CHEBI:57783", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 2}]},
+      "complete_alt": [{"source": "RHEA:33011", "ec": null, "equation": "(+)-artemisinic aldehyde + reduced [NADPH--hemoprotein reductase] + O2 = (+)-artemisinate + oxidized [NADPH--hemoprotein reductase] + H2O + 2 H(+)", "in": [{"name": "(+)-artemisinic aldehyde", "chebi": "CHEBI:64688", "n": 1}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}], "out": [{"name": "(+)-artemisinate", "chebi": "CHEBI:64782", "n": 1}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 2}], "for_enzyme": "CYP71AV1"}],
+      "notes": "Same two-enzyme situation as T6; primary is ALDH1 (RHEA:60680, NADP-dependent), CYP71AV1 (RHEA:33011) is complete_alt. The paper says the metabolic flows of the pathway 'tend to generate AA rather than DHAA' because ALDH1 has a lower Km for AO than DBR2. The paper also assigns AO to AA to CYP71AV1 (same sentence as T6)."
+    },
+    {
+      "id": "T8",
+      "kind": "reaction",
+      "quote": "Artemisinic aldehyde Δ11(13) double bond reductase (DBR2) catalyzes the reduction of AO to dihydroartemisinic aldehyde (DHAO)",
+      "quotes_extra": ["DBR2: Artemisinic aldehyde Δ11(13) double bond reductase", "Previous study has shown that DBR2 is primarily localized in the cytoplasm"],
+      "stated": {"in": ["artemisinic aldehyde"], "out": ["dihydroartemisinic aldehyde"], "enzymes": ["DBR2"], "transporters": [], "place": "cytoplasm", "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:32883", "ec": "1.3.1.92", "reversed": true, "equation": "(11R)-dihydroartemisinic aldehyde + NADP(+) = (+)-artemisinic aldehyde + NADPH + H(+)", "in": [{"name": "(+)-artemisinic aldehyde", "chebi": "CHEBI:64688", "n": 1}, {"name": "NADPH", "chebi": "CHEBI:57783", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}], "out": [{"name": "(11R)-dihydroartemisinic aldehyde", "chebi": "CHEBI:64691", "n": 1}, {"name": "NADP(+)", "chebi": "CHEBI:58349", "n": 1}]},
+      "notes": "Rhea prints the record in the DHAO to AO direction; reversed is true so that the paper's substrate (AO) is on the in side. The reduction needs NADPH and H+ as written, which the paper does not state."
+    },
+    {
+      "id": "T9",
+      "kind": "reaction",
+      "quote": "aldehyde dehydrogenase (ALDH1) can catalyze the oxidation of AO or DHAO to produce AA and dihydroartemisinic acid (DHAA)",
+      "quotes_extra": [],
+      "stated": {"in": ["dihydroartemisinic aldehyde"], "out": ["dihydroartemisinic acid"], "enzymes": ["ALDH1"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:60684", "ec": null, "equation": "(11R)-dihydroartemisinic aldehyde + NADP(+) + H2O = (11R)-dihydroartemisinate + NADPH + 2 H(+)", "in": [{"name": "(11R)-dihydroartemisinic aldehyde", "chebi": "CHEBI:64691", "n": 1}, {"name": "NADP(+)", "chebi": "CHEBI:58349", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}], "out": [{"name": "(11R)-dihydroartemisinate", "chebi": "CHEBI:143905", "n": 1}, {"name": "NADPH", "chebi": "CHEBI:57783", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 2}]},
+      "complete_alt": [{"source": "RHEA:60688", "ec": null, "equation": "(11R)-dihydroartemisinic aldehyde + NAD(+) + H2O = (11R)-dihydroartemisinate + NADH + 2 H(+)", "in": [{"name": "(11R)-dihydroartemisinic aldehyde", "chebi": "CHEBI:64691", "n": 1}, {"name": "NAD(+)", "chebi": "CHEBI:57540", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}], "out": [{"name": "(11R)-dihydroartemisinate", "chebi": "CHEBI:143905", "n": 1}, {"name": "NADH", "chebi": "CHEBI:57945", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 2}], "for_enzyme": "ALDH1 (NAD-dependent form)"}],
+      "notes": "Rhea has both an NADP-dependent (primary here) and an NAD-dependent record for this reaction; the paper names no cofactor, so the choice of NADP+ as primary is a judgement call (it matches the cofactor of the AO to AA record in T7)."
+    },
+    {
+      "id": "T10",
+      "kind": "reaction",
+      "quote": "Here, we report a dihydroartemisinic acid dehydrogenase ( Aa DHAADH) from Artemisia annua L, which catalyzes the bidirectional conversion between AA and DHAA.",
+      "quotes_extra": ["Aa DHAADH catalyzes the conversion of AA to DHAA in A. annua cells.", "Aa DHAADH perferentially catalyzes the reduction of AA to DHAA over the oxidation of DHAA to AA", "it was primarily localized in the cytoplasm and nucleus"],
+      "stated": {"in": ["artemisinic acid"], "out": ["dihydroartemisinic acid"], "enzymes": ["AaDHAADH"], "transporters": [], "place": ["cytoplasm", "nucleus"], "reversible": true, "stoichiometry": {}},
+      "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
+      "notes": "Enzyme: dihydroartemisinic acid dehydrogenase (AaDHAADH). Rhea has no record for AA to DHAA: the text searches for artemisinate, dihydroartemisinate, dihydroartemisinic and artemisinic (evidence/OQ-00b/rhea/search/raw1) returned only the CYP71AV1, ADH1, ALDH1 and DBR2 records, none with AA and DHAA on opposite sides, and the search for artemisinin returned nothing. An enzyme-class (EC) search was not run, because the paper gives AaDHAADH no EC number. The reaction is a reduction of the C11(13) double bond; the cofactor is not stated in the paper and is not guessed. The paper calls the enzyme bidirectional with a preference for AA to DHAA (Km 340 uM for AA, 532 uM for DHAA), so the step is written once, reversible, in the AA to DHAA direction, which the paper also gives as the alternative route to artemisinin. The paper tested DBR2 on AA and DHAA and found it inactive, so T8 is not an AA to DHAA enzyme. The place was measured by transient expression in Arabidopsis thaliana protoplasts (Fig. 3E), not in A. annua; the paper says it was 'primarily localized in the cytoplasm and nucleus'."
+    },
+    {
+      "id": "T11",
+      "kind": "reaction",
+      "quote": "DHAA can spontaneously oxidize to form ART",
+      "quotes_extra": ["Dihydroartemisinic acid (DHAA) converts into antimalarial drug artemisinin (ART) by auto-oxidation."],
+      "stated": {"in": ["dihydroartemisinic acid"], "out": ["artemisinin"], "enzymes": [], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
+      "notes": "Non-enzymatic by the paper's own account (spontaneous oxidation, 'auto-oxidation'), so there is no enzyme-class Rhea record to retrieve. The paper also says 'the mechanism underlying the formation of ART's peroxide bridge remains unclear'. The oxidant (presumably O2) is not stated and not added."
+    }
+  ],
+  "regulation": [
+
+  ],
+  "mentioned_not_placed": [
+    {"name": "artemisinin B", "why": "abbreviated ART-B; appears in the Fig. 1 legend as a branch product; no step, enzyme or substrate is stated in the text", "quote": "ART-B: Artemisinin B"},
+    {"name": "mevalonate pathway", "why": "named (MVA) as a source of IPP and DMAPP; no steps stated", "quote": "via the mevalonate (MVA) pathway or the 2-methylerythritol phosphate (MEP) pathway"},
+    {"name": "2-methylerythritol phosphate pathway", "why": "named (MEP) as the other source of IPP and DMAPP; no steps stated", "quote": "via the mevalonate (MVA) pathway or the 2-methylerythritol phosphate (MEP) pathway"},
+    {"name": "chemical reduction of AA to DHAA in semi-synthesis", "why": "an industrial chemical step, not a plant biosynthetic step", "quote": "The Δ11(13) double bond of AA is chemically reduced to generate DHAA"},
+    {"name": "AaDHAADH P26L mutant", "why": "an engineered variant used in yeast, not a plant step", "quote": "mutant Aa DHAADH (P26L) exhibited the highest catalytic activity toward AA, which was 2.82 times that of the original strain"},
+    {"name": "UV acceleration of DHAA to ART in N. benthamiana", "why": "a condition of the heterologous reconstruction, not a plant pathway step", "quote": "To accelerate DHAA auto-oxidation and ART production, we irradiated N. benthamiana leaves with UV"},
+    {"name": "DHAA production in engineered yeast", "why": "de novo, also in a 5 L bioreactor; the paper's application part, not a plant pathway", "quote": "3.97 g/L of DHAA is obtained by fermentation of engineered S. cerevisiae in 5 L bioreactor"}
+  ],
+  "not_stated": ["the reaction and direction of IDI1 in a sentence (only the name 'isopentenyl isomerase' and 'its isomer')", "geranyl diphosphate as the intermediate of FPS", "the cofactor and oxidant of any step", "the cofactor of AaDHAADH in either direction", "the mechanism of the peroxide bridge and so of DHAA to ART", "the place of any upstream step inside the trichome cell"],
+  "must_not_appear": [],
+  "non_molecules": ["2-methylerythritol phosphate pathway", "AaDHAADH P26L mutant", "chemical reduction of AA to DHAA in semi-synthesis", "DHAA production in engineered yeast", "mevalonate pathway", "UV acceleration of DHAA to ART in N. benthamiana"],
+  "non_proteins": ["2-methylerythritol phosphate pathway", "chemical reduction of AA to DHAA in semi-synthesis", "DHAA production in engineered yeast", "mevalonate pathway", "UV acceleration of DHAA to ART in N. benthamiana"],
+  "notes": "Artemisia annua L. (sweet wormwood). Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes. Step id T3 is deliberately unused (merged into T2 in fix round 1)."
+}

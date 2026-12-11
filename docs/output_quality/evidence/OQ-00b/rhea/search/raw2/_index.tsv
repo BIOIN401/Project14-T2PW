@@ -1,0 +1,10 @@
+chebi_57586	200	5252	https://www.ebi.ac.uk/chebi/backend/api/public/compound/57586/
+ols_biotin	200	1629	https://www.ebi.ac.uk/ols4/api/search?q=biotin&ontology=chebi&exact=true&queryFields=label%2Csynonym&fieldList=obo_id%2Clabel%2Csynonym&rows=50
+q_chebi_60107	200	1841	https://www.rhea-db.org/rhea?query=chebi%3A60107&columns=rhea-id%2Cequation%2Cec%2Cchebi-id&format=tsv&limit=100
+q_chebi_CHEBI_60107	error:HTTPError:HTTP Error 500: Internal Server Error	0	https://www.rhea-db.org/rhea?query=chebi%3ACHEBI%3A60107&columns=rhea-id%2Cequation%2Cec%2Cchebi-id&format=tsv&limit=100
+q_chebi_28538	200	1841	https://www.rhea-db.org/rhea?query=chebi%3A28538&columns=rhea-id%2Cequation%2Cec%2Cchebi-id&format=tsv&limit=100
+uniprot_bioF_1280_any	200	88	https://rest.uniprot.org/uniprotkb/search?query=gene_exact%3AbioF+AND+organism_id%3A367830&fields=accession%2Cgene_names%2Cprotein_name%2Corganism_name%2Cec%2Ccc_catalytic_activity&format=json&size=3
+uniprot_bioD_1280_any	200	2662	https://rest.uniprot.org/uniprotkb/search?query=gene_exact%3AbioD+AND+organism_id%3A367830&fields=accession%2Cgene_names%2Cprotein_name%2Corganism_name%2Cec%2Ccc_catalytic_activity&format=json&size=3
+uniprot_bioF_staph_any	200	14	https://rest.uniprot.org/uniprotkb/search?query=gene_exact%3AbioF+AND+taxonomy_id%3A1280&fields=accession%2Cgene_names%2Cprotein_name%2Corganism_name%2Cec%2Ccc_catalytic_activity&format=json&size=3
+uniprot_bioD_staph_any	200	5253	https://rest.uniprot.org/uniprotkb/search?query=gene_exact%3AbioD+AND+taxonomy_id%3A1280&fields=accession%2Cgene_names%2Cprotein_name%2Corganism_name%2Cec%2Ccc_catalytic_activity&format=json&size=3
+RHEA_24660	200	351	https://www.rhea-db.org/rhea?query=RHEA%3A24660&columns=rhea-id%2Cequation%2Cec%2Cchebi%2Cchebi-id&format=tsv

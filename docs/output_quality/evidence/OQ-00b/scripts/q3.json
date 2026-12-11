@@ -1,0 +1,5 @@
+[
+{"key":"uniprot_SAUSA300_2233","url":"https://rest.uniprot.org/uniprotkb/search","ext":"json","params":{"query":"SAUSA300_2233","fields":"accession,gene_names,protein_name,organism_name,cc_catalytic_activity,cc_function","format":"json","size":"5"}},
+{"key":"uniprot_bioY_reviewed","url":"https://rest.uniprot.org/uniprotkb/search","ext":"json","params":{"query":"gene:bioY AND reviewed:true","fields":"accession,gene_names,protein_name,organism_name,cc_catalytic_activity","format":"json","size":"10"}},
+{"key":"uniprot_biotin_transporter_staph","url":"https://rest.uniprot.org/uniprotkb/search","ext":"json","params":{"query":"(protein_name:bioY OR protein_name:\"biotin transporter\") AND organism_id:1280","fields":"accession,gene_names,protein_name,organism_name,cc_catalytic_activity","format":"json","size":"10"}}
+]

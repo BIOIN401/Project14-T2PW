@@ -1,0 +1,54 @@
+CAUGHT urea_cycle  extra top-level key secondary_steps  [1 failure(s)]
+CAUGHT irinotecan  regulation target with a step note  [2 failure(s)]
+CAUGHT urea_cycle  two regulators in one entry  [3 failure(s)]
+CAUGHT urea_cycle  tetrahydrobiopterin has no molecules entry  [2 failure(s)]
+CAUGHT urea_cycle  count inside a name  [4 failure(s)]
+CAUGHT biotin      in and out swapped against the Rhea record  [4 failure(s)]
+CAUGHT biotin      wrong coefficient  [1 failure(s)]
+CAUGHT irinotecan  qualifier inside a place  [2 failure(s)]
+CAUGHT urea_cycle  prose in an effect  [1 failure(s)]
+CAUGHT biotin      from_rhea_only missing on a Rhea-only molecule  [1 failure(s)]
+CAUGHT biotin      from_rhea_only on a paper-named molecule  [1 failure(s)]
+CAUGHT irinotecan  generic record without class_match  [1 failure(s)]
+CAUGHT biotin      non_molecules out of step with the names  [2 failure(s)]
+CAUGHT biotin      quote not in the paper  [1 failure(s)]
+CAUGHT biotin      quoted passage in a note not in the paper  [1 failure(s)]
+CAUGHT biotin      ChEBI id with no saved record  [1 failure(s)]
+CAUGHT biotin      several proteins in one mentioned entry  [2 failure(s)]
+CAUGHT urea_cycle  duplicate regulation link  [1 failure(s)]
+CAUGHT biotin      a stated name with no molecules entry  [1 failure(s)]
+CAUGHT biotin      alias that is not in the paper  [1 failure(s)]
+CAUGHT urea_cycle  step enzyme without a proteins entry  [1 failure(s)]
+CAUGHT urea_cycle  orphan molecule (guanidinoacetate in no step)  [1 failure(s)]
+CAUGHT urea_cycle  non_proteins out of step with non_molecules  [1 failure(s)]
+CAUGHT irinotecan  alias taken only from the AI-generated description (BES)  [1 failure(s)]
+CAUGHT biotin      protein role that does not match the step list  [1 failure(s)]
+CAUGHT urea_cycle  target_step naming a step that does not exist (last urea regulation entry)  [1 failure(s)]
+
+26 of 26 injected defects caught
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-00b\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ ad8d415d42ba259329a23abf82c6f63642445a1d  [git, worktree dirty=True]
+label                   : oq00b-r3-neg
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I docs/output_quality/evidence/OQ-00b/check_reference_negative.py
+cwd                     : C:\t\oq\OQ-00b
+root PID / process group: 40548 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 1.54 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  46616:python.exe
+descendants terminated  : 1  46616
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq00b-r3-neg.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

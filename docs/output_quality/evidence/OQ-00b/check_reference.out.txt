@@ -1,0 +1,32 @@
+biotin       steps= 7 specific= 6 generic= 0 none= 1   regulation= 2 mentioned=10 molecules=23 proteins=17 aliases= 43   (quotes checked in file: 36)
+irinotecan   steps= 8 specific= 1 generic= 3 none= 4   regulation= 5 mentioned=12 molecules=18 proteins=15 aliases= 64   (quotes checked in file: 52)
+urea_cycle   steps=18 specific=16 generic= 0 none= 2   regulation=60 mentioned=10 molecules=49 proteins=44 aliases= 88   (quotes checked in file: 140)
+artemisinin  steps=10 specific= 7 generic= 0 none= 3   regulation= 0 mentioned= 7 molecules=22 proteins=11 aliases= 28   (quotes checked in file: 41)
+
+PASS: format keys, plain names, regulation links, molecule coverage (no orphan) and from_rhea_only hold; every protein has an alias list and every alias occurs in the paper text; every quote occurs verbatim in the paper text; every complete.source is a retrieved Rhea record (equation, ChEBI ids, sides and coefficients match the saved raw response) or 'unverified' with notes
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-00b\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ ad8d415d42ba259329a23abf82c6f63642445a1d  [git, worktree dirty=True]
+label                   : oq00b-r3-check
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I docs/output_quality/evidence/OQ-00b/check_reference.py
+cwd                     : C:\t\oq\OQ-00b
+root PID / process group: 52308 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 0.52 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  51948:python.exe
+descendants terminated  : 1  51948
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq00b-r3-check.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

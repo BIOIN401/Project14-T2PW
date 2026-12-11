@@ -1,0 +1,15 @@
+[
+{"key":"q_text_hydroxyarginine","url":"https://www.rhea-db.org/rhea","params":{"query":"N(omega)-hydroxy-L-arginine","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_text_artemisinic","url":"https://www.rhea-db.org/rhea","params":{"query":"artemisinic","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_text_artemisinate","url":"https://www.rhea-db.org/rhea","params":{"query":"artemisinate","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_text_dihydroartemisinate","url":"https://www.rhea-db.org/rhea","params":{"query":"dihydroartemisinate","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_text_dihydroartemisinic","url":"https://www.rhea-db.org/rhea","params":{"query":"dihydroartemisinic","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_text_artemisinin","url":"https://www.rhea-db.org/rhea","params":{"query":"artemisinin","columns":"rhea-id,equation,ec,chebi-id","format":"tsv","limit":"100"}},
+{"key":"q_id_61388","url":"https://www.rhea-db.org/rhea","params":{"query":"RHEA:61388","columns":"rhea-id,equation,ec,chebi-id,uniprot","format":"tsv"}},
+{"key":"q_id_61389","url":"https://www.rhea-db.org/rhea","params":{"query":"RHEA:61389","columns":"rhea-id,equation,ec,chebi-id,uniprot","format":"tsv"}},
+{"key":"q_id_61390","url":"https://www.rhea-db.org/rhea","params":{"query":"RHEA:61390","columns":"rhea-id,equation,ec,chebi-id,uniprot","format":"tsv"}},
+{"key":"q_id_73375","url":"https://www.rhea-db.org/rhea","params":{"query":"RHEA:73375","columns":"rhea-id,equation,ec,chebi-id,uniprot","format":"tsv"}},
+{"key":"q_id_28458","url":"https://www.rhea-db.org/rhea","params":{"query":"RHEA:28458","columns":"rhea-id,equation,ec,chebi-id,uniprot","format":"tsv"}},
+{"key":"uniprot_bioY_saureus","url":"https://rest.uniprot.org/uniprotkb/search","ext":"json","params":{"query":"gene_exact:bioY AND taxonomy_id:1280","fields":"accession,gene_names,protein_name,organism_name,cc_catalytic_activity,cc_function","format":"json","size":"5"}},
+{"key":"uniprot_bioY_saureus_usa300","url":"https://rest.uniprot.org/uniprotkb/search","ext":"json","params":{"query":"gene:bioY AND organism_id:367830","fields":"accession,gene_names,protein_name,organism_name,cc_catalytic_activity,cc_function","format":"json","size":"5"}}
+]
