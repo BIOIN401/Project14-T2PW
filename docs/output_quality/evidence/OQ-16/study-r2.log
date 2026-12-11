@@ -1,0 +1,31 @@
+42c7276f3e4e97ef6051e5b788aa8d8cbe21d0b4
+?? docs/output_quality/evidence/OQ-16/study-r2.log
+STUDY_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq16-study
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-16/study_r2.sh
+cwd                     : C:\t\oq\OQ-16
+root PID / process group: 328408 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 0.86 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 8  314004:bash.exe, 335484:bash.exe, 336744:git.exe, 337952:bash.exe, 338700:git.exe, 339192:bash.exe, 339240:python.exe, 339296:python.exe
+descendants terminated  : 8  314004, 335484, 336744, 337952, 338700, 339192, 339240, 339296
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq16-study.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq16-study  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=0
