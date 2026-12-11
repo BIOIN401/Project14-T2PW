@@ -236,7 +236,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             rec = {"key": "%s_%d" % (prefix, len(dm["entities"][bucket]) + 1), "name": name, "entity_type": etype,
                    "class": row.get("class") or row.get("type") or "", "pointer": ptr, "dup_rows": [], "_ids": _ids(row), "_diff": False,
                    "_prim": _primary(row), "_syn": set()}
-            for k in ("mapped_ids", "chebi_id", "kegg_id"):
+            for k in ("mapped_ids", "chebi_id", "kegg_id", "no_database_id"):  # no_database_id (OQ-20): the output model says this protein has none
                 if row.get(k):
                     rec[k] = row[k]
             info = _hover(row, etype)
