@@ -1,0 +1,86 @@
+== tree C:/t/oq/OQ-17
+HEAD 2cc3ea0f7336d4b07775dc494c036345b48adf8f
+STATUS_BEGIN
+STATUS_END
+== focused
+T2PW: C:\t\oq\OQ-17\src\t2pw\__init__.py
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+164 passed in 2.17s
+EXIT_focused=0
+== g-batch
+T2PW: C:\t\oq\OQ-17\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.46s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-17\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 46.50s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-17\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.39s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-17\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 37.95s
+EXIT_g-quar=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-17-f2-inner
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-17/focused.sh C:/t/oq/OQ-17 OQ-17-f2
+cwd                     : C:\t\oq\OQ-17
+root PID / process group: 318052 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 98.53 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 41  316060:bash.exe, 332716:bash.exe, 333916:mkdir.exe, 313552:bash.exe, 333164:git.exe, 312624:python.exe, 327144:python.exe, 328436:bash.exe, 307648:bash.exe, 332320:python.exe, 332332:python.exe, 303692:python.exe, 314044:python.exe, 326720:bash.exe, 334140:bash.exe, 320712:git.exe, 331444:python.exe, 334232:python.exe, 328300:python.exe, 331596:python.exe, 332840:git.exe, 331388:git.exe, 335156:python.exe, 335176:python.exe, 335144:python.exe, 335228:python.exe, 329272:python.exe, 335344:python.exe, 321992:python.exe, 335412:python.exe, 332872:python.exe, 335668:python.exe, 334916:python.exe, 334944:python.exe, 334964:bash.exe, 334996:python.exe, 335008:bash.exe, 333488:python.exe, 335244:bash.exe, 335320:python.exe, 335328:python.exe
+descendants terminated  : 41  303692, 307648, 312624, 313552, 314044, 316060, 320712, 321992, 326720, 327144, 328300, 328436, 329272, 331388, 331444, 331596, 332320, 332332, 332716, 332840, 332872, 333164, 333488, 333916, 334140, 334232, 334916, 334944, 334964, 334996, 335008, 335144, 335156, 335176, 335228, 335244, 335320, 335328, 335344, 335412, 335668
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-17-f2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-17-f2
+command                 : env PYTHONPATH=C:/t/oq/OQ-17/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-17-f2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-17-f2-inner.json -- C:/Program Files/Git/bin/bash.exe C:/t/vis-runs/scratch/oq/OQ-17/focused.sh C:/t/oq/OQ-17 OQ-17-f2
+cwd                     : C:\t\oq\OQ-17
+root PID / process group: 312740 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 99.22 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 44  326728:python.exe, 333944:python.exe, 334148:git.exe, 329176:git.exe, 316060:bash.exe, 318052:bash.exe, 313552:bash.exe, 333164:git.exe, 312624:python.exe, 327144:python.exe, 328436:bash.exe, 307648:bash.exe, 332320:python.exe, 332332:python.exe, 303692:python.exe, 314044:python.exe, 326720:bash.exe, 334140:bash.exe, 320712:git.exe, 331444:python.exe, 334232:python.exe, 328300:python.exe, 331596:python.exe, 332840:git.exe, 331388:git.exe, 335156:python.exe, 335176:python.exe, 335144:python.exe, 335228:python.exe, 329272:python.exe, 335344:python.exe, 321992:python.exe, 335412:python.exe, 332872:python.exe, 335668:python.exe, 334916:python.exe, 334944:python.exe, 334964:bash.exe, 334996:python.exe, 335008:bash.exe, 333488:python.exe, 335244:bash.exe, 335320:python.exe, 335328:python.exe
+descendants terminated  : 44  303692, 307648, 312624, 313552, 314044, 316060, 318052, 320712, 321992, 326720, 326728, 327144, 328300, 328436, 329176, 329272, 331388, 331444, 331596, 332320, 332332, 332840, 332872, 333164, 333488, 333944, 334140, 334148, 334232, 334916, 334944, 334964, 334996, 335008, 335144, 335156, 335176, 335228, 335244, 335320, 335328, 335344, 335412, 335668
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-17-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-17-f2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
