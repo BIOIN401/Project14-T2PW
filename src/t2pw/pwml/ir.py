@@ -6,14 +6,13 @@ from collections import defaultdict
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from t2pw.pipeline.name_keys import reference_key
-from t2pw.mapping.compound_confirm import confirm_candidate
 from t2pw.pipeline.entity_identity import (
     component_stoichiometry,
     is_generated_complex_wrapper as _is_generated_complex_row,
     protein_external_identity as _protein_external_id,
     protein_species_context as _entity_species_context,
 )
-from t2pw.pwml.compound_resolution import _compound_external_ids, _resolve_compound_rows
+from t2pw.pwml.compound_resolution import _compound_external_ids, _db_id, _first_nonempty, _resolve_compound_rows  # OQ-15: one guarded copy
 from t2pw.pwml.compound_templates import select_compound_template_id
 from t2pw.pwml.interaction_types import (  # noqa: F401 -- re-exported: the names ir.py always had
     PWML_INTERACTION_EDGE_TEMPLATES,
@@ -368,35 +367,6 @@ def _to_int(value: Any) -> Optional[int]:
         return int(float(text))
     except (TypeError, ValueError):
         return None
-
-
-def _first_nonempty(row: Dict[str, Any], keys: Sequence[str]) -> Any:
-    for key in keys:
-        if key in row and row.get(key) not in (None, ""):
-            return row.get(key)
-    meta = _safe_dict(row.get("mapping_meta"))
-    for key in keys:
-        if key in meta and meta.get(key) not in (None, ""):
-            return meta.get(key)
-    mapped = _safe_dict(row.get("mapped_ids"))
-    for key in keys:
-        if key in mapped and mapped.get(key) not in (None, ""):
-            return mapped.get(key)
-    candidates = _safe_list(meta.get("candidates"))
-    if candidates and isinstance(candidates[0], dict):
-        top = candidates[0]
-        # VIS-18: a PathBank compound candidate of a mapping that ended ambiguous is taken only when confirmed to be
-        # this row's compound (name / synonym, ids, InChIKey, reviewed row); else nothing (no id beats a wrong id).
-        if "pathbank_compound_id" in top and not confirm_candidate(row, top):
-            return None
-        for key in keys:
-            if key in top and top.get(key) not in (None, ""):
-                return top.get(key)
-    return None
-
-
-def _db_id(row: Dict[str, Any], keys: Sequence[str]) -> Optional[int]:
-    return _to_int(_first_nonempty(row, keys))
 
 
 SPECIES_CREATE_DEFAULTS: Dict[str, Dict[str, Any]] = {

@@ -331,7 +331,7 @@ def test_the_legacy_branch_is_untouched_by_the_guard() -> None:
     row, report = _resolve(legacy, {"Fe3+": FE3_MATCH})
     assert row["db_status"] == "legacy_id_unverified"
     assert row["db_id"] == 8133 and row["chosen_rule"] == "legacy_pathwhiz_id_unverified"
-    assert row["mapped_ids"] == {"kegg": "C14819", "pathbank_compound_id": "8133"}
+    assert row["mapped_ids"] == {"pathbank_compound_id": "8133"}  # OQ-15: the refused kegg no longer ships (was kegg + pathbank id)
     assert "db_match" not in row, "the legacy branch never consults the resolver"
     assert _refusals(report) == []
     assert report["db_resolution"]["compounds"][0]["reason"] == "payload_pathwhiz_id"

@@ -1,0 +1,43 @@
+T2PW: C:\t\oq\OQ-15\src\t2pw\__init__.py
+.......F...                                                              [100%]
+================================== FAILURES ===================================
+_________ test_fill_refuses_a_name_match_for_a_refused_mixed_case_row _________
+
+    def test_fill_refuses_a_name_match_for_a_refused_mixed_case_row():
+        refused = _refusal({"name": "Pi"}, {"pathbank_compound_id": "629"})
+        rows, rep = _fill([refused], _pi_routes("Pi"))
+>       assert rep["error"] is None and rep["written"] == 0
+E       assert (None is None and 4 == 0)
+
+tests\test_oq_15_refused_ids.py:131: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_15_refused_ids.py::test_fill_refuses_a_name_match_for_a_refused_mixed_case_row
+1 failed, 10 passed in 0.77s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq15-new1
+command                 : env PYTHONPATH=C:/t/oq/OQ-15/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-15/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-15 --pin-verdict C:/t/vis-runs/logs/oq/oq15-new1.pin.json -q --basetemp=C:/t/bt/oq15-new1 tests/test_oq_15_refused_ids.py
+cwd                     : C:\t\oq\OQ-15
+root PID / process group: 402880 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 1.95 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 2  390912:python.exe, 401688:python.exe
+descendants terminated  : 2  390912, 401688
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq15-new1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq15-new1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=1
