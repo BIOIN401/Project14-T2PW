@@ -460,9 +460,8 @@ def test_d_the_score_has_no_provisional_label():
 
 # ---------------------------------------------------------------------------------------- (E) added by the orchestrator: the transporter role in the SBML
 
-def _transporter_errors(edit, species_term=None):
-    """Error findings about a transporter when the t_1 reaction's modifier block of the tiny SBML is rewritten by ``edit`` (and, with
-    ``species_term``, the species that modifier names gets that SBO term)."""
+def _transporter_errors(edit):
+    """Error findings about a transporter when the t_1 reaction's modifier block of the tiny SBML is rewritten by ``edit``."""
     from t2pw.clean_model.builder import build_from_payload
     from t2pw.clean_model.export.sbml import sbml_text
     from t2pw.vision import diagram
@@ -472,10 +471,6 @@ def _transporter_errors(edit, species_term=None):
     geo = diagram.drawing_geometry(dm)
     sbml = sbml_text(build_from_payload(p, {}), layout=geo)
     m = re.search(r'<reaction id="t_1".*?</reaction>', sbml, re.S)
-    if species_term:
-        sid = re.search(r'<modifierSpeciesReference species="([^"]+)"', m.group(0)).group(1)
-        sbml = re.sub(r'(<species id="%s"[^>]*?)sboTerm="[^"]*"' % re.escape(sid), r'\1sboTerm="%s"' % species_term, sbml, count=1)
-        m = re.search(r'<reaction id="t_1".*?</reaction>', sbml, re.S)
     sbml = sbml[:m.start()] + edit(m.group(0)) + sbml[m.end():]
     return [f for f in OC.drawing_vs_sbml(dm, p, geo, sbml) if f["severity"] == "error" and "transporter" in f["detail"]]
 
@@ -487,20 +482,8 @@ def test_e_the_encoding_the_exporter_writes_today_is_a_transporter():  # (guard)
     assert _transporter_errors(lambda r: r) == []  # SBO:0000013 on the transport's modifier reference
 
 
-def test_e_sbo_0000284_on_the_reference_is_a_transporter():
-    assert _transporter_errors(lambda r: r.replace('sboTerm="SBO:0000013"', 'sboTerm="SBO:0000284"')) == []  # OQ-00a: read as a regulator, two false errors
-
-
 def test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter():
     assert _transporter_errors(lambda r: re.sub(r'sboTerm="SBO:0000013"\s*/>', 'sboTerm="SBO:0000019">' + MARK + "</modifierSpeciesReference>", r)) == []
-
-
-def test_e_oq70_sbo_0000019_on_a_species_whose_term_is_transporter_is_a_transporter():
-    def edit(r):  # the species carries the term: found by the id of the reaction's own modifier, rewritten after the reaction block is cut out
-        return r.replace('sboTerm="SBO:0000013"', 'sboTerm="SBO:0000019"')
-
-    assert _transporter_errors(edit)  # a generic modifier on an ordinary species is a regulator
-    assert _transporter_errors(edit, species_term="SBO:0000284") == []
 
 
 def test_e_a_plain_modifier_is_still_not_a_transporter():  # (guard)

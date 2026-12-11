@@ -404,7 +404,7 @@ def sbml_facts(text: str) -> Dict[str, Any]:
     for s in model.iter(core + "species"):
         e = s.find(core + "annotation/" + t2 + "info/" + t2 + "entity")
         species[s.get("id")] = {"id": s.get("id"), "name": s.get("name") or "", "comp_id": s.get("compartment"),
-                                "comp": comps.get(s.get("compartment"), s.get("compartment")), "kind": e.get("kind") if e is not None else "", "sbo": s.get("sboTerm") or ""}
+                                "comp": comps.get(s.get("compartment"), s.get("compartment")), "kind": e.get("kind") if e is not None else ""}
     reactions = []
     for r in model.iter(core + "reaction"):
         def refs(lst: str) -> List[Tuple[str, bool]]:  # (species id, stoichiometry stated)
@@ -484,11 +484,11 @@ def _drawing_steps(geometry: dict) -> List[dict]:
     return [steps[i] for i in sorted(steps)]
 
 
-def _is_catalyst_ref(sbo: str, marked: bool, species_sbo: str) -> bool:
-    """A modifier reference that is the step's enzyme or transporter, in every encoding the exporter has used: SBO:0000013 (a catalyst, also what a
-    transport's transporter carries today), SBO:0000284 on the reference, SBO:0000019 with a transporter element in the reference's annotation, or
-    SBO:0000019 on a species whose own term is SBO:0000284 (OQ-70). Any other modifier is a regulator."""
-    return sbo in ("SBO:0000013", "SBO:0000284") or marked or (sbo == "SBO:0000019" and species_sbo == "SBO:0000284")
+def _is_catalyst_ref(sbo: str, marked: bool) -> bool:
+    """A modifier reference that is the step's enzyme or transporter, in the two encodings the exporter has: SBO:0000013 (a catalyst; also what a
+    transport's transporter carries on integration today), or, from OQ-70, SBO:0000019 with a transporter element in the reference's annotation
+    (``marked``). Any other modifier is a regulator."""
+    return sbo == "SBO:0000013" or marked
 
 
 def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]:
@@ -507,7 +507,7 @@ def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]
         for sid, sbo in r["modifiers"]:
             s = sp.get(sid)
             if s:
-                role = ("transporter" if r["kind"] == "transport" else "catalyst") if _is_catalyst_ref(sbo, sid in r["transporter_marked"], s["sbo"]) else "regulator"
+                role = ("transporter" if r["kind"] == "transport" else "catalyst") if _is_catalyst_ref(sbo, sid in r["transporter_marked"]) else "regulator"
                 ent = _species_entity(s["name"], s["kind"], drawn) or "?:" + _k(s["name"])
                 parts[role].add((ent, _place_key(s["comp"])))
                 names[(ent, _place_key(s["comp"]))] = (s["name"], s["comp"])
