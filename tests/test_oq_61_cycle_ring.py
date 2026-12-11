@@ -368,3 +368,34 @@ def test_3_a_loop_search_that_raises_leaves_the_drawing_as_it_was(monkeypatch):
         raise RuntimeError("loop search broke")
     monkeypatch.setattr(R, "find_loops", boom)
     assert diagram.render_svg(dm) == plain
+
+
+def urea_with_island():
+    """The urea plus a part joined to the loop by nothing: glutamate in the matrix, glutamate in the cytosol, a transport between them,
+    a step on each side (the island reaches over the border)."""
+    p = urea(branch=False)
+    p["entities"]["compounds"] += _ent(["glutamate", "N-acetylglutamate", "glutamine"])
+    p["entities"]["proteins"] += _ent(["NAGS", "GLUL", "GLS2"])
+    p["processes"]["reactions"] += [_rx("NAGS", ["glutamate"], ["N-acetylglutamate"], "matrix state", "NAGS"),
+                                    _rx("GLUL", ["glutamate"], ["glutamine"], "cyto state", "GLUL")]
+    p["processes"]["transports"].append(_tr("glutamate in", "glutamate", "cyto state", "matrix state", "GLS2"))
+    return p
+
+
+@pytest.mark.parametrize("p", [urea(), urea_with_island()])
+def test_4_every_drawing_lies_inside_the_box_of_its_own_place(p):
+    dm = model(p)[0]
+    g = diagram.drawing_geometry(dm, style="ring")
+    assert g["style"] == "ring"
+    for r in g["regions"]:
+        for i in r["nodes"]:
+            n = g["nodes"][i]
+            cx, cy = n["x"] + n["w"] / 2, n["y"] + n["h"] / 2
+            assert r["x"] <= cx <= r["x"] + r["w"] and r["y"] <= cy <= r["y"] + r["h"], (n["label"], r["role"])
+    sides = {n["label"]: (n["x"] + n["w"] / 2) for n in g["nodes"] if n["kind"] != "junction"}
+    org = next(r for r in g["regions"] if r["role"] == "organelle")
+    border = org["x"] + org["w"]
+    for n in g["nodes"]:
+        if n["kind"] == "junction" and n.get("jkind") == "transport":
+            assert abs(n["x"] + n["w"] / 2 - border) <= 30, n["label"]  # every transport, the island's too, sits on the border
+    assert sides

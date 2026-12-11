@@ -2383,8 +2383,26 @@ def layout_ring(m, shape="wide"):
             placed.add(z.id)
             udir[z.id] = udir[a.id]
             queue.append(z)
-    # ---- what lies in the boxes but is joined to the loop by nothing in them: rows under the rest
-    islands, seen = [], set()
+    # ---- what lies in the boxes but is joined to the loop by nothing in them: rows under the rest. An island that reaches over the border
+    # (a transport between the two places) is laid out one half per box; its transports (and their transporter pills) go on the border.
+    def on_border(q):
+        return two and (q.kind == "junction" and q.jkind == "transport" or getattr(q, "attached", None) is not None and q.attached.jkind == "transport")
+
+    def pack(cur):  # a small column layout of its own: the steps' columns left to right, one above another in a column -> (width, height)
+        cols = defaultdict(list)
+        for q in cur:
+            cols[q.layer].append(q)
+        x, hei = 0.0, 0.0
+        for ly in sorted(cols):
+            col = sorted(cols[ly], key=lambda q: (rank(q), str(q.id)))
+            cw, y = max(q.w for q in col), 0.0
+            for q in col:
+                q.x, q.y = x + cw / 2, y + q.h / 2
+                y += q.h + 30
+            hei, x = max(hei, y - 30), x + cw + RING_GAP
+        return x - RING_GAP, hei
+
+    islands, seen, edge = [], set(), []
     for z in sorted((z for z in fam if z.id not in placed), key=lambda z: (z.layer, str(z.id))):
         if z.id in seen:
             continue
@@ -2397,19 +2415,12 @@ def layout_ring(m, shape="wide"):
                 if r_.id in F and r_.id not in placed and r_.id not in seen:
                     seen.add(r_.id)
                     todo.append(r_)
-        cols = defaultdict(list)  # a small column layout of its own: the steps' columns left to right, one above another in a column
-        for q in cur:
-            cols[q.layer].append(q)
-        x, hei = 0.0, 0.0
-        for ly in sorted(cols):
-            col = sorted(cols[ly], key=lambda q: (rank(q), str(q.id)))
-            cw, y = max(q.w for q in col), 0.0
-            for q in col:
-                q.x, q.y = x + cw / 2, y + q.h / 2
-                y += q.h + 30
-            hei, x = max(hei, y - 30), x + cw + RING_GAP
-        sd = next((side_of(q) for q in cur if side_of(q)), 1)
-        islands.append((cur, x - RING_GAP, hei, sd if two else 1))
+        edge += [q for q in cur if on_border(q)]
+        for sd in ((-1, 1) if two else (1,)):
+            part = [q for q in cur if not on_border(q) and (not two or side_of(q) == sd or sd == 1 and side_of(q) == 0)]
+            if part:
+                wid, hei = pack(part)
+                islands.append((part, wid, hei, sd))
     xmin = min([q.x - q.w / 2 for q in nodes if q.id in placed] or [0])
     xmax = max([q.x + q.w / 2 for q in nodes if q.id in placed] or [0])
     ytop = max([q.y + q.h / 2 for q in nodes if q.id in placed] or [H]) + 70
@@ -2432,6 +2443,23 @@ def layout_ring(m, shape="wide"):
         for q in cur:
             q.x, q.y = x0 + q.x, cy[sd] + q.y
             placed.add(q.id)
+    mid_y = {}  # the transports of the islands, on the border, level with what they carry (one above another when that is the same level)
+    for z in (q for q in edge if q.kind == "junction"):
+        ys = [q.y for q, e in nb[z.id] if q.id in placed and q.kind != "junction"]
+        mid_y[z.id] = sum(ys) / len(ys) if ys else ytop
+    last = None
+    for z in sorted((q for q in edge if q.kind == "junction"), key=lambda q: (mid_y[q.id], str(q.id))):
+        z.x, z.y = 0.0, mid_y[z.id] if last is None else max(mid_y[z.id], last + 110)  # 110: the node, its pill above it and a gap
+        last = z.y
+        placed.add(z.id)
+        for q in fam:
+            if getattr(q, "attached", None) is z and q.id not in placed:
+                q.x, q.y = 0.0, z.y - z.h / 2 - q.h / 2 - 18
+                placed.add(q.id)
+    for z in edge:  # a pill whose transport is not in the family
+        if z.id not in placed:
+            z.x, z.y = 0.0, ytop
+            placed.add(z.id)
     # ---- the boxes, then the panel in the canvas
     for z in fam:
         z.x, z.y = math.floor(z.x / CELL) * CELL + CELL / 2, math.floor(z.y / CELL) * CELL + CELL / 2
