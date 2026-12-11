@@ -1,0 +1,435 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 4,
+   "incomplete": 4,
+   "missing": 1,
+   "not_anchored": 0,
+   "partial": 5,
+   "reference_problem": 0,
+   "wrong": 1
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:24292",
+    "id": "U1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 NAGS reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 NAGS reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "partial",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:18029",
+    "id": "U2",
+    "matches": [
+     {
+      "added_wrong": [
+       "AMP"
+      ],
+      "payload_step": "#1 CPS1 reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CPS1 reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#11 CPS1 reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:19513",
+    "id": "U3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 OTC reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#8 OTC reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#12 OTC reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "U4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 citrulline transport from mitochondrial matrix state to cytosolic state",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:10932",
+    "id": "U5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 ASS1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#9 ASS1 and ASL reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#13 ASS1 reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:24020",
+    "id": "U6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 ASS1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#9 ASS1 and ASL reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#14 ASL reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:20569",
+    "id": "U7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#10 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#15 ARG1 reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:24660",
+    "id": "A1",
+    "matches": [],
+    "status": "missing",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:24664",
+    "id": "A2",
+    "matches": [
+     {
+      "added_wrong": [
+       "L-arginine",
+       "tetrahydrobiopterin"
+      ],
+      "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+      "status": "wrong"
+     }
+    ],
+    "status": "wrong",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:22964",
+    "id": "A3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#17 ODC1 reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:12721",
+    "id": "A4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#18 spermidine synthase reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:19973",
+    "id": "A5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#19 spermine synthase reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:20569",
+    "id": "A6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#10 ARG1 reaction",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#15 ARG1 reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:16169",
+    "id": "A7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#20 glutamine synthetase reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "partial",
+    "tier": "ammonia scavenging"
+   },
+   {
+    "complete_source": "RHEA:13665",
+    "id": "A8",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#22 soluble guanylate cyclase reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": "NO signalling"
+   }
+  ],
+  "wrongly_added": [
+   {
+    "participant": "AMP",
+    "payload_step": "#1 CPS1 reaction",
+    "reference_step": "U2"
+   },
+   {
+    "participant": "L-arginine",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "A2"
+   },
+   {
+    "participant": "tetrahydrobiopterin",
+    "payload_step": "#24 eNOS reaction (hepatocyte cytosol)",
+    "reference_step": "A2"
+   }
+  ]
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "provisional": "scored against an unreviewed reference (OQ-00b)",
+ "reference_not_scored": [
+  "stated_implied (4)",
+  "stoichiometry (15)"
+ ],
+ "reference_problems": [
+  {
+   "field": "note",
+   "name": "",
+   "problem": "key not read by the score",
+   "step": "regulation 5"
+  },
+  {
+   "field": "quotes_extra",
+   "name": "",
+   "problem": "key not read by the score",
+   "step": "regulation 5"
+  },
+  {
+   "field": "in",
+   "name": "2 ATP",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "U2"
+  },
+  {
+   "field": "cofactors",
+   "name": "tetrahydrobiopterin",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "A1"
+  },
+  {
+   "field": "cofactors",
+   "name": "tetrahydrobiopterin",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "A2"
+  }
+ ],
+ "reference_source": {
+  "folder": "C:/t/vis-runs/scratch/oq/OQ-00a/reftree",
+  "git_head": null,
+  "sha256": "e429313b59b61ec63654f06fbdabdfb517cfec80fcd22fe369daa4c72fc8d1aa"
+ },
+ "slug": "urea_cycle",
+ "stated": {
+  "enzymes": {
+   "found": 11,
+   "missing": [
+    "spermidine synthase",
+    "spermine synthase"
+   ],
+   "recall_pct": 84.6,
+   "total": 13,
+   "wrong": [
+    "glutamate dehydrogenase 2 complex"
+   ]
+  },
+  "participants": {
+   "found": 21,
+   "missing": [
+    "N(omega)-hydroxy-L-arginine",
+    "dioxygen"
+   ],
+   "recall_pct": 91.3,
+   "total": 23,
+   "wrong": [
+    "oxoglutaricacid",
+    "tetrahydrobiopterin"
+   ]
+  },
+  "places": {
+   "found": 6,
+   "missing": [
+    "Kupffer cells",
+    "activated hepatic stellate cells",
+    "as A1",
+    "eNOS in vascular endothelium",
+    "hepatic stellate cells",
+    "iNOS in inflamed hepatocytes",
+    "mitochondria of activated hepatic stellate cells",
+    "nNOS in the nervous system",
+    "pericentral hepatocytes",
+    "pericentral hepatocytes for the arginine branches",
+    "stellate cells"
+   ],
+   "recall_pct": 35.3,
+   "total": 17,
+   "wrong": [
+    "macrophage"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 1,
+   "missing": [
+    "AMPK pathway -> ASS1",
+    "DNA methylation of the CPS1 promoter -> CPS1",
+    "DNA methylation of the OTC promoter -> OTC",
+    "HIF-1α -> ARG1",
+    "HNF-3β binding site affinity under NO and TGF-β (activated stellate cells) -> CPS1",
+    "O-GlcNAc glycosylation -> CPS1",
+    "SIRT5 -> CPS1",
+    "SIRT5 -> OTC",
+    "Sp1 and CREB (phosphorylated, via cAMP) -> NAGS",
+    "glucocorticoids -> ASL",
+    "glucose and cAMP pathways -> ASL",
+    "hepatic glucocorticoid receptor (GR) -> ARG1",
+    "hepatocyte nuclear factor 1 and nuclear factor Y (glucagon and glucocorticoid signals) -> NAGS",
+    "high nitric oxide -> ODC1",
+    "histone deacetylase 1 -> NAGS",
+    "nitric oxide (S-nitrosylation) -> CPS1 and ARG1",
+    "nitric oxide (nanomolar) -> soluble guanylate cyclase",
+    "p53 -> ASS1",
+    "peroxynitrite (ONOO-) -> CPS1"
+   ],
+   "recall_pct": 5.0,
+   "total": 20,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 4,
+  "completion_steps": 15,
+  "must_not_hits": 0,
+  "reference_problems": 5,
+  "stated_recall_pct": 53.4,
+  "stated_wrong": 4,
+  "wrongly_added": 3
+ }
+}

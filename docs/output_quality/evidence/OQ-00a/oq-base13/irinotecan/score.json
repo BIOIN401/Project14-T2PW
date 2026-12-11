@@ -1,0 +1,228 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 1,
+   "incomplete": 6,
+   "missing": 0,
+   "not_anchored": 0,
+   "partial": 0,
+   "reference_problem": 2,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:21164 (generic)",
+    "id": "I1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 CPT-11 activation to SN-38",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CES2-mediated conversion of irinotecan to SN-38",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:63696",
+    "id": "I2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 SN-38 glucuronidation",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 CYP3A4-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 CYP3A5-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 CPT-11 oxidation to M4",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#6 CPT-11 oxidation to NPC",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 Biliary excretion of CPT-11",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I7",
+    "matches": [],
+    "status": "reference_problem",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I8",
+    "matches": [],
+    "status": "reference_problem",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17633 (generic)",
+    "id": "I9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 SN-38G deconjugation by GUS",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "stated_implied (2)",
+  "stoichiometry (9)"
+ ],
+ "reference_problems": [
+  {
+   "field": "in",
+   "name": "SN-38 in liver",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I7"
+  },
+  {
+   "field": "out",
+   "name": "SN-38 in gut lumen",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I7"
+  },
+  {
+   "field": "in",
+   "name": "SN-38G in liver",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I8"
+  },
+  {
+   "field": "out",
+   "name": "SN-38G in gut lumen",
+   "problem": "matches no name or aka of any entry of `molecules`",
+   "step": "I8"
+  }
+ ],
+ "reference_source": {
+  "folder": "C:/t/vis-runs/scratch/oq/OQ-00a/reftree",
+  "git_head": null,
+  "sha256": "14e3889c42f72df26a421472b8f7f577cca3d6e2da83f05de3010963daa683df"
+ },
+ "slug": "irinotecan",
+ "stated": {
+  "enzymes": {
+   "found": 7,
+   "missing": [
+    "butyrylcholinesterase (minor; 'BES' in the Fig. 1 description)"
+   ],
+   "recall_pct": 87.5,
+   "total": 8,
+   "wrong": []
+  },
+  "participants": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": []
+  },
+  "places": {
+   "found": 3,
+   "missing": [
+    "circulating CES1",
+    "intestine",
+    "plasma butyrylcholinesterase also named",
+    "whole body: blood"
+   ],
+   "recall_pct": 42.9,
+   "total": 7,
+   "wrong": []
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 4,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 4,
+   "wrong": [
+    "sorafenib -> Cytochrome P450 3A4",
+    "sorafenib -> Cytochrome P450 3A5"
+   ]
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 1,
+  "completion_steps": 7,
+  "must_not_hits": 0,
+  "reference_problems": 4,
+  "stated_recall_pct": 80.0,
+  "stated_wrong": 2,
+  "wrongly_added": 0
+ }
+}

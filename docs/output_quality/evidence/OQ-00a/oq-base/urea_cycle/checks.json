@@ -1,0 +1,340 @@
+{
+ "counts": {
+  "drawing_vs_sbml": {
+   "error": 3
+  },
+  "invariants:duplicate_step": {
+   "error": 3
+  },
+  "invariants:duplicate_step_main": {
+   "warning": 2
+  },
+  "invariants:near_duplicate_names": {
+   "warning": 2
+  },
+  "invariants:place_gap": {
+   "error": 7
+  },
+  "invariants:place_label": {
+   "error": 1
+  },
+  "invariants:stoichiometry_not_stated": {
+   "warning": 1
+  },
+  "invariants:transport_without_transporter": {
+   "warning": 2
+  },
+  "invariants:unbalanced_step": {
+   "info": 1
+  },
+  "model_vs_drawing": {
+   "warning": 15
+  },
+  "names": {
+   "error": 7
+  }
+ },
+ "findings": [
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "regulator 'SIRT5 complex' is a regulator in the SBML (r_12) but absent in the drawing",
+   "severity": "error",
+   "where": "R12 (payload 11)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "regulator 'galectin-12 complex' is a regulator in the SBML (r_16) but absent in the drawing",
+   "severity": "error",
+   "where": "R16 (payload 15)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "drawn in 'mitochondrial matrix' but has no SBML species",
+   "severity": "error",
+   "where": "molecule CPS1"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#2 'OTC reaction', #8 'OTC reaction' are the same substrates and products in the same place (mitochondrial matrix (hepatocyte)): carbamoyl phosphate + ornithine -> citrulline",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#5 'ARG1 reaction', #10 'ARG1 reaction' are the same substrates and products in the same place (cytosol (hepatocyte)): arginine -> ornithine + urea",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#0 'citrulline transport from mitochondrial matrix state to cytosolic state', #1 'citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state' move 'citrulline' from 'mitochondrial matrix (hepatocyte)' to 'cytosol (hepatocyte)'",
+   "severity": "error",
+   "where": "transports"
+  },
+  {
+   "check": "invariants:duplicate_step_main",
+   "detail": "#0 'NAGS reaction', #6 'NAGS reaction' are the same main substrates and products (cofactors ignored) in the same place (mitochondrial matrix (hepatocyte)): Acetyl-CoA + glutamate -> N-Acetyl-L-glutamic acid",
+   "severity": "warning",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step_main",
+   "detail": "#1 'CPS1 reaction', #7 'CPS1 reaction' are the same main substrates and products (cofactors ignored) in the same place (mitochondrial matrix (hepatocyte)): Hydrogen carbonate -> carbamoyl phosphate",
+   "severity": "warning",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:near_duplicate_names",
+   "detail": "'Adenosine diphosphate' and 'Adenosine triphosphate' differ by one or two letters: one molecule written two ways?",
+   "severity": "warning",
+   "where": "entities"
+  },
+  {
+   "check": "invariants:near_duplicate_names",
+   "detail": "'Adenosine diphosphate' and 'Adenosine triphosphate' differ by one or two letters: one molecule written two ways?",
+   "severity": "warning",
+   "where": "sbml species"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'cytosol (macrophage)' but made only in 'cytosol (hepatocyte)' and 'cytosol', and no transport brings it",
+   "severity": "error",
+   "where": "molecule arginine"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'macrophage' but made only in 'cytosol (hepatocyte)' and 'cytosol', and no transport brings it",
+   "severity": "error",
+   "where": "molecule arginine"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'cytosol' but made only in 'cytosol (hepatocyte)' and 'cytosol (macrophage)' and 'mitochondrial matrix (hepatocyte)' and 'mitochondrial matrix', and no transport brings it",
+   "severity": "error",
+   "where": "molecule citrulline"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'cytosol (hepatocyte)' but made only in 'mitochondrial matrix (hepatocyte)', and no transport brings it",
+   "severity": "error",
+   "where": "molecule glutamate"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'cytosol (hepatic stellate cell)' but made only in 'cytosol (hepatocyte)' and 'cytosol', and no transport brings it",
+   "severity": "error",
+   "where": "molecule ornithine"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'mitochondrial matrix (hepatocyte)' but made only in 'cytosol (hepatocyte)' and 'cytosol', and no transport brings it",
+   "severity": "error",
+   "where": "molecule ornithine"
+  },
+  {
+   "check": "invariants:place_gap",
+   "detail": "used in 'mitochondrial matrix' but made only in 'cytosol (hepatocyte)' and 'cytosol', and no transport brings it",
+   "severity": "error",
+   "where": "molecule ornithine"
+  },
+  {
+   "check": "invariants:place_label",
+   "detail": "place 'liver' is not stated in the data, not database-backed and not marked as a default",
+   "severity": "error",
+   "where": "state 'liver tissue'"
+  },
+  {
+   "check": "invariants:stoichiometry_not_stated",
+   "detail": "stoichiometry is stated for 0 of 87 participant references",
+   "severity": "warning",
+   "where": "sbml"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #0 'citrulline transport from mitochondrial matrix state to cytosolic state'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #1 'citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"H\": -4, \"O\": -7, \"P\": -2} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #22 'soluble guanylate cyclase reaction'"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'ARG1' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'ARG2' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'ASL' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'ASS1' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'NAGS' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'ODC1' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'OTC' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'SIRT5' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'Unknown' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'eNOS' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'galectin-12' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'glutamate dehydrogenase 2' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'iNOS' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein complex 'SIRT5 complex' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein complex 'galectin-12 complex' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Hydrogen carbonate' is not the paper's name 'bicarbonate' and not a name or synonym of its mapped record ('bicarbonate')",
+   "severity": "error",
+   "where": "compound row 1"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Adenosine diphosphate' is not the paper's name 'ADP' and not a name or synonym of its mapped record (\"Adenosine 5'-diphosphate\", 'ADP')",
+   "severity": "error",
+   "where": "compound row 12"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Adenosine triphosphate' is not the paper's name 'ATP' and not a name or synonym of its mapped record (\"Adenosine 5'-triphosphate\", 'ATP')",
+   "severity": "error",
+   "where": "compound row 2"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Argininosuccinic acid' is not the paper's name 'argininosuccinate' and not a name or synonym of its mapped record ('ASA', 'argininosuccinate')",
+   "severity": "error",
+   "where": "compound row 25"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Water' is not the paper's name 'H2O' and not a name or synonym of its mapped record ('H2O')",
+   "severity": "error",
+   "where": "compound row 26"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'Fumaric acid' is not the paper's name 'fumarate' and not a name or synonym of its mapped record ('Fumarat', 'fumarate')",
+   "severity": "error",
+   "where": "compound row 7"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'N-Acetyl-L-glutamic acid' is not the paper's name 'N-acetylglutamate' and not a name or synonym of its mapped record ('N-acetylglutamate', 'NAcGlu')",
+   "severity": "error",
+   "where": "compound row 9"
+  }
+ ],
+ "meta": {
+  "drawing_input": {
+   "entities": 59,
+   "interactions": 2,
+   "reactions": 25,
+   "transports": 2
+  },
+  "drawing_model": {
+   "entities": 59,
+   "interactions": 2,
+   "reactions": 25,
+   "transports": 2
+  },
+  "payload": {
+   "entities": 59,
+   "interactions": 2,
+   "reactions": 25,
+   "transports": 2
+  },
+  "pwml_export": "ok",
+  "sbml": {
+   "compartments": 12,
+   "participant_references": 87,
+   "reactions": 27,
+   "species": 75,
+   "stoichiometry_stated": 0
+  },
+  "stages_applied": false,
+  "style_drawn": "cell",
+  "styles": [
+   "auto",
+   "bands",
+   "cell",
+   "spine"
+  ]
+ },
+ "slug": "urea_cycle"
+}
