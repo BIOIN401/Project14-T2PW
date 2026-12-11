@@ -261,6 +261,16 @@ def test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_
     assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "periplasm")]
 
 
+def test_a_regulator_that_already_has_a_species_reuses_it_in_every_step_it_regulates():
+    p = payload()
+    p["processes"]["reactions"] = [rx("r1", ["A"], ["B"], [enz("EnzX")]), rx("r2", ["B"], ["C"], [enz("EnzX")], biological_state="peri")]
+    p["processes"]["interactions"] = [{"entity_1": "A", "entity_2": "EnzX", "relationship": "inhibits", "evidence": "A inhibits EnzX"}]
+    root = doc(p)
+    assert len([s for s in root.iter(SB + "species") if s.get("name") == "A"]) == 1
+    for n in ("r1", "r2"):
+        assert ("A", "SBO:0000020") in mods(root, rxs(root)[n])  # the one species of A is the inhibitor of both steps
+
+
 def test_a_regulator_of_a_transporter_is_a_modifier_on_its_transport():
     p = payload()
     p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",

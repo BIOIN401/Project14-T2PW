@@ -483,8 +483,11 @@ class _Exporter:
 
     def _reg_place(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
         """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, so the regulator is the one
-        molecule in its own place: a molecule the data places in exactly one place keeps it (never a second species of it in the step's place);
-        any other regulator is placed as every other participant of the step is."""
+        molecule in one place, not one more molecule in each step it regulates: the species the molecule already has (the first one written) is
+        reused; else a molecule the data places in exactly one place keeps it; any other regulator is placed as every other participant of the step."""
+        have = [lk for (n, lk) in self.species if n == e.n]
+        if have:
+            return have[0]
         locs = self.placed.get(e.n, [])
         return locs[0] if len(locs) == 1 else self.pick(e, hint, near, rplace)
 
