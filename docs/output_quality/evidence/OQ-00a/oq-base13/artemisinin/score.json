@@ -1,0 +1,240 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 2,
+   "incomplete": 7,
+   "missing": 1,
+   "not_anchored": 0,
+   "partial": 0,
+   "reference_problem": 0,
+   "wrong": 1
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:23284",
+    "id": "T1",
+    "matches": [],
+    "status": "missing",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:22408",
+    "id": "T2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#9 FPP synthase reaction",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:19361",
+    "id": "T3",
+    "matches": [
+     {
+      "added_wrong": [
+       "dimethylallyl diphosphate"
+      ],
+      "payload_step": "#9 FPP synthase reaction",
+      "status": "wrong"
+     }
+    ],
+    "status": "wrong",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:18325",
+    "id": "T4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 ADS-catalyzed conversion of FPP to AD",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:33003",
+    "id": "T5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 CYP71AV1-catalyzed oxidation of AD to AOH",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60712",
+    "id": "T6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#7 ADH1-catalyzed oxidation of AOH to AO",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60680",
+    "id": "T7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 AO oxidation to AA",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:32883",
+    "id": "T8",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 DBR2-catalyzed reduction of AO to DHAO",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60684",
+    "id": "T9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#6 ALDH1-catalyzed oxidation of DHAO to DHAA",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "T10",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 AaDHAADH-catalyzed conversion of DHAA to AA",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "T11",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#8 spontaneous oxidation of DHAA to ART",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   }
+  ],
+  "wrongly_added": [
+   {
+    "participant": "dimethylallyl diphosphate",
+    "payload_step": "#9 FPP synthase reaction",
+    "reference_step": "T3"
+   }
+  ]
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "complete_alt (3)",
+  "lumped_group (2)",
+  "stated_implied (1)",
+  "stoichiometry (11)"
+ ],
+ "reference_problems": [],
+ "reference_source": {
+  "folder": "C:/t/vis-runs/scratch/oq/OQ-00a/reftree",
+  "git_head": null,
+  "sha256": "fd3f5a1ece8a9b4266b60353de067097846dfcd6f75eea9c6795f11cdea4cd6f"
+ },
+ "slug": "artemisinin",
+ "stated": {
+  "enzymes": {
+   "found": 9,
+   "missing": [
+    "CPR (Fig. 1 legend)",
+    "CYB5 (stated to catalyse AD to AOH)",
+    "IDI1"
+   ],
+   "recall_pct": 75.0,
+   "total": 12,
+   "wrong": []
+  },
+  "participants": {
+   "found": 10,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 10,
+   "wrong": []
+  },
+  "places": {
+   "found": 0,
+   "missing": [
+    "cytoplasm",
+    "glandular secretory trichomes of A. annua",
+    "nucleus"
+   ],
+   "recall_pct": 0.0,
+   "total": 3,
+   "wrong": [
+    "glandular trichomes"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 2,
+  "completion_steps": 11,
+  "must_not_hits": 0,
+  "reference_problems": 0,
+  "stated_recall_pct": 76.0,
+  "stated_wrong": 1,
+  "wrongly_added": 1
+ }
+}

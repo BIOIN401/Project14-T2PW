@@ -1,0 +1,272 @@
+{
+ "counts": {
+  "drawing_vs_sbml": {
+   "error": 2
+  },
+  "invariants:duplicate_step": {
+   "error": 5
+  },
+  "invariants:duplicate_step_main": {
+   "warning": 2
+  },
+  "invariants:near_duplicate_names": {
+   "warning": 2
+  },
+  "invariants:place_label": {
+   "error": 1
+  },
+  "invariants:repeated_row": {
+   "warning": 2
+  },
+  "invariants:shared_identifier": {
+   "warning": 1
+  },
+  "invariants:stoichiometry_not_stated": {
+   "warning": 1
+  },
+  "invariants:transport_without_transporter": {
+   "warning": 4
+  },
+  "invariants:unbalanced_step": {
+   "info": 5
+  },
+  "model_vs_drawing": {
+   "warning": 4
+  },
+  "names": {
+   "error": 1,
+   "warning": 2
+  }
+ },
+ "findings": [
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "one drawn molecule in one place is 2 SBML species: '7-keto-8-aminopelargonic acid' in 'cytoplasm', '7-keto-8-aminopelarogonic acid' in 'cytoplasm'",
+   "severity": "error",
+   "where": "molecule 7-keto-8-aminopelargonic acid"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "one drawn molecule in one place is 2 SBML species: 'dethibiotin' in 'cytoplasm', 'dethiobiotin' in 'cytoplasm'",
+   "severity": "error",
+   "where": "molecule dethiobiotin"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#1 'pimeloyl-CoA to KAPA (BioF)', #5 'BioF reaction' are the same substrates and products in the same place (cytoplasm): pimeloyl-CoA -> 7-keto-8-aminopelargonic acid",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#2 'KAPA to DAPA (BioA)', #6 'BioA reaction' are the same substrates and products in the same place (cytoplasm): 7-keto-8-aminopelargonic acid -> 7,8-diaminopelargonic acid",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#3 'DAPA to DTB (BioD)', #7 'BioD reaction' are the same substrates and products in the same place (cytoplasm): 7,8-diaminopelargonic acid -> dethiobiotin",
+   "severity": "error",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#0 'BioY-mediated biotin import', #1 'biotin import via BioY' move 'glycogen' from 'extracellular' to 'cytoplasm'",
+   "severity": "error",
+   "where": "transports"
+  },
+  {
+   "check": "invariants:duplicate_step",
+   "detail": "#2 'BioY-mediated biotin uptake', #3 'BioY-mediated biotin transport' move 'glycogen' from 'cell' to 'cytoplasm'",
+   "severity": "error",
+   "where": "transports"
+  },
+  {
+   "check": "invariants:duplicate_step_main",
+   "detail": "#4 'DTB to biotin (BioB)', #8 'BioB reaction' are the same main substrates and products (cofactors ignored) in the same place (cytoplasm): dethiobiotin -> glycogen",
+   "severity": "warning",
+   "where": "reactions"
+  },
+  {
+   "check": "invariants:duplicate_step_main",
+   "detail": "#0 'BioY-mediated biotin import', #1 'biotin import via BioY', #2 'BioY-mediated biotin uptake', #3 'BioY-mediated biotin transport' all bring 'glycogen' into 'cytoplasm'",
+   "severity": "warning",
+   "where": "transports"
+  },
+  {
+   "check": "invariants:near_duplicate_names",
+   "detail": "'7-keto-8-aminopelargonic acid' and '7-keto-8-aminopelarogonic acid' differ by one or two letters: one molecule written two ways?",
+   "severity": "warning",
+   "where": "sbml species"
+  },
+  {
+   "check": "invariants:near_duplicate_names",
+   "detail": "'dethibiotin' and 'dethiobiotin' differ by one or two letters: one molecule written two ways?",
+   "severity": "warning",
+   "where": "sbml species"
+  },
+  {
+   "check": "invariants:place_label",
+   "detail": "place 'cell' is not stated in the data, not database-backed and not marked as a default",
+   "severity": "error",
+   "where": "state 'extracellular'"
+  },
+  {
+   "check": "invariants:repeated_row",
+   "detail": "rows 2, 7 all named '7-keto-8-aminopelargonic acid'",
+   "severity": "warning",
+   "where": "compounds"
+  },
+  {
+   "check": "invariants:repeated_row",
+   "detail": "rows 4, 8 all named 'dethiobiotin'",
+   "severity": "warning",
+   "where": "compounds"
+  },
+  {
+   "check": "invariants:shared_identifier",
+   "detail": "rows 4, 8 ('dethiobiotin' / 'dethiobiotin') share cas 533-48-2; chebi 42280; drugbank DB03775; hmdb HMDB0003581; kegg C01909; pathbank_compound 1932; pubchem 445027 (not verified: legacy_id_unverified)",
+   "severity": "warning",
+   "where": "compounds"
+  },
+  {
+   "check": "invariants:stoichiometry_not_stated",
+   "detail": "stoichiometry is stated for 0 of 27 participant references",
+   "severity": "warning",
+   "where": "sbml"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #0 'BioY-mediated biotin import'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #1 'biotin import via BioY'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #2 'BioY-mediated biotin uptake'"
+  },
+  {
+   "check": "invariants:transport_without_transporter",
+   "detail": "no transporter is attached",
+   "severity": "warning",
+   "where": "transport #3 'BioY-mediated biotin transport'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": 21, \"H\": 34, \"N\": 7, \"O\": 15, \"P\": 3, \"S\": 1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #0 'pimelic acid to pimeloyl-CoA (BioW)'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": 1, \"H\": -2, \"O\": 1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #3 'DAPA to DTB (BioD)'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": -15, \"H\": -24, \"N\": -6, \"O\": -5} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #4 'DTB to biotin (BioB)'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"C\": 1, \"H\": -2, \"O\": 1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #7 'BioD reaction'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"H\": -2, \"S\": 1} (no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #8 'BioB reaction'"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'BioA' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'BioB' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'BioW' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "model_vs_drawing",
+   "detail": "protein 'Unknown' is in the model but no step uses it: not drawn (the drawing has no list of unplaced entities)",
+   "severity": "warning",
+   "where": "drawing model"
+  },
+  {
+   "check": "names",
+   "detail": "displayed name 'glycogen' is a database name, not the paper's name 'biotin', and not a name or synonym its mapped record carries ('Biotin', 'Coenzyme R', 'D-Biotin', 'Vitamin H')",
+   "severity": "error",
+   "where": "compound row 5"
+  },
+  {
+   "check": "names",
+   "detail": "species '7-keto-8-aminopelarogonic acid' (cytoplasm) is not the name of any entity row (a step names it, nothing declares it)",
+   "severity": "warning",
+   "where": "sbml species s_16_cytoplasm"
+  },
+  {
+   "check": "names",
+   "detail": "species 'dethibiotin' (cytoplasm) is not the name of any entity row (a step names it, nothing declares it)",
+   "severity": "warning",
+   "where": "sbml species s_17_cytoplasm"
+  }
+ ],
+ "meta": {
+  "drawing_input": {
+   "entities": 18,
+   "interactions": 0,
+   "reactions": 9,
+   "transports": 4
+  },
+  "drawing_model": {
+   "entities": 16,
+   "interactions": 0,
+   "reactions": 9,
+   "transports": 4
+  },
+  "payload": {
+   "entities": 18,
+   "interactions": 0,
+   "reactions": 9,
+   "transports": 4
+  },
+  "pwml_export": "refused: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cmp_3, pointer=/entities/compounds/2) and ",
+  "sbml": {
+   "compartments": 4,
+   "participant_references": 27,
+   "reactions": 13,
+   "species": 16,
+   "stoichiometry_stated": 0
+  },
+  "stages_applied": false,
+  "style_drawn": "spine",
+  "styles": [
+   "auto",
+   "bands",
+   "cell",
+   "spine"
+  ]
+ },
+ "slug": "biotin"
+}
