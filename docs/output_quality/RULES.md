@@ -49,7 +49,9 @@ Still binding, without exception:
 - **Never run `python -`, `python -c`, or any heredoc into python** (`python - <<EOF`, `cat <<EOF | python`). Write a
   script file with the Write tool under your scratch dir and run that file. This has hung five agents.
 - Python is `C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -I` with
-  `PYTHONPATH=<your worktree>/src` and `T2PW_OFFLINE_CURATOR=1`. Worktrees have no venv.
+  `PYTHONPATH=<your worktree>/src` and `T2PW_OFFLINE_CURATOR=1`. Worktrees have no venv. **Exception: the python
+  that runs `pinned_pytest.py` takes no `-I`** (it drops `PYTHONPATH`, and pinned_pytest then exits 98), as in
+  `C:/t/vis-runs/suite2.sh`.
 - Git bash by full path: `"C:/Program Files/Git/bin/bash.exe"`. A bare `bash` inside a wrapper is WSL.
 - **Every pytest, replay, render batch and pipeline run goes through the queue**, one heavy job machine-wide:
   `"C:/Program Files/Git/bin/bash.exe" C:/t/vis-runs/queue.sh HOLDER LABEL TIMEOUT JSON MINGB LOG -- cmd`
