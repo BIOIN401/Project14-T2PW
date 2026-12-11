@@ -1,0 +1,85 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title _
+
+default_path = {'all_requests': 14, 'app': {'canonical_payload': {'biological_states': [{'cell_type': 'Type III taste cell', 'evidenc...te_errors': [], ...}, ...}, 'app_requests': 7, 'defaults': {'final_payload': True, 'layout': 'v2', 'unset': True}, ...}
+
+    def test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title(default_path):
+        """Against the recorded live run (made with the final payload off): the same leaves, except the ``retrieved_at`` stamps (live
+        wall-clock times; the replay freezes the clock) and the ``final_payload_pathway`` record the default-ON title step adds
+        (a dead network falls back to the paper's own title). Nothing else may differ."""
+    
+        live = harness.load_fixture()["recorded"]["canonical_payload"]
+        a, b = harness.leaves(live), harness.leaves(default_path["app"]["canonical_payload"])
+>       assert set(a) <= set(b) and all(k.startswith("/final_payload_pathway/") for k in set(b) - set(a)), sorted(set(b) ^ set(a))[:10]
+E       AssertionError: ['/final_payload_consolidation/counts/reactions_after', '/final_payload_consolidation/counts/transports_after', '/fina... '/final_payload_consolidation/transports_merged/0/from', '/final_payload_consolidation/transports_merged/0/into', ...]
+E       assert ({'/biological.../reason', ...} <= {'/biological.../reason', ...}
+E         
+E         Extra items in the left set:
+E         '/processes/transports/4/elements_with_states/0/evidence'
+E         '/processes/transports/4/elements_with_states/0/side'
+E         '/processes/transports/4/provenance_lineage/0/reason'
+E         '/processes/transports/4/elements_with_states/1/element'
+E         '/processes/transports/5/elements_with_states/1/biological_state'...
+E         
+E         ...Full output truncated (39 lines hidden), use '-vv' to show)
+
+tests\test_equivalence_default_path.py:117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+1 failed, 5 passed in 35.10s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-force1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-41/mut/tree/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-41/mut/tree --pin-verdict C:/t/vis-runs/logs/oq/oq41-force1.pin.json -q --basetemp=C:/t/bt/oq41-force1 tests/test_equivalence_default_path.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 675492 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 37.97 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  675676:python.exe
+descendants terminated  : 1  675676
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-force1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-force1
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-41/mut/tree/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq41-force1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq41-force1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-41/mut/tree/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-41/mut/tree --pin-verdict C:/t/vis-runs/logs/oq/oq41-force1.pin.json -q --basetemp=C:/t/bt/oq41-force1 tests/test_equivalence_default_path.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 675772 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 39.35 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  672744:python.exe, 674984:python.exe, 675084:git.exe, 659400:git.exe, 675492:python.exe, 675676:python.exe
+descendants terminated  : 6  659400, 672744, 674984, 675084, 675492, 675676
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-force1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41-force1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1

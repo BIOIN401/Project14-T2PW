@@ -69,6 +69,9 @@ M = {
     "rv_mismatch_actor_lost": (RX, '"rhea_id": comp.get("rhea_id"), "actor": copy.deepcopy(a)}', '"rhea_id": comp.get("rhea_id")}', "test_item3"),
     "rv_unnamed_enzyme_actor_lost": (RX, '"enzyme": self.M._actor_name(a), "actor": copy.deepcopy(a)}', '"enzyme": self.M._actor_name(a)}', "test_item3"),
     "rv_merge_notes_not_rewritten": (RX, 'for key in ("deferred", "flagged"):', "for key in ():", "final_payload_merge"),
+    "rv2_via_list_not_rewritten": (RX, "elif isinstance(via, list):", "elif False:", "test_a_via_list"),
+    "rv2_transport_name_ignores_states": (RX, "key=lambda x: (same_states(x), sum(", "key=lambda x: (0, sum(", "test_item7"),
+    "rv2_anchoring_rounds_not_reported": (RX, 'report.setdefault("anchoring_rounds", []).append(', "[].append(", "test_the_anchoring_that_runs_again"),
     "not_registered": (ST, 'STAGES.append(("reaction_consolidation", consolidate_reactions))', "pass", "test_it_is_registered"),
 }
 

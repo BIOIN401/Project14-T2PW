@@ -1,0 +1,264 @@
+{
+  "label": "oq41-forced2",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "C:/t/vis-runs/scratch/oq/OQ-41/suite_forced.sh",
+    "C:/t/vis-runs/scratch/oq/OQ-41/mut/tree",
+    "oq41-forced2"
+  ],
+  "cwd": "C:\\t\\vis-runs\\scratch\\oq\\OQ-41",
+  "started_at": "2026-12-11T21:58:51+00:00",
+  "finished_at": "2026-12-11T22:02:27+00:00",
+  "duration_seconds": 215.08466339999723,
+  "timeout_seconds": 3300.0,
+  "root_pid": 735168,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 727808,
+      "name": "mkdir.exe",
+      "ppid": 735156
+    },
+    {
+      "pid": 731168,
+      "name": "bash.exe",
+      "ppid": 735168
+    },
+    {
+      "pid": 735156,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 734824,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 734876,
+      "name": "python.exe",
+      "ppid": 734824
+    },
+    {
+      "pid": 734904,
+      "name": "python.exe",
+      "ppid": 734876
+    },
+    {
+      "pid": 735088,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 711128,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 727052,
+      "name": "tail.exe",
+      "ppid": 734664
+    },
+    {
+      "pid": 732880,
+      "name": "python.exe",
+      "ppid": 711128
+    },
+    {
+      "pid": 734664,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 735292,
+      "name": "python.exe",
+      "ppid": 732880
+    },
+    {
+      "pid": 735904,
+      "name": "python.exe",
+      "ppid": 735912
+    },
+    {
+      "pid": 735912,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 735952,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 735728,
+      "name": "python.exe",
+      "ppid": 735904
+    },
+    {
+      "pid": 730380,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 733484,
+      "name": "python.exe",
+      "ppid": 733948
+    },
+    {
+      "pid": 733948,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 736888,
+      "name": "python.exe",
+      "ppid": 733484
+    },
+    {
+      "pid": 724812,
+      "name": "python.exe",
+      "ppid": 736672
+    },
+    {
+      "pid": 736672,
+      "name": "python.exe",
+      "ppid": 736888
+    },
+    {
+      "pid": 728236,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 736008,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 738016,
+      "name": "tail.exe",
+      "ppid": 728236
+    },
+    {
+      "pid": 738388,
+      "name": "python.exe",
+      "ppid": 738484
+    },
+    {
+      "pid": 738484,
+      "name": "python.exe",
+      "ppid": 736008
+    },
+    {
+      "pid": 721224,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 738044,
+      "name": "bash.exe",
+      "ppid": 731168
+    },
+    {
+      "pid": 738064,
+      "name": "python.exe",
+      "ppid": 721224
+    },
+    {
+      "pid": 714616,
+      "name": "python.exe",
+      "ppid": 738064
+    }
+  ],
+  "descendants_terminated": [
+    711128,
+    714616,
+    721224,
+    724812,
+    727052,
+    727808,
+    728236,
+    730380,
+    731168,
+    732880,
+    733484,
+    733948,
+    734664,
+    734824,
+    734876,
+    734904,
+    735088,
+    735156,
+    735292,
+    735728,
+    735904,
+    735912,
+    735952,
+    736008,
+    736672,
+    736888,
+    738016,
+    738044,
+    738064,
+    738388,
+    738484
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 658176,
+      "name": "python.exe"
+    },
+    {
+      "pid": 664740,
+      "name": "python.exe"
+    },
+    {
+      "pid": 734520,
+      "name": "python.exe"
+    },
+    {
+      "pid": 734580,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/oq41-forced2.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "oq41-forced2",
+    "token": "oq41-forced2:734520:46f045197910d4e2",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}
