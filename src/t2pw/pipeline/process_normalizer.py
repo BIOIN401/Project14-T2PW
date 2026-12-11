@@ -682,42 +682,75 @@ def _remove_entity(rows: List[Dict[str, Any]], name: str) -> bool:
     return len(rows) != before
 
 
-#: OQ-16: the only ``mapping_meta`` keys a fold carries over from the folded-in row (its refusal record).
-_REFUSAL_RECORD_KEYS = ("full_name", "identity_admission")
-
-
 def _carry_refusal_record(primary_row: Dict[str, Any], meta: Dict[str, Any], extra_meta: Dict[str, Any]) -> None:
     """OQ-16: add the folded-in row's refusal record to ``meta`` (the merged ``mapping_meta``, mutated).
 
-    ``rejected_mapped_ids`` is merged (primary's entries win a key clash); ``full_name`` and
-    ``identity_admission`` are carried whole when the primary has none. Nothing else of ``extra_meta`` crosses.
-    One narrowing: a refused entry whose value the primary row itself ships as an id (top level,
-    ``mapping_meta`` scalar or ``mapped_ids``; compared by namespace and normalized value) is NOT carried,
-    because the primary earned that id by its own name. The carried record is then partial in that case.
+    ``rejected_mapped_ids`` is merged (primary's entries win a key clash). ``full_name`` is carried when the primary
+    has none and its decision is ``refused``. ``identity_admission`` is carried when the primary has none, cut down
+    to the ids this fold actually adds (carried, and not already refused by the primary); nothing is carried when
+    none are left. Nothing else of ``extra_meta`` crosses.
+    One narrowing: a refused entry whose value the primary row itself (the ``primary`` argument of the merge) ships
+    as an id (top level, ``mapping_meta`` scalar or ``mapped_ids``; compared by namespace and normalized value) is
+    NOT carried, because the primary earned that id by its own name. The carried record is then partial.
     """
     from t2pw.pwml.compound_resolution import _id_namespace, _refused_value  # lazy: avoids an import cycle
 
     def _scalar(value: Any) -> bool:
         return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(_refused_value(value))
 
+    def _entry(key: Any, value: Any) -> tuple:
+        return (_id_namespace(key), _refused_value(value))
+
+    # What the primary row itself ships: ``primary_row`` is the caller's primary argument, never the merge in progress,
+    # so the result does not depend on the key order of ``extra``.
     shipped = {
-        (_id_namespace(key), _refused_value(value))
-        for source in (primary_row, meta, primary_row.get("mapped_ids"))
+        _entry(key, value)
+        for source in (primary_row, primary_row.get("mapping_meta"), primary_row.get("mapped_ids"))
         if isinstance(source, dict)
         for key, value in source.items()
         if _scalar(value)
     }
+    own = meta.get("rejected_mapped_ids") if isinstance(meta.get("rejected_mapped_ids"), dict) else {}
+    own_entries = {_entry(key, value) for key, value in own.items() if _scalar(value)}
     carried = {
         key: deepcopy(value)
         for key, value in (extra_meta.get("rejected_mapped_ids") or {}).items()
-        if not (_scalar(value) and (_id_namespace(key), _refused_value(value)) in shipped)
+        if not (_scalar(value) and _entry(key, value) in shipped)
     } if isinstance(extra_meta.get("rejected_mapped_ids"), dict) else {}
     if carried:
-        own = meta.get("rejected_mapped_ids")
-        meta["rejected_mapped_ids"] = {**carried, **(own if isinstance(own, dict) else {})}
-    for key in _REFUSAL_RECORD_KEYS:
-        if meta.get(key) in (None, "", [], {}) and extra_meta.get(key) not in (None, "", [], {}):
-            meta[key] = deepcopy(extra_meta[key])
+        meta["rejected_mapped_ids"] = {**carried, **own}
+    # Entries this fold really adds: not clashing with, and not already refused by, the primary's own record.
+    added = {
+        _entry(key, value)
+        for key, value in carried.items()
+        if key not in own and _scalar(value) and _entry(key, value) not in own_entries
+    }
+    if meta.get("full_name") in (None, "", [], {}) and isinstance(extra_meta.get("full_name"), dict) \
+            and extra_meta["full_name"].get("decision") == "refused":
+        meta["full_name"] = deepcopy(extra_meta["full_name"])
+    admission = extra_meta.get("identity_admission")
+    if meta.get("identity_admission") in (None, "", [], {}) and isinstance(admission, dict) and added:
+        # Only the notes for ids this fold adds: a note for an id nobody refused here would re-classify (un-refuse)
+        # the primary's own refusals in ``honoured_refused_ids``, which applies ``details`` to the merged dict.
+        def _only_added(ids: Any) -> Any:
+            if not isinstance(ids, dict):
+                return ids
+            return {k: v for k, v in ids.items() if _scalar(v) and _entry(k, v) in added}
+
+        kept = deepcopy(admission)
+        if isinstance(kept.get("withheld"), dict):
+            kept["withheld"] = _only_added(kept["withheld"])
+        if isinstance(kept.get("details"), list):
+            details = []
+            for detail in kept["details"]:
+                if isinstance(detail, dict) and isinstance(detail.get("identifiers"), dict):
+                    detail["identifiers"] = _only_added(detail["identifiers"])
+                    if not detail["identifiers"]:
+                        continue
+                details.append(detail)
+            kept["details"] = details
+        if kept.get("withheld") or kept.get("details"):
+            meta["identity_admission"] = kept
 
 
 def _merge_dicts_keep_existing(primary: Dict[str, Any], extra: Dict[str, Any]) -> Dict[str, Any]:
@@ -753,7 +786,7 @@ def _merge_dicts_keep_existing(primary: Dict[str, Any], extra: Dict[str, Any]) -
                 out[key] = value
             continue
         if key == "mapping_meta" and isinstance(out.get(key), dict) and out[key] and isinstance(value, dict):
-            _carry_refusal_record(out, out[key], value)
+            _carry_refusal_record(primary, out[key], value)
             continue
         if key == "mapped_ids" and isinstance(out.get(key), dict) and isinstance(value, dict):
             merged = dict(value)

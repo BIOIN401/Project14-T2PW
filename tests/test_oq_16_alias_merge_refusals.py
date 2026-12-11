@@ -135,3 +135,69 @@ def test_strict_quarantine_name_form_merge_keeps_the_record():
     assert len(kept) == 1 and kept[0]["name"] == "tRNA^Glu"
     assert _record(kept[0]) == RECORD
     assert kept[0]["mapping_meta"]["resolution"] == {"status": "novel"}
+
+
+# --- review 1 findings -------------------------------------------------------------------------------------------
+
+def _meta_row(name, meta, **top):
+    return {"name": name, "mapping_meta": meta, **top}
+
+
+def test_admission_note_cannot_unrefuse_the_primarys_own_refusal():
+    from t2pw.pwml.compound_resolution import NOT_IN_SOURCE_RULE, honoured_refused_ids
+
+    note = {"withheld": {"kegg": "C1"},
+            "details": [{"rule": NOT_IN_SOURCE_RULE, "identifiers": {"kegg": "C1"}}]}
+    primary = _meta_row("a", {"rejected_mapped_ids": {"kegg": "C1"}})  # name gate, no admission note
+    extra = _meta_row("a", {"rejected_mapped_ids": {"kegg": "C1"}, "identity_admission": note})
+    base = honoured_refused_ids(primary)
+    assert base == {"kegg": {"c1"}}
+    out = pn._merge_dicts_keep_existing(primary, extra)
+    assert "identity_admission" not in out["mapping_meta"]
+    assert honoured_refused_ids(out) == base
+
+
+def test_admission_note_carried_only_for_added_ids():
+    from t2pw.pwml.compound_resolution import NOT_IN_SOURCE_RULE
+
+    note = {"withheld": {"kegg": "C1", "hmdb": "HMDB1"},
+            "details": [{"rule": NOT_IN_SOURCE_RULE, "identifiers": {"kegg": "C1"}},
+                        {"rule": "other", "identifiers": {"hmdb": "HMDB1", "kegg": "C1"}}]}
+    primary = _meta_row("a", {"rejected_mapped_ids": {"kegg": "C1"}})
+    extra = _meta_row("a", {"rejected_mapped_ids": {"kegg": "C1", "hmdb": "HMDB1"}, "identity_admission": note})
+    out = pn._merge_dicts_keep_existing(primary, extra)["mapping_meta"]
+    assert out["rejected_mapped_ids"] == {"kegg": "C1", "hmdb": "HMDB1"}
+    assert out["identity_admission"] == {"withheld": {"hmdb": "HMDB1"},
+                                         "details": [{"rule": "other", "identifiers": {"hmdb": "HMDB1"}}]}
+
+
+def test_no_false_note_when_every_refused_id_is_shipped_by_the_primary():
+    # dethiobiotin shape: the primary ships all the ids the folded row refused
+    note = {"withheld": {"kegg": "C1", "hmdb": "H1"}, "details": [{"rule": "r", "identifiers": {"kegg": "C1"}}]}
+    primary = _meta_row("a", {"resolution": {}}, kegg_id="C1", mapped_ids={"hmdb": "H1"})
+    extra = _meta_row("a", {"rejected_mapped_ids": {"kegg": "C1", "hmdb": "H1"}, "identity_admission": note})
+    meta = pn._merge_dicts_keep_existing(primary, extra)["mapping_meta"]
+    assert meta == {"resolution": {}}
+
+
+def test_shipped_check_reads_the_primary_not_the_merge_in_progress():
+    extra_a = {"name": "a", "mapped_ids": {"kegg": "C14819"},
+               "mapping_meta": {"rejected_mapped_ids": {"kegg": "C14819"}}}
+    extra_b = {"name": "a", "mapping_meta": {"rejected_mapped_ids": {"kegg": "C14819"}},
+               "mapped_ids": {"kegg": "C14819"}}
+    assert list(extra_a) != list(extra_b)
+    for extra in (extra_a, extra_b):
+        primary = _meta_row("a", {"resolution": {}}, mapped_ids={})
+        out = pn._merge_dicts_keep_existing(primary, extra)
+        assert out["mapping_meta"]["rejected_mapped_ids"] == {"kegg": "C14819"}
+
+
+def test_full_name_carried_only_when_refused():
+    for decision in ("confirmed", "kept", "none", "not_checked"):
+        primary = _meta_row("a", {"resolution": {"status": "novel"}})
+        extra = _meta_row("a", {"full_name": {"decision": decision}, "resolution": {"status": "m"}})
+        out = pn._merge_dicts_keep_existing(primary, extra)
+        assert out == primary, decision
+    refused = _meta_row("a", {"full_name": FULL_NAME})
+    out = pn._merge_dicts_keep_existing(_meta_row("a", {"resolution": {}}), refused)
+    assert out["mapping_meta"]["full_name"] == FULL_NAME
