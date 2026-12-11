@@ -218,14 +218,12 @@ def build(ir):
         if ck not in comps:
             comps[ck] = dict(key=ck, name=lname, role=role, rank=rank, group=grp, nodes=[], states=[])
         comps[ck]["states"].append(s["key"])
-        comps[ck].setdefault("basis", []).append("default" if s.get("place_is_default") or s.get("place_basis") == "not_stated"
-                                                 else "pathway" if s.get("place_basis") == "pathway" else "")
+        comps[ck].setdefault("basis", []).append("default" if s.get("place_is_default") else "")
         state2comp[s["key"]] = ck
     if ("none",) not in comps:
         comps[("none",)] = dict(key=("none",), name=NOT_STATED, role="auto", rank=-1.0, group=None, nodes=[], states=[])
-    for c in comps.values():  # OQ-60: a box whose every state has a default place / the pathway's place says so in its caption (display only)
-        b = set(c.get("basis") or [""])
-        c["note"] = {"default": "place not stated in the paper (default)", "pathway": "place taken from the pathway"}.get(next(iter(b)), "") if len(b) == 1 else ""
+    for c in comps.values():  # OQ-60: a box whose every state has a default place says so in its caption (display only)
+        c["note"] = "place not stated in the paper (default)" if set(c.get("basis") or [""]) == {"default"} else ""
     m.comps, m.state2comp = comps, state2comp
     m.nodes, m.edges, m.procs = {}, [], []
     m.skipped = 0

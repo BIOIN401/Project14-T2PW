@@ -133,7 +133,7 @@ def _mismatch(r: dict, report: dict, ridx: int, flag: dict, name: str, ref: dict
     """OQ-41: an enzyme whose EC does not fit the step's database record (flag ``enzyme_mismatch``: ``enzyme``, ``enzyme_ec``, ``anchor_ec``)
     is not a catalyst of the step. It is not drawn as one; the step says so in its hover text, and the report names it. ``ref`` is the
     enzyme's entity reference when its name resolves to a protein, else empty."""
-    r.setdefault("enzyme_mismatch", []).append(dict(ref, name=name, ec=_c(flag.get("enzyme_ec") or flag.get("ec")), anchor_ec=_c(flag.get("anchor_ec"))))
+    r.setdefault("enzyme_mismatch", []).append(dict(ref, name=name, ec=_c(flag.get("enzyme_ec")),anchor_ec=_c(flag.get("anchor_ec"))))
     report["enzymes_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": name, "reason": "enzyme_mismatch"})
 
 
@@ -386,8 +386,6 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
               "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else ""}
         if raw.get("subcellular_location_is_default") is True:  # OQ-12: the place is a default, not stated by the paper (carried, not worked out)
             st["place_is_default"] = True
-        if _c(raw.get("place_basis")):  # OQ-50
-            st["place_basis"] = _c(raw.get("place_basis")).lower()
         dm["biological_states"].append(st)
         earlier = state_by_name.get(_norm(name))
         if not (earlier and all(earlier[c] == st[c] for c in ("subcellular_location_key", "cell_type_key"))):
@@ -496,8 +494,9 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
              "transport_elements": [], "transporters": []}
         if _prov(raw):  # OQ-42: a transport the pipeline inferred (nothing stated in the paper); ``basis`` is its stated reason
             t["provenance"] = _prov(raw)
-            if _c(raw.get("basis")):
-                t["basis"] = _c(raw.get("basis"))
+            inf = raw.get("inferred_transport") if isinstance(raw.get("inferred_transport"), dict) else {}  # OQ-42: the stage's own record
+            if _c(inf.get("basis")):
+                t["basis"] = _c(inf.get("basis"))
         items =_list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
                                                           if _c(raw.get("cargo") or raw.get("cargo_complex")) else [])
         failed = []

@@ -281,19 +281,17 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
                        ("the paper does not say where", any(g.get("data-pb") for g in jns))):
         if (text in leg) != used:
             issues.append(f"{label}: the legend " + ("has no line for" if used else "has a line for") + f" {text!r}, which the drawing " + ("uses" if used else "does not use"))
-    # a box whose every state has a default place (or the pathway's) says so in its caption
+    # a box whose every state has a default place says so in its caption
     boxes = {}
     for s in ir.get("biological_states", []):
-        k = (s.get("subcellular_location_key"), s.get("cell_type_key"))
-        boxes.setdefault(k, []).append("default" if s.get("place_is_default") or s.get("place_basis") == "not_stated"
-                                       else "pathway" if s.get("place_basis") == "pathway" else "")
+        boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
     vtxt = " ".join(view.itertext())
-    for word, text in (("default", "place not stated in the paper (default)"), ("pathway", "place taken from the pathway")):
-        want_ = any(len(set(b)) == 1 and b[0] == word for b in boxes.values())
-        if want_ and text not in vtxt:
-            issues.append(f"{label}: a box whose place is {word} does not say so in its caption")
-        if not want_ and text in vtxt:
-            issues.append(f"{label}: a caption says {text!r} but no box has that basis")
+    text = "place not stated in the paper (default)"
+    want_ = any(all(b) for b in boxes.values())
+    if want_ and text not in vtxt:
+        issues.append(f"{label}: a box whose place is a default does not say so in its caption")
+    if not want_ and text in vtxt:
+        issues.append(f"{label}: a caption says {text!r} but no box has that basis")
     # what the paper names and gives no step: one note under the legend, never nodes
     ents = {e["key"]: e for lst in ir["entities"].values() for e in lst}
     drawn = {re.sub(r"\W+", "", (ents.get(n.get("data-ent", ":").split(":", 1)[1]) or {}).get("name", "").casefold()) for n in nodes}
