@@ -1,0 +1,79 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_mol\src\t2pw\__init__.py
+....................................................F..                  [100%]
+================================== FAILURES ===================================
+_ test_a_name_lookup_that_goes_unanswered_is_a_gap_for_every_reaction_that_reuses_the_molecule _
+
+    def test_a_name_lookup_that_goes_unanswered_is_a_gap_for_every_reaction_that_reuses_the_molecule():
+        # "pimelic acid" has no ChEBI id on its row, so ChEBI is asked for it by name; OLS4 does not answer. Reaction 1 meets the gap in
+        # _Run.mol. Reaction 2 gets the molecule from the Mol memo: no ChEBI request is made again, so the remembered count (Mol.gap, added
+        # back in mol()) is the only way it learns that the molecule is unidentified. Without it reaction 2 reads "no_fitting_record", a
+        # settled answer about records that were never judged against a molecule nobody could identify.
+        p = _twice(biow())
+        row = p["entities"]["compounds"][0]
+        row.pop("chebi_id"), row.pop("mapped_ids")
+        rep = R.anchor_reactions(p, ctx(NoOls()))
+>       assert _reasons(p) == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+E       AssertionError: [{'detail': 'ChEBI did not answer 1 look-up(s) while the candidates were judged', 'outcome': 'none', 'reaction': 'pime...not a participant of the record", 'outcome': 'none', 'reaction': 'the same step again', 'reason': 'no_fitting_record'}]
+E       assert ['candidates_...tting_record'] == ['candidates_...s_incomplete']
+E         
+E         At index 1 diff: 'no_fitting_record' != 'candidates_incomplete'
+E         Use -v to get more diff
+
+tests\test_oq_40_rhea_anchoring.py:896: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_40_rhea_anchoring.py::test_a_name_lookup_that_goes_unanswered_is_a_gap_for_every_reaction_that_reuses_the_molecule
+1 failed, 54 passed in 1.34s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_mol/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_mol --pin-verdict C:/t/vis-runs/logs/oq/oq40-g2.pin.json -q --basetemp=C:/t/bt/oq40-g2 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_mol
+root PID / process group: 43464 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 1.90 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  65200:python.exe
+descendants terminated  : 1  65200
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq40-g2
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_mol/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq40-g2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq40-g2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_mol/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-40-r5/mut_mol --pin-verdict C:/t/vis-runs/logs/oq/oq40-g2.pin.json -q --basetemp=C:/t/bt/oq40-g2 tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-40-r5\mut_mol
+root PID / process group: 64216 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.44 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  60556:python.exe, 63424:python.exe, 62852:git.exe, 65612:git.exe, 43464:python.exe, 65200:python.exe
+descendants terminated  : 6  43464, 60556, 62852, 63424, 65200, 65612
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq40-g2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq40-g2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
