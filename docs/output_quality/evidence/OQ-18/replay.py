@@ -85,6 +85,27 @@ for slug, p in RUNS.items():
     again = copy.deepcopy(after)
     rep2 = crosscheck_chebi(again, {**ctx, "fetcher": UrllibFetcher() if live else Replay(answers), "cache": Cache(None)})
     assert again == after, "not idempotent on " + slug
+    # OQ-18 fix a: the 128/128 proof. SHIPPED = rows holding a top-level chebi_id in the saved (post-resolver) payload. CHECKED = judged
+    # (keep, flag or drop). UNCHECKED = kept and listed under unchecked_ids. Then the worst live case: EVERY id is stamped by the resolver
+    # (pass 1 sees a payload with no ChEBI id at all, the "resolver" puts the saved rows back, pass 2 = prefreeze_with_final_fill's second
+    # pass via run_stage_again): the result must equal the replay above, byte for byte.
+    rows_b = (before.get("entities") or before).get("compounds") or []
+    shipped = [r for r in rows_b if r.get("chebi_id")]
+    unch = {(u["entity"], u["chebi_id"]) for u in rep["unchecked_ids"]}
+    n_unch = sum(1 for r in shipped if (r.get("name"), "CHEBI:" + str(r["chebi_id"]).split(":")[-1].lstrip("0")) in unch)
+    stripped = copy.deepcopy(before)
+    for r in (stripped.get("entities") or stripped).get("compounds") or []:
+        r.pop("chebi_id", None); (r.get("mapped_ids") or {}).pop("chebi", None); (r.get("db_row") or {}).pop("chebi_id", None)
+        for c in ((r.get("mapping_meta") or {}).get("candidates") or [])[:1]:
+            (c.get("mapped_ids") or {}).pop("chebi", None); c.pop("chebi", None)
+    ctx_sim = {"fetcher": UrllibFetcher(retries=2, timeout=20.0) if live else Replay(answers), "cache": Cache(None), "today": "2026-12-10", "offline": True}
+    p1 = fps.run_stage_again("chebi_crosscheck", stripped, ctx_sim)
+    assert p1["rows_with_chebi_id"] == 0, p1
+    (stripped.get("entities") or stripped)["compounds"] = copy.deepcopy(rows_b)  # the resolver stamps every id
+    p2 = fps.run_stage_again("chebi_crosscheck", stripped, ctx_sim)
+    assert stripped == after, "live (pass 1 empty, resolver stamps, pass 2) != replay on " + slug
+    sim = {"shipped": len(shipped), "unchecked": n_unch, "checked": len(shipped) - n_unch,
+           "sim_second_pass_judged": p2["ids_judged"], "sim_second_pass_dropped": p2["dropped"], "canary": rep["canary"], "skipped": rep["skipped"]}
     os.makedirs(os.path.join(outdir, slug.replace(":", "_")), exist_ok=True)
     json.dump(before, open(os.path.join(outdir, slug.replace(":", "_"), "before.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(after, open(os.path.join(outdir, slug.replace(":", "_"), "after.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -98,13 +119,15 @@ for slug, p in RUNS.items():
             changes.append({"run": slug, "entity": x.get("name"), "before": ib, "after": ia})
     other = [d for d in diff(before, after) if "chebi" not in json.dumps(d, default=str).casefold()]
     per[slug] = {"counts": {k: rep[k] for k in ("rows_with_chebi_id", "ids_judged", "keep", "keep_flagged", "dropped", "unchecked", "already_refused_skipped", "requests", "cache_hits")},
-                 "second_pass_changes": 0, "diff_paths_not_about_chebi": other[:10], "entries": rep["entries"], "unchecked_ids": rep["unchecked_ids"]}
+                 "second_pass_changes": 0, "shipped_check": sim, "diff_paths_not_about_chebi": other[:10], "entries": rep["entries"], "unchecked_ids": rep["unchecked_ids"]}
     for k, v in per[slug]["counts"].items():
         total[k] = total.get(k, 0) + v
 json.dump({"total": total, "per_run": per, "changed_ids": changes}, open(os.path.join(outdir, "changes.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("TOTAL", total)
 for slug, d in per.items():
     print(slug, d["counts"], "non-chebi diff paths:", len(d["diff_paths_not_about_chebi"]))
+tot = {k: sum(d["shipped_check"][k] for d in per.values()) for k in ("shipped", "unchecked", "checked", "sim_second_pass_judged", "sim_second_pass_dropped")}
+print("SHIPPED-ID PROOF (top-level chebi_id of the saved payloads):", tot, "canary:", sorted({d["shipped_check"]["canary"] for d in per.values()}))
 print("CHANGED IDS:", len(changes))
 for c in changes:
     print(" ", c["run"], "|", c["entity"], "|", c["before"], "->", c["after"])
