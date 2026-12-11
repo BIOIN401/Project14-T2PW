@@ -282,7 +282,8 @@ def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_databa
     dm2, rep2, svg2, root2 = draw(p2)
     assert any(g.get("data-add") for g in groups(root2, "n") if g.get("data-ent") and "delta" in "".join(g.itertext()))
     # a drawing that marks the node while a stated transport ends there is a selfcheck failure
-    bad = re.sub(r'(<g class="n[^"]*"[^>]*data-ent="[^"]*"[^>]*)>', lambda m: m.group(1) + ' data-add="1">' if "delta" in svg[m.end():m.end() + 400] else m.group(0), svg, count=1)
+    ent = delta[0].get("data-ent")
+    bad = svg.replace(f'data-ent="{ent}"', f'data-ent="{ent}" data-add="rhea"', 1)
     assert bad != svg and any("states it" in f for f in diagram.selfcheck(dm, bad)["failures"])
 
 
