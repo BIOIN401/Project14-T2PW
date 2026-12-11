@@ -1468,14 +1468,33 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         return {"cands": cands, "want": want, "is_tr": is_tr, "s_in": s_in, "s_out": s_out, "said": said}
 
     plans = {sid: plan(s, ix) for sid, s, ix in zip(sids, rsteps, stated_ix)}
+    pby = {(q["kind"], q["idx"]): q for q in psteps}
+
+    def contradiction(sid: str, s: dict, p: dict) -> List[str]:
+        """Why reference step ``sid`` refuses payload step ``p``: a contradiction, never an absence (a step that names no enzyme, or sits in no stated place
+        ('cell', unknown), is not contradicted)."""
+        want, is_tr = plans[sid]["want"], plans[sid]["is_tr"]
+        why, have = [], enz_keys(p["who"])
+        if want and have and not want & have:
+            why.append("enzyme: the payload step names %s, the reference %s" % (" / ".join(sorted(ents[e]["name"] for e in p["who"])),
+                                                                                " / ".join(_list(_dict(s.get("stated")).get("transporters" if is_tr else "enzymes")))))
+        if not is_tr and step_places[sid] and all(_place_conflict(r, p["place"]) for r in step_places[sid]):
+            why.append("place: the payload step is in %r, the reference says %s" % (p["place"], " / ".join(map(repr, step_places[sid]))))
+        return why
+
     # one payload step that answers several reference steps is a lumped step (the paper's sentence, split in the reference): the molecules of every
-    # reference step it answers are expected on it, not additions
+    # reference step it answers are expected on it, not additions. A reference step answers a payload step only if it does not refuse it (the same
+    # contradiction tests as the loop below): a step that refuses it must not excuse its products there, or a sibling's product added to the wrong
+    # branch of a branch point is reported nowhere (accepted and excused by its own step, refused by the sibling).
+    # ponytail: a payload step that names no enzyme and sits in no contradicting place still answers both siblings (genuinely ambiguous).
     answers: Dict[Tuple[str, Any], set] = defaultdict(set)
-    for sid, ix in zip(sids, stated_ix):
+    for sid, s, ix in zip(sids, rsteps, stated_ix):
         for k in plans[sid]["said"]:  # not the loose record-cofactor match: two steps sharing a cofactor pair would excuse each other's products
-            answers[k].add(sid)
+            if not contradiction(sid, s, pby[k]):
+                answers[k].add(sid)
         for p in psteps:  # ... or that names the reference step's enzyme and one of its molecules ('ASS1 and ASL' for the step of ASL)
-            if p["kind"] == "reaction" and plans[sid]["want"] & enz_keys(p["who"]) and (p["left"] | p["right"]) & (ix["in"] | ix["out"] | ix["iin"] | ix["iout"]):
+            if p["kind"] == "reaction" and plans[sid]["want"] & enz_keys(p["who"]) and (p["left"] | p["right"]) & (ix["in"] | ix["out"] | ix["iin"] | ix["iout"]) \
+                    and not contradiction(sid, s, p):
                 answers[(p["kind"], p["idx"])].add(sid)
     ix_of = dict(zip(sids, stated_ix))
 
@@ -1501,12 +1520,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         cands, want, is_tr = pl["cands"], pl["want"], pl["is_tr"]
         results, refused = [], []
         for p, pa, pb in cands:
-            why = []  # a contradiction, never an absence: a payload step that names no enzyme, or sits in no stated place ('cell', unknown), is not contradicted
-            have = enz_keys(p["who"])
-            if want and have and not want & have:
-                why.append("enzyme: the payload step names %s, the reference %s" % (" / ".join(sorted(ents[e]["name"] for e in p["who"])), " / ".join(_list(stt.get("transporters" if is_tr else "enzymes")))))
-            if not is_tr and step_places[sid] and all(_place_conflict(r, p["place"]) for r in step_places[sid]):
-                why.append("place: the payload step is in %r, the reference says %s" % (p["place"], " / ".join(map(repr, step_places[sid]))))
+            why = contradiction(sid, s, p)
             label = "#%s %s" % (p["idx"], p["name"])
             if why:
                 refused.append({"payload_step": label, "reason": "; ".join(why)})

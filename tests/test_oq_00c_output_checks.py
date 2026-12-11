@@ -510,3 +510,84 @@ def test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter():
 
 def test_e_a_plain_modifier_is_still_not_a_transporter():  # (guard)
     assert _transporter_errors(lambda r: r.replace('sboTerm="SBO:0000013"', 'sboTerm="SBO:0000019"'))  # SBO:0000019 alone is a regulator
+
+
+# ------------------------------------------------------------------ review 2: a sibling's product added to the other branch of a branch point
+
+def mini(mols, steps, rxs, place="cytoplasm"):
+    """A payload and a reference from {name: chebi}, [(id, in, out, enzyme)] and [(name, in, out, enzyme or None, place or None)]; all in one place unless a step says."""
+    p = {"biological_states": [state("cyt", "cytoplasm"), state("nuc", "nucleus")],
+         "entities": {"species": [{"name": "Homo sapiens", "taxonomy_id": "9606"}], "compounds": [cmp_(n, c) for n, c in mols.items()],
+                      "proteins": [{"name": e} for e in sorted({x[3] for x in steps} | {x[3] for x in rxs if x[3]})]},
+         "element_locations": {"compound_locations": [{"compound": n, "biological_state": "cyt"} for n in mols]},
+         "processes": {"reactions": [dict({"name": n, "inputs": list(i), "outputs": list(o), "biological_state": "nuc" if pl == "nucleus" else "cyt"},
+                                          **({"enzymes": [e]} if e else {})) for n, i, o, e, pl in rxs], "transports": [], "interactions": []}}
+    r = {"slug": "mini", "pathway_place": {"value": place, "basis": "stated"}, "molecules": [{"name": n, "chebi": [c]} for n, c in mols.items()],
+         "steps": [{"id": i, "kind": "reaction", "stated": {"in": list(a), "out": list(b), "enzymes": [e], "transporters": [], "place": place}} for i, a, b, e in steps],
+         "regulation": [], "must_not_appear": []}
+    return p, r
+
+
+UREA_MOLS = {"ammonia": "CHEBI:1", "carbamoyl phosphate": "CHEBI:2", "ornithine": "CHEBI:3", "citrulline": "CHEBI:4", "putrescine": "CHEBI:5", "glutamine": "CHEBI:6",
+             "glutamate": "CHEBI:7", "spermine": "CHEBI:8"}
+# the urea cycle's branch points: ammonia feeds CPS1, glutamine synthetase and GDH2; ornithine feeds OTC and ODC1
+UREA_STEPS = [("U2", ["ammonia"], ["carbamoyl phosphate"], "CPS1"), ("U3", ["carbamoyl phosphate", "ornithine"], ["citrulline"], "OTC"),
+              ("A3", ["ornithine"], ["putrescine"], "ODC1"), ("A7", ["ammonia"], ["glutamine"], "GS"), ("A9", ["ammonia"], ["glutamate"], "GDH2")]
+UREA_RXS = [("CPS1 reaction", ["ammonia"], ["carbamoyl phosphate"], "CPS1", None), ("OTC reaction", ["carbamoyl phosphate", "ornithine"], ["citrulline"], "OTC", None),
+            ("ODC1 reaction", ["ornithine"], ["putrescine"], "ODC1", None), ("GS reaction", ["ammonia"], ["glutamine"], "GS", None),
+            ("GDH2 reaction", ["ammonia"], ["glutamate"], "GDH2", None)]
+
+
+def branch(idx, extra):
+    p, r = mini(UREA_MOLS, UREA_STEPS, UREA_RXS)
+    if extra:
+        p["processes"]["reactions"][idx]["outputs"].append(extra)
+    s = OC.score(p, r)
+    return s, [(x["reference_step"], x["payload_step"].split()[0], x["participant"]) for x in s["completion"]["wrongly_added"]]
+
+
+def test_review2_the_branch_point_payload_has_no_wrong_addition_as_run():
+    assert branch(0, None)[1] == []
+
+
+def test_review2_putrescine_added_to_the_otc_step_is_reported_for_u3():  # the ODC1 sibling made it unreported: ornithine is shared by OTC and ODC1
+    s, wa = branch(1, "putrescine")
+    assert wa == [("U3", "#1", "putrescine")] and status_of(s, "U3") == "wrong"
+    assert "#1" in [x["payload_step"].split()[0] for x in step_of(s, "A3")["rejected"]]  # the sibling refuses it
+
+
+def test_review2_glutamine_added_to_the_cps1_step_is_reported_for_u2():
+    assert branch(0, "glutamine")[1] == [("U2", "#0", "glutamine")]
+
+
+def test_review2_glutamate_added_to_the_cps1_step_is_reported_for_u2():  # the shape a mis-chosen anchor produces
+    assert branch(0, "glutamate")[1] == [("U2", "#0", "glutamate")]
+
+
+def test_review2_spermine_added_to_either_step_is_still_reported():  # no sibling makes spermine: control
+    assert branch(0, "spermine")[1] == [("U2", "#0", "spermine")]
+    assert branch(1, "spermine")[1] == [("U3", "#1", "spermine")]
+
+
+def test_review2_two_steps_sharing_a_substrate_with_different_enzymes_do_not_excuse_each_others_product():
+    mols = {"alpha": "CHEBI:1", "beta": "CHEBI:2", "gamma": "CHEBI:3"}
+    steps = [("s1", ["alpha"], ["beta"], "E1"), ("s2", ["alpha"], ["gamma"], "E2")]
+    p, r = mini(mols, steps, [("one", ["alpha"], ["beta", "gamma"], "E1", None), ("two", ["alpha"], ["gamma"], "E2", None)])
+    wa = OC.score(p, r)["completion"]["wrongly_added"]
+    assert [(x["reference_step"], x["participant"]) for x in wa] == [("s1", "gamma")]
+
+
+def test_review2_a_sibling_in_another_place_does_not_excuse_either():
+    mols = {"alpha": "CHEBI:1", "beta": "CHEBI:2", "gamma": "CHEBI:3"}
+    steps = [("s1", ["alpha"], ["beta"], "E1"), ("s2", ["alpha"], ["gamma"], "E1")]
+    p, r = mini(mols, steps, [("one", ["alpha"], ["beta", "gamma"], "E1", None), ("two", ["alpha"], ["gamma"], "E1", "nucleus")])
+    r["steps"][1]["stated"]["place"] = "nucleus"  # s2 is the nuclear step: it refuses the cytoplasmic payload step by its place
+    wa = OC.score(p, r)["completion"]["wrongly_added"]
+    assert [(x["reference_step"], x["participant"]) for x in wa] == [("s1", "gamma")]
+
+
+def test_review2_residual_a_payload_step_naming_no_enzyme_in_no_contradicting_place_answers_both_siblings():
+    mols = {"alpha": "CHEBI:1", "beta": "CHEBI:2", "gamma": "CHEBI:3"}
+    steps = [("s1", ["alpha"], ["beta"], "E1"), ("s2", ["alpha"], ["gamma"], "E2")]
+    p, r = mini(mols, steps, [("one", ["alpha"], ["beta", "gamma"], None, None)])
+    assert OC.score(p, r)["completion"]["wrongly_added"] == []  # genuinely ambiguous: it may be the lumped step of both (documented, not a defect)
