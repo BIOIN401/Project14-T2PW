@@ -166,7 +166,10 @@ def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> st
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
     # OQ-60: every drawing is checked against the model it was drawn from, and the answer travels with it (the page's svg for html)
     svg = re.search(r"<svg .*</svg>", text, re.S)
-    sc = diagram.selfcheck(dm, svg.group(0) if svg else text)
+    try:
+        sc = diagram.selfcheck(dm, svg.group(0) if svg else text)
+    except Exception as exc:  # a checker that cannot read the drawing must not cost the user the drawing: the metadata says so instead of "ok"
+        sc = {"ok": None, "failures": ["selfcheck could not run: %s: %s" % (type(exc).__name__, exc)]}
     meta = {"selfcheck": {"ok": sc["ok"], "failures": sc["failures"]}, "drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
             "actors_not_proteins": rep["actors_not_proteins"], "modifiers_not_drawn": rep["modifiers_not_drawn"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}

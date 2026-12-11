@@ -93,7 +93,7 @@ def check_geometry(view, spine, label, issues):
             x0, y0, x1, y1 = b[0] + 3, b[1] + 3, b[2] - 3, b[3] - 3  # touching a rim is not a crossing
             for (ax, ay), (bx, by) in zip(p, p[1:]):
                 if min(ax, bx) < x1 and x0 < max(ax, bx) and min(ay, by) < y1 and y0 < max(ay, by):
-                    nm = next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node"
+                    nm = _name(g)
                     key = (e.get("data-p"), e.get("data-ek"), e.get("data-e"), nm)
                     if key not in seen:
                         seen.add(key)
@@ -123,7 +123,7 @@ def check_geometry(view, spine, label, issues):
             if best and "jn" in _cls(best[1]):
                 adj.append(best[1].get("data-p"))
         if adj and not own & set(adj):
-            nm = next((t.text for t in g if t.tag == NS + "title"), "") or "an enzyme"
+            nm = _name(g)
             issues.append(f"{label}: enzyme {nm[:40]!r} stands next to step {adj[0]}, which it does not catalyse")
 
 
@@ -132,7 +132,8 @@ def _cs(c):
 
 
 def _name(g):
-    return next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node"
+    """The first line of the hover text: its name (the lines below it are marks and database names, OQ-60)."""
+    return (next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node").split("\n")[0]
 
 
 def check_overlaps(view, label, issues):
@@ -229,7 +230,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
                 if z not in mm:
                     mm.append(z)
         for z in mm:
-            if _ref(z) not in act and E.get((tag, "cat", _ref(z))):
+            if "entity_key" in z and _ref(z) not in act and E.get((tag, "cat", _ref(z))):
                 issues.append(f"{label}: {tag}: enzyme {_ref(z)} (EC does not match the anchored reaction) is drawn as a catalyst")
         if int(el.get("data-mism") or 0) != len(mm):
             issues.append(f"{label}: {tag}: {len(mm)} enzyme(s) flagged as a mismatch, the drawing notes {el.get('data-mism') or 0}")

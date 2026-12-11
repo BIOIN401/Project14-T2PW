@@ -129,6 +129,14 @@ def _hover(row: dict, etype: str) -> Dict[str, Any]:
     return out
 
 
+def _mismatch(r: dict, report: dict, ridx: int, flag: dict, name: str, ref: dict) -> None:
+    """OQ-41: an enzyme whose EC does not fit the step's database record (flag ``enzyme_mismatch``: ``enzyme``, ``enzyme_ec``, ``anchor_ec``)
+    is not a catalyst of the step. It is not drawn as one; the step says so in its hover text, and the report names it. ``ref`` is the
+    enzyme's entity reference when its name resolves to a protein, else empty."""
+    r.setdefault("enzyme_mismatch", []).append(dict(ref, name=name, ec=_c(flag.get("enzyme_ec") or flag.get("ec")), anchor_ec=_c(flag.get("anchor_ec"))))
+    report["enzymes_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": name, "reason": "enzyme_mismatch"})
+
+
 def _actor(it: Any) -> Tuple[str, str, str]:
     """(name, entity type hint, role) of an enzyme or transporter row."""
     if isinstance(it, str):
@@ -440,6 +448,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             r["completion"] = {k: comp[k] for k in ("source", "rhea_id", "ec", "enzyme", "reason") if comp.get(k)}
         mismatched = {_norm(f.get("enzyme")): f for f in _list(raw.get("flags")) if isinstance(f, dict)
                       and _c(f.get("flag") or f.get("type") or f.get("kind")) == "enzyme_mismatch" and _norm(f.get("enzyme"))}
+        done_mm: set = set()
         # OQ-13: a modifier that is not a catalyst is a regulator of the step (the renderer draws an activator / inhibitor as a
         # regulation link onto it, any other role as a labelled modifier). A modifier with no role is a plain "modifier".
         # One that names nothing in the entity list is listed in report["modifiers_not_drawn"], never invented.
@@ -460,10 +469,10 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             if e and e["entity_type"] in ("protein", "protein_complex"):
                 mm = mismatched.get(_norm(e["name"])) or mismatched.get(_norm(name))
                 if mm:
+                    done_mm.add(id(mm))
                     # OQ-41: an enzyme whose EC does not fit the step's database record is not a catalyst of it. It is not drawn as one; the
                     # step says so in its hover text, and the report names it.
-                    r.setdefault("enzyme_mismatch", []).append(dict(ref(e), name=e["name"], ec=_c(mm.get("ec")), anchor_ec=_c(mm.get("anchor_ec"))))
-                    report["enzymes_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": e["name"], "reason": "enzyme_mismatch"})
+                    _mismatch(r, report, ridx, mm, e["name"], ref(e))
                 elif not any((x["entity_type"], x["entity_key"]) == (e["entity_type"], e["key"]) for x in r["enzymes"]):
                     x = ref(e)
                     if _prov(actor):  # OQ-20: an actor put back, or one the extraction only inferred, keeps its label
@@ -473,6 +482,10 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                     r["enzymes"].append(x)
             elif e:
                 report["actors_not_proteins"].append({"role": "enzyme", "name": e["name"], "entity_type": e["entity_type"], "reaction_payload_index": ridx})
+        for mm in mismatched.values():  # OQ-41 moves such an enzyme out of the step's enzyme list: only its flag is left, and it is still noted
+            if id(mm) not in done_mm:
+                e = resolve(_c(mm.get("enzyme")), "enzyme", make=False)
+                _mismatch(r, report, ridx, mm, _c(mm.get("enzyme")), ref(e) if e and e["entity_type"] in ("protein", "protein_complex") else {})
         dm["processes"]["reactions"].append(r)
 
     for tidx, raw in enumerate(_list(processes.get("transports"))):
