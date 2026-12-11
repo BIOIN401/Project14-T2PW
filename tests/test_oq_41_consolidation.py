@@ -587,11 +587,22 @@ def test_it_is_registered_after_the_anchoring():
     assert rep["reaction_consolidation"]["removed"][0]["reason"] == "consolidated_lumped_step" and names(p) == ["A to B", "B to C"]
 
 
-def test_the_switch_turns_it_off_and_leaves_the_payload_alone(monkeypatch):
-    monkeypatch.setenv(R.CONSOLIDATION_SWITCH, "0")
+@pytest.mark.parametrize("value", [None, "", "0", "false", "no", "off", "2"])
+def test_the_stage_is_off_in_code_and_leaves_the_payload_alone(monkeypatch, value):
+    """PLAN 9: OFF unless ``T2PW_CONSOLIDATION`` says yes (it changes the recorded-live-payload equivalence result)."""
+    monkeypatch.delenv(R.CONSOLIDATION_SWITCH, raising=False)
+    if value is not None:
+        monkeypatch.setenv(R.CONSOLIDATION_SWITCH, value)
     p = chain()
     before = copy.deepcopy(p)
     assert R.consolidate_reactions(p, ctx()) == {"skipped": "switch_off", "switch": R.CONSOLIDATION_SWITCH} and p == before
+
+
+@pytest.mark.parametrize("value", ["1", "true", "YES", " on "])
+def test_the_switch_turns_it_on(monkeypatch, value):
+    monkeypatch.setenv(R.CONSOLIDATION_SWITCH, value)
+    p = chain()
+    assert "skipped" not in R.consolidate_reactions(p, ctx()) and len(p["processes"]["reactions"]) == 2
 
 
 @pytest.mark.parametrize("bad", [{}, {"processes": None}, {"processes": {"reactions": None}}, {"processes": {"reactions": [None, 3, {}]}},
