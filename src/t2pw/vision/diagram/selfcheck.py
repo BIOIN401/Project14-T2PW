@@ -229,7 +229,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
                 if z not in mm:
                     mm.append(z)
         for z in mm:
-            if _ref(z) not in act and E.get((tag, "cat", _ref(z))):
+            if "entity_key" in z and _ref(z) not in act and E.get((tag, "cat", _ref(z))):
                 issues.append(f"{label}: {tag}: enzyme {_ref(z)} (EC does not match the anchored reaction) is drawn as a catalyst")
         if int(el.get("data-mism") or 0) != len(mm):
             issues.append(f"{label}: {tag}: {len(mm)} enzyme(s) flagged as a mismatch, the drawing notes {el.get('data-mism') or 0}")

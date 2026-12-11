@@ -161,6 +161,15 @@ def test_4_enzymes_single_protein_alternatives_and_mismatch():
     title = next("".join(t.text or "" for t in g if t.tag == NS + "title") for g in groups(root, "n") if g.get("data-ent") == "protein:prot_1")
     assert "EC 2.7.1.1" in title and "gene: ENZA1" in title  # the hover names the EC and the database's own name
     ok(dm, svg)
+    q = payload()  # OQ-41 as it is written: the enzyme is moved OUT of the step's list, only the flag (enzyme, enzyme_ec, anchor_ec) is left
+    rx(q)["flags"] = [{"flag": "enzyme_mismatch", "enzyme": "EnzB", "enzyme_ec": "1.1.1.1", "anchor_ec": "2.7.1.1", "rhea_id": "RHEA:1"}]
+    dmq, repq, svgq, rootq = draw(q)
+    assert dmq["processes"]["reactions"][0]["enzyme_mismatch"][0]["name"] == "EnzB" and repq["enzymes_not_drawn"][0]["name"] == "EnzB"
+    jq = next(g for g in groups(rootq, "jn") if g.get("data-p") == "R1")
+    tq = "".join(t.text or "" for t in jq if t.tag == NS + "title")
+    assert jq.get("data-mism") == "1" and "EnzB (EC 1.1.1.1, the record's EC 2.7.1.1)" in tq
+    assert not [e for e in edges(rootq, "R1", "cat") if e.get("data-e") == "protein:prot_2"]
+    ok(dmq, svgq)
     p2 = payload()  # a complex of two proteins stays a complex, and only then does the legend say "complex"
     rx(p2)["enzymes"] = [{"entity": "Duo complex", "entity_type": "protein_complex", "role": "catalyst"}]
     dm2, _, svg2, root2 = draw(p2)

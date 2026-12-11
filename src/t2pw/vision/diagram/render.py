@@ -444,7 +444,7 @@ def build(ir):
         J.mism = list(r.get("enzyme_mismatch") or [])
         if J.mism:
             J.tip += " | enzyme not drawn (its EC differs from the anchored reaction): " + "; ".join(
-                f"{z['name']}" + (f" EC {', '.join(z['ec'])}" if z.get("ec") else "") for z in J.mism)
+                z["name"] + (f" (EC {z['ec']}" + (f", the record's EC {z['anchor_ec']}" if z.get("anchor_ec") else "") + ")" if z.get("ec") else "") for z in J.mism)
         sigs[("rx", frozenset(norm_name(s.label) for s in subs), frozenset(norm_name(p.label) for p in prods), ck)].append(J)
         m.procs.append(dict(tag=tag, kind="reaction", name=r.get("name", ""), where=comps[ck]["name"], node=J,
                             spont=r.get("spontaneous"), det=" + ".join(s.label for s in subs) + " → " + " + ".join(p.label for p in prods),
