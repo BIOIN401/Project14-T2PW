@@ -481,6 +481,13 @@ class _Exporter:
                                    "it sits in the unspecified-location compartment." % names)
         return pick
 
+    def _reg_place(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+        """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, so the regulator is the one
+        molecule in its own place: a molecule the data places in exactly one place keeps it (never a second species of it in the step's place);
+        any other regulator is placed as every other participant of the step is."""
+        locs = self.placed.get(e.n, [])
+        return locs[0] if len(locs) == 1 else self.pick(e, hint, near, rplace)
+
     def _near(self, refs: Any, rx: Any) -> set:
         """Canonical location keys of a step's participants whose place is already known (their own, or one stated placement)."""
         out = set()
@@ -919,7 +926,7 @@ class _Exporter:
                 rec["mods"].append((s, dflt))
         for e in cats:  # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
             for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, self.pick(es, hint, near, rplace))
+                s = self.sp(es, self._reg_place(es, hint, near, rplace))
                 m = self._modifier(s, None, seen, word, label=self._row_prov(ix), extra=self._regulation_info(j, ix, e))
                 self.ix_rx.setdefault(j, [])
                 if rid not in self.ix_rx[j]:
@@ -987,7 +994,7 @@ class _Exporter:
                 tmods.append((s, "transporter"))
         for e in trs:  # a regulator of a transporter regulates the transport it carries out
             for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, self.pick(es, None))
+                s = self.sp(es, self._reg_place(es, None))
                 m = self._modifier(s, None, seen, word, label=self._row_prov(ix), extra=self._regulation_info(j, ix, e))
                 self.ix_rx.setdefault(j, [])
                 if tid not in self.ix_rx[j]:

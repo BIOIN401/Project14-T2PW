@@ -251,6 +251,16 @@ def test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation
     assert len(ixs) == 4  # all four are still in the model annotation
 
 
+def test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species():
+    """The drawing draws a link entity to entity, so the regulator is one molecule in its own place (urea cycle: N-acetylglutamate was
+    two species, one in the step's place, one in its own)."""
+    p = reg_payload()
+    p["element_locations"] = {"protein_locations": [{"protein": "Act1", "biological_state": "peri"}]}
+    root = doc(p)
+    comps = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
+    assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "periplasm")]
+
+
 def test_a_regulator_of_a_transporter_is_a_modifier_on_its_transport():
     p = payload()
     p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
