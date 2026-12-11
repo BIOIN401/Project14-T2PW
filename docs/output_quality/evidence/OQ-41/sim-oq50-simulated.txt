@@ -1,0 +1,30 @@
+## real reactions 25 -> 20 error None
+  MER item1 R6 [NAGS reaction] -> NAGS reaction :: same anchor and same place as 'NAGS reaction'
+  MER item2 R1 [CPS1 reaction] -> CPS1 reaction :: same mains and same place as 'CPS1 reaction'
+  MER item1 R8 [OTC reaction] -> OTC reaction :: same anchor and same place as 'OTC reaction'
+  MER item1 R5 [ARG1 reaction] -> ARG1 reaction :: same mains and same place as 'ARG1 reaction'
+  REM item5 R4 [ASL reaction] -> None :: its enzyme's reaction is 'ASS1 and ASL reaction' (RHEA:24020, enzyme_record): this step's substrate and produc
+  FLAG {'item': 4, 'reaction': 'ASS1 reaction', 'parts': ['ASS1 reaction', 'ASL reaction'], 'flag': 'lumped_step_parts_in_other_state'}
+  FLAG {'item': 4, 'reaction': 'ASS1 and ASL reaction', 'parts': ['ASS1 reaction', 'ASL reaction'], 'flag': 'lumped_step_parts_in_other_state'}
+  PENDING OTC reaction | OTC reaction | mitochondrial matrix state / hepatocyte mitochondrial matrix
+  PENDING CPS1 reaction | CPS1 reaction | hepatocyte mitochondrial matrix state / hepatocyte mitochondrial matrix
+  PENDING ARG1 reaction | ARG1 reaction | hepatocyte cytosol state / hepatocyte cytosol
+  PENDING iNOS reaction | iNOS reaction | hepatic macrophage / macrophage cytosol state
+  idempotent: True
+## simulated reactions 25 -> 14 error None
+  MER item1 R6 [NAGS reaction] -> NAGS reaction :: same anchor and same place as 'NAGS reaction'
+  MER item2 R1 [CPS1 reaction] -> CPS1 reaction :: same mains and same place as 'CPS1 reaction'
+  MER item2 R11 [CPS1 reaction] -> CPS1 reaction :: same mains and same place as 'CPS1 reaction'
+  MER item1 R8 [OTC reaction] -> OTC reaction :: same anchor and same place as 'OTC reaction'
+  MER item1 R12 [OTC reaction] -> OTC reaction :: same mains and same place as 'OTC reaction'
+  MER item1 R5 [ARG1 reaction] -> ARG1 reaction :: same mains and same place as 'ARG1 reaction'
+  MER item1 R15 [ARG1 reaction] -> ARG1 reaction :: same anchor and same place as 'ARG1 reaction'
+  MER item1 R21 [iNOS reaction] -> iNOS reaction :: same anchor and same place as 'iNOS reaction'
+  REM item4 R3 [ASS1 reaction] -> None :: replaced by its parts 'ASS1 reaction' and 'ASL reaction' (same state, through 'Argininosuccinic acid'; its enz
+  REM item4 R9 [ASS1 and ASL reaction] -> None :: replaced by its parts 'ASS1 reaction' and 'ASL reaction' (same state, through 'Argininosuccinic acid'; its enz
+  REM item5 R4 [ASL reaction] -> None :: its enzyme's reaction is 'ASL reaction' (RHEA:24020, enzyme_record): this step's substrate and product are on 
+  idempotent: True
+cache puts 0
+
+exit code (real)        : 0
+FINAL SURVIVING COUNT   : 0

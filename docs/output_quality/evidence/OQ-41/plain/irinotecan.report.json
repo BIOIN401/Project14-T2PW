@@ -1,0 +1,73 @@
+{
+ "reactions_before": 8,
+ "transports_before": 6,
+ "merged": [
+  {
+   "reaction": "CES2-mediated conversion of irinotecan to SN-38",
+   "row": 7,
+   "lock": "rxn_lock_003",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'CES2-mediated conversion of irinotecan to SN-38'",
+   "into": "CES2-mediated conversion of irinotecan to SN-38",
+   "biological_state": null,
+   "quote": "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2)",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "CYP3A4-mediated oxidation of irinotecan to APC",
+   "row": 2,
+   "lock": "rxn_lock_008",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'CYP3A4-mediated oxidation of irinotecan to APC'",
+   "into": "CYP3A4-mediated oxidation of irinotecan to APC",
+   "biological_state": null,
+   "quote": "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  }
+ ],
+ "removed": [],
+ "flagged": [],
+ "participants_flagged": [],
+ "transports_merged": [],
+ "enzymes": {
+  "dropped": [],
+  "mismatch": [],
+  "alternatives": [
+   {
+    "reaction": "CES2-mediated conversion of irinotecan to SN-38",
+    "groups": [
+     [
+      "Cocaine esterase",
+      "Liver carboxylesterase 1"
+     ]
+    ]
+   },
+   {
+    "reaction": "CYP3A4-mediated oxidation of irinotecan to APC",
+    "groups": [
+     [
+      "Cytochrome P450 3A5",
+      "Cytochrome P450 3A4"
+     ]
+    ]
+   }
+  ],
+  "all_unnamed": []
+ },
+ "rounds": 1,
+ "pending_state_merge": [],
+ "net": {
+  "requests": 0,
+  "cache_hits": 12,
+  "unanswered": 0,
+  "rhea_answers": 0
+ },
+ "reactions_after": 6,
+ "transports_after": 6
+}
