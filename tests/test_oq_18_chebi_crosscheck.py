@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 import pytest
 
@@ -47,6 +47,9 @@ def route(cid, record):
     return ("/compound/%s/" % cid, None, record)
 
 
+WATER = route(15377, rec(15377, "water", "H2O"))
+
+
 def mk_row(name, cid, *, raw=None, cand=None, syn=(), formula=None, kegg_xref=None, primary=None, enr_syn=(), pb=1):
     """A compound row as the mapping leaves it: ids at every tier, a candidate, a lineage source, a db_row, KEGG's record."""
     row: Dict[str, Any] = {"name": name, "pathbank_compound_id": pb, "kegg_id": "C%05d" % pb, "hmdb_id": "HMDB%07d" % pb,
@@ -76,7 +79,7 @@ def mk_payload(*rows):
 
 
 def run(payload, routes, **ctx):
-    ctx.setdefault("fetcher", FakeFetcher(routes))
+    ctx.setdefault("fetcher", FakeFetcher([*routes, WATER]))  # a 404 is believed only after the canary (water) answered in the same run
     ctx.setdefault("cache", Cache(None))
     ctx.setdefault("today", TODAY)
     return crosscheck_chebi(payload, ctx)
@@ -265,7 +268,7 @@ def test_a_later_run_with_the_cache_gives_the_verdict_and_no_stale_result():
 
 def test_a_404_is_a_verdict_not_unreachable_and_is_never_cached():
     cache = Cache(None)
-    f = FakeFetcher([])
+    f = FakeFetcher([WATER])
     assert run(mk_payload(mk_row("CoA", 1146900)), [], fetcher=f, cache=cache)["dropped"] == 1
     assert run(mk_payload(mk_row("CoA", 1146900)), [], fetcher=None, cache=cache)["unchecked"] == 1  # nothing stale served
 
@@ -311,7 +314,7 @@ def study_payload():
 
 
 STUDY_ROUTES = [route(105985, rec(105985, UREA, "C22H29ClN4O2")), route(161315, rec(161315, "Cys-Glu-Gly", "C10H17N3O6S")),
-                route(17242, rec(17242, "dehydroascorbic acid", "C6H6O6")), route(80630, rec(80630, "irinotecan", "C33H38N4O6"))]
+                route(17242, rec(17242, "dehydroascorbic acid", "C6H6O6")), route(80630, rec(80630, "irinotecan", "C33H38N4O6")), WATER]
 
 
 def test_idempotent_second_pass_and_the_stage_list_check():
@@ -430,3 +433,197 @@ def test_a_raising_stage_is_rolled_back_by_the_seam(monkeypatch):
     p = study_payload()
     reps = fps.apply_output_stages(p, {"fetcher": FakeFetcher(STUDY_ROUTES), "cache": Cache(None), "today": TODAY})
     assert reps["boom"] == {"error": "ValueError: nope"} and reps[STAGE_NAME]["dropped"] == 3 and len(p["entities"]["compounds"]) == 5
+
+
+# ---- review-1 should-fix (b): the ChEBI host's own circuit, not any host's -----------------------------------------------------
+
+class HostCircuit(FakeFetcher):
+    """What final_payload._Budget exposes: ``circuit_open`` is true when ANY host's circuit is open, ``open_hosts`` says which."""
+
+    def __init__(self, routes, open_hosts):
+        super().__init__(routes)
+        self.open_hosts, self.refused = set(open_hosts), 0
+
+    @property
+    def circuit_open(self):
+        return bool(self.open_hosts)
+
+
+def test_another_hosts_open_circuit_does_not_skip_the_chebi_check():
+    f = HostCircuit([route(105985, rec(105985, UREA, "C22H29ClN4O2")), WATER], {"eutils.ncbi.nlm.nih.gov"})
+    assert f.circuit_open  # the old pre-check read exactly this and asked ChEBI nothing
+    p = mk_payload(irinotecan(105985))
+    rep = run(p, [], fetcher=f)
+    assert (rep["dropped"], rep["unchecked"], rep["stopped"]) == (1, 0, "") and has_chebi(only(p)) == []
+
+
+def test_the_real_budget_wrapper_with_another_hosts_circuit_open_still_asks_chebi():
+    b = fp._Budget(FakeFetcher([route(105985, rec(105985, UREA, "C22H29ClN4O2")), WATER]), 100.0)
+    b.open_hosts.add("rest.uniprot.org")
+    assert b.circuit_open
+    p = mk_payload(irinotecan(105985))
+    rep = run(p, [], fetcher=b)
+    assert rep["dropped"] == 1 and rep["unchecked"] == 0 and b.refused == 0
+
+
+def test_chebis_own_open_circuit_keeps_the_ids_marks_them_unchecked_and_says_why():
+    f = HostCircuit([route(105985, rec(105985, UREA, "C22H29ClN4O2")), WATER], {"www.ebi.ac.uk"})
+    p = mk_payload(irinotecan(105985), mk_row("SN-38", 161315, pb=40474))
+    before = copy.deepcopy(p)
+    rep = run(p, [], fetcher=f)
+    assert p == before and f.calls == []  # kept, nothing written, nothing asked
+    assert (rep["dropped"], rep["unchecked"], rep["stopped"]) == (0, 2, "chebi_circuit_open")
+    assert [(u["chebi_id"], u["reason"]) for u in rep["unchecked_ids"]] == [("CHEBI:105985", "chebi_circuit_open"),
+                                                                           ("CHEBI:161315", "chebi_circuit_open")]
+
+
+def test_the_real_budget_wrapper_with_chebis_circuit_opened_by_failures_keeps_the_rest():
+    b = fp._Budget(FakeFetcher([route(i, FetchError("HTTP 503")) for i in (1, 2, 3, 4, 5)]), 100.0, breaker=2)
+    p = mk_payload(*[mk_row("c%d" % i, i, pb=i) for i in (1, 2, 3, 4, 5)])
+    before = copy.deepcopy(p)
+    rep = run(p, [], fetcher=b)
+    assert p == before and rep["dropped"] == 0 and rep["unchecked"] == 5 and rep["stopped"] in ("chebi_circuit_open", "fetch_errors", "fetcher_refused")
+    assert {u["reason"] for u in rep["unchecked_ids"]} <= {"fetch_error", "chebi_circuit_open", "fetch_errors", "fetcher_refused"} and all(u["reason"] for u in rep["unchecked_ids"])
+
+
+# ---- review-1 should-fix (c): a 404 counts only after the canary answered 200 in the same run -----------------------------------
+
+def test_a_404_for_everything_is_not_a_verdict_when_the_canary_fails():
+    p = mk_payload(irinotecan(105985), mk_row("CoA", 1146900, pb=1099), mk_row("irinotecan", 80630, formula="C33H38N4O6"))
+    before = copy.deepcopy(p)
+    f = FakeFetcher([])  # the route moved: every id, the canary included, answers 404
+    rep = run(p, [], fetcher=f)
+    assert p == before  # every id kept, nothing written
+    assert (rep["dropped"], rep["keep"], rep["keep_flagged"], rep["unchecked"], rep["entries"]) == (0, 0, 0, 3, [])
+    assert rep["canary"] == "failed" and rep["skipped"] == "chebi_canary_failed" and rep["stopped"] == "chebi_canary_failed"
+    assert {u["reason"] for u in rep["unchecked_ids"]} == {"chebi_canary_failed"}
+    assert sum("/15377/" in u for u, _ in f.calls) == 1 and len(f.calls) == 2  # the first id, then the canary once; no further request
+
+
+def test_the_canary_must_answer_200_in_this_run_a_cached_water_record_does_not_count():
+    cache = Cache(None)
+    run(mk_payload(mk_row("water", 15377, formula="H2O", pb=2)), [route(15377, rec(15377, "water", "H2O"))], cache=cache)  # water now cached
+    p = mk_payload(mk_row("CoA", 1146900, pb=1099))
+    rep = run(p, [], fetcher=FakeFetcher([]), cache=cache)  # the service now 404s everything
+    assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["skipped"] == "chebi_canary_failed" and has_chebi(only(p))
+
+
+@pytest.mark.parametrize("canary", [FetchError("HTTP 500"), {"id": "9", "name": "not a record"}, {"chebi_accession": "CHEBI:99", "name": "x"}])
+def test_a_canary_that_errors_or_answers_garbage_is_not_proof(canary):
+    p = mk_payload(mk_row("CoA", 1146900, pb=1099))
+    rep = run(p, [], fetcher=FakeFetcher([route(15377, canary)]))
+    assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["canary"] == "failed" and has_chebi(only(p))
+
+
+def test_a_404_after_the_canary_answered_is_a_verdict_and_the_canary_is_asked_once_and_only_when_needed():
+    f = FakeFetcher([WATER])
+    p = mk_payload(mk_row("CoA", 1146900, pb=1099), mk_row("CoA2", 1146901, pb=1100))
+    rep = run(p, [], fetcher=f)
+    assert (rep["dropped"], rep["canary"], rep["skipped"]) == (2, "ok", "") and has_chebi(p["entities"]["compounds"][0]) == []
+    assert sum("/15377/" in u for u, _ in f.calls) == 1 and rep["requests"] == 3
+    g = FakeFetcher([route(105985, rec(105985, UREA, "C22H29ClN4O2"))])  # no 404 at all: no canary request
+    rep2 = run(mk_payload(irinotecan(105985)), [], fetcher=g)
+    assert rep2["canary"] == "" and not any("/15377/" in u for u, _ in g.calls)
+
+
+def test_a_canary_refusal_by_the_budget_reports_the_refusal():
+    r = Refusing()
+    rep = run(mk_payload(mk_row("CoA", 1146900, pb=1099)), [], fetcher=r)
+    assert rep["unchecked"] == 1 and rep["stopped"] == "fetcher_refused" and rep["dropped"] == 0
+
+
+# ---- review-1 should-fix (a): the ids the pre-freeze resolver stamps are checked too (live == replay) ---------------------------
+
+def _stamping_resolver(monkeypatch, chebi_id, db_name="Irinotecan"):
+    class StubResolver:
+        def __init__(self, db):
+            pass
+
+        def resolve(self, row):
+            return {"status": "matched", "raw_name": row.get("name"), "chosen_rule": "exact_normalized_name", "confidence": 1.0, "candidates": [],
+                    "chosen": {"id": 9230, "name": db_name, "hmdb_id": "HMDB0014900", "kegg_id": "C16641", "chebi_id": str(chebi_id)}}
+
+    class StubDb:
+        def available(self):
+            return True
+
+    monkeypatch.setattr(cr, "PathWhizCompoundResolver", StubResolver)
+    return lambda p: resolve_compounds_prefreeze(p, db_resolver=StubDb(), name_index=None)
+
+
+def _live(p, resolve, routes):
+    return fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=FakeFetcher([*routes, WATER]),
+                                        cache=Cache(None), today=TODAY)
+
+
+def test_a_wrong_chebi_id_the_resolver_stamps_after_the_first_pass_is_checked_and_dropped(monkeypatch):
+    resolve = _stamping_resolver(monkeypatch, 105985)
+    p = seam_payload({"name": "irinotecan"})
+    _res, rep = _live(p, resolve, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    row = p["entities"]["compounds"][0]
+    assert rep["output_stages"][STAGE_NAME]["ids_judged"] == 0  # the first pass cannot have seen it: it did not exist yet
+    after = rep["output_stages"]["chebi_crosscheck_after_resolver"]
+    assert (after["dropped"], after["ids_judged"]) == (1, 1) and has_chebi(row) == []
+    assert row["kegg_id"] == "C16641" and row["mapping_meta"]["rejected_mapped_ids"]["chebi"] == "CHEBI:105985"
+
+
+def test_a_right_chebi_id_the_resolver_stamps_is_kept_and_counted(monkeypatch):
+    resolve = _stamping_resolver(monkeypatch, 80630)
+    p = seam_payload({"name": "irinotecan"})
+    _res, rep = _live(p, resolve, [route(80630, rec(80630, "irinotecan", "C33H38N4O6"))])
+    after = rep["output_stages"]["chebi_crosscheck_after_resolver"]
+    assert (after["keep"], after["dropped"], after["unchecked"]) == (1, 0, 0) and p["entities"]["compounds"][0]["chebi_id"] == "80630"
+
+
+def test_every_shipped_chebi_id_is_judged_by_one_of_the_two_passes_even_with_no_network(monkeypatch):
+    resolve = _stamping_resolver(monkeypatch, 105985)
+    p = seam_payload({"name": "irinotecan"}, mk_row("SN-38", 161315, pb=40474))
+    f = FakeFetcher([route(161315, FetchError("down"))])
+    _res, rep = fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=f, cache=Cache(None), today=TODAY)
+    shipped = [r["chebi_id"] for r in p["entities"]["compounds"] if r.get("chebi_id")]
+    seen = [u["chebi_id"] for k in (STAGE_NAME, "chebi_crosscheck_after_resolver") for u in rep["output_stages"][k]["unchecked_ids"]]
+    assert sorted("CHEBI:" + s for s in shipped) == sorted(seen) == ["CHEBI:105985", "CHEBI:161315"]  # unchecked, not silently skipped
+
+
+def test_the_second_pass_also_runs_when_the_resolver_refuses_once_and_the_stages_are_rolled_back(monkeypatch):
+    from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
+    resolve_ok = _stamping_resolver(monkeypatch, 105985)
+    calls = []
+
+    def resolve(p):
+        calls.append(1)
+        if len(calls) == 1:
+            raise PrefreezeResolutionError("c", "refused")
+        return resolve_ok(p)
+
+    p = seam_payload(irinotecan(105985))
+    _res, rep = _live(p, resolve, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    assert "output_stages_rolled_back_after_resolver_error" in rep and len(calls) == 2
+    assert rep["output_stages"]["chebi_crosscheck_after_resolver"]["ids_judged"] >= 1 and has_chebi(p["entities"]["compounds"][0]) == []
+
+
+def test_no_second_pass_when_the_stages_are_off(monkeypatch):
+    monkeypatch.setenv("T2PW_OUTPUT_STAGES", "off")
+    resolve = _stamping_resolver(monkeypatch, 105985)
+    p = seam_payload({"name": "irinotecan"})
+    _res, rep = _live(p, resolve, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    assert rep["output_stages"] == {} and p["entities"]["compounds"][0]["chebi_id"] == "105985"  # the documented switch still means off
+
+
+# ---- review-1 nits ------------------------------------------------------------------------------------------------------------------
+
+def test_a_fill_record_is_stripped_on_a_resolver_renamed_row_too():
+    row = mk_row("Irinotecan", 105985, raw="irinotecan (CPT-11)", cand="Irinotecan", formula="C33H38N4O6", kegg_xref=80630, pb=9230)
+    p = mk_payload(row)
+    p["final_payload_fill"] = {"schema": 1, "written": 1, "by_field": {"compound.chebi_id": 1}, "entries": [
+        {"kind": "compound", "entity": "irinotecan (CPT-11)", "field": "chebi_id", "accession": "105985"}]}
+    run(p, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    assert p["final_payload_fill"]["entries"] == [] and "compound.chebi_id" not in p["final_payload_fill"]["by_field"]
+
+
+def test_a_refusal_that_cannot_be_recorded_is_reported_not_silently_lost():
+    row = irinotecan(105985)
+    row["mapping_meta"]["rejected_mapped_ids"] = {"chebi": "CHEBI:1", "chebi_id": "CHEBI:2"}
+    p = mk_payload(row)
+    rep = run(p, [route(105985, rec(105985, UREA, "C22H29ClN4O2"))])
+    assert has_chebi(only(p)) == [] and rep["entries"][0]["refusal_recorded"] is False

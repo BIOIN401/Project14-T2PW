@@ -12,7 +12,12 @@ SBML and the drawing. Nothing asked ChEBI.
 The rule, per compound row and per distinct ChEBI id it holds (top-level ``chebi_id``, ``mapped_ids.chebi``, the top candidate's
 ``mapped_ids.chebi``, ``db_row.chebi_id``):
 
-* ChEBI answers 404 -> **drop**, reason ``chebi_id_not_in_chebi`` (definitive: the id does not exist).
+* ChEBI answers 404 -> **drop**, reason ``chebi_id_not_in_chebi`` (the id does not exist), but ONLY after a known-good id (water,
+  ``CANARY_ID``) answered 200 in the same run, asked once, at the first 404, never from the cache. If it did not, every 404 of the
+  run is "no answer": the ids are kept, listed under ``unchecked_ids`` with their reason, and the report says ``canary: failed`` and
+  ``skipped: <reason>``. The ChEBI host's own circuit (``open_hosts``) is read, not the fetcher's any-host ``circuit_open``.
+* The stage runs twice live: before the pre-freeze resolver (the fill's ids) and again after it (``final_payload.prefreeze_with_final_fill``),
+  because the resolver can still stamp a PathBank ChEBI id. Idempotent, so the second pass only judges what is new.
 * a ChEBI name / ascii name / synonym equals a name the PAPER gave the row (``name`` unless the resolver renamed the row, ``raw_name``,
   ``mapping_meta.query.name`` / ``full_name``, synonyms the database did not supply) -> **keep**.
 * no paper name agrees, but the id is consistent with the row's own database record (a ChEBI name equals a name the row carries, OR the
@@ -36,6 +41,7 @@ import datetime
 import html
 import re
 from typing import Any, Dict, List, Optional, Set
+from urllib.parse import urlsplit
 
 from t2pw.clean_model.fill import sources as S
 from t2pw.clean_model.fill.cache import Cache, request_key
@@ -46,7 +52,8 @@ FLAG_REASON = "chebi_not_confirmed_by_paper_name"
 _TAGS = re.compile(r"<[^>]+>")
 _CHARGE = re.compile(r"\(\d*[+\-−]\)$")
 _STEREO = re.compile(r"^(?:\(\s*\d+[RSEZ](?:\s*,\s*\d+[RSEZ])*\s*\)-?)+")
-_ERRORS_IN_A_ROW = 3  # failed requests in a row after which no further request is made (a dead network costs three, not a hundred)
+CANARY_ID = "15377"  # water: a 404 for an id is believed only after this one answered 200 in the same run
+_ERRORS_IN_A_ROW = 3 # failed requests in a row after which no further request is made (a dead network costs three, not a hundred)
 
 
 class _NoAnswer(Exception):
@@ -61,6 +68,20 @@ class _Net:
         self.fetcher, self.cache, self.today = fetcher, cache, today
         self.hits = self.requests = self.unanswered = self.in_a_row = 0
         self.stopped = ""
+        self.canary = ""  # "" = not needed yet (no 404 seen), "ok" = the known-good id answered 200 in this run, "failed" = it did not
+
+    def _check_canary(self) -> None:
+        """A 404 is a verdict only if ChEBI answers a known-good id in this same run (never from the cache). One request, once."""
+        before = int(getattr(self.fetcher, "refused", 0) or 0)
+        self.requests += 1
+        try:
+            value = self.fetcher.get_json(f"{S.CHEBI}{CANARY_ID}/")
+            ok = self._record(value) and _num(value.get("chebi_accession")) == CANARY_ID
+        except Exception:  # noqa: BLE001 - any failure: no proof the service answers
+            ok = False
+        self.canary = "ok" if ok else "failed"
+        if not ok:
+            self.stopped = "fetcher_refused" if int(getattr(self.fetcher, "refused", 0) or 0) > before else "chebi_canary_failed"
 
     @staticmethod
     def _record(value: Any) -> bool:
@@ -72,7 +93,10 @@ class _Net:
         if isinstance(hit, dict) and self._record(hit.get("value")):
             self.hits += 1
             return hit["value"]
-        if self.fetcher is None or self.stopped or getattr(self.fetcher, "circuit_open", False):
+        # the ChEBI host's OWN circuit (``_Budget.open_hosts``); the fetcher's any-host ``circuit_open`` says nothing about ChEBI
+        if self.fetcher is not None and not self.stopped and urlsplit(str(url)).netloc.casefold() in getattr(self.fetcher, "open_hosts", ()):
+            self.stopped = "chebi_circuit_open"
+        if self.fetcher is None or self.stopped:
             self.unanswered += 1
             raise _NoAnswer(self.stopped or "no_fetcher")
         before = int(getattr(self.fetcher, "refused", 0) or 0)
@@ -89,6 +113,11 @@ class _Net:
             raise _NoAnswer("fetch_error")
         self.in_a_row = 0
         if value is None:
+            if not self.canary:
+                self._check_canary()
+            if self.canary != "ok":  # the service may be answering 404 for everything: this 404 proves nothing
+                self.unanswered += 1
+                raise _NoAnswer(self.stopped or "chebi_canary_failed")
             return None
         if not self._record(value):
             self.unanswered += 1
@@ -229,12 +258,14 @@ def _strip_id(row: Dict[str, Any], cid: str) -> None:
             entry["sources"] = kept
 
 
-def _strip_fill_entry(payload: Dict[str, Any], name: Any, cid: str) -> None:
-    """A D-W12 fill record that says it wrote this id on this row would be false once the id is gone."""
+def _strip_fill_entry(payload: Dict[str, Any], row: Dict[str, Any], cid: str) -> None:
+    """A D-W12 fill record that says it wrote this id on this row would be false once the id is gone. The record names the row as it
+    was when the fill ran (the paper's name); after the resolver the row's ``name`` is the database's, so the paper names count too."""
+    names = {row.get("name"), row.get("raw_name"), *_paper_names(row)}
     fill = _d(payload.get("final_payload_fill"))
     entries = _l(fill.get("entries"))
     kept = [e for e in entries if not (_d(e).get("kind") == "compound" and _d(e).get("field") == "chebi_id"
-                                       and _d(e).get("entity") == name and _num(_d(e).get("accession")) == cid)]
+                                       and _d(e).get("entity") in names and _num(_d(e).get("accession")) == cid)]
     if len(kept) != len(entries):
         fill["entries"], fill["written"] = kept, len(kept)
         by = _d(fill.get("by_field"))
@@ -244,7 +275,8 @@ def _strip_fill_entry(payload: Dict[str, Any], name: Any, cid: str) -> None:
                 by.pop("compound.chebi_id")
 
 
-def _drop(payload: Dict[str, Any], row: Dict[str, Any], cid: str) -> None:
+def _drop(payload: Dict[str, Any], row: Dict[str, Any], cid: str) -> bool:
+    """Remove the id; True when the refusal is recorded where the OQ-15 reader honours it."""
     from t2pw.pwml.compound_resolution import _refused_value, _withhold_refused_identity, honoured_refused_ids
     meta = row["mapping_meta"] = dict(_d(row.get("mapping_meta")))
     rejected = dict(_d(meta.get("rejected_mapped_ids")))
@@ -259,15 +291,16 @@ def _drop(payload: Dict[str, Any], row: Dict[str, Any], cid: str) -> None:
             row.clear()
             row.update(new)
     _strip_id(row, cid)
-    _strip_fill_entry(payload, row.get("name"), cid)
+    _strip_fill_entry(payload, row, cid)
+    return _refused_value(cid) in honoured_refused_ids(row).get("chebi", ())  # False: both chebi keys hold other refusals (very rare)
 
 
 def crosscheck_chebi(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
     from t2pw.pwml.compound_resolution import _refused_value, honoured_refused_ids
     rows = [r for r in _l(_d(payload.get("entities")).get("compounds")) if isinstance(r, dict)]
     report: Dict[str, Any] = {"rows_with_chebi_id": 0, "ids_judged": 0, "keep": 0, "keep_flagged": 0, "dropped": 0, "unchecked": 0,
-                              "already_refused_skipped": 0, "requests": 0, "cache_hits": 0, "stopped": "", "entries": [],
-                              "unchecked_ids": []}
+                              "already_refused_skipped": 0, "requests": 0, "cache_hits": 0, "stopped": "", "canary": "", "skipped": "",
+                              "entries": [], "unchecked_ids": []}
     today = str(ctx.get("today") or datetime.date.today().isoformat())
     net = _Net(ctx.get("fetcher"), ctx["cache"] if ctx.get("cache") is not None else Cache(), today)
     records: Dict[str, Any] = {}
@@ -276,8 +309,10 @@ def crosscheck_chebi(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, 
         if cid not in records:
             try:
                 records[cid] = ("ok", S.chebi_compound(net, cid))
-            except Exception:  # noqa: BLE001 - _NoAnswer, or a record that lacks a field chebi_compound reads: no verdict, not a drop
-                records[cid] = ("unreachable", None)
+            except _NoAnswer as exc:  # no verdict, not a drop; the reason goes into the report
+                records[cid] = ("unreachable", str(exc))
+            except Exception:  # noqa: BLE001 - a record that lacks a field chebi_compound reads
+                records[cid] = ("unreachable", "not_a_chebi_record")
         return records[cid]
 
     for row in rows:
@@ -301,7 +336,7 @@ def crosscheck_chebi(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, 
             report["ids_judged"] += 1
             if status == "unreachable":
                 report["unchecked"] += 1
-                report["unchecked_ids"].append({"entity": row.get("name"), "chebi_id": "CHEBI:" + cid})
+                report["unchecked_ids"].append({"entity": row.get("name"), "chebi_id": "CHEBI:" + cid, "reason": info})
                 continue
             pending.append({"cid": cid, "tiers": tiers, "info": info, **_judge(row, cid, info)})
         for p in pending:
@@ -323,12 +358,14 @@ def crosscheck_chebi(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, 
             else:
                 report["dropped"] += 1
             mark = {"id": "CHEBI:" + cid, "verdict": line["verdict"], "reason": p["reason"], "chebi_name": info.get("name")}
-            if v == "drop":
-                _drop(payload, row, cid)
+            if v == "drop" and not _drop(payload, row, cid):
+                line["refusal_recorded"] = False
             row["mapping_meta"] = dict(_d(row.get("mapping_meta")))
             if not (v == "flag" and _d(row["mapping_meta"].get("chebi_crosscheck")).get("verdict") == "dropped"):  # a drop outranks a flag
                 row["mapping_meta"]["chebi_crosscheck"] = mark
             if not p.get("again"):
                 report["entries"].append(line)
-    report.update(requests=net.requests, cache_hits=net.hits, stopped=net.stopped)
+    # "skipped": the canary failed, so no 404 of this run was believed (the ids that 404'd are in unchecked_ids, kept)
+    report.update(requests=net.requests, cache_hits=net.hits, stopped=net.stopped, canary=net.canary,
+                  skipped=net.stopped if net.canary == "failed" else "")
     return report

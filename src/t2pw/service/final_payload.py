@@ -305,7 +305,8 @@ def _paper_kw(state: Any) -> Dict[str, Any]:
 
 
 def maybe_apply_final_id_fill(payload: Dict[str, Any], pathway_context: Any = None, state: Any = None, *,
-                              chat_fn: Any = None, stage_snapshot: Optional[list] = None, **kw: Any) -> Dict[str, Any]:
+                              chat_fn: Any = None, stage_snapshot: Optional[list] = None, ctx_out: Optional[list] = None,
+                              **kw: Any) -> Dict[str, Any]:
     """The postpipeline seam: {} (payload untouched) when the flag is off; otherwise the fill report, whose ``merge`` key is the
     D-W24 (5) state / duplicate-reaction merge (``final_payload_merge``) and whose ``compartments`` key is the D-W24 (2, 7a)
     compartment estimate (``final_payload_compartments``, run last; ``chat_fn`` replaces its LLM call). Never raises."""
@@ -363,13 +364,16 @@ def maybe_apply_final_id_fill(payload: Dict[str, Any], pathway_context: Any = No
         if stage_snapshot is not None and _stages.STAGES and _stages.output_stages_enabled():
             stage_snapshot.append(copy.deepcopy(payload))  # the payload after every earlier step, for prefreeze_with_final_fill
         # ctx contract: see final_payload_stages (None = use the default for cache / today / chat_fn)
-        report["output_stages"] = _stages.apply_output_stages(payload, {
+        stage_ctx = {
             "fetcher": shared.get("fetcher"), "cache": kw.get("cache"), "today": kw.get("today"),
             "paper_text": _paper_kw(state).get("paper_text"), "chat_fn": chat_fn,
             # the layer's LLM gate (final_payload_compartments._llm_gate): budget 0 blocks every LLM call; the curator variable
             # blocks only the real client, i.e. when no chat_fn was injected
             "offline": _env_budget() == 0 or (chat_fn is None and (os.getenv("T2PW_OFFLINE_CURATOR") or "").strip().lower() in _TRUE),
-            "state": state, "organism": fill_meta(pathway_context, state).get("organism") or ""})
+            "state": state, "organism": fill_meta(pathway_context, state).get("organism") or ""}
+        if ctx_out is not None and _stages.STAGES and _stages.output_stages_enabled():
+            ctx_out.append(stage_ctx)  # OQ-18: the same ctx (fetcher, cache) for the second ChEBI pass after the resolver
+        report["output_stages"] = _stages.apply_output_stages(payload, stage_ctx)
     except Exception as exc:
         report["output_stages"] = {"error": f"{type(exc).__name__}: {exc}"}
     return report
@@ -400,7 +404,19 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
         return resolve(payload), {}
     snapshot = copy.deepcopy(payload)
     pre_stages: list = []  # filled by the OQ-02 hook only when a stage is registered and the stages flag is on
-    report = maybe_apply_final_id_fill(payload, pathway_context, state, stage_snapshot=pre_stages, **kw)
+    stage_ctx: list = []  # the same hook's ctx, for the second ChEBI pass below
+    report = maybe_apply_final_id_fill(payload, pathway_context, state, stage_snapshot=pre_stages, ctx_out=stage_ctx, **kw)
+
+    def after_resolver(result: Any) -> Any:
+        """OQ-18: the resolver can still stamp a PathBank ChEBI id, which no earlier pass saw. Check it with the same ctx
+        (fetcher, cache); the stage is idempotent, fails open per stage, and its report is kept next to the first pass."""
+        if stage_ctx:
+            from t2pw.service import final_payload_stages as _stages
+            rep = _stages.run_stage_again("chebi_crosscheck", payload, stage_ctx[0])
+            if rep is not None and isinstance(report.get("output_stages"), dict):
+                report["output_stages"]["chebi_crosscheck_after_resolver"] = rep
+        return result
+
     if pre_stages and state is not None:
         # OQ-02b: a stage ran. Publish the report NOW (it is mutated in place below, so the stored reference stays current): if the
         # last resolve() below raises, postpipeline never receives the report, and the stage's report and rollback keys would be lost.
@@ -409,12 +425,12 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
         except Exception:  # a read-only state never fails the run
             pass
     if payload == snapshot:
-        return resolve(payload), report
+        return after_resolver(resolve(payload)), report
     from t2pw.pwml.prefreeze_resolution import PrefreezeResolutionError
     # decided BEFORE the resolver runs: it can mutate ``payload`` in place and then raise, which must not read as a stage change
     stages_changed = bool(pre_stages) and pre_stages[0] != payload
     try:
-        return resolve(payload), report
+        return after_resolver(resolve(payload)), report
     except PrefreezeResolutionError as exc:
         if stages_changed:
             # OQ-02: the refusal may come from a stage's change. First drop only the stages' changes (keep the fill, merge,
@@ -423,7 +439,7 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
             payload.update(pre_stages[0])
             report["output_stages_rolled_back_after_resolver_error"] = f"{type(exc).__name__}: {exc}"
             try:
-                return resolve(payload), report
+                return after_resolver(resolve(payload)), report
             except PrefreezeResolutionError as exc2:
                 report["output_stages_rollback_retry_failed"] = f"{type(exc2).__name__}: {exc2}"
         payload.clear()
