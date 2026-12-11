@@ -493,13 +493,16 @@ def cross_format(outputs: Dict[str, bytes], *, pwml_ir: Optional[dict] = None, s
                                if (f, a) in cl and (f, b) in cl and _rel_class(t)} if f in models else set()
         pair_set = reg_pairs("pwml") | reg_pairs("sbml") | Ds  # only a regulatory interaction explains an SBGN arc
         missing = sorted(Rs - Rg, key=str)
-        # (b) SBGN draws no entity that only appears in an interaction (the entity check above): the arcs of such a regulator are the same
-        # difference, not a second one. Since OQ-20 the SBML (output path) can write a link as a modifier where the PWML path (SBGN) cannot
-        # resolve its target (a single-protein wrapper), so the regulator is only an interaction there. A regulator SBGN does draw stays a failure.
-        no_glyph = [(x, s_) for x, s_ in missing if x not in present.get("sbgn", ()) and x in in_int and x not in in_proc]
-        missing = [m for m in missing if m not in no_glyph]
-        known["b_sbgn_regulatory_arcs_of_undrawn_entities"] = {"n": len(no_glyph), "examples": ["%s -> %s" % (name_of(x), show(s_)) for x, s_ in no_glyph[:5]],
-                                                               "note": "SBML modifiers whose regulator SBGN does not draw (it appears only in an interaction there)"}
+        # Since OQ-20 the SBML (output path) renames a single-protein wrapper to its protein, so a link onto the protein resolves to the steps the
+        # wrapper catalyses and is written as a modifier; the SBGN (PWML path) keeps the wrapper and its V2 rule cannot resolve the link. The
+        # missing arc is then a known difference when PWML records that very regulatory interaction onto a wrapper that catalyses the step.
+        # An SBML modifier with no PWML interaction behind it (the injected one in the tests) stays a failure.
+        wrap = {cl[("pwml", c)] for c, _p in models["pwml"].wrappers if ("pwml", c) in cl} if "pwml" in models else set()
+        pw_reg = reg_pairs("pwml")
+        via_wrapper = [(x, s_) for x, s_ in missing if any((x, k) in pw_reg and k in wrap for k in cats_of.get(s_, ()))]
+        missing = [m for m in missing if m not in via_wrapper]
+        known["b_sbgn_regulatory_arcs_via_wrapper"] = {"n": len(via_wrapper), "examples": ["%s -> %s" % (name_of(x), show(s_)) for x, s_ in via_wrapper[:5]],
+                                                       "note": "SBML modifiers whose regulatory link PWML records onto a single-protein wrapper that catalyses the step; SBGN cannot resolve it (OQ-20 output path vs PWML path)"}
         allowed = sum(((sbgn_report or {}).get("omitted") or {}).get("reaction_arcs", {}).values())
         for x, s_ in missing[allowed:]:
             _add(fails, "sbgn_regulatory_arc_missing", "%s -> %s" % (name_of(x), show(s_)))

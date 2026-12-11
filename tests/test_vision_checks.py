@@ -175,7 +175,7 @@ def test_missing_entity_in_one_format_is_flagged(run):
     sbml = outs["sbml"].decode("utf-8")
     # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
     # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
-    hid = re.search(r'<species id="([^"]+)" name="heme"', sbml).group(1)
+    hid = re.search(r'<species id="([^"]+)"[^>]*? name="heme"', sbml).group(1)
     cut = re.sub(r'<species id="%s"[^>]*?(?:/>|>.*?</species>)' % re.escape(hid), "", sbml, count=1, flags=re.S)
     cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
     cut = re.sub(r'<layout:speciesGlyph [^>]*layout:species="%s".*?</layout:speciesGlyph>' % re.escape(hid), "", cut, flags=re.S)
@@ -189,14 +189,15 @@ def test_missing_entity_in_one_format_is_flagged(run):
     assert consistency.cross_format(outs, pwml_ir=ir)["known"]["b_sbgn_entities_only_in_interactions"]["n"] == 1
 
 
-def test_a_regulator_sbgn_does_not_draw_is_class_b_and_one_it_draws_is_still_a_failure(run):
-    """OQ-70 + OQ-20: heme inhibits ALAS2 in the SBML (modifier on both steps) while SBGN, on the PWML path, cannot resolve the link and does not
-    draw heme at all (class b: an entity only in an interaction). Its two missing arcs are the same difference. Glycine, which SBGN draws, is not."""
+def test_an_arc_sbgn_cannot_resolve_through_a_wrapper_is_class_b_and_an_unexplained_one_is_still_a_failure(run):
+    """OQ-70 + OQ-20: heme inhibits ALAS2 (a single-protein wrapper "ALAS2 complex" in PWML). The SBML, on the output path, resolves the link and
+    writes heme as the inhibitor of both ALAS2 steps; SBGN, on the PWML path, cannot. PWML records the interaction, so the two missing arcs are
+    a known difference (class b). An SBML modifier PWML has no interaction for (test_sbgn_regulatory_arcs_are_compared_with_sbml) is a failure."""
     _, outs, ir = run
     rep = consistency.cross_format(outs, pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" not in classes(rep)
-    assert rep["known"]["b_sbgn_regulatory_arcs_of_undrawn_entities"]["n"] == 2
-    assert all(x.startswith("heme -> ") for x in rep["known"]["b_sbgn_regulatory_arcs_of_undrawn_entities"]["examples"])
+    assert rep["known"]["b_sbgn_regulatory_arcs_via_wrapper"]["n"] == 2
+    assert all(x.startswith("heme -> ") for x in rep["known"]["b_sbgn_regulatory_arcs_via_wrapper"]["examples"])
 
 
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
