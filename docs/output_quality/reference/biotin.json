@@ -6,7 +6,7 @@
   "molecules": [
     {"name": "pimelic acid", "aka": ["pimelic acid", "pimelate", "heptanedioate", "heptanedioic acid"], "chebi": ["CHEBI:30531", "CHEBI:17774", "CHEBI:36165"]},
     {"name": "pimeloyl-CoA", "aka": ["pimeloyl-CoA", "6-carboxyhexanoyl-CoA"], "chebi": ["CHEBI:15504", "CHEBI:57360"]},
-    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"]},
+    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"], "from_rhea_only": true},
     {"name": "coenzyme A", "aka": ["coenzyme A", "CoA", "CoA-SH"], "chebi": ["CHEBI:15346", "CHEBI:57287"], "from_rhea_only": true},
     {"name": "AMP", "aka": ["AMP", "adenosine 5'-monophosphate"], "chebi": ["CHEBI:16027", "CHEBI:456215", "CHEBI:40721"], "from_rhea_only": true},
     {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate", "PPi"], "chebi": ["CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:33019", "CHEBI:18361"], "from_rhea_only": true},
@@ -129,8 +129,7 @@
     {"name": "BioZ", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
     {"name": "BioI", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
     {"name": "acetyl-CoA carboxylase", "why": "biotin-dependent enzyme (use of biotin, not its synthesis or transport); the paper abbreviates it Acc; no step assigned", "quote": "we identified the acetyl-coA carboxylase (Acc) as the major driver of this phenotype"},
-    {"name": "pyruvate carboxylase", "why": "second biotin-dependent enzyme (Pyc); its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"},
-    {"name": "ATP", "why": "named only as the energy cost of the pathway ('19-20 molecules of ATP equivalents' per biotin, 'six ATP equivalents' for the BioB reaction); no step or participant is assigned, the ATP of the BioW and BioD steps comes from the Rhea records", "quote": "at least six enzymes and 19–20 molecules of ATP equivalents are needed to produce one molecule of biotin"}
+    {"name": "pyruvate carboxylase", "why": "second biotin-dependent enzyme (Pyc); its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"}
   ],
   "not_stated": ["the substrate of BioF, BioD and BioB as an explicit 'X to Y' statement (only implied by sentence order, Fig. 1 text is not available)", "ATP or alanine or CO2 for any biosynthetic step (the paper names none; every participant beyond the main substrate and product comes from the Rhea record)", "the compartment of the biosynthetic steps (cytoplasm is implied by the organism, never written)", "the mechanism of biotin release by S. aureus", "the stoichiometry or nucleotide use of the BioY ECF import", "reversibility of any step"],
   "must_not_appear": [],
