@@ -34,7 +34,7 @@ def candidates(ir, style=None, ident="b"):
     """Every drawing _draw ranks: (style, order, tiers, svg, model, layout, svg metrics, score). For each style and band
     order the UNWRAPPED drawing (tiers=1) is always a candidate; wrapped ones (2..6 tiers, bands and spine only) are
     added next to it when it is wider than 2.5:1. A wrap never replaces the unwrapped drawing, it competes with it."""
-    from t2pw.vision.checks.layout_metrics import layout_score, svg_layout_metrics
+    from t2pw.vision.checks.layout_metrics import SCORE_W, layout_score, svg_layout_metrics
     k = _R.metrics(ir)
     first = _R.pick_style(k)[0]
     big = k["n_nodes"] > BIG
@@ -47,7 +47,10 @@ def candidates(ir, style=None, ident="b"):
             if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
                 break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
-            yield s, order, t, svg, m, lay, q, layout_score(q) + WIDE_COST * max(0.0, lay["W"] - WIDE) + model_cost(m)[0]
+            # OQ-60: svg_layout_metrics reads the first view only; a node overlap in the toggle's other view counts the same
+            other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
+            yield s, order, t, svg, m, lay, q, (layout_score(q) + SCORE_W["node_overlaps"] * other
+                                                + WIDE_COST * max(0.0, lay["W"] - WIDE) + model_cost(m)[0])
             if t == 1 and s != "cell" and ((q["aspect_ratio"] or 0) > 2.5 or lay["W"] > WIDE):
                 r = ((q["aspect_ratio"] or 0) / 2.5) ** 0.5
                 tiers = sorted({min(6, max(2, int(r))), min(6, max(2, int(r) + 1)), min(6, max(2, math.ceil(lay["W"] / WIDE)))})
