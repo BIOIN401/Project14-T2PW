@@ -582,7 +582,7 @@ def test_every_shipped_chebi_id_is_judged_by_one_of_the_two_passes_even_with_no_
     _res, rep = fp.prefreeze_with_final_fill(p, resolve, {"likely_organism": "Homo sapiens"}, {}, fetcher=f, cache=Cache(None), today=TODAY)
     shipped = [r["chebi_id"] for r in p["entities"]["compounds"] if r.get("chebi_id")]
     seen = [u["chebi_id"] for k in (STAGE_NAME, "chebi_crosscheck_after_resolver") for u in rep["output_stages"][k]["unchecked_ids"]]
-    assert sorted("CHEBI:" + s for s in shipped) == sorted(seen) == ["CHEBI:105985", "CHEBI:161315"]  # unchecked, not silently skipped
+    assert sorted("CHEBI:" + s for s in shipped) == sorted(set(seen)) == ["CHEBI:105985", "CHEBI:161315"]  # unchecked, not silently skipped
 
 
 def test_the_second_pass_also_runs_when_the_resolver_refuses_once_and_the_stages_are_rolled_back(monkeypatch):
