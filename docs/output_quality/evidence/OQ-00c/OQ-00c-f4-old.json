@@ -1,0 +1,102 @@
+{
+  "label": "OQ-00c-f4-old",
+  "command": [
+    "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "-rf",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=C:/t/bt/OQ-00c-f4/old",
+    "tests/test_oq_00c_output_checks.py"
+  ],
+  "cwd": "C:\\t\\vis-runs\\scratch\\oq\\OQ-00c\\old",
+  "started_at": "2026-12-11T05:45:04+00:00",
+  "finished_at": "2026-12-11T05:45:07+00:00",
+  "duration_seconds": 2.487656999999899,
+  "timeout_seconds": 300.0,
+  "root_pid": 59368,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "nonzero",
+  "exit_code": 1,
+  "returned_code": 1,
+  "descendants_observed": [
+    {
+      "pid": 58020,
+      "name": "python.exe",
+      "ppid": 59368
+    }
+  ],
+  "descendants_terminated": [
+    58020
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 3540,
+      "name": "python.exe"
+    },
+    {
+      "pid": 18856,
+      "name": "python.exe"
+    },
+    {
+      "pid": 46920,
+      "name": "python.exe"
+    },
+    {
+      "pid": 52920,
+      "name": "python.exe"
+    },
+    {
+      "pid": 54268,
+      "name": "python.exe"
+    },
+    {
+      "pid": 56596,
+      "name": "python.exe"
+    },
+    {
+      "pid": 58160,
+      "name": "python.exe"
+    },
+    {
+      "pid": 58172,
+      "name": "python.exe"
+    },
+    {
+      "pid": 58952,
+      "name": "python.exe"
+    },
+    {
+      "pid": 58972,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/OQ-00c-f4-old.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {}
+}
