@@ -27,15 +27,23 @@ you edit no file in the tree, and you propose no patch. If a test fails, your jo
 
 ## Focused run
 
-One queued job. The shape (copy `C:/t/vis-runs/suite2.sh` for the exact wrapper lines, do not improvise):
+One queued job. The shape (copy `C:/t/vis-runs/suite2.sh` for the exact wrapper lines, do not improvise). The
+pytest runs inside `bounded_run.py` inside the queue; the older bare `pinned_pytest` shape is denied by `guard.py`
+(amended 2026-12-10). `<py>` is `C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe`, with
+**no `-I`** (it drops `PYTHONPATH`, pinned_pytest then exits 98). Put the command in a script file and run that.
 
 ```
 "C:/Program Files/Git/bin/bash.exe" C:/t/vis-runs/queue.sh <runid> <runid> 900 \
   C:/t/vis-runs/logs/oq/<runid>.json 2 C:/t/vis-runs/logs/oq/<runid>.log -- \
-  env PYTHONPATH=<tree>/src T2PW_OFFLINE_CURATOR=1 <tree-or-primary>/.venv/Scripts/python.exe -u \
-  docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree <tree> \
+  env PYTHONPATH=<tree>/src T2PW_OFFLINE_CURATOR=1 <py> \
+  C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py \
+  --label <runid>-inner --timeout 800 --json C:/t/vis-runs/logs/oq/<runid>-inner.json -- \
+  <py> -u <tree>/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree <tree> \
   --pin-verdict C:/t/vis-runs/logs/oq/<runid>.pin.json -q --basetemp=C:/t/bt/<runid> <test files...>
 ```
+
+- `queue.sh` prints "waiting (BW_EXIT=95)" while it retries for the lock. Wait for its "finished:" line (or a
+  `BW_EXIT=` not followed by `95)`), in the foreground. If you end your turn while the job waits or runs, it dies.
 
 - `pinned_pytest.py` takes no `--` separator. With one, pytest exits 4 in half a second and it looks like a failure.
 - Without `PYTHONPATH` it exits 98.
