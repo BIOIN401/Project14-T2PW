@@ -1,0 +1,4 @@
+#!/bin/bash
+cd C:/t/oq/OQ-16
+FILES="tests/test_oq_16_alias_merge_refusals.py tests/test_process_normalizer.py tests/test_process_normalizer_transport_states.py tests/test_research_mode_normalizer.py tests/test_orch797a_reference_key.py tests/test_orch797b_alias_and_family.py tests/test_orch797c_identity_key.py tests/test_c076_alias_holo_apo_identity.py tests/test_c122_db_first_alias.py tests/test_oq_14_abbreviations.py tests/test_oq_15_refused_ids.py tests/test_c078_refusal_durable_through_resolution.py tests/test_prefreeze_compound_resolution.py tests/test_compound_resolution_extraction.py"
+"C:/Program Files/Git/bin/bash.exe" C:/t/vis-runs/queue.sh oq16-r2 oq16-r2 900 C:/t/vis-runs/logs/oq/oq16-r2.json 2 C:/t/vis-runs/logs/oq/oq16-r2.log -- "C:/Program Files/Git/bin/bash.exe" C:/t/vis-runs/scratch/oq/OQ-16/focused.sh C:/t/oq/OQ-16 oq16r2 $FILES
