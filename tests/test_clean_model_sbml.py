@@ -218,7 +218,8 @@ def test_plain_modifier_is_sbo_modifier_catalyst_stays_catalyst():
     p["processes"]["reactions"] = [{"name": "m", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "EntX"}],
                                     "modifiers": [{"entity": "EntY"}]}]
     mods = {m.get("species"): m.get("sboTerm") for m in reactions(_doc(p))["m"].iter(SB + "modifierSpeciesReference")}
-    assert sorted(mods.values()) == ["SBO:0000013", "SBO:0000019"] and SBO["SBO:0000019"] == "modifier"
+    # OQ-70: the payload's link "A inhibits EntX" is now also an inhibitor modifier on the reaction EntX catalyses
+    assert sorted(mods.values()) == ["SBO:0000013", "SBO:0000019", "SBO:0000020"] and SBO["SBO:0000019"] == "modifier"
 
 
 def test_ensembl_protein_is_gene_and_transcript_ids_are_encoded_by():

@@ -219,7 +219,7 @@ def reg_payload():
     p["processes"]["reactions"] = [rx("r1", ["A"], ["B"], [enz("EnzX")]), rx("r2", ["B"], ["C"], [enz("EnzX"), enz("EnzY")]),
                                    rx("r3", ["C"], ["A"], [enz("EnzY")])]
     p["processes"]["interactions"] = [
-        {"entity_1": "Act1", "entity_2": "EnzX", "relationship": "activation", "evidence": "Act1 activates EnzX"},
+        {"entity_1": "Act1", "entity_2": "EnzX", "relationship": "activation", "evidence": "Act1 activates EnzX", "provenance": "extracted"},
         {"entity_1": "Inh1", "entity_2": "EnzX", "relationship": "inhibits", "evidence": "Inh1 inhibits EnzX"},
         {"entity_1": "A", "entity_2": "EnzY", "relationship": "binds", "evidence": "A binds EnzY"},  # no sign
         {"entity_1": "BirA", "entity_2": "operon", "relationship": "represses", "evidence": "BirA represses the operon"}]  # target in no reaction
@@ -347,7 +347,8 @@ def test_an_inferred_transport_is_a_reaction_that_says_it_was_inferred_and_why()
     p["processes"]["transports"] = [
         {"name": "A import", "cargo": "A", "from_biological_state": "peri", "to_biological_state": "cyto", "provenance": "inferred",
          "inferred_basis": "made in peri by r1, used in cyto by r2, no transport stated"},
-        {"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri", "evidence": "the paper says so"}]
+        {"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri", "evidence": "the paper says so",
+         "provenance": "extracted"}]
     root = doc(p)
     t = rxs(root)
     inf = t["A import"].find("s:annotation/t:info/t:inferredTransport", NS)
