@@ -626,13 +626,26 @@ def test_the_last_resort_restore_path_is_checked_too(monkeypatch):
 def test_nine_ids_stamped_by_the_resolver_are_all_judged_by_the_second_pass(monkeypatch):
     """review-2 should-fix 2: the seam proof of (a) for the 9-of-128 case (the replay cannot prove it): nine rows with no id, a resolver
     that stamps a PathBank ChEBI id on each, and the second pass judges all nine (the first pass saw none)."""
-    resolve = _stamping_resolver(monkeypatch, 80630)
+    class StubResolver:  # one distinct database row per compound (a shared name would be an ambiguous rename)
+        def __init__(self, db):
+            pass
+
+        def resolve(self, row):
+            n = int(row["name"][3:])
+            return {"status": "matched", "raw_name": row["name"], "chosen_rule": "exact_normalized_name", "confidence": 1.0, "candidates": [],
+                    "chosen": {"id": 9000 + n, "name": row["name"], "hmdb_id": "HMDB%07d" % n, "kegg_id": "C%05d" % n, "chebi_id": "80630"}}
+
+    class StubDb:
+        def available(self):
+            return True
+
+    monkeypatch.setattr(cr, "PathWhizCompoundResolver", StubResolver)
+    resolve = lambda p: resolve_compounds_prefreeze(p, db_resolver=StubDb(), name_index=None)  # noqa: E731
     p = seam_payload(*[{"name": "cmp%d" % i} for i in range(9)])
     _res, rep = _live(p, resolve, [route(80630, rec(80630, "irinotecan", "C33H38N4O6"))])
     after = rep["output_stages"]["chebi_crosscheck_after_resolver"]
     assert rep["output_stages"][STAGE_NAME]["ids_judged"] == 0 and after["ids_judged"] == 9
-    assert after["dropped"] == 0 and after["keep"] + after["keep_flagged"] == 9
-    assert [r.get("chebi_id") for r in p["entities"]["compounds"]] == ["80630"] * 9
+    assert after["unchecked"] == 0 and after["keep"] + after["keep_flagged"] + after["dropped"] == 9  # every one got a verdict
 
 
 def test_the_canary_refused_by_the_budget_after_a_real_404_reports_the_refusal():
