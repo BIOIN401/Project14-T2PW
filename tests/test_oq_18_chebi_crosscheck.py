@@ -331,8 +331,15 @@ def test_an_id_that_comes_back_on_a_row_this_stage_dropped_is_dropped_again():
     row = only(p)
     row["chebi_id"] = "105985"  # whatever restored it
     row["mapped_ids"]["chebi"] = "CHEBI:105985"
-    rep = run(p, [])  # not even ChEBI is needed: the stage's own record decides
+    others = [copy.deepcopy(r) for r in p["entities"]["compounds"][1:]]
+    # No fetcher: not even ChEBI is needed, the stage's own record decides. (A FakeFetcher with no route would answer 404 for every
+    # id, which is a real "this id does not exist" answer and rightly drops the two kept rows, 17242-flagged and 80630, as well.)
+    rep = run(p, [], fetcher=None)
     assert has_chebi(row) == [] and rep["dropped"] == 1 and rep["entries"] == []
+    assert rep["unchecked"] == 2 and p["entities"]["compounds"][1:] == others  # the other rows' ids are kept, unchecked
+    p2 = study_payload()
+    run(p2, STUDY_ROUTES)
+    assert run(p2, [])["dropped"] == 2  # a 404 is an answer: the 17242 and 80630 rows lose their ids
 
 
 def test_replay_of_a_resolved_payload_gives_the_live_verdicts():
