@@ -356,3 +356,15 @@ def test_4_both_regulation_views_of_a_ring_pass_selfcheck_and_every_node_is_in_t
             if n["kind"] != "junction" and not n["side"] and n["comp"] is not None:
                 assert i in held, n["label"]
             assert 0 <= n["x"] and n["x"] + n["w"] <= v["W"] and 0 <= n["y"] and n["y"] + n["h"] <= v["H"], n["label"]
+
+
+def test_3_a_loop_search_that_raises_leaves_the_drawing_as_it_was(monkeypatch):
+    dm = model(cycle(6))[0]
+    _no_ring(monkeypatch)
+    plain = diagram.render_svg(dm)
+    monkeypatch.undo()
+
+    def boom(m):
+        raise RuntimeError("loop search broke")
+    monkeypatch.setattr(R, "find_loops", boom)
+    assert diagram.render_svg(dm) == plain

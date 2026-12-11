@@ -43,7 +43,10 @@ def _ring_rows(ir, ident, best):
     has no more failures, is offered; ``_draw`` then takes it only when its score is lower. A pathway with no such loop offers nothing, so it
     is drawn exactly as before. A ring that cannot be laid out is not offered (never raises)."""
     from t2pw.vision.checks.layout_metrics import svg_layout_metrics
-    if _R.ring_pick(_R.build(ir))[0] is None:
+    try:
+        if _R.ring_pick(_R.build(ir))[0] is None:
+            return
+    except Exception:  # noqa: BLE001  the loop search is an extra: whatever it trips over, the pathway is drawn as it always was
         return
     for shape in _R.RING_SHAPES:
         try:
