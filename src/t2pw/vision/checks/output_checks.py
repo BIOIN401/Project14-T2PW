@@ -759,6 +759,19 @@ def _completion(kept: dict, step: dict) -> dict:
     return c if isinstance(c, dict) else {}
 
 
+def _participant_name(kept: dict, step: dict, p: dict) -> Optional[str]:
+    """The name a ``completion`` participant has in the reaction row now. A saved run's participants carry ``name_at_anchoring`` and ``slot``, not the
+    ``payload_name`` the stage's docstring lists, so ``payload_name`` is used when present and the stage's own ``current_name`` otherwise."""
+    if isinstance(p.get("payload_name"), str):
+        return p["payload_name"]
+    rows = _procs(kept, "reactions")
+    i = step.get("idx")
+    if not (isinstance(i, int) and 0 <= i < len(rows)):
+        return None
+    from t2pw.service.final_payload_reactions import current_name
+    return current_name(kept, _dict(rows[i]), p)
+
+
 def _anchor(completion: dict) -> str:
     """'rhea' (a specific record) or 'rhea_generic' (a class record) when the reaction is anchored to a Rhea record; '' for 'none', no block, anything else."""
     s = re.sub(r"[\s-]+", "_", str(completion.get("source", "")).strip().casefold())
@@ -987,7 +1000,7 @@ def invariants(kept: dict, dm: Optional[dict] = None, sbml: Optional[str] = None
     for s in rx:
         c = _completion(kept, s)
         anch = _anchor(c)
-        coef = {(p.get("side"), _k(p.get("payload_name"))): p.get("coefficient") for p in _list(c.get("participants")) if isinstance(p, dict)} if anch else {}
+        coef = {(p.get("side"), _k(_participant_name(kept, s, p))): p.get("coefficient") for p in _list(c.get("participants")) if isinstance(p, dict)} if anch else {}
         off = 0  # participants of the drawn step that the record does not list (stated by the paper only): counted as 1
         sides = []
         for side, key in (("left", "input"), ("right", "output")):

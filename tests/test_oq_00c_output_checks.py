@@ -423,6 +423,17 @@ def test_c_a_step_balanced_with_the_records_coefficients_is_not_unbalanced():
     assert [f["severity"] for f in unbalanced(OC.invariants(p))] == ["error"]
 
 
+def test_c_a_saved_runs_participants_have_a_slot_and_no_payload_name():
+    """The shape of a real ``completion`` (urea CPS1, RHEA:18029): ``name`` is Rhea's, ``name_at_anchoring`` and ``slot`` find the payload name; there is no ``payload_name``."""
+    p = formulas(base(), alpha="CH2", beta="C2H4")  # 2 alpha = beta
+    real = [{"side": "input", "name": "Alpha (Rhea's spelling)", "coefficient": 2, "name_at_anchoring": "alpha", "slot": 0},
+            {"side": "output", "name": "Beta (Rhea's spelling)", "coefficient": 1, "name_at_anchoring": "beta", "slot": 0}]
+    anchored(p, 0, parts=real)
+    assert unbalanced(OC.invariants(p)) == []  # OQ-00a-style lookup by payload_name finds no coefficient: coefficient 1 on both sides, a false error
+    real[0]["coefficient"] = 3
+    assert [f["severity"] for f in unbalanced(OC.invariants(p))] == ["error"]
+
+
 def test_c_an_unanchored_step_stays_info_counted_as_one():
     p = formulas(base(), alpha="C2H4O", beta="C2H6O")
     found = unbalanced(OC.invariants(p))
