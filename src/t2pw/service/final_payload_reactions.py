@@ -1215,7 +1215,8 @@ def _review(rx: Dict[str, Any], text: str, change: List[Any]) -> None:
 
 class _Places:
     """The place of a state name: the existing ``vision.locations`` registry (cell type, organelle, tissue) plus the species. A
-    placeholder state (``__auto_state__``) is its own place; with no states the name itself is the place."""
+    placeholder state (``__auto_state__``, location "cell") is the generic whole-cell place, as the registry reads it; with no states
+    the name itself is the place."""
 
     def __init__(self, payload: Dict[str, Any]) -> None:
         from t2pw.service import final_payload_merge as M
@@ -1233,11 +1234,8 @@ class _Places:
         i = self.row(state)
         if i not in self._memo:
             s = self.states[i]
-            pl = None if self.M.is_placeholder(s) else self.reg.place(s)
-            if self.M.is_placeholder(s):
-                self._memo[i] = ("auto", i)
-            else:
-                self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("state", i))
+            pl = self.reg.place(s)  # a placeholder state ("__auto_state__", location "cell") is the generic place, as the registry reads it
+            self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("state", i))
         return self._memo[i]
 
     @staticmethod

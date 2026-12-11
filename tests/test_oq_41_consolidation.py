@@ -149,11 +149,16 @@ def test_the_place_is_the_registrys_not_the_state_name():
     assert len(p["processes"]["reactions"]) == 1
 
 
-def test_a_placeholder_state_never_merges_with_another_state():
-    states = STATES + [state("__auto_state__", "cell")]
-    p = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], st="cytosol state"), rxn("A to B too", ["MolA"], ["MolB"], ["ENZ1"], st="__auto_state__")], states=states, proteins=[prot("ENZ1")])
+def test_a_placeholder_state_is_the_generic_whole_cell_place_as_the_registry_reads_it():
+    """"__auto_state__" (location "cell") is one place with another state whose location is just "cell", and no other place than that."""
+    states = STATES + [state("__auto_state__", "cell"), state("extracellular", "cell")]
+    one = lambda st: payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], st="__auto_state__"), rxn("A to B too", ["MolA"], ["MolB"], ["ENZ1"], st=st)], states=states, proteins=[prot("ENZ1")])  # noqa: E731
+    p = one("cytosol state")
     R.consolidate_reactions(p, ctx())
     assert len(p["processes"]["reactions"]) == 2
+    p = one("extracellular")
+    R.consolidate_reactions(p, ctx())
+    assert len(p["processes"]["reactions"]) == 1
 
 
 # ---- item 2: not anchored, same chemistry, same place ---------------------------------------------------------------------------
@@ -377,6 +382,14 @@ def test_item7_transports_with_the_same_cargo_and_places_are_one_with_the_union_
     assert len(ts[0]["elements_with_states"]) == 3 and [q["quote"] for q in ts[0]["evidence_quotes"]] == ["quote of A import", "quote of A import by T2"]
     assert rep["transports_merged"][0]["reason"] == "same cargo, from-place and to-place" and rep["transports_merged"][0]["original"]["cargo"] == "MolA"
     assert p[R.CONSOLIDATION_FIELD]["transports_merged"][0]["transport"] in ("A import", "A import by T2")
+
+
+def test_item7_a_transport_out_of_a_placeholder_and_one_out_of_a_whole_cell_state_are_one():
+    """The biotin run: 'extracellular' (location "cell") -> intracellular, and '__auto_state__' -> intracellular, both BioY."""
+    states = STATES + [state("__auto_state__", "cell"), state("extracellular", "cell")]
+    p = payload([], transports=[tr("A import", frm="extracellular", to="cytosol state"), tr("A uptake", frm="__auto_state__", to="cytosolic state")], states=states)
+    R.consolidate_reactions(p, ctx())
+    assert len(p["processes"]["transports"]) == 1
 
 
 # ---- item 8: a step stated in both directions ---------------------------------------------------------------------------------------
