@@ -197,9 +197,12 @@ def parse_sbml(data: bytes) -> Model:
     for rx in [c for l in _kids(model, "listOfReactions") for c in l]:
         refs = lambda tag: [sp[c.get("species")] for l in _kids(rx, tag) for c in l if c.get("species") in sp]  # noqa: E731
         mods = [c for l in _kids(rx, "listOfModifiers") for c in l if c.get("species") in sp]
-        cats = [sp[c.get("species")] for c in mods if c.get("sboTerm") == "SBO:0000013"]
-        m.derived += [(sp[c.get("species")], k) for c in mods if c.get("sboTerm") != "SBO:0000013" for k in cats]
-        m.regs += [(sp[c.get("species")], len(m.procs), c.get("sboTerm") or "") for c in mods if c.get("sboTerm") != "SBO:0000013"]
+        # OQ-70: a catalyst is SBO:0000013; a transporter is SBO:0000019 plus a t2pw:transporter element in its annotation (SBO:0000284 is an
+        # entity term and libsbml warns on it as a role). Both are the step's catalyst-type actor; every other modifier is a regulator.
+        is_cat = lambda c: c.get("sboTerm") == "SBO:0000013" or any(_local(x) == "transporter" for x in c.iter())  # noqa: E731
+        cats = [sp[c.get("species")] for c in mods if is_cat(c)]
+        m.derived += [(sp[c.get("species")], k) for c in mods if not is_cat(c) for k in cats]
+        m.regs += [(sp[c.get("species")], len(m.procs), c.get("sboTerm") or "") for c in mods if not is_cat(c)]
         m.procs.append({"name": rx.get("name") or rx.get("id"), "ins": refs("listOfReactants"), "outs": refs("listOfProducts"), "cats": cats})
     for it in root.iter():
         if _local(it) == "interaction" and it.get("sourceName") is not None:

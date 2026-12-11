@@ -271,14 +271,55 @@ def test_a_regulator_that_already_has_a_species_reuses_it_in_every_step_it_regul
         assert ("A", "SBO:0000020") in mods(root, rxs(root)[n])  # the one species of A is the inhibitor of both steps
 
 
-def test_a_regulator_of_a_transporter_is_a_modifier_on_its_transport():
+def test_a_regulator_of_a_transporter_stays_an_annotation_and_says_why():
+    """The drawing draws such a link entity to entity and the SBGN export has no regulatory arc on a transport, so a modifier on the
+    transport would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays in t2pw:interactions."""
     p = payload()
     p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
                                      "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
     p["processes"]["interactions"] = [{"entity_1": "Inh1", "entity_2": "EnzY", "relationship": "inhibits"}]
     root = doc(p)
-    t = rxs(root)["A export"]
-    assert mods(root, t) == [("EnzY", "SBO:0000284"), ("Inh1", "SBO:0000020")]
+    assert mods(root, rxs(root)["A export"]) == [("EnzY", "SBO:0000019")]
+    ix = next(root.iter(TW + "interaction"))
+    assert ix.get("modifierOn") is None and "transporter of a transport" in ix.get("annotationOnlyBecause")
+
+
+def test_a_link_from_an_entity_to_itself_says_so():
+    p = reg_payload()
+    p["processes"]["interactions"] = [{"entity_1": "EnzX", "entity_2": "EnzX", "relationship": "activation", "evidence": "EnzX activates itself"}]
+    root = doc(p)
+    ix = next(root.iter(TW + "interaction"))
+    assert ix.get("modifierOn") is None and "to itself" in ix.get("annotationOnlyBecause")
+
+
+def test_a_regulator_is_only_as_strong_as_the_link_and_the_role_it_hangs_on():
+    """OQ-70 review 1, blocking: 'NAG activates CPS1' landed on a step where CPS1 was only an inferred catalyst, labelled paper."""
+    p = payload()
+    p["processes"]["reactions"] = [rx("rInf", ["A"], ["B"], [enz("EnzX", prov="inferred")]), rx("rPap", ["B"], ["C"], [enz("EnzX")]),
+                                   rx("rBoth", ["C"], ["A"], [enz("EnzX", prov="inferred"), enz("EnzY")])]
+    p["processes"]["interactions"] = [{"entity_1": "Act1", "entity_2": "EnzX", "relationship": "activation", "evidence": "q", "provenance": "extracted"},
+                                      {"entity_1": "Act1", "entity_2": "EnzY", "relationship": "activation", "evidence": "q", "provenance": "extracted"}]
+    root = doc(p)
+    names = sp_name(root)
+
+    def reg(step):
+        out = [(m, m.find("s:annotation/t:info/t:provenance", NS).get("label"), m.find("s:annotation/t:info/t:regulation", NS))
+               for m in rxs(root)[step].iter(SB + "modifierSpeciesReference") if names[m.get("species")] == "Act1"]
+        assert len(out) == 1  # one regulator is one modifier, however many targets it reaches
+        return out[0]
+
+    assert reg("rInf")[1] == "inferred" and reg("rInf")[2].get("targetRoleLabel") == "inferred" and reg("rInf")[2].get("linkLabel") == "paper"
+    assert reg("rPap")[1] == "paper"
+    assert reg("rBoth")[1] == "paper"  # reached through an inferred and a paper catalyst: the better route is kept
+
+
+def test_a_link_with_no_provenance_is_not_called_paper_by_a_paper_catalyst():
+    p = payload()
+    p["processes"]["reactions"] = [rx("r", ["A"], ["B"], [enz("EnzX")])]
+    p["processes"]["interactions"] = [{"entity_1": "Act1", "entity_2": "EnzX", "relationship": "activation", "evidence": "q"}]
+    root = doc(p)
+    m = next(m for m in rxs(root)["r"].iter(SB + "modifierSpeciesReference") if m.get("sboTerm") == "SBO:0000459")
+    assert m.find("s:annotation/t:info/t:provenance", NS).get("label") == "unknown"
 
 
 def test_an_activator_that_is_also_the_catalyst_is_two_references_not_one():
@@ -301,16 +342,21 @@ def test_a_role_word_outside_the_table_is_read_the_way_the_drawing_reads_it():
 
 # ---- 5. transporters --------------------------------------------------------------------------------------------------------
 
-def test_a_transporter_is_a_modifier_with_the_transporter_term_not_the_catalyst_term():
+def test_a_transporter_is_a_modifier_marked_t2pw_transporter_never_the_catalyst_term():
+    """The encoding (the kit's OQ-00c must match it): modifierSpeciesReference sboTerm SBO:0000019 plus a `t2pw:transporter` element in
+    its annotation/t2pw:info. SBO:0000284 is an entity term: libsbml warns on it as a role (10708) and as a species term (10713)."""
     p = payload()
     p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
                                      "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
+    p["processes"]["reactions"] = [rx("r", ["A"], ["B"], [enz("EnzY")])]  # the same protein as a catalyst elsewhere stays a catalyst
     root = doc(p)
     t = rxs(root)["A export"]
-    assert t.get("sboTerm") == "SBO:0000655" and mods(root, t) == [("EnzY", "SBO:0000284")]
-    assert S.SBO["SBO:0000284"] == "transporter"
+    assert t.get("sboTerm") == "SBO:0000655" and mods(root, t) == [("EnzY", "SBO:0000019")]
     m = next(t.iter(SB + "modifierSpeciesReference"))
-    assert m.find("s:annotation/t:info/t:role", NS).text == "transporter"
+    assert m.find("s:annotation/t:info/t:role", NS).text == "transporter" and m.find("s:annotation/t:info/t:transporter", NS) is not None
+    assert mods(root, rxs(root)["r"]) == [("EnzY", "SBO:0000013")]
+    assert not any(m.find("s:annotation/t:info/t:transporter", NS) is not None for m in rxs(root)["r"].iter(SB + "modifierSpeciesReference"))
+    assert "SBO:0000284" not in X.sbml_text(build_from_payload(p, {}))
 
 
 # ---- every modifier says where the actor comes from -------------------------------------------------------------------------
@@ -421,7 +467,7 @@ def test_libsbml_reports_no_error_and_only_the_deliberate_warnings():
     assert {e for e, _ in found} <= {80501, 80601}  # no compartment size, no initial amount: deliberate, the paper states neither
 
 
-def test_libsbml_warns_only_10708_for_the_transporter_term():
+def test_a_transport_with_a_transporter_validates_with_no_extra_warning():
     libsbml = pytest.importorskip("libsbml")
     p = payload()
     p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
@@ -429,5 +475,4 @@ def test_libsbml_warns_only_10708_for_the_transporter_term():
     d = libsbml.readSBMLFromString(X.sbml_text(build_from_payload(p, {})))
     d.checkConsistency()
     found = {d.getError(i).getErrorId() for i in range(d.getNumErrors())}
-    assert found <= {80501, 80601, 10708} and 10708 in found  # SBO:0000284 is not in libSBML's modifier branch: a warning, not an error
-    assert not [i for i in range(d.getNumErrors()) if d.getError(i).getSeverity() >= 2]
+    assert found <= {80501, 80601}  # in particular no 10708 (modifier sboTerm) and no 10713 (species sboTerm)

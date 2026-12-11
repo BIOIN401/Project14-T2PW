@@ -10,8 +10,10 @@ record); other ids are `bqbiol:isRelatedTo`. Inferred values, suggestions and co
 species a reaction or transport uses are declared; the rest are listed in `t2pw:unusedEntities`. KEGG ids appear only if the
 model already holds them.
 Modifiers (OQ-70): one reference per (species, SBO term), each with `t2pw:provenance`; a catalyst is SBO:0000013, a transporter
-SBO:0000284, an inhibitor 0000020, a stimulator 0000459, other roles read as the drawing reads them (`sbo.role_sbo`). A signed
-interaction is also written as an inhibitor / stimulator modifier on every reaction its target enzyme catalyses; the
+SBO:0000019 plus a `t2pw:transporter` element in the reference's annotation (never the catalyst term; SBO:0000284 draws libsbml
+warnings 10708 / 10713), an inhibitor 0000020, a stimulator 0000459, other roles read as the drawing reads them (`sbo.role_sbo`). A signed
+interaction is also written as an inhibitor / stimulator modifier on every reaction its target enzyme catalyses, labelled with the weaker
+of the link's and the target's own label in that step; the
 `t2pw:interaction` annotation stays and says where it was realised (`modifierOn`) or why it was not (`annotationOnlyBecause`).
 Identity and place logic is not changed here (OQ-50 owns it).
 """
@@ -36,6 +38,20 @@ UNSPEC_ID = "c_unspecified_location"
 LEGACY_MATCH = "legacy_pathwhiz_id_unverified"  # compound_resolution.py: a PathBank id carried over without a name check
 CONFIRMED_DB_STATUS = frozenset({"matched", "matched_offline_name_index"})  # compound row's db_status; PO question in VIS-30.md
 _BAD_XML = re.compile("[^\t\n\r -퟿-�\U00010000-\U0010ffff]")
+
+_RANK = {"paper": 2, "inferred": 1}  # any other label (unknown, default, ...) says nothing and ranks 0
+
+
+def _weaker(a: Optional[str], b: Optional[str]) -> str:
+    """The label that supports less: a claim resting on two premises is only as strong as the weaker one."""
+    a, b = a or "unknown", b or "unknown"
+    return a if _RANK.get(a, 0) <= _RANK.get(b, 0) else b
+
+
+def _stronger(a: Optional[str], b: Optional[str]) -> str:
+    """The label that supports more (the same fact reached by two routes keeps the better route)."""
+    a, b = a or "unknown", b or "unknown"
+    return a if _RANK.get(a, 0) >= _RANK.get(b, 0) else b
 
 
 # ---- tiny XML tree ------------------------------------------------------------------------------------------------
@@ -833,10 +849,36 @@ class _Exporter:
         """paper / inferred / unknown of a payload row (a link, a transport) by the clean model's own reading of its provenance."""
         return Prov(label=entity_label(node.to_raw()))
 
-    def _regulation_info(self, j: int, ix: Any, target: _Ent) -> List[El]:
+    def _regulation_info(self, j: int, ix: Any, target: _Ent, link: str, role: str) -> List[El]:
         return [El("t2pw:regulation", {"interaction": "i_%d" % (j + 1), "target": target.name, "kind": _str(ix.kind), "sign": _str(ix.sign),
-                                       "relationship": _str(ix.relationship),
-                                       "note": "written on this reaction because the target catalyses it; the link itself stays in t2pw:interactions"})]
+                                       "relationship": _str(ix.relationship), "linkLabel": link, "targetRoleLabel": role,
+                                       "note": "written on this reaction because the target catalyses it; the link itself stays in t2pw:interactions. "
+                                               "Its provenance is the weaker of the link and of the target's role in this step."})]
+
+    def _regulator_mods(self, targets: List[Tuple[_Ent, str]], step: str, seen: set, place: Any) -> Tuple[List[El], List[Tuple[Dict[str, Any], str]]]:
+        """The modifiers a step gets from signed links onto its catalysts (or transporters): ``targets`` is [(entity, strongest label of that
+        entity's role in this step)]. A regulator on a step needs two premises, the link and the target's role in it, so its label is the
+        weaker of the two (paper only when both are paper). One regulator reached through several targets or links is one modifier with the
+        strongest label any of them gives. Returns the elements and the (species, role word) pairs for the layout."""
+        best: Dict[Tuple[str, str], list] = {}
+        for e, role_lbl in targets:
+            for j, ix, es, word in self.regulators.get(e.n, []):
+                s = self.sp(es, place(es))
+                link = self._row_prov(ix).label
+                lbl = _weaker(link, role_lbl)
+                self.ix_rx.setdefault(j, [])
+                if step not in self.ix_rx[j]:
+                    self.ix_rx[j].append(step)
+                key = (s["id"], S.role_sbo(word))
+                if key not in best or _RANK.get(lbl, 0) > _RANK.get(best[key][2], 0):
+                    best[key] = [s, word, lbl, j, ix, e, link, role_lbl]
+        mods, rec = [], []
+        for s, word, lbl, j, ix, e, link, role_lbl in best.values():
+            m = self._modifier(s, None, seen, word, label=Prov(label=lbl), extra=self._regulation_info(j, ix, e, link, role_lbl))
+            if m is not None:
+                mods.append(m)
+                rec.append((s, word))
+        return mods, rec
 
     def _place_basis(self, st: Optional[str], hint: Optional[str], est: Any) -> str:
         """How the step's place was decided, for a reader: stated / default (the state is a default, not a statement) / estimated /
@@ -912,7 +954,7 @@ class _Exporter:
                 rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
         self.rxrec[rid] = rec
-        mods, seen, cats = [], set(), []
+        mods, seen, cats, cat_lbl = [], set(), [], {}
         for ref, dflt in [(r, "catalyst") for r in rx.catalysts or []] + [(r, "modifier") for r in rx.modifiers or []]:
             e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
             if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
@@ -922,21 +964,17 @@ class _Exporter:
                 paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
             s = self.sp(e, self.pick(e, hint, near, rplace))
             m = self._modifier(s, ref, seen, dflt)
-            if S.role_sbo(_str(ref.role) or dflt) == "SBO:0000013" and e not in cats:
-                cats.append(e)
+            if S.role_sbo(_str(ref.role) or dflt) == "SBO:0000013":
+                if e not in cats:
+                    cats.append(e)
+                cat_lbl[e.n] = _stronger(cat_lbl.get(e.n), ref.entity.prov.label)
             if m is not None:
                 mods.append(m)
                 rec["mods"].append((s, dflt))
-        for e in cats:  # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
-            for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, self._reg_place(es, hint, near, rplace))
-                m = self._modifier(s, None, seen, word, label=self._row_prov(ix), extra=self._regulation_info(j, ix, e))
-                self.ix_rx.setdefault(j, [])
-                if rid not in self.ix_rx[j]:
-                    self.ix_rx[j].append(rid)
-                if m is not None:
-                    mods.append(m)
-                    rec["mods"].append((s, word))
+        # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
+        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen, lambda es: self._reg_place(es, hint, near, rplace))
+        mods += rm
+        rec["mods"] += rr
         rev, rev_stated = self._direction(rx)
         self.cnt["reactions"] += 1
         self.cnt["directionStated"] += rev_stated
@@ -983,28 +1021,20 @@ class _Exporter:
         ref_src, ref_dst = self.sp(cargo, _lkey(fr) if fr else None), self.sp(cargo, _lkey(to) if to else None)
         mods, seen, tmods = [], set(), []
         tid, mid = "t_%d" % i, "m_t_%d" % i
-        trs: List[_Ent] = []
         for ref in t.transporters or []:
             e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
             if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
                 paras.append("A transporter was named only as Unknown; it is not written.")
                 continue
             s = self.sp(e, self.pick(e, None))
-            m = self._modifier(s, ref, seen, "transporter", term=S.TRANSPORTER)  # OQ-70: the transporter term, not the catalyst term
-            trs.append(e)
+            # OQ-70: never the catalyst term. The role is SBO:0000019 plus `t2pw:transporter` (see sbo.MODIFIER for why not SBO:0000284)
+            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")])
             if m is not None:
                 mods.append(m)
                 tmods.append((s, "transporter"))
-        for e in trs:  # a regulator of a transporter regulates the transport it carries out
-            for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, self._reg_place(es, None))
-                m = self._modifier(s, None, seen, word, label=self._row_prov(ix), extra=self._regulation_info(j, ix, e))
-                self.ix_rx.setdefault(j, [])
-                if tid not in self.ix_rx[j]:
-                    self.ix_rx[j].append(tid)
-                if m is not None:
-                    mods.append(m)
-                    tmods.append((s, word))
+        # No regulator is written on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
+        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays
+        # in t2pw:interactions and says so (interaction_el).
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         label = t.name.prov.label if not t.name.absent else "unknown"
@@ -1045,6 +1075,9 @@ class _Exporter:
         # any other link (no sign, an operon or gene target that no reaction uses) is written here only, and no species is made for it
         why = None if rxs else ("the link has no sign (neither activation nor inhibition)" if sign == "unsigned" or kind not in ("activation", "inhibition")
                                 else "an end is not a declared entity" if es is None or et is None
+                                else "the link joins an entity to itself: it regulates no other participant" if es is et
+                                else "the target is the transporter of a transport and of no reaction: a regulator is written on reactions, not on transports "
+                                     "(the drawing and the SBGN export carry none there)" if any(self._lookup(r.entity.value) is et for t in (self.m.transports or []) for r in (t.transporters or []))
                                 else "the target is the catalyst or transporter of no written reaction or transport")
         return El("t2pw:interaction", {"id": "i_%d" % (j + 1), "source": es.eid if live(es) else None, "target": et.eid if live(et) else None,
                                         "sourceName": s, "targetName": t,

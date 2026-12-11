@@ -10,7 +10,6 @@ SBO = {
     "SBO:0000246": "information macromolecule",
     "SBO:0000285": "material entity of unspecified nature",
     "SBO:0000013": "catalyst",
-    "SBO:0000284": "transporter",  # OQ-70, OLS4 2026-12-10: "a participating entity that moves another physical entity from one part of the environment to another"
     "SBO:0000019": "modifier",
     "SBO:0000020": "inhibitor",
     "SBO:0000459": "stimulator",
@@ -43,7 +42,9 @@ GENERIC_INTERACTION = "SBO:0000342"
 
 ROLE_SBO = {"catalyst": "SBO:0000013", "enzyme": "SBO:0000013", "inhibitor": "SBO:0000020", "activator": "SBO:0000459",
             "stimulator": "SBO:0000459"}
-TRANSPORTER = "SBO:0000284"
+# A transporter is SBO:0000019 on its modifierSpeciesReference plus a `t2pw:transporter` element in that reference's annotation.
+# SBO:0000284 "transporter" is an entity term, not a role: libsbml warns on it in a modifier role (10708) and as a species term
+# (10713, probed 2026-12-10, libsbml 5.21.1), and the species term already says what the molecule is.
 MODIFIER = "SBO:0000019"
 
 

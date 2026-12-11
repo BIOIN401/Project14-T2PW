@@ -42,6 +42,52 @@ def classes(rep):
     return {f["class"] for f in rep["failures"]}
 
 
+@pytest.fixture(scope="module")
+def run_transport():
+    """(outputs, PWML IR) of the run39 fixture with one synthetic transport that has a transporter (the fixture has no transport)."""
+    fm = json.loads(FIX.read_text(encoding="utf-8"))
+    fm["biological_states"].append({"name": "cytosol state", "species": "Homo sapiens", "subcellular_location": "cytosol", "evidence": "x"})
+    fm["processes"]["transports"] = [{"name": "heme export", "cargo": "heme", "from_biological_state": "mitochondrial matrix state",
+                                      "to_biological_state": "cytosol state", "evidence": "heme leaves the mitochondrion", "provenance": "extracted",
+                                      "transporters": [{"entity": "ALAS2", "entity_type": "protein", "role": "transporter", "provenance": "extracted", "evidence": "x"}]}]
+    G._MEMO.clear()
+    G._KEPT.clear()
+    big = build_big_payload(fm)
+    outs = {f: G.generate(big, DEFAULT, f, export=OPTS) for f in ("pwml", "sbml", "sbgn", "kgml")}
+    from t2pw.vision.view import view
+    ir = G._export_pwml(view(big, DEFAULT), dict(OPTS))[1]
+    G._MEMO.clear()
+    G._KEPT.clear()
+    return outs, ir
+
+
+# OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element, not SBO:0000013. Before the parser read that element, SBML's
+# transporter was a "regulator" with no catalyst: both classes below fired on a payload whose three formats agree.
+
+def test_a_transporter_in_sbml_is_not_a_catalyst_mismatch_against_pwml(run_transport):
+    outs, ir = run_transport
+    assert b"<t2pw:transporter" in outs["sbml"]
+    assert "catalyst_mismatch:pwml_vs_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+
+
+def test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc(run_transport):
+    outs, ir = run_transport
+    assert "sbgn_regulatory_arc_missing" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+
+
+def test_parse_sbml_reads_the_transporter_as_the_catalyst_type_actor_and_other_modifiers_as_regulators(run_transport):
+    outs, _ = run_transport
+    sbml = outs["sbml"].decode("utf-8")
+    m = consistency.parse_sbml(outs["sbml"])
+    t = next(p for p in m.procs if p["name"] == "heme export")
+    assert len(t["cats"]) == 1 and not [r for r in m.regs if r[1] == m.procs.index(t)]
+    no_marker = re.sub(r"<t2pw:transporter\s*/>", "", sbml)
+    assert no_marker != sbml  # without the element the same file reads as a regulator with no catalyst (the old false positive)
+    m2 = consistency.parse_sbml(no_marker.encode("utf-8"))
+    t2 = next(p for p in m2.procs if p["name"] == "heme export")
+    assert t2["cats"] == [] and [r for r in m2.regs if r[1] == m2.procs.index(t2)]
+
+
 # ---------------------------------------------------------------- validators
 
 def test_valid_outputs_pass(run):
