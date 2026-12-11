@@ -1,12 +1,8 @@
 {
   "slug": "irinotecan",
   "paper": "PMC13246723",
-  "organism": "Homo sapiens (adult human; intestinal microbiota for the beta-glucuronidase step)",
-  "pathway_place": {
-    "value": "whole body: blood, liver, bile, intestine (gut lumen)",
-    "basis": "stated",
-    "quote": "A whole-body physiologically based pharmacokinetic (PBPK) model for irinotecan and its metabolites was implemented in Simcyp"
-  },
+  "organism": "Homo sapiens",
+  "pathway_place": {"value": "whole body", "basis": "stated", "quote": "A whole-body physiologically based pharmacokinetic (PBPK) model for irinotecan and its metabolites was implemented in Simcyp"},
   "molecules": [
     {"name": "irinotecan", "aka": ["irinotecan", "CPT-11", "irinotecan (CPT-11)"], "chebi": ["CHEBI:80630", "CHEBI:90895"]},
     {"name": "SN-38", "aka": ["SN-38", "7-ethyl-10-hydroxycamptothecin"], "chebi": ["CHEBI:8988"]},
@@ -14,14 +10,14 @@
     {"name": "APC", "aka": ["APC"], "chebi": [], "note": "no ChEBI id retrieved: the paper gives only the abbreviation, no full name to search"},
     {"name": "M4", "aka": ["M4"], "chebi": [], "note": "no ChEBI id retrieved: the paper gives only the abbreviation"},
     {"name": "NPC", "aka": ["NPC"], "chebi": [], "note": "no ChEBI id retrieved: the paper gives only the abbreviation"},
-    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"]},
-    {"name": "hydron", "aka": ["H+", "proton", "hydron"], "chebi": ["CHEBI:15378"]},
-    {"name": "UDP-glucuronate", "aka": ["UDP-glucuronic acid", "UDP-glucuronate", "UDPGA", "UDP-alpha-D-glucuronate"], "chebi": ["CHEBI:17200", "CHEBI:58052"]},
-    {"name": "UDP", "aka": ["UDP", "uridine diphosphate"], "chebi": ["CHEBI:17659", "CHEBI:58223"]},
-    {"name": "dioxygen", "aka": ["O2", "oxygen", "dioxygen"], "chebi": ["CHEBI:15379"]},
-    {"name": "reduced [NADPH--hemoprotein reductase]", "aka": ["NADPH-cytochrome P450 reductase (reduced)"], "chebi": ["CHEBI:57618"], "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMNH2(2-) in ChEBI)"},
-    {"name": "oxidized [NADPH--hemoprotein reductase]", "aka": ["NADPH-cytochrome P450 reductase (oxidized)"], "chebi": ["CHEBI:58210"], "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMN(3-) in ChEBI)"},
-    {"name": "D-glucuronate", "aka": ["D-glucuronate", "D-glucuronic acid", "glucuronic acid"], "chebi": ["CHEBI:47952", "CHEBI:58720", "CHEBI:4178", "CHEBI:15748"]},
+    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"], "from_rhea_only": true},
+    {"name": "hydron", "aka": ["H+", "proton", "hydron"], "chebi": ["CHEBI:15378"], "from_rhea_only": true},
+    {"name": "UDP-glucuronate", "aka": ["UDP-glucuronic acid", "UDP-glucuronate", "UDPGA", "UDP-alpha-D-glucuronate"], "chebi": ["CHEBI:17200", "CHEBI:58052"], "from_rhea_only": true},
+    {"name": "UDP", "aka": ["UDP", "uridine diphosphate"], "chebi": ["CHEBI:17659", "CHEBI:58223"], "from_rhea_only": true},
+    {"name": "dioxygen", "aka": ["O2", "oxygen", "dioxygen"], "chebi": ["CHEBI:15379"], "from_rhea_only": true},
+    {"name": "reduced [NADPH--hemoprotein reductase]", "aka": ["NADPH-cytochrome P450 reductase (reduced)"], "chebi": ["CHEBI:57618"], "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMNH2(2-) in ChEBI)", "from_rhea_only": true},
+    {"name": "oxidized [NADPH--hemoprotein reductase]", "aka": ["NADPH-cytochrome P450 reductase (oxidized)"], "chebi": ["CHEBI:58210"], "note": "Rhea writes this protein cofactor with the flavin ChEBI entry (labelled FMN(3-) in ChEBI)", "from_rhea_only": true},
+    {"name": "D-glucuronate", "aka": ["D-glucuronate", "D-glucuronic acid", "glucuronic acid"], "chebi": ["CHEBI:47952", "CHEBI:58720", "CHEBI:4178", "CHEBI:15748"], "from_rhea_only": true},
     {"name": "ketoconazole", "aka": ["ketoconazole"], "chebi": ["CHEBI:47519"]},
     {"name": "sorafenib", "aka": ["sorafenib", "Sora+nib"], "chebi": ["CHEBI:50924"], "note": "the paper's text prints 'Sora+nib' (a ligature lost in extraction)"},
     {"name": "lopinavir", "aka": ["lopinavir", "LPV"], "chebi": ["CHEBI:31781"]},
@@ -32,55 +28,27 @@
       "id": "I1",
       "kind": "reaction",
       "quote": "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2), with a minor contribution from CES1",
-      "quotes_extra": [
-        "Carboxylesterase-mediated activation, converting irinotecan to SN-38 predominantly via CES2 with minor CES1 contribution",
-        "CES and UGTs enzymes are expressed in both liver and intestine",
-        "hepatic and circulating CES1 contribute meaningfully to initial activation",
-        "Plasma butyrylcholinesterase also exhibits activity toward CPT-11",
-        "indicating enzymes CES1,2, BES, CYP3A4,5, UGT1A1,9, and the formation of M4, APC, and NPC metabolites"
-      ],
-      "stated": {"in": ["irinotecan (CPT-11)"], "out": ["SN-38"], "enzymes": ["CES2", "CES1", "butyrylcholinesterase (minor; 'BES' in the Fig. 1 description)"], "transporters": [], "place": "liver and intestine (CES expressed in both); circulating CES1 and plasma butyrylcholinesterase also named", "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:21164 (generic)", "ec": "3.1.1.1",
-        "equation": "a carboxylic ester + H2O = an alcohol + a carboxylate + H(+)",
-        "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}],
-        "out": [{"name": "SN-38", "chebi": "CHEBI:8988", "n": 1, "from_paper": true}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
-      },
-      "notes": "No Rhea record for irinotecan hydrolysis exists (searches 'irinotecan', 'SN-38', 'camptothecin' returned only the UGT record). UniProt lists RHEA:21164 as the general activity of human CES2 and CES1 (evidence/uniprot). The class record has the placeholders 'a carboxylic ester' (here CPT-11), 'an alcohol' (here SN-38) and 'a carboxylate' (left out: Rhea does not say what it is here). Chemical caveat for the reviewer: irinotecan carries a carbamate, not a carboxylic ester, so the record's carboxylate and H(+) products are the class chemistry, not proven for this substrate; only water is certain to be consumed. Butyrylcholinesterase has only an acylcholine record (RHEA:21964), not used."
+      "quotes_extra": ["Carboxylesterase-mediated activation, converting irinotecan to SN-38 predominantly via CES2 with minor CES1 contribution", "CES and UGTs enzymes are expressed in both liver and intestine", "hepatic and circulating CES1 contribute meaningfully to initial activation", "Plasma butyrylcholinesterase also exhibits activity toward CPT-11"],
+      "stated": {"in": ["irinotecan"], "out": ["SN-38"], "enzymes": ["CES2", "CES1", "butyrylcholinesterase"], "transporters": [], "place": ["liver", "intestine"], "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:21164 (generic)", "ec": "3.1.1.1", "class_match": "carboxylic-ester class applied to a carbamate; co-products (amine fragment, CO2) are not in Rhea and are not listed", "equation": "a carboxylic ester + H2O = an alcohol + a carboxylate + H(+)", "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}], "out": [{"name": "SN-38", "chebi": "CHEBI:8988", "n": 1, "from_paper": true}]},
+      "notes": "No Rhea record for irinotecan hydrolysis exists (searches 'irinotecan', 'SN-38', 'camptothecin' returned only the UGT record). UniProt lists RHEA:21164 as the general activity of human CES2 and CES1 (evidence/uniprot). Fix round 1: irinotecan's cleaved bond is a carbamate (the ChEBI definition of CHEBI:80630, evidence/chebi/chebi/80630.json, calls it a carbamate ester), not a carboxylic ester, so RHEA:21164 is applied by analogy and its carboxylate and H(+) products are NOT listed: complete.in is irinotecan and water, complete.out is SN-38 only. The amine fragment and CO2 that a carbamate hydrolysis would give are in no retrieved record and are not added (`class_match`). Rhea's carbamate-ester record RHEA:74171 (EC 3.5.1.137) is for N-methyl carbamate esters (carbaryl, carbofuran: the product is methylamine) and was not adopted. Butyrylcholinesterase has only an acylcholine record (RHEA:21964), not used. The paper names CES2 as the main enzyme, CES1 as minor and butyrylcholinesterase as modest ('although its systemic contribution appears modest relative to hepatic CES'); it also names circulating CES1 and plasma butyrylcholinesterase, so activity outside liver and intestine is mentioned but the place list holds only liver and intestine (the tissues stated for CES)."
     },
     {
       "id": "I2",
       "kind": "reaction",
       "quote": "SN-38 is eliminated mainly through UGT1A1-catalyzed glucuronidation to SN-38G",
-      "quotes_extra": [
-        "UGT1A1-and UGT1A9-mediated glucuronidation, forming SN-38G",
-        "supporting the representation of UGT1A1 as the dominant SN-38 clearance pathway with UGT1A9 playing a smaller role",
-        "CES and UGTs enzymes are expressed in both liver and intestine"
-      ],
-      "stated": {"in": ["SN-38"], "out": ["SN-38G"], "enzymes": ["UGT1A1", "UGT1A9 (minor)"], "transporters": [], "place": "liver and intestine (UGTs expressed in both)", "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:63696", "ec": "2.4.1.17",
-        "equation": "SN-38 + UDP-alpha-D-glucuronate = SN-38 O-beta-D-glucuronide + UDP + H(+)",
-        "in": [{"name": "SN-38", "chebi": "CHEBI:8988", "n": 1}, {"name": "UDP-alpha-D-glucuronate", "chebi": "CHEBI:58052", "n": 1}],
-        "out": [{"name": "SN-38 O-beta-D-glucuronide (SN-38G)", "chebi": "CHEBI:149482", "n": 1}, {"name": "UDP", "chebi": "CHEBI:58223", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
-      },
-      "notes": "Specific record. UniProt lists RHEA:63696 for both human UGT1A1 and UGT1A9 (evidence/uniprot). The Rhea record carries no EC number; EC 2.4.1.17 is the class (generic record RHEA:21032 is in evidence/rhea). The paper's Fig. 1 caption abbreviates UGT as 'Uridine diphosphate–glucuronosyltransferase'."
+      "quotes_extra": ["UGT1A1-and UGT1A9-mediated glucuronidation, forming SN-38G", "supporting the representation of UGT1A1 as the dominant SN-38 clearance pathway with UGT1A9 playing a smaller role", "CES and UGTs enzymes are expressed in both liver and intestine"],
+      "stated": {"in": ["SN-38"], "out": ["SN-38G"], "enzymes": ["UGT1A1", "UGT1A9"], "transporters": [], "place": ["liver", "intestine"], "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:63696", "ec": "2.4.1.17", "equation": "SN-38 + UDP-alpha-D-glucuronate = SN-38 O-beta-D-glucuronide + UDP + H(+)", "in": [{"name": "SN-38", "chebi": "CHEBI:8988", "n": 1}, {"name": "UDP-alpha-D-glucuronate", "chebi": "CHEBI:58052", "n": 1}], "out": [{"name": "SN-38 O-beta-D-glucuronide (SN-38G)", "chebi": "CHEBI:149482", "n": 1}, {"name": "UDP", "chebi": "CHEBI:58223", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]},
+      "notes": "Specific record. UniProt lists RHEA:63696 for both human UGT1A1 and UGT1A9 (evidence/uniprot). The Rhea record carries no EC number; EC 2.4.1.17 is the class (generic record RHEA:21032 is in evidence/rhea). The paper's Fig. 1 caption abbreviates UGT as 'Uridine diphosphate–glucuronosyltransferase'. The paper calls UGT1A1 dominant and UGT1A9 minor ('with UGT1A9 playing a smaller role')."
     },
     {
       "id": "I3",
       "kind": "reaction",
       "quote": "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC",
-      "quotes_extra": [
-        "CYP3A4/5-mediated oxidation, producing the metabolite APC",
-        "hepatic versus intestinal contributions to CYP3A-mediated metabolism"
-      ],
-      "stated": {"in": ["irinotecan (CPT-11)"], "out": ["APC"], "enzymes": ["CYP3A4", "CYP3A5"], "transporters": [], "place": "liver and intestine ('hepatic versus intestinal contributions')", "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:17149 (generic)", "ec": "1.14.14.1",
-        "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
-        "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}],
-        "out": [{"name": "APC", "chebi": null, "n": 1, "from_paper": true}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
-      },
+      "quotes_extra": ["CYP3A4/5-mediated oxidation, producing the metabolite APC", "hepatic versus intestinal contributions to CYP3A-mediated metabolism"],
+      "stated": {"in": ["irinotecan"], "out": ["APC"], "enzymes": ["CYP3A4", "CYP3A5"], "transporters": [], "place": ["liver", "intestine"], "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:17149 (generic)", "ec": "1.14.14.1", "class_match": "approximate: the class equation is a mono-oxygenation, APC formation is an oxidative opening of the terminal piperidine ring", "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)", "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}], "out": [{"name": "APC", "chebi": null, "n": 1, "from_paper": true}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]},
       "notes": "No irinotecan-specific CYP3A record exists in Rhea. UniProt lists the class record RHEA:17149 first among the activities of human CYP3A4 and CYP3A5 (evidence/uniprot). APC formation is an oxidative opening of the terminal piperidine ring, not a single hydroxylation, so the class record is an approximation of the O2/NADPH-reductase stoichiometry, not a balanced equation for CPT-11 to APC; the paper states none."
     },
     {
@@ -88,52 +56,26 @@
       "kind": "reaction",
       "quote": "This oxidative route yields additional minor metabolites, including M4 and NPC",
       "quotes_extra": [],
-      "stated": {"in": ["irinotecan (CPT-11)"], "out": ["M4"], "enzymes": ["CYP3A4", "CYP3A5"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "stated_implied": ["in", "enzymes"],
-      "complete": {
-        "source": "RHEA:17149 (generic)", "ec": "1.14.14.1",
-        "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
-        "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}],
-        "out": [{"name": "M4", "chebi": null, "n": 1, "from_paper": true}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
-      },
-      "notes": "Judgement call: the paper says 'this oxidative route' (the CYP3A4/5 oxidation of CPT-11 in the previous sentence) yields M4 and NPC. Split into two steps (I4 for M4, I5 for NPC) because they are two distinct products; the alternative reading is one reaction CPT-11 to M4 + NPC. The paper names neither the chemistry nor the enzyme for these two beyond 'this oxidative route'; the class record is the same approximation as I3 and the exact reactions are not in Rhea. Reaching M4 or NPC from CPT-11 directly rather than through APC is the reading of the sentence, not proven."
-    },
-    {
-      "id": "I5",
-      "kind": "reaction",
-      "quote": "This oxidative route yields additional minor metabolites, including M4 and NPC",
-      "quotes_extra": [],
-      "stated": {"in": ["irinotecan (CPT-11)"], "out": ["NPC"], "enzymes": ["CYP3A4", "CYP3A5"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "stated_implied": ["in", "enzymes"],
-      "complete": {
-        "source": "RHEA:17149 (generic)", "ec": "1.14.14.1",
-        "equation": "an organic molecule + reduced [NADPH--hemoprotein reductase] + O2 = an alcohol + oxidized [NADPH--hemoprotein reductase] + H2O + H(+)",
-        "in": [{"name": "irinotecan (CPT-11)", "chebi": "CHEBI:80630", "n": 1, "from_paper": true}, {"name": "reduced [NADPH--hemoprotein reductase]", "chebi": "CHEBI:57618", "n": 1}, {"name": "O2", "chebi": "CHEBI:15379", "n": 1}],
-        "out": [{"name": "NPC", "chebi": null, "n": 1, "from_paper": true}, {"name": "oxidized [NADPH--hemoprotein reductase]", "chebi": "CHEBI:58210", "n": 1}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}]
-      },
-      "notes": "See I4. Same sentence, second product."
+      "stated": {"in": [], "out": ["M4", "NPC"], "enzymes": [], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "implied": {"in": ["irinotecan"], "enzymes": ["CYP3A4", "CYP3A5"]},
+      "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
+      "notes": "One sentence, one route: 'This oxidative route yields additional minor metabolites, including M4 and NPC'. No separate reactions, substrates or enzymes are stated for M4 and NPC, so fix round 1 merges the former I4 and I5 into this one step with two products. Substrate (irinotecan) and enzymes (CYP3A4/5) are implied by 'this oxidative route', which follows the CYP3A4/5 oxidation of CPT-11 to APC in the previous sentence, so they sit in `implied`, not in `stated`. complete.source is unverified: the CYP class record RHEA:17149 has a single 'an alcohol' product and cannot describe a two-product step, and Rhea has no irinotecan-specific record. Reaching M4 or NPC from CPT-11 directly rather than through APC is the reading of the sentence, not proven."
     },
     {
       "id": "I6",
       "kind": "transport",
       "quote": "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances",
-      "quotes_extra": [
-        "EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen",
-        "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"
-      ],
-      "stated": {"in": ["irinotecan (CPT-11) in liver"], "out": ["irinotecan (CPT-11) in gut lumen"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen (via bile)", "reversible": null, "stoichiometry": {}},
+      "quotes_extra": ["EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen", "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"],
+      "stated": {"in": ["irinotecan"], "out": ["irinotecan"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen", "reversible": null, "stoichiometry": {}},
       "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
-      "notes": "Biliary excretion is one stated process for three compounds; written as three transport steps (I6 CPT-11, I7 SN-38, I8 SN-38G) at the finest resolution. The paper models it as an empirical biliary clearance term and names no transporter, so there is no Rhea record to retrieve (a transporter-class record would need a transporter the paper does not assign). Bile appears in the Fig. 1 description ('in blood, liver, bile, and intestine'); the paper does not separate liver-to-bile from bile-to-lumen."
+      "notes": "Biliary excretion is one stated process for three compounds; written as three transport steps (I6 irinotecan, I7 SN-38, I8 SN-38G) at the finest resolution. The paper models it as an empirical biliary clearance term 'transporting drug from the liver to the gut lumen' and names no transporter, so there is no Rhea record to retrieve (a transporter-class record would need a transporter the paper does not assign). The route goes through bile ('Biliary excretion'); the paper does not separate liver-to-bile from bile-to-lumen, so the place is the single form 'liver -> gut lumen'."
     },
     {
       "id": "I7",
       "kind": "transport",
       "quote": "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances",
-      "quotes_extra": [
-        "EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen",
-        "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"
-      ],
-      "stated": {"in": ["SN-38 in liver"], "out": ["SN-38 in gut lumen"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen (via bile)", "reversible": null, "stoichiometry": {}},
+      "quotes_extra": ["EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen", "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"],
+      "stated": {"in": ["SN-38"], "out": ["SN-38"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen", "reversible": null, "stoichiometry": {}},
       "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
       "notes": "See I6."
     },
@@ -141,11 +83,8 @@
       "id": "I8",
       "kind": "transport",
       "quote": "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances",
-      "quotes_extra": [
-        "EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen",
-        "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"
-      ],
-      "stated": {"in": ["SN-38G in liver"], "out": ["SN-38G in gut lumen"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen (via bile)", "reversible": null, "stoichiometry": {}},
+      "quotes_extra": ["EHC was represented through an empirical intrinsic biliary clearance term transporting drug from the liver to the gut lumen", "Enterohepatic cycling (EHC) further redistributes CPT-11, SN-38, and SN-38G to the gut lumen"],
+      "stated": {"in": ["SN-38G"], "out": ["SN-38G"], "enzymes": [], "transporters": [], "place": "liver -> gut lumen", "reversible": null, "stoichiometry": {}},
       "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
       "notes": "See I6."
     },
@@ -153,44 +92,35 @@
       "id": "I9",
       "kind": "reaction",
       "quote": "microbial β-glucuronidase (GUS) can regenerate SN-38 from SN-38G",
-      "quotes_extra": [
-        "microbial β-glucuronidase can regenerate SN-38 from luminal SN-38G, amplifying local exposure"
-      ],
-      "stated": {"in": ["SN-38G"], "out": ["SN-38"], "enzymes": ["microbial beta-glucuronidase (GUS)"], "transporters": [], "place": "gut lumen", "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:17633 (generic)", "ec": "3.2.1.31",
-        "equation": "a beta-D-glucuronoside + H2O = D-glucuronate + an alcohol",
-        "in": [{"name": "SN-38G (SN-38 O-beta-D-glucuronoside)", "chebi": "CHEBI:149482", "n": 1, "from_paper": true}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}],
-        "out": [{"name": "D-glucuronate", "chebi": "CHEBI:58720", "n": 1}, {"name": "SN-38", "chebi": "CHEBI:8988", "n": 1, "from_paper": true}]
-      },
-      "notes": "Stated in the Introduction as part of enterohepatic cycling; the model itself does not simulate it ('without explicitly modeling ... intestinal beta-glucuronidase activity'), but the paper states the reaction as part of the disposition pathway of Fig. 1. The class record is the only Rhea match (placeholders 'a beta-D-glucuronoside' = SN-38G, 'an alcohol' = SN-38)."
+      "quotes_extra": ["microbial β-glucuronidase can regenerate SN-38 from luminal SN-38G, amplifying local exposure"],
+      "stated": {"in": ["SN-38G"], "out": ["SN-38"], "enzymes": ["beta-glucuronidase"], "transporters": [], "place": "gut lumen", "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:17633 (generic)", "ec": "3.2.1.31", "class_match": "class applies: SN-38G is a phenolic beta-D-glucuronoside; the record's placeholders are SN-38G and SN-38", "equation": "a beta-D-glucuronoside + H2O = D-glucuronate + an alcohol", "in": [{"name": "SN-38G (SN-38 O-beta-D-glucuronoside)", "chebi": "CHEBI:149482", "n": 1, "from_paper": true}, {"name": "H2O", "chebi": "CHEBI:15377", "n": 1}], "out": [{"name": "D-glucuronate", "chebi": "CHEBI:58720", "n": 1}, {"name": "SN-38", "chebi": "CHEBI:8988", "n": 1, "from_paper": true}]},
+      "notes": "Stated in the Introduction as part of enterohepatic cycling; the model itself does not simulate it ('without explicitly modeling gallbladder emptying, intestinal β-glucuronidase activity, or segment-specific reabsorption'). The class record is the only Rhea match (placeholders 'a beta-D-glucuronoside' = SN-38G, 'an alcohol' = SN-38). The paper writes 'microbial β-glucuronidase (GUS)': 'microbial' (intestinal microbiota) and the abbreviation GUS are not part of the enzyme name here."
     }
   ],
   "regulation": [
-    {"regulator": "ketoconazole", "target": "CYP3A (CPT-11 to APC, step I3)", "target_step": "I3", "effect": "inhibition", "quote": "ketoconazole, a potent CYP3A inhibitor, suppresses APC formation"},
-    {"regulator": "sorafenib (Sora+nib)", "target": "UGT1A1 (SN-38 to SN-38G, step I2), ancillary CYP3A (step I3)", "target_step": "I2", "effect": "inhibition (primary on UGT1A1, ancillary on CYP3A)", "quote": "primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"},
-    {"regulator": "lopinavir", "target": "UGT1A1 (step I2)", "target_step": "I2", "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"},
-    {"regulator": "ritonavir", "target": "CYP3A (step I3)", "target_step": "I3", "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"}
+    {"regulator": "ketoconazole", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "ketoconazole, a potent CYP3A inhibitor, suppresses APC formation", "note": "CYP3A is the enzyme of I3 and, by 'this oxidative route', of I4, so the link is listed for both steps."},
+    {"regulator": "sorafenib", "target": "UGT1A1", "target_step": ["I2"], "effect": "inhibition", "quote": "primarily inhibits UGT1A1", "quotes_extra": ["primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"], "note": "primary target; the paper prints the name 'Sora+nib' (ligature lost in extraction)."},
+    {"regulator": "sorafenib", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "with ancillary CYP3A inhibition", "quotes_extra": ["primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"], "note": "ancillary target."},
+    {"regulator": "lopinavir", "target": "UGT1A1", "target_step": ["I2"], "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"},
+    {"regulator": "ritonavir", "target": "CYP3A", "target_step": ["I3", "I4"], "effect": "inhibition", "quote": "the lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"}
   ],
   "mentioned_not_placed": [
-    {"name": "P-glycoprotein (P-gp)", "why": "named as implicated in disposition; no step assigned; the paper says transporters were not modeled", "quote": "Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been implicated in systemic and tissue disposition"},
-    {"name": "breast cancer resistance protein (BCRP)", "why": "as above", "quote": "Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been implicated in systemic and tissue disposition"},
-    {"name": "OATP1B1, OATP1B3, OATP2B1", "why": "named as implicated in the disposition of irinotecan and SN-38; no step assigned", "quote": "including P-gp, BCRP, and OATP1B1, OATP1B3, OATP2B1—have been implicated in the disposition of irinotecan and SN-38"},
-    {"name": "MRP2 (multidrug resistance-associated protein 2)", "why": "appears only in the abbreviation list of the Fig. 1 caption; no step assigned", "quote": "MRP2: Multidrug resistance-associated protein 2"},
-    {"name": "intestinal reabsorption (deconjugation and reabsorption in the enterohepatic loop)", "why": "named as part of enterohepatic cycling; no molecule, place or transporter given, and the model does not represent it", "quote": "followed by intestinal deconjugation and reabsorption"},
-    {"name": "tissue distribution of irinotecan, SN-38 and SN-38G", "why": "Fig. 1 is said to summarise tissue distribution; no distribution step with molecules and places is stated in the text", "quote": "Figure 1 summarizes the tissue distribution and mechanistic disposition pathways of irinotecan, SN-38, and SN-38G"},
-    {"name": "intravenous administration of irinotecan (90-min infusion)", "why": "dose input of the model, not a pathway step", "quote": "Intravenous irinotecan monotherapy regimens (33–750 mg/m 2 ; 90-min infusions)"},
-    {"name": "hypothetical CES inhibitor", "why": "theoretical node of the DDI discussion; no named regulator", "quote": "hypothetical inhibition of CES would be expected to increase CPT-11 exposure and decrease SN-38"}
+    {"name": "P-glycoprotein", "why": "named as implicated in disposition (abbreviated P-gp); no step assigned; the paper says transporters were not modeled", "quote": "Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been implicated in systemic and tissue disposition"},
+    {"name": "breast cancer resistance protein", "why": "as above (abbreviated BCRP)", "quote": "Transporters such as P-glycoprotein (P-gp), breast cancer resistance protein (BCRP), and OATP family transporters (OATP) have been implicated in systemic and tissue disposition"},
+    {"name": "OATP1B1", "why": "named as implicated in the disposition of irinotecan and SN-38; no step assigned", "quote": "including P-gp, BCRP, and OATP1B1, OATP1B3, OATP2B1—have been implicated in the disposition of irinotecan and SN-38"},
+    {"name": "OATP1B3", "why": "as OATP1B1", "quote": "including P-gp, BCRP, and OATP1B1, OATP1B3, OATP2B1—have been implicated in the disposition of irinotecan and SN-38"},
+    {"name": "OATP2B1", "why": "as OATP1B1", "quote": "including P-gp, BCRP, and OATP1B1, OATP1B3, OATP2B1—have been implicated in the disposition of irinotecan and SN-38"},
+    {"name": "MRP2", "why": "multidrug resistance-associated protein 2; appears only in the abbreviation list of the Fig. 1 caption; no step assigned", "quote": "MRP2: Multidrug resistance-associated protein 2"},
+    {"name": "intestinal reabsorption", "why": "named as part of enterohepatic cycling; no molecule, place or transporter given, and the model does not represent it", "quote": "followed by intestinal deconjugation and reabsorption"},
+    {"name": "tissue distribution", "why": "of irinotecan, SN-38 and SN-38G; Fig. 1 is said to summarise tissue distribution; no distribution step with molecules and places is stated in the text", "quote": "Figure 1 summarizes the tissue distribution and mechanistic disposition pathways of irinotecan, SN-38, and SN-38G"},
+    {"name": "intravenous administration of irinotecan", "why": "dose input of the model (90-min infusions), not a pathway step", "quote": "Intravenous irinotecan monotherapy regimens (33–750 mg/m 2 ; 90-min infusions)"},
+    {"name": "hypothetical CES inhibitor", "why": "theoretical node of the DDI discussion; no named regulator", "quote": "hypothetical inhibition of CES would be expected to increase CPT-11 exposure and decrease SN-38"},
+    {"name": "systemic elimination of SN-38G", "why": "Table 3 gives SN-38G a hepatic in vivo clearance (CL iv 2 L/h, optimized); no enzyme, product or place is stated", "quote": "Elimination – in vivo clearance Hepatic clearance, CL iv (L/h) 2 Optimized"},
+    {"name": "systemic elimination of APC", "why": "Table 3 gives APC an in vivo clearance (CL iv 20 L/h, optimized); no enzyme, product or place is stated", "quote": "Elimination – in vivo clearance CL iv (L/h) 20 Optimized"}
   ],
-  "not_stated": [
-    "the products of irinotecan hydrolysis other than SN-38 (a carboxylate or amine fragment)",
-    "the chemistry and the enzyme-specific equation of CPT-11 to APC, M4 and NPC (only the 'oxidation' and CYP3A4/5 are named)",
-    "the precursor of M4 and NPC beyond 'this oxidative route'",
-    "any transporter for biliary excretion, and the split of liver to bile to gut lumen",
-    "the molecule that is reabsorbed in the enterohepatic loop",
-    "the place of CYP3A activity beyond 'hepatic versus intestinal contributions'",
-    "reversibility of any step",
-    "the full names or structures of APC, M4 and NPC"
-  ],
-  "must_not_appear": []
+  "not_stated": ["the products of irinotecan hydrolysis other than SN-38 (an amine fragment and CO2 for a carbamate)", "the chemistry and the enzyme-specific equation of CPT-11 to APC, M4 and NPC (only the 'oxidation' and CYP3A4/5 are named)", "the precursor of M4 and NPC beyond 'this oxidative route'", "any transporter for biliary excretion, and the split of liver to bile to gut lumen", "the molecule that is reabsorbed in the enterohepatic loop", "the place of CYP3A activity beyond 'hepatic versus intestinal contributions'", "reversibility of any step", "the full names or structures of APC, M4 and NPC"],
+  "must_not_appear": [],
+  "non_molecules": ["breast cancer resistance protein", "CYP3A", "hypothetical CES inhibitor", "intestinal reabsorption", "intravenous administration of irinotecan", "MRP2", "OATP1B1", "OATP1B3", "OATP2B1", "P-glycoprotein", "systemic elimination of APC", "systemic elimination of SN-38G", "tissue distribution"],
+  "notes": "Adult human whole-body PBPK model. The beta-glucuronidase step (I9) is done by the intestinal microbiota, not by human tissue. The paper's Fig. 1 alternative text is AI-generated by the publisher ('Any alternative text (alt text) provided alongside figures in this article has been generated by Frontiers with the support of artificial intelligence'); nothing in this file rests on that text. Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes. Step id I5 is deliberately unused (merged into I4 in fix round 1)."
 }

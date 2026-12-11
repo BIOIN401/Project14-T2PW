@@ -1,36 +1,32 @@
 {
   "slug": "biotin",
   "paper": "PMC12642757",
-  "organism": "Staphylococcus aureus (strain USA300)",
-  "pathway_place": {
-    "value": "cytoplasm (biosynthesis); cell membrane and environment (transport)",
-    "basis": "implied by organism",
-    "quote": "S. aureus is biotin prototrophic and possesses the biotin operon bioDABFWX"
-  },
+  "organism": "Staphylococcus aureus",
+  "pathway_place": {"value": "cytoplasm", "basis": "implied by organism", "quote": "S. aureus is biotin prototrophic and possesses the biotin operon bioDABFWX", "note": "The paper never writes 'cytoplasm'; it is implied because the biosynthetic enzymes (BioW, BioF, BioA, BioD, BioB) are soluble enzymes of a bacterium. The transport steps S6 and S7 carry their own places (environment to cell and back)."},
   "molecules": [
     {"name": "pimelic acid", "aka": ["pimelic acid", "pimelate", "heptanedioate", "heptanedioic acid"], "chebi": ["CHEBI:30531", "CHEBI:17774", "CHEBI:36165"]},
     {"name": "pimeloyl-CoA", "aka": ["pimeloyl-CoA", "6-carboxyhexanoyl-CoA"], "chebi": ["CHEBI:15504", "CHEBI:57360"]},
-    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"]},
-    {"name": "coenzyme A", "aka": ["coenzyme A", "CoA", "CoA-SH"], "chebi": ["CHEBI:15346", "CHEBI:57287"]},
-    {"name": "AMP", "aka": ["AMP", "adenosine 5'-monophosphate"], "chebi": ["CHEBI:16027", "CHEBI:456215", "CHEBI:40721"]},
-    {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate", "PPi"], "chebi": ["CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:33019", "CHEBI:18361"]},
-    {"name": "L-alanine", "aka": ["L-alanine", "alanine"], "chebi": ["CHEBI:16977", "CHEBI:57972", "CHEBI:32431", "CHEBI:32432"]},
+    {"name": "ATP", "aka": ["ATP", "adenosine triphosphate"], "chebi": ["CHEBI:15422", "CHEBI:30616", "CHEBI:57299"], "from_rhea_only": true},
+    {"name": "coenzyme A", "aka": ["coenzyme A", "CoA", "CoA-SH"], "chebi": ["CHEBI:15346", "CHEBI:57287"], "from_rhea_only": true},
+    {"name": "AMP", "aka": ["AMP", "adenosine 5'-monophosphate"], "chebi": ["CHEBI:16027", "CHEBI:456215", "CHEBI:40721"], "from_rhea_only": true},
+    {"name": "diphosphate", "aka": ["diphosphate", "pyrophosphate", "PPi"], "chebi": ["CHEBI:29888", "CHEBI:33017", "CHEBI:45212", "CHEBI:33019", "CHEBI:18361"], "from_rhea_only": true},
+    {"name": "L-alanine", "aka": ["L-alanine", "alanine"], "chebi": ["CHEBI:16977", "CHEBI:57972", "CHEBI:32431", "CHEBI:32432"], "from_rhea_only": true},
     {"name": "7-keto-8-aminopelargonic acid (KAPA)", "aka": ["KAPA", "7-keto-8-aminopelarogonic acid", "7-keto-8-aminopelargonic acid", "8-amino-7-oxononanoate", "8-amino-7-oxononanoic acid"], "chebi": ["CHEBI:15830", "CHEBI:12266", "CHEBI:57532", "CHEBI:149468"]},
-    {"name": "carbon dioxide", "aka": ["carbon dioxide", "CO2"], "chebi": ["CHEBI:16526"]},
-    {"name": "hydron", "aka": ["H+", "proton", "hydron"], "chebi": ["CHEBI:15378"]},
-    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"]},
+    {"name": "carbon dioxide", "aka": ["carbon dioxide", "CO2"], "chebi": ["CHEBI:16526"], "from_rhea_only": true},
+    {"name": "hydron", "aka": ["H+", "proton", "hydron"], "chebi": ["CHEBI:15378"], "from_rhea_only": true},
+    {"name": "water", "aka": ["water", "H2O"], "chebi": ["CHEBI:15377"], "from_rhea_only": true},
     {"name": "S-adenosyl-L-methionine (SAM)", "aka": ["SAM", "S-adenosyl-methionine", "S-adenosyl-L-methionine", "AdoMet"], "chebi": ["CHEBI:15414", "CHEBI:59789", "CHEBI:67040"]},
-    {"name": "S-adenosyl-4-methylthio-2-oxobutanoate", "aka": ["S-adenosyl-4-methylthio-2-oxobutanoate", "S-adenosyl-4-methylsulfanyl-2-oxobutanoate"], "chebi": ["CHEBI:16490", "CHEBI:8944"]},
+    {"name": "S-adenosyl-4-methylthio-2-oxobutanoate", "aka": ["S-adenosyl-4-methylthio-2-oxobutanoate", "S-adenosyl-4-methylsulfanyl-2-oxobutanoate"], "chebi": ["CHEBI:16490", "CHEBI:8944"], "from_rhea_only": true},
     {"name": "7,8-diaminopelargonic acid (DAPA)", "aka": ["DAPA", "7,8-diaminopelargonic acid", "7,8-diaminononanoate", "7,8-diaminononanoic acid"], "chebi": ["CHEBI:2247", "CHEBI:17830", "CHEBI:58500", "CHEBI:42085", "CHEBI:149469"]},
-    {"name": "ADP", "aka": ["ADP", "adenosine 5'-diphosphate"], "chebi": ["CHEBI:16761", "CHEBI:87518", "CHEBI:456216"]},
-    {"name": "phosphate", "aka": ["phosphate", "Pi", "orthophosphate"], "chebi": ["CHEBI:26078", "CHEBI:18367", "CHEBI:39745", "CHEBI:43474"]},
+    {"name": "ADP", "aka": ["ADP", "adenosine 5'-diphosphate"], "chebi": ["CHEBI:16761", "CHEBI:87518", "CHEBI:456216"], "from_rhea_only": true},
+    {"name": "phosphate", "aka": ["phosphate", "Pi", "orthophosphate"], "chebi": ["CHEBI:26078", "CHEBI:18367", "CHEBI:39745", "CHEBI:43474", "CHEBI:35780"], "from_rhea_only": true},
     {"name": "dethiobiotin (DTB)", "aka": ["DTB", "dethibiotin", "dethiobiotin", "desthiobiotin"], "chebi": ["CHEBI:16691", "CHEBI:57861", "CHEBI:42280", "CHEBI:149473"]},
-    {"name": "(sulfur carrier)-SH", "aka": ["sulfur carrier", "(sulfur carrier)-SH"], "chebi": ["CHEBI:29917"]},
-    {"name": "(sulfur carrier)-H", "aka": ["(sulfur carrier)-H"], "chebi": ["CHEBI:64428"]},
-    {"name": "reduced [2Fe-2S]-[ferredoxin]", "aka": ["reduced ferredoxin"], "chebi": ["CHEBI:33738"]},
-    {"name": "oxidized [2Fe-2S]-[ferredoxin]", "aka": ["oxidized ferredoxin"], "chebi": ["CHEBI:33737"]},
-    {"name": "5'-deoxyadenosine", "aka": ["5'-deoxyadenosine"], "chebi": ["CHEBI:17319"]},
-    {"name": "L-methionine", "aka": ["L-methionine", "methionine"], "chebi": ["CHEBI:16643", "CHEBI:32631", "CHEBI:32632", "CHEBI:57844"]},
+    {"name": "(sulfur carrier)-SH", "aka": ["sulfur carrier", "(sulfur carrier)-SH"], "chebi": ["CHEBI:29917"], "note": "ChEBI 29917 is the functional group 'thiol group', not a molecule; Rhea writes the sulfur carrier protein this way.", "from_rhea_only": true},
+    {"name": "(sulfur carrier)-H", "aka": ["(sulfur carrier)-H"], "chebi": ["CHEBI:64428"], "note": "ChEBI 64428 is the functional group 'H group', not a molecule; Rhea writes the sulfur carrier protein this way.", "from_rhea_only": true},
+    {"name": "reduced [2Fe-2S]-[ferredoxin]", "aka": ["reduced ferredoxin"], "chebi": ["CHEBI:33738"], "from_rhea_only": true},
+    {"name": "oxidized [2Fe-2S]-[ferredoxin]", "aka": ["oxidized ferredoxin"], "chebi": ["CHEBI:33737"], "from_rhea_only": true},
+    {"name": "5'-deoxyadenosine", "aka": ["5'-deoxyadenosine"], "chebi": ["CHEBI:17319"], "from_rhea_only": true},
+    {"name": "L-methionine", "aka": ["L-methionine", "methionine"], "chebi": ["CHEBI:16643", "CHEBI:32631", "CHEBI:32632", "CHEBI:57844"], "from_rhea_only": true},
     {"name": "biotin", "aka": ["biotin", "vitamin B7", "vitamin H", "coenzyme R", "D-biotin"], "chebi": ["CHEBI:15956", "CHEBI:57586"]}
   ],
   "steps": [
@@ -40,12 +36,7 @@
       "quote": "pimelic acid is converted to pimeloyl-CoA by BioW (pimeloyl-CoA synthase)",
       "quotes_extra": ["BioX may also act as an acyl carrier protein involved in the synthesis of pimeloyl-CoA"],
       "stated": {"in": ["pimelic acid"], "out": ["pimeloyl-CoA"], "enzymes": ["BioW"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:14781", "ec": "6.2.1.14",
-        "equation": "heptanedioate + ATP + CoA = 6-carboxyhexanoyl-CoA + AMP + diphosphate",
-        "in": [{"name": "heptanedioate (pimelic acid)", "chebi": "CHEBI:36165", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}, {"name": "CoA", "chebi": "CHEBI:57287", "n": 1}],
-        "out": [{"name": "6-carboxyhexanoyl-CoA (pimeloyl-CoA)", "chebi": "CHEBI:57360", "n": 1}, {"name": "AMP", "chebi": "CHEBI:456215", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]
-      },
+      "complete": {"source": "RHEA:14781", "ec": "6.2.1.14", "equation": "heptanedioate + ATP + CoA = 6-carboxyhexanoyl-CoA + AMP + diphosphate", "in": [{"name": "heptanedioate (pimelic acid)", "chebi": "CHEBI:36165", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}, {"name": "CoA", "chebi": "CHEBI:57287", "n": 1}], "out": [{"name": "6-carboxyhexanoyl-CoA (pimeloyl-CoA)", "chebi": "CHEBI:57360", "n": 1}, {"name": "AMP", "chebi": "CHEBI:456215", "n": 1}, {"name": "diphosphate", "chebi": "CHEBI:33019", "n": 1}]},
       "notes": "UniProt lists RHEA:14781 for the S. aureus BioW entries (evidence/uniprot). BioX 'may' act as an acyl carrier protein in this step: recorded as a possible enzyme-side partner, not as a separate step; it is in mentioned_not_placed."
     },
     {
@@ -53,28 +44,18 @@
       "kind": "reaction",
       "quote": "BioF (KAPA synthase) then mediates the reaction to 7-keto-8-aminopelarogonic acid (KAPA)",
       "quotes_extra": ["In bacteria four conserved enzymes BioF, BioA, BioD, and BioB are needed to produce biotin from pimeloyl-CoA"],
-      "stated": {"in": ["pimeloyl-CoA"], "out": ["7-keto-8-aminopelarogonic acid (KAPA)"], "enzymes": ["BioF"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "stated_implied": ["in"],
-      "complete": {
-        "source": "RHEA:20712", "ec": "2.3.1.47",
-        "equation": "6-carboxyhexanoyl-CoA + L-alanine + H(+) = (8S)-8-amino-7-oxononanoate + CO2 + CoA",
-        "in": [{"name": "6-carboxyhexanoyl-CoA (pimeloyl-CoA)", "chebi": "CHEBI:57360", "n": 1}, {"name": "L-alanine", "chebi": "CHEBI:57972", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}],
-        "out": [{"name": "(8S)-8-amino-7-oxononanoate (KAPA)", "chebi": "CHEBI:149468", "n": 1}, {"name": "CO2", "chebi": "CHEBI:16526", "n": 1}, {"name": "CoA", "chebi": "CHEBI:57287", "n": 1}]
-      },
-      "notes": "The paper names no substrate for this arrow; pimeloyl-CoA is implied by the order of the sentences and by 'produce biotin from pimeloyl-CoA'. Rhea has two records for EC 2.3.1.47: the CoA form used here and an acyl-carrier-protein form (RHEA:42288, evidence/rhea); the CoA form was chosen because the paper's intermediate is pimeloyl-CoA. UniProt returned no S. aureus BioF entry under the gene symbol bioF, so the enzyme link rests on the EC number only. The spelling 'pelarogonic' is the paper's."
+      "stated": {"in": [], "out": ["7-keto-8-aminopelarogonic acid"], "enzymes": ["BioF"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "implied": {"in": ["pimeloyl-CoA"]},
+      "complete": {"source": "RHEA:20712", "ec": "2.3.1.47", "equation": "6-carboxyhexanoyl-CoA + L-alanine + H(+) = (8S)-8-amino-7-oxononanoate + CO2 + CoA", "in": [{"name": "6-carboxyhexanoyl-CoA (pimeloyl-CoA)", "chebi": "CHEBI:57360", "n": 1}, {"name": "L-alanine", "chebi": "CHEBI:57972", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 1}], "out": [{"name": "(8S)-8-amino-7-oxononanoate (KAPA)", "chebi": "CHEBI:149468", "n": 1}, {"name": "CO2", "chebi": "CHEBI:16526", "n": 1}, {"name": "CoA", "chebi": "CHEBI:57287", "n": 1}]},
+      "notes": "The paper names no substrate for this arrow; pimeloyl-CoA is implied by the order of the sentences and by 'In bacteria four conserved enzymes BioF, BioA, BioD, and BioB are needed to produce biotin from pimeloyl-CoA', so it sits in `implied`, not in `stated`. Rhea has two records for EC 2.3.1.47: the CoA form used here and an acyl-carrier-protein form (RHEA:42288, evidence/rhea); the CoA form was chosen because the paper's intermediate is pimeloyl-CoA. UniProt returned no S. aureus BioF entry under the gene symbol bioF, so the enzyme link rests on the EC number only. The spelling 'pelarogonic' is the paper's."
     },
     {
       "id": "S3",
       "kind": "reaction",
       "quote": "with a subsequent reaction to 7,8-diaminopelargonic acid (DAPA) directed by BioA (DAPA aminotransferase)",
       "quotes_extra": ["which subsequently undergoes transamination reaction by BioA (DAPA aminotransferase, SAUSA300_2372) to form 7,8-diaminopelargonic acid (DAPA)"],
-      "stated": {"in": ["7-keto-8-aminopelarogonic acid (KAPA)"], "out": ["7,8-diaminopelargonic acid (DAPA)"], "enzymes": ["BioA"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:16861", "ec": "2.6.1.62",
-        "equation": "(8S)-8-amino-7-oxononanoate + S-adenosyl-L-methionine = S-adenosyl-4-methylsulfanyl-2-oxobutanoate + (7R,8S)-7,8-diammoniononanoate",
-        "in": [{"name": "(8S)-8-amino-7-oxononanoate (KAPA)", "chebi": "CHEBI:149468", "n": 1}, {"name": "S-adenosyl-L-methionine", "chebi": "CHEBI:59789", "n": 1}],
-        "out": [{"name": "S-adenosyl-4-methylsulfanyl-2-oxobutanoate", "chebi": "CHEBI:16490", "n": 1}, {"name": "(7R,8S)-7,8-diammoniononanoate (DAPA)", "chebi": "CHEBI:149469", "n": 1}]
-      },
+      "stated": {"in": ["7-keto-8-aminopelarogonic acid"], "out": ["7,8-diaminopelargonic acid"], "enzymes": ["BioA"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:16861", "ec": "2.6.1.62", "equation": "(8S)-8-amino-7-oxononanoate + S-adenosyl-L-methionine = S-adenosyl-4-methylsulfanyl-2-oxobutanoate + (7R,8S)-7,8-diammoniononanoate", "in": [{"name": "(8S)-8-amino-7-oxononanoate (KAPA)", "chebi": "CHEBI:149468", "n": 1}, {"name": "S-adenosyl-L-methionine", "chebi": "CHEBI:59789", "n": 1}], "out": [{"name": "S-adenosyl-4-methylsulfanyl-2-oxobutanoate", "chebi": "CHEBI:16490", "n": 1}, {"name": "(7R,8S)-7,8-diammoniononanoate (DAPA)", "chebi": "CHEBI:149469", "n": 1}]},
       "notes": "UniProt lists RHEA:16861 for the S. aureus BioA entry. SAM is the amino donor in this record; the paper does not say so for this step (it mentions SAM only for BioB)."
     },
     {
@@ -82,74 +63,58 @@
       "kind": "reaction",
       "quote": "Following the synthesis of dethibiotin (DTB) by BioD (dethibiotin synthase)",
       "quotes_extra": [],
-      "stated": {"in": ["7,8-diaminopelargonic acid (DAPA)"], "out": ["dethibiotin (DTB)"], "enzymes": ["BioD"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
-      "stated_implied": ["in"],
-      "complete": {
-        "source": "RHEA:15805", "ec": "6.3.3.3",
-        "equation": "(7R,8S)-7,8-diammoniononanoate + CO2 + ATP = (4R,5S)-dethiobiotin + ADP + phosphate + 3 H(+)",
-        "in": [{"name": "(7R,8S)-7,8-diammoniononanoate (DAPA)", "chebi": "CHEBI:149469", "n": 1}, {"name": "CO2", "chebi": "CHEBI:16526", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}],
-        "out": [{"name": "(4R,5S)-dethiobiotin (DTB)", "chebi": "CHEBI:149473", "n": 1}, {"name": "ADP", "chebi": "CHEBI:456216", "n": 1}, {"name": "phosphate", "chebi": "CHEBI:43474", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 3}]
-      },
-      "notes": "The paper does not name the substrate of BioD; DAPA is implied by the order of the sentences. UniProt lists RHEA:15805 (and a carbamate half-reaction, RHEA:63684) for S. aureus BioD (evidence/uniprot). The paper spells the product 'dethibiotin'."
+      "stated": {"in": [], "out": ["dethibiotin"], "enzymes": ["BioD"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {}},
+      "implied": {"in": ["7,8-diaminopelargonic acid"]},
+      "complete": {"source": "RHEA:15805", "ec": "6.3.3.3", "equation": "(7R,8S)-7,8-diammoniononanoate + CO2 + ATP = (4R,5S)-dethiobiotin + ADP + phosphate + 3 H(+)", "in": [{"name": "(7R,8S)-7,8-diammoniononanoate (DAPA)", "chebi": "CHEBI:149469", "n": 1}, {"name": "CO2", "chebi": "CHEBI:16526", "n": 1}, {"name": "ATP", "chebi": "CHEBI:30616", "n": 1}], "out": [{"name": "(4R,5S)-dethiobiotin (DTB)", "chebi": "CHEBI:149473", "n": 1}, {"name": "ADP", "chebi": "CHEBI:456216", "n": 1}, {"name": "phosphate", "chebi": "CHEBI:43474", "n": 1}, {"name": "H(+)", "chebi": "CHEBI:15378", "n": 3}]},
+      "notes": "The paper does not name the substrate of BioD; DAPA is implied by the order of the sentences, so it sits in `implied`. UniProt lists RHEA:15805 (and a carbamate half-reaction, RHEA:63684) for S. aureus BioD (evidence/uniprot). The paper spells the product 'dethibiotin'."
     },
     {
       "id": "S5",
       "kind": "reaction",
       "quote": "biotin is formed using the biotin synthase BioB",
       "quotes_extra": ["the cleavage of two S-adenosyl-methionine (SAM) by BioB to form the tetrahydrothiophene ring"],
-      "stated": {"in": ["dethibiotin (DTB)", "S-adenosyl-methionine (SAM)"], "out": ["biotin"], "enzymes": ["BioB"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {"S-adenosyl-methionine (SAM)": 2}},
-      "complete": {
-        "source": "RHEA:22060", "ec": "2.8.1.6",
-        "equation": "(4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin]",
-        "in": [{"name": "(4R,5S)-dethiobiotin (DTB)", "chebi": "CHEBI:149473", "n": 1}, {"name": "(sulfur carrier)-SH", "chebi": "CHEBI:29917", "n": 1}, {"name": "reduced [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33738", "n": 2}, {"name": "S-adenosyl-L-methionine", "chebi": "CHEBI:59789", "n": 2}],
-        "out": [{"name": "(sulfur carrier)-H", "chebi": "CHEBI:64428", "n": 1}, {"name": "biotin", "chebi": "CHEBI:57586", "n": 1}, {"name": "5'-deoxyadenosine", "chebi": "CHEBI:17319", "n": 2}, {"name": "L-methionine", "chebi": "CHEBI:57844", "n": 2}, {"name": "oxidized [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33737", "n": 2}]
-      },
+      "stated": {"in": ["dethibiotin", "S-adenosyl-methionine"], "out": ["biotin"], "enzymes": ["BioB"], "transporters": [], "place": null, "reversible": null, "stoichiometry": {"S-adenosyl-methionine": 2}},
+      "complete": {"source": "RHEA:22060", "ec": "2.8.1.6", "equation": "(4R,5S)-dethiobiotin + (sulfur carrier)-SH + 2 reduced [2Fe-2S]-[ferredoxin] + 2 S-adenosyl-L-methionine = (sulfur carrier)-H + biotin + 2 5'-deoxyadenosine + 2 L-methionine + 2 oxidized [2Fe-2S]-[ferredoxin]", "in": [{"name": "(4R,5S)-dethiobiotin (DTB)", "chebi": "CHEBI:149473", "n": 1}, {"name": "(sulfur carrier)-SH", "chebi": "CHEBI:29917", "n": 1}, {"name": "reduced [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33738", "n": 2}, {"name": "S-adenosyl-L-methionine", "chebi": "CHEBI:59789", "n": 2}], "out": [{"name": "(sulfur carrier)-H", "chebi": "CHEBI:64428", "n": 1}, {"name": "biotin", "chebi": "CHEBI:57586", "n": 1}, {"name": "5'-deoxyadenosine", "chebi": "CHEBI:17319", "n": 2}, {"name": "L-methionine", "chebi": "CHEBI:57844", "n": 2}, {"name": "oxidized [2Fe-2S]-[ferredoxin]", "chebi": "CHEBI:33737", "n": 2}]},
       "notes": "The two SAM per biotin come from the paper and agree with the record. UniProt lists RHEA:22060 for S. aureus BioB entries. The paper says 'six ATP equivalents' for this reaction; that is an energetic estimate, not a participant, and is not used."
     },
     {
       "id": "S6",
       "kind": "transport",
       "quote": "biotin can be transported by the ECF-type transporter BioY (SAUSA300_2233)",
-      "quotes_extra": ["BioY is the substrate-binding component (S component) of an energy-coupling factor (ECF)-type ABC transporter"],
-      "stated": {"in": ["biotin (environment)"], "out": ["biotin (cell)"], "enzymes": [], "transporters": ["BioY"], "place": "environment -> cell", "reversible": null, "stoichiometry": {}},
+      "quotes_extra": ["BioY is the substrate-binding component (S component) of an energy-coupling factor (ECF)-type ABC transporter", "bacteria are able to acquire biotin from the environment using the biotin transporters BioY or YigM/BioP"],
+      "stated": {"in": ["biotin"], "out": ["biotin"], "enzymes": [], "transporters": ["BioY"], "place": "environment -> cell", "reversible": null, "stoichiometry": {}},
       "complete": {"source": "unverified", "ec": null, "equation": null, "in": [], "out": []},
-      "notes": "No Rhea record fits ECF-type biotin import. The only ATP-coupled biotin transport record, RHEA:61388 (evidence/rhea), is written biotin(in) + ATP + H2O = biotin(out) + ADP + phosphate + H(+), i.e. the export direction, and has 0 UniProt enzymes; RHEA:73375 is a Na(+) symport and RHEA:28458 a passive uniport. The UniProt BioY entries searched carry no catalytic-activity comment (evidence/uniprot). The paper says the ECF transporter has ATPase A components but gives no stoichiometry, so nothing is added. Import direction (environment to cell) is stated: 'acquire biotin from the environment using the biotin transporters BioY or YigM/BioP'; for S. aureus only BioY is the importer ('Escherichia coli and S. aureus ... import biotin from the environment via YigM/BioP and BioY, respectively')."
+      "notes": "No Rhea record fits ECF-type biotin import. The only ATP-coupled biotin transport record, RHEA:61388 (evidence/rhea), is written biotin(in) + ATP + H2O = biotin(out) + ADP + phosphate + H(+), i.e. the export direction, and has 0 UniProt enzymes; RHEA:73375 is a Na(+) symport and RHEA:28458 a passive uniport. The UniProt BioY entries searched carry no catalytic-activity comment (evidence/uniprot). The paper says the ECF transporter has ATPase A components but gives no stoichiometry, so nothing is added. Import direction (environment to cell) is stated: 'acquire biotin from the environment using the biotin transporters BioY or YigM/BioP'; for S. aureus only BioY is the importer ('import biotin from the environment via YigM/BioP and BioY, respectively')."
     },
     {
       "id": "S7",
       "kind": "transport",
       "quote": "S. aureus as well as several nasal commensals produce and release biotin to the environment",
       "quotes_extra": ["S. aureus constantly loses endogenously synthesized biotin to the environment"],
-      "stated": {"in": ["biotin (cell)"], "out": ["biotin (environment)"], "enzymes": [], "transporters": [], "place": "cell -> environment", "reversible": null, "stoichiometry": {}},
-      "complete": {
-        "source": "RHEA:28458", "ec": null,
-        "equation": "biotin(in) = biotin(out)",
-        "in": [{"name": "biotin(in)", "chebi": "CHEBI:57586", "n": 1}],
-        "out": [{"name": "biotin(out)", "chebi": "CHEBI:57586", "n": 1}]
-      },
-      "notes": "Judgement call: the paper states release as a finding but does not name a mechanism for S. aureus (for E. coli it says 'release is energy-independent and follows the concentration gradient, suggesting a diffusion-like mechanism'). RHEA:28458 is the passive-transport record for biotin and adds nothing beyond biotin; 'unverified' is the alternative reading. It is a step of the pathway only if release counts as part of 'biosynthesis and transport'; Fig. 1 itself shows no release arrow in the text we have."
+      "stated": {"in": ["biotin"], "out": ["biotin"], "enzymes": [], "transporters": [], "place": "cell -> environment", "reversible": null, "stoichiometry": {}},
+      "complete": {"source": "RHEA:28458", "ec": null, "equation": "biotin(in) = biotin(out)", "in": [{"name": "biotin(in)", "chebi": "CHEBI:57586", "n": 1}], "out": [{"name": "biotin(out)", "chebi": "CHEBI:57586", "n": 1}], "mechanism_assumed": true},
+      "notes": "Judgement call: the paper states release as a finding but does not name a mechanism for S. aureus (for E. coli it says 'release is energy-independent and follows the concentration gradient, suggesting a diffusion-like mechanism'). RHEA:28458 is the passive-transport record for biotin and adds nothing beyond biotin; 'unverified' is the alternative reading. It is a step of the pathway only if release counts as part of 'biosynthesis and transport'; Fig. 1 itself shows no release arrow in the text we have. Fix round 1: `complete.mechanism_assumed` is true, i.e. the passive-uniport mechanism of RHEA:28458 is an assumption of this reference, not a statement of the paper (for S. aureus the paper calls the release 'metabolic overflow' or loss and gives no mechanism; 'diffusion-like' is said only for E. coli)."
     }
   ],
   "regulation": [
-    {"regulator": "BirA", "target": "endogenous biotin biosynthesis (bioDABFWX operon)", "effect": "repression (transcriptional) in the presence of biotin", "quote": "endogenous biosynthesis is controlled by BirA and transcriptionally repressed in the presence of biotin"},
-    {"regulator": "biotin", "target": "endogenous biotin biosynthesis (bioDABFWX operon)", "effect": "repression (transcriptional); acts through BirA", "quote": "endogenous biosynthesis is controlled by BirA and transcriptionally repressed in the presence of biotin"}
+    {"regulator": "BirA", "target": "endogenous biotin biosynthesis", "target_step": ["S1", "S2", "S3", "S4", "S5"], "effect": "control", "quote": "endogenous biosynthesis is controlled by BirA and transcriptionally repressed in the presence of biotin", "note": "The text says 'controlled by BirA'; it gives no direction for BirA and names no operon, so none is entered. Steps S1 to S5 are the endogenous biosynthesis."},
+    {"regulator": "biotin", "target": "endogenous biotin biosynthesis", "target_step": ["S1", "S2", "S3", "S4", "S5"], "effect": "repression", "quote": "endogenous biosynthesis is controlled by BirA and transcriptionally repressed in the presence of biotin", "note": "Transcriptional repression in the presence of biotin; the paper does not say the repression acts through BirA."}
   ],
   "mentioned_not_placed": [
     {"name": "BioX", "why": "'may act as an acyl carrier protein involved in the synthesis of pimeloyl-CoA'; no separate step, hedged", "quote": "BioX may also act as an acyl carrier protein involved in the synthesis of pimeloyl-CoA"},
     {"name": "YigM/BioP", "why": "biotin importer of E. coli and other Gammaproteobacteria; the paper says S. aureus imports via BioY", "quote": "Escherichia coli and S. aureus are known to be prototrophic but also to import biotin from the environment via YigM/BioP and BioY, respectively"},
-    {"name": "ECF transporter T component and A component (ATPases)", "why": "named as the other modules of the ECF transporter that contains BioY; no step assigned to them", "quote": "The bioY gene, usually occurs in an operon with the genes encoding the transmembrane protein (T component), and the homo- or hetero-oligomeric ATPases (A component)"},
-    {"name": "BioC, BioH, BioZ, BioI", "why": "alternative pimeloyl-moiety routes of other organisms; not part of the S. aureus pathway", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI"},
-    {"name": "acetyl-coA carboxylase (Acc)", "why": "biotin-dependent enzyme (use of biotin, not its synthesis or transport); no step assigned", "quote": "we identified the acetyl-coA carboxylase (Acc) as the major driver of this phenotype"},
-    {"name": "pyruvate carboxylase (Pyc)", "why": "second biotin-dependent enzyme; its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"}
+    {"name": "ECF transporter T component", "why": "named as a module of the ECF transporter that contains BioY; no step assigned to it", "quote": "The bioY gene, usually occurs in an operon with the genes encoding the transmembrane protein (T component), and the homo- or hetero-oligomeric ATPases (A component)"},
+    {"name": "ECF transporter A component", "why": "the ATPase module of the ECF transporter that contains BioY; no step assigned to it", "quote": "The bioY gene, usually occurs in an operon with the genes encoding the transmembrane protein (T component), and the homo- or hetero-oligomeric ATPases (A component)"},
+    {"name": "BioC", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
+    {"name": "BioH", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
+    {"name": "BioZ", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
+    {"name": "BioI", "why": "alternative way of providing the pimeloyl moiety in other organisms; the paper puts S. aureus on the BioW route (S1)", "quote": "Depending on the organism, the pimeloyl moiety is provided by different pathways, needing different additional proteins BioW and BioI [ 25–27 ] or BioC and BioH [ 28–30 ] or BioZ [ 31 ]"},
+    {"name": "acetyl-CoA carboxylase", "why": "biotin-dependent enzyme (use of biotin, not its synthesis or transport); the paper abbreviates it Acc; no step assigned", "quote": "we identified the acetyl-coA carboxylase (Acc) as the major driver of this phenotype"},
+    {"name": "pyruvate carboxylase", "why": "second biotin-dependent enzyme (Pyc); its reaction (pyruvate to oxaloacetate) belongs to central metabolism, not to biotin biosynthesis or transport", "quote": "Pyruvate carboxylase (Pyc), the second biotin-dependent enzyme of S. aureus catalyzes the carboxylation of pyruvate to gain oxaloacetate"}
   ],
-  "not_stated": [
-    "the substrate of BioF, BioD and BioB as an explicit 'X to Y' statement (only implied by sentence order, Fig. 1 text is not available)",
-    "ATP or alanine or CO2 for any biosynthetic step (the paper names none; every participant beyond the main substrate and product comes from the Rhea record)",
-    "the compartment of the biosynthetic steps (cytoplasm is implied by the organism, never written)",
-    "the mechanism of biotin release by S. aureus",
-    "the stoichiometry or nucleotide use of the BioY ECF import",
-    "reversibility of any step"
-  ],
-  "must_not_appear": ["glycogen"],
+  "not_stated": ["the substrate of BioF, BioD and BioB as an explicit 'X to Y' statement (only implied by sentence order, Fig. 1 text is not available)", "ATP or alanine or CO2 for any biosynthetic step (the paper names none; every participant beyond the main substrate and product comes from the Rhea record)", "the compartment of the biosynthetic steps (cytoplasm is implied by the organism, never written)", "the mechanism of biotin release by S. aureus", "the stoichiometry or nucleotide use of the BioY ECF import", "reversibility of any step"],
+  "must_not_appear": [],
+  "non_molecules": ["acetyl-CoA carboxylase", "BioC", "BioH", "BioI", "BioX", "BioZ", "BirA", "ECF transporter A component", "ECF transporter T component", "endogenous biotin biosynthesis", "pyruvate carboxylase", "YigM/BioP"],
+  "notes": "Strain USA300 (Fig. 1 legend: 'Schematic diagram of biotin biosynthesis and transport in S. aureus USA300'). Convention in this file: name and place fields hold only a name or a place; qualifiers live in notes.",
   "text_limit": "The source text we have is cut inside the legend of Fig. 2G ('( P 0.2 after 30 h was regarded as growth'): the part of the Results between Fig. 2G and Fig. 4 (including Suppl. data on biotin uptake and operon regulation) is missing. Anything stated only there could not be read."
 }

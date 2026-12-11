@@ -1,33 +1,32 @@
-biotin       steps            steps= 7 specific= 6 generic= 0 none= 1   (quotes checked in file: 22)
-irinotecan   steps            steps= 9 specific= 1 generic= 5 none= 3   (quotes checked in file: 39)
-urea_cycle   steps            steps= 7 specific= 6 generic= 0 none= 1   (quotes checked in file: 61)
-urea_cycle   secondary_steps  steps= 8 specific= 8 generic= 0 none= 0   (quotes checked in file: 61)
-artemisinin  steps            steps=11 specific= 9 generic= 0 none= 2   (quotes checked in file: 33)
+biotin       steps= 7 specific= 6 generic= 0 none= 1   regulation= 2 mentioned=10 molecules=24   (quotes checked in file: 33)
+irinotecan   steps= 8 specific= 1 generic= 3 none= 4   regulation= 5 mentioned=12 molecules=18   (quotes checked in file: 52)
+urea_cycle   steps=18 specific=16 generic= 0 none= 2   regulation=46 mentioned= 7 molecules=50   (quotes checked in file: 120)
+artemisinin  steps=10 specific= 7 generic= 0 none= 3   regulation= 0 mentioned= 7 molecules=22   (quotes checked in file: 41)
 
-PASS: all quotes occur verbatim in the paper text; every complete.source is a retrieved Rhea record (equation, ChEBI ids and coefficients match the saved raw response) or 'unverified' with notes
+PASS: format keys, plain names, regulation links, molecule coverage and from_rhea_only hold; every quote occurs verbatim in the paper text; every complete.source is a retrieved Rhea record (equation, ChEBI ids, sides and coefficients match the saved raw response) or 'unverified' with notes
 
 ================ CLEANUP REPORT ================
 report schema version   : 1
 wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
 wrapper path (executed) : C:\t\oq\OQ-00b\docs\pwml_recovery_sprint\evidence\bounded_run.py
-wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=False]
-label                   : oq00b-check
+wrapper vs HEAD         : clean  @ 99e07563c25bcb815eba2b4cd97d73e723607e5d  [git, worktree dirty=True]
+label                   : oq00b-r1-check
 command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I docs/output_quality/evidence/OQ-00b/check_reference.py
 cwd                     : C:\t\oq\OQ-00b
-root PID / process group: 237844 / None
+root PID / process group: 626692 / None
 isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
 timeout                 : 120 s
-duration                : 0.22 s
+duration                : 0.39 s
 exit reason             : completed
 exit code (real)        : 0
 returned code           : 0
-descendants observed    : 1  246408:python.exe
-descendants terminated  : 1  246408
+descendants observed    : 1  644040:python.exe
+descendants terminated  : 1  644040
 graceful attempted      : False
 forced                  : False
 FINAL SURVIVING COUNT   : 0
 cleanup                 : success
-json report             : C:/t/vis-runs/logs/oq/oq00b-check.json
+json report             : C:/t/vis-runs/logs/oq/oq00b-r1-check.json
 json report written     : True
 pre-existing (reported, NEVER killed): 8
 ================================================
