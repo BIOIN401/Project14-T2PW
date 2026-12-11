@@ -1734,7 +1734,7 @@ class _Consol:
 
     def by_enzyme_record(self, X: _V, vs: List[_V]) -> Optional[Tuple[Optional[_V], str, str, bool]]:
         """5b: X's enzyme has a Rhea record (asked as the anchoring asks it: from the cache, or the fetcher) with X's substrate and product on one
-        side. A step Y with that enzyme that fits the record is the correct copy (its own anchor may be missing: a step no quote backs)."""
+        side. A step Y with that enzyme that fits the record, or states X's substrate and product on one side itself, is the correct copy (its own anchor may be missing: a step no quote backs)."""
         for a in X.rx.get("enzymes") or []:
             for acc in _enzyme_ids(self.payload, {"enzymes": [a]})[0][:2]:
                 for cand in self.run.search(f"uniprot:{acc}") or []:
@@ -1748,7 +1748,10 @@ class _Consol:
                         if Y is X or id(Y.rx) in self.drop or not self.places.compatible(Y.place, X.place) or not (self.actor_names(a) & {n for b in Y.rx.get("enzymes") or [] for n in self.actor_names(b)}):
                             continue
                         fit, _ = _fit(self.run, [self.run.mol(n) for n in Y.ins], [self.run.mol(n) for n in Y.outs], cand)
-                        if fit is not None and (best is None or Y.place == X.place):
+                        # Y fits the record, or Y itself states X's substrate and product on one side as the record does (a substrate
+                        # ChEBI cannot place on the record, as the urea run's "argininosuccinic acid", must not hide the correct copy)
+                        agrees = fit is not None or self.covers(Y.outs, X.mi + X.mo) or self.covers(Y.ins, X.mi + X.mo)
+                        if agrees and (best is None or Y.place == X.place):
                             best = (Y, cand["rhea_id"], "enzyme_record", Y.place == X.place)
                     return best or (None, cand["rhea_id"], "enzyme_record", False)
         return None

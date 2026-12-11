@@ -388,6 +388,66 @@ def test_item5_a_step_that_fits_the_anchor_is_never_a_variant():
 
 # ---- item 7: transports -------------------------------------------------------------------------------------------------------------
 
+# item 5b: the enzyme's own Rhea record (no anchor on any step). Answers: tests/data/oq40/recorded.json (real ChEBI entries) plus ONE synthetic Rhea
+# answer for the made-up accession Q00001 ("heptanedioate = 6-carboxyhexanoyl-CoA + dethiobiotin": chemistry nonsense, the mechanism only).
+
+class _Fake:
+    refused = 0
+    circuit_open = False
+
+    def __init__(self):
+        from t2pw.clean_model.fill import sources as S
+        from t2pw.clean_model.fill.cache import request_key
+        from pathlib import Path
+        import json
+        part = lambda n, c: f'<span class="participant"><span class="stoichiometry"> </span><a data-molid="chebi:{c}">{n}</a><span class="location"> </span></span>'  # noqa: E731
+        html = part("heptanedioate", 36165) + " = " + part("6-carboxyhexanoyl-CoA", 57360) + " + " + part("dethiobiotin", 42280)
+        rec = {"count": 1, "results": [{"id": "99999", "equation": "heptanedioate = 6-carboxyhexanoyl-CoA + dethiobiotin", "status": "approved", "htmlequation": html,
+                                        "comment": "", "balanced": True, "transport": False}]}
+        data = json.loads((Path(__file__).parent / "data" / "oq40" / "recorded.json").read_text(encoding="utf-8"))
+        self.map = {request_key("json", e["url"], e["params"] or None): e["value"] for e in data}
+        self.map[request_key("json", S.RHEA, {"query": "uniprot:Q00001", "format": "json"})] = rec
+
+    def get_json(self, url, params=None):
+        from t2pw.clean_model.fill.cache import request_key
+        from t2pw.clean_model.fill.http import FetchError
+        k = request_key("json", url, params)
+        if k not in self.map:
+            raise FetchError(f"not recorded: {url} {params}")
+        return copy.deepcopy(self.map[k])
+
+    get_text = get_json
+
+
+def enzyme_record_payload(substrate="pimelic acid"):
+    cs = [cmp_("pimelic acid", "30531", "Pimelate"), cmp_("pimeloyl-CoA", "15504", "6-Carboxyhexanoyl-CoA"), cmp_("dethiobiotin", "42280"), cmp_("mystery acid")]
+    x = rxn("pimeloyl-CoA to dethiobiotin (variant)", ["pimeloyl-CoA"], ["dethiobiotin"], ["ENZX"], ev="ENZX converts pimeloyl-CoA into dethiobiotin")
+    y = rxn("ENZX splits the substrate", [substrate], ["pimeloyl-CoA", "dethiobiotin"], ["ENZX"], ev="ENZX splits the substrate into pimeloyl-CoA and dethiobiotin")
+    return payload([x, y], compounds=cs, proteins=[{"name": "ENZX", "uniprot": "Q00001", "mapped_ids": {"uniprot": "Q00001"}}])
+
+
+def test_item5b_a_variant_that_contradicts_its_enzymes_own_rhea_record_is_removed_when_a_correct_copy_stands(monkeypatch):
+    monkeypatch.setenv(R.SWITCH, "1")
+    for substrate in ("pimelic acid", "mystery acid"):  # the second: a substrate ChEBI cannot place on the record; the copy still states both mains on one side
+        p = enzyme_record_payload(substrate)
+        before = copy.deepcopy(p)
+        rep = R.consolidate_reactions(p, ctx(fetcher=_Fake()))
+        assert names(p) == ["ENZX splits the substrate"], (substrate, rep.get("removed"), rep.get("flagged"))
+        e = rep["removed"][0]
+        assert (e["item"], e["reason"], e["basis"], e["rhea_id"], e["correct_copy"]) == (5, "contradicts_enzyme_anchor", "enzyme_record", "RHEA:99999", "ENZX splits the substrate")
+        accounted(before, p, rep)
+
+
+def test_item5b_without_a_correct_copy_the_variant_stays_flagged(monkeypatch):
+    monkeypatch.setenv(R.SWITCH, "1")
+    p = enzyme_record_payload()
+    del p["processes"]["reactions"][1]
+    p["reaction_order"].pop()
+    rep = R.consolidate_reactions(p, ctx(fetcher=_Fake()))
+    assert len(p["processes"]["reactions"]) == 1 and not rep["removed"]
+    assert p["processes"]["reactions"][0]["flags"][0]["flag"] == "contradicts_enzyme_record" and rep["flagged"][0]["rhea_id"] == "RHEA:99999"
+
+
 def tr(name, cargo="MolA", frm="cytosol state", to="matrix state", transporters=(), ev=None):
     return {"name": name, "cargo": cargo, "from_biological_state": frm, "to_biological_state": to, "transporters": [{"entity": t} for t in transporters],
             "elements_with_states": [{"element": cargo, "side": "left", "biological_state": frm}, {"element": cargo, "side": "right", "biological_state": to}],
