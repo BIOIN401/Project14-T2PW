@@ -443,6 +443,7 @@ def test_the_anchoring_that_runs_again_after_a_change_is_in_the_report(monkeypat
     monkeypatch.setenv(R.SWITCH, "1")
     rep = R.consolidate_reactions(enzyme_record_payload(), ctx(fetcher=_Fake()))
     assert rep["rounds"] >= 2 and rep["anchoring_rounds"] and all("participants_added" in r for r in rep["anchoring_rounds"])
+    monkeypatch.delenv(R.SWITCH)
     rep = R.consolidate_reactions(two_anchored(), ctx())  # anchoring off: nothing to run again, no entry
     assert "anchoring_rounds" not in rep
 
