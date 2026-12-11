@@ -1165,6 +1165,12 @@ CONSOLIDATION_SWITCH = "T2PW_CONSOLIDATION"   # OFF in code (PLAN 9: it changes 
 CONSOLIDATION_FIELD = "final_payload_consolidation"
 MERGED_REASON = "duplicate_locked_reaction"   # the reason ``final_payload_merge`` gives a duplicate folded into a kept row (KI-014: listed, not counted)
 _REVERSIBLE_WORDS = re.compile(r"reversib|bidirection|bi-direction|both directions|both ways|interconver|inter-conver|<\s*[-=]+\s*>|<=>|⇌|⇄|↔|⇋", re.I)
+# "irreversible", "non-reversible", "not reversible" contain the word and say the opposite: they are taken out before the words are looked for
+_NOT_REVERSIBLE = re.compile(r"\b(?:irreversib|non[\s\-]?reversib|un[\s\-]?reversib|(?:not|never|cannot be|is no|no)\s+(?:\w+\s+)?reversib)\w*", re.I)
+
+
+def _says_reversible(text: Any) -> bool:
+    return bool(_REVERSIBLE_WORDS.search(_NOT_REVERSIBLE.sub(" ", str(text or ""))))
 
 
 _SLASH = re.compile(r"\b([A-Za-z][A-Za-z0-9\-]*?)(\d+)\s*/\s*(\d+)\b")
@@ -1265,8 +1271,9 @@ class _V:
         self.mi = [n for n in self.ins if not c.cur(n)]
         self.mo = [n for n in self.outs if not c.cur(n)]
         self.anchor = (comp.get("rhea_id"), comp.get("orientation"), comp.get("source")) if comp.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC) else None
+        self.paper_only = len(comp.get("paper_only") or [])  # stated participants its record lacks (the "ADP + AMP" copy has one)
         self.quotes = _quotes(rx)
-        self.enz = [c.M._actor_name(a) for a in _as_list(rx.get("enzymes"))]
+        self.enz =[c.M._actor_name(a) for a in _as_list(rx.get("enzymes"))]
         self.enz_keys = {_nk(n) for n in self.enz if n}
         d = c.M_direction(rx.get("direction"))
         # reversibility the step itself states: True ("<>" or reversible), False (reversible: false), None (nothing). Two copies of one step
@@ -1466,9 +1473,10 @@ class _Consol:
                 self.merge_group(cl, why, 1 if any(why.get(v.i) == "anchor" for v in cl) else 2)
 
     def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False) -> _V:
-        """Write the steps ``cl`` once. The kept one: anchored first, then a quote that backs its direction, then the most actors, then a
+        """Write the steps ``cl`` once. The kept one: anchored first, the one whose record lacks the fewest stated participants (item 6: the
+        copy with the stray "AMP" must not be the one that keeps it), then a quote that backs its direction, then the most actors, then a
         locked one, then the first. ``opposite``: the other steps are written the other way round (a reversible step from two directions)."""
-        kept = min(cl, key=lambda v: (not v.anchor, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
+        kept = min(cl, key=lambda v: (not v.anchor, v.paper_only, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
                                       not self.M._lock(v.rx), v.i))
         rx = kept.rx
         _keep_paper_label(rx)
@@ -1504,6 +1512,7 @@ class _Consol:
             stage="normalization", origin="paper_stated", support="derived", paper_explicit="explicit",
             reason=f"{len(cl)} stated copies of one step written once (OQ-41 consolidation): " + "; ".join(group_names)[:300],
             review_required=False, sources=(LIN.LineageSource(source_id="paper", source_type="paper", locator="evidence quotes of the copies"),)))
+        self.strip_own_paper_only(kept, cl)
         self.enzymes_of_merged(kept, cl)
         if not opposite and any(v.rev for v in cl) and not kept.rev:  # a copy states it reversible: the one step states it
             rx["reversible"], rx["direction"] = True, "<>"
@@ -1538,6 +1547,31 @@ class _Consol:
                 rx.setdefault(into, []).append(n)
                 have.append(n)
 
+    def strip_own_paper_only(self, kept: _V, cl: List[_V]) -> None:
+        """Item 6 for the KEPT copy: a participant it states that its record lacks (``completion.paper_only``) and no other merged copy states
+        goes to ``flags`` like any other copy's. The outputs / inputs list loses it and the slots behind it move up, so ``completion`` stays true."""
+        rx = kept.rx
+        comp = rx.get("completion") if isinstance(rx.get("completion"), dict) else None
+        if not (kept.anchor and comp and len(cl) > 1):
+            return
+        for po in list(comp.get("paper_only") or []):
+            side = po.get("side")
+            lst = rx.get("inputs" if side == "input" else "outputs")
+            k = po.get("slot")
+            if not (isinstance(lst, list) and isinstance(k, int) and 0 <= k < len(lst) and isinstance(lst[k], str)):
+                continue
+            n = lst[k]
+            if any(self.same(n, m) for o in cl if o is not kept for m in o.ins + o.outs):
+                continue
+            del lst[k]
+            for e in list(comp.get("participants") or []) + list(comp.get("paper_only") or []):
+                if isinstance(e, dict) and e.get("side") == side and isinstance(e.get("slot"), int) and e["slot"] > k:
+                    e["slot"] -= 1
+            comp["paper_only"].remove(po)
+            fl = {"flag": "participant_not_in_anchor", "side": side, "name": n, "from_copy": kept.name, "rhea_id": kept.anchor[0], "quote": (kept.quotes or [""])[0][:300]}
+            _flag(rx, fl, self.changes)
+            self.participants_flagged.append({"reaction": rx.get("name"), **{k2: fl[k2] for k2 in ("side", "name", "from_copy", "rhea_id")}})
+
     def enzymes_of_merged(self, kept: _V, cl: List[_V]) -> None:
         """Item 3. On a merged step: an enzyme stays only if one copy's own quote names it; enzymes of one class (the same EC to the third level,
         or none) are marked as alternatives; an enzyme whose EC differs from the anchor's goes to ``flags``."""
@@ -1560,12 +1594,13 @@ class _Consol:
             wrong = []
         out = [a for a in named if a not in wrong]
         for a in wrong:
+            # the whole actor row goes with the flag: taking it off the step must not lose its evidence, role or confidence
             _flag(rx, {"flag": "enzyme_mismatch", "enzyme": self.M._actor_name(a), "enzyme_ec": ec_of[id(a)][0], "anchor_ec": anchor_ec,
-                       "rhea_id": comp.get("rhea_id")}, self.changes)
+                       "rhea_id": comp.get("rhea_id"), "actor": copy.deepcopy(a)}, self.changes)
             self.enzymes["mismatch"].append({"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "enzyme_ec": ec_of[id(a)][0], "anchor_ec": anchor_ec})
         for a in acts:
             if a not in named:
-                _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a)}, self.changes)
+                _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a), "actor": copy.deepcopy(a)}, self.changes)
                 self.enzymes["dropped"].append({"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "why": "no merged copy's quote names it"})
         gone = {self.M._actor_key(a) for a in acts} - {self.M._actor_key(a) for a in out}
         rx["enzymes"] = [a for a in rx.get("enzymes") or [] if self.M._actor_key(a) not in gone]
@@ -1593,11 +1628,11 @@ class _Consol:
             if str(v.rx.get("direction") or "").strip() in ("<>", "<=>", "both", "reversible") or v.rx.get("reversible") is True:
                 return "the step's own direction field"
             for q in v.quotes:
-                if _REVERSIBLE_WORDS.search(q):
+                if _says_reversible(q):
                     return "evidence quote: " + q[:160]
         if self.paper:
             for sent in re.split(r"(?<=[.!?])\s+|\n+", self.paper):
-                if _REVERSIBLE_WORDS.search(sent):
+                if _says_reversible(sent):
                     t = " " + _toks(sent) + " "
                     ina = any(" " + _toks(m) + " " in t for m in a.mi)
                     outa = any(" " + _toks(m) + " " in t for m in a.mo)
@@ -1874,6 +1909,10 @@ class _Consol:
             for e in mg.get("reactions") or []:
                 if isinstance(e, dict) and isinstance(e.get("into"), str):
                     e["into"] = self.final_name(e["into"])
+            for key in ("deferred", "flagged"):  # the merge's notes on a step it left alone name that step as it is written now
+                for e in mg.get(key) or []:
+                    if isinstance(e, dict) and isinstance(e.get("reaction"), str):
+                        e["reaction"] = self.final_name(e["reaction"])
 
     # -- what survives because states have not merged ------------------------------------------------------------------------
     def pending(self) -> List[Dict[str, Any]]:
@@ -1918,7 +1957,8 @@ class _Consol:
 
 def consolidate_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The stage. Changes ``payload`` in place; returns the report. Never raises: a failure restores the payload. Idempotent: a payload
-    it has consolidated is returned unchanged (and without a record). Off with ``T2PW_CONSOLIDATION=0``."""
+    it has consolidated is returned unchanged (and without a record). OFF in code: it does nothing unless ``T2PW_CONSOLIDATION`` is 1 / true /
+    yes / on (the kit and the server environment set it; PLAN 9, section 10 of the OQ-41 RESULT)."""
     if not consolidation_enabled():
         return {"skipped": "switch_off", "switch": CONSOLIDATION_SWITCH}
     ctx = ctx if isinstance(ctx, dict) else {}

@@ -224,7 +224,8 @@ def test_item3_an_enzyme_no_copys_quote_names_is_taken_out_and_recorded():
     kept = p["processes"]["reactions"][0]
     assert [a["entity"] for a in kept["enzymes"]] == ["ENZ1"] and [a["entity"] for a in kept["modifiers"]] == ["ENZ1"]
     assert rep["enzymes"]["dropped"] == [{"reaction": kept["name"], "enzyme": "ENZ9", "why": "no merged copy's quote names it"}]
-    assert {"flag": "enzyme_not_named_in_evidence", "enzyme": "ENZ9"} in kept["flags"]
+    flag = next(f for f in kept["flags"] if f["flag"] == "enzyme_not_named_in_evidence")
+    assert flag["enzyme"] == "ENZ9" and flag["actor"] == {"entity": "ENZ9"}  # the whole actor row goes with the flag, nothing is lost
 
 
 def test_item3_an_enzyme_one_copys_quote_names_is_kept_even_if_the_other_copys_does_not():
@@ -260,7 +261,7 @@ def test_item3_an_enzyme_whose_ec_differs_from_the_anchors_goes_to_flags_with_bo
     rep = R.consolidate_reactions(p, ctx())
     kept = p["processes"]["reactions"][0]
     assert [a["entity"] for a in kept["enzymes"]] == ["OTC"] and [a["entity"] for a in kept["modifiers"]] == ["OTC"]
-    assert {"flag": "enzyme_mismatch", "enzyme": "CPS1", "enzyme_ec": "6.3.4.16", "anchor_ec": "2.1.3.3", "rhea_id": "RHEA:5"} in kept["flags"]
+    assert {"flag": "enzyme_mismatch", "enzyme": "CPS1", "enzyme_ec": "6.3.4.16", "anchor_ec": "2.1.3.3", "rhea_id": "RHEA:5", "actor": {"entity": "CPS1"}} in kept["flags"]
     assert rep["enzymes"]["mismatch"][0]["enzyme"] == "CPS1"
 
 
@@ -628,3 +629,85 @@ def test_works_with_no_anchor_at_all():
     rep = R.consolidate_reactions(p, ctx())
     assert (rep["reactions_before"], rep["reactions_after"], rep["transports_before"], rep["transports_after"]) == (2, 1, 2, 1)
     assert "completion" not in p["processes"]["reactions"][0]
+
+
+# ---- review round: holes found by reading the code against the brief -----------------------------------------------------------------------
+
+@pytest.mark.parametrize("ev", ["ENZ1 makes A from B irreversibly", "the conversion of B into A is irreversible", "B to A is not reversible",
+                                "non-reversible conversion of B to A"])
+def test_item8_a_quote_that_says_irreversible_is_not_a_reversibility_statement(ev):
+    """"irreversible" contains "reversib": the words must not read it as the opposite of what it says."""
+    p = both(ev_b=ev)
+    rep = R.consolidate_reactions(p, ctx())
+    assert names(p) == ["A to B", "B to A"] and not rep["merged"] and rep["flagged"][0]["flag"] == "stated_in_both_directions"
+
+
+def test_item8_a_paper_sentence_that_says_irreversible_is_no_proof_either():
+    p = both()
+    R.consolidate_reactions(p, ctx(paper_text="The conversion of MolA to MolB by ENZ1 is irreversible, and MolB is not converted back to MolA."))
+    assert len(p["processes"]["reactions"]) == 2
+
+
+def two_anchored_with_stray(stray_first=True):
+    """Two copies of one anchored step; the first (or the second) states "AMP", which its record lacks (``paper_only``)."""
+    def comp(stray):
+        c = anchor("RHEA:9", [("MolA", "1001"), ("ATP", "30616")], [("MolB", "1002"), ("ADP", "456216")], ec="1.1.1.1")
+        if stray:  # outputs are [MolB, AMP, ADP]: AMP sits in slot 1, ADP moved to slot 2
+            c["participants"][3]["slot"] = 2
+            c["paper_only"] = [{"side": "output", "name_at_anchoring": "AMP", "slot": 1}]
+        return c
+    dirty = rxn("A to B (AMP copy)", ["MolA", "ATP"], ["MolB", "AMP", "ADP"], ["ENZ1"], ev="ENZ1 gives B, AMP and ADP", completion=comp(True))
+    clean = rxn("A to B", ["MolA", "ATP"], ["MolB", "ADP"], ["ENZ1"], ev="ENZ1 gives B and ADP", completion=comp(False))
+    return payload([dirty, clean] if stray_first else [clean, dirty], proteins=[prot("ENZ1", "1.1.1.1")])
+
+
+@pytest.mark.parametrize("stray_first", [True, False])
+def test_item6_the_copy_with_the_stray_participant_is_never_the_one_that_keeps_it(stray_first):
+    p = two_anchored_with_stray(stray_first)
+    rep = R.consolidate_reactions(p, ctx())
+    kept = p["processes"]["reactions"][0]
+    assert kept["outputs"] == ["MolB", "ADP"] and kept["name"] in ("A to B", "A to B (AMP copy)")
+    assert [f["name"] for f in kept["flags"] if f["flag"] == "participant_not_in_anchor"] == ["AMP"] and rep["participants_flagged"][0]["name"] == "AMP"
+    assert kept["completion"]["paper_only"] == [] and [x["slot"] for x in kept["completion"]["participants"] if x["side"] == "output"] == [0, 1]
+
+
+def test_item6_the_kept_copys_own_stray_participant_goes_to_flags_and_the_slots_close_up():
+    """Only the anchored copy has the record (the clean copy is not anchored), so the anchored copy with the stray "AMP" is the kept one."""
+    dirty = two_anchored_with_stray()["processes"]["reactions"][0]
+    clean = rxn("A to B", ["MolA", "ATP"], ["MolB", "ADP"], ["ENZ1"], ev="ENZ1 gives B and ADP")
+    p = payload([dirty, clean], proteins=[prot("ENZ1", "1.1.1.1")])
+    before = copy.deepcopy(p)
+    rep = R.consolidate_reactions(p, ctx())
+    kept = p["processes"]["reactions"][0]
+    assert kept["name"].startswith("A to B") and kept["outputs"] == ["MolB", "ADP"]
+    assert kept["flags"][0]["flag"] == "participant_not_in_anchor" and kept["flags"][0]["name"] == "AMP" and kept["flags"][0]["from_copy"] == "A to B (AMP copy)"
+    assert kept["completion"]["paper_only"] == [] and [x["slot"] for x in kept["completion"]["participants"] if x["side"] == "output"] == [0, 1]
+    accounted(before, p, rep)
+    once = copy.deepcopy(p)
+    R.consolidate_reactions(p, ctx())
+    assert p == once
+
+
+def test_item6_a_stray_participant_that_another_copy_also_states_is_kept():
+    dirty = two_anchored_with_stray()["processes"]["reactions"][0]
+    other = rxn("A to B again", ["MolA", "ATP"], ["MolB", "AMP"], ["ENZ1"], ev="ENZ1 gives B and AMP")
+    p = payload([dirty, other], proteins=[prot("ENZ1", "1.1.1.1")])
+    R.consolidate_reactions(p, ctx())
+    kept = p["processes"]["reactions"][0]
+    assert kept["outputs"] == ["MolB", "AMP", "ADP"] and not kept.get("flags") and kept["completion"]["paper_only"]
+
+
+def test_a_single_anchored_copy_keeps_its_stray_participant_nothing_was_merged():
+    p = payload([two_anchored_with_stray()["processes"]["reactions"][0]], proteins=[prot("ENZ1", "1.1.1.1")])
+    before = copy.deepcopy(p)
+    R.consolidate_reactions(p, ctx())
+    assert p == before
+
+
+def test_the_notes_of_the_existing_merge_follow_a_renamed_step():
+    p = two_anchored()
+    p["final_payload_merge"] = {"deferred": [{"kind": "reaction", "reaction": "A to B", "row": 0, "reason": "empty_side"}],
+                                "flagged": [{"reaction": "A to B", "row": 0, "reason": "same_step_with_and_without_enzyme"}]}
+    R.consolidate_reactions(p, ctx())
+    kept = p["processes"]["reactions"][0]["name"]
+    assert p["final_payload_merge"]["deferred"][0]["reaction"] == kept and p["final_payload_merge"]["flagged"][0]["reaction"] == kept
