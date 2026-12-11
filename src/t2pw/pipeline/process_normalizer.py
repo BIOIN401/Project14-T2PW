@@ -682,7 +682,51 @@ def _remove_entity(rows: List[Dict[str, Any]], name: str) -> bool:
     return len(rows) != before
 
 
+#: OQ-16: the only ``mapping_meta`` keys a fold carries over from the folded-in row (its refusal record).
+_REFUSAL_RECORD_KEYS = ("full_name", "identity_admission")
+
+
+def _carry_refusal_record(primary_row: Dict[str, Any], meta: Dict[str, Any], extra_meta: Dict[str, Any]) -> None:
+    """OQ-16: add the folded-in row's refusal record to ``meta`` (the merged ``mapping_meta``, mutated).
+
+    ``rejected_mapped_ids`` is merged (primary's entries win a key clash); ``full_name`` and
+    ``identity_admission`` are carried whole when the primary has none. Nothing else of ``extra_meta`` crosses.
+    One narrowing: a refused entry whose value the primary row itself ships as an id (top level,
+    ``mapping_meta`` scalar or ``mapped_ids``; compared by namespace and normalized value) is NOT carried,
+    because the primary earned that id by its own name. The carried record is then partial in that case.
+    """
+    from t2pw.pwml.compound_resolution import _id_namespace, _refused_value  # lazy: avoids an import cycle
+
+    def _scalar(value: Any) -> bool:
+        return isinstance(value, (str, int, float)) and not isinstance(value, bool) and bool(_refused_value(value))
+
+    shipped = {
+        (_id_namespace(key), _refused_value(value))
+        for source in (primary_row, meta, primary_row.get("mapped_ids"))
+        if isinstance(source, dict)
+        for key, value in source.items()
+        if _scalar(value)
+    }
+    carried = {
+        key: deepcopy(value)
+        for key, value in (extra_meta.get("rejected_mapped_ids") or {}).items()
+        if not (_scalar(value) and (_id_namespace(key), _refused_value(value)) in shipped)
+    } if isinstance(extra_meta.get("rejected_mapped_ids"), dict) else {}
+    if carried:
+        own = meta.get("rejected_mapped_ids")
+        meta["rejected_mapped_ids"] = {**carried, **(own if isinstance(own, dict) else {})}
+    for key in _REFUSAL_RECORD_KEYS:
+        if meta.get(key) in (None, "", [], {}) and extra_meta.get(key) not in (None, "", [], {}):
+            meta[key] = deepcopy(extra_meta[key])
+
+
 def _merge_dicts_keep_existing(primary: Dict[str, Any], extra: Dict[str, Any]) -> Dict[str, Any]:
+    """Fold ``extra`` into a copy of ``primary``; the primary's values win.
+
+    OQ-16: when both rows carry a non-empty ``mapping_meta`` dict, the primary's stays and only the refusal
+    record of ``extra`` (see :func:`_carry_refusal_record`) is added, so the result does not depend on row order.
+    """
+
     def _is_blank(value: Any) -> bool:
         if value is None:
             return True
@@ -707,6 +751,9 @@ def _merge_dicts_keep_existing(primary: Dict[str, Any], extra: Dict[str, Any]) -
                 out[key] = deepcopy(value)
             elif isinstance(current, str) and isinstance(value, str) and len(value.strip()) > len(current.strip()):
                 out[key] = value
+            continue
+        if key == "mapping_meta" and isinstance(out.get(key), dict) and out[key] and isinstance(value, dict):
+            _carry_refusal_record(out, out[key], value)
             continue
         if key == "mapped_ids" and isinstance(out.get(key), dict) and isinstance(value, dict):
             merged = dict(value)
