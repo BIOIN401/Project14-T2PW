@@ -1,0 +1,42 @@
+artemisinin reactions 12 transports 0 transporter refs 0 {('reaction-enzyme', 'extracted'): 13, ('reaction-enzyme', 'inferred'): 2}
+    inferred_enzymes [('AaDHAADH(P26L)-catalyzed conversion of AA to DHAA', 'AaDHAADH'), ('ADH1-catalyzed oxidation of AOH to AO', 'CYP71AV1 complex')]
+    inferred modifier AaDHAADH(P26L)-catalyzed conversion of AA to DHAA -> AaDHAADH | attrs {'label': 'inferred'}
+    inferred modifier ADH1-catalyzed oxidation of AOH to AO -> CYP71AV1 | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 13, ('SBO:0000013', 'inferred', '', ''): 2}
+   transporters in the SBML: []
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 0 annotation-only: []
+biotin reactions 9 transports 4 transporter refs 0 {('reaction-enzyme', 'extracted'): 9}
+    inferred modifier pimelic acid to pimeloyl-CoA (BioW) -> BioX | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 9, ('SBO:0000013', 'inferred', '', ''): 1, ('SBO:0000019', 'unknown', 'transporter', ''): 4}
+   transporters in the SBML: ['BioY']
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 1 annotation-only: [('BirA', 'bioDABFWX operon', 'the target is the catalyst of no written reaction')]
+irinotecan reactions 8 transports 6 transporter refs 0 {('reaction-enzyme', 'extracted'): 12, ('reaction-enzyme', 'inferred'): 1}
+    inferred_enzymes [('CYP3A5-mediated oxidation of irinotecan to APC', 'Cytochrome P450 3A4')]
+    inferred modifier CYP3A5-mediated oxidation of irinotecan to APC -> Cytochrome P450 3A4 | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 12, ('SBO:0000020', 'paper', '', 'regulator'): 14, ('SBO:0000013', 'inferred', '', ''): 1}
+   transporters in the SBML: []
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 8 annotation-only: []
+urea_cycle reactions 25 transports 2 transporter refs 0 {('reaction-enzyme', 'extracted'): 18, ('reaction-enzyme', 'inferred'): 8}
+    inferred_enzymes [('ARG1 reaction', 'ARG2 complex'), ('OTC reaction', 'Carbamoyl-phosphate synthase [ammonia], mitochondrial'), ('ODC1 reaction', 'Ornithine decarboxylase'), ('glutamine synthetase reaction', 'glutamine synthetase'), ('iNOS reaction', 'iNOS complex'), ('soluble guanylate cyclase reaction', 'soluble guanylate cyclase'), ('glutamate dehydrogenase 2 reaction', 'glutamate dehydrogenase 2 complex'), ('eNOS reaction (hepatocyte cytosol)', 'eNOS complex')]
+    inferred modifier ARG1 reaction -> ARG2 | attrs {'label': 'inferred'}
+    inferred modifier CPS1 reaction -> SIRT5 | attrs {'label': 'inferred'}
+    inferred modifier OTC reaction -> Carbamoyl-phosphate synthase [ammonia], mitochondrial | attrs {'label': 'inferred'}
+    inferred modifier ARG1 reaction -> galectin-12 | attrs {'label': 'inferred'}
+    inferred modifier ODC1 reaction -> Ornithine decarboxylase | attrs {'label': 'inferred'}
+    inferred modifier glutamine synthetase reaction -> glutamine synthetase | attrs {'label': 'inferred'}
+    inferred modifier iNOS reaction -> iNOS | attrs {'label': 'inferred'}
+    inferred modifier soluble guanylate cyclase reaction -> soluble guanylate cyclase | attrs {'label': 'inferred'}
+    inferred modifier glutamate dehydrogenase 2 reaction -> glutamate dehydrogenase 2 | attrs {'label': 'inferred'}
+    inferred modifier eNOS reaction (hepatocyte cytosol) -> eNOS | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 18, ('SBO:0000459', 'paper', '', 'regulator'): 3, ('SBO:0000013', 'inferred', '', ''): 8, ('SBO:0000459', 'inferred', '', ''): 1, ('SBO:0000459', 'inferred', '', 'regulator'): 1, ('SBO:0000020', 'inferred', '', ''): 1}
+   transporters in the SBML: []
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 2 annotation-only: [('N-Acetyl-L-glutamic acid', 'CPS1', 'the link has no sign (neither activation nor inhibition)')]
+

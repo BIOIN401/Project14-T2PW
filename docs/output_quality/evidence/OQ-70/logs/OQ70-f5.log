@@ -1,0 +1,95 @@
+T2PW: C:\t\oq\OQ-70\src\t2pw\__init__.py
+.................................................s...................... [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+.F.........F............................................................ [ 69%]
+........................................................................ [ 83%]
+........................................................................ [ 97%]
+..............                                                           [100%]
+================================== FAILURES ===================================
+_______ test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc _______
+
+run_transport = ({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export ......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc(run_transport):
+        outs, ir = run_transport
+>       assert "sbgn_regulatory_arc_missing" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+E       assert 'sbgn_regulatory_arc_missing' not in {'catalyst_mismatch:pwml_vs_sbgn', 'sbgn_regulatory_arc_missing'}
+E        +  where {'catalyst_mismatch:pwml_vs_sbgn', 'sbgn_regulatory_arc_missing'} = classes({'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...})
+E        +    where {'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...} = <function cross_format at 0x0000018456279BC0>({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export o...        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n'}, pwml_ir={'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'mitochondrial matrix state', 'species_key': 'sp... ...}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+E        +      where <function cross_format at 0x0000018456279BC0> = consistency.cross_format
+
+tests\test_vision_checks.py:75: AssertionError
+________________ test_missing_entity_in_one_format_is_flagged _________________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_missing_entity_in_one_format_is_flagged(run):
+        _, outs, ir = run
+        sbml = outs["sbml"].decode("utf-8")
+        # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
+        # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
+>       hid = re.search(r'<species id="([^"]+)" name="heme"', sbml).group(1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'group'
+
+tests\test_vision_checks.py:178: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_vision_checks.py::test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc
+FAILED tests/test_vision_checks.py::test_missing_entity_in_one_format_is_flagged
+2 failed, 515 passed, 1 skipped in 44.76s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f5-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f5.pin.json -q --basetemp=C:/t/bt/OQ70-f5 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : c:\t\oq\int
+root PID / process group: 234348 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 46.58 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 4  233956:python.exe, 233060:git.exe, 238488:python.exe, 239368:python.exe
+descendants terminated  : 4  233060, 233956, 238488, 239368
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f5-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f5
+command                 : env PYTHONPATH=C:/t/oq/OQ-70/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-f5-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-f5-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f5.pin.json -q --basetemp=C:/t/bt/OQ70-f5 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : c:\t\oq\int
+root PID / process group: 232536 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 47.18 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 9  213220:python.exe, 235780:python.exe, 236516:git.exe, 235896:git.exe, 233956:python.exe, 234348:python.exe, 233060:git.exe, 238488:python.exe, 239368:python.exe
+descendants terminated  : 9  213220, 233060, 233956, 234348, 235780, 235896, 236516, 238488, 239368
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f5.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-f5  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
