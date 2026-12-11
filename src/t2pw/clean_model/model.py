@@ -384,7 +384,7 @@ class Reaction(Node):
     step_index: Field = F()
     KEYS = {"name": "name", "evidence": "evidence", "biological_state": "state", "spontaneous": "spontaneous",
             "locked_reaction_id": "locked_reaction_id", "scope_membership": "scope_membership",
-            "provenance_lineage": "lineage"}
+            "provenance_lineage": "lineage", "direction": "direction", "reversible": "reversible"}
     LISTS = {"inputs": ("reactants", Ref), "outputs": ("products", Ref), "enzymes": ("catalysts", Ref),
              "modifiers": ("modifiers", Ref)}
     META = frozenset({"locked_reaction_id", "scope_membership", "provenance_lineage"})
