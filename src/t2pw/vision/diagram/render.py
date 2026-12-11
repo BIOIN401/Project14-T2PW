@@ -2087,7 +2087,7 @@ def main_chain(m):
 # --------------------------------------------------------------------------- closed loops (OQ-61)
 RING_MIN = 4       # a loop has at least this many steps (a transport is a step)
 RING_MAXLEN = 30   # longest loop looked for
-RING_BUDGET = 20000  # extension attempts per model; a pathway with more branching than that is left alone (no loop is reported)
+RING_BUDGET = 20000  # extension attempts per model; past it the search stops with the loops found so far (``m.loops_truncated`` says so)
 
 
 def find_loops(m):
@@ -2096,8 +2096,8 @@ def find_loops(m):
     first. ``mols[i]`` is that shared molecule between ``steps[i]`` and ``steps[i + 1]`` (the first of them in id order; a loop that
     would need one molecule at two places is not a ring and is skipped). A side stub (cofactor copy) never links two steps, and a
     step whose own product is its substrate (a cargo drawn the same on both sides) is no link. Data only: reads the model's edges,
-    changes nothing. Past RING_BUDGET attempts the search stops and returns the loops found so far (a graph that dense has no readable
-    ring)."""
+    changes nothing but ``m.loops_truncated``. Past RING_BUDGET attempts the search stops and returns the loops found so far (maybe none, maybe
+    shorter than the longest; a graph that dense has no readable ring) and ``m.loops_truncated`` is True."""
     ins, outs, users, J = defaultdict(dict), defaultdict(dict), defaultdict(set), {}
     for n in m.nodes.values():
         if n.kind == "junction":
@@ -2139,6 +2139,7 @@ def find_loops(m):
         walk(s, [s], {s})
         if budget[0] < 0:
             break
+    m.loops_truncated = budget[0] < 0
     found.sort(key=lambda L: (-len(L["steps"]), [str(j.id) for j in L["steps"]]))
     return found
 
@@ -2211,7 +2212,7 @@ def ring_pick(m):
         if plan:
             return plan, ""
         why = w
-    return None, why
+    return None, ("the loop search ran out of its budget (RING_BUDGET); " + why) if getattr(m, "loops_truncated", False) else why
 
 
 RING_GAP, RING_HOP, RING_VP = 60, 56, 96  # px: between two drawings of a row / from the border to the first one / between rows of an arc's side

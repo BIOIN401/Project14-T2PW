@@ -40,7 +40,7 @@ def _score(q, m, lay, other):
 def _ring_rows(ir, ident, best):
     """OQ-61: the pathway's closed loop drawn as a ring (render.layout_ring), in each shape, when it has a loop the ring can take (render.ring_pick).
     Given the best ordinary drawing, only a ring that is no worse than it on crossings and on backward product arrows, and whose selfcheck
-    has no more failures, is offered; ``_draw`` then takes it only when its score is lower. A pathway with no such loop offers nothing, so it
+    has no failure (or strictly fewer than the best drawing's), is offered; ``_draw`` then takes it only when its score is lower. A pathway with no such loop offers nothing, so it
     is drawn exactly as before. A ring that cannot be laid out is not offered (never raises)."""
     from t2pw.vision.checks.layout_metrics import svg_layout_metrics
     try:
@@ -49,16 +49,19 @@ def _ring_rows(ir, ident, best):
     except Exception:  # noqa: BLE001  the loop search is an extra: whatever it trips over, the pathway is drawn as it always was
         return
     for shape in _R.RING_SHAPES:
-        try:
+        try:  # the drawing, its numbers, the gate and the score: whatever raises, this ring is simply not a candidate
             svg, m, lay = _R.render(ir, "ring", ident, order=shape)
             q = svg_layout_metrics(svg)
             other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
-        except Exception:  # noqa: BLE001  a ring that cannot be drawn is simply not a candidate
+            if best is not None:
+                fails, fails_best = len(check_svg(ir, svg)), len(check_svg(ir, best[3]))
+                if (q["crossings"] > best[6]["crossings"] or q["backward_products"] > best[6]["backward_products"]
+                        or fails and fails >= fails_best):  # a ring with a selfcheck failure must have strictly fewer than the best drawing
+                    continue
+            row = "ring", shape, 1, svg, m, lay, q, _score(q, m, lay, other)
+        except Exception:  # noqa: BLE001
             continue
-        if best is not None and (q["crossings"] > best[6]["crossings"] or q["backward_products"] > best[6]["backward_products"]
-                                 or len(check_svg(ir, svg)) > len(check_svg(ir, best[3]))):
-            continue
-        yield "ring", shape, 1, svg, m, lay, q, _score(q, m, lay, other)
+        yield row
 
 
 def candidates(ir, style=None, ident="b"):

@@ -399,3 +399,50 @@ def test_4_every_drawing_lies_inside_the_box_of_its_own_place(p):
         if n["kind"] == "junction" and n.get("jkind") == "transport":
             assert abs(n["x"] + n["w"] / 2 - border) <= 30, n["label"]  # every transport, the island's too, sits on the border
     assert sides
+
+
+def test_3_a_selfcheck_that_raises_on_the_ring_leaves_the_ordinary_drawing(monkeypatch):
+    dm = model(cycle(6))[0]
+    rows = list(diagram.candidates(dm))
+    best = min((r for r in rows if r[0] != "ring"), key=lambda r: r[7])
+    assert diagram._draw(dm)[0] == "ring" and list(diagram._ring_rows(dm, "b", best))  # as it stands the ring is offered and wins
+    _no_ring(monkeypatch)
+    plain = diagram.render_svg(dm)
+    monkeypatch.undo()
+    real = diagram.check_svg
+
+    def check(ir, svg):
+        if 'data-style="ring"' in svg:
+            raise RuntimeError("selfcheck broke on the ring")
+        return real(ir, svg)
+    monkeypatch.setattr(diagram, "check_svg", check)
+    assert list(diagram._ring_rows(dm, "b", best)) == []
+    assert diagram.render_svg(dm) == plain
+
+
+def test_3_a_ring_is_not_offered_with_as_many_selfcheck_failures_as_the_best_drawing(monkeypatch):
+    dm = model(cycle(6))[0]
+    best = min((r for r in diagram.candidates(dm) if r[0] != "ring"), key=lambda r: r[7])
+    ring_fails = lambda n: (lambda ir, svg: ["f"] * n if 'data-style="ring"' in svg else ["f", "f"])  # noqa: E731  the best drawing has two
+    monkeypatch.setattr(diagram, "check_svg", ring_fails(2))
+    assert list(diagram._ring_rows(dm, "b", best)) == []  # as many: not offered
+    monkeypatch.setattr(diagram, "check_svg", ring_fails(3))
+    assert list(diagram._ring_rows(dm, "b", best)) == []  # more: not offered
+    monkeypatch.setattr(diagram, "check_svg", ring_fails(1))
+    assert list(diagram._ring_rows(dm, "b", best))  # strictly fewer: offered
+    monkeypatch.setattr(diagram, "check_svg", ring_fails(0))
+    assert list(diagram._ring_rows(dm, "b", best))  # none: offered
+
+
+def test_1_a_search_that_runs_out_of_its_budget_says_so_and_draws_no_ring(monkeypatch):
+    dm = model(cycle(6))[0]
+    m = R.build(dm)
+    assert R.find_loops(m) and not m.loops_truncated and R.ring_pick(m)[0] is not None
+    _no_ring(monkeypatch)
+    plain = diagram.render_svg(dm)
+    monkeypatch.undo()
+    monkeypatch.setattr(R, "RING_BUDGET", 2)
+    m = R.build(dm)
+    plan, why = R.ring_pick(m)
+    assert plan is None and m.loops_truncated and "budget" in why
+    assert diagram.render_svg(dm) == plain
