@@ -10,6 +10,7 @@ SBO = {
     "SBO:0000246": "information macromolecule",
     "SBO:0000285": "material entity of unspecified nature",
     "SBO:0000013": "catalyst",
+    "SBO:0000284": "transporter",  # OQ-70, OLS4 2026-12-10: "a participating entity that moves another physical entity from one part of the environment to another"
     "SBO:0000019": "modifier",
     "SBO:0000020": "inhibitor",
     "SBO:0000459": "stimulator",
@@ -40,5 +41,18 @@ KIND_SBO = {
 }
 GENERIC_INTERACTION = "SBO:0000342"
 
-ROLE_SBO = {"catalyst": "SBO:0000013", "inhibitor": "SBO:0000020", "activator": "SBO:0000459",
+ROLE_SBO = {"catalyst": "SBO:0000013", "enzyme": "SBO:0000013", "inhibitor": "SBO:0000020", "activator": "SBO:0000459",
             "stimulator": "SBO:0000459"}
+TRANSPORTER = "SBO:0000284"
+MODIFIER = "SBO:0000019"
+
+
+def role_sbo(role: str) -> str:
+    """The SBO term of a modifier's role word. Exact words first; any other word is read the way the drawing reads it
+    (``render.icls``: a word with "inhibit" / "repress" ... is an inhibitor, "activat" / "stimulat" / "induc" ... a stimulator), so a
+    role the drawing draws as an inhibition link is not written as a plain modifier. Anything else is the generic modifier."""
+    role = (role or "").casefold().strip()
+    if role in ROLE_SBO:
+        return ROLE_SBO[role]
+    from t2pw.vision.diagram.render import icls
+    return {"inh": "SBO:0000020", "act": "SBO:0000459"}.get(icls(role), MODIFIER)
