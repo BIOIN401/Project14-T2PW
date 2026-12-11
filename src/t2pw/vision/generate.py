@@ -340,7 +340,10 @@ def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> st
     meta = {"selfcheck": {"ok": sc["ok"], "failures": sc["failures"]}, "drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
             "actors_not_proteins": rep["actors_not_proteins"], "modifiers_not_drawn": rep["modifiers_not_drawn"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}
-    tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
+    for k in ("stoichiometry_not_drawn", "enzymes_not_drawn"):  # OQ-60: what the model held and the drawing could not show, said when there is any
+        if rep.get(k):
+            meta[k] = rep[k]
+    tag ='<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
     return re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + tag, text, count=1)
 
 

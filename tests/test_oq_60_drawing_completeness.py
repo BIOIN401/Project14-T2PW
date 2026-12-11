@@ -84,7 +84,7 @@ def test_1_coefficients_from_the_paper_and_from_the_record():
     assert "2 ATP" in node_texts(root)  # a side stub of its own step: the number is part of its label
     assert sorted(e.get("data-coef") for e in edges(root, "R1") if e.get("data-coef")) == ["2", "3", "4"]
     pills = [g for g in groups(root, "cpill") if g.get("data-pc") == "coef"]
-    assert sorted("".join(g.itertext()) for g in pills) == ["×3", "×4"]  # a main molecule: a pill on its line
+    assert sorted("".join(g.itertext()) for g in pills) == ["3×", "4×"]  # a main molecule: a pill on its line
     assert "number of molecules" in legend_text(root)
     ok(dm, svg)
     p2 = payload()  # a coefficient of 1 is nothing to say; a name that is no participant is listed, not drawn
@@ -231,15 +231,72 @@ def test_6_not_completed_and_default_place_say_so():
 
 
 def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
+    # OQ-50 writes the basis on the drawing model, not on the payload: ``place_basis`` on a reaction, ``left_/right_place_basis`` on the
+    # elements of a transport. Built here the way its ``tag(sp)`` builds it (a drawing-model-level input); this branch never derives it.
     p = payload()
-    rx(p)["place_basis"] = "pathway"  # OQ-50 addition A: carried, never derived
-    p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state",
-                                        "place_basis": "stated"})
-    dm, rep, svg, root = draw(p)
+    p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state"})
+    p["processes"]["transports"] = [
+        {"name": "gamma out", "cargo": "gamma", "from_biological_state": "cyto state", "to_biological_state": "outside"},
+        {"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+    rx(p)["place_basis"] = "pathway"  # a payload row is not where the field lives: read by nobody
+    dm, rep = from_payload(p, "OQ-60 test")
+    assert not any(r.get("place_basis") for r in dm["processes"]["reactions"])
+    assert not any(g.get("data-pb") for g in groups(ET.fromstring(diagram.render_svg(dm)), "jn"))  # no basis anywhere: nothing marked
+    dm["processes"]["reactions"][0]["place_basis"] = "pathway"
+    dm["processes"]["reactions"][1]["place_basis"] = "stated"
+    t1, t2 = dm["processes"]["transports"]
+    t1["transport_elements"][0]["left_place_basis"] = "pathway"
+    t1["transport_elements"][0]["right_place_basis"] = "stated"
+    t2["transport_elements"][0]["left_place_basis"] = "not_stated"
+    svg = diagram.render_svg(dm, style="bands")
+    root = ET.fromstring(svg)
     jns = {g.get("data-p"): g for g in groups(root, "jn") if g.get("data-k")}
     assert jns["R1"].get("data-pb") == "pathway" and not jns["R2"].get("data-pb")
+    assert jns["T1"].get("data-pb") == "pathway" and jns["T2"].get("data-pb") == "not_stated"  # the molecule half is drawn too
     assert "the paper does not say where" in legend_text(root)
     ok(dm, svg)
+    bad = svg.replace('data-pb="not_stated"', "", 1)
+    assert any("place basis" in f for f in diagram.selfcheck(dm, bad)["failures"])
+
+
+def _added_delta(p):
+    rx(p).update(outputs=["beta", "delta"])
+    rx(p)["completion"] = {"source": "rhea", "rhea_id": "RHEA:12345", "participants": [
+        {"side": "output", "name": "delta", "slot": 1, "name_at_anchoring": "delta", "added": True, "chebi_id": "CHEBI:1"}]}
+
+
+def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database():
+    # citrulline-like case: ``delta`` is a Rhea-added product of R1 and also stated by the paper as a transport cargo. The node must not
+    # carry the whole-node "added" label; only R1's own product line does.
+    p = payload()
+    _added_delta(p)
+    p["processes"]["transports"] = [{"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+    dm, rep, svg, root = draw(p)
+    delta = [g for g in groups(root, "n") if g.get("data-ent") and "delta" in "".join(g.itertext())]
+    assert delta and not any(g.get("data-add") for g in delta)
+    assert any(e.get("data-add") for e in edges(root, "R1", "prod")) or any(e.get("data-add") for e in edges(root, "R1"))
+    ok(dm, svg)
+    # the same molecule with no other statement does get the label (the rule is "every line that ends here is an addition")
+    p2 = payload()
+    _added_delta(p2)
+    dm2, rep2, svg2, root2 = draw(p2)
+    assert any(g.get("data-add") for g in groups(root2, "n") if g.get("data-ent") and "delta" in "".join(g.itertext()))
+    # a drawing that marks the node while a stated transport ends there is a selfcheck failure
+    bad = re.sub(r'(<g class="n[^"]*"[^>]*data-ent="[^"]*"[^>]*)>', lambda m: m.group(1) + ' data-add="1">' if "delta" in svg[m.end():m.end() + 400] else m.group(0), svg, count=1)
+    assert bad != svg and any("states it" in f for f in diagram.selfcheck(dm, bad)["failures"])
+
+
+def test_9c_generate_carries_what_is_not_drawn_into_the_svg_metadata():
+    from t2pw.vision import generate as G
+    import json
+    import html as H
+    p = payload()
+    rx(p)["stated_stoichiometry"] = {"nobody": 2}  # a name that is no participant: listed, not drawn
+    out = G._drawing(p, "svg", {"pathway_name": "x"})
+    meta = json.loads(H.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', out, re.S).group(1)))
+    assert meta["stoichiometry_not_drawn"]
+    clean = json.loads(H.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', G._drawing(payload(), "svg", {"pathway_name": "x"}), re.S).group(1)))
+    assert "stoichiometry_not_drawn" not in clean and "enzymes_not_drawn" not in clean
 
 
 # 7. named, not placed -------------------------------------------------------------------------------------------------------------

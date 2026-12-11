@@ -189,7 +189,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
                 if c is not None and c not in cs:
                     issues.append(f"{label}: {tag} {kind} {ref}: draws coefficient {c}, the data states {sorted(cs) or 'none'}")
                 if c is not None and not (any(p.get("data-pc") == "coef" and p.get("data-p") == tag and p.get("data-e") == ref
-                                              and "".join(p.itertext()).endswith(c) for p in pills)
+                                              and "".join(p.itertext()) == c + "×" for p in pills)
                                           or any(ftxt(n).startswith(c + " ") for n in N.get((ref, tag), []))):
                     issues.append(f"{label}: {tag} {kind} {ref}: coefficient {c} is not shown")
                 has = ed.get("data-add") is not None
@@ -241,8 +241,19 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
         pb = pbs[0] if len(set(pbs)) == 1 and pbs[0] in ("pathway", "not_stated") else ""
         if (el.get("data-pb") or "") != pb:
             issues.append(f"{label}: {tag}: place basis {pb or 'stated / shared'!r} in the data, drawn {el.get('data-pb') or 'unmarked'!r}")
+    for n in nodes:  # a molecule drawing that wears the whole-node "added" mark is touched by no stated transport
+        for tok in (n.get("data-p") or "").split():
+            if n.get("data-add") is not None and tok in tmerged and not jn[tok][0].get("data-prov"):
+                issues.append(f"{label}: {n.get('data-ent')} is marked as added from a database, but transport {tok} states it")
     for tag, ts in tmerged.items():
         el = jn[tag][0]
+        tb = []
+        for t in ts:
+            b = {x.get(k) for x in t.get("transport_elements", []) for k in ("left_place_basis", "right_place_basis")}
+            tb.append("not_stated" if "not_stated" in b else "pathway" if "pathway" in b else "")
+        tpb = tb[0] if len(set(tb)) == 1 else ""
+        if (el.get("data-pb") or "") != tpb:
+            issues.append(f"{label}: {tag} transport: place basis {tpb or 'stated / shared'!r} in the data, drawn {el.get('data-pb') or 'unmarked'!r}")
         pv = [t.get("provenance") or "" for t in ts]
         expect = "" if "" in pv else pv[0]
         if (el.get("data-prov") or "") != expect:

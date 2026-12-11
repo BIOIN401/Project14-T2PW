@@ -251,7 +251,8 @@ def build(ir):
         if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
             n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
         info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
-        more = [("database name: %s" % info["db_name"]) if info.get("db_name") else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
+        dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
+        more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
                 ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
                 ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else ""]
         if any(more):
@@ -469,6 +470,7 @@ def build(ir):
             if not t.get("provenance"):  # another copy of the move is stated by the paper: the mark goes
                 J0.prov = ""
             J0.merged.append(t)
+            J0.pbs.append(_tbasis(t))
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + t.get("name", "")
             J0.merge_note = f"×{len(J0.merged)} in data"
@@ -478,6 +480,7 @@ def build(ir):
             continue
         J = Node(("J", tag), "junction", tag, None)
         J.merged, J.mtags, J.merge_note = [t], [tag], ""
+        J.pbs = [_tbasis(t)]
         if tms:
             tsig[tms] = J
         J.jkind = "transport"
@@ -561,21 +564,35 @@ def _cf(c):
     return f"{c:g}" if isinstance(c, float) else str(c)
 
 
+def _tbasis(t):
+    """OQ-60 / OQ-50: how the place of a transport's ends was decided (``left_place_basis`` / ``right_place_basis`` on its elements, written by
+    the drawing model of OQ-50): "not_stated" when an end is not stated, else "pathway" when an end is the pathway's default place, else ""
+    (stated, shared, or a model that carries no basis: nothing is marked)."""
+    b = {el.get(k) for el in t.get("transport_elements", []) for k in ("left_place_basis", "right_place_basis")}
+    return "not_stated" if "not_stated" in b else "pathway" if "pathway" in b else ""
+
+
 def decorate(m, ir, ent):
     """OQ-60: what the drawing says about each step and participant besides its shape. Everything here reads fields the drawing model
     carried through (coefficient, database addition, provenance, alternatives, completion, place basis); nothing is derived."""
     part = defaultdict(list)  # molecule drawing -> its sub / prod lines
+    touch = defaultdict(list)  # molecule drawing -> every line that ends at it, of any kind
     for e in m.edges:
         if e.kind in ("sub", "prod"):
             part[id(e.a if e.kind == "sub" else e.b)].append(e)
+        if e.kind in ("xin", "xout") and (e.b if e.kind == "xin" else e.a).prov:
+            continue  # a transport the paper does not state (inferred) says nothing about the molecule
+        touch[id(e.a)].append(e)
+        touch[id(e.b)].append(e)
     for n in m.nodes.values():
         es = part.get(id(n), [])
         if not es or n.kind == "junction":
             continue
-        # a database-added molecule: the whole drawing wears the mark when every step it takes part in added it; when the paper states
-        # it in another step too, the lines of the added step carry the mark and the drawing stays as the paper has it
+        # a database-added molecule: the whole drawing wears the mark when EVERY line that ends at it (a step, a stated transport, a
+        # regulation link) is a step line that added it; when the paper states it anywhere else, the lines of the added step carry the
+        # mark and the drawing stays as the paper has it
         added = [e for e in es if e.added]
-        if added and len(added) == len(es):
+        if added and len(added) == len(es) == len(touch[id(n)]):
             n.dbadd = added[0].added
             n.full += "\nadded from %s%s, not stated in the paper" % ((n.dbadd.get("source") or "a database").replace("rhea", "Rhea"),
                                                                        " (%s)" % n.dbadd["accession"] if n.dbadd.get("accession") else "")
@@ -589,7 +606,7 @@ def decorate(m, ir, ent):
         else:
             for e in es:
                 if e.coef:
-                    e.cpill = (f"×{_cf(e.coef)}", "coef")
+                    e.cpill = (f"{_cf(e.coef)}×", "coef")  # "2×", never "×2": the duplicate-step badge reads "×2 in data"
     # alternative enzymes of one step (OQ-41): "either"
     groups = defaultdict(list)
     for e in m.edges:
@@ -602,9 +619,10 @@ def decorate(m, ir, ent):
                 if k:
                     e.cpill = ("or", "alt")
     for j in m.nodes.values():
-        if j.kind == "junction" and j.jkind == "reaction":
-            cs = getattr(j, "csrcs", [])
-            j.nocomp = bool(cs) and all(c == "none" for c in cs)
+        if j.kind == "junction" and j.jkind in ("reaction", "transport"):
+            if j.jkind == "reaction":
+                cs = getattr(j, "csrcs", [])
+                j.nocomp = bool(cs) and all(c == "none" for c in cs)
             pb = [p for p in getattr(j, "pbs", [])]
             j.pbnote = {"pathway": "place: from the pathway", "not_stated": "place: not stated"}.get(pb[0], "") if pb and all(p == pb[0] for p in pb) else ""
     # what the paper names and gives no step (OQ-20): a note under the legend, never nodes. A name already drawn is not repeated.
@@ -2680,10 +2698,12 @@ def node_svg(n, style, m=None):
                 da += f' data-dir="{escape(n.dir)}"'
             if getattr(n, "nocomp", False):
                 da += ' data-nc="1"'
-            if pbn:
-                da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
             if getattr(n, "mism", None):
                 da += f' data-mism="{len(n.mism)}"'
+        if pbn:  # a step, or a transport with an end, whose place is the pathway's or not stated
+            da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
+            tipt += "  |  place: " + ("not stated by the paper" if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
+            tip = f"<title>{escape(tipt)}</title>"
         if n.prov:
             da += f' data-prov="{n.prov}"'
         if n.jkind == "transport" and m is not None and n.comp in m.comps and m.comps[n.comp]["role"] == "membrane":
@@ -2928,7 +2948,7 @@ def _sym(kind, x, y):
     if kind in ("rev", "back"):
         return (f'<path class="e prod" d="M{x},{y} h{SYM_W - 4}" marker-start="url(#arrs)"' + (' marker-end="url(#arr)"' if kind == "rev" else "") + "/>")
     if kind in ("coef", "alt"):
-        t = "×2" if kind == "coef" else "or"
+        t = "2×" if kind == "coef" else "or"
         return f'<g class="cpill {kind}"><rect x="{x + 3}" y="{y - 7}" width="26" height="14" rx="7"/><text x="{x + 16}" y="{y + 3.5}" text-anchor="middle">{t}</text></g>'
     if kind == "pb":
         return f'<g class="badge pbnote"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">place</text></g>'
@@ -3029,7 +3049,7 @@ def legend_plan(m, lay):
     if any(e.nofwd for e in m.edges if e.kind == "prod"):
         items.append(("back", "backward step: the arrow points at the substrate"))
     if any(e.cpill and e.cpill[1] == "coef" for e in m.edges):
-        items.append(("coef", "×N = number of molecules in the step"))
+        items.append(("coef", "N× = number of molecules in the step"))
     if any(e.cpill and e.cpill[1] == "alt" for e in m.edges):
         items.append(("alt", "or = alternative enzymes, either one"))
     if any(getattr(n, "pbnote", "") for n in m.nodes.values() if n.kind == "junction"):

@@ -432,8 +432,6 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             r["direction"] = "<>"
         elif raw.get("reversible") is False and r["direction"] == "<>":
             r["direction"] = ">"
-        if _c(raw.get("place_basis")):  # OQ-50 (the basis of the step's place: stated | shared | pathway | not_stated); carried, never worked out here
-            r["place_basis"] = _c(raw.get("place_basis")).lower()
         notes = _participant_notes(raw, kept, resolve, report, r["name"], ridx)
         for side, f in (("left", "inputs"), ("right", "outputs")):
             r[side] = []
