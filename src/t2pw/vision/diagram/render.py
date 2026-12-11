@@ -2111,7 +2111,7 @@ def find_loops(m):
     least RING_MIN distinct steps in which each step's main product is the next step's main substrate and the last returns to the
     first. ``mols[i]`` is that shared molecule between ``steps[i]`` and ``steps[i + 1]`` (the first of them in id order; a loop that
     would need one molecule at two places is not a ring and is skipped). A side stub (cofactor copy) never links two steps, and a
-    step whose own product is its substrate (a cargo drawn the same on both sides) is no link. Data only: reads the model's edges,
+    step whose own product is its substrate (a cargo drawn the same on both sides) is no link, and neither is a step stated "<" (it runs product to substrate). Data only: reads the model's edges,
     changes nothing but ``m.loops_truncated``. Past RING_BUDGET attempts the search stops and returns the loops found so far (maybe none, maybe
     shorter than the longest; a graph that dense has no readable ring) and ``m.loops_truncated`` is True."""
     ins, outs, users, J = defaultdict(dict), defaultdict(dict), defaultdict(set), {}
@@ -2124,7 +2124,8 @@ def find_loops(m):
             users[e.a.id].add(e.b.id)
         elif e.kind in ("prod", "xout") and not e.b.side and e.a.id in J:
             outs[e.a.id][e.b.id] = e.b
-    link = {j: set(outs[j]) & set(ins[j]) for j in J}
+    # a step stated "<" runs product -> substrate: it carries no flow the loop needs, so it is no link ("<>" still is)
+    link = {j: (set(outs[j]) & set(ins[j])) or ({None} if getattr(J[j], "dir", ">") == "<" else set()) for j in J}
     ok = sorted((j for j in J if not link[j]), key=str)
     nxt = {j: sorted({k for p in outs[j] for k in users[p] if k != j and not link[k]}, key=str) for j in ok}
     idx = {j: i for i, j in enumerate(ok)}

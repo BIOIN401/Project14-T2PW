@@ -133,6 +133,36 @@ def test_1_a_loop_with_a_branch_is_one_loop_and_the_branch_is_not_in_it():
     assert len(out) == 2 and not out & {j.id for j in lp["steps"]}
 
 
+def cycle_dirs(n, dirs):
+    """cycle(n) with the stated direction of step i set to dirs[i] (steps not in ``dirs`` keep the default)."""
+    p = cycle(n)
+    for i, d in dirs.items():
+        p["processes"]["reactions"][i]["direction"] = d
+    return p
+
+
+def test_1_one_step_stated_backward_does_not_close_the_loop():
+    # step 3 stated "<" runs m4 -> m3, so m2 -> m3 is not made: the six steps are not a ring (and not drawn as one)
+    assert loops(cycle_dirs(6, {3: "<"})) == []
+    assert loops(cycle_dirs(4, {1: "<"})) == []
+
+
+def test_1_three_of_six_steps_stated_backward_do_not_close_the_loop():
+    assert loops(cycle_dirs(6, {0: "<", 2: "<", 4: "<"})) == []
+
+
+def test_1_a_reversible_step_still_links_and_a_forward_one_is_unchanged():
+    assert len(loops(cycle_dirs(6, {3: "<>"}))[0]["steps"]) == 6
+    assert len(loops(cycle_dirs(6, {i: ">" for i in range(6)}))[0]["steps"]) == 6
+    assert len(loops(cycle_dirs(6, {i: "<>" for i in range(6)}))[0]["steps"]) == 6
+
+
+def test_1_a_backward_step_off_the_loop_leaves_the_loop_alone():
+    p = cycle_with_branch()
+    p["processes"]["reactions"][-1]["direction"] = "<"  # the branch step, not in the loop
+    assert len(loops(p)[0]["steps"]) == 5
+
+
 def test_1_two_loops_are_both_found():
     found = loops(two_loops())
     assert len(found) == 2 and all(len(lp["steps"]) == 4 for lp in found)
