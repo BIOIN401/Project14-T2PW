@@ -51,6 +51,9 @@ What a stage author must know that the ctx does not say:
   registered at import, every existing test that reaches ``maybe_apply_final_id_fill`` runs it with ``cache=None``, i.e. the on-disk
   ``<tree>/clean_model_cache``.
 
+Registered stages, in order: ``chebi_crosscheck`` (OQ-18: removes a ChEBI id that ChEBI contradicts or does not know; ``final_payload_chebi_check``),
+``reaction_anchoring`` (OQ-40).
+
 Fail open per stage: the payload is copied before each stage; a raising stage is rolled back, reported as
 ``{"error": "<type>: <message>"}``, and the next stage still runs. ``T2PW_OUTPUT_STAGES`` unset or empty is on; ``0``,
 ``false``, ``no``, ``off`` turns it off (returns ``{}``, payload untouched).
@@ -123,6 +126,8 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
     return bad
 
 
+from t2pw.service.final_payload_chebi_check import crosscheck_chebi  # noqa: E402
 from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
 
+STAGES.append(("chebi_crosscheck", crosscheck_chebi))  # OQ-18: before anchoring, so a reaction never matches a participant on a wrong id
 STAGES.append(("reaction_anchoring", anchor_reactions))
