@@ -357,6 +357,28 @@ def test_r5_one_payload_step_for_two_reference_steps_is_not_accused_of_the_other
     assert [x["participant"] for x in OC.score(p, r)["completion"]["wrongly_added"]] == ["gamma"]
 
 
+def test_r5_two_steps_sharing_a_cofactor_pair_do_not_excuse_each_others_products():
+    # review 1, the A4/A5 shape (spermidine and spermine synthase share dcSAM -> MTA): the records share a non-currency cofactor pair, so each step is a
+    # LOOSE candidate on the other's payload step; that match must not make the payload step "answer" both reference steps
+    r = ref()
+    r["molecules"] += [{"name": "cofactor x", "chebi": ["CHEBI:2001"]}, {"name": "cofactor y", "chebi": ["CHEBI:2002"]}]
+    r["steps"] = r["steps"][:2]
+    r["steps"][0]["complete"] = {"source": "RHEA:1", "in": [{"name": "alpha", "chebi": "CHEBI:1001"}, {"name": "cofactor x", "chebi": "CHEBI:2001"}],
+                                 "out": [{"name": "beta", "chebi": "CHEBI:1002"}, {"name": "cofactor y", "chebi": "CHEBI:2002"}]}
+    r["steps"][1]["complete"] = {"source": "RHEA:2", "in": [{"name": "beta", "chebi": "CHEBI:1002"}, {"name": "cofactor x", "chebi": "CHEBI:2001"}],
+                                 "out": [{"name": "gamma", "chebi": "CHEBI:1003"}, {"name": "cofactor y", "chebi": "CHEBI:2002"}]}
+    p = base()
+    add_mol(p, "cofactor x", "CHEBI:2001")
+    add_mol(p, "cofactor y", "CHEBI:2002")
+    p["processes"]["reactions"][0].update(inputs=["alpha", "cofactor x"], outputs=["beta", "cofactor y"])
+    p["processes"]["reactions"][1].update(inputs=["beta", "cofactor x"], outputs=["gamma", "cofactor y"])
+    assert OC.score(p, r)["completion"]["wrongly_added"] == []
+    p["processes"]["reactions"][0]["outputs"].append("gamma")  # s2's product on s1's step: a real wrong addition
+    s = OC.score(p, r)
+    assert [(x["reference_step"], x["payload_step"], x["participant"]) for x in s["completion"]["wrongly_added"]] == [("s1", "#0 alpha to beta", "gamma")]
+    assert status_of(s, "s1") == "wrong"
+
+
 # ------------------------------------------------------------------------------------------------------------------- (C) anchor-aware checks
 
 def anchored(p, idx, rid="RHEA:1", source="rhea", parts=None, **kw):

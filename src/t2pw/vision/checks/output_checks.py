@@ -1446,6 +1446,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             ends = [[_split_places(a[0]), _split_places(a[1])] for a in arrows if len(a) == 2] or None
         want = {k for f in ("transporters" if is_tr else "enzymes",) for d in (stt, imp) for n in _list(d.get(f)) if isinstance(n, str) for k in pkeys(n)}
         cands = []  # (payload step, the side that is the substrates, the side that is the products)
+        said: set = set()  # (kind, idx) of the candidates whose chemistry matches the stated or implied sides
         for p in psteps:
             if p["kind"] != ("transport" if is_tr else "reaction"):
                 continue
@@ -1453,6 +1454,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
                 if any(m in ix["in"] and (not ends or any(any(_place_eq(r, f, True) for r in e0) and any(_place_eq(r, t, True) for r in e1) for e0, e1 in ends))
                        for m, f, t in p["moves"]):
                     cands.append((p, p["left"], p["right"]))
+                    said.add((p["kind"], p["idx"]))
                 continue
             flows = [(p["left"], p["right"])] if p["dirn"] == ">" else [(p["right"], p["left"])] if p["dirn"] == "<" else [(p["left"], p["right"]), (p["right"], p["left"])]
             if rev and len(flows) == 1:
@@ -1461,15 +1463,17 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
                 if (a & s_in and b & s_out) or (a & cin_nc and b & cout_nc):  # the stated sides, or the record's own sides on a non-currency molecule
                     cands.append((p, a, b))
                     break
-        return {"cands": cands, "want": want, "is_tr": is_tr, "s_in": s_in, "s_out": s_out}
+            if any(a & s_in and b & s_out for a, b in flows):
+                said.add((p["kind"], p["idx"]))  # found through the stated sides: only these may count as answering the step (not the loose record match)
+        return {"cands": cands, "want": want, "is_tr": is_tr, "s_in": s_in, "s_out": s_out, "said": said}
 
     plans = {sid: plan(s, ix) for sid, s, ix in zip(sids, rsteps, stated_ix)}
     # one payload step that answers several reference steps is a lumped step (the paper's sentence, split in the reference): the molecules of every
     # reference step it answers are expected on it, not additions
     answers: Dict[Tuple[str, Any], set] = defaultdict(set)
     for sid, ix in zip(sids, stated_ix):
-        for p, _a, _b in plans[sid]["cands"]:
-            answers[(p["kind"], p["idx"])].add(sid)
+        for k in plans[sid]["said"]:  # not the loose record-cofactor match: two steps sharing a cofactor pair would excuse each other's products
+            answers[k].add(sid)
         for p in psteps:  # ... or that names the reference step's enzyme and one of its molecules ('ASS1 and ASL' for the step of ASL)
             if p["kind"] == "reaction" and plans[sid]["want"] & enz_keys(p["who"]) and (p["left"] | p["right"]) & (ix["in"] | ix["out"] | ix["iin"] | ix["iout"]):
                 answers[(p["kind"], p["idx"])].add(sid)
