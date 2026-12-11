@@ -666,7 +666,7 @@ def test_item6_the_copy_with_the_stray_participant_is_never_the_one_that_keeps_i
     p = two_anchored_with_stray(stray_first)
     rep = R.consolidate_reactions(p, ctx())
     kept = p["processes"]["reactions"][0]
-    assert kept["outputs"] == ["MolB", "ADP"] and kept["name"] in ("A to B", "A to B (AMP copy)")
+    assert kept["outputs"] == ["MolB", "ADP"] and [m["reaction"] for m in rep["merged"]] == ["A to B (AMP copy)"]  # the clean copy is the one kept, whichever comes first
     assert [f["name"] for f in kept["flags"] if f["flag"] == "participant_not_in_anchor"] == ["AMP"] and rep["participants_flagged"][0]["name"] == "AMP"
     assert kept["completion"]["paper_only"] == [] and [x["slot"] for x in kept["completion"]["participants"] if x["side"] == "output"] == [0, 1]
 
