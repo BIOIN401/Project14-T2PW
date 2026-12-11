@@ -54,7 +54,7 @@ def test_reaction_transport_fixture_counts_and_pin():
     assert {g.get("data-ent").split(":")[0] for g in drawn} >= {"compound", "protein_complex"}
     assert dg.selfcheck(ir, svg)["failures"] == []
     if "segoeui" in Path(str(getattr(dg._R._FONT, "path", ""))).name.lower():  # layout depends on the measuring font
-        assert hashlib.sha256(svg.encode()).hexdigest() == "e481da181b95899e53ba966221c7a14c7b82eccf55c9118a27fddd4c9d6e8a57"
+        assert hashlib.sha256(svg.encode()).hexdigest() == "0bfd3752faa9e935b1722371e1ef715128dd5facdabb5cfed3dffc13733062c9"  # OQ-60: unoverlap nudged one stub, pin was e481da18...8a57
 
 
 def test_bad_font_env_falls_through(tmp_path):
