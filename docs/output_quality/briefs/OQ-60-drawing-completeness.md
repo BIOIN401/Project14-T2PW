@@ -97,3 +97,8 @@ Ring layout for cycles (OQ-61). Anything in the payload: if a field you need is 
   actor-level provenance today, so an inferred actor is drawn exactly like a stated one. Required: an actor whose
   provenance is not `paper` is drawn so a reader can tell it apart (same mark family as database-added molecules), and
   the drawing model passes the actor's provenance through. Test on biotin BioX.
+- From the wave A gate review (`C:/t/vis-runs/status/waveA-gate-verdict.md`): the layout is ranked on the first view
+  only, and selfcheck and the redraw kit measure only that view. The second view (behind the Show/Hide toggle) is never
+  checked. Enterobactin, bands style: the regulation-hidden view has 3 node overlaps (ATP, PPi, AMP 2 px into
+  2,3-DHB acid and DHB-AMP). Required: selfcheck covers both views, and the layout choice does not leave overlaps in
+  either. Test on enterobactin.
