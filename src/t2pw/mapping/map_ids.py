@@ -13019,8 +13019,8 @@ def map_payload(
             compound["mapping_meta"]["query"]["full_name"] = full_name
             compound["mapping_meta"]["full_name"] = full_name_note
         elif _safe_dict(compound["mapping_meta"].get("full_name")).get("decision") != "refused":
-            # OQ-19: a "refused" note on a row with no full name this pass is the one OQ-16 carried from a folded
-            # abbreviation row; it is the only reason the row ships unmapped, so it stays. Any other note is popped.
+            # OQ-19: a "refused" note on a row with no full name this pass stays (OQ-16 carries it onto a folded row; a
+            # pass without paper_text, e.g. gap resolution, also leaves an abbreviation row's own note). Others are popped.
             compound["mapping_meta"].pop("full_name", None)
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:
