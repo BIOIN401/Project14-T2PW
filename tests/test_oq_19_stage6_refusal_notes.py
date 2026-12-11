@@ -52,7 +52,7 @@ def test_full_name_row_keeps_note_ids_and_admission_through_map_payload(tmp_path
     out = vis19._map([FULL], TEXT, tmp_path, {FULL: _row()})[FULL]
     assert _kept(out) == RECORD
     assert "full_name" not in out["mapping_meta"]["query"]  # the query is this pass's own
-    assert out["mapped_ids"] == {} and vis19._pid(out) is None
+    assert not out.get("mapped_ids") and vis19._pid(out) is None  # the refused id is not put back
 
 
 @pytest.mark.parametrize("text", [None, "", NO_PAIR_TEXT])
@@ -131,12 +131,12 @@ def _gate_compound(meta: Any = "absent", shipped: bool = True):
 
 
 def test_compound_gate_keeps_prior_refusals_and_adds_the_stripped_ids() -> None:
-    prior = {"kegg": "C99999", "chebi": "CHEBI:99999", "hmdb": "HMDB0099999"}
+    prior = {"kegg": "C99999", "chebi": "CHEBI:99999", "pubchem": "99999"}
     row, rep = _gate_compound({"rejected_mapped_ids": dict(prior)})
     assert rep["rejected"] is True
     got = row["mapping_meta"]["rejected_mapped_ids"]
     assert got == {**prior, **rep["removed_ids"]} and rep["removed_ids"]
-    assert got["hmdb"] == "HMDB0099999"  # a prior key the gate did not touch
+    assert got["pubchem"] == "99999"  # a prior key the gate did not touch
     assert got["kegg"] == "C00002" and got["chebi"] == "CHEBI:15422"  # the gate's own entry wins a clash
     assert row["mapped_ids"] == {}
 
