@@ -1037,7 +1037,8 @@ class _Exporter:
         # extra, so it was never read here: a step drawn "<>" (inferred `reversible`, or `direction: both`) said reversible="false" in the SBML.
         from t2pw.vision.drawing_model import direction_stated, drawn_direction
         dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
-        rev_raw, quote = (None if rx.reversible.absent else rx.reversible.value), _str(rx.reversible_evidence)
+        rev_raw = None if rx.reversible.absent else rx.reversible.value
+        quote = _str(rx.reversible_evidence) or ("paper" if self._stated(rx.reversible) or self._stated(rx.direction) else "")  # a paper-labelled field has its quote
         dd = drawn_direction(dir_raw, rev_raw, self._stated(rx.reversible))  # paper-labelled = it has its quote
         if dd == "<>":  # the arrow is two-way: reversible="true"; stated only beside its quote, the test the drawing's legend and tooltip use
             rev, rev_stated = True, direction_stated(dir_raw, rev_raw, quote)

@@ -3163,6 +3163,8 @@ def node_svg(n, style, m=None):
         if n.jkind == "reaction":
             if getattr(n, "dir", ">") != ">":  # absent = forward: a drawing of data that states nothing is byte for byte what it was
                 da += f' data-dir="{escape(n.dir)}"'
+            if getattr(n, "dq", False):
+                da += ' data-dq="1"'  # two-way without its quote (the legend has its own line)
             if getattr(n, "nocomp", False):
                 da += ' data-nc="1"'
             if getattr(n, "mism", None):
