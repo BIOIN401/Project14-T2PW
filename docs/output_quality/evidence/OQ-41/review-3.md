@@ -13,7 +13,7 @@ Findings (most severe first; R = src/t2pw/service/final_payload_reactions.py):
     Run on this head: quote "CYP71AV1 and CPR oxidise arginine", CYP71AV1 (1.14.14.114) and CPR (1.6.2.4) named, CYP76 (1.14.14.1) unnamed and inferred:
       SBML note: "CYP76 is an alternative enzyme of this step to CYP71AV1, CPR: ... because it is of the same enzyme class"; annotation to="CYP71AV1, CPR".
     CPR is the required redox partner of both, and is not of that class. The drawing (group 0 = CYP71AV1, CYP76) does not say this, so the two outputs
-    also disagree. By the code it is the same when CPR has no EC. The loop at R:1689 then keeps the wrong list (`a.get("alternative_to") or others`).
+    also disagree. By the code it is the same when CPR has no EC. The loop at R:1687 then keeps the wrong list (`a.get("alternative_to") or others`).
     None of the four runs hits it (each has one named class). A quote naming CYP3A4 and its reductase, with CYP3A5 inferred, would.
     Fix: alternative_to = the named enzymes whose class equals this enzyme's class (`klass(self.actor_ec(n)) == klass(ecs)`), in the mark and the report.
     Test: the case above; assert CPR is in no `alternative_to` and not in the SBML `to`.
