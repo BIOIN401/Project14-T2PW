@@ -833,10 +833,18 @@ class Resolved:
                 if own and sp is None:
                     self.report["withheld_transporters"].append({"transport": name, "transporter": e["name"], "payload_index": tidx})
                     continue
-                if sp is None or sp.basis == L.NOT_STATED:  # a transporter sits on the boundary: the from-side place of its cargo
-                    first = elements[0]["from"] if elements else _not_stated("the transport has no cargo")
-                    sp = StepPlace(first.place, L.INFERRED if first.place else L.NOT_STATED, first.state,
-                                   "the transporter states no place of its own: the place the cargo leaves (%s)" % first.name)
+                if sp is None or sp.basis == L.NOT_STATED:
+                    kn = self.known.get(e["key"], {})
+                    if len(kn) == 1:  # the payload locates the transporter itself (TonB in the inner membrane): that place wins (OQ-50 round 5, B1)
+                        pk, pl = next(iter(kn.items()))
+                        sp = StepPlace(pl, L.STATED if (e["key"], pk) in self.firm else L.INFERRED, self.key_of_place(pk),
+                                       "the one place the payload locates the transporter in" + ("" if (e["key"], pk) in self.firm else " (not stated by the paper)"))
+                    elif len(kn) > 1:
+                        sp = _not_stated("the payload locates the transporter in several places (%s) and the transport names none" % ", ".join(sorted(p.name for p in kn.values())))
+                    else:  # nowhere known: a transporter sits on the boundary, the from-side place of its cargo
+                        first = elements[0]["from"] if elements else _not_stated("the transport has no cargo")
+                        sp = StepPlace(first.place, L.INFERRED if first.place else L.NOT_STATED, first.state,
+                                       "the transporter states no place of its own and is located nowhere else: the place the cargo leaves (%s)" % first.name)
                 if e["entity_type"] not in ("protein", "protein_complex"):
                     self.report["actors_not_proteins"].append({"role": "transporter", "name": e["name"], "entity_type": e["entity_type"], "transport_payload_index": tidx})
                 elif not any(x["rec"] is e and x["place"].key == sp.key for x in plan["transporters"]):
