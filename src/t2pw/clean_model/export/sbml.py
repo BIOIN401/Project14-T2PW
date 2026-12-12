@@ -479,19 +479,17 @@ class _Exporter:
                 seen(sp.place.name if sp.place else None)
         # B5: spellings of one place are merged once, by the resolved model (``Resolved._canon``); the steps already carry the one place. The
         # other spellings of it are listed here and still resolve to it (a location record spelled the other way).
-        groups: Dict[Any, List[str]] = {k: [k] for k in names}
         self.canon: Dict[str, str] = dict(self.res.alias_key)
         self.canon.update({k: k for k in names})
         self.comps: Dict[str, Dict[str, Any]] = {}
         used: set = set()
-        for ks in sorted(groups.values(), key=lambda g: g[0]):
-            k = ks[0]
+        for k in sorted(names):
             cid = "c_" + slug(names[k])
             base, i = cid, 2
             while cid in used or cid == UNSPEC_ID:
                 cid, i = "%s_%d" % (base, i), i + 1
             used.add(cid)
-            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": list(self.res.place_also.get(k, [])), "members": ks}
+            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": list(self.res.place_also.get(k, [])), "members": [k]}
         for lo in self.m.locations or []:
             n = self.reg.name("location", _str(lo.name))
             if n and self.ck(n) in self.comps:
