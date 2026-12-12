@@ -1,0 +1,64 @@
+fatal: not a git repository (or any of the parent directories): .git
+HEAD 
+STATUS_BEGIN
+fatal: not a git repository (or any of the parent directories): .git
+STATUS_END
+        (r,) = p["processes"]["reactions"]
+>       assert r["reversible_evidence"] == "MolA and MolB interconvert freely." and r["reversible_basis"].startswith("paper sentence")
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'reversible_evidence'
+
+tests\test_oq_41_alternatives.py:176: KeyError
+_ test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote __
+
+    def test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote():
+        a = {"name": "A to B", "inputs": ["MolA"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}], "biological_state": "cytosol state", "evidence": "E makes B from A"}
+        b = dict(a, name="A to B again", evidence="E interconverts A and B", reversible=True, direction="<>")
+        p = payload([a, b], {"E": None})
+        p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB")]
+        R.consolidate_reactions(p, ctx())
+        (r,) = p["processes"]["reactions"]
+>       assert (r["reversible"], r["direction"], r["reversible_evidence"]) == (True, "<>", "E interconverts A and B")
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'reversible_evidence'
+
+tests\test_oq_41_alternatives.py:190: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_41_alternatives.py::test_an_enzyme_of_the_same_class_that_no_quote_names_stays_as_a_marked_alternative_with_its_provenance
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_of_an_unknown_class_stays_too_and_one_of_another_class_that_catalyses_a_step_elsewhere_is_taken_out
+FAILED tests/test_oq_41_alternatives.py::test_co_catalysts_without_an_ec_are_not_read_as_or_unless_a_quote_says_or
+FAILED tests/test_oq_41_alternatives.py::test_the_drawing_input_and_the_drawing_say_alternative_on_the_enzyme_line
+FAILED tests/test_oq_41_alternatives.py::test_the_sbml_has_the_alternative_enzyme_as_a_named_annotated_modifier_with_its_provenance
+FAILED tests/test_oq_41_alternatives.py::test_a_merged_step_the_paper_states_reversible_carries_the_verbatim_quote_as_reversible_evidence
+FAILED tests/test_oq_41_alternatives.py::test_reversible_evidence_from_the_paper_text_is_the_sentence_and_a_bare_direction_field_has_none
+FAILED tests/test_oq_41_alternatives.py::test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote
+8 failed, 2 passed in 0.96s
+EXIT=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r3-old
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r3/focus.sh C:/t/vis-runs/scratch/oq/OQ-41/r3/old oq41r3-old tests/test_oq_41_alternatives.py
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 45452 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.74 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  51556:bash.exe, 25272:python.exe, 54184:python.exe, 57352:bash.exe
+descendants terminated  : 4  25272, 51556, 54184, 57352
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r3-old.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0
