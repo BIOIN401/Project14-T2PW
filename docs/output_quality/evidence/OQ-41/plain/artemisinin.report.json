@@ -1,0 +1,71 @@
+{
+ "reactions_before": 12,
+ "transports_before": 0,
+ "merged": [
+  {
+   "reaction": "AaDHAADH-catalyzed conversion of DHAA to AA",
+   "row": 1,
+   "lock": "rxn_lock_013",
+   "item": 8,
+   "reason": "duplicate_locked_reaction",
+   "why": "same opposite and same place as 'AaDHAADH(P26L)-catalyzed conversion of AA to DHAA'",
+   "into": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+   "biological_state": null,
+   "quote": "AaDHAADH catalyzes the bidirectional conversion between AA and DHAA",
+   "anchor": null,
+   "equal_by": "opposite",
+   "enzymes_added": [],
+   "reversible_basis": "evidence quote: AaDHAADH catalyzes the bidirectional conversion between AA and DHAA"
+  }
+ ],
+ "removed": [
+  {
+   "reaction": "CYP71AV1 reaction",
+   "row": 10,
+   "lock": "rxn_lock_015",
+   "item": 4,
+   "reason": "consolidated_lumped_step",
+   "why": "replaced by its parts 'CYP71AV1-catalyzed oxidation of AD to AOH' and 'ADH1-catalyzed oxidation of AOH to AO' (same state, through 'artemisinol'; its enzymes are theirs)",
+   "into": null,
+   "biological_state": null,
+   "quote": "CYP71AV1 (GeneBank ID: Q1PS23) were cloned from A. annua cDNA",
+   "anchor": null,
+   "parts": [
+    "CYP71AV1-catalyzed oxidation of AD to AOH",
+    "ADH1-catalyzed oxidation of AOH to AO"
+   ],
+   "through": [
+    "artemisinol"
+   ]
+  }
+ ],
+ "flagged": [],
+ "participants_flagged": [],
+ "transports_merged": [],
+ "enzymes": {
+  "dropped": [],
+  "mismatch": [],
+  "alternatives": [
+   {
+    "reaction": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+    "groups": [
+     [
+      "AaDHAADH(P26L)",
+      "AaDHAADH"
+     ]
+    ]
+   }
+  ],
+  "all_unnamed": []
+ },
+ "rounds": 1,
+ "pending_state_merge": [],
+ "net": {
+  "requests": 0,
+  "cache_hits": 24,
+  "unanswered": 1,
+  "rhea_answers": 0
+ },
+ "reactions_after": 10,
+ "transports_after": 0
+}

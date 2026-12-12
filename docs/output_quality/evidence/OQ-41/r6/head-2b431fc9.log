@@ -1,0 +1,56 @@
+=== OLD (7a6e2111 src + new alternatives test)
+HEAD d147549d20d1d7705f51bafa84062ba7354ae996
+STATUS_BEGIN
+?? docs/
+STATUS_END
+T2PW_MEASUREMENT_TREE_REFUSED
+  expected tree   : C:\t\vis-runs\scratch\oq\OQ-41\r6\old
+  t2pw resolved   : C:\t\vis-runs\scratch\oq\OQ-41\r6\old\src\t2pw\__init__.py
+  scripts         : <not importable>
+  cwd             : C:\t\vis-runs\scratch\oq\OQ-41\r6\old
+  cwd at entry    : C:\t\vis-runs\scratch\oq\OQ-41\r6\old
+  PYTHONPATH      : C:/t/vis-runs/scratch/oq/OQ-41/r6/old/src
+  sys.path[0:4]   : ['C:\\t\\vis-runs\\scratch\\oq\\OQ-41\\r6\\old', 'C:\\t\\vis-runs\\scratch\\oq\\OQ-41\\r6\\old\\docs\\pwml_recovery_sprint\\evidence', 'C:\\t\\vis-runs\\scratch\\oq\\OQ-41\\r6\\old\\src', 'C:\\Python313\\python313.zip']
+  violations      : EXPECT_TREE_NOT_A_CHECKOUT
+  verdict written : <none>
+REFUSED before collection. No test was run. Exit 98.
+EXIT=98
+=== NEW
+HEAD 2b431fc92048cabd6fe740d1e2fdeb58d2b901e9
+STATUS_BEGIN
+STATUS_END
+T2PW: C:\t\oq\OQ-41\src\t2pw\__init__.py
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+......................................................                   [100%]
+270 passed in 7.08s
+EXIT=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r6-f2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r6/both.sh
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 60564 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 8.26 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  51376:bash.exe
+descendants terminated  : 1  51376
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r6-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

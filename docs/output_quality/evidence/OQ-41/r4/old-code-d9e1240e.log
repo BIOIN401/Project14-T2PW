@@ -1,0 +1,64 @@
+fatal: not a git repository (or any of the parent directories): .git
+HEAD 
+STATUS_BEGIN
+fatal: not a git repository (or any of the parent directories): .git
+STATUS_END
+
+tests\test_oq_41_alternatives.py:250: KeyError
+_________ test_a_stated_coefficient_of_a_merged_away_copy_is_not_lost _________
+
+    def test_a_stated_coefficient_of_a_merged_away_copy_is_not_lost():
+        """Review 2, finding 6: CPS1 "two ATP" on one copy only."""
+        a = {"name": "A to B", "inputs": ["MolA", "ATP"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}, {"entity": "E2"}], "biological_state": "cytosol state", "evidence": "E makes B from A"}
+        b = dict(a, name="A to B again", enzymes=[{"entity": "E"}], stated_stoichiometry={"ATP": 2}, stoichiometry_evidence="driven by two ATP molecules")
+        p = payload([a, b], {"E": None, "E2": None})
+        p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB", "ATP")]
+        R.consolidate_reactions(p, ctx())
+        (r,) = p["processes"]["reactions"]
+>       assert r["stated_stoichiometry"] == {"ATP": 2} and r["stoichiometry_evidence"] == "driven by two ATP molecules"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'stated_stoichiometry'
+
+tests\test_oq_41_alternatives.py:269: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_of_another_or_unknown_class_stays_on_the_step_and_is_no_alternative[ecs0]
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_of_another_or_unknown_class_stays_on_the_step_and_is_no_alternative[ecs1]
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_of_another_or_unknown_class_stays_on_the_step_and_is_no_alternative[ecs2]
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_whose_ec_differs_from_the_anchors_is_a_mismatch_not_an_alternative
+FAILED tests/test_oq_41_alternatives.py::test_co_catalysts_without_an_ec_are_not_read_as_or_unless_a_quote_says_or
+FAILED tests/test_oq_41_alternatives.py::test_a_merge_keeps_the_better_supported_row_of_an_enzyme_both_copies_state
+FAILED tests/test_oq_41_alternatives.py::test_a_merged_transport_keeps_the_better_supported_transporter_row
+FAILED tests/test_oq_41_alternatives.py::test_the_sbml_has_the_alternative_enzyme_as_a_named_annotated_modifier_that_says_why_it_is_there
+FAILED tests/test_oq_41_alternatives.py::test_item8_the_quote_a_copy_has_is_carried_whichever_copy_has_the_flag_and_whichever_has_the_quote
+FAILED tests/test_oq_41_alternatives.py::test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote_whichever_is_kept
+FAILED tests/test_oq_41_alternatives.py::test_a_stated_coefficient_of_a_merged_away_copy_is_not_lost
+11 failed, 6 passed in 1.35s
+EXIT=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r4-old
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r3/focus.sh C:/t/vis-runs/scratch/oq/OQ-41/r4/old oq41r4-old tests/test_oq_41_alternatives.py
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 10376 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.20 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  1224:bash.exe, 47004:bash.exe, 59404:mkdir.exe, 53624:python.exe, 55176:python.exe, 57920:bash.exe
+descendants terminated  : 6  1224, 47004, 53624, 55176, 57920, 59404
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r4-old.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r4  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

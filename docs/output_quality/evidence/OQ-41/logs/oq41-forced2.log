@@ -1,0 +1,60 @@
+== g-batch
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 7.13s
+EXIT_g-batch=0
+== g-stage8
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.52s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 43.07s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 62.52s (0:01:02)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 59.39s
+EXIT_eq-app=0
+== eq-default
+tests\test_equivalence_default_path.py:117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+1 failed, 5 passed in 31.35s
+EXIT_eq-default=1
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-forced2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/suite_forced.sh C:/t/vis-runs/scratch/oq/OQ-41/mut/tree oq41-forced2
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 735168 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3300 s
+duration                : 215.08 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 31  727808:mkdir.exe, 731168:bash.exe, 735156:bash.exe, 734824:bash.exe, 734876:python.exe, 734904:python.exe, 735088:bash.exe, 711128:bash.exe, 727052:tail.exe, 732880:python.exe, 734664:bash.exe, 735292:python.exe, 735904:python.exe, 735912:bash.exe, 735952:bash.exe, 735728:python.exe, 730380:bash.exe, 733484:python.exe, 733948:bash.exe, 736888:python.exe, 724812:python.exe, 736672:python.exe, 728236:bash.exe, 736008:bash.exe, 738016:tail.exe, 738388:python.exe, 738484:python.exe, 721224:bash.exe, 738044:bash.exe, 738064:python.exe, 714616:python.exe
+descendants terminated  : 31  711128, 714616, 721224, 724812, 727052, 727808, 728236, 730380, 731168, 732880, 733484, 733948, 734664, 734824, 734876, 734904, 735088, 735156, 735292, 735728, 735904, 735912, 735952, 736008, 736672, 736888, 738016, 738044, 738064, 738388, 738484
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-forced2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41-forced2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

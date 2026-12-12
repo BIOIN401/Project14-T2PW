@@ -1,0 +1,184 @@
+{
+ "reactions_before": 25,
+ "transports_before": 2,
+ "merged": [
+  {
+   "reaction": "NAGS reaction",
+   "row": 6,
+   "lock": "rxn_lock_013",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'NAGS reaction'",
+   "into": "NAGS reaction",
+   "biological_state": "hepatocyte mitochondrial matrix state",
+   "quote": "NAGS catalyzes the formation of N-acetylglutamate from glutamate and acetyl-CoA",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "CPS1 reaction",
+   "row": 7,
+   "lock": "rxn_lock_009",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'CPS1 reaction'",
+   "into": "CPS1 reaction",
+   "biological_state": "hepatocyte mitochondrial matrix state",
+   "quote": "CPS1 drives the formation of carbamoyl phosphate from ammonia and bicarbonate in the presence of two ATP molecules",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "OTC reaction",
+   "row": 8,
+   "lock": "rxn_lock_015",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'OTC reaction'",
+   "into": "OTC reaction",
+   "biological_state": "hepatocyte mitochondrial matrix state",
+   "quote": "OTC then combines carbamoyl phosphate and ornithine to produce citrulline",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "ARG1 reaction",
+   "row": 5,
+   "lock": "rxn_lock_001",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'ARG1 reaction'",
+   "into": "ARG1 reaction",
+   "biological_state": "cytosolic state",
+   "quote": "ARG1 hydrolyzes arginine into ornithine and urea",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  }
+ ],
+ "removed": [],
+ "flagged": [
+  {
+   "item": 4,
+   "reaction": "ASS1 reaction",
+   "parts": [
+    "ASS1 reaction",
+    "ASL reaction"
+   ],
+   "flag": "lumped_step_parts_in_other_state"
+  },
+  {
+   "item": 4,
+   "reaction": "ASS1 and ASL reaction",
+   "parts": [
+    "ASS1 reaction",
+    "ASL reaction"
+   ],
+   "flag": "lumped_step_parts_in_other_state"
+  }
+ ],
+ "participants_flagged": [],
+ "transports_merged": [
+  {
+   "transport": "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+   "row": 1,
+   "into": "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+   "cargo": "citrulline",
+   "from": "hepatocyte mitochondrial matrix state",
+   "to": "hepatocyte cytosol state",
+   "reason": "same cargo, from-place and to-place",
+   "quote": "After citrulline is transported to the cytosol",
+   "original": {
+    "name": "citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+    "cargo": "citrulline",
+    "from_biological_state": "hepatocyte mitochondrial matrix state",
+    "to_biological_state": "hepatocyte cytosol state",
+    "elements_with_states": [
+     {
+      "element": "citrulline",
+      "side": "left",
+      "biological_state": "hepatocyte mitochondrial matrix state",
+      "evidence": "After citrulline is transported to the cytosol"
+     },
+     {
+      "element": "citrulline",
+      "side": "right",
+      "biological_state": "hepatocyte cytosol state",
+      "evidence": "After citrulline is transported to the cytosol"
+     }
+    ],
+    "evidence": "After citrulline is transported to the cytosol",
+    "provenance_lineage": [
+     {
+      "stage": "paper_extraction",
+      "origin": "paper_stated",
+      "support": "unsupported",
+      "paper_explicit": "explicit",
+      "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+      "review_required": false,
+      "uncertainty": "",
+      "sources": []
+     },
+     {
+      "stage": "audit_repair",
+      "origin": "audit_modified",
+      "support": "unsupported",
+      "paper_explicit": "not_evaluated",
+      "reason": "an accepted audit patch 'replace' operation produced this row's content; it matched no row in this container immediately before the operation",
+      "review_required": false,
+      "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+      "sources": []
+     }
+    ],
+    "transporters": []
+   }
+  }
+ ],
+ "enzymes": {
+  "dropped": [
+   {
+    "reaction": "ARG1 reaction",
+    "enzyme": "ARG2 complex",
+    "why": "no merged copy's quote names it"
+   }
+  ],
+  "mismatch": [],
+  "alternatives": [],
+  "all_unnamed": []
+ },
+ "rounds": 1,
+ "pending_state_merge": [
+  {
+   "a": "CPS1 reaction",
+   "b": "CPS1 reaction",
+   "state_a": "mitochondrial matrix state",
+   "state_b": "hepatocyte mitochondrial matrix",
+   "why": "same step; the two states are one place only once the state merge (OQ-50) has run"
+  },
+  {
+   "a": "OTC reaction",
+   "b": "OTC reaction",
+   "state_a": "mitochondrial matrix state",
+   "state_b": "hepatocyte mitochondrial matrix",
+   "why": "same step; the two states are one place only once the state merge (OQ-50) has run"
+  },
+  {
+   "a": "ARG1 reaction",
+   "b": "ARG1 reaction",
+   "state_a": "hepatocyte cytosol state",
+   "state_b": "hepatocyte cytosol",
+   "why": "same step; the two states are one place only once the state merge (OQ-50) has run"
+  }
+ ],
+ "net": {
+  "requests": 0,
+  "cache_hits": 74,
+  "unanswered": 0,
+  "rhea_answers": 0
+ },
+ "reactions_after": 21,
+ "transports_after": 1
+}
