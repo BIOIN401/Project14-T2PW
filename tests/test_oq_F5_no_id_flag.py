@@ -121,7 +121,7 @@ def test_one_definition_of_has_an_id() -> None:
                       "compounds": [{"name": "mapped only", "mapped_ids": {"chebi": "15377"}}, {"name": "ok", "chebi_id": "15377"}]}}
     G._mark_no_database_id(p)
     assert [r.get("no_database_id") for r in p["entities"]["proteins"]] == [True, True, True, None]
-    assert [r.get("no_database_id") for r in p["entities"]["compounds"]] == [True, None]
+    assert [r.get("no_database_id") for r in p["entities"]["compounds"]] == [None, None]  # a mapped_ids entry counts (the quarantine fills both)
 
 
 def test_an_undeclared_name_takes_the_answer_of_the_row_that_lists_it_as_a_synonym() -> None:

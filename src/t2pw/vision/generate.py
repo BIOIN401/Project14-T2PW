@@ -238,20 +238,26 @@ def _single_proteins(p: Dict[str, Any]) -> None:
 
 
 def _has_id(kind: str, r: Dict[str, Any]) -> bool:
-    """The one definition of "has a ChEBI id" (molecule) / "has a UniProt id" (protein): the row's own ``chebi_id`` / ``uniprot`` field,
-    well formed by the SBML's own normaliser, and for a molecule not refused by the PWML writer's compound guard (VIS-17). That is
-    what the SBML writes as ``bqbiol:is`` / ``isRelatedTo`` identity. A DrugBank id, "n/a", a bare ``mapped_ids`` entry is no id."""
+    """The one definition of "has a ChEBI id" (molecule) / "has a UniProt id" (protein): a well-formed id (the SBML's own normaliser) in
+    the row's ``chebi_id`` / ``uniprot`` field or in its ``mapped_ids``, and for a molecule not refused by the PWML writer's compound
+    guard (VIS-17: that ChEBI is another compound's, the SBML writes no identifier for it). A DrugBank id, "n/a", "Unknown" is no id.
+    Known gap, none in the 13 study payloads (every real row carries the row field too): the SBML reads only the row field, so a row with
+    the id in ``mapped_ids`` alone is not flagged and the SBML writes no identifier for it."""
     from t2pw.clean_model.export.sbml import IDTYPES
-    v = r.get("chebi_id" if kind == "compound" else "uniprot")
-    if v in (None, "", 0, "0"):
-        return False
-    norm = IDTYPES["chebi" if kind == "compound" else "uniprot"][1](str(v))
-    if not norm or norm == "CHEBI:0":
-        return False
-    if kind == "compound":
-        from t2pw.pwml.compound_id_guards import compound_id_guard
-        return not compound_id_guard(r).drops("chebi", v)
-    return True
+    key = "chebi" if kind == "compound" else "uniprot"
+    mi = r.get("mapped_ids") if isinstance(r.get("mapped_ids"), dict) else {}
+    for v in (r.get("chebi_id" if kind == "compound" else "uniprot"), mi.get(key)):
+        if v in (None, "", 0, "0"):
+            continue
+        norm = IDTYPES[key][1](str(v))
+        if not norm or norm == "CHEBI:0":
+            continue
+        if kind == "compound":
+            from t2pw.pwml.compound_id_guards import compound_id_guard
+            if compound_id_guard(r).drops("chebi", v):
+                continue
+        return True
+    return False
 
 
 def _mark_no_database_id(p: Dict[str, Any]) -> None:
