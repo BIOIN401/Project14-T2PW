@@ -601,7 +601,7 @@ def find_missing_steps(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], L
 
 def find_unsourced(payload: Dict[str, Any], paper_text: Optional[str]) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     """``unsourced_element`` (review 2, C7): a reaction or transport for which F2's ``db_sources`` (and the router's own ``sources_of``) is empty AND whose
-    ``evidence`` quote is not verbatim in the paper text. F2 is imported at run time: absent, or no paper text, gives ([], why_not)."""
+    quotes (the step's and its actors', as F2 reads them) are not found in the paper text. F2 is imported at run time: absent, or no paper text, gives ([], why_not)."""
     try:
         from t2pw.vision.checks import source_count as SC
         db_sources, PaperText, quote_status = SC.db_sources, SC.PaperText, SC.quote_status
@@ -615,7 +615,8 @@ def find_unsourced(payload: Dict[str, Any], paper_text: Optional[str]) -> Tuple[
         for r in rows:
             if not _s(r.get("name")) or db_sources(r, kind) or [x for x in sources_of(r) if x["scope"] != "participant"]:
                 continue
-            if quote_status(r.get("evidence"), text) == "verbatim":
+            quotes = [r.get("evidence")] + [a.get("evidence") for f in ("enzymes", "modifiers", "transporters") for a in _l(r.get(f)) if isinstance(a, dict)]
+            if any(quote_status(q, text) in ("verbatim", "fragments") for q in quotes if isinstance(q, str) and q.strip()):  # F2's own reading of a step quote
                 continue
             gaps.append(make_gap("unsourced_element", r["name"], "no_database_source_and_no_verified_quote", r["name"], kind_of=kind))
     return _dedupe(gaps), None
