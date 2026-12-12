@@ -188,16 +188,29 @@ class MainNames(list):
 ENZYME_AFTER = re.compile(r"\s+[a-z0-9\-]*(?:ase|ases|transporter|transporters|permease|carrier|exporter|importer|channel)(?![0-9a-z])")
 
 
+def _name_hits(quote: str, n: str) -> List[Tuple[str, int]]:
+    """(folded-or-lower text, end) of every whole-word occurrence of the name in the quote. A name of three characters or less is compared
+    WITH its case ("NO" is nitric oxide, never the word "no"); longer names are folded."""
+    n = n.strip() if isinstance(n, str) else ""
+    if not n:
+        return []
+    if len(n) <= 3:
+        low = quote.lower()
+        return [(low, m.end()) for m in re.finditer(r"(?<![0-9A-Za-z])%s(?![0-9A-Za-z])" % re.escape(n), quote)]
+    f, qn = FA.fold_text(n), FA.fold_text(quote)
+    return [(qn, m.end()) for m in re.finditer(r"(?<![0-9a-z])%s(?![0-9a-z])" % re.escape(f), qn)] if f else []
+
+
 def _mentions(quote: str, names: List[str]) -> bool:
-    qn = FA.fold_text(quote)
     if isinstance(names, MainNames):  # "DAPA aminotransferase", "KAPA synthase" is the enzyme's name, not the molecule
-        for n in names:
-            f = FA.fold_text(n) if _c(n) else ""
-            for m in (re.finditer(r"(?<![0-9a-z])%s(?![0-9a-z])" % re.escape(f), qn) if f else []):
-                if not ENZYME_AFTER.match(qn, m.end()):
-                    return True
-        return False
-    return any(FA._has(FA.fold_text(n), qn) for n in names if _c(n))
+        return any(not ENZYME_AFTER.match(t, e) for n in names for t, e in _name_hits(quote, n))
+    return any(_name_hits(quote, n) for n in names if _c(n))
+
+
+def _enzyme_only(quote: str, names: List[str]) -> bool:
+    """A main name IS in the quote, but only as the start of an enzyme's name ("DAPA aminotransferase")."""
+    hits = [ENZYME_AFTER.match(t, e) is not None for n in names for t, e in _name_hits(quote, n)]
+    return bool(hits) and all(hits)
 
 
 # ------------------------------------------------------------------------------------------------------------- payload index
@@ -652,6 +665,7 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
                 quotes.append(("own evidence", r["evidence"], mn))
             quotes += [("merged copy", q, mn) for q in _merged_quotes(r) if _c(q) != _c(r.get("evidence"))]  # OQ-41
             enz_quotes = [(v, q, None) for v, q, _n in quotes]
+            enz_names = mn
         else:  # compartment
             keys = {_rk(n) for n in names}
             for r in rows:
@@ -664,12 +678,14 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             if _is_place_cell(e["name"]):  # "A. annua cell line was established" says nothing about the place "cell"
                 quotes = [q for q in quotes if _says_cell_as_place(q[1])]
         ginfo: Dict[str, bool] = {}
-        enzyme_only = False
+        enzyme_only = no_known = False
         if in_payload:
             qs, short, n_q = quote_sources(quotes, text, label, other, rows, gate, ginfo)
             sources += qs
-            if kind == "reaction" and not sources and enz_quotes and not any(s["type"] == "db" for s in sources):
-                enzyme_only = bool(quote_sources(enz_quotes, text, label, other, [], gate)[0])
+            if kind == "reaction" and not sources and enz_quotes:
+                seen_q = [q for v, q, _n in enz_quotes if quote_sources([(v, q, None)], text, label, other, [], gate)[0]]  # verified, but not for this step
+                enzyme_only = any(_enzyme_only(q, enz_names) for q in seen_q)
+                no_known = bool(seen_q) and not enzyme_only
         else:
             short = False
         # OQ-50: a compartment named "location not stated", or a row whose basis is not_stated, is an open gap, never a source (tier 6)
@@ -691,7 +707,9 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         elif not_verified:
             reason = "not verified: the quote was not checked (it cites another paper whose text is not in the run)"
         elif not sourced and enzyme_only:
-            reason = "quote names only the enzyme (a verified quote that names no main input, output or cargo)"
+            reason = "quote names only the enzyme (a verified quote whose only main name is the start of an enzyme's name)"
+        elif not sourced and no_known:
+            reason = "quote names no known participant (a verified quote with no main input, output or cargo under a recorded name or one of the paper's own abbreviations)"
         elif not sourced:
             reason = "no database id, no verified quote" + (" (only a quote under %d characters)" % MIN_QUOTE if short else "")
         else:
@@ -712,6 +730,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             rec["only_short_quote"] = True
         if enzyme_only and not sourced and not gate_rows and not not_stated:
             rec["quote_names_only_enzyme"] = True
+        if no_known and not sourced and not gate_rows and not not_stated:
+            rec["quote_names_no_known_participant"] = True
         if not in_payload and step_only:
             rec["named_in_step_quote"] = True
         if sourced and all(s["type"] == "db" and not s.get("verified", True) for s in sources):
@@ -774,6 +794,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         "unsourced_by_gate": sum(bool(x.get("unsourced_by_gate")) for x in out_elements),
         "quote_names_only_enzyme": sum(bool(x.get("quote_names_only_enzyme")) and unsrc(x) for x in out_elements),
         "quote_names_only_enzyme_names": [x["name"] for x in out_elements if x.get("quote_names_only_enzyme") and unsrc(x)],
+        "quote_names_no_known_participant": sum(bool(x.get("quote_names_no_known_participant")) and unsrc(x) for x in out_elements),
+        "quote_names_no_known_participant_names": [x["name"] for x in out_elements if x.get("quote_names_no_known_participant") and unsrc(x)],
         "links_total": len(link_rows), "links_without_verified_quote": len(links_bare), "links_without_verified_quote_names": links_bare,
         "quote_gate": {"present": "quote_gate" in payload or "quote_gate_summary" in payload, "dropped": gate.n["dropped"], "not_checked": gate.n["not_checked"],
                        "checked": gate.summary.get("checked")},
