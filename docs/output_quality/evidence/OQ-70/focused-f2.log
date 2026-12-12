@@ -1,0 +1,62 @@
+T2PW: C:\t\oq\OQ-70\src\t2pw\__init__.py
+.............................................s.......................... [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+.....................                                                    [100%]
+380 passed, 1 skipped in 49.30s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f2.pin.json -q --basetemp=C:/t/bt/OQ70-f2 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_sbgn.py tests/test_vision_generate.py tests/test_vision_drawing_model.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 287680 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 51.19 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  287484:python.exe, 288132:python.exe, 292308:python.exe, 178772:python.exe, 291780:python.exe
+descendants terminated  : 5  178772, 287484, 288132, 291780, 292308
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f2
+command                 : env PYTHONPATH=C:/t/oq/OQ-70/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-f2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-f2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f2.pin.json -q --basetemp=C:/t/bt/OQ70-f2 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_sbgn.py tests/test_vision_generate.py tests/test_vision_drawing_model.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 285012 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 51.83 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 9  279168:python.exe, 291684:python.exe, 290596:git.exe, 287484:python.exe, 287680:python.exe, 288132:python.exe, 292308:python.exe, 178772:python.exe, 291780:python.exe
+descendants terminated  : 9  178772, 279168, 287484, 287680, 288132, 290596, 291684, 291780, 292308
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-f2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

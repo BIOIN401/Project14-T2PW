@@ -33,9 +33,9 @@ def _counts(m):
 
 def test_all_unstated():
     text, c = _counts(_model())
-    assert c == {"reactions": 3, "directionStated": 0, "speciesReferences": 6, "stoichiometryStated": 0}
+    assert c == {"reactions": 3, "directionStated": 0, "speciesReferences": 6, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}  # OQ-70: + the database-sourced count
     assert "stoichiometry=" not in text
-    assert "Direction stated for 0 of 3 reactions and transports; stoichiometry stated for 0 of 6 participant references." in text
+    assert "Direction stated for 0 of 3 reactions and transports; stoichiometry stated for 0 of 6 participant references, taken from a database record for 0 more." in text
 
 
 def test_one_direction_one_stoichiometry_stated():
@@ -43,6 +43,6 @@ def test_one_direction_one_stoichiometry_stated():
     m.reactions[1].reactants[0].stoichiometry = frozen(2, "paper")
     m.reactions[1].reversible = frozen(True, "paper")
     text, c = _counts(m)
-    assert c == {"reactions": 3, "directionStated": 1, "speciesReferences": 6, "stoichiometryStated": 1}
+    assert c == {"reactions": 3, "directionStated": 1, "speciesReferences": 6, "stoichiometryStated": 1, "stoichiometryFromDatabase": 0}
     assert text.count('stoichiometry="') == 1
-    assert "Direction stated for 1 of 3 reactions and transports; stoichiometry stated for 1 of 6 participant references." in text
+    assert "Direction stated for 1 of 3 reactions and transports; stoichiometry stated for 1 of 6 participant references, taken from a database record for 0 more." in text

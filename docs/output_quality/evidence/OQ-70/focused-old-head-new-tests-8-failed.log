@@ -1,0 +1,203 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-70\old973\src\t2pw\__init__.py
+.............FFF...F........FFFF......................                   [100%]
+================================== FAILURES ===================================
+_____ test_a_regulator_of_a_transporter_stays_an_annotation_and_says_why ______
+
+    def test_a_regulator_of_a_transporter_stays_an_annotation_and_says_why():
+        """The drawing draws such a link entity to entity and the SBGN export has no regulatory arc on a transport, so a modifier on the
+        transport would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays in t2pw:interactions."""
+        p = payload()
+        p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
+                                         "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
+        p["processes"]["interactions"] = [{"entity_1": "Inh1", "entity_2": "EnzY", "relationship": "inhibits"}]
+        root = doc(p)
+>       assert mods(root, rxs(root)["A export"]) == [("EnzY", "SBO:0000019")]
+E       AssertionError: assert [('EnzY', 'SB...SBO:0000020')] == [('EnzY', 'SBO:0000019')]
+E         
+E         At index 0 diff: ('EnzY', 'SBO:0000284') != ('EnzY', 'SBO:0000019')
+E         Left contains one more item: ('Inh1', 'SBO:0000020')
+E         Use -v to get more diff
+
+tests\test_oq_70_sbml_completeness.py:282: AssertionError
+________________ test_a_link_from_an_entity_to_itself_says_so _________________
+
+    def test_a_link_from_an_entity_to_itself_says_so():
+        p = reg_payload()
+        p["processes"]["interactions"] = [{"entity_1": "EnzX", "entity_2": "EnzX", "relationship": "activation", "evidence": "EnzX activates itself"}]
+        root = doc(p)
+        ix = next(root.iter(TW + "interaction"))
+>       assert ix.get("modifierOn") is None and "to itself" in ix.get("annotationOnlyBecause")
+E       AssertionError: assert (None is None and 'to itself' in 'the target is the catalyst or transporter of no written reaction or transport')
+E        +  where None = <built-in method get of xml.etree.ElementTree.Element object at 0x0000020C7D1D35B0>('modifierOn')
+E        +    where <built-in method get of xml.etree.ElementTree.Element object at 0x0000020C7D1D35B0> = <Element '{urn:t2pw:clean-model:1}interaction' at 0x0000020C7D1D35B0>.get
+E        +  and   'the target is the catalyst or transporter of no written reaction or transport' = <built-in method get of xml.etree.ElementTree.Element object at 0x0000020C7D1D35B0>('annotationOnlyBecause')
+E        +    where <built-in method get of xml.etree.ElementTree.Element object at 0x0000020C7D1D35B0> = <Element '{urn:t2pw:clean-model:1}interaction' at 0x0000020C7D1D35B0>.get
+
+tests\test_oq_70_sbml_completeness.py:292: AssertionError
+___ test_a_regulator_is_only_as_strong_as_the_link_and_the_role_it_hangs_on ___
+
+    def test_a_regulator_is_only_as_strong_as_the_link_and_the_role_it_hangs_on():
+        """OQ-70 review 1, blocking: 'NAG activates CPS1' landed on a step where CPS1 was only an inferred catalyst, labelled paper."""
+        p = payload()
+        p["processes"]["reactions"] = [rx("rInf", ["A"], ["B"], [enz("EnzX", prov="inferred")]), rx("rPap", ["B"], ["C"], [enz("EnzX")]),
+                                       rx("rBoth", ["C"], ["A"], [enz("EnzX", prov="inferred"), enz("EnzY")])]
+        p["processes"]["interactions"] = [{"entity_1": "Act1", "entity_2": "EnzX", "relationship": "activation", "evidence": "q", "provenance": "extracted"},
+                                          {"entity_1": "Act1", "entity_2": "EnzY", "relationship": "activation", "evidence": "q", "provenance": "extracted"}]
+        root = doc(p)
+        names = sp_name(root)
+    
+        def reg(step):
+            out = [(m, m.find("s:annotation/t:info/t:provenance", NS).get("label"), m.find("s:annotation/t:info/t:regulation", NS))
+                   for m in rxs(root)[step].iter(SB + "modifierSpeciesReference") if names[m.get("species")] == "Act1"]
+            assert len(out) == 1  # one regulator is one modifier, however many targets it reaches
+            return out[0]
+    
+>       assert reg("rInf")[1] == "inferred" and reg("rInf")[2].get("targetRoleLabel") == "inferred" and reg("rInf")[2].get("linkLabel") == "paper"
+E       AssertionError: assert ('paper' == 'inferred'
+E         
+E         - inferred
+E         + paper)
+
+tests\test_oq_70_sbml_completeness.py:311: AssertionError
+_ test_a_transporter_is_a_modifier_marked_t2pw_transporter_never_the_catalyst_term _
+
+    def test_a_transporter_is_a_modifier_marked_t2pw_transporter_never_the_catalyst_term():
+        """The encoding (the kit's OQ-00c must match it): modifierSpeciesReference sboTerm SBO:0000019 plus a `t2pw:transporter` element in
+        its annotation/t2pw:info. SBO:0000284 is an entity term: libsbml warns on it as a role (10708) and as a species term (10713)."""
+        p = payload()
+        p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
+                                         "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
+        p["processes"]["reactions"] = [rx("r", ["A"], ["B"], [enz("EnzY")])]  # the same protein as a catalyst elsewhere stays a catalyst
+        root = doc(p)
+        t = rxs(root)["A export"]
+>       assert t.get("sboTerm") == "SBO:0000655" and mods(root, t) == [("EnzY", "SBO:0000019")]
+E       AssertionError: assert ('SBO:0000655' == 'SBO:0000655'
+E         
+E           SBO:0000655 and [('EnzY', 'SBO:0000284')] == [('EnzY', 'SBO:0000019')]
+E         
+E         At index 0 diff: ('EnzY', 'SBO:0000284') != ('EnzY', 'SBO:0000019')
+E         Use -v to get more diff)
+
+tests\test_oq_70_sbml_completeness.py:354: AssertionError
+_____ test_a_transport_with_a_transporter_validates_with_no_extra_warning _____
+
+    def test_a_transport_with_a_transporter_validates_with_no_extra_warning():
+        libsbml = pytest.importorskip("libsbml")
+        p = payload()
+        p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
+                                         "transporters": [enz("EnzY", role="transporter")], "evidence": "q"}]
+        d = libsbml.readSBMLFromString(X.sbml_text(build_from_payload(p, {})))
+        d.checkConsistency()
+        found = {d.getError(i).getErrorId() for i in range(d.getNumErrors())}
+>       assert found <= {80501, 80601}  # in particular no 10708 (modifier sboTerm) and no 10713 (species sboTerm)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert {10708, 80501, 80601} <= {80501, 80601}
+E         
+E         Extra items in the left set:
+E         10708
+
+tests\test_oq_70_sbml_completeness.py:478: AssertionError
+_____ test_a_transporter_in_sbml_is_not_a_catalyst_mismatch_against_pwml ______
+
+run_transport = ({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export ......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_a_transporter_in_sbml_is_not_a_catalyst_mismatch_against_pwml(run_transport):
+        outs, ir = run_transport
+>       assert b"<t2pw:transporter" in outs["sbml"]
+E       assert b'<t2pw:transporter' in b'<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:...n        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n'
+
+tests\test_vision_checks.py:69: AssertionError
+----------------------------- Captured log setup ------------------------------
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+WARNING  t2pw.pwml.ir:ir.py:1338 Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+_______ test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc _______
+
+run_transport = ({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export ......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc(run_transport):
+        outs, ir = run_transport
+>       assert "sbgn_regulatory_arc_missing" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+E       assert 'sbgn_regulatory_arc_missing' not in {'catalyst_mismatch:pwml_vs_sbgn', 'catalyst_mismatch:pwml_vs_sbml', 'sbgn_regulatory_arc_missing'}
+E        +  where {'catalyst_mismatch:pwml_vs_sbgn', 'catalyst_mismatch:pwml_vs_sbml', 'sbgn_regulatory_arc_missing'} = classes({'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...})
+E        +    where {'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...} = <function cross_format at 0x0000020C7D11C4A0>({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export o...        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n'}, pwml_ir={'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'mitochondrial matrix state', 'species_key': 'sp... ...}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+E        +      where <function cross_format at 0x0000020C7D11C4A0> = consistency.cross_format
+
+tests\test_vision_checks.py:75: AssertionError
+_ test_parse_sbml_reads_the_transporter_as_the_catalyst_type_actor_and_other_modifiers_as_regulators _
+
+run_transport = ({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export ......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_parse_sbml_reads_the_transporter_as_the_catalyst_type_actor_and_other_modifiers_as_regulators(run_transport):
+        outs, _ = run_transport
+        sbml = outs["sbml"].decode("utf-8")
+        m = consistency.parse_sbml(outs["sbml"])
+        t = next(p for p in m.procs if p["name"] == "heme export")
+>       assert len(t["cats"]) == 1 and not [r for r in m.regs if r[1] == m.procs.index(t)]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_vision_checks.py:83: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_regulator_of_a_transporter_stays_an_annotation_and_says_why
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_link_from_an_entity_to_itself_says_so
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_regulator_is_only_as_strong_as_the_link_and_the_role_it_hangs_on
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_transporter_is_a_modifier_marked_t2pw_transporter_never_the_catalyst_term
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_transport_with_a_transporter_validates_with_no_extra_warning
+FAILED tests/test_vision_checks.py::test_a_transporter_in_sbml_is_not_a_catalyst_mismatch_against_pwml
+FAILED tests/test_vision_checks.py::test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc
+FAILED tests/test_vision_checks.py::test_parse_sbml_reads_the_transporter_as_the_catalyst_type_actor_and_other_modifiers_as_regulators
+8 failed, 46 passed in 6.08s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-old-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/old973/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/old973 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-old.pin.json -q --basetemp=C:/t/bt/OQ70-old tests/test_oq_70_sbml_completeness.py tests/test_vision_checks.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 437024 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 7.40 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 3  385804:python.exe, 426404:git.exe, 424028:git.exe
+descendants terminated  : 3  385804, 424028, 426404
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-old-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-old
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-70/old973/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-old-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-old-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/old973/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/old973 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-old.pin.json -q --basetemp=C:/t/bt/OQ70-old tests/test_oq_70_sbml_completeness.py tests/test_vision_checks.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 436252 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 8.23 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 8  435856:python.exe, 436568:python.exe, 420696:git.exe, 437184:git.exe, 385804:python.exe, 437024:python.exe, 426404:git.exe, 424028:git.exe
+descendants terminated  : 8  385804, 420696, 424028, 426404, 435856, 436568, 437024, 437184
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-old.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-old  acquired=True  released=True
+pre-existing (reported, NEVER killed): 5
+================================================
+BW_EXIT=1

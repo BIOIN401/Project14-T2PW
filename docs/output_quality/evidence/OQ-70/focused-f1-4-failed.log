@@ -1,0 +1,135 @@
+T2PW: C:\t\oq\OQ-70\src\t2pw\__init__.py
+.........F.........F.........................s.......................... [ 18%]
+..................F..................................................... [ 37%]
+........................................F............................... [ 56%]
+........................................................................ [ 75%]
+........................................................................ [ 94%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+_ test_a_regulator_of_an_enzyme_is_a_modifier_on_every_reaction_the_enzyme_catalyses _
+
+    def test_a_regulator_of_an_enzyme_is_a_modifier_on_every_reaction_the_enzyme_catalyses():
+        root = doc(reg_payload())
+        r = rxs(root)
+        for n in ("r1", "r2"):
+            assert ("Act1", "SBO:0000459") in mods(root, r[n]) and ("Inh1", "SBO:0000020") in mods(root, r[n]) and ("EnzX", "SBO:0000013") in mods(root, r[n])
+        assert [m for m in mods(root, r["r3"]) if m[0] in ("Act1", "Inh1")] == []  # EnzX does not catalyse r3
+        link = next(m for m in rxs(root)["r1"].iter(SB + "modifierSpeciesReference") if m.get("sboTerm") == "SBO:0000459")
+        reg = link.find("s:annotation/t:info/t:regulation", NS)
+        assert reg.get("interaction") == "i_1" and reg.get("target") == "EnzX"
+>       assert link.find("s:annotation/t:info/t:provenance", NS).get("label") == "paper"  # the link row came from the paper
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'unknown' == 'paper'
+E         
+E         - paper
+E         + unknown
+
+tests\test_oq_70_sbml_completeness.py:238: AssertionError
+_ test_an_inferred_transport_is_a_reaction_that_says_it_was_inferred_and_why __
+
+    def test_an_inferred_transport_is_a_reaction_that_says_it_was_inferred_and_why():
+        p = payload()
+        p["processes"]["transports"] = [
+            {"name": "A import", "cargo": "A", "from_biological_state": "peri", "to_biological_state": "cyto", "provenance": "inferred",
+             "inferred_basis": "made in peri by r1, used in cyto by r2, no transport stated"},
+            {"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri", "evidence": "the paper says so"}]
+        root = doc(p)
+        t = rxs(root)
+        inf = t["A import"].find("s:annotation/t:info/t:inferredTransport", NS)
+        assert inf.get("label") == "inferred" and "made in peri" in inf.text
+        assert t["A import"].find("s:annotation/t:info/t:provenance", NS).get("label") == "inferred"
+        assert t["A export"].find("s:annotation/t:info/t:inferredTransport", NS) is None
+>       assert t["A export"].find("s:annotation/t:info/t:provenance", NS).get("label") == "paper"
+E       AssertionError: assert 'unknown' == 'paper'
+E         
+E         - paper
+E         + unknown
+
+tests\test_oq_70_sbml_completeness.py:357: AssertionError
+_________ test_plain_modifier_is_sbo_modifier_catalyst_stays_catalyst _________
+
+    def test_plain_modifier_is_sbo_modifier_catalyst_stays_catalyst():
+        p = payload()
+        p["processes"]["reactions"] = [{"name": "m", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "EntX"}],
+                                        "modifiers": [{"entity": "EntY"}]}]
+        mods = {m.get("species"): m.get("sboTerm") for m in reactions(_doc(p))["m"].iter(SB + "modifierSpeciesReference")}
+>       assert sorted(mods.values()) == ["SBO:0000013", "SBO:0000019"] and SBO["SBO:0000019"] == "modifier"
+E       AssertionError: assert (['SBO:0000013...'SBO:0000020'] == ['SBO:0000013', 'SBO:0000019']
+E         
+E         Left contains one more item: 'SBO:0000020'
+E         Use -v to get more diff)
+
+tests\test_clean_model_sbml.py:221: AssertionError
+_______ test_rule3_unused_species_absent_and_listed_with_no_dangling_id _______
+
+    def test_rule3_unused_species_absent_and_listed_with_no_dangling_id():
+        root = doc()
+>       assert species(root, "Idle") == [] and species(root, "IdleProt") == [] and species(root, "Idle complex") == []
+E       AssertionError: assert ([] == []
+E         
+E         Use -v to get more diff and [<Element '{h...01B23EA08E00>] == []
+E         
+E         Left contains one more item: <Element '{http://www.sbml.org/sbml/level3/version2/core}species' at 0x000001B23EA08E00>
+E         Use -v to get more diff)
+
+tests\test_vis30_sbml_export.py:114: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_regulator_of_an_enzyme_is_a_modifier_on_every_reaction_the_enzyme_catalyses
+FAILED tests/test_oq_70_sbml_completeness.py::test_an_inferred_transport_is_a_reaction_that_says_it_was_inferred_and_why
+FAILED tests/test_clean_model_sbml.py::test_plain_modifier_is_sbo_modifier_catalyst_stays_catalyst
+FAILED tests/test_vis30_sbml_export.py::test_rule3_unused_species_absent_and_listed_with_no_dangling_id
+4 failed, 376 passed, 1 skipped in 40.17s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f1.pin.json -q --basetemp=C:/t/bt/OQ70-f1 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_sbgn.py tests/test_vision_generate.py tests/test_vision_drawing_model.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 279456 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 41.90 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  276940:python.exe, 279008:git.exe, 230004:python.exe, 277728:python.exe, 276868:python.exe, 277036:python.exe
+descendants terminated  : 6  230004, 276868, 276940, 277036, 277728, 279008
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f1
+command                 : env PYTHONPATH=C:/t/oq/OQ-70/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-f1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-f1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f1.pin.json -q --basetemp=C:/t/bt/OQ70-f1 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_sbgn.py tests/test_vision_generate.py tests/test_vision_drawing_model.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-70
+root PID / process group: 279096 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 42.50 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 11  279112:python.exe, 279116:python.exe, 279172:git.exe, 279376:git.exe, 276940:python.exe, 279456:python.exe, 279008:git.exe, 230004:python.exe, 277728:python.exe, 276868:python.exe, 277036:python.exe
+descendants terminated  : 11  230004, 276868, 276940, 277036, 277728, 279008, 279112, 279116, 279172, 279376, 279456
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-f1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
