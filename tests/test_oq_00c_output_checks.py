@@ -608,6 +608,19 @@ def test_duplicate_names_counts_a_drawn_duplicate_but_not_a_coefficient_stub_of_
     assert m(_dup_svg("2 L-arginine", "2 L-arginine"))["duplicate_names"] == 1  # a non-currency stub stays a duplicate
 
 
+def test_duplicate_names_strips_the_count_of_the_full_name_currency_labels_oq60_draws():
+    from t2pw.vision.checks.layout_metrics import svg_layout_metrics as m
+    for label in ("2 adenosine triphosphate", "4 water", "2 H2O", "3 ATP"):
+        assert m(_dup_svg(label, label))["duplicate_names"] == 0, label
+
+
+def test_duplicate_names_strips_only_a_count_never_a_locant():
+    from t2pw.vision.checks.layout_metrics import svg_layout_metrics as m
+    assert m(_dup_svg("2-oxoglutarate", "2-oxoglutarate"))["duplicate_names"] == 1  # a locant with a hyphen stays whole
+    assert m(_dup_svg("1,3-bisphosphoglycerate", "1,3-bisphosphoglycerate"))["duplicate_names"] == 1  # a locant with a comma stays whole
+    assert m(_dup_svg("2 2-oxoglutarate", "2 2-oxoglutarate"))["duplicate_names"] == 1  # count stripped, name kept; 2-oxoglutarate is not currency
+
+
 # ------------------------------------------------------------------ review 3: a molecule is no link to the sibling that makes it; a locant comma is no list separator
 
 def _wa(s):
