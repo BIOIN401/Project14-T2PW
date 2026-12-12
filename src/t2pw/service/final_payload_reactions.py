@@ -1291,6 +1291,20 @@ class _Places:
         return False
 
 
+# Words that make a step another route than the enzyme step beside it (read on the normalised tokens, so every hyphen and dash is a space): uncatalysed
+# or uncatalyzed, non-enzymatic, spontaneous, auto-oxidation, chemical oxidation or hydrolysis, no / without / independent of an enzyme, an unknown or
+# unidentified enzyme, another or a second enzyme, "not ... by".
+_SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|conversion)|\bchemically\b|abiotic|photoly|\bby\sheat\b|acid\shydrolys"
+                             r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
+                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s\w*\s?(?:enzyme|p450|oxidase|kinase|reductase|transferase|hydrolase)"
+                             r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
+# Another, an additional or an unnamed agent or route ("also formed by other enzymes", "by a non-CYP route", "by an alternative pathway"). Read on the shared
+# sentence and on every quote of the enzyme-less step up to 600 characters, NOT on a whole caption (a figure caption of PMC12444477 says "other enzymes in the
+# pathway" and its fold is right).
+_OTHER_AGENT = re.compile(r"\b(?:other|alternative|additional|further|another|different|second)\s(?:\w+\s)?(?:enzymes?|p450s?|oxidases?|kinases?|reductases?|transferases?|hydrolases?"
+                          r"|routes?|pathways?|mechanisms?|processes|agents?|catalysts?)\b|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
+
+
 class _V:
     """One reaction as the stage reads it: its place, the stated participants (what a database added is left out), its mains, its
     anchor, its quotes, its enzymes."""
@@ -1433,9 +1447,10 @@ class _Consol:
     def views(self) -> List[_V]:
         return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop]
 
-    def compat(self, a: _V, b: _V) -> Optional[str]:
-        """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None."""
-        if a.bucket != b.bucket or (a.rev is not None and b.rev is not None and a.rev != b.rev):
+    def compat(self, a: _V, b: _V, loose: bool = False) -> Optional[str]:
+        """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None. ``loose``: the last bucket field (has an enzyme) is
+        not compared (a step with no enzyme beside the same step with one)."""
+        if (a.bucket[:4] != b.bucket[:4] if loose else a.bucket != b.bucket) or (a.rev is not None and b.rev is not None and a.rev != b.rev):
             return None
         if a.anchor and b.anchor:
             if a.anchor[:2] != b.anchor[:2]:
@@ -1506,11 +1521,86 @@ class _Consol:
             if len(cl) > 1:
                 self.merge_group(cl, why, 1 if any(why.get(v.i) == "anchor" for v in cl) else 2)
 
-    def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False) -> _V:
+    @staticmethod
+    def shared_sentences(a: _V, b: _V) -> List[str]:
+        """The sentences both steps rest on, as normalised words: where one quote is contained in the other, both (a whole caption that holds the sentence of the
+        other step counts only as the shorter one, which is the sentence itself)."""
+        ta = [" " + t + " " for t in (_toks(q) for q in a.quotes) if t]
+        tb = [" " + t + " " for t in (_toks(q) for q in b.quotes) if t]
+        out: List[str] = []
+        for x in ta:
+            for y in tb:
+                if x in y or y in x:
+                    short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+                    if len(short.split()) < 4:  # a word or a span is no sentence: it does not make two steps rest on the same one
+                        continue
+                    out += [short.strip()] + ([long_.strip()] if len(long_) <= 600 else [])  # a long one is a caption or paragraph: not read as one sentence
+        return out
+
+    def other_enzyme_named(self, sentences: List[str], e: _V) -> bool:
+        """Does one of the sentences name a protein of the payload that is not an enzyme of ``e`` and not name an enzyme of ``e``?"""
+        allowed: Set[str] = set()
+        for a in list(e.rx.get("enzymes") or []) + list(e.rx.get("modifiers") or []):
+            allowed |= self.actor_names(a)
+        texts = [" " + t + " " for t in sentences]
+        texts = [t for t in texts if not any(" " + n + " " in t for n in allowed)]  # a sentence that names the kept enzyme too lists enzymes (LpxH, LpxI or LpxG by organism)
+        for row in list(self.prot.values()) + list(self.cplx.values()):
+            names = self.actor_names({"entity": row.get("name")}) - allowed
+            if any(" " + n + " " in t for n in names for t in texts):
+                return True
+        return False
+
+    def own_texts(self, v: _V) -> List[str]:
+        """Everything the enzyme-less step says about itself, as normalised words: its name, the names of the copies merged into it, and EVERY quote it carries
+        (a long one sentence by sentence)."""
+        out = [_toks(v.name)] + [_toks(str(n)) for n in v.rx.get("consolidated_from") or []]
+        for q in v.quotes:
+            out += [_toks(x) for x in re.split(r"(?<=[.!?;])\s+", q)]
+        return [t for t in out if t]
+
+    def cofactors_differ(self, v: _V, e: _V) -> bool:
+        """Both steps state cofactors on a side and they are not the same ones (NADH on one, NADPH on the other); a side one of them leaves out is no difference. Read per side: a partial list (NADPH beside NADPH and O2) counts as different and stays apart, which is the safe side; cofactors on opposite sides only (NADPH in, NAD+ out) are not compared."""
+        for side in ("ins", "outs"):
+            cv, ce = [n for n in getattr(v, side) if self.cur(n)], [n for n in getattr(e, side) if self.cur(n)]
+            if cv and ce and not self.same_set(cv, ce):
+                return True
+        return False
+
+    def fold_enzymeless(self) -> None:
+        """A step with no enzyme folds into the same step that has one only when both rest on the SAME sentence of the paper (one quote contained in the
+        other) and nothing says it is another route (no word guard hit, no other enzyme named, no different cofactors). Otherwise both stay and the pair is
+        flagged in the stage report. When it could fold into SEVERAL steps with different enzymes it is not guessed: it stays, flagged."""
+        def keep(v: _V, cands: List[_V], flag: str, why: str) -> None:
+            _flag(v.rx, {"flag": flag, "candidates": [c.name for c in cands]}, self.changes)
+            _review(v.rx, f"no enzyme named; the same step is written with an enzyme ({', '.join(c.name for c in cands)}); not folded: {why}", self.changes)
+            self.flagged.append({"item": 2, "reaction": v.name, "other": [c.name for c in cands], "flag": flag, "why": why})
+
+        for v in self.views():
+            if not (v.mi and v.mo) or v.rx.get("enzymes") or v.rx.get("modifiers") or id(v.rx) in self.drop:
+                continue
+            cands = [e for e in self.views() if e is not v and (e.rx.get("enzymes") or e.rx.get("modifiers")) and self.compat(v, e, loose=True)]
+            if len(cands) > 1:
+                keep(v, cands, "no_enzyme_could_fold_into_several", "more than one enzyme row of the same step")
+                continue
+            if not cands:
+                continue
+            e = cands[0]
+            sent = self.shared_sentences(v, e)
+            if not sent:
+                keep(v, cands, "enzymeless_step_other_sentence", "the two steps do not rest on the same sentence of the paper")
+            elif (_SEPARATE_ROUTE.search(" ".join(sent + self.own_texts(v))) or _OTHER_AGENT.search(" ".join(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600]))
+                  or self.other_enzyme_named(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600], e)):
+                keep(v, cands, "enzymeless_step_may_be_another_route", "its words say it is not the enzyme's route (uncatalysed, spontaneous, unknown or another enzyme, ...)")
+            elif self.cofactors_differ(v, e):
+                keep(v, cands, "enzymeless_step_other_cofactors", "the two steps state different cofactors")
+            else:
+                self.merge_group([e, v], {v.i: "mains", e.i: "mains"}, 2, prefer=e)
+
+    def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False, prefer: Optional[_V] = None) -> _V:
         """Write the steps ``cl`` once. The kept one: anchored first, the one whose record lacks the fewest stated participants (item 6: the
         copy with the stray "AMP" must not be the one that keeps it), then a quote that backs its direction, then the most actors, then a
         locked one, then the first. ``opposite``: the other steps are written the other way round (a reversible step from two directions)."""
-        kept = min(cl, key=lambda v: (not v.anchor, v.paper_only, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
+        kept = prefer or min(cl, key=lambda v: (not v.anchor, v.paper_only, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
                                       not self.M._lock(v.rx), v.i))
         rx = kept.rx
         _keep_paper_label(rx)
@@ -2046,6 +2136,7 @@ class _Consol:
     # -- the stage -----------------------------------------------------------------------------------------------------------
     def go(self) -> Dict[str, Any]:
         self.merge_duplicates()
+        self.fold_enzymeless()
         self.opposite_directions()
         self.lumped()
         self.contradicting()
