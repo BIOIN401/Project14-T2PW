@@ -1,0 +1,19 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______ test_the_confirmed_spelling_wins_over_the_typo_in_both_outputs ________
+
+    def test_the_confirmed_spelling_wins_over_the_typo_in_both_outputs():
+        typo = {"name": "dethibiotin", "chebi_id": "CHEBI:1", "enrichment": {"compound": {"primary_name": "dethiobiotin"}}}
+        p = _payload(compounds=[typo, {"name": "dethiobiotin", "chebi_id": "CHEBI:1"}, "Z"],
+                     reactions=[{"name": "r", "inputs": ["dethibiotin"], "outputs": ["Z"], "biological_state": "cytosol"}])
+>       assert sorted(e["name"] for e in _drawing(p)["entities"]["compounds"]) == ["Z", "dethiobiotin"]
+E       AssertionError: assert ['Z', 'dethibiotin'] == ['Z', 'dethiobiotin']
+E         
+E         At index 1 diff: 'dethibiotin' != 'dethiobiotin'
+E         Use -v to get more diff
+
+tests\test_oq_50_s7_typo_confirms_itself.py:11: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s7_typo_confirms_itself.py::test_the_confirmed_spelling_wins_over_the_typo_in_both_outputs
+1 failed in 0.30s

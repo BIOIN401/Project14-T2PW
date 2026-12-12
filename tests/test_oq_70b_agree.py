@@ -74,7 +74,7 @@ def test_a_regulator_sits_where_the_drawing_draws_the_end_of_its_link():
     p["processes"]["interactions"] = [link("Drug", "EnzX"), link("Drug two", "EnzX", biological_state="peri")]
     p["element_locations"] = {"compound_locations": [{"compound": "Drug", "biological_state": "peri"}]}  # the data places the first drug elsewhere
     root = doc(p)
-    assert species_places(root, "Drug") == ["cytoplasm"]  # the link states none: the default state, as drawn
+    assert species_places(root, "Drug") == ["periplasm"]  # the link states none: OQ-50 draws its end where the data places the molecule (old: the default state, cytoplasm)
     assert species_places(root, "Drug two") == ["periplasm"]  # the link's own state
     assert [m for m in mod_names(root, "r1") if m[0].startswith("Drug")] == [("Drug", "SBO:0000020"), ("Drug two", "SBO:0000020")]
 
@@ -266,7 +266,7 @@ def test_s5_a_drawn_regulator_whose_link_is_written_nowhere_still_has_its_specie
     p = world([rx("r1", ["A"], ["B"], [enz("EnzX", prov="inferred")])], [link("Drug", "EnzX")])
     t = sbml_of(p)
     root = ET.fromstring(t.encode("utf-8"))
-    assert species_places(root, "Drug") == ["cytoplasm"]
+    assert species_places(root, "Drug") == ["location not stated"]  # OQ-50: a link end the data places nowhere is drawn in the not-stated box (old: the default state)
     assert [m for m in mod_names(root, "r1") if m[0] == "Drug"] == []
     ix = next(root.iter(TW + "interaction"))
     assert ix.get("modifierOn") is None and "inferred catalyst" in ix.get("annotationOnlyBecause")

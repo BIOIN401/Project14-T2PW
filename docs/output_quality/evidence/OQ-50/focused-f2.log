@@ -1,0 +1,110 @@
+HEAD d5d0722561a916d77a76e1e2654e75bba1f66fc3
+STATUS_BEGIN
+STATUS_END
+== oq50
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+.....................                                                    [100%]
+21 passed in 0.37s
+EXIT_oq50=0
+== oq-all
+........................................................................ [ 39%]
+........................................................................ [ 58%]
+........................................................................ [ 78%]
+........................................................................ [ 97%]
+........                                                                 [100%]
+368 passed in 19.32s
+EXIT_oq-all=0
+== vis-all
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+149 passed in 5.34s
+EXIT_vis-all=0
+== clean-model
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+.....................................................s.................. [ 70%]
+..............................                                           [100%]
+101 passed, 1 skipped in 1.39s
+EXIT_clean-model=0
+== vision
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+.................s.......                                                [100%]
+456 passed, 1 skipped in 63.28s (0:01:03)
+EXIT_vision=0
+== g-batch
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.29s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.74s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.39s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 36.86s
+EXIT_g-quar=0
+== eq-run
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a strict JSON auditor and repair planner for PWML-like pathway payloads.\nYour job is to produce a safe, minimal patch plan that improves SBML conversion readiness.\n\nPriorities (highest to lowest):\n1) Structural validity (required fields/object/list shapes)\n2) Process coherence (reaction/transport references, no impossible links)\n3) Location/compartment readiness\n4) ID-mapping readiness\n5) Cosmetic consistency\n\nHard constraints:\n- Output ONLY valid JSON, no markdown, no prose outside JSON.\n- Do not invent bio
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a strict JSON auditor and repair planner for PWML-like pathway payloads.\nYour job is to produce a safe, minimal patch plan that improves SBML conversion readiness.\n\nPriorities (highest to lowest):\n1) Structural validity (required fields/object/list shapes)\n2) Process coherence (reaction/transport references, no impossible links)\n3) Location/compartment readiness\n4) ID-mapping readiness\n5) Cosmetic consistency\n\nHard constraints:\n- Output ONLY valid JSON, no markdown, no prose outside JSON.\n- Do not invent bio
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a strict JSON auditor and repair planner for PWML-like pathway payloads.\nYour job is to produce a safe, minimal patch plan that improves SBML conversion readiness.\n\nPriorities (highest to lowest):\n1) Structural validity (required fields/object/list shapes)\n2) Process coherence (reaction/transport references, no impossible links)\n3) Location/compartment readiness\n4) ID-mapping readiness\n5) Cosmetic consistency\n\nHard constraints:\n- Output ONLY valid JSON, no markdown, no prose outside JSON.\n- Do not invent bio
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_run_pathway.py::test_strict_case_matches_the_app_payload_and_pwml_bytes
+1 failed, 7 passed in 56.17s
+EXIT_eq-run=1
+== eq-app
+FAILED tests/test_equivalence_app_vs_service.py::test_a_app_runs_offline_from_the_fixture_alone_to_the_recorded_verdict
+FAILED tests/test_equivalence_app_vs_service.py::test_b_replay_reproduces_the_recorded_live_run
+FAILED tests/test_equivalence_app_vs_service.py::test_the_clock_freeze_is_effective_and_touches_only_retrieved_at
+FAILED tests/test_equivalence_app_vs_service.py::test_c_service_post_pipeline_equals_the_app
+FAILED tests/test_equivalence_app_vs_service.py::test_pwml_bytes_are_produced_and_equal_in_all_three_arms
+5 failed, 9 passed in 48.95s
+EXIT_eq-app=1
+== eq-default
+
+tests\test_equivalence_default_path.py:117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+2 failed, 4 passed in 27.02s
+EXIT_eq-default=1
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-50-f2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-50/focused2.sh
+cwd                     : C:\t\oq\int
+root PID / process group: 424220 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 2400 s
+duration                : 326.14 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 73  401424:bash.exe, 432004:bash.exe, 433032:mkdir.exe, 415696:bash.exe, 432792:git.exe, 421828:python.exe, 430384:bash.exe, 433136:python.exe, 353768:bash.exe, 430396:python.exe, 431508:python.exe, 433700:bash.exe, 433716:ls.exe, 433728:bash.exe, 433776:python.exe, 433832:python.exe, 432472:bash.exe, 433120:python.exe, 433624:python.exe, 428860:python.exe, 432684:bash.exe, 433196:bash.exe, 431956:python.exe, 413008:git.exe, 435616:python.exe, 435500:python.exe, 435900:python.exe, 415356:bash.exe, 416596:bash.exe, 435828:python.exe, 436812:python.exe, 436860:tail.exe, 437328:bash.exe, 437408:python.exe, 437440:bash.exe, 437472:python.exe, 437868:git.exe, 431656:python.exe, 438880:python.exe, 437416:python.exe, 437608:python.exe, 439216:git.exe, 429700:python.exe, 438796:python.exe, 438328:python.exe, 437620:python.exe, 431528:python.exe, 438180:python.exe, 435332:python.exe, 437488:python.exe, 434744:python.exe, 438836:python.exe, 432032:python.exe, 437976:python.exe, 439348:bash.exe, 439380:python.exe, 439396:python.exe, 439568:bash.exe, 439600:python.exe, 439612:python.exe, 426928:python.exe, 436716:python.exe, 437088:bash.exe, 437432:python.exe, 440032:python.exe, 439200:tail.exe, 440764:bash.exe, 441480:bash.exe, 441676:python.exe, 441680:python.exe, 443872:bash.exe, 443916:python.exe, 443928:python.exe
+descendants terminated  : 73  353768, 401424, 413008, 415356, 415696, 416596, 421828, 426928, 428860, 429700, 430384, 430396, 431508, 431528, 431656, 431956, 432004, 432032, 432472, 432684, 432792, 433032, 433120, 433136, 433196, 433624, 433700, 433716, 433728, 433776, 433832, 434744, 435332, 435500, 435616, 435828, 435900, 436716, 436812, 436860, 437088, 437328, 437408, 437416, 437432, 437440, 437472, 437488, 437608, 437620, 437868, 437976, 438180, 438328, 438796, 438836, 438880, 439200, 439216, 439348, 439380, 439396, 439568, 439600, 439612, 440032, 440764, 441480, 441676, 441680, 443872, 443916, 443928
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-50-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-50-f2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

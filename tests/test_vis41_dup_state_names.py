@@ -26,18 +26,20 @@ def run(states, placements, rstate=None):
 
 def test_same_name_states_at_two_places_the_default_state_decides():
     sp = run([st("cyt", "cytosol"), st("S", "cytosol"), st("S", "nucleus")], [("A", "cyt"), ("B", "S")])
-    assert sp["B"][0] == "cytosol" and "Placed in cytosol and nucleus" in sp["B"][1]  # base: nucleus (the last state of that name), no note
+    # OQ-50: B is in every place an "S" carries (cytosol and nucleus), A is in cytosol: the one place both are in is the step's place
+    assert sp["B"][0] == "cytosol" and sp["A"][0] == "cytosol"  # was: cytosol, with a "Placed in cytosol and nucleus" species note
 
 
 def test_no_decision_stays_unspecified_with_a_note_listing_the_candidates():
     sp = run([st("other", "mitochondrion"), st("S", "cytosol"), st("S", "nucleus")], [("B", "S")])
-    assert sp["B"][0] == "unspecified location" and "Placed in cytosol and nucleus" in sp["B"][1] and "nothing in the data decides" in sp["B"][1]
+    # OQ-50: A is placed nowhere, so no place is shared; the one not-stated place has one name in both outputs
+    assert sp["B"][0] == "location not stated" and "Location not stated for this species" in sp["B"][1]  # was: "unspecified location" + candidates note
 
 
 def test_the_default_state_place_comes_before_a_sibling():
-    # no stated step state: the drawing uses the first state (n, nucleus); the sibling A (cytosol) must not outrank it
+    # no stated step state: there is no "first state in the list" fallback any more. The one place both participants are in decides.
     sp = run([st("n", "nucleus"), st("c", "cytosol")], [("A", "c"), ("B", "n"), ("B", "c")])
-    assert sp["B"][0] == "nucleus" and "the place of the step's biological state" in sp["B"][1]
+    assert sp["B"][0] == "cytosol" and sp["A"][0] == "cytosol"  # was: nucleus, the first state, with a note
 
 
 def test_same_name_states_at_one_place_are_unchanged():
@@ -52,7 +54,7 @@ def test_two_differently_named_states_use_the_default_states_place():
 
 def test_rule_two_decides_when_the_steps_state_is_not_one_of_the_placements():
     sp = run([st("other", "mitochondrion"), st("n", "nucleus"), st("c", "cytosol")], [("A", "n"), ("B", "n"), ("B", "c")])
-    assert sp["B"][0] == "nucleus" and "the place of the other participants of this step" in sp["B"][1]
+    assert sp["B"][0] == "nucleus" and sp["A"][0] == "nucleus"  # the shared place; the basis text moved to the reaction's notes
 
 
 SL = [st("other", "mitochondrion"), st("lysosome state", "lysosome"), st("golgi state", "Golgi apparatus")]
@@ -74,9 +76,11 @@ def test_a_stated_state_outside_the_placements_decides_for_every_participant():
 
 def test_a_stated_state_that_resolves_to_nothing_never_lets_the_siblings_decide():
     sp = run(SL, PL, rstate="no such state")
-    assert sp["B"][0] == "unspecified location" and "nothing in the data decides" in sp["B"][1]  # not Golgi by the sibling A
+    # OQ-50: a state that resolves to nothing states no place, so the next rule applies: Golgi is the one place A and B are both in.
+    # Was: "unspecified location" (the siblings may not decide); the shared-place rule now says it with its basis ("shared").
+    assert sp["B"][0] == "Golgi apparatus" and sp["A"][0] == "Golgi apparatus"
 
 
 def test_a_default_state_outside_the_placements_falls_to_the_other_participants():
     sp = run([st("lyso", "lysosome"), st("n", "nucleus"), st("c", "cytosol")], [("A", "n"), ("B", "n"), ("B", "c")])
-    assert sp["B"][0] == "nucleus" and "other participants" in sp["B"][1]
+    assert sp["B"][0] == "nucleus" and sp["A"][0] == "nucleus"

@@ -18,7 +18,7 @@ def _ref(x):
     return f'{x["entity_type"]}:{x["entity_key"]}'
 
 
-NOT_STATED = "location unknown"  # the renderer's name for a state with no place (render.NOT_STATED)
+NOT_STATED = "location not stated"  # the renderer's name for a state with no place (render.NOT_STATED)
 # spellings of the cell interior: never an organelle (render.SYNONYM_FAMILY, cytoplasm members)
 CYTOPLASM = {"cytoplasm", "cytosol", "intracellular", "cytoplasmic", "intracellular space"}
 
@@ -335,8 +335,10 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
             issues.append(f"{label}: the legend " + ("has no line for" if used else "has a line for") + f" {text!r}, which the drawing " + ("uses" if used else "does not use"))
     # a box whose every state has a default place says so in its caption
     boxes = {}
+    cn_, drawn_ = comp_names(ir), {n.get("data-comp") for n in nodes}  # OQ-12b review S4: only a box this view draws a node in
     for s in ir.get("biological_states", []):
-        boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
+        if cn_.get(s["key"]) in drawn_:
+            boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
     vtxt = " ".join(view.itertext())
     text = "place not stated in the paper (default)"
     want_ = any(all(b) for b in boxes.values())
@@ -344,6 +346,8 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
         issues.append(f"{label}: a box whose place is a default does not say so in its caption")
     if not want_ and text in vtxt:
         issues.append(f"{label}: a caption says {text!r} but no box has that basis")
+    if NOT_STATED in drawn_ and NOT_STATED not in vtxt:  # OQ-50m5 (ruling 21): the box a step of an unstated place is drawn in says so
+        issues.append(f"{label}: a box for a place the paper does not state is drawn without its label {NOT_STATED!r}")
     # what the paper names and gives no step: one note under the legend, never nodes
     ents = {e["key"]: e for lst in ir["entities"].values() for e in lst}
     drawn = {re.sub(r"\W+", "", (ents.get(n.get("data-ent", ":").split(":", 1)[1]) or {}).get("name", "").casefold()) for n in nodes}

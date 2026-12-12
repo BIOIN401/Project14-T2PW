@@ -1,0 +1,68 @@
+HEAD 4e3f98dbdea7a543ec6a04d548ce93d49849fe95
+== eq-run
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+FAILED tests/test_equivalence_run_pathway.py::test_strict_case_matches_the_app_payload_and_pwml_bytes
+1 failed, 7 passed in 57.26s
+EXIT_eq-run=1
+== eq-app
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a
+FAILED tests/test_equivalence_app_vs_service.py::test_a_app_runs_offline_from_the_fixture_alone_to_the_recorded_verdict
+FAILED tests/test_equivalence_app_vs_service.py::test_b_replay_reproduces_the_recorded_live_run
+FAILED tests/test_equivalence_app_vs_service.py::test_the_clock_freeze_is_effective_and_touches_only_retrieved_at
+FAILED tests/test_equivalence_app_vs_service.py::test_c_service_post_pipeline_equals_the_app
+FAILED tests/test_equivalence_app_vs_service.py::test_pwml_bytes_are_produced_and_equal_in_all_three_arms
+5 failed, 9 passed in 51.88s
+EXIT_eq-app=1
+== eq-default
+___________ test_the_final_payload_ran_on_both_arms_and_failed_open ___________
+    def test_the_final_payload_ran_on_both_arms_and_failed_open(default_path):
+        # each arm reached the (faked, dead) network, so the default hook ran; neither run failed because of it
+FAILED tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+2 failed, 4 passed in 28.29s
+EXIT_eq-default=1
+EQB_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-50-eqb2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-50/eq_base.sh
+cwd                     : C:\t\oq\int
+root PID / process group: 401144 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 143.75 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 13  401164:bash.exe, 401268:bash.exe, 399232:bash.exe, 400416:python.exe, 400428:python.exe, 401752:python.exe, 401888:python.exe, 403516:python.exe, 403528:python.exe, 403584:bash.exe, 403784:python.exe, 405460:bash.exe, 405640:python.exe
+descendants terminated  : 13  399232, 400416, 400428, 401164, 401268, 401752, 401888, 403516, 403528, 403584, 403784, 405460, 405640
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-50-eqb2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-50-eqb2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

@@ -1,0 +1,150 @@
+== ceramide-sphingolipid: 16 reactions int, 16 head; 0 interactions int, 0 head
+  r_9 Sphingosine kinase reaction
+     modifiers int [('unspecified location', 'sphingosine kinase')]
+     modifiers head [('location not stated', 'sphingosine kinase')]
+     participants int ['endoplasmic reticulum', 'endoplasmic reticulum'] head ['location not stated', 'location not stated']
+  r_10 Sphingomyelin hydrolysis: participant places int ['Golgi apparatus', 'endoplasmic reticulum'] head ['Golgi apparatus', 'Golgi apparatus']
+  r_13 ceramidase reaction
+     modifiers int [('unspecified location', 'ceramidase')]
+     modifiers head [('location not stated', 'ceramidase')]
+     participants int ['endoplasmic reticulum', 'endoplasmic reticulum', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_14 sphingomyelinase reaction
+     modifiers int [('unspecified location', 'sphingomyelinase')]
+     modifiers head [('location not stated', 'sphingomyelinase')]
+     participants int ['Golgi apparatus', 'endoplasmic reticulum', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_15 S1P phosphatase reaction
+     modifiers int [('unspecified location', 'S1P phosphatase')]
+     modifiers head [('location not stated', 'S1P phosphatase')]
+     participants int ['endoplasmic reticulum', 'endoplasmic reticulum'] head ['location not stated', 'location not stated']
+  t_1 CERT-mediated ceramide transport from ER state to Golgi stat
+     modifiers int [('unspecified location', 'CERT')]
+     modifiers head [('endoplasmic reticulum', 'CERT')]
+     participants int ['Golgi apparatus', 'endoplasmic reticulum'] head ['Golgi apparatus', 'endoplasmic reticulum']
+== chlorophyll: 21 reactions int, 21 head; 31 interactions int, 31 head
+  interaction 0 HY5>CHLH promoter: int ?/? head nucleus/nucleus
+  interaction 1 HY5>PORC promoter: int ?/? head nucleus/nucleus
+  interaction 2 PIF3>CHLH promoter: int ?/? head nucleus/nucleus
+  interaction 3 FHY3>HEMA1 promoter: int ?/? head nucleus/nucleus
+  interaction 4 FHY3>ALAD1/HEMB1 promoter: int ?/? head nucleus/nucleus
+  interaction 5 RVE1>PORA promoter: int ?/? head nucleus/nucleus
+  interaction 6 TOC1>CHLH promoter: int ?/? head nucleus/nucleus
+  interaction 7 SCL27>PORC promoter: int ?/? head nucleus/nucleus
+  interaction 8 EIN3>PORA promoter: int ?/? head nucleus/nucleus
+  interaction 9 EIN3>PORB promoter: int ?/? head nucleus/nucleus
+  interaction 10 ARR10>HEMA1 promoter: int ?/? head nucleus/nucleus
+  interaction 11 ARR12>HEMA1 promoter: int ?/? head nucleus/nucleus
+  interaction 12 FHY3>ALAD1/HEMB1: int ?/? head nucleus/nucleus
+  interaction 13 miR171c>SCL27: int ?/? head nucleus/nucleus
+  interaction 14 FLU>HEMA1: int ?/? head plastid/plastid
+  interaction 15 COP1>HY5: int ?/? head nucleus/nucleus
+  interaction 16 HY5>CCA1: int ?/? head nucleus/nucleus
+  interaction 17 HDA15>PIF3: int ?/? head nucleus/nucleus
+  interaction 18 HY5>FHY3: int ?/? head nucleus/nucleus
+  interaction 19 Mg-Proto IX>LHCB1.1: int ?/? head thylakoid membrane/location not stated
+  interaction 20 Mg-Proto IX>RBCS: int ?/? head thylakoid membrane/location not stated
+  interaction 21 GUN1>ABI4: int ?/? head location not stated/location not stated
+  interaction 22 ABI4>PhANGs: int ?/? head location not stated/location not stated
+  interaction 23 HY5>PhANGs: int ?/? head nucleus/location not stated
+  interaction 24 HY5>PhANGs: int ?/? head nucleus/location not stated
+  interaction 25 CCA1>LHY: int ?/? head nucleus/nucleus
+  interaction 26 FLU>GluTR1: int ?/? head plastid/plastid
+  interaction 27 CHLD>Mg-chelatase: int ?/? head thylakoid membrane/thylakoid membrane
+  interaction 28 CHL27>Mg-Proto ME cyclase: int ?/? head thylakoid membrane/thylakoid membrane
+  interaction 29 CHLI2>Mg-chelatase: int ?/? head thylakoid membrane/thylakoid membrane
+  interaction 30 CRY1>HY5: int ?/? head location not stated/nucleus
+== coenzyme-a: 14 reactions int, 14 head; 2 interactions int, 2 head
+  t_1 Pantothenate import via ECF transporter
+     modifiers int [('cytoplasm', 'ECF transporter complex')]
+     modifiers head [('extracellular', 'ECF transporter complex')]
+     participants int ['cytoplasm', 'extracellular'] head ['cytoplasm', 'extracellular']
+  t_2 Cysteinopantetheine import via TcyJKLMN
+     modifiers int [('cytoplasm', 'TcyJKLMN')]
+     modifiers head [('extracellular', 'TcyJKLMN')]
+     participants int ['cytoplasm', 'extracellular'] head ['cytoplasm', 'extracellular']
+  interaction 0 CysK>CymR: int ?/? head cytoplasm/cytoplasm
+  interaction 1 CymR>CysK: int ?/? head cytoplasm/cytoplasm
+== ent-item6: 10 reactions int, 10 head; 4 interactions int, 4 head
+  interaction 0 Fur>promoters of three ent gene clusters: int ?/? head cytoplasm/cytoplasm
+  interaction 1 2,3-dihydroxybenzoic acid>isochorismatase: int ?/? head cytoplasm/cytoplasm
+  interaction 2 Fur>promoters of three ent gene clusters: int ?/? head cytoplasm/cytoplasm
+  interaction 3 2,3-dihydroxybenzoic acid>EntB: int ?/? head cytoplasm/cytoplasm
+== enterobactin: 9 reactions int, 9 head; 11 interactions int, 11 head
+  interaction 0 2,3-dihydroxybenzoic acid>isochorismatase: int ?/? head cytoplasm/cytoplasm
+  interaction 1 Fur>ent gene clusters: int ?/? head cytoplasm/cytoplasm
+  interaction 2 2,3-dihydroxybenzoic acid>EntE: int ?/? head cytoplasm/cytoplasm
+  interaction 3 2,3-dihydroxybenzoic acid>isochorismatase: int ?/? head cytoplasm/cytoplasm
+  interaction 4 Fur>ent gene clusters: int ?/? head cytoplasm/cytoplasm
+  interaction 5 Isochorismate synthase>isochorismatase: int ?/? head cytoplasm/cytoplasm
+  interaction 6 isochorismatase>EntE: int ?/? head cytoplasm/cytoplasm
+  interaction 7 isochorismatase>oxidoreductase (entA): int ?/? head cytoplasm/cytoplasm
+  interaction 8 isochorismatase>EntF: int ?/? head cytoplasm/cytoplasm
+  interaction 9 EntC>EntB: int ?/? head cytoplasm/cytoplasm
+  interaction 10 Fur>ent gene clusters: int ?/? head cytoplasm/cytoplasm
+== furochromone: 10 reactions int, 10 head; 0 interactions int, 0 head
+  r_1 SdPCS reaction
+     modifiers int [('unspecified location', 'SdPCS')]
+     modifiers head [('location not stated', 'SdPCS')]
+     participants int ['unspecified location', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_2 SdPT reaction
+     modifiers int [('unspecified location', 'SdPT')]
+     modifiers head [('location not stated', 'SdPT')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_3 SdPC reaction
+     modifiers int [('unspecified location', 'SdPC')]
+     modifiers head [('location not stated', 'SdPC')]
+     participants int ['unspecified location', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_4 SdCH reaction (visamminol to norcimifugin)
+     modifiers int [('unspecified location', 'SdCH')]
+     modifiers head [('location not stated', 'SdCH')]
+     participants int ['unspecified location', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_5 SdCH reaction (5-O-methylvisamminol to cimifugin)
+     modifiers int [('unspecified location', 'SdCH')]
+     modifiers head [('location not stated', 'SdCH')]
+     participants int ['unspecified location', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_6 SdOMT reaction (visamminol to 5-O-methylvisamminol)
+     modifiers int [('unspecified location', 'SdOMT')]
+     modifiers head [('location not stated', 'SdOMT')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_7 SdOMT reaction (norcimifugin to cimifugin)
+     modifiers int [('unspecified location', 'SdOMT')]
+     modifiers head [('location not stated', 'SdOMT')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_8 SdUGT1/SdUGT2 reaction (5-O-methylvisamminol to 5-O-methylvi
+     modifiers int [('unspecified location', 'SdUGT1'), ('unspecified location', 'SdUGT2')]
+     modifiers head [('location not stated', 'SdUGT1'), ('location not stated', 'SdUGT2')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_9 SdUGT1/SdUGT2 reaction (cimifugin to prim-O-glucosylcimifugi
+     modifiers int [('unspecified location', 'SdUGT1'), ('unspecified location', 'SdUGT2')]
+     modifiers head [('location not stated', 'SdUGT1'), ('location not stated', 'SdUGT2')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_10 SdPT reaction
+     modifiers int [('unspecified location', 'SdPT')]
+     modifiers head [('location not stated', 'SdPT')]
+     participants int ['unspecified location', 'unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated', 'location not stated']
+== lipid-a: 37 reactions int, 37 head; 6 interactions int, 6 head
+  t_5 Lpt system transport
+     modifiers int [('cytoplasm', 'Lpt system')]
+     modifiers head [('periplasmic leaflet of inner membrane', 'Lpt system')]
+     participants int ['outer membrane', 'periplasmic leaflet of inner membrane'] head ['outer membrane', 'periplasmic leaflet of inner membrane']
+  interaction 0 (p)ppGpp>UDP-N-acetylglucosamine acyltransferase: int ?/? head cytoplasm/cytoplasm
+  interaction 1 fatty acyl-CoA synthetase>phospholipase A1: int ?/? head cytoplasm/cytoplasm
+  interaction 2 palmitoyl-CoA>FabI: int ?/? head cytoplasm/cytoplasm
+  interaction 3 GcvB>UDP-3-O-acyl-N-acetylglucosamine deacetylase: int ?/? head cytoplasm/cytoplasm
+  interaction 4 cardiolipin>tetraacyldisaccharide 4'-kinase: int ?/? head inner membrane/inner membrane
+  interaction 5 GcvB>UDP-3-O-acyl-N-acetylglucosamine deacetylase: int ?/? head cytoplasm/cytoplasm
+== menaquinone: 15 reactions int, 15 head; 1 interactions int, 1 head
+  interaction 0 1,4-dihydroxy-2-naphthoic acid>MenD: int ?/? head intracellular/intracellular
+== sour-taste: 7 reactions int, 7 head; 0 interactions int, 0 head
+  t_1 H+ influx through OTOP1
+     modifiers int [('Type III cells', 'OTOP1')]
+     modifiers head [('location not stated', 'OTOP1')]
+     participants int ['Type III cells', 'saliva'] head ['Type III cells', 'saliva']
+  t_3 OTOP1-mediated H+ permeation
+     modifiers int [('Type III cells', 'OTOP1')]
+     modifiers head [('location not stated', 'OTOP1')]
+     participants int ['cell', 'cytosol (Type III cells)'] head ['cytosol (Type III cells)', 'location not stated']
+  t_5 OTOP1-mediated H+ permeation
+     modifiers int [('Type III cells', 'OTOP1')]
+     modifiers head [('location not stated', 'OTOP1')]
+     participants int ['cell', 'cell'] head ['location not stated', 'location not stated']
+  t_6 5-HT release from Type III cells: participant places int ['cell', 'synaptic vesicle (Type III cells)'] head ['location not stated', 'synaptic vesicle (Type III cells)']

@@ -1,0 +1,90 @@
+=== RED OQ-50-red7a on f542b76d
+HEAD f542b76d235e8f8117688ccf7c2aeb7d47063abc
+STATUS_BEGIN
+?? tests/test_oq_50_r7_b1_link_places.py
+STATUS_END
+FAILED tests/test_oq_50_r7_b1_link_places.py::test_a_link_with_neither_end_drawn_keeps_each_ends_stated_place
+1 failed, 1 passed in 0.52s
+EXIT_OQ-50-red7a=1
+=== RED OQ-50-red7b on bfee22ec
+HEAD bfee22ec98f364daacd10db0ba5320f73596cfe2
+STATUS_BEGIN
+?? tests/test_oq_50_r7_b2_complex_transporter.py
+STATUS_END
+FAILED tests/test_oq_50_r7_b2_complex_transporter.py::test_a_transporter_complex_sits_where_its_located_members_are
+FAILED tests/test_oq_50_r7_b2_complex_transporter.py::test_one_located_member_is_enough
+2 failed, 1 passed in 0.68s
+EXIT_OQ-50-red7b=1
+=== RED OQ-50-red7c on 15d13f40
+HEAD 15d13f4058dca994799ae0eb665da3b49c164b31
+STATUS_BEGIN
+?? tests/test_oq_50_r7_b3_transporter_cell.py
+STATUS_END
+FAILED tests/test_oq_50_r7_b3_transporter_cell.py::test_several_places_of_one_cell_type_give_that_cell_type_inferred_in_model_and_sbml
+1 failed, 2 passed in 0.41s
+EXIT_OQ-50-red7c=1
+=== RED OQ-50-red7d on 6630f472
+HEAD 6630f47227c0498cb65290b80531f7be968dc77b
+STATUS_BEGIN
+?? tests/test_oq_50_r7_b3_boundary_label.py
+STATUS_END
+FAILED tests/test_oq_50_r7_b3_boundary_label.py::test_a_pill_over_the_label_moves_it_to_the_right_of_the_pill
+FAILED tests/test_oq_50_r7_b3_boundary_label.py::test_a_label_with_nothing_over_it_stays
+2 failed in 0.30s
+EXIT_OQ-50-red7d=1
+=== RED OQ-50-red7e on 5b83638a
+HEAD 5b83638a66d0526d604a9c04c5c48d2629e7d73a
+STATUS_BEGIN
+ M tests/test_oq_50_r6_known_place.py
+STATUS_END
+FAILED tests/test_oq_50_r6_known_place.py::test_a_stated_known_place_is_not_called_from_database
+1 failed, 2 passed in 0.47s
+EXIT_OQ-50-red7e=1
+=== RED OQ-50-red7f on 09d07ff3
+HEAD 09d07ff30f0732615fa251a603db3f1273c87e29
+STATUS_BEGIN
+?? tests/test_oq_50_r7_place_checks.py
+STATUS_END
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_complex_transporter_written_off_its_members_place_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_the_sbml_place_must_hold_the_payloads_words_not_the_other_way_round
+FAILED tests/test_oq_50_r7_place_checks.py::test_several_places_of_one_cell_type_written_not_stated_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_stated_place_the_sbml_writes_or_notes_is_kept
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_stated_place_the_sbml_neither_writes_nor_notes_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_gap_made_place_is_not_judged_here
+6 failed in 0.48s
+EXIT_OQ-50-red7f=1
+HEAD 5ccaff1f5ef3395abe98810db68c3d7f8a00ec96
+STATUS_BEGIN
+?? docs/output_quality/evidence/OQ-50/review-4.md
+STATUS_END
+1094 passed, 1 skipped in 97.45s (0:01:37)
+EXIT_OQ-50-g12=0
+ROUND7_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-50-r7
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-50/round7.sh
+cwd                     : C:\t\vis-runs
+root PID / process group: 8920 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 6000 s
+duration                : 111.35 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 143  20668:bash.exe, 58852:git.exe, 60928:bash.exe, 49472:bash.exe, 60144:bash.exe, 61304:bash.exe, 61496:bash.exe, 34968:git.exe, 56864:bash.exe, 47308:python.exe, 51244:python.exe, 54424:bash.exe, 1220:bash.exe, 53936:git.exe, 53404:bash.exe, 60592:git.exe, 52336:bash.exe, 56976:bash.exe, 57532:bash.exe, 59544:bash.exe, 17684:python.exe, 33776:python.exe, 57632:bash.exe, 2304:bash.exe, 32412:git.exe, 60348:bash.exe, 2120:git.exe, 58804:bash.exe, 13288:bash.exe, 51760:bash.exe, 59092:bash.exe, 59664:git.exe, 61720:bash.exe, 57764:bash.exe, 36148:python.exe, 59892:python.exe, 33768:git.exe, 39188:bash.exe, 15228:git.exe, 57112:bash.exe, 10524:bash.exe, 52864:bash.exe, 54248:bash.exe, 55440:git.exe, 62064:bash.exe, 54456:python.exe, 57600:bash.exe, 62356:python.exe, 48420:bash.exe, 56720:bash.exe, 56888:git.exe, 25768:bash.exe, 42188:bash.exe, 47760:bash.exe, 60732:bash.exe, 61832:git.exe, 55224:git.exe, 61892:bash.exe, 55884:python.exe, 59800:python.exe, 60976:bash.exe, 56388:bash.exe, 56944:git.exe, 12668:bash.exe, 58284:git.exe, 3304:bash.exe, 26644:bash.exe, 34100:bash.exe, 46904:bash.exe, 55500:bash.exe, 57396:git.exe, 2556:python.exe, 58568:bash.exe, 61168:python.exe, 51888:git.exe, 56928:bash.exe, 38740:bash.exe, 52796:bash.exe, 55980:bash.exe, 5528:git.exe, 54448:bash.exe, 1196:python.exe, 9488:python.exe, 39232:bash.exe, 15088:python.exe, 62348:python.exe, 13792:python.exe, 61888:python.exe, 21172:python.exe, 2132:python.exe, 54380:python.exe, 11420:python.exe, 15212:python.exe, 51724:python.exe, 52176:python.exe, 55948:python.exe, 2096:python.exe, 15116:python.exe, 52652:python.exe, 56444:python.exe, 61936:python.exe, 42156:python.exe, 3004:python.exe, 39104:python.exe, 55516:python.exe, 48396:python.exe, 53312:python.exe, 3912:python.exe, 60380:python.exe, 57512:python.exe, 60480:python.exe, 58380:python.exe, 61356:python.exe, 57060:python.exe, 60124:python.exe, 61164:python.exe, 62248:python.exe, 11664:python.exe, 56208:python.exe, 54856:python.exe, 58748:python.exe, 54440:python.exe, 58816:python.exe, 8132:python.exe, 40084:python.exe, 24340:python.exe, 54520:python.exe, 8328:python.exe, 52516:python.exe, 33688:python.exe, 47364:python.exe, 5160:python.exe, 9616:python.exe, 396:python.exe, 47684:python.exe, 33564:python.exe, 51892:python.exe, 30368:tasklist.exe, 57696:python.exe, 61340:python.exe, 40312:python.exe, 56684:python.exe, 57572:python.exe
+descendants terminated  : 143  396, 1196, 1220, 2096, 2120, 2132, 2304, 2556, 3004, 3304, 3912, 5160, 5528, 8132, 8328, 9488, 9616, 10524, 11420, 11664, 12668, 13288, 13792, 15088, 15116, 15212, 15228, 17684, 20668, 21172, 24340, 25768, 26644, 30368, 32412, 33564, 33688, 33768, 33776, 34100, 34968, 36148, 38740, 39104, 39188, 39232, 40084, 40312, 42156, 42188, 46904, 47308, 47364, 47684, 47760, 48396, 48420, 49472, 51244, 51724, 51760, 51888, 51892, 52176, 52336, 52516, 52652, 52796, 52864, 53312, 53404, 53936, 54248, 54380, 54424, 54440, 54448, 54456, 54520, 54856, 55224, 55440, 55500, 55516, 55884, 55948, 55980, 56208, 56388, 56444, 56684, 56720, 56864, 56888, 56928, 56944, 56976, 57060, 57112, 57396, 57512, 57532, 57572, 57600, 57632, 57696, 57764, 58284, 58380, 58568, 58748, 58804, 58816, 58852, 59092, 59544, 59664, 59800, 59892, 60124, 60144, 60348, 60380, 60480, 60592, 60732, 60928, 60976, 61164, 61168, 61304, 61340, 61356, 61496, 61720, 61832, 61888, 61892, 61936, 62064, 62248, 62348, 62356
+graceful attempted      : True
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-50-r7.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-50w  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

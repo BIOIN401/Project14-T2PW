@@ -117,8 +117,9 @@ _PLACEHOLDER = re.compile(r"^_*auto_?state", re.I)
 
 
 def is_placeholder(state: Dict[str, Any]) -> bool:
-    """A generated state with no stated place (``__auto_state__``, ``AutoState_<species><location>``)."""
-    return bool(_PLACEHOLDER.match(str(state.get("name") or "").strip()))
+    """A generated state with no stated place (``__auto_state__``, ``AutoState_<species><location>``), or one whose subcellular location
+    the pipeline wrote as a default (OQ-12 marker ``subcellular_location_is_default``; OQ-50: the state merge treats it like a placeholder)."""
+    return bool(_PLACEHOLDER.match(str(state.get("name") or "").strip())) or state.get("subcellular_location_is_default") is True
 
 
 def _norm(value: Any) -> str:
@@ -659,3 +660,154 @@ def merge_states_and_duplicates(payload: Dict[str, Any]) -> Dict[str, Any]:
         payload.update(snapshot)
         report.update(states=[], reactions=[], flagged=[], error=f"{type(exc).__name__}: {exc}")
     return report
+
+
+# ---- OQ-50 rule 4: states that name one place are one state ----------------------------------------------------------------
+def _stated_place_fields(state: Dict[str, Any]) -> Dict[str, str]:
+    """The place fields a state states: tissue, cell type and a subcellular location that is not only a default (OQ-12 marker)."""
+    from t2pw.vision import locations as L
+
+    return {"tissue": _text(state.get("tissue")), "cell_type": _text(state.get("cell_type") or state.get("cell-type")),
+            "location": _text(L.stated_sub_text(state))}
+
+
+def _same_species(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    x, y = _text(a.get("species")), _text(b.get("species"))
+    return not x or not y or x == y
+
+
+def _state_name_core(state: Dict[str, Any]) -> str:
+    return _singular(re.sub(r"\s+state$", "", _text(state.get("name"))))
+
+
+def resolve_states(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """OQ-50 rule 4, a payload stage (``final_payload_stages``, registered first). States that name one place are one state.
+
+    * A state that states no place field of its own (no tissue, no cell type, no subcellular location that is more than a
+      default) and whose name, with " state" removed, equals exactly one other state's name, tissue, cell type or location is that
+      state.
+    * A state that states no cell type merges into the state of the same species, the same location (and the same tissue when it
+      states one) that has one, only when exactly one such state exists in the payload. This merge is inferred, not stated, and is
+      labelled so on the kept state's ``provenance_lineage`` and in the report.
+
+    Every merge is reported with both names; every reference by name (processes, element_locations, entities, the pathway's default
+    state) is re-pointed to the kept state, as ``merge_states_and_duplicates`` does; the merged-away state's name goes on the kept
+    state's ``aliases``. A merge never joins the two ends of one transport, and never touches a name two states share. Idempotent,
+    no network, no LLM, fails open (the payload is untouched on an error)."""
+    report: Dict[str, Any] = {"merged": [], "deferred": [], "references_rewritten": 0}
+    states = payload.get("biological_states") if isinstance(payload, dict) else None
+    if not isinstance(states, list) or len(states) < 2 or not all(isinstance(s, dict) for s in states):
+        report["skipped"] = "fewer than two states"
+        return report
+    snapshot = copy.deepcopy(payload)
+    try:
+        for rule in ("name", "cell_type"):
+            while True:
+                hit = _next_state_merge(payload, rule, report)
+                if hit is None:
+                    break
+                _apply_state_merge(payload, hit[0], hit[1], rule, report)
+    except Exception as exc:  # fail open
+        payload.clear()
+        payload.update(snapshot)
+        report.update(merged=[], references_rewritten=0, error=f"{type(exc).__name__}: {exc}")
+    return report
+
+
+def _transport_pairs(payload: Dict[str, Any]) -> List[Tuple[str, str]]:
+    out: List[Tuple[str, str]] = []
+    for t in ((payload.get("processes") or {}).get("transports") or []):
+        if not isinstance(t, dict):
+            continue
+        out.append((_norm(t.get("from_biological_state")), _norm(t.get("to_biological_state"))))
+        for c in t.get("transport_elements") or []:
+            if isinstance(c, dict):
+                out.append((_norm(c.get("left_biological_state") or c.get("from_biological_state") or t.get("from_biological_state")),
+                            _norm(c.get("right_biological_state") or c.get("to_biological_state") or t.get("to_biological_state"))))
+    return out
+
+
+def _names_whole_place(core: str, b: Dict[str, Any]) -> bool:
+    """True when the name ``core`` (a state name without " state") names exactly the place state ``b`` states: its own name, or its tissue /
+    cell type / location when that is all (or, for a cell type, all but the tissue) it states. A match on one field of a finer place (the
+    tissue "liver" of a hepatocyte state) would invent the finer place for a state that only said "liver" (OQ-50 S1)."""
+    f = _stated_place_fields(b)
+    loc = "" if _singular(f["location"]) in ("", "cell", "whole cell") else _singular(f["location"])
+    tis, ct = _singular(f["tissue"]), _singular(f["cell_type"])
+    return core == _state_name_core(b) or (core == tis and not ct and not loc) or (core == ct and not loc) or (core == loc and not ct and not tis)
+
+
+def _next_state_merge(payload: Dict[str, Any], rule: str, report: Dict[str, Any]) -> Optional[Tuple[int, int]]:
+    """(row to merge away, row it merges into) for the first state the rule joins, else None."""
+    states = payload["biological_states"]
+    names = [_norm(s.get("name")) for s in states]
+    pairs = _transport_pairs(payload)
+    for i, a in enumerate(states):
+        if is_placeholder(a) or not names[i] or names.count(names[i]) > 1:  # a placeholder is _merge_states' business; a shared name is ambiguous
+            continue
+        fa = _stated_place_fields(a)
+        if rule == "name":
+            core = _state_name_core(a)
+            if not core or any(fa.values()):
+                continue
+            cands = [j for j, b in enumerate(states) if j != i and _same_species(a, b) and not is_placeholder(b) and any(_stated_place_fields(b).values())
+                     and _names_whole_place(core, b)]
+        else:
+            if fa["cell_type"] or not fa["location"]:
+                continue
+            cands = [j for j, b in enumerate(states) if j != i and _text(a.get("species")) == _text(b.get("species")) and not is_placeholder(b)
+                     and _stated_place_fields(b)["cell_type"] and _singular(_stated_place_fields(b)["location"]) == _singular(fa["location"])
+                     and (not fa["tissue"] or _stated_place_fields(b)["tissue"] == fa["tissue"])]
+        if len(cands) != 1:
+            if len(cands) > 1:
+                d = {"state": a.get("name"), "reason": "more_than_one_state_it_could_be", "rule": rule, "candidates": [states[j].get("name") for j in cands]}
+                if not any(all(x.get(k) == v for k, v in d.items()) for x in report["deferred"]):  # the search restarts after each merge: report once
+                    report["deferred"].append({**d, "row": i})
+            continue
+        j = cands[0]
+        if any({x, y} == {names[i], names[j]} for x, y in pairs):  # the two ends of one transport are two places
+            d = {"state": a.get("name"), "rule": rule, "reason": "transport_ends_would_merge", "into": states[j].get("name")}
+            if not any(all(x.get(k) == v for k, v in d.items()) for x in report["deferred"]):
+                report["deferred"].append({**d, "row": i})
+            continue
+        if any(names[j] == names[k] for k in range(len(states)) if k != j):  # the kept name must still name it alone
+            continue
+        return i, j
+    return None
+
+
+def _apply_state_merge(payload: Dict[str, Any], i: int, j: int, rule: str, report: Dict[str, Any]) -> None:
+    states = payload["biological_states"]
+    gone, kept = states[i], states[j]
+    old, new = _norm(gone.get("name")), str(kept.get("name"))
+    n = 0
+    for holder, key in list(_iter_state_refs(payload)):
+        if _norm(holder.get(key)) == old:
+            # the row now names the kept state through an inferred merge: say so on the row, so the outputs do not call its place stated
+            holder.setdefault("state_merges", []).append({"field": key, "from": holder[key], "into": new, "rule": rule})
+            holder[key] = new
+            n += 1
+    pc = payload.get("pathway_context")
+    if isinstance(pc, dict):  # the pathway's default state (OQ-30) names a state too
+        d = pc.get("default_biological_state")
+        if isinstance(d, dict) and _norm(d.get("name")) == old:
+            d["name"] = new
+            n += 1
+        elif isinstance(d, str) and _norm(d) == old:
+            pc["default_biological_state"] = new
+            n += 1
+    aliases = kept.setdefault("aliases", [])
+    for a in [gone.get("name"), *(gone.get("aliases") or [])]:
+        if isinstance(a, str) and a and _norm(a) != _norm(kept.get("name")) and a not in aliases:
+            aliases.append(a)
+    lineage = kept.setdefault("provenance_lineage", []) if isinstance(kept.get("provenance_lineage", []), list) else None
+    if lineage is not None:
+        lineage.append({"stage": "resolve_states", "origin": "inferred_merge", "rule": rule, "merged_from": gone.get("name")})
+    del states[i]
+    report["references_rewritten"] += n
+    report["merged"].append({"state": gone.get("name"), "into": kept.get("name"), "rule": rule, "inferred": True, "references_rewritten": n,
+                             "reason": ("its name, without ' state', is the name, tissue, cell type or location of the kept state; it states no place of its own"
+                                        if rule == "name" else
+                                        "the same species and location as the kept state, which has a cell type; it was the only such state; "
+                                        "the cell type is inferred, not stated"),
+                             "original": gone})

@@ -85,8 +85,10 @@ def _norm(v: Any) -> str:
     return M._norm(v)
 
 
-def _unstated(ref: Any) -> bool:
-    return not _norm(ref) or M.is_placeholder({"name": ref})
+def _unstated(ref: Any, states: Any = ()) -> bool:
+    """A reference that names no place: empty, a placeholder name, or (OQ-50 S2, OQ-12 marker) a state the pipeline wrote as a default."""
+    n = _norm(ref)
+    return not n or M.is_placeholder({"name": ref}) or any(isinstance(s, dict) and _norm(s.get("name")) == n and M.is_placeholder(s) for s in states)
 
 
 def _text(v: Any) -> str:
@@ -264,7 +266,7 @@ def _neighbours(rx: List[Any], i: int, links: Dict[int, Dict[str, str]], by_key:
                     continue
                 seen.add(n)
                 ref = rx[n].get("biological_state")
-                if _unstated(ref):
+                if _unstated(ref, ctx.states):
                     queue.append(n)
                     via.append(str(rx[n].get("name")))
                 else:
@@ -477,10 +479,11 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
     procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
     rx = procs.get("reactions") if isinstance(procs.get("reactions"), list) else []
     tr = procs.get("transports") if isinstance(procs.get("transports"), list) else []
-    todo = [i for i, r in enumerate(rx) if isinstance(r, dict) and _unstated(r.get("biological_state"))]
+    sts = [x for x in payload.get("biological_states") or [] if isinstance(x, dict)]
+    todo = [i for i, r in enumerate(rx) if isinstance(r, dict) and _unstated(r.get("biological_state"), sts)]
     ttodo = [i for i, t in enumerate(tr) if isinstance(t, dict)
              and not any(isinstance(e, dict) and any(_norm(e.get(f)) for f in _ELEMENT_SIDES) for e in t.get("transport_elements") or [])
-             and any(_unstated(t.get(f)) for f in SIDES)]
+             and any(_unstated(t.get(f), sts) for f in SIDES)]
     if not todo and not ttodo:
         return
     ctx = _Ctx(payload, organism_hint)
@@ -513,7 +516,7 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
     t_why: Dict[int, str] = {}
     for i in ttodo:
         t = tr[i]
-        missing = [f for f in SIDES if _unstated(t.get(f))]
+        missing = [f for f in SIDES if _unstated(t.get(f), sts)]
         if len(missing) == 2:
             t_why[i] = "neither side stated; a direction is not inferred from neighbours"
             continue
@@ -524,7 +527,7 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
             for n in by_key.get(k, ()):
                 ref = rx[n].get("biological_state")
                 # by place, not by state name: "intracellular" is the cytoplasm of a bacterium
-                if not _unstated(ref) and not _same(("state", ctx.name(ref)), ("state", ctx.name(other)), ctx):
+                if not _unstated(ref, sts) and not _same(("state", ctx.name(ref)), ("state", ctx.name(other)), ctx):
                     found.setdefault(ctx.informative(ref), []).append({"reaction": rx[n].get("name"), "state": ctx.name(ref), "shared": [cargo[k]]})
         if len(found) == 1 and next(iter(found))[0] == "row":
             nbs = next(iter(found.values()))
@@ -555,12 +558,12 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
         items.append(item)
     for i in ttodo:
         t = tr[i]
-        sides = [f for f in SIDES if _unstated(t.get(f)) and (i, f) not in t_est]
+        sides = [f for f in SIDES if _unstated(t.get(f), sts) and (i, f) not in t_est]
         if not sides:
             continue
         item = {"id": len(items), "kind": "transport", "name": t.get("name"), "cargo": _cargo(t), "evidence": _text(t.get("evidence")),
-                "current_from": None if _unstated(t.get(SIDES[0])) else ctx.name(t.get(SIDES[0])),
-                "current_to": None if _unstated(t.get(SIDES[1])) else ctx.name(t.get(SIDES[1])),
+                "current_from": None if _unstated(t.get(SIDES[0]), sts) else ctx.name(t.get(SIDES[0])),
+                "current_to": None if _unstated(t.get(SIDES[1]), sts) else ctx.name(t.get(SIDES[1])),
                 "ask": [f.split("_")[0] for f in sides]}
         ask[item["id"]] = ("transport", i, sides)
         names[item["id"]] = list(_linking(_cargo(t)).values()) + [_actor_name_and_hint(a)[0] for a in (t.get("transporters") or [])]
@@ -610,7 +613,7 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
                 report["llm"]["rejected"].append({"transport": tr[i].get("name"), "side": f, "reason": quote})
         # the two final sides must differ
         t = tr[i]
-        fin = {f: got[f][0] if f in got else (None if _unstated(t.get(f)) else ("state", ctx.name(t.get(f)))) for f in SIDES}
+        fin = {f: got[f][0] if f in got else (None if _unstated(t.get(f), sts) else ("state", ctx.name(t.get(f)))) for f in SIDES}
         if fin[SIDES[0]] and fin[SIDES[1]] and _same(fin[SIDES[0]], fin[SIDES[1]], ctx):
             report["llm"]["rejected"].append({"transport": t.get("name"), "reason": "both sides would be the same state"})
             got = {}
@@ -673,7 +676,7 @@ def _run(payload: Dict[str, Any], state: Any, report: Dict[str, Any], cache: Any
                                     "source": "unresolved", "reason": reason})
     for i in ttodo:
         t = tr[i]
-        missing = [f for f in SIDES if _unstated(t_orig[i][f]) and (i, f) not in t_est]
+        missing = [f for f in SIDES if _unstated(t_orig[i][f], sts) and (i, f) not in t_est]
         if not missing:
             continue
         # A transport side is written only from neighbours or the model. The general cell state is NOT used for a side: on
