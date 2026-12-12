@@ -1,4 +1,4 @@
-VERDICT: APPROVE after round 10 (delta at the end of this file); round 9 was: CHANGES
+VERDICT: APPROVE after rounds 10 and 11 (deltas at the end of this file); round 9 was: CHANGES
 Reviewed: oq/OQ-41-consolidation b38c2d5c..0b730f88 (round 9 code 0b730f88; merge 448eab6a of oq/train-1 is the plain automatic merge, no hand resolution).
 Reviewer: independent delta review 7 (Opus), 2026-12-12. R = src/t2pw/service/final_payload_reactions.py. Scripts and output: C:/t/vis-runs/scratch/oq/OQ-41/rv7/ (scan7, syn7, real7, fix7).
 
@@ -63,3 +63,22 @@ Merge 0c4e0cf0: identical to git's automatic merge. One source file was changed 
 
 Not checked: the focused runs oq41r9-f1 and oq41r10-f1 were still waiting for the lock, so I have read no pytest result for this round; a green oq41r10-f1 is needed before the merge. Also not: SMOKE, golden, vision and web suites, the kit,
   a rendered picture, live runs. OQ-50, OQ-12b and F2 have their own reviews; I read only where they meet this stage.
+
+---
+
+# Delta on round 11 (258ed516), 2026-12-12
+
+VERDICT: APPROVE. The should-fix of the round 10 delta is closed for the wording it named. Scripts and output: C:/t/vis-runs/scratch/oq/OQ-41/rv11/.
+
+Rule, 13 own second quotes beside the shared sentence: 6 stay apart ("other enzymes", "other oxidases", "several other hepatic enzymes", "a second pathway", "a parallel, non-CYP mechanism", "different enzymes").
+  4 plain quotes that state no route ("unlike other metabolites, M4 is inactive") still fold, as they should.
+Limit: a quote of 560 and of 600 characters (normalised) is read, one of 601 and of 700 is not. It works as described.
+Real data: 1,185 payloads, the same 16 folds, anchoring off and on and with `resolve_states` first; the fold lists are identical to round 10. Second run changes nothing, switch off changes 0 payloads, 0 errors.
+
+Open, none blocking; 0 saved rows have any of them
+  [should-fix, before the switch is set ON] 1. The enzyme words are a fixed list of six. "Other dehydrogenases", "another esterase", "other carboxylesterases", "other monooxygenases", "other isoenzymes" and "additional CYP isoforms" still fold.
+    Use the ending instead of a list, `\w+ases?`, plus isoforms and iso(en)zymes, in both expressions. A false hit ("other diseases") only keeps a flagged duplicate.
+  [nit] 2. "by the gut microbiota" folds. An agent named without any such word cannot be caught by words; do not chase.
+  [nit] 3. The limit has a price: a text over 600 characters whose own sentence says "M4 is also formed by other enzymes" folds. Accepted, the lipid A caption needs the limit; the spontaneous and unknown-enzyme words are read at any length.
+
+Not checked: no pytest result read (oq41r10-f1 has none yet, and I found no log for round 11); a green focused run on 258ed516 is needed before the merge. Also not: SMOKE, golden, vision and web suites, the kit, a rendered picture, live runs.
