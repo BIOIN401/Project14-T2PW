@@ -376,6 +376,12 @@ def test_a_protein_whose_only_id_is_the_unknown_sentinel_is_a_gap():
     assert [g["element"] for g in RT.find_missing_ids(p)[0]] == ["X"]
 
 
+def test_the_generated_unknown_sentinel_protein_row_is_not_an_element_its_wrapper_is():
+    sentinel = {"name": "Unknown", "pathbank_protein_id": 9659, "uniprot_id": "Unknown", "mapped_ids": {"uniprot": "Unknown", "pathbank_protein_id": 9659},
+                "mapping_meta": {"chosen_rule": "pathbank_unknown_protein_fallback", "cross_species_placeholder": True}, "uniprot": "UNKNOWN"}
+    assert RT.find_missing_ids({"entities": {"proteins": [sentinel]}})[0] == []
+
+
 def test_missing_participants_only_for_a_step_rhea_judged_for_a_reason_that_is_not_direction_or_spontaneity():
     gaps = RT.find_missing_participants(payload())
     assert {g["element"] for g in gaps} == {"GS reaction", "ASL reaction"}

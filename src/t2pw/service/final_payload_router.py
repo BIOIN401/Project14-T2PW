@@ -499,7 +499,7 @@ def find_missing_ids(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Lis
         elif "chebi_id" not in ids:
             other.append({"element": _s(name), "has": sorted(ids)})
     for p in _rows(payload, "proteins"):
-        if _s(p.get("name")) and not p.get("no_database_id") and not protein_id(p):
+        if _s(p.get("name")) and not p.get("no_database_id") and not protein_id(p) and not EI.is_pathbank_unknown_protein(p):  # the sentinel row is not an element: its wrapper is the gap
             gaps.append(make_gap("missing_id", p["name"], "no_uniprot_id", kind_of="protein"))
     for cx in _rows(payload, "protein_complexes"):
         comps = [c for c in _l(cx.get("components")) if isinstance(c, dict)]
