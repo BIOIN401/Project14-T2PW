@@ -31,6 +31,7 @@ import importlib.util
 import os
 import re
 import time
+import unicodedata
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from t2pw.pipeline import entity_identity as EI
@@ -38,7 +39,9 @@ from t2pw.pipeline import lineage as LIN
 from t2pw.service import final_payload as FP
 
 SWITCH = "T2PW_SOURCE_ROUTER"            # OFF in code. The flip is its own commit, after row 8 (brief section 9, review C9)
-MODE_SWITCH = "T2PW_SOURCE_ROUTER_MODE"  # "report" (default) | "add"; core-A has no lookup, so "add" behaves as "report" and says so
+MODE_SWITCH = "T2PW_SOURCE_ROUTER_MODE"  # unset or "add": the plug-ins (core-B, outer) may write; "report": nobody writes (review 3, D5)
+PLUGIN_MODULES = ("t2pw.service.final_payload_router_lookups", "t2pw.service.final_payload_router_outer")  # core-B, then outer: tier order
+PLUGIN_FILL_IDS, PLUGIN_FILL = "fill_ids", "fill"  # the two functions a plug-in module may define: fn(payload, ctx, gate) -> dict
 STAGE_IDS, STAGE_FILL, STAGE_REPORT = "source_router_ids", "source_router_fill", "source_router_report"
 ROUTER_STAGES = (STAGE_IDS, STAGE_FILL, STAGE_REPORT)
 SECTION_KEY = "source_router"
@@ -47,15 +50,17 @@ SCHEMA = 1
 
 TIER_NAMES = {1: "user_input", 2: "local_data", 3: "online_database", 4: "searched_paper", 5: "named_rule"}
 PROVENANCE_OF_TIER = {1: "literature", 2: "db", 3: "db", 4: "literature", 5: "inferred"}  # what the two writers read; "literature" is added to the readers by outer
-SOURCE_TIER = {"rhea": 3, "chebi": 3, "uniprot": 3, "kegg": 3, "reactome": 3, "go": 3, "hmdb": 3, "pubchem": 3, "pathbank": 2, "user": 1}
-NOT_A_SOURCE = {"", "llm", "model", "gpt", "claude", "guess", "inferred", "inference", "unknown", "none", "null", "paper", "default"}
+SOURCE_TIER = {"rhea": 3, "chebi": 3, "uniprot": 3, "kegg": 3, "reactome": 3, "go": 3, "hmdb": 3, "pubchem": 3, "pathbank": 2, "user": 1}  # the only database names write accepts
+_UNIPROT_AC = r"(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-\d+)?"
+ACCESSION = {"rhea": r"(?:RHEA:)?\d+", "chebi": r"(?:CHEBI:)?\d+", "uniprot": _UNIPROT_AC, "kegg": r"[CDGKMR]\d{5}", "reactome": r"R-[A-Z]{3}-\d+",
+             "go": r"GO:\d{7}", "hmdb": r"HMDB\d{5,10}", "pubchem": r"\d+", "pathbank": r"[A-Za-z0-9_.:\-]+", "user": r"\S.*"}  # the shape of an id per source
 MIN_QUOTE = 20  # = vision.extend.literature.MIN_QUOTE
 
 # one lookup ends in exactly one of these
 FOUND, SEARCHED_NOTHING, NOT_CHECKED = "found", "searched_nothing", "not_checked"
 STATUSES = (FOUND, SEARCHED_NOTHING, NOT_CHECKED)
 NOT_CHECKED_REASONS = ("offline", "no_fetcher", "source_down", "budget_spent", "partial", "cap_reached", "circuit_open", "organism_not_in_source",
-                       "organism_unknown", "source_not_built", "source_unreliable", "no_user_texts", "no_query_possible")
+                       "organism_unknown", "source_not_built", "source_unreliable", "no_user_texts", "no_query_possible", "source_off", "no_answer")
 
 # caps (brief section 5)
 CAP_REQUESTS_PER_GAP = 8
@@ -64,6 +69,7 @@ CAP_FITTING_RECORDS = 6
 CAP_CONSIDERED_RECORDS = 8
 HOST_ERRORS_STOP = 3
 V4_SECONDS = 120.0   # each V4 source gets its own limit of this (review 2, should-fix 6)
+V4_SECONDS_PATHBANK = 150.0
 
 KINDS = ("missing_id", "missing_participant", "missing_step", "missing_place_or_transport", "missing_direction", "unsourced_element")
 
@@ -76,7 +82,8 @@ MARKER_ACTION = {"source_route": "drop_row", "db_added": "drop_row", "inferred_t
 
 _REASONS_SEARCHED = {"no_fitting_record", "no_candidate_record", "several_fitting_records", "enzymes_disagree", "no_main_participant_on_a_side"}
 _UNSEARCHED_RHEA = {"direction_not_evidenced", "spontaneous_reaction"}   # a step whose direction nothing backs gets no chemistry from any source
-_PLACEHOLDER_IDS = {"", "unknown", "none", "null", "n/a", "na", "unmapped", "unresolved", "nan", "-"}
+_PLACEHOLDER_IDS = {"", "unknown", "none", "null", "n/a", "na", "unmapped", "unresolved", "nan", "-", "0", "tbd", "?"}
+_GREEK = {"\u03b1": "alpha", "\u03b2": "beta", "\u03b3": "gamma", "\u03b4": "delta", "\u03c9": "omega", "\u03b5": "epsilon", "\u03bb": "lambda", "\u03ba": "kappa"}
 _COMPOUND_ID_FIELDS = ("chebi_id", "kegg_id", "hmdb_id", "pubchem_cid", "cas", "drugbank_id")
 _MAPPED_ALIASES = {"chebi": "chebi_id", "kegg": "kegg_id", "hmdb": "hmdb_id", "pubchem": "pubchem_cid", "pubchem_id": "pubchem_cid", "cas": "cas",
                    "drugbank": "drugbank_id", "drugbank_id": "drugbank_id"}
@@ -98,7 +105,9 @@ def enabled() -> bool:
 
 
 def mode() -> str:
-    return "add" if os.environ.get(MODE_SWITCH, "").strip().casefold() == "add" else "report"
+    """"add" unless ``T2PW_SOURCE_ROUTER_MODE=report`` (review 3, D5: with the flags on the router must be able to write). What "add" does in core-A: nothing
+    by itself, it lets the plug-ins (core-B, outer) write; without a plug-in module the report says so."""
+    return "report" if os.environ.get(MODE_SWITCH, "").strip().casefold() == "report" else "add"
 
 
 def _off_report() -> Dict[str, Any]:
@@ -120,7 +129,12 @@ def _s(v: Any) -> str:
 
 
 def _key(v: Any) -> str:
-    return re.sub(r"[^a-z0-9]+", "", _s(v).casefold())
+    """A name key: case, spaces and punctuation folded; Greek letters and the (+) / (-) of a stereo name kept as words (alpha- and beta-D-glucose are two)."""
+    t = unicodedata.normalize("NFKC", _s(v)).casefold().replace("\u2212", "-")
+    for g, w in _GREEK.items():
+        t = t.replace(g, w)
+    t = t.replace("(+)", "plus").replace("(-)", "minus")
+    return re.sub(r"[^a-z0-9]+", "", t)
 
 
 def _real(v: Any) -> bool:
@@ -170,25 +184,29 @@ def make_gap(kind: str, element: Any, why: str, step: Any = "", variant: str = "
     return g
 
 
-def make_try(tier: int, source: str, status: str, reason: str = "", query: str = "") -> Dict[str, Any]:
-    """One lookup outcome. ``not_checked`` needs a reason from ``NOT_CHECKED_REASONS``; ``found`` / ``searched_nothing`` may carry one as a note."""
+def make_try(tier: int, source: str, status: str, reason: str = "", query: str = "", candidates: Optional[List[Any]] = None) -> Dict[str, Any]:
+    """One lookup outcome. ``found`` = a candidate was ACCEPTED and written. ``searched_nothing`` = the service answered and no candidate was accepted
+    (``reason`` says why; ``candidates``, at most 8, are the records seen and not accepted). ``not_checked`` needs a reason from ``NOT_CHECKED_REASONS``."""
     if status not in STATUSES:
         raise ValueError(f"unknown lookup status {status!r}")
     if status == NOT_CHECKED and reason not in NOT_CHECKED_REASONS:
         raise ValueError(f"not_checked needs a reason from {NOT_CHECKED_REASONS}, got {reason!r}")
     if tier not in TIER_NAMES:
         raise ValueError(f"unknown router tier {tier!r}")
-    return {"tier": tier, "source": source, "status": status, "reason": reason, "query": query[:160]}
+    t = {"tier": tier, "source": source, "status": status, "reason": reason, "query": query[:160]}
+    if candidates:
+        t["candidates"] = list(candidates)[:CAP_CONSIDERED_RECORDS]
+    return t
 
 
 def gap_status(gap: Dict[str, Any]) -> str:
-    """Readable state of a gap: closed / open_partly_not_checked / open_nothing_found / open_not_looked. Any ``not_checked`` try with no ``found`` is
-    "partly not checked", never "nothing found"."""
+    """Readable state of a gap, following ``state``: closed / rolled_back / open_found_not_written / open_partly_not_checked / open_nothing_found /
+    open_not_looked. A ``found`` try does not close a gap that is still open. Any ``not_checked`` try is "partly not checked", never "nothing found"."""
     if gap.get("state") in ("closed", "rolled_back"):
         return str(gap["state"])
     tries = _l(gap.get("tries"))
     if any(t.get("status") == FOUND for t in tries):
-        return "closed"
+        return "open_found_not_written"
     if any(t.get("status") == NOT_CHECKED for t in tries):
         return "open_partly_not_checked"
     return "open_nothing_found" if tries else "open_not_looked"
@@ -197,38 +215,59 @@ def gap_status(gap: Dict[str, Any]) -> str:
 # ---- the gate -------------------------------------------------------------------------------------------------------------------
 
 class Gate:
-    """Lookup permission and caps for one pass of the stages (``ctx["_source_router"]``). Builds no fetcher of its own: it only reads ``ctx["fetcher"]``
-    and the offline switch. ``ctx["offline"]`` means "no model call" and is not read here."""
+    """Lookup permission, caps and the LEDGER for one pass of the stages (``ctx["_source_router"]``). Builds no fetcher of its own: it only reads
+    ``ctx["fetcher"]`` and the offline switch. ``ctx["offline"]`` means "no model call" and is not read here. A dead host closes only that host
+    (the fetcher's own rule, D-W23 c); the time budget is global.
+
+    The ledger ``{gap id: gap}`` is how a plug-in tells the report what it did: ``entry(gap)`` registers a gap (a finder's record), ``add_try`` adds a
+    lookup outcome, ``close`` marks it closed after its ``write``. The report merges the ledger first."""
 
     def __init__(self, ctx: Optional[Dict[str, Any]] = None) -> None:
         ctx = ctx if isinstance(ctx, dict) else {}
         self.fetcher = ctx.get("fetcher")
         self.budget0 = FP._env_budget() == 0
+        self.mode = mode()
         self.per_gap: Dict[str, int] = {}
         self.per_source: Dict[Tuple[str, str], int] = {}
         self.host_errors: Dict[str, int] = {}
         self.canary: Dict[str, bool] = {}
+        self.ledger: Dict[str, Dict[str, Any]] = {}
+        self.plugin_log: Dict[str, str] = {}
 
     @property
     def closed_reason(self) -> Optional[str]:
-        """Why no lookup may run now (a ``NOT_CHECKED_REASONS`` word), or None."""
+        """Why no lookup to ANY host may run now (a ``NOT_CHECKED_REASONS`` word), or None."""
         if self.budget0:
             return "offline"
-        if self.fetcher is None:
+        f = self.fetcher
+        if f is None:
             return "no_fetcher"
-        if getattr(self.fetcher, "circuit_open", False):
-            return "circuit_open"
-        if getattr(self.fetcher, "exhausted", False):
+        deadline = getattr(f, "deadline", None)
+        if isinstance(deadline, (int, float)) and not isinstance(deadline, bool):
+            if time.monotonic() >= deadline:
+                return "budget_spent"
+        elif getattr(f, "exhausted", False) and not hasattr(f, "open_hosts"):
             return "budget_spent"
+        if getattr(f, "circuit_open", False) and not hasattr(f, "open_hosts"):  # a fetcher that cannot say which host: all of them
+            return "circuit_open"
+        return None
+
+    def closed_for(self, host: str = "") -> Optional[str]:
+        """``closed_reason``, or "circuit_open" when the fetcher's circuit for THIS host is open, or "source_down" after three errors from it."""
+        why = self.closed_reason
+        if why:
+            return why
+        if host and host.casefold() in {str(h).casefold() for h in getattr(self.fetcher, "open_hosts", ())}:
+            return "circuit_open"
+        if host and self.host_errors.get(host, 0) >= HOST_ERRORS_STOP:
+            return "source_down"
         return None
 
     def ask(self, gap: str, source: str, host: str = "") -> Optional[str]:
         """None and one request counted when the lookup may run; else the ``not_checked`` reason."""
-        why = self.closed_reason
+        why = self.closed_for(host)
         if why:
             return why
-        if host and self.host_errors.get(host, 0) >= HOST_ERRORS_STOP:
-            return "source_down"
         if self.per_gap.get(gap, 0) >= CAP_REQUESTS_PER_GAP or self.per_source.get((gap, source), 0) >= CAP_REQUESTS_PER_SOURCE_PER_GAP:
             return "cap_reached"
         self.per_gap[gap] = self.per_gap.get(gap, 0) + 1
@@ -248,15 +287,36 @@ class Gate:
         """The status of an empty answer / 404: "searched nothing" only when a known-good query to the same host answered in this run."""
         return (SEARCHED_NOTHING, "") if self.canary.get(host) else (NOT_CHECKED, "source_down")
 
-    def v4_seconds(self, state: Any = None) -> float:
-        """Deadline of one V4 source: ``min(120 s, job deadline - margin)``; 0 (already spent: cache only) when the gate is closed."""
+    def v4_seconds(self, state: Any = None, source: str = "reactome") -> float:
+        """Deadline of one V4 source: ``min(120 s (PathBank 150 s), job deadline - margin)``; 0 (already spent: cache only) when the gate is closed."""
         if self.closed_reason:
             return 0.0
-        left = V4_SECONDS
+        left = V4_SECONDS_PATHBANK if source == "pathbank" else V4_SECONDS
         dl = _d(state).get(FP.DEADLINE_STATE_KEY) if hasattr(state, "get") else None
         if isinstance(dl, (int, float)) and not isinstance(dl, bool):
             left = min(left, dl - time.time() - FP.DEADLINE_MARGIN_S)
         return max(0.0, left)
+
+    # -- the ledger (plug-ins) --
+    def entry(self, gap: Any) -> Dict[str, Any]:
+        """The ledger record of a gap (a gap dict, or just its id: then a stub that the finder's own record fills in at report time)."""
+        if isinstance(gap, str):
+            return self.ledger.setdefault(gap, {"id": gap, "kind": gap.split("|", 1)[0], "element": "", "step": "", "why": "", "state": "open", "tries": []})
+        return self.ledger.setdefault(gap["id"], copy.deepcopy(gap))
+
+    def record(self, gap: Any, t: Dict[str, Any]) -> None:
+        """A lookup adds its outcome (``make_try``) to a gap (brief 10.1: ``gate.record(gap_id, try)``)."""
+        e = self.entry(gap)
+        e["tries"] = _merge_tries(e.get("tries", []), [t])
+
+    add_try = record
+
+    def close(self, gap: Any, by: str = "") -> None:
+        """Set ``state: closed`` after the lookup's ``write``."""
+        e = self.entry(gap)
+        e["state"] = "closed"
+        if by:
+            e["closed_by"] = by
 
 
 def get_gate(ctx: Optional[Dict[str, Any]], *, fresh: bool = False) -> Gate:
@@ -302,9 +362,15 @@ def _route(tier: int, source: str, accession: str, gap: Optional[str], checks: O
     else:
         if tier not in (1, 2, 3):
             raise SourceError("tier 4 needs a verified quote with its PMID or file name")
-        if source.casefold() in NOT_A_SOURCE or not accession:
-            raise SourceError(f"a source is a database name and an accession; got {source!r} / {accession!r}")
-        route.update(source=source.casefold(), accession=accession)
+        name = source.casefold()
+        base = "pathbank" if name.startswith("pathbank") else name  # "pathbank_curated" and the like are local PathBank data
+        if base not in SOURCE_TIER:  # a whitelist: any other word ("gpt-4o-mini", "pubmed search") is not a source
+            raise SourceError(f"{source!r} is not a database the router may write from: {sorted(SOURCE_TIER)}")
+        if SOURCE_TIER[base] != tier:
+            raise SourceError(f"{name} is a tier {SOURCE_TIER[base]} source, not tier {tier}")
+        if not _real(accession) or not re.fullmatch(ACCESSION[base], accession, re.I if base in ("rhea", "chebi") else 0):
+            raise SourceError(f"{accession!r} is not a {name} accession")
+        route.update(source=name, accession=accession)
     return route
 
 
@@ -365,6 +431,10 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         pool = _pool(payload, op, target.get("list"))
         if any(_same(r.get("name"), row["name"]) for r in pool if isinstance(r, dict)):
             raise WriteRefused(f"a row named {row['name']!r} already exists: reuse it, never add twice")
+        carried = [k for k in ("tier", "source_route", "router_added", "router_ids", "corroborated_by", "source_conflicts", "db_added", "inferred_transport")
+                   if k in row]
+        if carried:
+            raise WriteRefused(f"a new row must not bring its own source carriers: {carried}")
         row = copy.deepcopy(row)
         row.update(tier=tier, provenance=PROVENANCE_OF_TIER[tier], source_route=route)
         _add_lineage(row, route, why)
@@ -397,8 +467,10 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         f, v = target["field"], _s(target["value"])
         if any(e.get("field") == f and _s(e.get("value")) == v for e in _l(row.get("router_ids"))):
             return False  # the same write again
-        if not v or _real(row.get(f)):
-            raise WriteRefused(f"{f} is already filled or the value is empty: an id never overwrites")
+        if not _real(v):
+            raise WriteRefused(f"{v!r} is not an id")
+        if _slot_filled(row, f):
+            raise WriteRefused(f"{f} is already filled (own field or mapped_ids): an id never overwrites")
         row[f] = v
         row.setdefault("router_ids", []).append({"field": f, "value": v, "tier": tier, "checks": route["checks"], "retrieved": when, **_public(route)})
         _add_lineage(row, route, why)
@@ -424,6 +496,17 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         return False
     row["tier"], row["source_route"] = tier, route
     return True
+
+
+def _slot_filled(row: Dict[str, Any], field: str) -> bool:
+    """The id slot is taken: the own field, or the matching key of ``mapped_ids`` (what ``_plan`` calls mapped_ids_filled), or a real UniProt/DrugBank id."""
+    if _real(row.get(field)):
+        return True
+    mapped = _d(row.get("mapped_ids"))
+    keys = {field, field.removesuffix("_id")} | {k for k, v in _MAPPED_ALIASES.items() if v == field}
+    if any(_real(mapped.get(k)) for k in keys):
+        return True
+    return field.startswith(("uniprot", "drugbank")) and bool(protein_id(row))
 
 
 def _pool(payload: Dict[str, Any], op: str, section: Optional[str]) -> List[Any]:
@@ -478,9 +561,13 @@ def markers_of(row: Any) -> List[str]:
 # ---- the finder -----------------------------------------------------------------------------------------------------------------
 
 def _dedupe(gaps: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One gap per id; steps or rows that share a name share the gap, and ``count`` says how many there were (review S6)."""
     seen: Dict[str, Dict[str, Any]] = {}
     for g in gaps:
-        seen.setdefault(g["id"], g)
+        if g["id"] in seen:
+            seen[g["id"]]["count"] += 1
+        else:
+            seen[g["id"]] = dict(g, count=1)
     return list(seen.values())
 
 
@@ -511,12 +598,15 @@ def find_missing_ids(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def _rhea_try(comp: Dict[str, Any]) -> Dict[str, Any]:
+    """The Rhea outcome of an anchored-nothing step. ``found`` is for an accepted record only (review 3, D1 d). No main participant on a side: no query was
+    possible (not checked). Several records fit / the enzymes disagree: Rhea answered and none was accepted, the candidates are kept."""
     reason = str(comp.get("reason") or "")
     detail = _s(comp.get("detail"))
+    cands = [c for c in _l(comp.get("candidates")) if isinstance(c, dict)]
+    if reason in ("no_query_possible", "no_main_participant_on_a_side"):
+        return make_try(3, "rhea", NOT_CHECKED, "no_query_possible", detail or reason)
     if reason in _REASONS_SEARCHED:
-        return make_try(3, "rhea", SEARCHED_NOTHING, reason, detail)
-    if reason == "no_query_possible":
-        return make_try(3, "rhea", NOT_CHECKED, "no_query_possible", detail)
+        return make_try(3, "rhea", SEARCHED_NOTHING, reason, detail, candidates=cands)
     return make_try(3, "rhea", NOT_CHECKED, "partial", f"{reason}: {detail}")
 
 
@@ -526,6 +616,13 @@ def find_missing_participants(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     gaps = []
     for rx in _reactions(payload):
         comp = _d(rx.get("completion"))
+        added = [e for e in _l(rx.get("router_added")) if isinstance(e, dict) and e.get("source")]
+        if added and _s(rx.get("name")):  # the router filled this step: a closed gap with the sources that did it (review 3, D1)
+            g = make_gap("missing_participant", rx["name"], "participant_added_by_router", rx["name"], closed_by="router_added")
+            g["state"] = "closed"
+            g["tries"] = _merge_tries([], [make_try(int(e.get("tier") or 3), str(e["source"]), FOUND, "", _s(e.get("accession"))) for e in added])
+            gaps.append(g)
+            continue
         if comp.get("source") == "none" and comp.get("reason") not in _UNSEARCHED_RHEA and _s(rx.get("name")):
             g = make_gap("missing_participant", rx["name"], str(comp.get("reason") or "none"), rx["name"])
             g["tries"].append(_rhea_try(comp))
@@ -534,9 +631,17 @@ def find_missing_participants(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 
 def find_missing_directions(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """LISTED ONLY (brief section 3): a step with no ``reversible`` / ``direction`` evidence. The paper's direction is never overridden; no lookup exists."""
-    return _dedupe(make_gap("missing_direction", rx["name"], "no_direction_evidence", rx["name"], listed_only=True)
-                   for rx in _reactions(payload) if _s(rx.get("name")) and rx.get("reversible") is None and not _s(rx.get("direction")))
+    """LISTED ONLY (brief section 3, review S4): a step with no ``reversible`` / ``direction`` key AND with flags saying no quote of the paper backs it
+    (Rhea anchoring's ``_unevidenced_direction``). The paper's direction is never overridden; no lookup exists."""
+    from t2pw.service import final_payload_reactions as FR  # lazy: the same test the anchoring stage uses
+    out = []
+    for rx in _reactions(payload):
+        if not _s(rx.get("name")) or rx.get("reversible") is not None or _s(rx.get("direction")):
+            continue
+        flags = FR._unevidenced_direction(rx)
+        if flags:
+            out.append(make_gap("missing_direction", rx["name"], f"direction_not_evidenced: {flags}", rx["name"], listed_only=True))
+    return _dedupe(out)
 
 
 def _molecule_keys(payload: Dict[str, Any]) -> Dict[str, str]:
@@ -673,17 +778,21 @@ def plan_tries(gap: Dict[str, Any], gate: Gate) -> List[Dict[str, Any]]:
 # ---- the report (idempotent and merging: review 2, C1) -------------------------------------------------------------------------
 
 def _merge_tries(old: List[Dict[str, Any]], new: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """One try per (tier, source). An old ``found`` stays; a new ``not_checked`` never replaces an old real outcome (found / searched_nothing)."""
     out = {(t["tier"], t["source"]): t for t in new}
     for t in old:
         k = (t["tier"], t["source"])
-        if t.get("status") == FOUND or k not in out:
+        cur = out.get(k)
+        if cur is None or t.get("status") == FOUND or (cur.get("status") == NOT_CHECKED and t.get("status") == SEARCHED_NOTHING):
             out[k] = t
     return sorted(out.values(), key=lambda t: (t["tier"], t["source"]))
 
 
-def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]], ran: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
     """Keep every earlier record by id: a gap found again is refreshed (its found tries kept); a gap no longer found that was open becomes closed
-    ("no_longer_a_gap"); one already closed or rolled back stays. Running it again on its own output changes nothing."""
+    ("no_longer_a_gap"); one already closed or rolled back stays. ``ran``: the kinds whose finder ran this time; an earlier gap of any other kind is
+    kept as it was (review B2: a pass without paper text must not close the unsourced_element gaps). None: all kinds. Idempotent."""
+    ran_kinds = set(KINDS if ran is None else ran)
     prev = {g["id"]: g for g in previous if isinstance(g, dict) and g.get("id")}
     out: Dict[str, Dict[str, Any]] = {}
     for g in now:
@@ -691,7 +800,8 @@ def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]]) -> Lis
         out[g["id"]] = dict(g, tries=_merge_tries(_l(old.get("tries")) if old else [], g["tries"]))
     for gid, old in prev.items():
         if gid not in out:
-            out[gid] = old if old.get("state") != "open" else dict(old, state="closed", closed_by="no_longer_a_gap")
+            keep = old.get("state") != "open" or old.get("kind") not in ran_kinds
+            out[gid] = old if keep else dict(old, state="closed", closed_by="no_longer_a_gap")
     return [out[k] for k in sorted(out)]
 
 
@@ -712,7 +822,10 @@ def label_external_additions(payload: Dict[str, Any], today: str) -> Dict[str, A
         if not tier or not _s(accession):
             unsourced.append({"element": what, "why": "the stage that added it recorded no usable source"})
             return
-        n += bool(write(payload, {"op": "label", "row": item}, mode="added", tier=tier, source=str(source), accession=str(accession), retrieved=when))
+        try:
+            n += bool(write(payload, {"op": "label", "row": item}, mode="added", tier=tier, source=str(source), accession=str(accession), retrieved=when))
+        except SourceError as exc:
+            unsourced.append({"element": what, "why": f"the recorded source was refused: {exc}"})
 
     for c in _rows(payload, "compounds"):
         if isinstance(c.get("db_added"), dict) and "source_route" not in c:
@@ -754,43 +867,149 @@ def _labelled_counts(payload: Dict[str, Any]) -> Dict[str, int]:
     return dict(sorted(c.items()))
 
 
+def _anchoring_on() -> bool:
+    try:
+        from t2pw.service import final_payload_reactions as FR
+        return bool(FR.anchoring_enabled())
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _compartment_on() -> bool:
+    try:
+        from t2pw.service import final_payload_compartment_gaps as CG  # OQ-42: absent on a tree without it
+        return bool(CG.enabled())
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def detect_plugins() -> Dict[str, Any]:
-    """Which stages of the other OQ branches are registered, found at run time (the router imports none of them)."""
+    """Which stages of the other OQ branches are registered (a bool each), found at run time (the router imports none of them), and, for the two whose
+    switch matters here, whether they are ON (``plugins_on``)."""
     from t2pw.service import final_payload_stages as ST
     names = {n for n, _ in ST.STAGES}
-    plug = {n: n in names for n in ("resolve_states", "chebi_crosscheck", "reaction_anchoring", "reaction_consolidation", "compartment_gaps", "quote_gate")}
-    plug["outer"] = importlib.util.find_spec("t2pw.service.final_payload_router_outer") is not None
+    plug: Dict[str, Any] = {n: n in names for n in ("resolve_states", "chebi_crosscheck", "reaction_anchoring", "reaction_consolidation", "compartment_gaps", "quote_gate")}
+    for m in PLUGIN_MODULES:
+        try:
+            plug[m.rsplit(".", 1)[1].removeprefix("final_payload_router_")] = importlib.util.find_spec(m) is not None
+        except Exception:  # noqa: BLE001
+            plug[m.rsplit(".", 1)[1].removeprefix("final_payload_router_")] = False
+    plug["plugins_on"] = {"reaction_anchoring": plug["reaction_anchoring"] and _anchoring_on(), "compartment_gaps": plug["compartment_gaps"] and _compartment_on()}
     return plug
 
 
+def _call_plugin(modname: str, fn_name: str, payload: Dict[str, Any], ctx: Optional[Dict[str, Any]], gate: Gate) -> Dict[str, Any]:
+    """Run ``modname.fn_name(payload, ctx, gate)`` when the module exists (review 3, D1: core-B and outer plug in without editing this file). A module that
+    is not there is ``source_not_built``; an import error INSIDE a module that is there is an error. The payload and the gate's ledger are restored when
+    the plug-in raises. In report mode nothing is called."""
+    short = modname.rsplit(".", 1)[1].removeprefix("final_payload_router_")
+    key = f"{fn_name}:{short}"
+    if gate.mode == "report":
+        gate.plugin_log[key] = "report_mode"
+        return {"status": "report_mode"}
+    try:
+        mod = importlib.import_module(modname)
+    except ModuleNotFoundError as exc:
+        if exc.name == modname:
+            gate.plugin_log[key] = "source_not_built"
+            return {"status": "source_not_built"}
+        gate.plugin_log[key] = f"error: import {exc.name}"
+        return {"status": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    except Exception as exc:  # noqa: BLE001 - a broken plug-in is an error, not a stop
+        gate.plugin_log[key] = f"error: {type(exc).__name__}"
+        return {"status": "error", "error": f"{type(exc).__name__}: {exc}"[:200]}
+    fn = getattr(mod, fn_name, None)
+    if not callable(fn):
+        gate.plugin_log[key] = "no_function"
+        return {"status": "no_function"}
+    snap, ledger0 = copy.deepcopy(payload), copy.deepcopy(gate.ledger)
+    try:
+        rep = fn(payload, ctx if isinstance(ctx, dict) else {}, gate)
+    except Exception as exc:  # noqa: BLE001
+        payload.clear()
+        payload.update(snap)
+        gate.ledger = ledger0
+        gate.plugin_log[key] = f"error: {type(exc).__name__}"
+        return {"status": "error", "error": f"{type(exc).__name__}: {exc}"[:200], "rolled_back": True}
+    gate.plugin_log[key] = "ran"
+    return {"status": "ran", "report": rep if isinstance(rep, dict) else {}}
+
+
+def _run_plugins(fn_name: str, payload: Dict[str, Any], ctx: Optional[Dict[str, Any]], gate: Gate) -> Dict[str, Any]:
+    """core-B then outer (tier order)."""
+    return {m.rsplit(".", 1)[1].removeprefix("final_payload_router_"): _call_plugin(m, fn_name, payload, ctx, gate) for m in PLUGIN_MODULES}
+
+
+def _written(plug: Dict[str, Any]) -> int:
+    return sum(int(_d(v.get("report")).get("written") or 0) for v in plug.values() if isinstance(v, dict))
+
+
+def _counts(gaps: List[Dict[str, Any]]) -> Tuple[Dict[str, int], Dict[str, int], Dict[str, int]]:
+    """(open_by_kind, by_status, listed_by_kind). A ``listed_only`` gap is counted apart: nothing is searched for it, so it is not an open lookup."""
+    by_kind: Dict[str, int] = {}
+    by_state: Dict[str, int] = {}
+    listed: Dict[str, int] = {}
+    for g in gaps:
+        if g.get("listed_only"):
+            listed[g["kind"]] = listed.get(g["kind"], 0) + 1
+            continue
+        st = gap_status(g)
+        by_state[st] = by_state.get(st, 0) + 1
+        if g["state"] == "open":
+            by_kind[g["kind"]] = by_kind.get(g["kind"], 0) + 1
+    return dict(sorted(by_kind.items())), dict(sorted(by_state.items())), dict(sorted(listed.items()))
+
+
+def _not_checked(payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Kinds whose finder had nothing to read (review B1): steps with no ``completion`` and nothing the router added. Anchoring off: ``source_off``;
+    on but no answer for the step: ``no_answer``. Without this a zero ``missing_participant`` count would read as "checked, none"."""
+    steps = [_s(rx.get("name")) for rx in _reactions(payload)
+             if _s(rx.get("name")) and not rx.get("completion") and not rx.get("router_added") and not rx.get("source_route")]
+    if not steps:
+        return {}
+    return {"missing_participant": {"count": len(steps), "reason": "no_answer" if _anchoring_on() else "source_off", "steps": steps[:50]}}
+
+
 def build_section(payload: Dict[str, Any], gate: Gate, today: str, paper_text: Optional[str] = None) -> Dict[str, Any]:
-    """The whole ``payload["source_router"]`` for the payload as it is now, merged with the one already there."""
+    """The whole ``payload["source_router"]`` for the payload as it is now, merged with the one already there and with the gate's ledger."""
     labelled = label_external_additions(payload, today)
     ids = find_missing_ids(payload)
     place, place_why = find_place_gaps(payload)
     steps, open_ends = find_missing_steps(payload)
     unsourced, unsourced_why = find_unsourced(payload, paper_text)
     found = ids + find_missing_participants(payload) + steps + find_missing_directions(payload) + place + unsourced
+    ran = set(KINDS) - ({"missing_place_or_transport"} if place_why else set()) - ({"unsourced_element"} if unsourced_why else set())
+    by_id = {g["id"]: g for g in found}
+    for gid, e in gate.ledger.items():  # what the plug-ins did comes first; planned not_checked rows only fill sources with no outcome
+        e = copy.deepcopy(e)
+        g = by_id.get(gid)
+        if g is None:
+            if e.get("state") != "closed":
+                e["state"], e["closed_by"] = "closed", "no_longer_a_gap"
+            found.append(e)
+            by_id[gid] = e
+            continue
+        g["tries"] = _merge_tries(g["tries"], _l(e.get("tries")))
+        if e.get("state") == "closed" and g.get("state") != "closed":
+            g["state"], g["closed_by"] = "closed", e.get("closed_by", "")
     for g in found:
-        g["tries"] = plan_tries(g, gate)
+        if g.get("state") == "open":
+            g["tries"] = plan_tries(g, gate)
     prev = _d(payload.get(SECTION_KEY))
-    gaps = merge_gaps(_l(prev.get("gaps")), found)
+    gaps = merge_gaps(_l(prev.get("gaps")), found, ran)
     not_built = ([f"missing_place_or_transport: {place_why}"] if place_why else []) + ([f"unsourced_element: {unsourced_why}"] if unsourced_why else [])
-    by_state: Dict[str, int] = {}
-    by_kind: Dict[str, int] = {}
-    for g in gaps:
-        by_state[gap_status(g)] = by_state.get(gap_status(g), 0) + 1
-        if g["state"] == "open":
-            by_kind[g["kind"]] = by_kind.get(g["kind"], 0) + 1
-    return {"schema": SCHEMA, "mode": mode(), "mode_note": "core-A has no lookup: add mode behaves as report" if mode() == "add" else "",
-            "lookups": gate.closed_reason or "open", "plugins": detect_plugins(), "kinds_not_built": not_built,
-            "gaps": gaps, "open_by_kind": dict(sorted(by_kind.items())), "by_status": dict(sorted(by_state.items())),
+    by_kind, by_state, listed = _counts(gaps)
+    plug_status = {**_d(prev.get("plugin_status")), **gate.plugin_log}
+    return {"schema": SCHEMA, "mode": mode(), "lookups": gate.closed_reason or "open", "plugins": detect_plugins(), "plugin_status": dict(sorted(plug_status.items())),
+            "kinds_not_built": not_built, "not_checked": _not_checked(payload),
+            "gaps": gaps, "open_by_kind": by_kind, "by_status": by_state, "listed_by_kind": listed,
             "tiers": _labelled_counts(payload), "unsourced_added": labelled["unsourced_added"], "open_ends": open_ends}
 
 
 def rolled_back_section(report: Any) -> Optional[Dict[str, Any]]:
     """What ``payload["source_router"]`` becomes after the pre-freeze resolver refused and the stages were rolled back: the report the report stage kept in
-    ``report["output_stages"]``, every closed gap set to ``rolled_back``. None when there is no router report."""
+    ``report["output_stages"]``, every closed gap set to ``rolled_back``. The counts that described the rolled-back writes are recomputed or dropped
+    (review S5). None when there is no router report."""
     sec = _d(_d(_d(report).get("output_stages")).get(STAGE_REPORT))
     if not sec.get("gaps") and sec.get("schema") != SCHEMA:
         return None
@@ -798,30 +1017,34 @@ def rolled_back_section(report: Any) -> Optional[Dict[str, Any]]:
     out["rolled_back"] = True
     out["gaps"] = [dict(g, state="rolled_back") if g.get("state") == "closed" else g for g in _l(out.get("gaps"))]
     out["open_gaps"] = [g for g in out["gaps"] if g.get("state") == "open"]
+    out["open_by_kind"], out["by_status"], out["listed_by_kind"] = _counts(out["gaps"])
+    out["tiers"], out["unsourced_added"] = {}, []
     return out
 
 
 # ---- the three stages -----------------------------------------------------------------------------------------------------------
 
 def source_router_ids(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Stage 2: opens the gate and finds the id gaps. Core-A runs no id lookup (UniProt by gene, KEGG: core-B); it changes nothing."""
+    """Stage 2: opens the gate, finds the id gaps and calls the id plug-ins (core-B's ``fill_ids(payload, ctx, gate)``, then outer's) when they exist."""
     if not enabled():
         return _off_report()
     gate = get_gate(ctx, fresh=True)
-    ids = find_missing_ids(payload)
-    return {"mode": mode(), "lookups": gate.closed_reason or "open", "id_gaps": len(ids), "written": 0,
-            "note": "no id lookup is built yet (core-B)"}
+    ids = len(find_missing_ids(payload))
+    plug = _run_plugins(PLUGIN_FILL_IDS, payload, ctx, gate)
+    return {"mode": mode(), "lookups": gate.closed_reason or "open", "id_gaps": ids, "written": _written(plug), "plugins": plug}
 
 
 def source_router_fill(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Stage 6: participants, bridge steps and transports (core-B). Core-A finds the gaps for those kinds and writes nothing."""
+    """Stage 6: participants, bridge steps and transports. Counts the gaps for those kinds and calls the fill plug-ins (``fill(payload, ctx, gate)``)."""
     if not enabled():
         return _off_report()
     gate = get_gate(ctx)
     place, place_why = find_place_gaps(payload)
-    return {"mode": mode(), "lookups": gate.closed_reason or "open", "participant_gaps": len(find_missing_participants(payload)),
-            "direction_listed": len(find_missing_directions(payload)), "step_gaps": len(find_missing_steps(payload)[0]), "place_gaps": len(place), "place_gaps_unavailable": place_why, "written": 0,
-            "note": "no participant, bridge or transport lookup is built yet (core-B)"}
+    n_part = sum(1 for g in find_missing_participants(payload) if g["state"] == "open")
+    plug = _run_plugins(PLUGIN_FILL, payload, ctx, gate)
+    return {"mode": mode(), "lookups": gate.closed_reason or "open", "participant_gaps": n_part,
+            "direction_listed": len(find_missing_directions(payload)), "step_gaps": len(find_missing_steps(payload)[0]), "place_gaps": len(place),
+            "place_gaps_unavailable": place_why, "written": _written(plug), "plugins": plug}
 
 
 def source_router_report(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
