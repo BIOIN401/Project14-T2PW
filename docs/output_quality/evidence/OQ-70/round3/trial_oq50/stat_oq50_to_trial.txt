@@ -1,0 +1,12 @@
+ src/t2pw/clean_model/export/sbml.py     | 330 ++++++++++++++++++---
+ src/t2pw/clean_model/export/sbo.py      |  17 +-
+ src/t2pw/clean_model/model.py           |  25 +-
+ src/t2pw/vision/checks/consistency.py   |  18 +-
+ src/t2pw/vision/checks/output_checks.py |   4 +-
+ tests/test_clean_model_sbml.py          |   3 +-
+ tests/test_oq_70_sbml_completeness.py   | 500 ++++++++++++++++++++++++++++++++
+ tests/test_sbml_layout.py               |   2 +-
+ tests/test_vis30_sbml_export.py         |   8 +-
+ tests/test_vis31_stated_counts.py       |   8 +-
+ tests/test_vision_checks.py             | 100 ++++++-
+ 11 files changed, 944 insertions(+), 71 deletions(-)
