@@ -135,8 +135,9 @@ def split_actors(raw: dict) -> Tuple[List[Tuple[str, str, Any]], List[Tuple[str,
 # ===================================================================================================================
 
 def _carried(row: dict) -> List[str]:
-    """Names the row's mapped database record confirms: its own name, its synonyms and short / common / gene names, the enrichment names."""
-    out = [row.get("name"), row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
+    """Names the row's mapped database record confirms: its synonyms and short / common / gene names, the enrichment names. Not the row's
+    own name: that is what is being checked (a typo would confirm itself)."""
+    out = [row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
     enr = row.get("enrichment") if isinstance(row.get("enrichment"), dict) else {}
     comp = enr.get("compound") if isinstance(enr.get("compound"), dict) else {}
     out += [comp.get("primary_name"), *_list(comp.get("synonyms"))]
