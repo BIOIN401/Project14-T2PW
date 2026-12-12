@@ -142,4 +142,139 @@ def test_the_checker_fails_a_link_modifier_on_a_step_the_target_does_not_catalys
     r2.find(SB + "listOfModifiers").append(mod)
     ET.register_namespace("", X.SBML_NS)
     found = errs(OC.drawing_vs_sbml(dm, p, geometry, ET.tostring(root, encoding="unicode")))
-    assert any("Drug" in f["detail"] and "no such link onto a catalyst of this step" in f["detail"] for f in found), found
+    assert any("Drug" in f["detail"] and "no such link" in f["detail"] for f in found), found
+
+
+# ---- review 1 of OQ-70b (probes: scratch/oq/OQ-70b/review/probes.py) -------------------------------------------------------------------------
+
+import copy  # noqa: E402
+
+from t2pw.vision.checks.validate import validate_sbml  # noqa: E402
+
+ET.register_namespace("", X.SBML_NS)
+
+
+def world(reactions, links, **extra):
+    p = payload()
+    p["processes"]["reactions"], p["processes"]["interactions"] = reactions, links
+    p.update(extra)
+    return p
+
+
+TWO = [rx("r1", ["A"], ["B"], [enz("EnzX")]), rx("r2", ["B"], ["C"], [enz("EnzY")])]
+
+
+def check(p, text):
+    dm, _ = from_payload(p, "t")
+    return errs(OC.drawing_vs_sbml(dm, p, diagram.drawing_geometry(dm), text))
+
+
+def mutate(text, fn):
+    root = ET.fromstring(text.encode("utf-8"))
+    fn(root)
+    return ET.tostring(root, encoding="unicode")
+
+
+def rid(root, i):
+    return next(x for x in root.iter(SB + "reaction") if x.get("id") == i)
+
+
+def lmod(root, i, term=None):
+    return next(m for m in rid(root, i).iter(SB + "modifierSpeciesReference")
+                if m.find(".//" + TW + "regulation") is not None and (term is None or m.get("sboTerm") == term))
+
+
+def test_b1_a_link_modifier_with_the_wrong_sign_is_an_error():
+    """The annotation row says inhibition; the reference a model reader uses (sboTerm) says stimulator. Before: 0 errors."""
+    p = world(TWO, [link("Drug", "EnzX")])
+    t = sbml_of(p)
+    assert check(p, t) == []
+    assert check(p, mutate(t, lambda r: lmod(r, "r_1").set("sboTerm", "SBO:0000459")))
+
+
+def test_b1_removing_a_link_modifier_is_an_error():
+    """S1 as well: the drawn link whose target is a drawn, stated catalyst of the step needs its modifier."""
+    p = world(TWO, [link("Drug", "EnzX")])
+    t = sbml_of(p)
+    found = check(p, mutate(t, lambda r: rid(r, "r_1").find(SB + "listOfModifiers").remove(lmod(r, "r_1"))))
+    assert any("has no such modifier" in f["detail"] and "Drug" in f["detail"] for f in found), found
+
+
+def test_b1_a_modifier_on_the_other_species_of_a_molecule_with_two_places_is_an_error():
+    p = world([rx("r1", ["A"], ["B"], [enz("EnzX")]), rx("r2", ["Drug"], ["C"], [enz("EnzY")]), dict(rx("r3", ["Drug"], ["C"], [enz("EnzY")]), biological_state="peri")],
+              [link("Drug", "EnzX")])
+    t = sbml_of(p)
+    assert check(p, t) == []
+
+    def f(r):
+        comps = {c.get("id"): c.get("name") for c in r.iter(SB + "compartment")}
+        lmod(r, "r_1").set("species", next(s.get("id") for s in r.iter(SB + "species") if s.get("name") == "Drug" and comps[s.get("compartment")] == "periplasm"))
+    assert check(p, mutate(t, f))
+
+
+def test_b1_an_unlabelled_extra_reference_of_the_regulator_is_an_error():
+    p = world(TWO, [link("Drug", "EnzX")])
+    t = sbml_of(p)
+
+    def f(r):
+        m = copy.deepcopy(lmod(r, "r_1"))
+        m.set("sboTerm", "SBO:0000459")
+        for a in list(m):
+            m.remove(a)
+        rid(r, "r_1").find(SB + "listOfModifiers").append(m)
+    assert check(p, mutate(t, f))
+
+
+def test_b1_one_of_two_links_between_a_pair_missing_is_an_error():
+    p = world(TWO, [link("Drug", "EnzX"), link("Drug", "EnzX", "activates")])
+    t = sbml_of(p)
+    assert check(p, t) == []
+    found = check(p, mutate(t, lambda r: rid(r, "r_1").find(SB + "listOfModifiers").remove(lmod(r, "r_1", "SBO:0000459"))))
+    assert any("has no such modifier" in f["detail"] for f in found), found
+
+
+def test_s2_a_molecule_that_is_a_stated_step_activator_and_a_link_inhibitor_is_no_false_alarm():
+    p = world([dict(rx("r1", ["A"], ["B"], [enz("EnzX")]), modifiers=[enz("Drug", role="activator")]), TWO[1]], [link("Drug", "EnzX")])
+    t = sbml_of(p)
+    assert sorted(m for m in mod_names(ET.fromstring(t.encode("utf-8")), "r1") if m[0] == "Drug") == [("Drug", "SBO:0000020"), ("Drug", "SBO:0000459")]
+    assert check(p, t) == []
+
+
+def test_s3_the_step_a_link_is_not_written_on_is_named():
+    p = world([rx("rInf", ["A"], ["B"], [enz("EnzX", prov="inferred")]), rx("rPap", ["B"], ["C"], [enz("EnzX")])], [link("Drug", "EnzX")])
+    ix = next(doc(p).iter(TW + "interaction"))
+    assert ix.get("modifierOn") == "r_2" and ix.get("notOn") == "r_1" and "inferred catalyst" in ix.get("notOnBecause")
+
+
+def test_s3_the_notes_say_where_the_modifier_is_written():
+    root = doc(world([rx("r", ["A"], ["B"], [enz("EnzX")])], [link("Drug", "EnzX")]))
+    texts = ["".join(n.itertext()) for n in root.iter(SB + "notes")] + [n.get("note") or "" for n in root.iter(TW + "interactions")]
+    said = [t for t in texts if "a signed link whose target catalyses" in t]
+    assert len(said) == 2 and all("where the paper states that catalyst" in t for t in said)
+
+
+def test_s4_a_target_that_is_a_transporter_and_an_inferred_catalyst_gets_the_inferred_reason():
+    p = world([rx("r1", ["A"], ["B"], [enz("EnzX", prov="inferred")])], [link("Drug", "EnzX")])
+    p["processes"]["transports"] = [{"name": "A export", "cargo": "A", "from_biological_state": "cyto", "to_biological_state": "peri",
+                                     "transporters": [enz("EnzX", role="transporter")], "evidence": "q"}]
+    ix = next(doc(p).iter(TW + "interaction"))
+    assert "inferred catalyst" in ix.get("annotationOnlyBecause") and "of no reaction" not in ix.get("annotationOnlyBecause")
+
+
+def test_s5_a_drawn_regulator_whose_link_is_written_nowhere_still_has_its_species_in_the_drawn_place():
+    """The regulator and the link are drawn; a participant that is drawn is never missing from the SBML. No modifier reference, libSBML 0 errors."""
+    p = world([rx("r1", ["A"], ["B"], [enz("EnzX", prov="inferred")])], [link("Drug", "EnzX")])
+    t = sbml_of(p)
+    root = ET.fromstring(t.encode("utf-8"))
+    assert species_places(root, "Drug") == ["cytoplasm"]
+    assert [m for m in mod_names(root, "r1") if m[0] == "Drug"] == []
+    ix = next(root.iter(TW + "interaction"))
+    assert ix.get("modifierOn") is None and "inferred catalyst" in ix.get("annotationOnlyBecause")
+    assert validate_sbml(t.encode("utf-8"))["n_errors"] == 0
+    assert check(p, t) == []  # no "drawn but has no SBML species", and no omission demanded for an inferred catalyst
+
+
+def test_n4_a_database_catalyst_with_a_non_paper_lineage_is_not_dropped_as_inferred():
+    c = dict(enz("EnzX", prov="database"), provenance_lineage=[{"origin": "db_lookup"}])
+    root = doc(world([rx("r1", ["A"], ["B"], [c])], [link("Drug", "EnzX")]))
+    assert ("Drug", "SBO:0000020") in mod_names(root, "r1")

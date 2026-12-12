@@ -251,7 +251,7 @@ def test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation
     assert len(ixs) == 4  # all four are still in the model annotation
 
 
-def test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species():
+def test_a_link_regulator_sits_where_the_drawing_draws_the_link_end_and_is_never_a_second_species():
     """The drawing draws a link entity to entity, so the regulator is one molecule in one place (urea cycle: N-acetylglutamate was
     two species, one in the step's place, one in its own). OQ-70b: that place is the one the drawing draws the link's end in (the link's own
     state, else the default state), not the one the data happens to hold for the molecule (old assertion: periplasm, the data placement)."""
