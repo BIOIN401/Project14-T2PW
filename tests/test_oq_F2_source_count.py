@@ -89,7 +89,8 @@ def _el(p, name):
     return next(e for e in p["elements"] if e["name"] == name)
 
 
-def test_tiers_labels_svg_only_and_flags(tmp_path):
+def test_tiers_labels_svg_only_and_flags(tmp_path, monkeypatch):
+    monkeypatch.setattr(S, "RULE_NAMES", frozenset({"water is a solvent"}))  # review 1: tier 5 needs a name from the written list
     p = _run(tmp_path)
     # one sourced element of each tier
     assert [_el(p, n)["tier"] for n in ("alpha", "kappa", "GammaP", "delta", "epsilon")] == [1, 2, 3, 4, 5]

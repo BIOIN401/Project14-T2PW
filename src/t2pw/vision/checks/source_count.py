@@ -55,6 +55,7 @@ DB_ID = {  # database name -> well-formed id (upper-cased). A db name not in thi
 DB_ALIAS = {"pathbank_compound_id": "pathbank_compound", "pathbank_protein_id": "pathbank_protein", "pathbank_complex_id": "pathbank_complex",
             "pathbank_protein_complex_id": "pathbank_protein_complex", "kegg.compound": "kegg", "pubchem.compound": "pubchem",
             "chebi_id": "chebi", "kegg_id": "kegg", "hmdb_id": "hmdb", "pubchem_cid": "pubchem", "drugbank_id": "drugbank", "uniprot_id": "uniprot"}
+RULE_NAMES: frozenset = frozenset()  # the written rule list (F3) does not exist yet; tier 5 fires only for a name in it (casefolded). Fill when F3 lands.
 ONLINE_DB = ("rhea",)  # tier 3 whatever the locator; uniprot is tier 3 only when it came through the API (see _db_tier)
 NO_ID_FLAG = re.compile(r"\b(no|without|missing|lacks?|unmapped|unresolved|not (?:found|mapped|resolved))\b.{0,40}"
                         r"\b(ids?|identifiers?|chebi|uniprot|database (?:record|id))\b|\b(?:unmapped|no[- ]?id|ungrounded)\b", re.I)
@@ -94,7 +95,7 @@ def _valid(db: str, value: Any) -> Optional[str]:
     """The upper-cased id when ``db`` is a known database and the id is well formed, else None."""
     db = DB_ALIAS.get(str(db).lower(), str(db).lower())
     v = _norm_id(db, value)
-    if v.lower() in PLACEHOLDER or db not in DB_ID:
+    if v.lower() in PLACEHOLDER or db not in DB_ID or re.fullmatch(r"(?:[A-Z]+:)?0+", v):  # "CHEBI:0", "00", "RHEA:0" are no id (as F5 reads them)
         return None
     return v if re.fullmatch(DB_ID[db], v) else None
 
@@ -235,6 +236,23 @@ def _db_tier(db: str, row: dict, locator: str = "") -> int:
     return 2
 
 
+def _guarded_ids(row: dict) -> set:
+    """``vision.payload.grounded_ids``: the ids the PWML writer's compound guard does not refuse. Fail closed: unreadable -> none."""
+    from t2pw.vision.payload import grounded_ids
+    try:
+        return grounded_ids(row)
+    except Exception:  # noqa: BLE001
+        return set()
+
+
+def _guard_allows(allowed: set, key: str, value: Any) -> bool:
+    v = str(value).strip().lower()
+    for ns in {DB_ALIAS.get(key, key).lower(), (key[:-3] if key.endswith("_id") else key).lower()}:
+        if (ns, v[len(ns) + 1:] if v.startswith(ns + ":") else v) in allowed:
+            return True
+    return False
+
+
 def db_sources(row: dict, kind: str) -> List[dict]:
     """Well-formed database ids on the row (row fields, ``mapped_ids``, lineage sources, Rhea completion; complex: its components)."""
     found: Dict[Tuple[str, str], dict] = {}
@@ -247,17 +265,27 @@ def db_sources(row: dict, kind: str) -> List[dict]:
 
     unverified = str(row.get("db_status") or "").endswith("unverified")
     mi = _d(row.get("mapped_ids"))
+    molecule = kind != "reaction"
+    allowed = _guarded_ids(row) if kind == "compound" else None  # the repo's compound id guard (VIS-20/21): a refused id is not on the row
     for k, v in list(row.items()) + list(mi.items()):
         if k in DB_ID or k in DB_ALIAS:
+            if allowed is not None and not _guard_allows(allowed, k, v):
+                continue
             add(k, v, _db_tier(DB_ALIAS.get(k, k), row), not unverified, "row field " + k)
+    on_row = {(d, re.sub(r"^[A-Z]+:", "", i)) for (d, i) in found}
     for e in _lineage(row):
         if e.get("origin") not in ("database_grounded", "rule", "named_rule"):
             continue
         for s in _l(e.get("sources")):
             if isinstance(s, dict):
                 t = str(s.get("source_type") or "").lower()
-                if t in ("rule", "named_rule") and _c(s.get("source_id")):
-                    found[("rule", _c(s["source_id"]))] = {"type": "rule", "rule": _c(s["source_id"]), "tier": 5, "verified": True, "via": "lineage"}
+                if t in ("rule", "named_rule"):
+                    if _c(s.get("source_id")).casefold() in RULE_NAMES:
+                        found[("rule", _c(s["source_id"]))] = {"type": "rule", "rule": _c(s["source_id"]), "tier": 5, "verified": True, "via": "lineage"}
+                elif molecule:  # a lineage id counts for a molecule only when the row itself carries it (a rejected id stays in lineage)
+                    d, i = DB_ALIAS.get(t, t), _valid(t, s.get("source_id"))
+                    if i and (d, re.sub(r"^[A-Z]+:", "", i)) in on_row:
+                        add(t, s.get("source_id"), _db_tier(d, row, s.get("locator")), e.get("support") == "direct", "lineage " + str(e.get("stage")))
                 else:
                     add(t, s.get("source_id"), _db_tier(DB_ALIAS.get(t, t), row, s.get("locator")), e.get("support") == "direct", "lineage " + str(e.get("stage")))
     comp = _d(row.get("completion"))
@@ -361,11 +389,18 @@ def _title(g) -> str:
     return "".join(t.text or "" for t in g if t.tag == SC.NS + "title")
 
 
-def _node_name(title: str) -> Tuple[str, str]:
-    m = re.fullmatch(r"(.*?)\s*\[([^\]]*)\]\s*", title.strip(), re.S)
-    name, kind = (m.group(1), m.group(2)) if m else (title, "")
-    name = re.sub(r"\s*\(\d+ rows? in data share this name\)\s*$", "", name)
-    return name.strip(), kind.strip()
+FOLD_NOTE = re.compile(r"\s+\((?:\d+ rows? in data share this name|same compound as |name not in the entity list)")  # drawing_model fold notes on line 1
+
+
+def _node_name(title: str, classes: Tuple[str, ...] = ()) -> Tuple[str, str]:
+    """(name, kind) of a node title. OQ-60 titles run over several lines (``ADH1\\ndatabase name: ...``): the name is the first line only,
+    without the fold notes the drawing model writes after it; ``[kind]`` is read from the end of the title (or line 1)."""
+    t = title.strip()
+    first = t.split("\n", 1)[0].strip()
+    m = re.search(r"\[([^\]]*)\]\s*$", t) or re.search(r"\[([^\]]*)\]\s*$", first)
+    kind = m.group(1).strip() if m else ""  # ponytail: no node-class fallback: a title without [kind] gave "" before and the element set must stay the same
+    first = re.sub(r"\s*\[[^\]]*\]\s*$", "", first)
+    return FOLD_NOTE.split(first)[0].strip(), kind
 
 
 def _svg_flagged(g) -> bool:
@@ -386,13 +421,13 @@ def read_svg(svg: str) -> Optional[dict]:
     jn, _edges, nodes = SC.scan(view)
     drawn_nodes = []
     for n in nodes:
-        name, kind = _node_name(_title(n))
+        name, kind = _node_name(_title(n), tuple((n.get("class") or "").split()))
         classes = (n.get("class") or "").split()
         drawn_nodes.append({"name": name, "kind": kind, "class": classes, "flagged": _svg_flagged(n), "comp": n.get("data-comp") or ""})
     steps = []
     for els in jn.values():
         g = els[0]
-        steps.append({"name": _title(g).split(" | ")[0].strip(), "keys": (g.get("data-k") or "").split()})
+        steps.append({"name": _title(g).split("\n")[0].split(" | ")[0].strip(), "keys": (g.get("data-k") or "").split()})
     comps = {n["comp"] for n in drawn_nodes if n["comp"]}
     for g in view.iter():
         if g.tag == SC.NS + "g" and "band" in (g.get("class") or "").split() and g.get("data-role") != "iface" and g.get("data-comp"):
@@ -478,10 +513,12 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             e = compartment_for(cname)
             see(e, "sbml:" + cid)
     # ---- drawing (every style that exists)
+    bad_svgs: List[str] = []
     for style, svg in svgs.items():
         d = read_svg(svg)
         if d is None:
             findings.append("%s: %s.svg has no readable view" % (slug, style))
+            bad_svgs.append(style)
             continue
         for n in d["nodes"]:
             kind_hint = {"complex": "complex", "protein complex": "complex"}.get(n["kind"], n["kind"])
@@ -636,7 +673,7 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         "no_id_items": len(noid), "no_id_flagged_drawing": dict(fd), "no_id_flagged_sbml": dict(fs),
         "no_id_detail": [{"name": x["name"], "kind": x["subkind"], "needs": x["id_needed"], "flagged_drawing": x["flagged_drawing"], "flagged_sbml": x["flagged_sbml"]} for x in noid],
         "rhea_sourced_reactions": sum(1 for x in out_elements if "rhea_in_sbml" in x), "rhea_in_sbml": sum(bool(x.get("rhea_in_sbml")) for x in out_elements),
-        "findings": sorted(set(findings)), "elements": out_elements,
+        "findings": sorted(set(findings)), "elements": out_elements, "unreadable_drawings": bad_svgs,
     }
 
 
@@ -668,19 +705,43 @@ def run_folder(folder: Path, explicit: Dict[str, str], runs: Dict[str, str], tex
     if texts_dir and texts_dir.is_dir():
         other = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in texts_dir.glob("*.txt")}
     out: Dict[str, Any] = {}
-    for d in sorted(p for p in folder.iterdir() if p.is_dir() and (p / "final_payload.json").is_file()):
-        payload = json.loads((d / "final_payload.json").read_text(encoding="utf-8"))
+    # EVERY sub folder is a pathway (a failed one holds only error.txt): one missing output makes it incomplete, and an incomplete pathway
+    # is listed and fails A2 and A3 (nothing was counted, so nothing can be passed)
+    for d in sorted(p for p in folder.iterdir() if p.is_dir() and not p.name.startswith(".") and p.name != "source_count"):
+        err = d / "error.txt"
+        err_line = ""
+        if err.is_file():
+            lines = [x.strip() for x in err.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+            err_line = _short(lines[-1], 200) if lines else "error.txt is empty"
+        payload = None
+        if (d / "final_payload.json").is_file():
+            try:
+                payload = json.loads((d / "final_payload.json").read_text(encoding="utf-8"))
+            except ValueError as ex:
+                err_line = err_line or "final_payload.json unreadable: %s" % ex
         sb = d / "served.sbml"
         svgs = {s: (d / (s + ".svg")).read_text(encoding="utf-8") for s in styles if (d / (s + ".svg")).is_file()}
+        missing = (["final_payload.json"] if not isinstance(payload, dict) else []) + (["served.sbml"] if not sb.is_file() else []) + (["svg"] if not svgs else [])
+        if not isinstance(payload, dict):
+            out[d.name] = {"incomplete": True, "missing": missing, "error": err_line}
+            continue
         out[d.name] = count_pathway(d.name, payload, sb.read_text(encoding="utf-8") if sb.is_file() else None, svgs,
                                     _paper(d.name, payload, explicit, runs), other)
+        out[d.name]["missing"] = missing + ["unreadable %s.svg" % s for s in out[d.name]["unreadable_drawings"]]
+        out[d.name]["error"] = err_line
     return out
 
 
 def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
     tot = Counter()
     tiers = Counter()
-    for p in pathways.values():
+    incomplete = {n: p for n, p in pathways.items() if p.get("incomplete") or p.get("missing")}
+    tot["incomplete_pathways"] = len(incomplete)
+    for k in ("elements", "unsourced", "unsourced_not_in_payload", "unsourced_if_short_quotes_counted", "not_verified_count", "not_stated_count",
+              "sourced_only_by_unverified_db", "needed_id_only_unverified", "rhea_sourced_reactions", "rhea_in_sbml", "chebi_uniprot_species_in_sbml",
+              "chebi_uniprot_id_written_in_sbml", "proteins_no_uniprot", "molecules_no_chebi", "other_no_id", "no_id_items"):
+        tot[k] += 0  # present even when nothing was counted
+    for p in (q for q in pathways.values() if not q.get("incomplete")):
         tot["elements"] += sum(v["total"] for v in p["elements_by_kind"].values())
         tot["unsourced"] += p["unsourced_count"]
         tot["unsourced_not_in_payload"] += p["unsourced_not_in_payload"]
@@ -704,15 +765,17 @@ def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
         for k, v in p["no_id_flagged_sbml"].items():
             tot["sbml_" + k] += v
         tiers.update(p["elements_by_tier"])
-    drawing_ok = tot["drawing_unflagged"] == 0
-    sbml_ok = tot["sbml_unflagged"] == 0
-    return {"run": run_label, "totals": {**dict(tot), "elements_by_tier": dict(sorted(tiers.items()))},
+    complete = not incomplete and tot["elements"] > 0   # nothing counted, or an output missing: nothing is proven, so no pass
+    drawing_ok = tot["drawing_unflagged"] == 0 and complete
+    sbml_ok = tot["sbml_unflagged"] == 0 and complete
+    incomplete_list = [{"pathway": n, "missing": p.get("missing"), "error": p.get("error", "")} for n, p in incomplete.items()]
+    return {"run": run_label, "incomplete": incomplete_list, "totals": {**dict(tot), "elements_by_tier": dict(sorted(tiers.items()))},
             "criteria": {"A2": {"rule": "unsourced elements == 0 (not_verified and not_stated are reported apart: an unchecked quote and a labelled gap)",
                                 "unsourced": tot["unsourced"], "not_verified": tot["not_verified_count"], "not_stated": tot["not_stated_count"],
-                                "pass": tot["unsourced"] == 0},
+                                "incomplete_pathways": tot["incomplete_pathways"], "pass": tot["unsourced"] == 0 and complete},
                          "A3": {"rule": "every no-id item flagged in the drawing and in the SBML (where it is shown)", "no_id_items": tot["no_id_items"],
                                 "unflagged_in_drawing": tot["drawing_unflagged"], "unflagged_in_sbml": tot["sbml_unflagged"],
-                                "pass_drawing": drawing_ok, "pass_sbml": sbml_ok, "pass": drawing_ok and sbml_ok}}}
+                                "incomplete_pathways": tot["incomplete_pathways"], "pass_drawing": drawing_ok, "pass_sbml": sbml_ok, "pass": drawing_ok and sbml_ok}}}
 
 
 def markdown(report: Dict[str, Any]) -> str:
@@ -723,6 +786,12 @@ def markdown(report: Dict[str, Any]) -> str:
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 
     def mix(m): return ", ".join("t%s %d" % (k, v) for k, v in sorted(m.items()))
+    if report.get("incomplete"):
+        L[2:2] = ["**INCOMPLETE: %d pathway(s) could not be counted in full; A2 and A3 fail.**" % len(report["incomplete"]), ""] + [
+            "- `%s`: missing %s%s" % (i["pathway"], ", ".join(i["missing"] or []), ("; " + i["error"]) if i.get("error") else "") for i in report["incomplete"]] + [""]
+    elif not T.get("elements"):
+        L[2:2] = ["**NOTHING COUNTED: 0 elements, no pathway folder in the run; A2 and A3 fail.**", ""]
+    P = {n: p for n, p in P.items() if not p.get("incomplete")}
     for n, p in P.items():
         L.append("| %s | %d | %d | %d | %d | %d | %d | %d | %s | %s | %s | %d | %d |" % (
             n, sum(v["total"] for v in p["elements_by_kind"].values()), p["unsourced_count"], p["unsourced_if_short_quotes_counted"], p["unsourced_not_in_payload"],
