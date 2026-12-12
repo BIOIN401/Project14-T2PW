@@ -1428,9 +1428,10 @@ class _Consol:
     def views(self) -> List[_V]:
         return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop]
 
-    def compat(self, a: _V, b: _V) -> Optional[str]:
-        """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None."""
-        if a.bucket != b.bucket or (a.rev is not None and b.rev is not None and a.rev != b.rev):
+    def compat(self, a: _V, b: _V, loose: bool = False) -> Optional[str]:
+        """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None. ``loose``: the last bucket field (has an enzyme) is
+        not compared (a step with no enzyme beside the same step with one)."""
+        if (a.bucket[:4] != b.bucket[:4] if loose else a.bucket != b.bucket) or (a.rev is not None and b.rev is not None and a.rev != b.rev):
             return None
         if a.anchor and b.anchor:
             if a.anchor[:2] != b.anchor[:2]:
@@ -1501,11 +1502,24 @@ class _Consol:
             if len(cl) > 1:
                 self.merge_group(cl, why, 1 if any(why.get(v.i) == "anchor" for v in cl) else 2)
 
-    def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False) -> _V:
+    def fold_enzymeless(self) -> None:
+        """A step with no enzyme folds into the same step that has one (same participants, place and direction): the enzyme and both quotes stay,
+        the merged step is the enzyme step. When the step could fold into SEVERAL steps with different enzymes it is not guessed: it stays, flagged."""
+        for v in self.views():
+            if not (v.mi and v.mo) or v.rx.get("enzymes") or v.rx.get("modifiers") or id(v.rx) in self.drop:
+                continue
+            cands = [e for e in self.views() if e is not v and (e.rx.get("enzymes") or e.rx.get("modifiers")) and self.compat(v, e, loose=True)]
+            if len(cands) == 1:
+                self.merge_group([cands[0], v], {v.i: "mains", cands[0].i: "mains"}, 2, prefer=cands[0])
+            elif len(cands) > 1:
+                _flag(v.rx, {"flag": "no_enzyme_could_fold_into_several", "candidates": [c.name for c in cands]}, self.changes)
+                _review(v.rx, "no enzyme named; the same step has more than one enzyme row: " + ", ".join(c.name for c in cands) + "; not folded", self.changes)
+
+    def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False, prefer: Optional[_V] = None) -> _V:
         """Write the steps ``cl`` once. The kept one: anchored first, the one whose record lacks the fewest stated participants (item 6: the
         copy with the stray "AMP" must not be the one that keeps it), then a quote that backs its direction, then the most actors, then a
         locked one, then the first. ``opposite``: the other steps are written the other way round (a reversible step from two directions)."""
-        kept = min(cl, key=lambda v: (not v.anchor, v.paper_only, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
+        kept = prefer or min(cl, key=lambda v: (not v.anchor, v.paper_only, bool(_unevidenced_direction(v.rx)), -(len(v.rx.get("enzymes") or []) + len(v.rx.get("modifiers") or [])),
                                       not self.M._lock(v.rx), v.i))
         rx = kept.rx
         _keep_paper_label(rx)
@@ -2041,6 +2055,7 @@ class _Consol:
     # -- the stage -----------------------------------------------------------------------------------------------------------
     def go(self) -> Dict[str, Any]:
         self.merge_duplicates()
+        self.fold_enzymeless()
         self.opposite_directions()
         self.lumped()
         self.contradicting()
