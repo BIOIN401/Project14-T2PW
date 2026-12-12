@@ -94,3 +94,24 @@ Verification on the committed tree `5818e630`, queue, zero surviving processes: 
 | D5 | unset mode is `add`; `report` is explicit and calls no plug-in. With no plug-in module present, `add` writes nothing. Main switch still OFF, no flip |
 
 Open points: `install_stages` must stay the last statement in `final_payload_stages.py`; a plug-in that raises is rolled back inside the router (finer than the seam's whole-stage rollback) and reported as `error`; `missing_step` ids use the representative name, so a renamed part gives a new gap id; a ledger stub made from a bare gap id that the finder never sees is closed as `no_longer_a_gap`. Not verified: any real lookup (none exists in core-A); the `final_payload_compartment_gaps` module is absent on this tree, so `plugins_on.compartment_gaps` and the OQ-42 gap path were tested with a fake only. One scratch script edit used `sed -i` on a scratch file under `C:/t/vis-runs` (not in the repo).
+
+---
+
+## Follow-up 2 (Opus review 2 of core-A, brief review 4): code head `064a353e`
+
+Queue, committed tree `064a353e`, zero surviving processes: focus set (19 files) **573 passed, 1 skipped**; SMOKE **511**; golden 2 / 8 / 4 / 24; equivalence 8 / 14 / 6, all unchanged. Study payloads: OFF byte-identical, ON adds only `source_router`, pass 2 identical (ALL_OK; evidence file unchanged). Review file: `evidence/F3/core-a-review-2.md`. A test was added for each fix.
+
+| finding | fix |
+|---|---|
+| N1 | the finder wins: a ledger `closed` only counts when the final payload no longer has the gap (else the gap stays open with its found tries, `open_found_not_written`); `_dedupe` keeps a shared gap open when any record is open, in either order; `_written` ignores a non-integer from a plug-in |
+| N2 | a `missing_participant` gap of a step with no `completion` (and no router write) is kept as it was, decided per step; an unmatched ledger entry is closed only when its kind's finder ran |
+| N3 | `_key` keeps (+)/(-) only at the start of a name: `NAD(+)` = `NAD+`, `(+)-catechin` != `(-)-catechin` |
+| N4 | source names are exact (`pathbank_*` refused); tier must be an integer; `op: id` only for `ID_FIELDS`, value checked against the field's pattern and equal to the accession when both are the same database; upper-case `mapped_ids` keys count; `label` only on a row with `db_added` or an `added` participant |
+| N5 | `rolled_back_section(report, payload)` recomputes `not_checked` from the restored payload and adds `rolled_back_note`; `final_payload._restore_router_report` passes the payload |
+| N6 | `open_candidates_refused` |
+| review 4 item 6 | same as N3 |
+| review 4 item 7 | V4 (`v4_seconds`) closes on offline and no fetcher only; the shared fetcher's spent budget or open circuit no longer closes it |
+| review 4 item 8 | OQ-42 gaps: the place is in the gap id (two ornithine gaps stay two), no reactome / pathbank try is planned, `searched_by: compartment_gaps` when that stage is on (OQ-42 is absent on this tree: tested with a fake) |
+| review 4 item 2 (`CachedFetcher` stores a 404 for good) | **not core-A's**: the class lives in the fill layer, outside the core-A boundary, and review 4 assigns it to core-B. Not changed |
+
+Not fixed (review nits): planned lookups in report mode still say `source_not_built` when the plug-in file exists (`plugin_status` has the truth); tier-5 rule names are not checked against `RULES` (outer's job); Greek letters outside the table of 8 are dropped; the B3 row above says a `found` try "reads as closed", which S2 has since replaced by `open_found_not_written`. Not verified: any real lookup, OQ-18's cross-check run through its own stage (simulated by a stage that drops the id), the merged stages of all branches.
