@@ -1321,7 +1321,7 @@ class _V:
 class _Consol:
     def __init__(self, payload: Dict[str, Any], ctx: Dict[str, Any]) -> None:
         from t2pw.pipeline.strict_quarantine import _scope_is_out_of_scope
-        from t2pw.pwml.ir import _direction
+        from t2pw.vision.drawing_model import _direction  # the one reader of direction words (drawing, SBML, this stage); it also reads "<->" and "bidirectional"
         from t2pw.service import final_payload_merge as M
 
         self.payload, self.ctx, self.M = payload, ctx, M
@@ -1713,7 +1713,7 @@ class _Consol:
         with no quote of its own: it carries a ``reversible_evidence`` the copy already has, else None (OQ-70 then labels it inferred)."""
         field = None  # a direction field alone: used only when no quote and no paper sentence says it (the search must not stop at a bare flag)
         for v in (a, b):
-            if str(v.rx.get("direction") or "").strip() in ("<>", "<=>", "both", "reversible") or v.rx.get("reversible") is True:
+            if self.M_direction(v.rx.get("direction")) == "<>" or v.rx.get("reversible") is True:
                 ev = v.rx.get("reversible_evidence")
                 if isinstance(ev, str) and ev.strip():
                     return "the step's own direction field", ev

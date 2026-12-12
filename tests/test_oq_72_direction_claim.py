@@ -196,3 +196,20 @@ def test_a_quoted_backward_step_does_not_say_the_paper_stated_no_direction():
     m2 = build_from_payload(payload([{"direction": "<"}]), {"pmcid": "PMC1", "pmid": "1", "title": "t"})
     n2 = [e.text for e in ET.fromstring(X.sbml_text(m2).encode("utf-8")).iter("{%s}reversibleNote" % X.T2PW_NS)]
     assert any("did not state a direction" in n for n in n2)
+
+
+@pytest.mark.parametrize("word", ["<->", "bidirectional", "<>"])
+@pytest.mark.parametrize("order", ["pq", "qp"])
+def test_the_stage_reads_the_same_direction_words_whatever_the_row_order(word, order, monkeypatch):
+    """A quoted "<->" copy listed after a plain copy of the step keeps its direction and its quote (the OQ-41 stage read only <> <=> both reversible)."""
+    from t2pw.service import final_payload_reactions as R
+    monkeypatch.setenv("T2PW_CONSOLIDATION", "1")
+    rows = {"p": {}, "q": {"direction": word, "reversible_evidence": Q}}
+    p = _same_ab([])
+    p["processes"]["reactions"] = [dict({"name": "row " + k, "inputs": ["A"], "outputs": ["B"], "biological_state": "cyt", "evidence": "x " + k, "provenance": "extracted"}, **rows[k])
+                                   for k in order]
+    p["reaction_order"] = [r["name"] for r in p["processes"]["reactions"]]
+    R.consolidate_reactions(p, CTX)
+    (r,) = p["processes"]["reactions"]
+    assert r.get("reversible_evidence") == Q
+    assert DM.direction_stated(r.get("direction"), r.get("reversible"), r.get("reversible_evidence"))
