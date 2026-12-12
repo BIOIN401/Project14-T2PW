@@ -250,16 +250,9 @@ def build(ir):
         if n.kind == "protein" and etype == "protein_complex":
             n.w += 16  # the room the hexagon's points took: the layout of a drawing keeps what it was, only the shape changes
         if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
-            n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
-        info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
-        dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
-        more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
-                ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
-                ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else "",
-                ("known place: %s" % e["place_note"]) if e.get("place_note") else ""]  # OQ-50 round 6: the string the SBML annotation carries
+            n.note = e["fold_note"]
+        n.full = entity_hover(e, etype, name)
         n.noid = bool(e.get("no_database_id"))  # the mark carries its own hover text (node_svg); the node's title keeps its name on line 1 only
-        if any(more):
-            n.full = "\n".join([n.full] + [x for x in more if x])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
@@ -576,6 +569,19 @@ def build(ir):
     m.stats.update(t=len(P.get("transports", [])), r=len(P.get("reactions", [])), i=ni)
     # drop comps without content
     return m
+
+
+def entity_hover(e, etype, name):
+    """The hover text of an entity drawing (a node, or a transporter pill): its name, the rows folded into it, then database name, gene, EC numbers,
+    the protein of a one-protein complex and the known-place note (OQ-76: a transporter pill gets the same text as every other drawing of the entity)."""
+    full = "%s (%s)" % (name, e["fold_note"]) if e.get("fold_note") else name  # drawing_model: data rows folded into this one (an IR has no such key)
+    info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
+    dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
+    more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
+            ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
+            ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else "",
+            ("known place: %s" % e["place_note"]) if e.get("place_note") else ""]  # OQ-50 round 6: the string the SBML annotation carries
+    return "\n".join([full] + [x for x in more if x])
 
 
 def _cf(c):
@@ -1161,7 +1167,16 @@ def layout(m, style, tiers=1, order="flow"):
                 pn = Node(("pill", n.id, et, ek), KIND[et], e.get("name") or ek, pck if style == "spine" else n.comp, ek)
                 pn.attached = n
                 pn.et = et
+                pn.full = entity_hover(e, et, pn.label)
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
+                if style != "spine" and pn.stated and pn.stated != NOT_STATED and m.comps.get(n.comp, {}).get("name") == NOT_STATED:
+                    # OQ-76: a transporter drawn in the "location not stated" band says the place the paper states for it, beside its box (the spine prints
+                    # it below, inside the node; here it takes no room, so no layout moves: the same pathway's crossings went 1 -> 3 with a 14 px chip,
+                    # and above the box it ran into the band's name)
+                    pn.chip_up = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated
+                    pb = [x.get("place_basis") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
+                    pn.chip_sfx = " (inferred)" if pb and pb[0] not in ("", "stated") else ""  # the place is not a statement of the paper
+                    pn.full += "\nplace: " + pn.chip_up + pn.chip_sfx  # the caption beside the box may be cut to the room there is: the hover has the whole place
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 pn.noid = bool(e.get("no_database_id"))  # F2: a transporter without an id wears the "!" mark as a pill too
@@ -2577,16 +2592,74 @@ def caption_boxes(nodes):
     for n in nodes:
         if getattr(n, "kind", "") != "junction":
             continue
-        py = n.y + n.h / 2 + 1
+        cdx, cdy = getattr(n, "capo", (0, 0))  # OQ-76: where place_captions moved the stack
+        py = n.y + n.h / 2 + 1 + cdy
         for bt in (n.merge_note, n.note, getattr(n, "pbnote", "")):
             if bt:
-                out.append((n.x - n.w / 2, py, n.x - n.w / 2 + tw(bt, True) + 10, py + 14))
+                out.append((n.x - n.w / 2 + cdx, py, n.x - n.w / 2 + cdx + tw(bt, True) + 10, py + 14))
                 py += 15
         cross = getattr(n, "cross", "")
         if cross:
             cw = tw(cross, True) / 2 + 3
-            out.append((n.x - cw, py - 1, n.x + cw, py + 11))
+            out.append((n.x - cw + cdx, py - 1, n.x + cw + cdx, py + 11))
     return out
+
+
+def place_captions(nodes, edges, W):
+    """OQ-76: the captions under a step (place, merge, note, the spine crossing caption) are drawn under its box; where that covers an arrowhead, a catalysis
+    end, an "or"/coefficient pill, another box (a touch of up to 30 px2 is allowed) or a line that is not the step's own, the stack takes the nearest spot
+    (below, above, aside) that covers none of them, else the least covered; a stack that covers nothing does not move (``n.capo`` = offset)."""
+    hz = []
+    for e in edges:
+        if not e.pts or len(e.pts) < 2:
+            continue
+        if e.kind in ARROW_END or e.kind == "cat":
+            hz.append((e.pts[-1][0] - 7, e.pts[-1][1] - 7, e.pts[-1][0] + 7, e.pts[-1][1] + 7))
+        if e.kind == "sub" and e.rev:
+            hz.append((e.pts[0][0] - 7, e.pts[0][1] - 7, e.pts[0][0] + 7, e.pts[0][1] + 7))
+        if e.cpill:
+            px_, py_ = pill_at(e)
+            pw_ = tw(e.cpill[0], True) + 8
+            hz.append((px_ - pw_ / 2, py_ - 7, px_ + pw_ / 2, py_ + 7))
+
+    def ov(a, rs):
+        return sum(max(0.0, min(a[2], r[2]) - max(a[0], r[0])) * max(0.0, min(a[3], r[3]) - max(a[1], r[1])) for r in rs)
+    lines = [(e, (min(a[0], b[0]) - 4, min(a[1], b[1]) - 4, max(a[0], b[0]) + 4, max(a[1], b[1]) + 4))  # a caption keeps 4 px off a line that is not its step's
+             for e in edges if e.pts and len(e.pts) > 1 for a, b in zip(e.pts[:-1], e.pts[1:])]
+    placed = []
+    for n in nodes:
+        texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
+        cross = getattr(n, "cross", "")  # the spine crossing caption ("a -> b") belongs to the stack and moves with it
+        if getattr(n, "kind", "") != "junction" or not (texts or cross):
+            continue
+        x0, y0 = n.x - n.w / 2, n.y + n.h / 2 + 1
+        parts = [(0.0, 15.0 * i, tw(t, True) + 10, 14.0) for i, t in enumerate(texts)]  # (x offset from x0, y offset from y0, w, h)
+        if cross:
+            cw = tw(cross, True) / 2  # the text itself (caption_boxes keeps its 3 px of air for the routing)
+            parts.append((n.w / 2 - cw, 15.0 * len(texts) - 1, 2 * cw, 12.0))
+        sw, sh = max(q[0] + q[2] for q in parts), max(q[1] + q[3] for q in parts)
+        boxes = [o.rect() for o in nodes if o is not n]
+        foreign = [r for e, r in lines if e.a is not n and e.b is not n]
+
+        def rects(dx, dy):
+            return [(x0 + dx + q[0], y0 + dy + q[1], x0 + dx + q[0] + q[2], y0 + dy + q[1] + q[3]) for q in parts]
+
+        def covered(dx, dy):
+            rs = rects(dx, dy)
+            off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
+            return sum(ov(r, hz) + ov(r, placed) + max(0.0, ov(r, boxes) - 30) for r in rs) * 10 + sum(ov(r, foreign) for r in rs) * 25 + off
+
+        best = (0.0, 0, 0)
+        if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
+            best = (covered(0, 0), 0, 0)
+            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
+                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
+                    sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
+                    if sc < best[0]:
+                        best = (sc, dx, dy)
+        if (best[1], best[2]) != (0, 0):
+            n.capo = (best[1], best[2])
+        placed.extend(rects(*getattr(n, "capo", (0, 0))))
 
 
 def iface_label_x(r, nodes):
@@ -2779,6 +2852,26 @@ def badge_pos(e):
     (p0, p1) = max(zip(e.pts[:-1], e.pts[1:]), key=lambda sg: math.dist(*sg))
     mx, my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
     return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
+
+
+def _clear_tag(x, y, w, placed, paths, own=None, boxes=()):
+    """OQ-76: where a 16 px tag centred at (x, y) goes. Its own spot is scored too (overlap with a tag placed before, a box or caption, any
+    line but its own); it stays unless a spot of a few candidates (none on its own line) scores strictly better, so a move never makes it worse."""
+    def ov(bx, by, rs):
+        return sum(max(0.0, min(bx + w / 2, r[2]) - max(bx - w / 2, r[0])) * max(0.0, min(by + 8, r[3]) - max(by - 8, r[1])) for r in rs)
+
+    def segs(ps):
+        return [(min(a[0], b[0]) - 1, min(a[1], b[1]) - 1, max(a[0], b[0]) + 1, max(a[1], b[1]) + 1) for p in ps for a, b in zip(p[:-1], p[1:])]
+    others, every = segs([p for p in paths if p is not own]), segs(paths)
+    best = (ov(x, y, placed) * 100 + ov(x, y, boxes) * 100 + ov(x, y, others), x, y)
+    if not best[0]:
+        return x, y
+    for dx in (0, -(w + 8), w + 8):
+        for dy in (26, -26, 16, -16, 42, -42):
+            sc = (ov(x + dx, y + dy, placed) + ov(x + dx, y + dy, boxes)) * 100 + ov(x + dx, y + dy, every)
+            if sc < best[0]:
+                best = (sc, x + dx, y + dy)
+    return best[1], best[2]
 
 
 def _hit(a, b):
@@ -3048,6 +3141,26 @@ def draw_view(m, lay, vcls):
             out.append(f'<text class="spinecomp" x="10" y="20">all in {escape(lay["main_comp"])}{escape(" (" + mn + ")" if mn else "")} unless labelled</text>')
     # edges
     out.append('<g class="edges">')
+    placed_tags = []
+    # OQ-76: the place caption beside a transporter's box takes the free room to the next box or the canvas edge: shortened to fit (the "(inferred)"
+    # stays), left out when that leaves fewer than three letters. The transporter's hover text carries the whole place.
+    for n in nodes:
+        n.chip_txt = ""
+        if getattr(n, "chip_up", None):
+            x0, lim = n.x + n.w / 2 + 5, W - 4
+            for o in nodes:
+                r = o.rect()
+                if o is not n and r[0] >= n.x and r[1] < n.y + 4 and r[3] > n.y - 8:
+                    lim = min(lim, r[0] - 4)
+            sfx, t = getattr(n, "chip_sfx", ""), n.chip_up
+            if x0 + tw(t + sfx, True) <= lim:
+                n.chip_txt = t + sfx
+            else:
+                while t and x0 + tw(t + chr(8230) + sfx, True) > lim:
+                    t = t[:-1].rstrip()
+                n.chip_txt = t + chr(8230) + sfx if len(t) >= 3 else ""
+    # OQ-76: the boxes (a chip caption sits inside its box) and the place captions beside a box: a "same as" tag must not hide under one
+    tag_obst = [r for n in nodes for r in [n.rect()] + ([(n.x + n.w / 2 + 5, n.y - 8, n.x + n.w / 2 + 5 + tw(n.chip_txt, True), n.y + 4)] if n.chip_txt else [])]
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
@@ -3090,6 +3203,9 @@ def draw_view(m, lay, vcls):
         out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
         if e.badge:
             bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
+            if not getattr(e, "badge_at", None):  # OQ-76: a "same as" tag over another tag moves to the nearest spot clear of the other tags and of every line
+                bx, by_ = _clear_tag(bx, by_, bw, placed_tags, [x.pts for x in m.edges if x.pts and len(x.pts) > 1], e.pts, tag_obst)
+            placed_tags.append((bx - bw / 2, by_ - 8, bx + bw / 2, by_ + 8))
             mid = (bx, by_)
             out.append(f'<g class="badge"><rect x="{mid[0] - bw / 2:.1f}" y="{mid[1] - 8:.1f}" width="{bw:.1f}" height="16" rx="8"/><text x="{mid[0]:.1f}" y="{mid[1] + 3.5:.1f}" text-anchor="middle">{escape(e.badge)}</text></g>')
         if e.cpill:  # OQ-60: a coefficient ("×2") or "or" (alternative enzymes), drawn on the line next to the molecule
@@ -3102,6 +3218,7 @@ def draw_view(m, lay, vcls):
     out.append("</g>")
     out.append(hops_svg(m, lay))
     # nodes
+    place_captions(nodes, m.edges, W)
     out.append('<g class="nodes">')
     for n in nodes:
         out.append(node_svg(n, style, m))
@@ -3245,18 +3362,19 @@ def node_svg(n, style, m=None):
         else:
             s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>'
         s += f'<text x="{x:.1f}" y="{y + 3.6:.1f}" text-anchor="middle">{escape(n.label)}</text>'
-        py = y + h / 2 + 1
+        cdx, cdy = getattr(n, "capo", (0, 0))
+        py = y + h / 2 + 1 + cdy
         if getattr(n, "nocomp", False):  # OQ-60: honest gap: no database reaction completed this step
             s += (f'<g class="nocomp"><circle cx="{x + w / 2:.1f}" cy="{y - h / 2:.1f}" r="5"/>'
                   f'<path d="M{x + w / 2 - 3:.1f},{y - h / 2:.1f} L{x + w / 2 + 3:.1f},{y - h / 2:.1f}"/></g>')
         for bt, bc in ((n.merge_note, " merged"), (n.note, ""), (pbn, " pbnote")):
             if bt:
-                s += f'<g class="badge{bc}"><rect x="{x - w / 2:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
-                     f'<text x="{x - w / 2 + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
+                s += f'<g class="badge{bc}"><rect x="{x - w / 2 + cdx:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
+                     f'<text x="{x - w / 2 + cdx + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
                 py += 15
         cross = getattr(n, "cross", "")
         if cross:
-            s += f'<text class="xcap" x="{x:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
+            s += f'<text class="xcap" x="{x + cdx:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
         return s + "</g>"
     pvt = {"inferred": "inferred: the paper does not state it", "default": "default: the paper does not state it",
            "db": "from a database: the paper does not state it"}.get(n.prov, "") if n.prov else ""
@@ -3302,6 +3420,8 @@ def node_svg(n, style, m=None):
               f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
+    if getattr(n, "chip_txt", None):  # OQ-76: beside the box (right, vertically centred), outside the layout; draw_view fitted the text
+        s += f'<text class="chip" x="{x + w / 2 + 5:.1f}" y="{y + 3.5:.1f}">{escape(n.chip_txt)}</text>'
     return s + "</g>"
 
 

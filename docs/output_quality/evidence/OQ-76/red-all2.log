@@ -1,0 +1,166 @@
+FFFFFFFFFFF                                                              [100%]
+================================== FAILURES ===================================
+________ test_a_transporter_pill_says_the_known_place_the_sbml_writes _________
+
+    def test_a_transporter_pill_says_the_known_place_the_sbml_writes():
+        p = _p()
+        note = _sbml_note(p)
+        assert note and "apical" in note
+        titles = [t for t in _pill_titles(diagram.render_svg(_drawing(p))) if t.startswith("T")]
+>       assert titles and all("known place: " + note in t for t in titles)
+E       AssertionError: assert (['T'] and False)
+E        +  where False = all(<generator object test_a_transporter_pill_says_the_known_place_the_sbml_writes.<locals>.<genexpr> at 0x000001950C9F6DC0>)
+
+tests\test_oq_76_transporter_hover.py:28: AssertionError
+_______________ test_entity_hover_is_one_text_for_every_drawing _______________
+
+    def test_entity_hover_is_one_text_for_every_drawing():
+        from t2pw.vision.diagram import render as R
+        e = {"fold_note": "\ufffd2 in data", "db_name": "Otopetrin-1", "place_note": "apical", "info": {"gene": "OTOP1", "ec": ["1.1.1.1"]}}
+>       assert R.entity_hover(e, "protein", "OTOP1") == "OTOP1 (\ufffd2 in data)\ndatabase name: Otopetrin-1\ngene: OTOP1\nEC 1.1.1.1\nknown place: apical"
+               ^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute 'entity_hover'
+
+tests\test_oq_76_transporter_hover.py:34: AttributeError
+______ test_a_transporter_in_the_not_stated_band_names_its_stated_place _______
+
+    def test_a_transporter_in_the_not_stated_band_names_its_stated_place():
+        svg = diagram.render_svg(_drawing(_p("ts")), style="bands")
+        assert "location not stated" in svg  # the scene: the transport's ends are not stated
+>       assert "Type III cells" in _chips(svg)
+E       assert 'Type III cells' in []
+E        +  where [] = _chips('<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 332 326" width="332" height="326" role="img" aria-lab...le">place</text></g><text x="54" y="312">place: the paper does not say where the step happens</text></g>\n</g>\n</svg>')
+
+tests\test_oq_76_transporter_chip.py:28: AssertionError
+_______ test_the_dark_membrane_colours_do_not_need_a_dg_below_the_root ________
+
+    def test_the_dark_membrane_colours_do_not_need_a_dg_below_the_root():
+        css = (Path(diagram.__file__).parent / "diagram.css").read_text(encoding="utf-8").replace("\r\n", "\n")
+        dark = css[css.index("prefers-color-scheme: dark){\n:root:not"):css.index(".dg .band[class*=")]
+>       assert " .mt-er{" in dark and " .dg .mt-" not in dark
+E       assert (' .mt-er{' in 'prefers-color-scheme: dark){\n:root:not([data-theme="light"]) .dg .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}\n:root:not([data-...:#B4C45B}\n:root[data-theme="dark"] .dg .mt-outer,:root[data-theme="dark"] .dg .mt-plasma{--mb:#352B1D;--ml:#E0B25A}\n' and ' .dg .mt-' not in 'prefers-col...l:#E0B25A}\n'
+E         
+E         ' .dg .mt-' is contained here:
+E           ="light"]) .dg .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+E         ?           +++++++++
+E           :root:not([data-theme="light"]) .dg .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+E           :root:not([data-theme="light"]) .dg .mt-mito{--mb:#36231B;--ml:#E59572}
+E           :root:not([data-theme="light"]) .dg .mt-nuc{--mb:#262036;--ml:#A795E0}...
+E         
+E         ...Full output truncated (14 lines hidden), use '-vv' to show)
+
+tests\test_oq_76_transporter_chip.py:34: AssertionError
+_ test_the_place_is_the_cell_type_then_the_tissue_when_the_location_is_only_cell _
+
+    def test_the_place_is_the_cell_type_then_the_tissue_when_the_location_is_only_cell():
+        s = O._state_places(_p())
+>       assert [s[O._k(n)][0] for n in ("liver state", "hep state", "cytosol")] == ["liver", "hepatocyte", "cytosol"]
+E       AssertionError: assert ['cell', 'cell', 'cytosol'] == ['liver', 'he...e', 'cytosol']
+E         
+E         At index 0 diff: 'cell' != 'liver'
+E         Use -v to get more diff
+
+tests\test_oq_76_stated_place_tissue.py:42: AssertionError
+______ test_a_tissue_place_the_sbml_neither_writes_nor_notes_is_an_error ______
+
+    def test_a_tissue_place_the_sbml_neither_writes_nor_notes_is_an_error():
+        p = _p()
+        assert O.stated_place_kept(p, _text(p)) == []
+        f = O.stated_place_kept(p, _strip(_text(p), "knownPlace"))
+>       assert [x["check"] for x in f] == ["invariants:stated_place_kept"] and "'liver'" in f[0]["detail"]
+E       AssertionError: assert ([] == ['invariants:...d_place_kept']
+E         
+E         Right contains one more item: 'invariants:stated_place_kept'
+E         Use -v to get more diff)
+
+tests\test_oq_76_stated_place_tissue.py:49: AssertionError
+____________________ test_a_cell_type_place_is_judged_too _____________________
+
+    def test_a_cell_type_place_is_judged_too():
+        p = _p("hep state")
+        f = O.stated_place_kept(p, _strip(_text(p), "knownPlace"))
+>       assert [x["check"] for x in f] == ["invariants:stated_place_kept"] and "'hepatocyte'" in f[0]["detail"]
+E       AssertionError: assert ([] == ['invariants:...d_place_kept']
+E         
+E         Right contains one more item: 'invariants:stated_place_kept'
+E         Use -v to get more diff)
+
+tests\test_oq_76_stated_place_tissue.py:55: AssertionError
+_ test_a_stated_entity_that_is_neither_a_species_nor_an_unused_entity_is_an_error _
+
+    def test_a_stated_entity_that_is_neither_a_species_nor_an_unused_entity_is_an_error():
+        p = _p(unused=True)
+        t = _text(p)
+        assert O.stated_place_kept(p, t) == []  # U is no step's: it is listed under unusedEntities
+        f = O.stated_place_kept(p, _strip(t, "unusedEntities"))
+>       assert [x["check"] for x in f] == ["invariants:stated_place_kept"] and "no species and no unused entity" in f[0]["detail"] and "'U'" in f[0]["detail"]
+E       AssertionError: assert ([] == ['invariants:...d_place_kept']
+E         
+E         Right contains one more item: 'invariants:stated_place_kept'
+E         Use -v to get more diff)
+
+tests\test_oq_76_stated_place_tissue.py:63: AssertionError
+_________ test_the_tag_moves_clear_of_the_other_tag_and_of_both_lines _________
+
+    def test_the_tag_moves_clear_of_the_other_tag_and_of_both_lines():
+        assert not _clear(820.0, 102.0, 58.8, [I2], [L2, L4])  # the scene is a real overlap
+>       x, y = R._clear_tag(820.0, 102.0, 58.8, [I2], [L2, L4], L4)
+               ^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute '_clear_tag'
+
+tests\test_oq_76_tag_overlap.py:20: AttributeError
+_____________ test_a_tag_crossed_by_another_line_alone_moves_too ______________
+
+    def test_a_tag_crossed_by_another_line_alone_moves_too():
+>       x, y = R._clear_tag(820.0, 102.0, 58.8, [], [L2, L4], L4)
+               ^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute '_clear_tag'
+
+tests\test_oq_76_tag_overlap.py:25: AttributeError
+________________ test_a_tag_on_its_own_line_only_does_not_move ________________
+
+    def test_a_tag_on_its_own_line_only_does_not_move():
+>       assert R._clear_tag(820.0, 102.0, 58.8, [], [L4, [(0.0, 300.0), (50.0, 300.0)]], L4) == (820.0, 102.0)
+               ^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute '_clear_tag'
+
+tests\test_oq_76_tag_overlap.py:30: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_76_transporter_hover.py::test_a_transporter_pill_says_the_known_place_the_sbml_writes
+FAILED tests/test_oq_76_transporter_hover.py::test_entity_hover_is_one_text_for_every_drawing
+FAILED tests/test_oq_76_transporter_chip.py::test_a_transporter_in_the_not_stated_band_names_its_stated_place
+FAILED tests/test_oq_76_transporter_chip.py::test_the_dark_membrane_colours_do_not_need_a_dg_below_the_root
+FAILED tests/test_oq_76_stated_place_tissue.py::test_the_place_is_the_cell_type_then_the_tissue_when_the_location_is_only_cell
+FAILED tests/test_oq_76_stated_place_tissue.py::test_a_tissue_place_the_sbml_neither_writes_nor_notes_is_an_error
+FAILED tests/test_oq_76_stated_place_tissue.py::test_a_cell_type_place_is_judged_too
+FAILED tests/test_oq_76_stated_place_tissue.py::test_a_stated_entity_that_is_neither_a_species_nor_an_unused_entity_is_an_error
+FAILED tests/test_oq_76_tag_overlap.py::test_the_tag_moves_clear_of_the_other_tag_and_of_both_lines
+FAILED tests/test_oq_76_tag_overlap.py::test_a_tag_crossed_by_another_line_alone_moves_too
+FAILED tests/test_oq_76_tag_overlap.py::test_a_tag_on_its_own_line_only_does_not_move
+11 failed in 2.03s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq76-red-all2
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -m pytest -q -o pythonpath=C:/t/bt/oq76/parent/src -p no:cacheprovider --basetemp=C:/t/bt/oq76/red-all2 tests/test_oq_76_transporter_hover.py tests/test_oq_76_transporter_chip.py tests/test_oq_76_stated_place_tissue.py tests/test_oq_76_tag_overlap.py
+cwd                     : C:\t\oq\OQ-50
+root PID / process group: 68404 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 2.80 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  67060:python.exe
+descendants terminated  : 1  67060
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq76-red-all2.json
+json report written     : True
+pre-existing (reported, NEVER killed): 16
+================================================

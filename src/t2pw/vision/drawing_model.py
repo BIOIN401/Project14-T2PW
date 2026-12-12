@@ -1153,7 +1153,9 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else "",
             # Ruling 21: consumers read the basis, not the name (not_stated / inferred / stated)
             "place_basis": L.NOT_STATED if pl is None else (L.INFERRED if res.from_other[i] or _gap_made(res.states[i]) else L.STATED),
-            **({"place_is_default": True} if raw.get("subcellular_location_is_default") is True else {})})  # OQ-12 (OQ-60: carried, not worked out)
+            # OQ-12 (OQ-60: carried, not worked out). OQ-76 (OQ-50 merge review S3): a default location has no registry place (``pl`` is None); a state that
+            # the registry places (a stated cell type or tissue) is not a default, and its caption would contradict the stated place the SBML writes
+            **({"place_is_default": True} if raw.get("subcellular_location_is_default") is True and pl is None else {})})
     # the one state of a step whose place is not stated: an unplaced state the renderer draws as "location not stated". The payload's own
     # __auto_state__ when it has one; otherwise a state of that name is added for it (no payload row, no reference to it)
     def ns() -> str:  # made on first use, so a drawing whose every step has a place gets no empty not-stated box (rule 5)
