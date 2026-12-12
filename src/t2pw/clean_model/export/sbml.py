@@ -710,12 +710,17 @@ class _Exporter:
             paras.append("Named in a process but not declared in the model entities; its type is not stated.")
         if e.db_name:  # OQ-50: the name shown is the paper's own; the database's name is kept here
             paras.append("Database name: %s." % e.db_name)
+        pn = e.rec.get("place_note") if e.rec else None
+        if pn:  # OQ-50 round 6: a known place this species is not written in; the string of the drawing's tooltip
+            paras.append("Known place: %s." % pn)
         if s["lk"] is None:
             paras.append("Location not stated for this species; it sits in the location-not-stated compartment.")
         parts: List[str] = []  # VIS-30 rule 2: confirmed ids of a complex's members (bqbiol:hasPart)
         extra: List[El] = [El("t2pw:entity", {"entityId": e.eid, "kind": e.kind, "label": o.name.prov.label if o is not None else "paper"})]
         if e.db_name:
             extra.append(El("t2pw:databaseName", text=e.db_name))
+        if pn:
+            extra.append(El("t2pw:knownPlace", text=pn))
         for fld in ("gene_name", "synonyms"):
             v = _val(getattr(o, fld, None)) if o is not None else None
             if v:

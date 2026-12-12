@@ -461,6 +461,7 @@ class Resolved:
             self._draw(rec, sp)
         self._interactions()
         self._canon()
+        self._place_notes()
         self.ents.finish()
 
     # -- states -----------------------------------------------------------------------------------------------------
@@ -574,7 +575,18 @@ class Resolved:
         nk = lambda pk: canon[pk].key if pk in canon else pk  # noqa: E731
         self.known = {k: {nk(pk): fix(pl) for pk, pl in d.items()} for k, d in self.known.items()}
         self.firm = {(k, nk(pk)) for k, pk in self.firm}
+        self.soft = {(k, nk(pk)): v for (k, pk), v in self.soft.items()}
         self.drawn = {k: {nk(pk): sp for pk, sp in d.items()} for k, d in self.drawn.items()}
+
+    def _place_notes(self) -> None:
+        """OQ-50 round 6: a place an entity is known in (a database-grounded or inferred row, not the paper's statement) that it is not drawn in is
+        not lost: ``rec["place_note"]`` ("cytosol (from database)"), the one string both the drawing's tooltip and the SBML annotation write."""
+        for rec in self.ents.by_key.values():
+            k = rec["key"]
+            notes = ["%s (%s)" % (self.known[k][pk].name, how) for (kk, pk), how in sorted(self.soft.items(), key=lambda x: str(x))
+                     if kk == k and pk in self.known.get(k, {}) and pk not in self.drawn.get(k, {}) and (k, pk) not in self.firm]
+            if notes:
+                rec["place_note"] = "; ".join(notes)
 
     def _pk(self, i: int) -> Optional[tuple]:
         return self.place[i].key if self.place[i] is not None else None
@@ -632,6 +644,7 @@ class Resolved:
     def _known_places(self) -> None:
         self.known: Dict[str, Dict[tuple, L.Place]] = {}
         self.firm: set = set()  # (entity key, place key) the paper states, as against one a pipeline estimate or an inferred merge gave
+        self.soft: Dict[tuple, str] = {}  # (entity key, place key) known but not stated -> where it came from ("from database" / "inferred")
         for bucket, rows in (self.kept.get("element_locations") if isinstance(self.kept.get("element_locations"), dict) else {}).items():
             for row in _list(rows):
                 if not isinstance(row, dict):
@@ -651,6 +664,8 @@ class Resolved:
                     self.known.setdefault(rec["key"], {}).setdefault(sp.place.key, sp.place)
                     if sp.basis == L.STATED:
                         self.firm.add((rec["key"], sp.place.key))
+                    else:
+                        self.soft.setdefault((rec["key"], sp.place.key), "from database" if gap else "inferred")
                     for j in self.same_name.get(_norm(row.get("biological_state")), []):
                         if self.place[j] is not None:
                             self.known[rec["key"]].setdefault(self.place[j].key, self.place[j])
@@ -665,6 +680,8 @@ class Resolved:
                     self.known.setdefault(cx["key"], {}).setdefault(pk, pl)
                     if (pr["key"], pk) in self.firm:
                         self.firm.add((cx["key"], pk))
+                    elif (pr["key"], pk) in self.soft:
+                        self.soft.setdefault((cx["key"], pk), self.soft[(pr["key"], pk)])
 
     def _know(self, rec: dict, sp: StepPlace) -> None:
         if sp.place is not None:

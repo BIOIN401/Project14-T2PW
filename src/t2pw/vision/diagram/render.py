@@ -238,6 +238,8 @@ def build(ir):
             n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
         elif e.get("db_name"):  # OQ-50: the node shows the paper's name, the hover text the database's
             n.full = "%s (database name: %s)" % (name, e["db_name"])
+        if e.get("place_note"):  # OQ-50 round 6: a known place the node is not drawn in (the same string the SBML annotation carries)
+            n.full = "%s - known place: %s" % (n.full, e["place_note"])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
