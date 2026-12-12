@@ -6,9 +6,9 @@ Read-only count over the finished outputs (payload, SBML, drawing). A2 pass: Fal
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | irinotecan | 35 | 4 | 3 | 0 | 0 | 1 | 0 | unflagged 1 | unflagged 1 | t1 25, t2 5, t6 5 | 0 | 1 |
 | irinotecan_live | 25 | 1 | 1 | 0 | 0 | 0 | 0 | - | - | t1 18, t2 5, t6 2 | 0 | 1 |
-| lipid-a | 91 | 13 | 11 | 0 | 2 | 19 | 1 | not_drawn 1, unflagged 21 | unflagged 22 | t1 62, t2 15, t3 1, t6 13 | 0 | 0 |
+| lipid-a | 91 | 13 | 11 | 0 | 2 | 19 | 1 | unflagged 22 | unflagged 22 | t1 62, t2 15, t3 1, t6 13 | 0 | 0 |
 | urea_cycle | 86 | 8 | 8 | 4 | 2 | 11 | 0 | unflagged 13 | unflagged 13 | t1 56, t2 17, t3 5, t6 8 | 0 | 0 |
-| **total** | 237 | 26 | 23 | 4 | 4 | 31 | 1 | flagged 0, unflagged 35, not drawn 1 | flagged 0, unflagged 36, not in SBML 0 | t1 161, t2 42, t3 6, t6 28 | 0 | 2 |
+| **total** | 237 | 26 | 23 | 4 | 4 | 31 | 1 | flagged 0, unflagged 36, not drawn 0 | flagged 0, unflagged 36, not in SBML 0 | t1 161, t2 42, t3 6, t6 28 | 0 | 2 |
 
 Info: elements sourced only by an id the pipeline marks unverified: 7; molecules whose ChEBI/UniProt id is unverified: 8; Rhea records in the payload: 14, written in the SBML: 0; ChEBI/UniProt ids of species in the SBML: 94, written there: 94.
 
@@ -101,7 +101,7 @@ No ChEBI: R-3-hydroxymyristoyl-ACP, UMP, core-lipid A, UDP-3-O-(R-3-hydroxymyris
 
 Other no-id (undeclared / nucleic acid): GcvB
 
-No-id items flagged: drawing {'unflagged': 21, 'not_drawn': 1}; SBML {'unflagged': 22}. Reactions with a Rhea record: 0, Rhea id written in the SBML: 0.
+No-id items flagged: drawing {'unflagged': 22}; SBML {'unflagged': 22}. Reactions with a Rhea record: 0, Rhea id written in the SBML: 0.
 
 ## urea_cycle
 
