@@ -62,3 +62,11 @@ PWML-only confirmed for all three. For all 15: svg and sbml 200 in paper, defaul
 ## Not checked
 
 A real browser, a live pipeline run, the 5-second retry in a browser, the suite, the email itself (source only), drawings by eye, and the other 12 runs of S5 against their papers.
+
+## Last check: 7252ca15..8f3a893d (B2 fix). Verdict: APPROVE
+
+- B2 closed. The 125-payload sweep (4 scopes, both routes) rerun on 8f3a893d: 0 supported payloads lose the drawing or the SBML. PMC12983300 and PMC13438895 give svg and sbml again.
+- Still refused: PMC13474940, PMC12071552 and PMC12180156 (2026-08-21), and an enzyme in no entity bucket (typed protein, typed complex, or untyped). An untyped catalyst in `modifiers` alone is not caught; the gate treats it as a cofactor, as before.
+- N1 and N2 closed by source. The email still counts a refused view as finished.
+- Note, not blocking: for PMC13474940 the SBGN/KGML text from `generate()` ends "The drawing and the SBML file are made from the steps that do have support", which is untrue there. The web page does not show it (all six formats refused: the one marker carries the SBML's reason, `serve._child`); the command line does. Dropping that sentence fixes it. The `support` argument of `_refuse_content` is unused.
+- Not checked: the page was not rerun on this head, nor the suite. The merge of oq/train-1 was not reviewed.
