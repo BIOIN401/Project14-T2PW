@@ -1167,6 +1167,10 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.et = et
                 pn.full = entity_hover(e, et, pn.label)
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
+                if style != "spine" and pn.stated and pn.stated != NOT_STATED and m.comps.get(n.comp, {}).get("name") == NOT_STATED:
+                    pn.chip = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated  # OQ-76: a transporter drawn in the "location not stated" band says the place the paper states for it (as the spine does)
+                    pn.h += 14
+                    pn.w = max(pn.w, tw(pn.chip, True) + 10)
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 m.nodes[pn.id] = pn
