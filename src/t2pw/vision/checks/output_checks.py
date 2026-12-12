@@ -202,29 +202,84 @@ def _unplaced(ck: Any) -> bool:
 
 # ----------------------------------------------------------------------------------------------------------- model_vs_drawing
 
-def _row_sig(section: str, row: dict) -> tuple:
+def _row_sig(section: str, row: dict, ren: Optional[Dict[str, str]] = None) -> tuple:
+    """The identity of a row; ``ren`` ({key: name}) says a name a row mentions is that other name (a wrapper complex that is its protein, OQ-20)."""
+    kk = (lambda x: _k((ren or {}).get(_k(x), x))) if ren else _k  # noqa: E731
     if section == "reaction":
-        return (section, _k(row.get("name")), tuple(sorted(_k(x) for x in _participants(row.get("inputs")))),
-                tuple(sorted(_k(x) for x in _participants(row.get("outputs")))))
+        return (section, _k(row.get("name")), tuple(sorted(kk(x) for x in _participants(row.get("inputs")))),
+                tuple(sorted(kk(x) for x in _participants(row.get("outputs")))))
     if section == "transport":
-        return (section, _k(row.get("name")), _k(row.get("cargo") or row.get("cargo_complex")))
+        return (section, _k(row.get("name")), kk(row.get("cargo") or row.get("cargo_complex")))
     if section == "interaction":
-        return (section, _k(row.get("name")), _k(row.get("left") or row.get("entity_1") or row.get("source")),
-                _k(row.get("right") or row.get("entity_2") or row.get("target")))
+        return (section, _k(row.get("name")), kk(row.get("left") or row.get("entity_1") or row.get("source")),
+                kk(row.get("right") or row.get("entity_2") or row.get("target")))
     return (section, _k(row.get("name")))
 
 
-def _model_sigs(payload: dict) -> Dict[tuple, str]:
-    """{(signature, copy number): label} of every process and entity row (the copy number keeps two identical rows apart)."""
+def _model_rows(payload: dict, ren: Optional[Dict[str, str]] = None) -> Dict[tuple, Tuple[str, dict]]:
+    """{(signature, copy number): (label, row)} of every process and entity row (the copy number keeps two identical rows apart)."""
     seen: Counter = Counter()
-    out: Dict[tuple, str] = {}
+    out: Dict[tuple, Tuple[str, dict]] = {}
     rows = [(s, r, "%s %r" % (s, _c(r.get("name")))) for s, kind in (("reaction", "reactions"), ("transport", "transports"), ("interaction", "interactions"))
             for r in _procs(payload, kind) if isinstance(r, dict)]
     rows += [(et, r, "%s %r" % (et.replace("_", " "), _c(r.get("name")))) for b, et in BUCKETS for r in _rows(payload, b) if _c(r.get("name"))]
     for section, r, label in rows:
-        sig = _row_sig(section, r)
-        out[(sig, seen[sig])] = label
+        sig = _row_sig(section, r, ren)
+        out[(sig, seen[sig])] = (label, r)
         seen[sig] += 1
+    return out
+
+
+_WRAPPER = "single_protein_pathwhiz_wrapper"
+_ACTOR_FIELDS = ("enzymes", "modifiers", "transporters")
+
+
+def _wrapper_rewrites(payload: dict, kept: dict) -> Dict[str, str]:
+    """{key of a wrapper complex: name of its protein} for every generated single-protein wrapper of ``payload`` that ``kept`` really holds as that protein
+    (OQ-20, the output rules: the complex is its protein). A true rewrite is: one member; kept has the protein of that member (over the "Unknown"
+    placeholder: the protein of the wrapper's own functional name, as the rewrite names it); kept no longer has the complex. A wrapper of two proteins, a
+    protein that is gone, or another protein in its place is no rewrite."""
+    from t2pw.clean_model.builder import _is_sentinel
+    prot = {_k(r.get("name")): _c(r.get("name")) for r in _rows(kept, "proteins")}
+    cx_kept = {_k(r.get("name")) for r in _rows(kept, "protein_complexes")}
+    out: Dict[str, str] = {}
+    for c in _rows(payload, "protein_complexes"):
+        comps = _list(c.get("components"))
+        if c.get("generation_reason") != _WRAPPER or len(comps) != 1 or _k(c.get("name")) in cx_kept:
+            continue
+        m = comps[0]
+        name = _c(m.get("name") if isinstance(m, dict) else m)
+        if _is_sentinel(m):
+            name = _c(_dict(c.get("mapping_meta")).get("functional_enzyme_name")) or re.sub(r"\s+complex$", "", _c(c.get("name")), flags=re.I)
+        if _k(name) in prot:
+            out[_k(c.get("name"))] = prot[_k(name)]
+    return out
+
+
+def _unwrapped_findings(payload: dict, kept: dict) -> List[Dict[str, str]]:
+    """Step 1 of model_vs_drawing: every row of the payload is in the payload the drawing is built from. The OQ-20 rewrite (a wrapper complex is its
+    protein, the Unknown placeholder is never kept) is accepted where it is true: the wrapper is read as its protein, and the protein must stand in the
+    same field (enzymes, modifiers, transporters) of the same step."""
+    C, out = "model_vs_drawing", []
+    from t2pw.clean_model.builder import _is_sentinel
+    ren = _wrapper_rewrites(payload, kept)
+    have, kept_rows = _model_rows(payload, ren), _model_rows(kept)
+    for key in sorted(set(have) - set(kept_rows), key=str):
+        label, row = have[key]
+        if key[0][0] == "protein_complex" and key[0][1] in ren:
+            continue  # the wrapper is its protein in kept (checked below)
+        if key[0][0] == "protein" and _is_sentinel(row):
+            continue  # the placeholder is never kept (OQ-20)
+        out.append(_f(C, "error", "payload->drawing input", "%s is in the output model but not in the payload the drawing and the SBML are built from (dropped before drawing)" % label))
+    for key in sorted(set(have) & set(kept_rows), key=str):  # the same step in kept: the protein stands in the field the wrapper stood in
+        if key[0][0] not in ("reaction", "transport", "interaction"):
+            continue
+        for f in _ACTOR_FIELDS:
+            was, now = {_k(_actor(a)[0]) for a in _list(have[key][1].get(f))}, {_k(_actor(a)[0]) for a in _list(kept_rows[key][1].get(f))}
+            for w in sorted(was & set(ren)):
+                if _k(ren[w]) not in now:
+                    out.append(_f(C, "error", "payload->drawing input", "%s: the complex %r became the protein %r, which is not in its %s in the payload the drawing is built from"
+                                  % (have[key][0], w, ren[w], f)))
     return out
 
 
@@ -319,10 +374,7 @@ def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, s
     C, out = "model_vs_drawing", []
     kept = payload if kept is None else kept
     # 1. payload -> the payload the drawing was built from
-    labels = _model_sigs(payload)
-    lost = set(labels) - set(_model_sigs(kept))
-    for (sig, i) in sorted(lost, key=str):
-        out.append(_f(C, "error", "payload->drawing input", "%s is in the output model but not in the payload the drawing and the SBML are built from (dropped before drawing)" % labels[(sig, i)]))
+    out += _unwrapped_findings(payload, kept)
     # 2. kept -> drawing model, as the drawing model reports it
     for w in _list(rep.get("withheld_transports")):
         out.append(_f(C, "error", "drawing model", "transport %r (payload %s) not drawn: a side names no state (%s)" % (
@@ -1113,7 +1165,8 @@ _QUALIFIER = re.compile(r"(?:mitochondri\w*|cytoplasm\w*|cytosol\w*|nuclear|nucl
 def _split_names(t: str) -> List[str]:
     """The names a text lists ("CYP3A4 and CYP3A5", "UGT1A1 / UGT1A9"): split on '/', 'or', 'and' and ','; a fragment that only qualifies a name
     ("..., mitochondrial") is no name of its own and is dropped (it would identify any other 'X, mitochondrial' with this one). A comma between two digits
-    is a locant of a chemical name ("Amorpha-4,11-diene synthase"), not a list separator."""
+    is a locant of a chemical name ("Amorpha-4,11-diene synthase"), not a list separator. Only a comma with a digit on BOTH sides is a locant, so
+    "CYP3A4,3A5" (no space) is not split either; "CYP3A4, 3A5" is."""
     return [x for x in re.split(r"\s*(?:/|\bor\b|\band\b|(?<!\d),|,(?!\d))\s*", t) if x and not _QUALIFIER.fullmatch(x.casefold())]
 
 
@@ -1122,7 +1175,7 @@ def _name_variants(s: Any) -> set:
     out = {_k(t), _k(re.sub(r"\(.*?\)", "", t)), _k(re.sub(r"\s+complex$", "", t, flags=re.I))}
     out |= {_k(x) for x in _split_names(re.sub(r"\(.*?\)", "", t))}
     for m in re.findall(r"\(([^)]+)\)", t):  # an abbreviation, or a list of them: "NOS (nNOS, iNOS, eNOS)"
-        out |= {_k(m)} | {_k(x) for x in _split_names(m)}
+        out |= ({_k(m)} if not _QUALIFIER.fullmatch(m.strip().casefold()) else set()) | {_k(x) for x in _split_names(m)}  # "E1 (mitochondrial)": a qualifier is no key
     return {x for x in out if x}
 
 
@@ -1518,8 +1571,10 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             else:
                 out_ |= {m for m in theirs if any(x & plans[o]["s_in"] and y & plans[o]["s_out"] for x, y in flows_of(p, plans[o]["rev"], frozenset({m})))}
         for o in by_enzyme[k] - {sid}:
+            if not (plans[o]["want"] & enz_keys(p["who"])) - plans[sid]["want"]:
+                continue  # the enzyme o is reached by is one the accepting step claims too: a branch point or consecutive steps of one enzyme, no lump
             io = ix_of[o]
-            ev = pm & (io["in"] | io["out"] | io["iin"] | io["iout"])
+            ev =pm & (io["in"] | io["out"] | io["iin"] | io["iout"])
             out_ |= {m for m in set().union(*[v for v in io.values() if isinstance(v, set)]) & pm if ev - {m}}
         return out_
 

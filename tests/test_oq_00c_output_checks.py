@@ -668,3 +668,146 @@ def test_review3_a_locant_comma_inside_a_chemical_name_is_no_list_separator():
     p["processes"]["reactions"][0]["enzymes"] = [ads]
     s = OC.score(p, r)
     assert s["stated"]["enzymes"]["found"] == 2 and status_of(s, "s1") == "equals"  # the right enzyme is still found
+
+
+# ------------------------------------------------------------------ review 4: a step's OWN molecule is no evidence of a lump through the enzyme
+
+def test_review4_a_sibling_product_added_to_a_step_of_the_same_enzyme_is_reported_on_either_side():  # a branch point of one enzyme
+    mols = {"a": "CHEBI:1", "b": "CHEBI:2", "c": "CHEBI:3"}
+    steps = [("s1", ["a"], ["b"], "E1"), ("s2", ["a"], ["c"], "E1")]
+    rxs = [("one", ["a"], ["b"], "E1", None), ("two", ["a"], ["c"], "E1", None)]
+    p, r = mini(mols, steps, rxs)
+    assert _wa(OC.score(p, r)) == []  # as built
+    for side in ("outputs", "inputs"):
+        p, r = mini(mols, steps, rxs)
+        p["processes"]["reactions"][0][side].append("c")  # s2's product, on s1's step: a and b are s1's own, no lump
+        assert ("s1", "#0", "c") in _wa(OC.score(p, r)), side  # (s2 may accuse b too: the step now reads as a -> c as well)
+
+
+def test_review4_a_cofactor_only_the_next_steps_record_lists_is_a_wrong_addition_not_partial():  # consecutive steps of one enzyme
+    mols = {"a": "CHEBI:1", "b": "CHEBI:2", "c": "CHEBI:3", "cof": "CHEBI:4"}
+    steps = [("s1", ["a"], ["b"], "E1"), ("s2", ["b"], ["c"], "E1")]
+    p, r = mini(mols, steps, [("one", ["a"], ["b"], "E1", None), ("two", ["b", "cof"], ["c"], "E1", None)])
+    r["steps"][1]["complete"] = {"source": "RHEA:2", "in": [{"name": "b", "chebi": "CHEBI:2"}, {"name": "cof", "chebi": "CHEBI:4"}], "out": [{"name": "c", "chebi": "CHEBI:3"}]}
+    p["processes"]["reactions"][0]["inputs"].append("cof")  # s2's cofactor, on s1's step (a step is its own evidence only through its own record)
+    s = OC.score(p, r)
+    assert _wa(s) == [("s1", "#0", "cof")] and status_of(s, "s1") == "wrong"
+
+
+def test_review4_a_literal_one_enzyme_lump_is_still_reported_for_the_first_step():  # the cost of the rule, as on integration
+    mols = {"a": "CHEBI:1", "b": "CHEBI:2", "c": "CHEBI:3"}
+    p, r = mini(mols, [("s1", ["a"], ["b"], "E1"), ("s2", ["b"], ["c"], "E1")], [("lump", ["a"], ["b", "c"], "E1", None)])
+    assert _wa(OC.score(p, r)) == [("s1", "#0", "c")]
+
+
+def test_review4_every_foreign_molecule_added_to_a_step_that_names_one_enzyme_is_reported_on_both_sides():
+    """Mechanical: a small reference (a branch point and two consecutive steps of one enzyme, a third enzyme, a cofactor pair on one record) and two invented
+    molecules; each molecule that is no part of the step's own reference step, added on either side of any step, must be a wrong addition of that step."""
+    names = ["a", "b", "c", "d", "e", "cof", "cof2"]
+    mols = {n: "CHEBI:%d" % (i + 1) for i, n in enumerate(names)}
+    steps = [("s1", ["a"], ["b"], "E1"), ("s2", ["a"], ["c"], "E1"), ("s3", ["c"], ["d"], "E1"), ("s4", ["d"], ["e"], "E2")]
+    rxs = [("r1", ["a"], ["b"], "E1", None), ("r2", ["a"], ["c"], "E1", None), ("r3", ["c", "cof"], ["d", "cof2"], "E1", None), ("r4", ["d"], ["e"], "E2", None)]
+    comp = {"s3": (["c", "cof"], ["d", "cof2"])}  # s3's record lists the pair, s3's step carries it
+    undone = []
+    for i, (sid, a_, b_, _e) in enumerate(steps):
+        for x in list(mols) + ["invented", "other"]:
+            for side in ("inputs", "outputs"):
+                p, r = mini(mols, steps, rxs)
+                for sid2, (ci, co) in comp.items():
+                    r["steps"][[s[0] for s in steps].index(sid2)]["complete"] = {"source": "RHEA:3", "in": [{"name": n, "chebi": mols[n]} for n in ci],
+                                                                                 "out": [{"name": n, "chebi": mols[n]} for n in co]}
+                if x in ("invented", "other"):
+                    add_mol(p, x, "CHEBI:99%d" % len(x))
+                rx = p["processes"]["reactions"][i]
+                own = set(rx["inputs"]) | set(rx["outputs"]) | set(comp.get(sid, ([], []))[0]) | set(comp.get(sid, ([], []))[1])
+                if x in own:
+                    continue
+                rx[side].append(x)
+                got = [w for w in _wa(OC.score(p, r)) if w[1] == "#%d" % i and w[2] == x]
+                if not got:
+                    undone.append((sid, side, x))
+    assert undone == []
+
+
+def test_review4_a_parenthesised_qualifier_is_no_identity_key_either():
+    assert "mitochondrial" not in OC._name_variants("Ornithine carbamoyltransferase (mitochondrial)")
+    assert not OC._name_variants("E1 (mitochondrial)") & OC._name_variants("E3 (mitochondrial)")
+    assert {"nnos", "inos"} <= OC._name_variants("NOS (nNOS, iNOS)") and "e1" in OC._name_variants("E1 (mitochondrial)")
+    assert OC._split_names("CYP3A4,3A5") == ["CYP3A4,3A5"] and OC._split_names("CYP3A4, 3A5") == ["CYP3A4", "3A5"]
+
+
+# ------------------------------------------------------------------ wave A row 5: step 1 of model_vs_drawing reads the OQ-20 rewrite (a wrapper complex is its protein)
+
+def _w5(members=("BioA",), kept_proteins=("BioA",), kept_enzyme="BioA", with_sentinel=False, meta=None, name="BioA complex"):
+    """(payload, kept): one step catalysed by the generated wrapper complex `name`; kept has the protein(s) and the step names `kept_enzyme`."""
+    wrap = {"name": name, "generation_reason": "single_protein_pathwhiz_wrapper", "components": [{"name": m} for m in members]}
+    if meta:
+        wrap["mapping_meta"] = meta
+    ent = {"compounds": [cmp_("a", "CHEBI:1"), cmp_("b", "CHEBI:2")], "proteins": [{"name": m} for m in members if m != "Unknown"] + ([{"name": "Unknown", "pathbank_protein_id": 9659}] if with_sentinel else []),
+           "protein_complexes": [wrap]}
+    p = {"entities": ent, "processes": {"reactions": [{"name": "r", "inputs": ["a"], "outputs": ["b"], "enzymes": [{"entity": name, "entity_type": "protein_complex"}]}],
+                                         "transports": [], "interactions": []}}
+    k = copy.deepcopy(p)
+    k["entities"]["protein_complexes"] = []
+    k["entities"]["proteins"] = [{"name": x} for x in kept_proteins]
+    k["processes"]["reactions"][0]["enzymes"] = [{"entity": kept_enzyme, "entity_type": "protein"}]
+    return p, k
+
+
+def _step1(p, k):
+    return [x["detail"] for x in OC._unwrapped_findings(p, k)]
+
+
+def test_row5_a_wrapper_complex_that_is_now_its_protein_is_no_loss():
+    p, k = _w5()
+    assert _step1(p, k) == []
+
+
+def test_row5_the_unknown_placeholder_is_dropped_by_design_and_its_wrapper_is_the_protein_of_its_functional_name():
+    p, k = _w5(members=("Unknown",), kept_proteins=("BioD",), kept_enzyme="BioD", name="BioD complex", with_sentinel=True)
+    assert _step1(p, k) == []  # protein 'Unknown' gone, wrapper over it is protein BioD (the name without ' complex')
+    p, k = _w5(members=("Unknown",), kept_proteins=("DAPA aminotransferase",), kept_enzyme="DAPA aminotransferase", name="BioA complex", with_sentinel=True,
+               meta={"functional_enzyme_name": "DAPA aminotransferase"})
+    assert _step1(p, k) == []
+    p, k = _w5(members=("Unknown",), kept_proteins=("Other",), kept_enzyme="Other", name="BioD complex", with_sentinel=True)
+    assert [x for x in _step1(p, k) if "BioD complex" in x]  # another protein in its place is no rewrite
+    p, k = _w5()
+    p["entities"]["proteins"].append({"name": "Ghost"})
+    assert [x for x in _step1(p, k) if "protein 'Ghost'" in x]  # a real protein that is gone is still a loss
+
+
+def test_row5_a_wrapper_whose_protein_is_gone_or_replaced_is_still_a_loss():
+    p, k = _w5(kept_proteins=(), kept_enzyme="Other")  # the protein vanished
+    assert any("protein complex 'BioA complex'" in x and "dropped before drawing" in x for x in _step1(p, k))
+    p, k = _w5(kept_proteins=("Other",), kept_enzyme="Other")  # a different molecule in its place
+    assert any("protein complex 'BioA complex'" in x and "dropped before drawing" in x for x in _step1(p, k))
+    p, k = _w5()
+    k["entities"]["protein_complexes"] = copy.deepcopy(p["entities"]["protein_complexes"])  # kept the complex too: nothing was rewritten, nothing lost
+    assert _step1(p, k) == []
+
+
+def test_row5_the_protein_must_stand_in_the_same_role_of_the_same_step():
+    p, k = _w5()
+    k["processes"]["reactions"][0]["enzymes"] = []
+    k["processes"]["reactions"][0]["modifiers"] = [{"entity": "BioA", "entity_type": "protein"}]  # the catalyst became a modifier
+    assert any("became the protein 'BioA'" in x and "enzymes" in x for x in _step1(p, k))
+    p, k = _w5(kept_enzyme="Other")  # the protein is in the model but the step names another
+    assert any("became the protein 'BioA'" in x for x in _step1(p, k))
+
+
+def test_row5_a_wrapper_complex_of_two_proteins_that_vanishes_is_still_an_error():
+    p, k = _w5(members=("BioA", "BioB"), kept_proteins=("BioA", "BioB"), kept_enzyme="BioA")
+    assert any("protein complex 'BioA complex'" in x for x in _step1(p, k))  # two members: not a wrapper rewrite, even with both proteins in kept
+    p, k = _w5(members=("BioA",))
+    p["entities"]["protein_complexes"][0].pop("generation_reason")  # a complex the paper names, not a generated wrapper
+    assert any("protein complex 'BioA complex'" in x for x in _step1(p, k))
+
+
+def test_row5_model_vs_drawing_reports_no_step1_error_for_the_rewrite():
+    from t2pw.vision.drawing_model import from_payload
+    p, k = _w5()
+    dm, rep = from_payload(k, "t")
+    assert not [x for x in OC.model_vs_drawing(p, k, dm, rep, {}) if x["where"] == "payload->drawing input"]
+    p, k = _w5(kept_proteins=())
+    dm, rep = from_payload(k, "t")
+    assert [x for x in OC.model_vs_drawing(p, k, dm, rep, {}) if x["where"] == "payload->drawing input"]
