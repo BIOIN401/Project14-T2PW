@@ -16,7 +16,7 @@ def _node(kind, x, y, w, h, **kw):
 
 
 def _edge(kind, pts, cpill=None, rev=False):
-    return NS(kind=kind, pts=pts, cpill=cpill, rev=rev)
+    return NS(kind=kind, pts=pts, cpill=cpill, rev=rev, a=None, b=None)
 
 
 def _rect(n):
@@ -50,7 +50,7 @@ def test_the_spine_crossing_caption_moves_with_the_stack_and_is_judged_too():
     j = _node("junction", 200, 100, 30, 20, pbnote="place: not stated", cross="synaptic vesicle \u2192 location not stated")
     pill = _edge("cat", [(185, 153), (185, 113)], cpill=("or", "alt"))  # a pill that only the crossing caption (one row under the place caption) reaches
     px, py = R.pill_at(pill)
-    cw = R.tw(j.cross, True) / 2 + 3
+    cw = R.tw(j.cross, True) / 2
     cap_y = j.y + j.h / 2 + 1 + 15
     assert j.x - cw <= px <= j.x + cw and cap_y - 4 <= py <= cap_y + 14  # the scene: only the crossing caption covers it
     R.place_captions([j], [pill], 800)
@@ -58,7 +58,21 @@ def test_the_spine_crossing_caption_moves_with_the_stack_and_is_judged_too():
     assert (dx, dy) != (0, 0)
     ys = j.y + j.h / 2 + 1 + dy + 15
     assert not (j.x - cw + dx <= px <= j.x + cw + dx and ys - 4 <= py <= ys + 14)
-    assert (j.x - cw + dx, ys - 1, j.x + cw + dx, ys + 11) in R.caption_boxes([j])  # the routing obstacle follows it
+    assert (j.x - cw - 3 + dx, ys - 1, j.x + cw + 3 + dx, ys + 11) in R.caption_boxes([j])  # the routing obstacle follows it
+
+
+def test_a_caption_keeps_off_a_line_that_is_not_its_steps_but_not_off_its_own():
+    own = _node("junction", 200, 100, 30, 20, pbnote="place: not stated")
+    foreign = _edge("sub", [(100, 117), (320, 117)])  # a long horizontal line through the usual spot, belonging to another step
+    R.place_captions([own], [foreign], 600)
+    r = _rect(own)
+    assert hasattr(own, "capo") and not (r[1] - 4 < 117 < r[3] + 4)
+    mine = _edge("sub", [(100, 117), (320, 117)])
+    mine.a = own
+    own2 = _node("junction", 200, 100, 30, 20, pbnote="place: not stated")
+    mine.a = own2
+    R.place_captions([own2], [mine], 600)
+    assert not hasattr(own2, "capo")  # its own lines never push the caption
 
 
 def test_a_caption_with_nothing_under_it_does_not_move():

@@ -2606,8 +2606,9 @@ def caption_boxes(nodes):
 
 
 def place_captions(nodes, edges, W):
-    """OQ-76: the captions under a step (place, merge, note) are drawn under its box; where that covers an arrowhead, a catalysis end, an "or"/coefficient
-    pill or another box, the stack takes the nearest spot (below, above, aside) that covers none of them, else the least covered (``n.capo`` = offset)."""
+    """OQ-76: the captions under a step (place, merge, note, the spine crossing caption) are drawn under its box; where that covers an arrowhead, a catalysis
+    end, an "or"/coefficient pill, another box (a touch of up to 30 px2 is allowed) or a line that is not the step's own, the stack takes the nearest spot
+    (below, above, aside) that covers none of them, else the least covered; a stack that covers nothing does not move (``n.capo`` = offset)."""
     hz = []
     for e in edges:
         if not e.pts or len(e.pts) < 2:
@@ -2623,6 +2624,8 @@ def place_captions(nodes, edges, W):
 
     def ov(a, rs):
         return sum(max(0.0, min(a[2], r[2]) - max(a[0], r[0])) * max(0.0, min(a[3], r[3]) - max(a[1], r[1])) for r in rs)
+    lines = [(e, (min(a[0], b[0]) - 4, min(a[1], b[1]) - 4, max(a[0], b[0]) + 4, max(a[1], b[1]) + 4))  # a caption keeps 4 px off a line that is not its step's
+             for e in edges if e.pts and len(e.pts) > 1 for a, b in zip(e.pts[:-1], e.pts[1:])]
     placed = []
     for n in nodes:
         texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
@@ -2632,23 +2635,26 @@ def place_captions(nodes, edges, W):
         x0, y0 = n.x - n.w / 2, n.y + n.h / 2 + 1
         parts = [(0.0, 15.0 * i, tw(t, True) + 10, 14.0) for i, t in enumerate(texts)]  # (x offset from x0, y offset from y0, w, h)
         if cross:
-            cw = tw(cross, True) / 2 + 3
+            cw = tw(cross, True) / 2  # the text itself (caption_boxes keeps its 3 px of air for the routing)
             parts.append((n.w / 2 - cw, 15.0 * len(texts) - 1, 2 * cw, 12.0))
         sw, sh = max(q[0] + q[2] for q in parts), max(q[1] + q[3] for q in parts)
         boxes = [o.rect() for o in nodes if o is not n]
+        foreign = [r for e, r in lines if e.a is not n and e.b is not n]
 
         def rects(dx, dy):
             return [(x0 + dx + q[0], y0 + dy + q[1], x0 + dx + q[0] + q[2], y0 + dy + q[1] + q[3]) for q in parts]
 
-        def score(dx, dy):
+        def covered(dx, dy):
             rs = rects(dx, dy)
             off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
-            return sum(ov(r, hz) + ov(r, boxes) + ov(r, placed) for r in rs) * 10 + off + 0.01 * (abs(dx) + abs(dy))
-        best = (score(0, 0), 0, 0)
-        if any(ov(r, hz + boxes + placed) > 0 for r in rects(0, 0)):
-            for dx in (0, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
-                for dy in (0, 16, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
-                    sc = score(dx, dy)
+            return sum(ov(r, hz) + ov(r, placed) + max(0.0, ov(r, boxes) - 30) for r in rs) * 10 + sum(ov(r, foreign) for r in rs) * 25 + off
+
+        best = (0.0, 0, 0)
+        if covered(0, 0) > 0:  # the usual spot is clear of everything: nothing moves
+            best = (covered(0, 0), 0, 0)
+            for dx in (0, 24, -24, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
+                for dy in (0, 8, 16, 24, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
+                    sc = covered(dx, dy) + 0.01 * (abs(dx) + abs(dy))
                     if sc < best[0]:
                         best = (sc, dx, dy)
         if (best[1], best[2]) != (0, 0):
