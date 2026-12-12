@@ -1059,7 +1059,7 @@ class _Exporter:
         if rev and not rev_stated:
             extra.append(El("t2pw:reversibleNote", text="reversible=true follows the two-way arrow the drawing shows; the payload gives it without a paper quote, so it is not a paper-stated direction"))
         elif dd == "<" and quote:  # a backward step with its quote: the direction is stated (t2pw:direction), the flag has no value for "backward"
-            extra.append(El("t2pw:reversibleNote", text='reversible=false: the paper states this step backward (t2pw:direction value "<"); the SBML flag has no value for that'))
+            extra.append(El("t2pw:reversibleNote", text='reversible=false: the payload gives this step backward (t2pw:direction value "<"), which the SBML flag has no value for; the quote that came with it is in t2pw:directionEvidence'))
             if _str(rx.reversible_evidence):
                 extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
         elif not rev_stated:
