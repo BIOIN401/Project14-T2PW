@@ -34,19 +34,23 @@ from typing import Dict, Optional
 
 PUBLIC_FORMATS = ("pwml", "sbml", "sbgn", "kgml", "svg", "html")
 CACHE_DIR = "vision_cache"
-CACHE_VERSION = "5"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+CACHE_VERSION = "6"  # bump by hand when any exporter's output changes: files live under vision_cache/v<this>/
+# "6" (F6): a view with no supported step, or failing a content check of the required-field gate, is refused; earlier refusals and files are dropped
 # "5" (VIS-44): the drawing changed (synonym-merged compounds)
 # "4" (VIS-37 phase 2): the SBML carries Layout + Render, the coordinates of the served drawing
 # "2" (VIS-37): a PWML refusal no longer refuses every format, so the old scope-wide .refused markers of such views are dropped
 TIMEOUT_S = 900.0
 LOCK_WAIT_S = 30.0
+MAX_WAITERS = 3  # F6 (review S1): at most this many requests park a server thread behind a running drawing; the rest are told busy at once
+_WAIT_GUARD = threading.Lock()
+_WAITING = 0
 _LOCK = threading.Lock()  # ponytail: one process; several uvicorn workers would need a file lock
 # The export's own refusal messages (postpipeline.run_pwml_export and generate's quarantine step). Only these are
 # remembered; any other message is an error (a DB outage, a deployment fault) and is retried on the next request.
 # ponytail: a prefix whitelist; the upgrade is a structured error kind from run_pwml_export.
 _GENUINE = ("PWML export stopped", "quarantine boundary refused", "PWML required-field gate failed",
             "PWML IR validation failed", "Hard-gate validation failed", "Pre-freeze canonicalization failed",
-            "PWML_IR_")  # the IR's own contract refusals (PWML_IR_DUPLICATE_NAMED_ROW, PWML_IR_COMPOUND_VERDICT_MISSING, ...)
+            "PWML_IR_", "No step of this pathway has support", "The pathway data fails a content check")  # the IR's own contract refusals (PWML_IR_DUPLICATE_NAMED_ROW, PWML_IR_COMPOUND_VERDICT_MISSING, ...)
 
 
 class ServeError(RuntimeError):
@@ -98,8 +102,19 @@ def run_generate(run_dir, scope: str, fmt: str, *, timeout: float = TIMEOUT_S) -
         return hit
     # A bounded wait: handlers are sync functions in a small thread pool, so an unbounded wait behind a long child
     # would park the pool. A refused wait does not touch the lock.
-    if not _LOCK.acquire(timeout=LOCK_WAIT_S):
-        raise Busy("the server is busy making another view, try again shortly")
+    global _WAITING
+    if not _LOCK.acquire(blocking=False):
+        with _WAIT_GUARD:
+            if _WAITING >= MAX_WAITERS:
+                raise Busy("the server is busy making other drawings, reload in a moment")
+            _WAITING += 1
+        try:
+            got = _LOCK.acquire(timeout=LOCK_WAIT_S)
+        finally:
+            with _WAIT_GUARD:
+                _WAITING -= 1
+        if not got:
+            raise Busy("the server is busy making another view, try again shortly")
     try:
         if (hit := cached()) is not None:
             return hit
@@ -160,7 +175,8 @@ def _child(run_dir: str, scope: str, out_dir: str) -> int:
             continue
         _write_atomic(out / ("%s.%s" % (slug, fmt)), data)
     if len(refusals) == len(PUBLIC_FORMATS):  # nothing could be made (the quarantine refused the whole view): one scope marker
-        _write_atomic(out / (slug + ".refused"), next(iter(refusals.values())).encode("utf-8"))
+        why = next((m for f, m in refusals.items() if f != "pwml"), next(iter(refusals.values())))  # the payload's own reason, not the PWML file's
+        _write_atomic(out / (slug + ".refused"), why.encode("utf-8"))
         return 2
     for fmt, msg in refusals.items():  # only some formats refused (PWML alone, when its exporter refuses a payload that draws)
         _write_atomic(out / ("%s.%s.refused" % (slug, fmt)), msg.encode("utf-8"))

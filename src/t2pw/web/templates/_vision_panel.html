@@ -2,7 +2,7 @@
     <it.href>/vision; with `vp` (the /vision and /view routes) it is the panel itself. -#}
 {% import "macros/components.html" as c %}
 {% if vp is defined %}
-<section id="vision-panel" aria-labelledby="vision-h">
+<section id="vision-panel" aria-labelledby="vision-h"{% if vp.retry %} hx-get="{{ it.href }}/vision" hx-trigger="load delay:5s" hx-swap="outerHTML"{% endif %}>
   <h2 id="vision-h">View and other formats</h2>
   <p>Showing: <strong>{{ vp.label }}</strong>. Scope:
     {% for slug, name in vp.scopes %}{% if slug == vp.scope %}{{ name }}{% else %}<a href="{{ it.href }}/view?scope={{ slug }}">{{ name }}</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
@@ -12,7 +12,7 @@
     <p>{{ c.button("Update the view", type="submit", variant="secondary") }}</p>
   </form>
   {% if vp.message %}
-  {% call c.alert("error", title="No file for this view") %}<p>{{ vp.message | scrub }}</p>{% endcall %}
+  {% call c.alert("info" if vp.retry else "error", title="Busy, reload in a moment" if vp.retry else "No file for this view") %}<p>{{ vp.message | scrub }}</p>{% endcall %}
   {% else %}
   {% if vp.preview %}{{ c.viewer(vp.preview, "Diagram of " ~ it.title ~ ", " ~ vp.label, caption="The view as drawn from the pathway data. The SBML file below is made from the same data.") }}
   {% else %}<p><a href="{{ vp.view_href }}">Show the diagram of this view</a></p>{% endif %}

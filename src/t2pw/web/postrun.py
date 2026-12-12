@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
 from t2pw.service.pathway import STATUS_PASS
+from t2pw.vision.refusal import pwml_only_result
 from t2pw.web.curator_queue import CuratorQueue
 from t2pw.web.jobs import FINISHED, JobStore
 from t2pw.web.notify import notify_job
@@ -108,7 +109,7 @@ def run(store: JobStore, item_id: int, cfg: PostRunConfig) -> Dict[str, Any]:
     try:
         items = sub["items"]
         if sub["email"] and cfg.base_url and all(i["state"] == FINISHED for i in items):
-            outcome = "finished" if any(i["status"] == STATUS_PASS for i in items) else "failed"
+            outcome = "finished" if any(i["status"] == STATUS_PASS or pwml_only_result(i.get("result")) for i in items) else "failed"  # F6: a drawing and an SBML are a result
             sid = sub["id"]
             if _claim(store.path, sid, outcome):
                 try:

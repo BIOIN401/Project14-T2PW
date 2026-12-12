@@ -94,7 +94,7 @@ def run_dir_of(work_root, item) -> Optional[Path]:
 
 def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -> None:
     """Tests replace ``serve.run_generate`` and this module's ``rescope`` (looked up at call time)."""
-    from t2pw.web.app import FILE_CSP  # lazy: web.app imports this module's register() during create_app
+    from t2pw.web.app import FILE_CSP, SVG_FILE_CSP  # lazy: web.app imports this module's register() during create_app
     from t2pw.web.views import scrub
 
     def _find(request: Request, sid: str, pos: str):
@@ -107,7 +107,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
             raise HTTPError(404)  # nothing stored for this job (not finished, not released, or no payload)
         return view, run_dir
 
-    def _panel(view, slug: str, message: str = "", preview: bool = False, run_dir=None) -> dict:
+    def _panel(view, slug: str, message: str = "", preview: bool = False, run_dir=None, retry: bool = False) -> dict:
         base = view["href"]
         refused = serve.refusals(run_dir, slug) if run_dir is not None else {}  # per format, once the view has been made
         if view.get("pwml_refused"):
@@ -115,20 +115,22 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
         files = [] if message else [
             dict(fmt=f, label=lbl, href="%s/download/%s?scope=%s" % (base, f, slug), name="pathway-%d-%s.%s" % (
                 view["number"], serve.fs_slug(slug), ext), refused=scrub(refused.get(f, "")[:300])) for f, (lbl, _, ext) in FORMATS.items()]
-        return dict(scope=slug, label=label_of(slug), message=message, files=files, scopes=SCOPES,
+        return dict(scope=slug, label=label_of(slug), message=message, files=files, scopes=SCOPES, retry=retry,
                     view_href="%s/view?scope=%s" % (base, slug), maxlen=MAX_MESSAGE,
                     preview="%s/download/svg?scope=%s&inline=1" % (base, slug) if preview and not message else "")
 
     def _view_panel(view, run_dir, slug: str) -> dict:
         """The panel of one view, its drawing made first: the message is why there is no file, else the drawing and the files."""
-        message = ""
+        message, retry = "", False
         try:
             serve.run_generate(run_dir, slug, "svg")
         except serve.Refused as e:
-            message = "The PWML export refused this view, so no file was made for it: %s" % e
+            message = "No file was made for this view: %s" % e
+        except serve.Busy:
+            message, retry = "The server is busy making other drawings. This page asks again by itself in a few seconds.", True
         except serve.ServeError as e:
             message = "This view could not be generated: %s" % e
-        return _panel(view, slug, message, preview=True, run_dir=run_dir)
+        return _panel(view, slug, message, preview=True, run_dir=run_dir, retry=retry and slug == "default")
 
     @app.get("/job/{sid}/{pos}/vision", response_class=HTMLResponse)
     def vision_panel(request: Request, sid: str, pos: str):
@@ -161,7 +163,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
         _, media, ext = FORMATS[fmt]
         return FileResponse(path, media_type=media, filename="pathway-%d-%s.%s" % (view["number"], serve.fs_slug(slug), ext),
                             content_disposition_type="inline" if inline else "attachment",
-                            headers={"Content-Security-Policy": FILE_CSP})
+                            headers={"Content-Security-Policy": SVG_FILE_CSP if fmt == "svg" else FILE_CSP})  # our drawing styles its shapes inline
 
     def _new_scope(request: Request, sid: str, pos: str, scope: Any, message: Any) -> str:
         _target(request, sid, pos)  # same 404s as the other routes, before the (possibly slow) re-scope

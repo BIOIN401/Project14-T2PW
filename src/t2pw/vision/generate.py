@@ -308,6 +308,26 @@ def _not_placed(p: Dict[str, Any]) -> None:
         p.pop("mentioned_not_placed", None)
 
 
+# F6 (review B1): checks inside the PWML export's required-field gate and strict quarantine that judge the PAYLOAD, not the PathWhiz file.
+# generate() lets a PWML-only refusal through (refusal.PWML_ONLY), so these are re-run here on the payload that is drawn, on both routes.
+NO_SUPPORT_REASON = ("No step of this pathway has support in the paper or in the literature found for it, so no drawing and no SBML file "
+                     "are made for it (no_defensible_reaction_support).")
+CONTENT_GATE_CODES = frozenset({"compound_missing_name", "protein_missing_name", "reaction_missing_left_participants",
+                                "reaction_missing_right_participants", "enzyme_reference_not_found"})
+
+
+def _refuse_content(p: Dict[str, Any]) -> None:
+    """Raise GenerateError when the payload fails a content check of the required-field gate (strict_db off, so identifier checks
+    do not count): no step with support (PRODUCT_CONTRACT 2), a nameless entity, a step with an empty side, a dangling enzyme."""
+    from t2pw.pipeline.reaction_support import reaction_support_issue
+    from t2pw.pwml.ir import validate_required_pwml_contract
+    if reaction_support_issue(p) is not None:
+        raise GenerateError(NO_SUPPORT_REASON)
+    codes = sorted({e.get("code") for e in validate_required_pwml_contract(p, strict_db=False).get("errors", [])} & CONTENT_GATE_CODES)
+    if codes:
+        raise GenerateError("The pathway data fails a content check (%s), so no drawing and no SBML file are made for it." % ", ".join(codes))
+
+
 def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict[str, Any]:
     """The payload the drawing and the SBML are built from, under the OUTPUT rules (OQ-20), not the PathWhiz format rules.
 
@@ -327,6 +347,7 @@ def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict
     if not r.ok:
         raise GenerateError("quarantine boundary refused the view: " + "; ".join(r.refusal_reasons))
     p = r.payload
+    _refuse_content(p)
     _single_proteins(p)
     _mark_no_database_id(p)
     _not_placed(p)
@@ -345,6 +366,7 @@ def _kept_pwml(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) ->
                                  mode=coerce_mode(opts.get("export_mode", DEFAULT_EXPORT_MODE)))
     if not r.ok:
         raise GenerateError("quarantine boundary refused the view: " + "; ".join(r.refusal_reasons))
+    _refuse_content(r.payload)
     return r.payload
 
 

@@ -30,6 +30,7 @@ class Site:
         self.app = create_app(self.db, self.work, "https://t2pw.test", rate_limit=100, rate_secret=b"k")
         self.client = TestClient(self.app, follow_redirects=False)
         self.calls = []
+        self.fixture = FIXTURE
 
     def job(self, result=None, *, payload=True, image=True, pwml=True) -> str:
         r = self.client.post("/submit", data={"name_1": "glycolysis", "organism_1": "Homo sapiens", "consent": "1"})
@@ -48,7 +49,7 @@ class Site:
             (out / "pathway.png").write_bytes(PNG)
             d["image_path"] = str(out / "pathway.png")
         if payload:
-            (out / "final_mapped.json").write_bytes(FIXTURE.read_bytes())
+            (out / "final_mapped.json").write_bytes(self.fixture.read_bytes())
         d.update(result or {})
         st.finish(item["id"], 1, d, 0)
         st.close()
@@ -181,3 +182,183 @@ def test_a_diagnostic_only_run_shows_no_draft_picture_as_the_result(site):
 def test_a_pathbank_answer_says_it_is_not_a_run_and_offers_the_run_button():
     src = (Path(__file__).parents[1] / "src" / "t2pw" / "web" / "templates" / "pathbank.html").read_text(encoding="utf-8")
     assert "not a T2PW run" in src and "Generate from literature instead" in src and "no T2PW drawing or SBML" in src
+
+
+SCOPES_DIFFER = Path(__file__).parent / "data" / "vision" / "generate" / "pmc11487621_scopes_differ_final_mapped.json"  # PMC11487621: paper and default differ
+
+
+def test_each_scope_serves_its_own_drawing_and_its_own_sbml_for_a_pathway_whose_scopes_differ(site, monkeypatch):
+    """Review S4: the sour-taste fixture draws the same in every scope, so it cannot catch a scope mix-up. Here the real generator makes
+    the files (in this process); the served drawing and SBML of each scope must be that scope's, agree with each other, and differ between scopes."""
+    import json
+    import sys
+
+    from t2pw.vision import generate as G
+    from t2pw.vision.payload import big_from_run
+    sys.path.insert(0, str(Path(__file__).parent))
+    import oq_f6_agree as agree
+
+    def real(run_dir, slug, fmt, **kw):
+        big = big_from_run(run_dir)
+        p = serve.cache_dir(run_dir) / ("%s.%s" % (serve.fs_slug(slug), fmt))
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(G.generate(big, G.parse_scope(slug), fmt, offline=True))
+        return p
+
+    monkeypatch.setattr(serve, "run_generate", real)
+    site.fixture = SCOPES_DIFFER
+    sid = site.job()
+    got = {}
+    for scope in ("paper", "default", "full", "hops:2"):
+        svg = site.client.get("/job/%s/0/download/svg?scope=%s&inline=1" % (sid, scope))
+        sbml = site.client.get("/job/%s/0/download/sbml?scope=%s" % (sid, scope))
+        assert svg.status_code == 200 and sbml.status_code == 200, scope
+        got[scope] = (svg.text, sbml.text)
+        assert agree.agree(*got[scope]) == [], scope
+        big = big_from_run(site.out)
+        assert svg.content == G.generate(big, G.parse_scope(scope), "svg", offline=True), "the served drawing is not %s's own" % scope
+        assert sbml.content == G.generate(big, G.parse_scope(scope), "sbml", offline=True), "the served SBML is not %s's own" % scope
+    assert got["paper"][0] != got["default"][0] and got["paper"][1] != got["default"][1], "the scopes of this pathway must differ"
+    del json
+
+
+def test_an_unsupported_view_is_said_in_plain_words_and_the_page_does_not_claim_a_drawing(site):
+    """Review B1 on the page: the view refused for lack of any supported step shows the reason, no files, and not "Drawing and files ready"."""
+    from t2pw.vision.generate import NO_SUPPORT_REASON
+    site.refuse = serve.Refused(NO_SUPPORT_REASON)
+    sid = site.job(dict(status="fail", stage="pwml_export", failure_kind="contract", message="PWML export failed: PWML required-field gate failed.",
+                        release_status=None, pwml_path=None), pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "Drawing and files ready" not in page
+    panel = site.client.get("/job/%s/0/vision" % sid).text
+    assert "No step of this pathway has support" in panel and "download/sbml" not in panel and "download/svg" not in panel
+    assert "PWML export refused" not in panel
+
+
+def test_a_busy_drawing_answers_at_once_and_the_panel_asks_again_by_itself(site):
+    site.refuse = serve.Busy("the server is busy making other drawings, reload in a moment")
+    sid = site.job()
+    panel = site.client.get("/job/%s/0/vision" % sid).text
+    assert "Busy, reload in a moment" in panel and 'hx-trigger="load delay:5s"' in panel and "download/sbml" not in panel
+
+
+def test_waiting_drawings_never_use_up_the_threads_that_serve_pages(tmp_path, monkeypatch):
+    """Review S1: with one drawing running, only MAX_WAITERS requests may wait; the others get Busy at once."""
+    import threading
+    import time
+    monkeypatch.setattr(serve, "LOCK_WAIT_S", 5.0)
+    monkeypatch.setattr(serve, "MAX_WAITERS", 2)
+    import subprocess
+
+    def no_child(*a, **k):
+        raise subprocess.TimeoutExpired("child", 1)  # the two that do get the lock must not start a real drawing
+    monkeypatch.setattr(serve.subprocess, "run", no_child)
+    assert serve._LOCK.acquire(timeout=5)  # one drawing is running
+    results = []
+    gate = threading.Event()
+
+    def call(i):
+        gate.wait()
+        t0 = time.monotonic()
+        try:
+            serve.run_generate(tmp_path / ("r%d" % i), "default", "svg")
+        except serve.Busy as e:
+            results.append((time.monotonic() - t0, str(e)))
+        except Exception as e:  # noqa: BLE001
+            results.append((time.monotonic() - t0, type(e).__name__))
+
+    ts = [threading.Thread(target=call, args=(i,)) for i in range(10)]
+    [t.start() for t in ts]
+    gate.set()
+    time.sleep(1.0)
+    fast = [r for r in results if r[0] < 1.0 and "other drawings" in r[1]]
+    assert len(fast) == 8, results  # 10 requests, 2 may wait, 8 answered busy at once
+    serve._LOCK.release()
+    [t.join(30) for t in ts]
+    assert serve._WAITING == 0
+
+
+_REAL_RUN_GENERATE = serve.run_generate  # the fixture replaces it on `serve`; this is the real one
+
+
+def test_a_page_is_served_in_under_a_second_while_forty_five_drawings_wait(site, monkeypatch):
+    """Review S1, measured: 45 panel loads wait on one running drawing; /help must still answer at once (it took 29 s before the bound)."""
+    import subprocess
+    import threading
+    import time
+    monkeypatch.setattr(serve, "run_generate", _REAL_RUN_GENERATE)
+    monkeypatch.setattr(serve, "LOCK_WAIT_S", 20.0)
+    monkeypatch.setattr(serve.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(subprocess.TimeoutExpired("child", 1)))
+    sid = site.job()
+    assert serve._LOCK.acquire(timeout=5)  # one drawing is running
+    try:
+        with TestClient(site.app, follow_redirects=False) as c:
+            codes = []
+            ts = [threading.Thread(target=lambda: codes.append(c.get("/job/%s/0/vision" % sid).status_code)) for _ in range(45)]
+            [t.start() for t in ts]
+            time.sleep(2.0)
+            t0 = time.monotonic()
+            assert c.get("/help").status_code == 200
+            took = time.monotonic() - t0
+            assert took < 1.0, "/help took %.1f s with 45 drawings waiting" % took
+            serve._LOCK.release()
+            [t.join(60) for t in ts]
+            assert len(codes) == 45 and all(x == 200 for x in codes)
+    finally:
+        if serve._LOCK.locked():
+            try:
+                serve._LOCK.release()
+            except RuntimeError:
+                pass
+
+
+ID_CODES = ["gate.protein_psat_is_missing_a_uniprot_or_drugbank_identifier", "gate.protein_x_is_missing_species_organism",
+            "gate.generated_protein_complex_c_component_protein_p_is_missing_a_uniprot_or_drugb"]
+
+
+def _diag(codes, reasons=("strict_technical_gates_blocked_export",)):
+    return dict(status="fail", stage="post_pipeline", failure_kind="contract", issue_codes=list(codes), pwml_path=None,
+                release_status={"status": "diagnostic_only", "reasons": list(reasons)})
+
+
+def test_a_diagnostic_only_run_stopped_only_for_missing_identifiers_gets_drawing_and_sbml_with_a_plain_flag(site):
+    """Review S5: 15 of the 32 saved post-pipeline stops name only missing identifiers or species (PWML-only)."""
+    sid = site.job(_diag(ID_CODES), pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "drawn and marked" in page and "Diagnostic only" not in page and "no drawing and no sbml file" not in page.lower()
+    panel = site.client.get("/job/%s/0/vision" % sid).text
+    assert "download/sbml" in panel and "download/svg" in panel
+    assert site.client.get("/job/%s/0/download/sbml?scope=default" % sid).status_code == 200
+    assert "Done" in site.client.get("/job/%s" % sid).text or "No PWML" in site.client.get("/job/%s" % sid).text
+
+
+@pytest.mark.parametrize("other", ["gate.protein_has_degree_after_normalization", "gate.gate_lifecycle", "gate.registry_validation_failed",
+                                   "gate.unknown_protein_modifier_reference", "gate.generated_protein_complex_wrapper_c_must_be_listed"])
+def test_a_diagnostic_only_run_with_any_content_gate_stays_refused(site, other):
+    sid = site.job(_diag(ID_CODES + [other]), pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "no drawing and no sbml file" in page.lower() and "/file/image" not in page
+    assert site.client.get("/job/%s/0/vision" % sid).text == ""
+
+
+def test_the_job_list_and_the_result_page_agree_when_the_pathway_data_is_gone(site):
+    sid = site.job(dict(status="fail", stage="pwml_export", failure_kind="contract",
+                        message="PWML export failed: PWML required-field gate failed.", release_status=None, pwml_path=None), payload=False, pwml=False)
+    lst = site.client.get("/job/%s" % sid).text
+    assert "Drawing and files ready" not in lst and "drawing and SBML below" not in lst
+
+
+def test_the_email_counts_a_pwml_only_failure_with_a_drawing_as_finished():
+    from t2pw.vision.refusal import pwml_only_result
+    assert pwml_only_result(dict(status="fail", stage="pwml_export", message="PWML export failed: PWML required-field gate failed."))
+    assert pwml_only_result(_diag(ID_CODES)) and not pwml_only_result(_diag(ID_CODES + ["gate.gate_lifecycle"]))
+    assert not pwml_only_result(_diag(ID_CODES, reasons=("strict_technical_gates_blocked_export", "x")))
+
+
+def test_the_open_original_link_serves_the_drawing_under_the_policy_that_lets_it_style_itself(site):
+    from t2pw.web.app import SVG_FILE_CSP
+    sid = site.job()
+    r = site.client.get("/job/%s/0/download/svg?scope=default&inline=1" % sid)
+    assert r.headers["content-security-policy"] == SVG_FILE_CSP
+    r = site.client.get("/job/%s/0/download/sbml?scope=default" % sid)
+    assert "style-src" not in r.headers["content-security-policy"]

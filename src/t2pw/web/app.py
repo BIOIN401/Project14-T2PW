@@ -512,7 +512,9 @@ def _routes(app: FastAPI) -> None:
             sub = store.submission(sid)
             if sub is None:
                 raise StarletteHTTPException(404)
-            views_ = [views.item_view(it, store.attempt_history(it["id"]), sid) for it in sub["items"]]
+            from t2pw.vision.web_routes import run_dir_of
+            views_ = [views.item_view(it, store.attempt_history(it["id"]), sid, drawing=run_dir_of(request.app.state.work_root, it) is not None)
+                      for it in sub["items"]]
         return sub, views_
 
     def _job_ctx(request: Request, sid: str):
@@ -545,16 +547,14 @@ def _routes(app: FastAPI) -> None:
             if sub is None or int(pos) >= len(sub["items"]):
                 raise StarletteHTTPException(404)
             item = sub["items"][int(pos)]
-            return item, views.item_view(item, store.attempt_history(item["id"]), sid)
+            from t2pw.vision.web_routes import run_dir_of
+            return item, views.item_view(item, store.attempt_history(item["id"]), sid, drawing=run_dir_of(request.app.state.work_root, item) is not None)
 
     @app.get("/job/{sid}/{pos}", response_class=HTMLResponse)
     def result(request: Request, sid: str, pos: str):
         item, view = _item(request, sid, pos)
         from t2pw.vision.web_routes import run_dir_of  # F6: has this job a drawing + SBML to offer (one payload)?
         vision = run_dir_of(request.app.state.work_root, item) is not None
-        if view["pwml_refused"] and not vision:  # only the PWML refused, but the pathway data is gone: say so, do not promise a drawing
-            view.update(failed=True, headline="Could not build this pathway", detail=(
-                "The PathWhiz (PWML) file could not be made for this run, and the pathway data a drawing needs was not kept." + views.NO_FILES))
         return _page(request, "result.html", sid=sid, it=view, active_nav="", vision=vision)
 
     @app.get("/job/{sid}/{pos}/file/{kind}")

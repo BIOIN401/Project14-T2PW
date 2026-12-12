@@ -50,6 +50,7 @@ def annotation_only(sbml: str) -> List[str]:
     return sorted(set(re.findall(r'<t2pw:entity name="([^"]*)"[^>]*hasSpecies="false"', sbml)))
 
 
+HELD_OUT = frozenset({"Kir2.1", "5-HT3A"})  # exactly the two molecules of the sour-taste run (review S3); row OQ-78 removes this hold-out
 OPEN: List[str] = []  # (scope, name) pairs held out by the test run, for the RESULT
 
 
@@ -67,7 +68,7 @@ def agree(svg: str, sbml: str) -> List[str]:
         out.append("the drawing has more step junctions (%d) than the SBML has steps (%d)" % (len(d["steps"]), sbml_steps))
     # places: the drawing names a place by its role ("cell"), the SBML by the full place ("cytosol (Type III taste cell)"), so the place-aware
     # comparison is the project's own checker (checker_findings); here only: every drawn molecule is an SBML species by name
-    names = {x["name"] for x in s["species"].values()} | set(annotation_only(sbml))
+    names = {x["name"] for x in s["species"].values()} | (set(annotation_only(sbml)) & HELD_OUT)
     for ent, comp, label in sorted(d["molecules"]):
         shown = label.rstrip("?…* ")  # the drawing marks an unverified identity with "?" and cuts a long name with an ellipsis
         if shown and not any(n == shown or n.startswith(shown) for n in names):
@@ -96,7 +97,7 @@ def checker_findings(out_dir: Path, scope: str, svg: str, sbml: str) -> List[Dic
         os.environ["PATHBANK_DB_" + k] = ""
     kept = G._kept(v, opts)
     dm = G._dm(kept, opts)[0]
-    held = {"molecule " + n for n in annotation_only(sbml)}
+    held = {"molecule " + n for n in annotation_only(sbml) if n in HELD_OUT}
     findings = [f for f in OC.drawing_vs_sbml(dm, kept, diagram.drawing_geometry(dm), sbml) if f["severity"] == "error"]
     OPEN.extend("%s: %s" % (scope, f["where"]) for f in findings if f["where"] in held)
     # (no served == fresh comparison: the server's child may see a compound database the test process does not, which changes a note's text)
