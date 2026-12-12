@@ -174,10 +174,11 @@ def create_app(db_path: Path | str, work_root: Path | str, base_url: str = "", *
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
         titles = {403: "Request blocked", 404: "Page not found", 413: "Request too large"}
-        messages = {400: "The form could not be read. If you pasted a very long text, shorten it (the limit is "
-                         f"{limits.MAX_TEXT_CHARS:,} characters) or upload the paper as a file.",
-                    403: "This form was sent from another site, so it was not accepted. Use the form on this site.",
+        messages = {403: "This form was sent from another site, so it was not accepted. Use the form on this site.",
                     404: "There is nothing at this address. Check the link you were given."}
+        if exc.status_code == 400 and request.method == "POST":  # the form parser refused a field (too large)
+            messages[400] = ("The form could not be read. If you pasted a very long text, shorten it (the limit is "
+                             f"{limits.MAX_TEXT_CHARS:,} characters) or upload the paper as a file.")
         return _page(request, "error.html", status=exc.status_code,
                      title=titles.get(exc.status_code, "Something went wrong"),
                      message=messages.get(exc.status_code, "The request could not be completed."))
@@ -263,6 +264,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     problems: List[str] = []
     email_error = ""
     pdf_rows: Dict[int, List[UploadFile]] = {}
+    text_chars: List[int] = []  # characters of every text file in the submission
     parsed: Dict[int, Dict[str, Any]] = {}
 
     # F4: every row takes any mix of name, organism, pasted text, PubMed IDs and files, and all of it goes
@@ -310,7 +312,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
             if f.size is not None and (m := limits.check_pdf_bytes(f.size, shown)):
                 err["pdfs"] = m
                 break
-            if m := _cheap_file_problem(f):  # before the rate slot: a typo costs nothing
+            if m := _cheap_file_problem(f, text_chars):  # before the rate slot: a typo costs nothing
                 err["pdfs"] = m
                 break
         parsed[i] = dict(name=name, org=org, ids=ids, text=text)
@@ -330,11 +332,16 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     all_files = [f for i in active for f in pdf_rows[i]]
     if msg := limits.check_pdf_count(len(all_files)):
         problems.append(msg)
+    if not any("pdfs" in r["errors"] for r in rows) and (msg := limits.check_text_files_total(sum(text_chars))):
+        problems.append(msg)
     sizes = [f.size for f in all_files if f.size is not None]
     if msg := limits.check_total_bytes(sizes):
         problems.append(msg)
 
     def again(status: int, headers: Optional[Dict[str, str]] = None):
+        if all_files:  # a browser empties every file box when the form comes back: say so, or the next submit drops them
+            problems.append("Your files were not kept. Choose them again before you submit: "
+                            + ", ".join(limits.sanitize_display_name(f.filename) for f in all_files) + ".")
         return ("form", status, _submit_ctx(rows=rows, consent=consent, email=email,
                                             email_error=email_error, problems=problems), headers or {})
 
@@ -386,7 +393,7 @@ def _rate_hit(app: FastAPI, remote: str, forwarded_for: Optional[str]) -> Tuple[
         rl.close()
 
 
-def _cheap_file_problem(f: UploadFile) -> Optional[str]:
+def _cheap_file_problem(f: UploadFile, chars: Optional[List[int]] = None) -> Optional[str]:
     """The refusals ``save_uploads`` would make from the first bytes, found early so the visitor
     keeps their daily slot: empty, a ``.pdf`` that is not a PDF, a ``.txt``/``.md`` that is a PDF
     or binary. The page count (the costly check) still runs after the rate limit."""
@@ -403,9 +410,13 @@ def _cheap_file_problem(f: UploadFile) -> Optional[str]:
         return limits.check_pdf_magic(head, name)
     if head.startswith(b"%PDF-"):
         return f"{name} is a PDF file. Give it a name ending in .pdf and upload it again."
-    if b"\x00" in head[:8192]:
+    if b"\x00" in head:
         return f"{name} is not a plain text file. Save it as UTF-8 text, or upload a PDF."
-    return limits.check_text_file(head, name) if len(head) <= limits.MAX_PDF_BYTES else None
+    if len(head) > limits.MAX_PDF_BYTES:
+        return None  # too big: save_uploads / the byte check refuse it
+    if chars is not None:
+        chars.append(limits.text_file_chars(head))
+    return limits.check_text_file(head, name)
 
 
 def _write_upload_names(upload_dir: Path, saved) -> None:

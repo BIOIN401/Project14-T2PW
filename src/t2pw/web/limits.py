@@ -72,9 +72,9 @@ MAX_PDF_PAGES = 80
 #: One pasted-text field is a paper section or a whole paper (~60-100k characters).
 MAX_PMIDS = 20
 MAX_TEXT_CHARS = 200_000
-#: A .txt / .md upload is a whole paper, not a section: 5x the paste limit, still under the 1 MiB form-part
-#: size. A file has no page count to bound the OCR/LLM cost the way a PDF does (80 pages ~ 250k characters),
-#: so characters are the cap; 1,000,000 is ~15 long papers.
+#: The text files (.txt / .md) of ONE submission may hold this many characters in all (5x the paste limit).
+#: A text file has no page count to bound the OCR/LLM cost the way a PDF does (80 pages ~ 250k characters), so
+#: characters are the cap. Study papers run 64,000 to 132,000 characters, so this is about 8 to 15 papers.
 MAX_TEXT_FILE_CHARS = 1_000_000
 #: One non-file form field (a paste) may be this many bytes before the form parser refuses the request.
 #: Far above 4 x MAX_TEXT_CHARS (UTF-8), so an over-long paste reaches the length check and is shown back whole.
@@ -264,16 +264,27 @@ def is_text_name(name: str) -> bool:
     return (name or "").lower().endswith(TEXT_SUFFIXES)
 
 
-def check_text_file(raw: bytes, name: str = "This file") -> Optional[str]:
-    """The character cap for a text upload (decoded as the reader does: UTF-8, else Windows-1252)."""
+def text_file_chars(raw: bytes) -> int:
+    """Characters of a text upload, decoded as the reader does: UTF-8, else Windows-1252; CRLF counts once."""
     try:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("cp1252", errors="replace")
-    n = len(text.replace("\r\n", "\n"))
+    return len(text.replace("\r\n", "\n"))
+
+
+def check_text_file(raw: bytes, name: str = "This file") -> Optional[str]:
+    n = text_file_chars(raw)
     if n > MAX_TEXT_FILE_CHARS:
-        return (f"{name} has {n:,} characters; the limit for a text file is {MAX_TEXT_FILE_CHARS:,}. "
+        return (f"{name} has {n:,} characters; the limit for text files is {MAX_TEXT_FILE_CHARS:,} in all. "
                 "Upload only the relevant sections, or the paper as a PDF.")
+    return None
+
+
+def check_text_files_total(total: int) -> Optional[str]:
+    if total > MAX_TEXT_FILE_CHARS:
+        return (f"The text files together have {total:,} characters; the limit is {MAX_TEXT_FILE_CHARS:,} "
+                "in all. Upload fewer or shorter text files, or the papers as PDFs.")
     return None
 
 
@@ -421,6 +432,8 @@ def save_uploads(files: Sequence[Tuple[str, BinaryIO]], upload_dir: Path | str) 
             saved.append(save_upload(
                 stream, upload_dir, display_name=name, max_bytes=min(MAX_PDF_BYTES, remaining),
                 too_large=check_total_bytes([MAX_TOTAL_PDF_BYTES + 1]) if total_cap else None))
+        if msg := check_text_files_total(sum(text_file_chars(s.path.read_bytes()) for s in saved if s.path.suffix == ".txt")):
+            raise UploadRejected(msg)  # the submission-wide cap (the web form checks it before the rate slot too)
     except BaseException:
         for s in saved:
             s.path.unlink(missing_ok=True)

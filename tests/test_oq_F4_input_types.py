@@ -361,3 +361,46 @@ def test_result_page_without_an_organism_has_no_dangling_separator(site):
     sid = site.client.post("/submit", data=site.form(organism_1="")).headers["location"]
     page = site.client.get(sid + "/0").text
     assert "&middot;" not in page and "· pathway name" not in page
+
+
+# -- review 2 fixes -----------------------------------------------------------------------------------------
+
+
+def test_a_refused_form_says_the_files_were_not_kept_and_names_them(site):
+    r = site.post(site.form(organism_1="Homo sapienz"),
+                  files=[("pdfs_1", ("my_unpublished_paper.pdf", _pdf(), "application/pdf"))])
+    assert r.status_code == 400 and "not in the organism list" in r.text
+    assert "Your files were not kept" in r.text and "my_unpublished_paper.pdf" in r.text
+    r = site.post(site.form(organism_1="Homo sapienz"))
+    assert r.status_code == 400 and "Your files were not kept" not in r.text
+
+
+def test_text_files_are_capped_in_total_per_submission_before_the_rate_slot(tmp_path, monkeypatch):
+    s = Site(tmp_path, rate_limit=1)
+    monkeypatch.setattr(limits, "MAX_TEXT_FILE_CHARS", 100)
+    files = [("pdfs_1", ("a.txt", b"x" * 60, "text/plain")), ("pdfs_1", ("b.md", b"y" * 60, "text/plain"))]
+    r = s.post(files=files)
+    assert r.status_code == 400 and "text files together have 120 characters" in r.text and s.jobs() == 0
+    assert s.post(files=files[:1]).status_code == 303  # the refusal cost no slot
+    with pytest.raises(limits.UploadRejected, match="together"):  # the saver enforces it too
+        limits.save_uploads([("a.txt", __import__("io").BytesIO(b"x" * 60)), ("b.txt", __import__("io").BytesIO(b"y" * 60))],
+                            tmp_path / "up")
+
+
+def test_a_nul_byte_late_in_a_text_file_costs_no_rate_slot(tmp_path):
+    s = Site(tmp_path, rate_limit=1)
+    r = s.post(files=[("pdfs_1", ("n.txt", b"x" * 9000 + b"\x00y", "text/plain"))])
+    assert r.status_code == 400 and "not a plain text file" in r.text
+    assert s.post().status_code == 303
+
+
+def test_the_form_too_large_text_is_only_for_posts(site):
+    from starlette.exceptions import HTTPException
+
+    @site.app.get("/_t400")
+    def _t400():
+        raise HTTPException(400)
+    r = site.client.get("/_t400")
+    assert r.status_code == 400 and "pasted a very long text" not in r.text
+    r = site.client.post("/submit", data={"name_1": "x" * (limits.MAX_FORM_FIELD_BYTES + 10)})
+    assert r.status_code == 400 and "pasted a very long text" in r.text
