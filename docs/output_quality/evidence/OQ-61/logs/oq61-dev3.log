@@ -1,0 +1,57 @@
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+.........................................                                [100%]
+41 passed in 10.53s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq61-dev3-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/oq61-dev3.pin.json -q --basetemp=C:/t/bt/oq61-dev3 tests/test_oq_61_cycle_ring.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 223716 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1400 s
+duration                : 11.77 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  231756:python.exe
+descendants terminated  : 1  231756
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq61-dev3-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq61-dev3
+command                 : env PYTHONPATH=C:/t/oq/OQ-61/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq61-dev3-inner --timeout 1400 --json C:/t/vis-runs/logs/oq/oq61-dev3-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/oq61-dev3.pin.json -q --basetemp=C:/t/bt/oq61-dev3 tests/test_oq_61_cycle_ring.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 241000 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 13.19 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  240332:python.exe, 242224:python.exe, 227744:git.exe, 232080:git.exe, 223716:python.exe, 231756:python.exe
+descendants terminated  : 6  223716, 227744, 231756, 232080, 240332, 242224
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq61-dev3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq61-dev3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

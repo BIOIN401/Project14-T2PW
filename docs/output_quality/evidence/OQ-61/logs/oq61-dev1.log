@@ -1,0 +1,95 @@
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+.....................................FF.F                                [100%]
+================================== FAILURES ===================================
+_ test_4_the_geometry_the_sbml_layout_reads_holds_every_node_inside_a_region[p1] _
+
+p = {'biological_states': [{'name': 'matrix state', 'subcellular_location': 'mitochondrial matrix'}, {'name': 'cyto state'...nithine', 'from_biological_state': 'cyto state', 'name': 'ornithine in', 'to_biological_state': 'matrix state', ...}]}}
+
+    @pytest.mark.parametrize("p", [cycle(6), urea()])
+    def test_4_the_geometry_the_sbml_layout_reads_holds_every_node_inside_a_region(p):
+        dm = model(p)[0]
+        g = diagram.drawing_geometry(dm, style="ring")
+        assert g["style"] == "ring" and g["nodes"] and g["regions"] and g["cell_boxes"]
+        n_nodes = len(R.build(dm).nodes)
+>       assert len(g["nodes"]) == n_nodes
+E       AssertionError: assert 33 == 31
+E        +  where 33 = len([{'comp': 0, 'h': 20, 'i': 0, 'jkind': 'reaction', ...}, {'comp': 0, 'ent': 'cmp_1', 'et': 'compound', 'h': 28, ...}, ... 0, 'ent': 'cmp_13', 'et': 'compound', 'h': 22, ...}, {'comp': 0, 'ent': 'prot_1', 'et': 'protein', 'h': 28, ...}, ...])
+
+tests\test_oq_61_cycle_ring.py:274: AssertionError
+_____________ test_4_the_flow_runs_clockwise_once_round_the_ring ______________
+
+    def test_4_the_flow_runs_clockwise_once_round_the_ring():
+        dm, (s, o, t, svg, m, lay, q, score) = ring_row(cycle(8))
+>       pts = [(j.x, j.y) for j in m.ring["steps"]]  # the steps in flow order
+                ^^^
+E       AttributeError: 'str' object has no attribute 'x'
+
+tests\test_oq_61_cycle_ring.py:285: AttributeError
+_ test_4_what_hangs_off_the_ring_lies_outside_it_and_the_branch_leaves_outward _
+
+    def test_4_what_hangs_off_the_ring_lies_outside_it_and_the_branch_leaves_outward():
+        dm, (s, o, t, svg, m, lay, q, score) = ring_row(cycle_with_branch(), "tall")
+>       ring = {j.id for j in m.ring["steps"]}
+                ^^^^
+E       AttributeError: 'str' object has no attribute 'id'
+
+tests\test_oq_61_cycle_ring.py:308: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_61_cycle_ring.py::test_4_the_geometry_the_sbml_layout_reads_holds_every_node_inside_a_region[p1]
+FAILED tests/test_oq_61_cycle_ring.py::test_4_the_flow_runs_clockwise_once_round_the_ring
+FAILED tests/test_oq_61_cycle_ring.py::test_4_what_hangs_off_the_ring_lies_outside_it_and_the_branch_leaves_outward
+3 failed, 38 passed in 12.31s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq61-dev1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/oq61-dev1.pin.json -q --basetemp=C:/t/bt/oq61-dev1 tests/test_oq_61_cycle_ring.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 155700 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1400 s
+duration                : 13.82 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  154552:python.exe
+descendants terminated  : 1  154552
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq61-dev1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq61-dev1
+command                 : env PYTHONPATH=C:/t/oq/OQ-61/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq61-dev1-inner --timeout 1400 --json C:/t/vis-runs/logs/oq/oq61-dev1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/oq61-dev1.pin.json -q --basetemp=C:/t/bt/oq61-dev1 tests/test_oq_61_cycle_ring.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 155076 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 15.01 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  86084:python.exe, 155508:python.exe, 154464:git.exe, 137544:git.exe, 154552:python.exe, 155700:python.exe
+descendants terminated  : 6  86084, 137544, 154464, 154552, 155508, 155700
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq61-dev1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq61-dev1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
