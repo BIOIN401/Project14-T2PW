@@ -1,0 +1,779 @@
+{
+ "total": {
+  "rows_with_chebi_id": 138,
+  "ids_judged": 141,
+  "keep": 119,
+  "keep_flagged": 17,
+  "dropped": 5,
+  "unchecked": 0,
+  "already_refused_skipped": 0,
+  "requests": 138,
+  "cache_hits": 0
+ },
+ "per_run": {
+  "biotin": {
+   "counts": {
+    "rows_with_chebi_id": 7,
+    "ids_judged": 7,
+    "keep": 6,
+    "keep_flagged": 1,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 6,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "7,8-diaminopelargonic acid",
+     "pathbank_compound_id": 109222,
+     "chebi_id": "CHEBI:17830",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "7,8-diaminononanoate",
+     "chebi_formula": "C9H19N2O2",
+     "row_formula": "C9H20N2O2",
+     "kegg_chebi_id": "17830",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "irinotecan": {
+   "counts": {
+    "rows_with_chebi_id": 9,
+    "ids_judged": 9,
+    "keep": 6,
+    "keep_flagged": 1,
+    "dropped": 2,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 9,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [
+    [
+     "added",
+     "/entities/compounds[0]/mapping_meta/rejected_mapped_ids"
+    ],
+    [
+     "added",
+     "/entities/compounds[1]/mapping_meta/rejected_mapped_ids"
+    ]
+   ],
+   "entries": [
+    {
+     "entity": "irinotecan (CPT-11)",
+     "pathbank_compound_id": 9230,
+     "chebi_id": "CHEBI:105985",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "dropped",
+     "reason": "chebi_id_contradicted",
+     "chebi_name": "1-[3-[4-(2-chloro-5-methoxyphenyl)-1-piperazinyl]propyl]-3-(4-methylphenyl)urea",
+     "chebi_formula": "C22H29ClN4O2",
+     "row_formula": "C33H38N4O6",
+     "kegg_chebi_id": "80630",
+     "action": "removed"
+    },
+    {
+     "entity": "SN-38",
+     "pathbank_compound_id": 40474,
+     "chebi_id": "CHEBI:161315",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "dropped",
+     "reason": "chebi_id_contradicted",
+     "chebi_name": "Cys-Glu-Gly",
+     "chebi_formula": "C10H17N3O6S",
+     "row_formula": "C22H20N2O5",
+     "kegg_chebi_id": "8988",
+     "action": "removed"
+    },
+    {
+     "entity": "APC",
+     "pathbank_compound_id": 7742,
+     "chebi_id": "CHEBI:64860",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "aminopropylcadaverine",
+     "chebi_formula": "C8H21N3",
+     "row_formula": "C8H21N3",
+     "kegg_chebi_id": "64860",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "urea_cycle": {
+   "counts": {
+    "rows_with_chebi_id": 25,
+    "ids_judged": 25,
+    "keep": 23,
+    "keep_flagged": 1,
+    "dropped": 1,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 25,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [
+    [
+     "added",
+     "/entities/compounds[29]/mapping_meta/rejected_mapped_ids"
+    ]
+   ],
+   "entries": [
+    {
+     "entity": "N-Acetyl-L-glutamic acid",
+     "pathbank_compound_id": 888,
+     "chebi_id": "CHEBI:12575",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "db_row"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "<em>N</em>-acetyl-<small>L</small>-glutamate(2−)",
+     "chebi_formula": "C7H9NO5",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    },
+    {
+     "entity": "CoA",
+     "pathbank_compound_id": 1099,
+     "chebi_id": "CHEBI:1146900",
+     "tiers": [
+      "candidate"
+     ],
+     "verdict": "dropped",
+     "reason": "chebi_id_not_in_chebi",
+     "chebi_name": null,
+     "chebi_formula": null,
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "removed"
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "artemisinin": {
+   "counts": {
+    "rows_with_chebi_id": 7,
+    "ids_judged": 7,
+    "keep": 5,
+    "keep_flagged": 2,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 7,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "artemisinin",
+     "pathbank_compound_id": 40648,
+     "chebi_id": "CHEBI:182445",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "3,12-Epoxy-12H-pyrano[4,3-j]-1,2-benzodioxepin-10(3H)-one, octahydro-3,6,9-trimethyl-, (3R,5aS,6R,8aS,9R,12S,12aR)-",
+     "chebi_formula": "C15H22O5",
+     "row_formula": "C15H22O5",
+     "kegg_chebi_id": "182445",
+     "action": "kept",
+     "consistent_via": [
+      "formula",
+      "kegg_cross_reference"
+     ]
+    },
+    {
+     "entity": "dihydroartemisinic acid",
+     "pathbank_compound_id": 977,
+     "chebi_id": "CHEBI:17242",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "dehydroascorbic acid",
+     "chebi_formula": "C6H6O6",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:ceramide-sphingolipid": {
+   "counts": {
+    "rows_with_chebi_id": 12,
+    "ids_judged": 12,
+    "keep": 11,
+    "keep_flagged": 1,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 11,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "fatty acid",
+     "pathbank_compound_id": 40705,
+     "chebi_id": "CHEBI:15756",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "hexadecanoic acid",
+     "chebi_formula": "C16H32O2",
+     "row_formula": "C16H32O2",
+     "kegg_chebi_id": "15756",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:chlorophyll": {
+   "counts": {
+    "rows_with_chebi_id": 12,
+    "ids_judged": 12,
+    "keep": 10,
+    "keep_flagged": 2,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 12,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "Mg-Proto IX",
+     "pathbank_compound_id": 285208,
+     "chebi_id": "CHEBI:60492",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "magnesium protoporphyrin(2−)",
+     "chebi_formula": "C34H30MgN4O4",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    },
+    {
+     "entity": "phytyl pyrophosphate",
+     "pathbank_compound_id": 104757,
+     "chebi_id": "CHEBI:75837",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "phytyl diphosphate",
+     "chebi_formula": "C20H42O7P2",
+     "row_formula": "C20H42O7P2",
+     "kegg_chebi_id": "75837",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:coenzyme-a": {
+   "counts": {
+    "rows_with_chebi_id": 13,
+    "ids_judged": 14,
+    "keep": 11,
+    "keep_flagged": 1,
+    "dropped": 2,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 13,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [
+    [
+     "added",
+     "/entities/compounds[9]/mapping_meta/rejected_mapped_ids"
+    ],
+    [
+     "added",
+     "/entities/compounds[14]/mapping_meta/rejected_mapped_ids"
+    ]
+   ],
+   "entries": [
+    {
+     "entity": "α-ketopantoate",
+     "pathbank_compound_id": 40972,
+     "chebi_id": "CHEBI:11561",
+     "tiers": [
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "2-dehydropantoate",
+     "chebi_formula": "C6H9O4",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    },
+    {
+     "entity": "CoA-SH",
+     "pathbank_compound_id": 1099,
+     "chebi_id": "CHEBI:1146900",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "dropped",
+     "reason": "chebi_id_not_in_chebi",
+     "chebi_name": null,
+     "chebi_formula": null,
+     "row_formula": "C21H36N7O16P3S",
+     "kegg_chebi_id": "15346",
+     "action": "removed"
+    },
+    {
+     "entity": "coenzyme A",
+     "pathbank_compound_id": 1099,
+     "chebi_id": "CHEBI:1146900",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "dropped",
+     "reason": "chebi_id_not_in_chebi",
+     "chebi_name": null,
+     "chebi_formula": null,
+     "row_formula": "C21H36N7O16P3S",
+     "kegg_chebi_id": "15346",
+     "action": "removed"
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:enterobactin": {
+   "counts": {
+    "rows_with_chebi_id": 9,
+    "ids_judged": 9,
+    "keep": 9,
+    "keep_flagged": 0,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 9,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [],
+   "unchecked_ids": []
+  },
+  "show:furochromone": {
+   "counts": {
+    "rows_with_chebi_id": 9,
+    "ids_judged": 9,
+    "keep": 8,
+    "keep_flagged": 1,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 9,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "UDP-Glc",
+     "pathbank_compound_id": 193,
+     "chebi_id": "CHEBI:167608",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "Uridine 5'-diphosphoglucose",
+     "chebi_formula": "C15H24N2O17P2",
+     "row_formula": "C15H24N2O17P2",
+     "kegg_chebi_id": "167608",
+     "action": "kept",
+     "consistent_via": [
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:lipid-a": {
+   "counts": {
+    "rows_with_chebi_id": 14,
+    "ids_judged": 15,
+    "keep": 10,
+    "keep_flagged": 5,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 15,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "UMP",
+     "pathbank_compound_id": 41234,
+     "chebi_id": "CHEBI:17277",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "UDP-<em>N</em>-acetylmuramoyl-<small>L</small>-alanyl-γ-<small>D</small>-glutamyl-<small>L</small>-lysyl-<small>D</small>-alanyl-<small>D</small>-alanine",
+     "chebi_formula": "C40H65N9O26P2",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    },
+    {
+     "entity": "Kdo",
+     "pathbank_compound_id": 57926,
+     "chebi_id": "CHEBI:85986",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "3-deoxy-α-<small>D</small>-<i>manno</i>-oct-2-ulosonate",
+     "chebi_formula": "C8H13O8",
+     "row_formula": "C8H14O8",
+     "kegg_chebi_id": "16064",
+     "action": "kept",
+     "consistent_via": [
+      "formula"
+     ]
+    },
+    {
+     "entity": "myristoyl-ACP",
+     "pathbank_compound_id": null,
+     "chebi_id": "CHEBI:50651",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "myristoyl-[acyl-carrier protein]",
+     "chebi_formula": null,
+     "row_formula": "C14H27OSR",
+     "kegg_chebi_id": "50651",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "kegg_cross_reference"
+     ]
+    },
+    {
+     "entity": "2,3-diacylglucosamine",
+     "pathbank_compound_id": null,
+     "chebi_id": "CHEBI:16942",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "lipid X",
+     "chebi_formula": "C34H66NO12P",
+     "row_formula": "C34H66NO12P",
+     "kegg_chebi_id": "16942",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    },
+    {
+     "entity": "lauroyl-lipid A",
+     "pathbank_compound_id": 40739,
+     "chebi_id": "CHEBI:61524",
+     "tiers": [
+      "candidate"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "(KDO)<small><sub>2</sub></small>-(lauroyl)-lipid IV<small><sub>A</sub></small>(6−)",
+     "chebi_formula": "C96H170N2O38P2",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:menaquinone": {
+   "counts": {
+    "rows_with_chebi_id": 9,
+    "ids_judged": 9,
+    "keep": 7,
+    "keep_flagged": 2,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 9,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [
+    {
+     "entity": "1,4-dihydroxy-2-naphthoyl-CoA",
+     "pathbank_compound_id": 40746,
+     "chebi_id": "CHEBI:58897",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi",
+      "db_row"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "1,4-dihydroxy-2-naphthoyl-CoA(4−)",
+     "chebi_formula": "C32H38N7O19P3S",
+     "row_formula": null,
+     "kegg_chebi_id": null,
+     "action": "kept",
+     "consistent_via": [
+      "database_name"
+     ]
+    },
+    {
+     "entity": "MK",
+     "pathbank_compound_id": 15980,
+     "chebi_id": "CHEBI:6619",
+     "tiers": [
+      "chebi_id",
+      "mapped_ids.chebi"
+     ],
+     "verdict": "flagged",
+     "reason": "chebi_not_confirmed_by_paper_name",
+     "chebi_name": "MK 571",
+     "chebi_formula": "C26H27ClN2O3S2",
+     "row_formula": "C26H27ClN2O3S2",
+     "kegg_chebi_id": "6619",
+     "action": "kept",
+     "consistent_via": [
+      "database_name",
+      "formula",
+      "kegg_cross_reference"
+     ]
+    }
+   ],
+   "unchecked_ids": []
+  },
+  "show:sour-taste": {
+   "counts": {
+    "rows_with_chebi_id": 2,
+    "ids_judged": 2,
+    "keep": 2,
+    "keep_flagged": 0,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 2,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [],
+   "unchecked_ids": []
+  },
+  "show:ent-item6": {
+   "counts": {
+    "rows_with_chebi_id": 10,
+    "ids_judged": 11,
+    "keep": 11,
+    "keep_flagged": 0,
+    "dropped": 0,
+    "unchecked": 0,
+    "already_refused_skipped": 0,
+    "requests": 11,
+    "cache_hits": 0
+   },
+   "second_pass_changes": 0,
+   "diff_paths_not_about_chebi": [],
+   "entries": [],
+   "unchecked_ids": []
+  }
+ },
+ "changed_ids": [
+  {
+   "run": "irinotecan",
+   "entity": "irinotecan (CPT-11)",
+   "before": {
+    "chebi_id": "105985",
+    "mapped_ids.chebi": "105985",
+    "candidate": "CHEBI:105985",
+    "db_row": null
+   },
+   "after": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": null,
+    "db_row": null
+   }
+  },
+  {
+   "run": "irinotecan",
+   "entity": "SN-38",
+   "before": {
+    "chebi_id": "161315",
+    "mapped_ids.chebi": "161315",
+    "candidate": "CHEBI:161315",
+    "db_row": null
+   },
+   "after": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": null,
+    "db_row": null
+   }
+  },
+  {
+   "run": "urea_cycle",
+   "entity": "CoA",
+   "before": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": "CHEBI:1146900",
+    "db_row": null
+   },
+   "after": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": null,
+    "db_row": null
+   }
+  },
+  {
+   "run": "show:coenzyme-a",
+   "entity": "CoA-SH",
+   "before": {
+    "chebi_id": "1146900",
+    "mapped_ids.chebi": "1146900",
+    "candidate": "CHEBI:1146900",
+    "db_row": null
+   },
+   "after": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": null,
+    "db_row": null
+   }
+  },
+  {
+   "run": "show:coenzyme-a",
+   "entity": "coenzyme A",
+   "before": {
+    "chebi_id": "1146900",
+    "mapped_ids.chebi": "1146900",
+    "candidate": "CHEBI:1146900",
+    "db_row": null
+   },
+   "after": {
+    "chebi_id": null,
+    "mapped_ids.chebi": null,
+    "candidate": null,
+    "db_row": null
+   }
+  }
+ ]
+}

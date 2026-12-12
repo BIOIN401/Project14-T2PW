@@ -1,0 +1,25 @@
+DEBUG ['APC', 'APC'] 64860 keep_flag only record-consistent: db-name,formula,kegg-xref ['|apc'] []
+DEBUG ['fatty acid', 'fatty acid'] 15756 keep_flag only record-consistent: db-name,formula,kegg-xref ['|fattyacid'] []
+DEBUG ['2,3-diacylglucosamine', '2,3-diacylglucosamine'] 16942 keep_flag only record-consistent: db-name,formula,kegg-xref ['|23diacylglucosamine'] []
+DEBUG ['MK', 'MK'] 6619 keep_flag only record-consistent: db-name,formula,kegg-xref ['|mk'] []
+{'keep': 121, 'keep_flag': 15, 'drop': 2, 'invalid': 3} of 141 id instances in 138 rows; 20 non-keep
+biotin | 7,8-diaminopelargonic acid | 17830 | keep_flag | only record-consistent: db-name,formula,kegg-xref | 7,8-diaminononanoate
+irinotecan | irinotecan (CPT-11) | 105985 | drop | no name, formula or KEGG cross-reference agrees; KEGG says CHEBI:80630 | 1-[3-[4-(2-chloro-5-methoxyphenyl)-1-piperazinyl]propyl]-3-(4-methylph
+irinotecan | SN-38 | 161315 | drop | no name, formula or KEGG cross-reference agrees; KEGG says CHEBI:8988 | Cys-Glu-Gly
+irinotecan | APC | 64860 | keep_flag | only record-consistent: db-name,formula,kegg-xref | aminopropylcadaverine
+urea_cycle | CoA | 1146900 | invalid | not in ChEBI (404) | None
+artemisinin | artemisinin | 182445 | keep_flag | only record-consistent: formula,kegg-xref | 3,12-Epoxy-12H-pyrano[4,3-j]-1,2-benzodioxepin-10(3H)-one, octahydro-3
+artemisinin | dihydroartemisinic acid | 17242 | keep_flag | only record-consistent: db-name | dehydroascorbic acid
+show:ceramide-sphingolipid | fatty acid | 15756 | keep_flag | only record-consistent: db-name,formula,kegg-xref | hexadecanoic acid
+show:chlorophyll | Mg-Proto IX | 60492 | keep_flag | only record-consistent: db-name | magnesium protoporphyrin(2−)
+show:chlorophyll | phytyl pyrophosphate | 75837 | keep_flag | only record-consistent: db-name,formula,kegg-xref | phytyl diphosphate
+show:coenzyme-a | α-ketopantoate | 11561 | keep_flag | only record-consistent: db-name | 2-dehydropantoate
+show:coenzyme-a | CoA-SH | 1146900 | invalid | not in ChEBI (404) | None
+show:coenzyme-a | coenzyme A | 1146900 | invalid | not in ChEBI (404) | None
+show:furochromone | UDP-Glc | 167608 | keep_flag | only record-consistent: formula,kegg-xref | Uridine 5'-diphosphoglucose
+show:lipid-a | UMP | 17277 | keep_flag | only record-consistent: db-name | UDP-<em>N</em>-acetylmuramoyl-<small>L</small>-alanyl-γ-<small>D</smal
+show:lipid-a | Kdo | 85986 | keep_flag | only record-consistent: formula | KEGG xref differs: 16064 | 3-deoxy-α-<small>D</small>-<i>manno</i>-oct-2-ulosonate
+show:lipid-a | myristoyl-ACP | 50651 | keep_flag | only record-consistent: db-name,kegg-xref | myristoyl-[acyl-carrier protein]
+show:lipid-a | 2,3-diacylglucosamine | 16942 | keep_flag | only record-consistent: db-name,formula,kegg-xref | lipid X
+show:lipid-a | lauroyl-lipid A | 61524 | keep_flag | only record-consistent: db-name | (KDO)<small><sub>2</sub></small>-(lauroyl)-lipid IV<small><sub>A</sub>
+show:menaquinone | MK | 6619 | keep_flag | only record-consistent: db-name,formula,kegg-xref | MK 571

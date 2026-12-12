@@ -19,3 +19,12 @@ can be overturned. One row per choice. "By" says who decided: PO (stated in the 
 | 12 | Old rule P-17: no KEGG lookups | Allowed, because the plan names KEGG; built last, behind Rhea and Reactome | orchestrator | keep P-17 |
 | 13 | Reaction direction from PathBank | Not used; only Rhea, Reactome and papers, as in the plan | orchestrator | allow PathBank as a fallback |
 | 14 | Equivalence fixtures were to be recorded once, for OQ-12, OQ-30 and OQ-50 together | Recorded per task: OQ-12 on its own, OQ-30 later, so neither waits for OQ-50 | orchestrator, after the PO's "reorder freely" | record once at the end |
+| 15 | OQ-50: a step with no stated place, but whose enzyme has one | It may take the place of the enzyme, always shown as inferred, after an Opus biology check per step | orchestrator | show such steps as "location not stated" only |
+| 16 | OQ-30: one step extracted twice under synonyms (5 of 8 runs) | Left to consolidation (OQ-41); extraction does not widen its name match, since a wrong merge loses a real step | orchestrator | widen the match in extraction |
+| 17 | OQ-30: papers short enough for one chunk skip the duplicate fold | The fold runs there too, if an offline replay shows no wrong merge | orchestrator | keep short papers unfolded |
+| 18 | OQ-30: two true steps that look exactly like the known wrong urea pair are lost in the fold | Accepted only if no saved run holds such a step; otherwise flagged | orchestrator | no fold for that shape |
+| 19 | A7 names SBMLNetwork, which is not installed | Installed in its own scratch environment, never in the project's | orchestrator | check with libSBML only |
+| 20 | OQ-30: the FPP step and the BioY source are lost in every run | Known losses; the source router may recover them | PO (accepted 2026-12-11) | another extraction round |
+| 21 | Caption of a place the paper does not state | "location not stated" replaces "default place" | orchestrator | keep the old caption |
+| 22 | A regulator acts on an enzyme that is only inferred on a step | The SBML does not write that regulator on that step, and records why; the drawing still shows the regulator acting on the enzyme | orchestrator | write it, labelled inferred |
+| 23 | Place of the irinotecan liver oxidation and artemisinin steps 9 and 11 (choice 15 needs a biology check first; it could not be run) | They stay "location not stated" until a person checks them | orchestrator, open for the PO | a person confirms the enzyme's place, then it is shown as inferred |
