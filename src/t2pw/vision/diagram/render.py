@@ -2790,20 +2790,25 @@ def unoverlap(nodes):
         done = False
         for a, b in pairs:
             s, o = (a, b) if a.side and not b.side else (b, a) if b.side and not a.side else (None, None)
+            if s is None and a.side and b.side:  # OQ-50m3: two stubs of neighbouring steps (a slot is wider than the step spacing): slide the later slot sideways
+                ra, rb = a.rect(), b.rect()
+                s, o, moves = b, a, [(math.ceil((min(ra[2], rb[2]) - max(ra[0], rb[0]) + 4) / CELL) * CELL * (1 if b.x >= a.x else -1), 0)]
+            else:
+                moves = None
             if s is None or not _hit(s, o):
                 continue
             grp = list(s.slot) if getattr(s, "slot", None) else [s]
             before = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
             away = 1 if s.y >= o.y else -1
-            for dy in (away * CELL, -away * CELL, away * CELL / 2, -away * CELL / 2):  # a cell, else half a cell (two rows can be 30 px apart)
+            for dx, dy in moves or [(0, d) for d in (away * CELL, -away * CELL, away * CELL / 2, -away * CELL / 2)]:  # a cell, else half a cell (two rows can be 30 px apart)
                 for g in grp:
-                    g.y += dy
+                    g.x, g.y = g.x + dx, g.y + dy
                 after = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
                 if after < before:
                     done = True
                     break
                 for g in grp:
-                    g.y -= dy
+                    g.x, g.y = g.x - dx, g.y - dy
         if not done:
             return
 
