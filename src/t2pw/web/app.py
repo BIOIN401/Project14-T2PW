@@ -174,7 +174,9 @@ def create_app(db_path: Path | str, work_root: Path | str, base_url: str = "", *
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException):
         titles = {403: "Request blocked", 404: "Page not found", 413: "Request too large"}
-        messages = {403: "This form was sent from another site, so it was not accepted. Use the form on this site.",
+        messages = {400: "The form could not be read. If you pasted a very long text, shorten it (the limit is "
+                         f"{limits.MAX_TEXT_CHARS:,} characters) or upload the paper as a file.",
+                    403: "This form was sent from another site, so it was not accepted. Use the form on this site.",
                     404: "There is nothing at this address. Check the link you were given."}
         return _page(request, "error.html", status=exc.status_code,
                      title=titles.get(exc.status_code, "Something went wrong"),
@@ -222,7 +224,7 @@ def _limit_ctx() -> Dict[str, Any]:
     return dict(
         max_items=MAX_ITEMS_PER_SUBMISSION, max_pdf_files=limits.MAX_PDF_FILES,
         max_pdf_mb=limits.MAX_PDF_BYTES // 2**20, max_total_mb=limits.MAX_TOTAL_PDF_BYTES // 2**20,
-        max_pdf_pages=limits.MAX_PDF_PAGES, max_pmids=limits.MAX_PMIDS, max_text_chars=limits.MAX_TEXT_CHARS,
+        max_pdf_pages=limits.MAX_PDF_PAGES, max_pmids=limits.MAX_PMIDS, max_text_chars=limits.MAX_TEXT_CHARS, max_text_file_chars=limits.MAX_TEXT_FILE_CHARS,
         rate_per_day=limits.RATE_LIMIT_SUBMISSIONS)
 
 
@@ -246,8 +248,8 @@ def _sid_ok(sid: str) -> bool:
 
 def _field(form, key: str, cap: int) -> Tuple[str, bool]:
     v = form.get(key, "")
-    v = v.strip() if isinstance(v, str) else ""
-    return v[:cap + 1], len(v) > cap
+    v = v.replace("\r\n", "\n").strip() if isinstance(v, str) else ""  # browsers send CRLF; a CR would double every line break
+    return v, len(v) > cap  # the whole value: a refused form shows what was typed, never a cut copy
 
 
 def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional[str]):
@@ -256,6 +258,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     costly upload save (W8 wiring note), so a typo never burns a daily slot."""
     consent = bool(form.get("consent"))
     email, long_email = _field(form, "email", 254)
+    email = email[:255]
     rows = _blank_rows()
     problems: List[str] = []
     email_error = ""
@@ -292,11 +295,14 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
                            + ("it is needed to use the organism." if organism else "it tells the run which pathway to extract.")
                            if (pmids_text or text or files) else "Enter the pathway name.")
         if pm_long:
-            err["pmids"] = "Too long: enter up to %d PubMed IDs." % limits.MAX_PMIDS
+            err["pmids"] = "Too long: enter up to %d PubMed IDs. Nothing was cut; shorten the list and submit again." % limits.MAX_PMIDS
         elif pmids_text:
             ids, bad = views.parse_pmids(pmids_text)
-            if bad:
-                err["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
+            if not ids and not bad:
+                err["pmids"] = "Enter at least one PubMed ID (digits), or clear this box."
+            elif bad:
+                err["pmids"] = ("These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
+                                + ". The search box on the home page accepts a PMCID or DOI and looks up its PubMed ID.")
         if text_long:
             err["text"] = limits.check_text([text])
         for f in files:
@@ -387,7 +393,7 @@ def _cheap_file_problem(f: UploadFile) -> Optional[str]:
     name = limits.sanitize_display_name(f.filename)
     text = limits.is_text_name(name)
     try:
-        head = f.file.read(8192 if text else 5)
+        head = f.file.read(limits.MAX_PDF_BYTES + 1 if text else 5)  # a text file is read whole: its length is checked too
         f.file.seek(0)
     except (OSError, ValueError):
         return None  # let save_uploads decide
@@ -397,9 +403,9 @@ def _cheap_file_problem(f: UploadFile) -> Optional[str]:
         return limits.check_pdf_magic(head, name)
     if head.startswith(b"%PDF-"):
         return f"{name} is a PDF file. Give it a name ending in .pdf and upload it again."
-    if b"\x00" in head:
+    if b"\x00" in head[:8192]:
         return f"{name} is not a plain text file. Save it as UTF-8 text, or upload a PDF."
-    return None
+    return limits.check_text_file(head, name) if len(head) <= limits.MAX_PDF_BYTES else None
 
 
 def _write_upload_names(upload_dir: Path, saved) -> None:
@@ -459,7 +465,7 @@ def _routes(app: FastAPI) -> None:
     async def submit(request: Request):
         if _cross_site(request):  # before the body is read, and before any rate slot
             raise StarletteHTTPException(403)
-        form = await request.form()
+        form = await request.form(max_part_size=limits.MAX_FORM_FIELD_BYTES)
         try:
             remote = request.client.host if request.client else ""
             # every X-Forwarded-For line, joined: client_key walks the joined chain right to left

@@ -176,6 +176,8 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
 
     def answer(request: Request, q: str, network: bool):
         """``network`` is True only for a same-site POST: GET never calls the LLM or NCBI."""
+        if len(q) > limits.MAX_TEXT_CHARS:  # a paste this long is text: refuse it, show it back whole, classify nothing
+            return run_form(request, kind="text", query=q[:80], text=q, errors={"text": limits.check_text([q])})
         route = ss.classify(q, organisms())
         if route.kind == ss.EMPTY:
             return RedirectResponse("/", status_code=303)
@@ -199,12 +201,12 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
     async def search_post(request: Request):
         if cross_site(request):
             raise HTTPError(403)
-        form = await request.form()
+        form = await request.form(max_part_size=limits.MAX_FORM_FIELD_BYTES)
         try:
             q = form.get("q")
-            # F4: one character past the limit is kept so an over-long paste is refused with a message (the run
-            # form shows it) instead of being cut silently.
-            q = q[:limits.MAX_TEXT_CHARS + 1] if isinstance(q, str) else ""
+            # F4: never cut: an over-long paste is refused with a message and shown back whole (the form parser
+            # bounds it at limits.MAX_FORM_FIELD_BYTES)
+            q = q.replace("\r\n", "\n") if isinstance(q, str) else ""
         finally:
             await form.close()
         return await run_in_threadpool(answer, request, q, True)
@@ -218,7 +220,7 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
     async def run_post(request: Request):
         if cross_site(request):
             raise HTTPError(403)
-        form = await request.form()
+        form = await request.form(max_part_size=limits.MAX_FORM_FIELD_BYTES)
         try:
             fields = {k: (form.get(k) if isinstance(form.get(k), str) else "") for k in
                       ("kind", "name", "organism_1", "pmids", "text", "email", "consent", "query")}
@@ -237,7 +239,7 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
     def queue_one(f: Dict[str, str], remote: str, xff: Optional[str]):
         kind = f["kind"] if f["kind"] in ("name", "paper", "text") else "name"
         name, organism, email = f["name"].strip(), f["organism"].strip(), f["email"].strip()
-        text, consent = f["text"].strip(), bool(f["consent"])
+        text, consent = f["text"].replace("\r\n", "\n").strip(), bool(f["consent"])
         errors: Dict[str, str] = {}
         # Same rules as /submit (PO ruling Q-BR-1, F4): a pathway name in every mode; the organism is optional
         # but, when typed, must be a listed one.
@@ -257,9 +259,10 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
         if kind == "paper":
             ids, bad = views.parse_pmids(f["pmids"][:4001])
             if len(f["pmids"]) > 4000:  # F4: never cut the list silently (a cut could also split an ID in two)
-                errors["pmids"] = "Too long: enter up to %d PubMed IDs." % limits.MAX_PMIDS
+                errors["pmids"] = "Too long: enter up to %d PubMed IDs. Nothing was cut; shorten the list and submit again." % limits.MAX_PMIDS
             elif bad:
-                errors["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
+                errors["pmids"] = ("These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
+                                   + ". To use a PMCID or DOI, put it in the search box on the home page; that looks up its PubMed ID.")
             elif not ids:
                 errors["pmids"] = "Enter at least one PubMed ID."
             elif msg := limits.check_pmids(ids):
@@ -271,8 +274,8 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
                 errors["text"] = msg
         email_error = ("Enter a valid email address, or leave this blank."
                        if email and (len(email) > 254 or not is_valid_email(email)) else "")
-        ctx = dict(kind=kind, pathway=name[:200], organism=organism[:200], pmids=f["pmids"][:4000],
-                   text=text, consent=consent, email=email[:254], errors=errors, email_error=email_error,
+        ctx = dict(kind=kind, pathway=name, organism=organism, pmids=f["pmids"],  # shown back whole, never cut
+                   text=text, consent=consent, email=email, errors=errors, email_error=email_error,
                    query=f["query"][:200])
         if errors or email_error:
             return ("form", 400, ctx, {})

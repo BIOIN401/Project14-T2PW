@@ -19,7 +19,7 @@
         hint="Digits only, separated by commas, spaces or new lines. Only open-access full text can be read; if a paper has none, upload its PDF instead.",
         error=r.errors.get("pmids")) }}
   {{ c.file_field("pdfs_" ~ r.n, "Paper files (optional)", accept="application/pdf,.pdf,text/plain,.txt,.md", multiple=True,
-        hint="PDF, or plain text (.txt or .md, UTF-8). Up to " ~ max_pdf_mb ~ " MB each; PDFs up to " ~ max_pdf_pages ~ " pages. Re-select your files if the form is shown again.",
+        hint="PDF, or plain text (.txt or .md, UTF-8). Up to " ~ max_pdf_mb ~ " MB each; PDFs up to " ~ max_pdf_pages ~ " pages; text files up to " ~ "{:,}".format(max_text_file_chars) ~ " characters. Re-select your files if the form is shown again.",
         error=r.errors.get("pdfs")) }}
 {% endmacro %}
 
@@ -31,7 +31,7 @@ get a private link to come back to, and can leave an email address to be told wh
 
 {% call c.card("Search", heading_level=2, raised=True) %}
 <form method="post" action="/search" role="search">
-  {{ c.textarea_field("q", "What do you need?", rows=2, attrs={"maxlength": 200000},
+  {{ c.textarea_field("q", "What do you need?", rows=2, attrs={},
         hint="A pathway (\"TCA cycle\", \"glycolysis in yeast\"), a PubMed ID, PMCID or DOI, or a passage pasted from a paper. Known pathways are shown straight from PathBank.") }}
   <div class="btn-row">{{ c.button("Search", type="submit") }}</div>
 </form>

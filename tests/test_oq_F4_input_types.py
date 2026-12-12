@@ -285,3 +285,79 @@ def test_job_page_text_names_an_unusable_input_and_inputs_line_lists_every_kind(
     assert "PMID 9" in text and "No reactions could be extracted" not in text
     item = dict(request=_req(texts=("t",), pmids=("1", "2"), pdf_paths=(Path("a.txt"),)))
     assert views._inputs_line(item) == "2 PubMed IDs, pasted text, 1 file"
+
+
+# -- review 1 fixes: nothing is cut silently, the file type comes from the whole name ---------------------------
+
+
+def test_over_long_paste_is_shown_back_whole_so_a_resubmit_cannot_lose_its_end(site):
+    big = "x" * (limits.MAX_TEXT_CHARS + 50) + " TAILMARK"
+    r = site.post(site.form(text_1=big))
+    assert r.status_code == 400 and "longer than the limit" in r.text and "TAILMARK" in r.text and site.jobs() == 0
+    ids = " ".join(str(10_000_000 + i) for i in range(260)) + " 300"  # > 2000 characters
+    r = site.post(site.form(pmids_1=ids))
+    assert r.status_code == 400 and "Too long" in r.text and "10000259 300" in r.text and site.jobs() == 0
+
+
+def test_search_box_is_not_length_capped_in_the_browser_and_shows_a_long_paste_back_whole(site):
+    assert 'maxlength="200000"' not in site.client.get("/").text
+    big = PARA * ((limits.MAX_TEXT_CHARS // len(PARA)) + 5) + "TAILMARK"
+    r = site.client.post("/search", data={"q": big})
+    assert "longer than the limit" in r.text and "TAILMARK" in r.text
+    r = site.client.post("/search/run", data={"kind": "text", "text": big, "name": "glycolysis", "pmids": "1" * 4100})
+    assert r.status_code == 400 and "TAILMARK" in r.text
+
+
+def test_text_file_with_a_long_name_is_still_a_text_file(site):
+    fname = "A_very_long_paper_title_" * 4 + "full_text.txt"
+    assert len(fname) > 80 and limits.sanitize_display_name(fname).endswith(".txt")
+    (req,) = site.requests(site.post(files=[("pdfs_1", (fname, b"Enolase makes PEP.", "text/plain"))]))
+    assert req.pdf_paths[0].suffix == ".txt"
+
+
+def test_paste_over_one_mebibyte_gets_the_length_message_not_a_generic_error(site):
+    r = site.post(site.form(text_1="y" * (3 * 2**19)))
+    assert r.status_code == 400 and "longer than the limit of 200,000 characters" in r.text
+    r = site.client.post("/search", data={"q": "y" * (3 * 2**19)})
+    assert "longer than the limit of 200,000 characters" in r.text
+
+
+def test_search_outage_does_not_blame_the_visitors_input():
+    res = dict(status="error", failure_kind="network", issue_codes=[br.CODE_NO_INPUT],
+               message="could not search for papers right now; please try again later")
+    text = views._failure_text(res, 3)
+    assert "Fix or remove" not in text and "temporary" in text and "3 attempts" in text
+
+
+def test_windows_line_breaks_become_one_line_break(site, tmp_path):
+    (req,) = site.requests(site.post(site.form(text_1="Results\r\nHexokinase acts.")))
+    assert req.texts == ("Results\nHexokinase acts.",)
+    f = tmp_path / "w.txt"
+    f.write_bytes(b"Results\r\nHexokinase acts.")
+    assert inputs.read_pdfs([f])[0].text == "Results\nHexokinase acts."
+
+
+def test_pmcid_refusal_points_to_the_search_box(site):
+    r = site.post(site.form(pmids_1="PMC123, 10.1000/xyz"))
+    assert r.status_code == 400 and "search box on the home page" in r.text
+    r = site.post(site.form(pmids_1=", ;"))  # separators only: refused, not run as a name-only search
+    assert r.status_code == 400 and "at least one PubMed ID" in r.text and site.jobs() == 0
+
+
+def test_text_file_is_capped_in_characters(site, monkeypatch):
+    monkeypatch.setattr(limits, "MAX_TEXT_FILE_CHARS", 100)
+    r = site.post(files=[("pdfs_1", ("big.txt", b"x" * 101, "text/plain"))])
+    assert r.status_code == 400 and "big.txt has 101 characters" in r.text and site.jobs() == 0
+    assert site.post(files=[("pdfs_1", ("ok.txt", b"x" * 100, "text/plain"))]).status_code == 303
+    assert limits.MAX_TEXT_FILE_CHARS == 100  # (monkeypatched above; the shipped value is asserted below)
+
+
+def test_shipped_text_file_cap_is_one_million_characters():
+    assert limits.MAX_TEXT_FILE_CHARS == 1_000_000 and limits.MAX_FORM_FIELD_BYTES > 4 * limits.MAX_TEXT_CHARS
+
+
+def test_result_page_without_an_organism_has_no_dangling_separator(site):
+    (req,) = site.requests(site.post(site.form(organism_1="")))
+    sid = site.client.post("/submit", data=site.form(organism_1="")).headers["location"]
+    page = site.client.get(sid + "/0").text
+    assert "&middot;" not in page and "· pathway name" not in page

@@ -174,7 +174,7 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
     if CODE_UNSUPPORTED in (res.get("issue_codes") or []):  # BR: refused before any run
         return ("This pathway was not run because the request cannot be used as given: "
                 f"{scrub(res.get('message')).rstrip('.')}.")
-    if CODE_NO_INPUT in (res.get("issue_codes") or []):  # F4: an input could not be read; say which
+    if CODE_NO_INPUT in (res.get("issue_codes") or []) and kind != KIND_NETWORK:  # F4 (an outage keeps the retry text below): an input could not be read; say which
         return ("Nothing was run because an input could not be used: "
                 f"{scrub(res.get('message')).rstrip('.')}. Fix or remove that input and submit again.")
     if kind == KIND_NO_REACTIONS:

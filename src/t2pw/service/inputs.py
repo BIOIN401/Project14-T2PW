@@ -300,7 +300,7 @@ def _read_text_file(path: Path, key: str, name: str) -> "PdfResult":
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("cp1252", errors="replace")
-    text = text.strip()
+    text = text.replace("\r\n", "\n").strip()  # a Windows file: a CR left in would double every line break downstream
     if not text:
         return PdfResult(key, EMPTY, method="text", message=f"{name} has no text in it")
     return PdfResult(key, OK, text, "text")

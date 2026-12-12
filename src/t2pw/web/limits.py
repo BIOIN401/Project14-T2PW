@@ -72,6 +72,13 @@ MAX_PDF_PAGES = 80
 #: One pasted-text field is a paper section or a whole paper (~60-100k characters).
 MAX_PMIDS = 20
 MAX_TEXT_CHARS = 200_000
+#: A .txt / .md upload is a whole paper, not a section: 5x the paste limit, still under the 1 MiB form-part
+#: size. A file has no page count to bound the OCR/LLM cost the way a PDF does (80 pages ~ 250k characters),
+#: so characters are the cap; 1,000,000 is ~15 long papers.
+MAX_TEXT_FILE_CHARS = 1_000_000
+#: One non-file form field (a paste) may be this many bytes before the form parser refuses the request.
+#: Far above 4 x MAX_TEXT_CHARS (UTF-8), so an over-long paste reaches the length check and is shown back whole.
+MAX_FORM_FIELD_BYTES = 8 * 2**20
 
 #: Wall-clock cap for the child process that counts a PDF's pages.
 PAGE_COUNT_TIMEOUT_S = 10
@@ -257,9 +264,22 @@ def is_text_name(name: str) -> bool:
     return (name or "").lower().endswith(TEXT_SUFFIXES)
 
 
+def check_text_file(raw: bytes, name: str = "This file") -> Optional[str]:
+    """The character cap for a text upload (decoded as the reader does: UTF-8, else Windows-1252)."""
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252", errors="replace")
+    n = len(text.replace("\r\n", "\n"))
+    if n > MAX_TEXT_FILE_CHARS:
+        return (f"{name} has {n:,} characters; the limit for a text file is {MAX_TEXT_FILE_CHARS:,}. "
+                "Upload only the relevant sections, or the paper as a PDF.")
+    return None
+
+
 def check_pdf_magic(head: bytes, name: str = "This file") -> Optional[str]:
     if not head.startswith(_MAGIC):
-        return f"{name} is not a PDF file."
+        return f"{name} is not a PDF file. Upload a PDF, or a plain text file ending in .txt or .md."
     return None
 
 
@@ -326,7 +346,11 @@ def sanitize_display_name(name: str, limit: int = 80) -> str:
     """Last path component of a client file name, reduced to ``[\\w .()-]``."""
     base = re.split(r"[\\/]", name or "")[-1]
     base = re.sub(r"[^\w .()\-]", "_", base, flags=re.ASCII).strip(" .")
-    return base[:limit] or "upload.pdf"
+    if len(base) > limit:  # cut the stem, keep the extension: the file type is decided from it
+        ext = os.path.splitext(base)[1]
+        ext = ext if len(ext) <= 6 else ""
+        base = base[:limit - len(ext)] + ext
+    return base or "upload.pdf"
 
 
 def save_upload(stream: BinaryIO, upload_dir: Path | str, *, display_name: str = "",
@@ -371,7 +395,10 @@ def save_upload(stream: BinaryIO, upload_dir: Path | str, *, display_name: str =
                 out.write(chunk)
         if size == 0:
             raise UploadRejected(f"{name} is empty.")
-        if not text:
+        if text:
+            if msg := check_text_file(dest.read_bytes(), name):
+                raise UploadRejected(msg)
+        else:
             if len(head) < len(_MAGIC):
                 raise UploadRejected(check_pdf_magic(head, name))
             if msg := check_pdf_pages(dest, name):

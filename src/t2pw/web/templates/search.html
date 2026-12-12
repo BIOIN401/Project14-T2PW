@@ -47,7 +47,7 @@ or build the pathway from the literature instead.</p>
 <p>PathBank draws this pathway for other organisms:</p>
 {{ hit_list(other_choices) }}
 {% endif %}
-{% if organism_unknown %}<p class="muted">&ldquo;{{ organism_unknown }}&rdquo; is not in the organism list; choose one below.</p>{% endif %}
+{% if organism_unknown %}<p class="muted">&ldquo;{{ organism_unknown }}&rdquo; is not in the organism list; choose one below, or leave the organism empty.</p>{% endif %}
 {% if problems %}
 {% call c.alert("error", title="Check this before running") %}
 <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
