@@ -63,10 +63,10 @@ def _one(inferred):
 
 
 def test_a_caption_says_when_the_place_is_inferred():
-    assert [t for _, _, t in _captions(diagram.render_svg(_drawing(_one(True)), style="auto"))] == ["Type III cells (inferred)"]
-    assert [t for _, _, t in _captions(diagram.render_svg(_drawing(_one(False)), style="auto"))] == ["Type III cells"]
+    assert [t for _, _, t in _captions(diagram.render_svg(_drawing(_one(True)), style="cell"))] == ["Type III cells (inferred)"]
+    assert [t for _, _, t in _captions(diagram.render_svg(_drawing(_one(False)), style="cell"))] == ["Type III cells"]
 
 
 def test_a_caption_with_no_room_for_three_letters_is_left_out():
-    # one transporter in a narrow canvas (332 px): "(inferred)" takes the room, the letters do not fit, so nothing is drawn (the tooltip still says the place)
+    # one transporter in a narrow canvas (332 px): "(inferred)" takes the room, the letters do not fit, so nothing is drawn (the transporter's hover text still has the whole place)
     assert _captions(diagram.render_svg(_drawing(_one(True)), style="bands")) == []

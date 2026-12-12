@@ -1176,6 +1176,7 @@ def layout(m, style, tiers=1, order="flow"):
                     pn.chip_up = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated
                     pb = [x.get("place_basis") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                     pn.chip_sfx = " (inferred)" if pb and pb[0] not in ("", "stated") else ""  # the place is not a statement of the paper
+                    pn.full += "\nplace: " + pn.chip_up + pn.chip_sfx  # the caption beside the box may be cut to the room there is: the hover has the whole place
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 pn.noid = bool(e.get("no_database_id"))  # F2: a transporter without an id wears the "!" mark as a pill too
@@ -2600,7 +2601,7 @@ def caption_boxes(nodes):
         cross = getattr(n, "cross", "")
         if cross:
             cw = tw(cross, True) / 2 + 3
-            out.append((n.x - cw, py - 1, n.x + cw, py + 11))
+            out.append((n.x - cw + cdx, py - 1, n.x + cw + cdx, py + 11))
     return out
 
 
@@ -2625,21 +2626,26 @@ def place_captions(nodes, edges, W):
     placed = []
     for n in nodes:
         texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
-        if getattr(n, "kind", "") != "junction" or not texts:
+        cross = getattr(n, "cross", "")  # the spine crossing caption ("a -> b") belongs to the stack and moves with it
+        if getattr(n, "kind", "") != "junction" or not (texts or cross):
             continue
-        sw, sh = max(tw(t, True) + 10 for t in texts), 15 * len(texts) - 1
         x0, y0 = n.x - n.w / 2, n.y + n.h / 2 + 1
+        parts = [(0.0, 15.0 * i, tw(t, True) + 10, 14.0) for i, t in enumerate(texts)]  # (x offset from x0, y offset from y0, w, h)
+        if cross:
+            cw = tw(cross, True) / 2 + 3
+            parts.append((n.w / 2 - cw, 15.0 * len(texts) - 1, 2 * cw, 12.0))
+        sw, sh = max(q[0] + q[2] for q in parts), max(q[1] + q[3] for q in parts)
         boxes = [o.rect() for o in nodes if o is not n]
 
-        def rect(dx, dy):
-            return (x0 + dx, y0 + dy, x0 + dx + sw, y0 + dy + sh)
+        def rects(dx, dy):
+            return [(x0 + dx + q[0], y0 + dy + q[1], x0 + dx + q[0] + q[2], y0 + dy + q[1] + q[3]) for q in parts]
 
         def score(dx, dy):
-            r = rect(dx, dy)
-            off = 1000.0 if r[0] < 0 or r[2] > W or r[1] < 0 else 0.0
-            return (ov(r, hz) + ov(r, boxes) + ov(r, placed)) * 10 + off + 0.01 * (abs(dx) + abs(dy))
+            rs = rects(dx, dy)
+            off = 1000.0 if any(r[0] < 0 or r[2] > W or r[1] < 0 for r in rs) else 0.0
+            return sum(ov(r, hz) + ov(r, boxes) + ov(r, placed) for r in rs) * 10 + off + 0.01 * (abs(dx) + abs(dy))
         best = (score(0, 0), 0, 0)
-        if ov(rect(0, 0), hz + boxes + placed) > 0:
+        if any(ov(r, hz + boxes + placed) > 0 for r in rects(0, 0)):
             for dx in (0, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
                 for dy in (0, 16, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
                     sc = score(dx, dy)
@@ -2647,7 +2653,7 @@ def place_captions(nodes, edges, W):
                         best = (sc, dx, dy)
         if (best[1], best[2]) != (0, 0):
             n.capo = (best[1], best[2])
-        placed.append(rect(*getattr(n, "capo", (0, 0))))
+        placed.extend(rects(*getattr(n, "capo", (0, 0))))
 
 
 def iface_label_x(r, nodes):
@@ -3131,7 +3137,7 @@ def draw_view(m, lay, vcls):
     out.append('<g class="edges">')
     placed_tags = []
     # OQ-76: the place caption beside a transporter's box takes the free room to the next box or the canvas edge: shortened to fit (the "(inferred)"
-    # stays), left out when that leaves fewer than three letters. The tooltip carries the whole place.
+    # stays), left out when that leaves fewer than three letters. The transporter's hover text carries the whole place.
     for n in nodes:
         n.chip_txt = ""
         if getattr(n, "chip_up", None):
@@ -3362,7 +3368,7 @@ def node_svg(n, style, m=None):
                 py += 15
         cross = getattr(n, "cross", "")
         if cross:
-            s += f'<text class="xcap" x="{x:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
+            s += f'<text class="xcap" x="{x + cdx:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
         return s + "</g>"
     pvt = {"inferred": "inferred: the paper does not state it", "default": "default: the paper does not state it",
            "db": "from a database: the paper does not state it"}.get(n.prov, "") if n.prov else ""

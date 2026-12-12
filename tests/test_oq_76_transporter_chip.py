@@ -25,8 +25,9 @@ def _chips(svg):
 def test_a_transporter_in_the_not_stated_band_names_its_stated_place():
     svg = diagram.render_svg(_drawing(_p("ts")), style="bands")
     assert "location not stated" in svg  # the scene: the transport's ends are not stated
-    assert any(c.startswith("Type III ce") for c in _chips(svg))  # cut to the free room of this 332 px canvas (review 1 S2); the tooltip has it whole
-    assert "Type III cells" in _chips(diagram.render_svg(_drawing(_p("ts")), style="auto"))
+    assert any(c.startswith("Type III ce") for c in _chips(svg))  # cut to the free room of this 332 px canvas (review 1 S2); the transporter's hover text has it whole
+    assert "Type III cells" in _chips(diagram.render_svg(_drawing(_p("ts")), style="cell"))
+    assert "\nplace: Type III cells" in svg  # the hover text of the transporter has the whole place, whatever the caption was cut to
 
 
 def test_the_dark_membrane_colours_do_not_need_a_dg_below_the_root():
