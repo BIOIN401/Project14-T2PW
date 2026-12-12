@@ -21,7 +21,7 @@ if len(sys.argv) > 4:
 from t2pw.vision.checks import source_count as F2  # noqa: E402
 
 _orig = F2._node_name
-F2._node_name = lambda title: _orig(title.split("\n")[0])
+F2._node_name = lambda title, *a: _orig(title.split("\n")[0], *a)
 
 folder, runs_file, out = Path(sys.argv[1]), sys.argv[2], Path(sys.argv[3])
 res = F2.run_folder(folder, {}, F2._read_runs_file(runs_file), None, F2.STYLES)
