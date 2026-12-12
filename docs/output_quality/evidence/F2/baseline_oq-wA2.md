@@ -1,16 +1,16 @@
-# Source and id count: baseline_oq-wA2
+# Source and id count: oq-wA2
 
 Read-only count over the finished outputs (payload, SBML, drawing). A2 pass: False. A3 pass: False (drawing False, SBML False).
 
-| pathway | elements | unsourced | (if short quotes counted) | not in payload | no UniProt | no ChEBI | other no id | no-id flagged in drawing | no-id flagged in SBML | tier mix |
-|---|---|---|---|---|---|---|---|---|---|---|
-| artemisinin | 41 | 9 | 9 | 2 | 2 | 4 | 0 | unflagged 6 | unflagged 6 | t1 16, t2 10, t3 6, t6 9 |
-| biotin | 35 | 7 | 6 | 0 | 2 | 1 | 0 | unflagged 3 | unflagged 3 | t1 23, t2 5, t6 7 |
-| irinotecan | 45 | 7 | 5 | 1 | 0 | 1 | 0 | unflagged 1 | unflagged 1 | t1 26, t2 12, t6 7 |
-| urea_cycle | 96 | 11 | 11 | 5 | 2 | 11 | 0 | unflagged 13 | unflagged 13 | t1 56, t2 24, t3 5, t6 11 |
-| **total** | 217 | 34 | 31 | 8 | 6 | 17 | 0 | flagged 0, unflagged 23, not drawn 0 | flagged 0, unflagged 23, not in SBML 0 | t1 121, t2 51, t3 11, t6 34 |
+| pathway | elements | unsourced | (if short quotes counted) | not in payload | no UniProt | no ChEBI | other no id | no-id flagged in drawing | no-id flagged in SBML | tier mix | not verified | not_stated |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| artemisinin | 41 | 10 | 10 | 2 | 2 | 4 | 0 | unflagged 6 | unflagged 6 | t1 16, t2 9, t3 6, t6 10 | 0 | 0 |
+| biotin | 35 | 7 | 6 | 0 | 2 | 1 | 0 | unflagged 3 | unflagged 3 | t1 23, t2 5, t6 7 | 0 | 0 |
+| irinotecan | 45 | 7 | 5 | 1 | 0 | 1 | 0 | unflagged 1 | unflagged 1 | t1 26, t2 12, t6 7 | 0 | 0 |
+| urea_cycle | 96 | 12 | 12 | 5 | 2 | 11 | 0 | unflagged 13 | unflagged 13 | t1 56, t2 23, t3 5, t6 12 | 0 | 0 |
+| **total** | 217 | 36 | 33 | 8 | 6 | 17 | 0 | flagged 0, unflagged 23, not drawn 0 | flagged 0, unflagged 23, not in SBML 0 | t1 121, t2 49, t3 11, t6 36 | 0 | 0 |
 
-Info: elements sourced only by an id the pipeline marks unverified: 5; molecules whose ChEBI/UniProt id is unverified: 4; Rhea records in the payload: 18, written in the SBML: 0; ChEBI/UniProt ids of species in the SBML: 69, written there: 69.
+Info: elements sourced only by an id the pipeline marks unverified: 3; molecules whose ChEBI/UniProt id is unverified: 4; Rhea records in the payload: 18, written in the SBML: 0; ChEBI/UniProt ids of species in the SBML: 69, written there: 69.
 
 Tier 6 = nothing found (unsourced). Tier 1 = quote of the user's text, 2 = local PathBank data, 3 = online curated (UniProt API, Rhea), 4 = other paper, 5 = named rule.
 
@@ -20,11 +20,11 @@ paper text: user's text 01_source_text.txt; PMID 40274872
 
 | kind | total | sourced | unsourced | by tier |
 |---|---|---|---|---|
-| species | 23 | 21 | 2 | t1 5, t2 10, t3 6, t6 2 |
+| species | 23 | 20 | 3 | t1 5, t2 9, t3 6, t6 3 |
 | reaction | 12 | 7 | 5 | t1 7, t6 5 |
 | compartment | 6 | 4 | 2 | t1 4, t6 2 |
 
-Unsourced (9):
+Unsourced (10):
 
 - compartment `cell line`: not in payload (seen in sbml:c_cell_line)
 - compartment `unspecified location`: not in payload (seen in sbml:c_unspecified_location)
@@ -33,6 +33,7 @@ Unsourced (9):
 - reaction `ADH1 reaction`: no database id, no verified quote
 - reaction `AO oxidation to AA`: no database id, no verified quote
 - reaction `FPP synthase reaction`: no database id, no verified quote
+- species `dimethylallyl pyrophosphate`: no database id, no verified quote
 - species `AaDHAADH(P26L)`: no database id, no verified quote
 - species `AaDHAADH`: no database id, no verified quote
 
@@ -106,11 +107,11 @@ paper text: user's text 01_source_text.txt; PMID 42272250
 
 | kind | total | sourced | unsourced | by tier |
 |---|---|---|---|---|
-| species | 57 | 57 | 0 | t1 32, t2 24, t3 1 |
+| species | 57 | 56 | 1 | t1 32, t2 23, t3 1, t6 1 |
 | reaction | 27 | 26 | 1 | t1 22, t3 4, t6 1 |
 | compartment | 12 | 2 | 10 | t1 2, t6 10 |
 
-Unsourced (11):
+Unsourced (12):
 
 - compartment `hepatocyte`: no database id, no verified quote
 - compartment `hepatic stellate cell`: no database id, no verified quote
@@ -123,6 +124,7 @@ Unsourced (11):
 - compartment `mitochondrial matrix (hepatic stellate cell)`: not in payload (seen in sbml:c_mitochondrial_matrix_hepatic_stellate_ce)
 - compartment `mitochondrial matrix (hepatocyte)`: not in payload (seen in sbml:c_mitochondrial_matrix_hepatocyte)
 - reaction `eNOS reaction (hepatocyte cytosol)`: no database id, no verified quote
+- species `Pi`: no database id, no verified quote
 
 No UniProt: glutamine synthetase, soluble guanylate cyclase
 
