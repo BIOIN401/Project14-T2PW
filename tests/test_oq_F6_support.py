@@ -66,6 +66,7 @@ def test_a_view_with_supported_steps_is_not_affected(name):
 
 def test_a_content_error_of_the_required_field_gate_refuses_and_a_pwml_only_one_does_not(monkeypatch):
     big = _big(SUPPORTED[0])
+    monkeypatch.setattr(G, "_KEPT", {})  # the kept payload is memoised by view hash; the second call must run the gate again
     real = G.validate_required_pwml_contract if hasattr(G, "validate_required_pwml_contract") else None
     from t2pw.pwml import ir
 
@@ -74,6 +75,7 @@ def test_a_content_error_of_the_required_field_gate_refuses_and_a_pwml_only_one_
 
     monkeypatch.setattr(ir, "validate_required_pwml_contract", gate("protein_missing_external_identity"))  # PathWhiz identifier: PWML only
     assert G.generate(big, DEFAULT, "sbml", offline=True)
+    G._KEPT.clear()
     monkeypatch.setattr(ir, "validate_required_pwml_contract", gate("reaction_missing_left_participants"))  # a step with an empty side: content
     with pytest.raises(G.GenerateError) as e:
         G.generate(big, DEFAULT, "sbml", offline=True)

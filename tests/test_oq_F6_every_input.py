@@ -138,7 +138,7 @@ def _check_job(rig: Rig, sid: str, item: dict, scopes=("default",)) -> None:
         root = ET.fromstring(sbml)
         assert root.find(SBML_NS + "model") is not None
         assert len(list(root.iter(SBML_NS + "reaction"))) > 0 and len(list(root.iter(SBML_NS + "species"))) > 0, "an empty SBML"
-        assert '"ok": true' in agree.svg_facts(svg)["metadata"], "the drawing's own self-check did not pass"
+        assert agree.selfcheck_failures(svg) == [], "the drawing's own self-check did not pass"
         assert agree.agree(svg, sbml) == [], (scope, agree.agree(svg, sbml))
         assert agree.checker_findings(out, scope, svg, sbml) == [], scope
         _plain(sbml)

@@ -171,7 +171,7 @@ def test_refused_export_gives_a_message_and_no_file(site, monkeypatch):
     monkeypatch.setattr(serve, "run_generate", refuse)
     sid = site.job()
     v = site.client.get("/job/%s/0/view" % sid)
-    assert v.status_code == 200 and "refused this view" in v.text and "no reaction survives" in v.text
+    assert v.status_code == 200 and "No file was made for this view" in v.text and "no reaction survives" in v.text
     assert "/download/" not in v.text and "figure__img" not in v.text, "no file and no diagram offered"
     assert "[server path]" in v.text and "secret" not in v.text, "server paths are scrubbed"
     d = site.client.get("/job/%s/0/download/pwml" % sid)
@@ -356,6 +356,7 @@ def test_run_generate_failure_modes(tmp_path, monkeypatch):
 
 def test_concurrent_requests_run_one_child_at_a_time(tmp_path, monkeypatch):
     tracker, calls = {"now": 0, "max": 0}, []
+    monkeypatch.setattr(serve, "MAX_WAITERS", 10)  # F6 (S1): the bound on waiting requests is a separate test; this one is about the child
     monkeypatch.setattr(serve.subprocess, "run", _fake_child(calls, delay=0.05, tracker=tracker))
     errs = []
 
