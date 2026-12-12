@@ -407,7 +407,7 @@ def _node_name(title: str, classes: Tuple[str, ...] = ()) -> Tuple[str, str]:
     t = title.strip()
     first = t.split("\n", 1)[0].strip()
     m = re.search(r"\[([^\]]*)\]\s*$", t) or re.search(r"\[([^\]]*)\]\s*$", first)
-    kind = m.group(1).strip() if m else ""  # ponytail: no node-class fallback: a title without [kind] gave "" before and the element set must stay the same
+    kind = m.group(1).strip() if m else ""  # ponytail: no node-class fallback; the node's data-ent gives the type
     first = re.sub(r"\s*\[[^\]]*\]\s*$", "", first)
     return FOLD_NOTE.split(first)[0].strip(), kind
 
@@ -468,7 +468,7 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         if where not in e["seen_in"]:
             e["seen_in"].append(where)
         if flagged is not None:
-            e["flags"][where] = flagged
+            e["flags"][where] = e["flags"].get(where, True) and flagged  # a name drawn twice is flagged only if every node is
 
     def species_for(name: str, kind_hint: Optional[str]):
         hit = pi.find(pi.molecules, name, SBML_KIND.get(kind_hint or ""))
@@ -507,12 +507,13 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
 
     def drawn_name(n: dict) -> str:
         """The payload name a drawn node stands for. Not by the wording of the notes after it: the whole first line is looked up first, then
-        the line cut at each " (" from the right, then without a trailing [kind]; only if no row matches the fold notes are stripped."""
-        for base in (n["raw"], n["bare"]):
-            cands = [base] + [base[:m.start()].rstrip() for m in reversed(list(re.finditer(r" \(", base)))]
-            for c in cands:
-                if c and (pi.find(pi.molecules, c) or pi.find(pi.compartments, c)):
-                    return c
+        the line without a trailing [kind]; only then each cut at " (" from the right (a name that ends in its own "(...)" must win over
+        a shorter name of another row: "Kdo-lipid A (LpxL product)" is not "Kdo-lipid A"); if no row matches the fold notes are stripped.
+        ponytail: a name not in the payload whose text before " (" is a known name counts as that name ("NAD (form x)" -> NAD)."""
+        cuts = [b[:m.start()].rstrip() for b in (n["raw"], n["bare"]) for m in reversed(list(re.finditer(r" \(", b)))]
+        for c in [n["raw"], n["bare"]] + cuts:
+            if c and (pi.find(pi.molecules, c) or pi.find(pi.compartments, c)):
+                return c
         return n["name"]
 
     # ---- SBML

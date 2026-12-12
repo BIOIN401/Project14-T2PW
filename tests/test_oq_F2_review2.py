@@ -90,3 +90,23 @@ def test_a_drawing_with_no_node_is_missing(tmp_path):
     ps = S.run_folder(run, {}, {}, None, ("auto",))
     assert ps["toy"]["missing"] == ["unreadable auto.svg"]
     assert S.summarise(ps, "r")["criteria"]["A3"]["pass"] is False
+
+
+def test_a_name_ending_in_its_own_parenthesis_is_not_cut_to_a_shorter_name():
+    # review 3: "Kdo-lipid A (LpxL product) [Compound]" went to the row "Kdo-lipid A"; the second molecule has no id and its node no mark
+    payload = {"entities": {"compounds": [{"name": "Kdo-lipid A", "chebi_id": "58603"}, {"name": "Kdo-lipid A (LpxL product)"}]},
+               "processes": {"reactions": [], "transports": []}}
+    svg = _svg(("compound", "compound:c1", "Kdo-lipid A [Compound]"), ("compound", "compound:c2", "Kdo-lipid A (LpxL product) [Compound]"))
+    p = S.count_pathway("toy", payload, None, {"auto": svg}, None, {})
+    assert _species(p) == ["Kdo-lipid A", "Kdo-lipid A (LpxL product)"]
+    second = next(e for e in p["elements"] if e["name"] == "Kdo-lipid A (LpxL product)")
+    assert second["flagged_drawing"] is False and p["no_id_flagged_drawing"] == {"unflagged": 1}   # drawn, no mark: A3 must fail
+    assert S.summarise({"toy": p}, "toy")["criteria"]["A3"]["pass_drawing"] is False
+
+
+def test_a_name_drawn_twice_is_flagged_only_if_every_node_is():
+    payload = {"entities": {"compounds": [{"name": "alpha"}]}, "processes": {"reactions": [], "transports": []}}
+    for order in ((" noid", ""), ("", " noid")):
+        svg = _svg(("compound" + order[0], "compound:c1", "alpha [compound]"), ("compound" + order[1], "compound:c1", "alpha [compound]"))
+        p = S.count_pathway("toy", payload, None, {"auto": svg}, None, {})
+        assert p["no_id_flagged_drawing"] == {"unflagged": 1}, order
