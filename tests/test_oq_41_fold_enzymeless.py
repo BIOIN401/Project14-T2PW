@@ -250,3 +250,19 @@ def test_one_sentence_that_states_two_routes_does_not_fold(q):
     p = pair(q, q)
     R.consolidate_reactions(p, ctx())
     assert len(names(p)) == 2, q
+
+
+# -- round 11 (review 7 delta): any quote of the enzyme-less step that states another, an additional or an unnamed agent or route keeps both steps ------------
+SECOND_QUOTE_OTHER_AGENT = ["M4 is also formed by other enzymes", "M4 is also formed by a non-CYP route", "M4 is also formed by an additional enzyme", "M4 is also formed by a further oxidase",
+                            "M4 is also formed by another P450", "M4 is also formed by an alternative pathway", "M4 is also formed by other pathways", "M4 is also formed by a non-enzymatic route",
+                            "M4 can also arise by other routes"]
+
+
+@pytest.mark.parametrize("q", SECOND_QUOTE_OTHER_AGENT)
+@pytest.mark.parametrize("how", ["evidence_list", "evidence_quotes_field", "second_copy"])
+def test_a_second_quote_that_states_another_additional_or_unnamed_agent_or_route_keeps_both_steps(q, how):
+    rows = {"evidence_list": [_e(), _v([SENT, q])], "evidence_quotes_field": [_e(), _v(SENT, evidence_quotes=[{"reaction": "x", "quote": q}])],
+            "second_copy": [_e(), _v(SENT), _v(q, "M4 from irinotecan")]}[how]
+    p = payload(rows)
+    R.consolidate_reactions(p, ctx())
+    assert [r for r in p["processes"]["reactions"] if not r.get("enzymes")], names(p)

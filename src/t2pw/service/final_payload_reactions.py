@@ -1296,8 +1296,11 @@ _SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?cat
                              r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
                              r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s\w*\s?(?:enzyme|p450|oxidase|kinase|reductase|transferase|hydrolase)"
                              r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
-# Read only on the sentence both steps share, not on a whole caption (a figure caption of PMC12444477 says "other enzymes in the pathway" and its fold is right).
-_OTHER_ENZYMES = re.compile(r"\bother\s(?:\w+\s)?(?:enzymes?|p450s?|oxidases?|kinases?|reductases?|transferases?|hydrolases?)\b")
+# Another, an additional or an unnamed agent or route ("also formed by other enzymes", "by a non-CYP route", "by an alternative pathway"). Read on the shared
+# sentence and on every quote of the enzyme-less step up to 600 characters, NOT on a whole caption (a figure caption of PMC12444477 says "other enzymes in the
+# pathway" and its fold is right).
+_OTHER_AGENT = re.compile(r"\b(?:other|alternative|additional|further|another|different|second)\s(?:\w+\s)?(?:enzymes?|p450s?|oxidases?|kinases?|reductases?|transferases?|hydrolases?"
+                          r"|routes?|pathways?|mechanisms?|processes|agents?|catalysts?)\b|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
 
 
 class _V:
@@ -1583,7 +1586,7 @@ class _Consol:
             sent = self.shared_sentences(v, e)
             if not sent:
                 keep(v, cands, "enzymeless_step_other_sentence", "the two steps do not rest on the same sentence of the paper")
-            elif (_SEPARATE_ROUTE.search(" ".join(sent + self.own_texts(v))) or _OTHER_ENZYMES.search(" ".join(sent))
+            elif (_SEPARATE_ROUTE.search(" ".join(sent + self.own_texts(v))) or _OTHER_AGENT.search(" ".join(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600]))
                   or self.other_enzyme_named(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600], e)):
                 keep(v, cands, "enzymeless_step_may_be_another_route", "its words say it is not the enzyme's route (uncatalysed, spontaneous, unknown or another enzyme, ...)")
             elif self.cofactors_differ(v, e):
