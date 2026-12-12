@@ -1294,15 +1294,17 @@ class _Places:
 # unidentified enzyme, another or a second enzyme, "not ... by".
 # An enzyme word: enzyme, isoform, isozyme, isoenzyme, P450, or any word ending in -ase (dehydrogenase, esterase, synthase) except the ordinary ones that do.
 _ASE_ORDINARY = ("increase", "decrease", "release", "disease", "database", "purchase", "showcase", "staircase", "suitcase", "paraphrase", "decease", "grease", "crease", "cease", "please", "lease")
-_ENZ = r"(?:enzymes?|isoforms?|iso\s?zymes?|iso\s?enzymes?|p450s?|(?!(?:" + "|".join(_ASE_ORDINARY) + r")s?\b)[a-z]{3,}ases?)\b"
+_ENZ = r"(?:enzymes?|isoforms?|iso\s?zymes?|iso\s?enzymes?|p450s?|lyases?|(?!(?:" + "|".join(_ASE_ORDINARY) + r")s?\b)[a-z]{3,}ases?)\b"
 _SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|conversion)|\bchemically\b|abiotic|photoly|\bby\sheat\b|acid\shydrolys"
                              r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
-                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s(?:\w+\s){0,3}" + _ENZ
+                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative)\s(?:\w+\s){0,3}" + _ENZ
+                             + r"|(?:\ban?|\bany|\bone)\s(?:further|additional)\s(?:\w+\s)?" + _ENZ + r"|\b(?:further|additional)\s" + _ENZ
                              + r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
 # Another, an additional or an unnamed agent or route ("also formed by other enzymes", "by a non-CYP route", "by an alternative pathway"). Read on the shared
 # sentence and on every quote of the enzyme-less step up to 600 characters, NOT on a whole caption (a figure caption of PMC12444477 says "other enzymes in the
 # pathway" and its fold is right).
-_OTHER_AGENT = re.compile(r"\b(?:other|alternative|additional|further|another|different|second)\s(?:\w+\s){0,3}(?:" + _ENZ + r"|routes?\b|pathways?\b|mechanisms?\b|processes\b|agents?\b|catalysts?\b)|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
+_NOUN = r"routes?\b|pathways?\b|mechanisms?\b|processes\b|agents?\b|catalysts?\b"
+_OTHER_AGENT = re.compile(r"\b(?:other|alternative|another|different|second)\s(?:\w+\s){0,3}(?:" + _ENZ + r"|" + _NOUN + r")|(?:\ban?|\bany|\bone)\s(?:further|additional)\s(?:\w+\s)?(?:" + _ENZ + r"|" + _NOUN + r")|\b(?:further|additional)\s(?:" + _ENZ + r"|" + _NOUN + r")|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
 
 
 class _V:
@@ -1588,7 +1590,7 @@ class _Consol:
             sent = self.shared_sentences(v, e)
             if not sent:
                 keep(v, cands, "enzymeless_step_other_sentence", "the two steps do not rest on the same sentence of the paper")
-            elif (_SEPARATE_ROUTE.search(" ".join(sent + self.own_texts(v))) or _OTHER_AGENT.search(" ".join(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600]))
+            elif (_SEPARATE_ROUTE.search(" | ".join(sent + self.own_texts(v))) or _OTHER_AGENT.search(" | ".join(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600]))
                   or self.other_enzyme_named(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600], e)):
                 keep(v, cands, "enzymeless_step_may_be_another_route", "its words say it is not the enzyme's route (uncatalysed, spontaneous, unknown or another enzyme, ...)")
             elif self.cofactors_differ(v, e):

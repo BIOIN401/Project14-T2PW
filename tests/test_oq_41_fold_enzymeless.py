@@ -294,3 +294,26 @@ def test_an_ordinary_word_ending_in_ase_does_not_keep_the_steps_apart(q):
     p = pair(q, q)
     R.consolidate_reactions(p, ctx())
     assert len(names(p)) == 1, q
+
+
+# -- OQ-41b last three (review e1d76cca) -----------------------------------------------------------------------------------------------------------------
+def test_a_hit_does_not_run_from_one_text_into_the_next():
+    """The shared sentence ends in "another"; the name of the enzyme-less step starts with "enzyme": joined by a space they read "another enzyme" and blocked a true fold."""
+    s = "M4 is formed from irinotecan and another"
+    p = payload([rx("CYP3A4-mediated conversion of irinotecan to M4", ["M4"], s, [enz("CYP3A4", s)]), rx("enzyme mediated formation of M4 from irinotecan", ["M4"], s)])
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 1
+
+
+def test_further_as_an_adverb_does_not_block_a_true_fold():
+    s = "M4 is further converted by CYP3A4 monooxygenase from irinotecan"
+    p = pair(s, s)
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 1
+
+
+@pytest.mark.parametrize("q", ["M4 is also formed by another lyase", "M4 is also formed by other lyases", "M4 is also formed by a further lyase"])
+def test_another_lyase_keeps_the_steps_apart(q):
+    p = pair(q, q)
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2, q
