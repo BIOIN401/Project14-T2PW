@@ -858,7 +858,7 @@ class _Exporter:
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "bidirectional", "both"):
+                if v in (True, "reversible", "<->", "<>", "<=>", "bidirectional", "both"):
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
