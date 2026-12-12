@@ -190,6 +190,8 @@
 .dg .n.dbadd.compound rect{fill:var(--db-fill)}
 .dg .mark circle{fill:var(--db-fill);stroke:var(--db-line);stroke-width:1.3}
 .dg .mark text{font-size:9px;font-weight:700;fill:var(--db-line);pointer-events:none}
+.dg .mark.noid circle{fill:var(--canvas);stroke:var(--muted)}
+.dg .mark.noid text{fill:var(--muted)}
 .dg .e.dbadd{stroke:var(--db-line);stroke-dasharray:4 3}
 .dg .e.prov-inferred,.dg .e.prov-default,.dg .e.prov-db{stroke:var(--db-line);stroke-dasharray:4 3}
 .dg .e.alt{stroke-dasharray:4 3}

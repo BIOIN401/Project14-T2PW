@@ -704,7 +704,7 @@ class _Exporter:
             paras.append("Added from the database record %s (not stated by the paper): %s." % (da["accession"], da.get("chebi_name") or e.name))
             extra.append(El("t2pw:dbAdded", {"label": "db", "source": da.get("source"), "accession": da["accession"], "chebiId": da.get("chebi_id"),
                                              "chebiName": da.get("chebi_name")}))
-        if o is not None and "no_database_id" in o.flags:  # OQ-20: kept without an identifier; none is written for it
+        if (o is not None and "no_database_id" in o.flags) or e.kind == "undeclared":  # OQ-20: kept without an identifier; none is written for it (OQ-F5: an undeclared name has no row, so no id either)
             extra.append(El("t2pw:noDatabaseId", text="the paper names it and no database record identifies it"))
         for fld in ("gene_name", "synonyms"):
             v = _val(getattr(o, fld, None)) if o is not None else None

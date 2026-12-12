@@ -239,9 +239,19 @@ def _single_proteins(p: Dict[str, Any]) -> None:
 
 def _mark_no_database_id(p: Dict[str, Any]) -> None:
     """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier and every nucleic acid that carries no
-    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it."""
+    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it. OQ-F5: also every
+    compound with no well-formed ChEBI id (``chebi_id`` or ``mapped_ids.chebi``, read the way the SBML reads it). One field, one
+    place: the drawing (a mark and a legend line) and the SBML (``t2pw:noDatabaseId``) both read it. Output-only, like the rest of
+    ``_kept``: the PWML export never sees it."""
+    from t2pw.clean_model.export.sbml import IDTYPES
     from t2pw.pipeline.entity_identity import has_protein_external_identity
     ents = p.get("entities") or {}
+    for r in ents.get("compounds") or []:
+        if isinstance(r, dict):
+            mi = r.get("mapped_ids") if isinstance(r.get("mapped_ids"), dict) else {}
+            ok = (IDTYPES["chebi"][1](str(v)) for v in (r.get("chebi_id"), mi.get("chebi")) if v not in (None, "", 0, "0"))
+            if not any(c and c != "CHEBI:0" for c in ok):
+                r["no_database_id"] = True
     for r in ents.get("proteins") or []:
         if isinstance(r, dict) and not has_protein_external_identity(r):
             r["no_database_id"] = True
