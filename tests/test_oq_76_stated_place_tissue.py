@@ -61,3 +61,12 @@ def test_a_stated_entity_that_is_neither_a_species_nor_an_unused_entity_is_an_er
     assert O.stated_place_kept(p, t) == []  # U is no step's: it is listed under unusedEntities
     f = O.stated_place_kept(p, _strip(t, "unusedEntities"))
     assert [x["check"] for x in f] == ["invariants:stated_place_kept"] and "no species and no unused entity" in f[0]["detail"] and "'U'" in f[0]["detail"]
+
+
+def test_an_unused_entity_written_in_another_place_than_the_paper_states_is_an_error():
+    import re
+    p = _p(unused=True)
+    t = _text(p)
+    assert re.search(r'<[^>]*entity[^>]*name="U"[^>]*unusedIn="[^"]*"', t)
+    f = O.stated_place_kept(p, re.sub(r'(<[^>]*entity[^>]*name="U"[^>]*unusedIn=")[^"]*"', r'\1nucleus"', t))
+    assert [x["check"] for x in f] == ["invariants:stated_place_kept"] and "'nucleus'" in f[0]["detail"] and "'U'" in f[0]["detail"]

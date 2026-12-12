@@ -1174,6 +1174,8 @@ def layout(m, style, tiers=1, order="flow"):
                     # it below, inside the node; here it takes no room, so no layout moves: the same pathway's crossings went 1 -> 3 with a 14 px chip,
                     # and above the box it ran into the band's name)
                     pn.chip_up = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated
+                    pb = [x.get("place_basis") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
+                    pn.chip_sfx = " (inferred)" if pb and pb[0] not in ("", "stated") else ""  # the place is not a statement of the paper
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 m.nodes[pn.id] = pn
@@ -2792,22 +2794,22 @@ def badge_pos(e):
     return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
 
 
-def _clear_tag(x, y, w, placed, paths, own=None):
-    """OQ-76: where a 16 px tag centred at (x, y) goes. Where it overlaps no tag placed before and no line but its own (``own`` = its points),
-    it stays (byte for byte as before); else the nearest of a few spots that overlaps neither a placed tag nor a line, else the least."""
+def _clear_tag(x, y, w, placed, paths, own=None, boxes=()):
+    """OQ-76: where a 16 px tag centred at (x, y) goes. Its own spot is scored too (overlap with a tag placed before, a box or caption, any
+    line but its own); it stays unless a spot of a few candidates (none on its own line) scores strictly better, so a move never makes it worse."""
     def ov(bx, by, rs):
         return sum(max(0.0, min(bx + w / 2, r[2]) - max(bx - w / 2, r[0])) * max(0.0, min(by + 8, r[3]) - max(by - 8, r[1])) for r in rs)
 
     def segs(ps):
         return [(min(a[0], b[0]) - 1, min(a[1], b[1]) - 1, max(a[0], b[0]) + 1, max(a[1], b[1]) + 1) for p in ps for a, b in zip(p[:-1], p[1:])]
     others, every = segs([p for p in paths if p is not own]), segs(paths)
-    if not ov(x, y, placed) and not ov(x, y, others):
+    best = (ov(x, y, placed) * 100 + ov(x, y, boxes) * 100 + ov(x, y, others), x, y)
+    if not best[0]:
         return x, y
-    best = None
     for dx in (0, -(w + 8), w + 8):
         for dy in (26, -26, 16, -16, 42, -42):
-            sc = ov(x + dx, y + dy, placed) * 100 + ov(x + dx, y + dy, every)
-            if best is None or sc < best[0]:
+            sc = (ov(x + dx, y + dy, placed) + ov(x + dx, y + dy, boxes)) * 100 + ov(x + dx, y + dy, every)
+            if sc < best[0]:
                 best = (sc, x + dx, y + dy)
     return best[1], best[2]
 
@@ -3080,6 +3082,25 @@ def draw_view(m, lay, vcls):
     # edges
     out.append('<g class="edges">')
     placed_tags = []
+    # OQ-76: the place caption beside a transporter's box takes the free room to the next box or the canvas edge: shortened to fit (the "(inferred)"
+    # stays), left out when that leaves fewer than three letters. The tooltip carries the whole place.
+    for n in nodes:
+        n.chip_txt = ""
+        if getattr(n, "chip_up", None):
+            x0, lim = n.x + n.w / 2 + 5, W - 4
+            for o in nodes:
+                r = o.rect()
+                if o is not n and r[0] >= n.x and r[1] < n.y + 4 and r[3] > n.y - 8:
+                    lim = min(lim, r[0] - 4)
+            sfx, t = getattr(n, "chip_sfx", ""), n.chip_up
+            if x0 + tw(t + sfx, True) <= lim:
+                n.chip_txt = t + sfx
+            else:
+                while t and x0 + tw(t + chr(8230) + sfx, True) > lim:
+                    t = t[:-1].rstrip()
+                n.chip_txt = t + chr(8230) + sfx if len(t) >= 3 else ""
+    # OQ-76: the boxes (a chip caption sits inside its box) and the place captions beside a box: a "same as" tag must not hide under one
+    tag_obst = [r for n in nodes for r in [n.rect()] + ([(n.x + n.w / 2 + 5, n.y - 8, n.x + n.w / 2 + 5 + tw(n.chip_txt, True), n.y + 4)] if n.chip_txt else [])]
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
@@ -3123,7 +3144,7 @@ def draw_view(m, lay, vcls):
         if e.badge:
             bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
             if not getattr(e, "badge_at", None):  # OQ-76: a "same as" tag over another tag moves to the nearest spot clear of the other tags and of every line
-                bx, by_ = _clear_tag(bx, by_, bw, placed_tags, [x.pts for x in m.edges if x.pts and len(x.pts) > 1], e.pts)
+                bx, by_ = _clear_tag(bx, by_, bw, placed_tags, [x.pts for x in m.edges if x.pts and len(x.pts) > 1], e.pts, tag_obst)
             placed_tags.append((bx - bw / 2, by_ - 8, bx + bw / 2, by_ + 8))
             mid = (bx, by_)
             out.append(f'<g class="badge"><rect x="{mid[0] - bw / 2:.1f}" y="{mid[1] - 8:.1f}" width="{bw:.1f}" height="16" rx="8"/><text x="{mid[0]:.1f}" y="{mid[1] + 3.5:.1f}" text-anchor="middle">{escape(e.badge)}</text></g>')
@@ -3337,8 +3358,8 @@ def node_svg(n, style, m=None):
               f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
-    if getattr(n, "chip_up", None):  # OQ-76: beside the box (right, vertically centred), outside the layout
-        s += f'<text class="chip" x="{x + w / 2 + 5:.1f}" y="{y + 3.5:.1f}">{escape(n.chip_up)}</text>'
+    if getattr(n, "chip_txt", None):  # OQ-76: beside the box (right, vertically centred), outside the layout; draw_view fitted the text
+        s += f'<text class="chip" x="{x + w / 2 + 5:.1f}" y="{y + 3.5:.1f}">{escape(n.chip_txt)}</text>'
     return s + "</g>"
 
 

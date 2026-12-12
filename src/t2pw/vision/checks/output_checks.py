@@ -1961,7 +1961,7 @@ def transporter_places(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
 def stated_place_kept(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
     """OQ-50 round 7: a place the paper states for an entity (an element_locations row of its own, not gap-made, estimated or merged) is not lost:
     some species of the entity is written in a compartment of that place, or says it in its known-place note (the entity is drawn elsewhere). An
-    entity with no species of that name must be listed under unusedEntities (OQ-76). The place is the state's subcellular location, else its cell
+    entity with no species of that name must be listed under unusedEntities, in that place (OQ-76). The place is the state's subcellular location, else its cell
     type, else its tissue."""
     if not sbml:
         return []
@@ -1979,9 +1979,13 @@ def stated_place_kept(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
             sps = [x for x in sf["species"].values() if _k(x["name"]) == _k(nm_)]
             if not sps:  # written under its database name or a synonym (the paper's "Adenosine triphosphate" is the species "ATP")
                 sps = [x for x in sf["species"].values() if _k(nm_) in {_k(o) for o in x["other_names"]}]
-            if not sps and _k(nm_) not in {_k(u["name"]) for u in sf["unused"]}:  # OQ-76: no species of that name: it must be listed as an unused entity
+            un = [u for u in sf["unused"] if _k(u["name"]) == _k(nm_)]
+            if not sps and not un:  # OQ-76: no species of that name: it must be listed as an unused entity
                 out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
                               "the paper states %r for %r; the SBML has no species and no unused entity of that name" % (pl[0], _c(nm_))))
+            elif not sps and not any(_in_place(pl[0], u["unused_in"]) or _place_tokens(pl[0]) <= _place_tokens(u["unused_in"]) for u in un):  # and its row names that place
+                out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
+                              "the paper states %r for %r; its unused-entity row says %s" % (pl[0], _c(nm_), ", ".join(sorted({repr(u["unused_in"]) for u in un})))))
             if sps and not any(_in_place(pl[0], x["comp"]) or _place_tokens(pl[0]) <= _place_tokens(x["known_place"]) for x in sps):
                 out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
                               "the paper states %r for %r; its species are written in %s and none names that place" % (
