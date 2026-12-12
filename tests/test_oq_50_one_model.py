@@ -289,7 +289,7 @@ def test_one_node_per_entity_per_place_a_catalyst_that_is_also_an_interaction_en
     assert modifiers == [ids["ENZ"]]  # the modifier points at the one species
     dm = _drawing(p)
     assert [e["name"] for e in dm["entities"]["proteins"]].count("ENZ") == 1
-    assert ("P2", "cytosol") in _species(root)  # the interaction's other end is drawn, so it has a species too
+    assert ("P2", NOT_STATED) in _species(root)  # the interaction's other end is drawn, so it has a species too; the link states no place for it (round 4, N1)
     ix = root.find("s:model/s:annotation/t:info/t:interactions/t:interaction", NS)
     assert ix.get("sourceSpecies") == ids["ENZ"] and ix.get("targetSpecies") == ids["P2"]  # the link ends on the one node
 
@@ -312,10 +312,10 @@ def test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per
                  interactions=[{"name": "P1 binds P2", "left": "P1", "right": "P2", "type": "binds", "biological_state": "nuc"},
                                {"name": "P1 binds P3", "left": "P1", "right": "P3", "type": "binds"}])
     res = D.resolve_model(p)
-    assert [i["right_place"].name for i in res.interactions] == ["nucleus", "nucleus"]  # P3 takes the place of the end it is linked to
-    assert res.interactions[1]["right_place"].basis == L.SHARED
+    assert [i["right_place"].name for i in res.interactions] == ["nucleus", NOT_STATED]  # P3 is drawn nowhere else: no place is stated for it (round 4, N1)
+    assert res.interactions[1]["right_place"].basis == L.NOT_STATED
     species = _species(_root(p))
-    assert sorted(species) == [("P1", "nucleus"), ("P2", "nucleus"), ("P3", "nucleus")]
+    assert sorted(species) == [("P1", "nucleus"), ("P2", "nucleus"), ("P3", NOT_STATED)]
     assert sorted(e["name"] for e in _drawing(p)["entities"]["proteins"]) == ["P1", "P2", "P3"]
 
 
