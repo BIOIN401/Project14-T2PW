@@ -106,9 +106,8 @@ def _carried_names(row: dict) -> List[str]:
     out += [comp.get("primary_name"), *_list(comp.get("synonyms")), _dict(row.get("mapping_meta")).get("resolved_name")]
     uni = _dict(_dict(enr.get("protein")).get("uniprot"))
     out += [uni.get("recommended_name"), *_list(uni.get("alternative_names")), *_list(uni.get("gene_names"))]
-    comps = _list(row.get("components"))
-    if len(comps) == 1:  # a complex of one protein is that protein: the paper's name for it is the protein's (OQ-50 rule 2)
-        out.append(comps[0].get("name") if isinstance(comps[0], dict) else comps[0])
+    from t2pw.vision.drawing_model import one_protein
+    out.append(one_protein(row))  # a complex that wraps one protein is that protein: the paper's name for it is the protein's (OQ-50 rule 2)
     return [x for x in out if isinstance(x, str) and x.strip()]
 
 

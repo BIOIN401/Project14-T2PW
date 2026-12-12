@@ -145,20 +145,29 @@ def _carried(row: dict) -> List[str]:
     return [x for x in out if isinstance(x, str) and x.strip()]
 
 
+def one_protein(row: dict) -> str:
+    """The protein a complex row is a wrapper for: its one component's name, when the row has exactly one component, that component states
+    stoichiometry 1 and is named (not the PathBank "Unknown" placeholder). "" for anything else (a subunit written as a bare string, a
+    complex of several): that complex keeps its own name."""
+    comps = row.get("components") if isinstance(row.get("components"), list) else []
+    if len(comps) != 1 or not isinstance(comps[0], dict):
+        return ""
+    st, n = comps[0].get("stoichiometry"), _c(comps[0].get("name"))
+    return n if n and n.casefold() != "unknown" and st == 1 and not isinstance(st, bool) else ""
+
+
 def _display_name(rows: List[dict]) -> Tuple[str, str]:
     """(display name, database name) of one entity (OQ-50 rule 2). The paper's own name is ``raw_name`` when the row has one, else the
     extraction name. When rows merged, a spelling the mapped records confirm as a name or synonym wins over one they do not (a typo). A
-    complex that has one component is that protein: it shows the component's name (the paper names the protein, not the database's
+    complex that wraps one protein (``one_protein``) is that protein: it shows the component's name (the paper names the protein, not the database's
     complex). The database name (the first row's ``name``) is returned beside it for the hover text and the SBML annotation."""
     first = rows[0]
     db_name = _c(first.get("name"))
     cands = []
     for r in rows:
         own = _c(r.get("raw_name")) or _c(r.get("name"))
-        comps = r.get("components") if isinstance(r.get("components"), list) else []
-        if not _c(r.get("raw_name")) and len(comps) == 1:
-            cn = _c(comps[0].get("name") if isinstance(comps[0], dict) else comps[0])
-            own = cn or own
+        if not _c(r.get("raw_name")):
+            own = one_protein(r) or own
         if own and own not in cands:
             cands.append(own)
     if not cands:
@@ -501,10 +510,7 @@ class Resolved:
         # "Cocaine esterase" whose one component is CES2). A place lookup only: identity still never crosses kinds.
         for cx in self.ents.recs.get("protein_complexes", []):
             rows = self.ents.members.get(cx["key"], [])
-            cs = rows[0].get("components") if rows and isinstance(rows[0].get("components"), list) else []
-            if len(cs) != 1:
-                continue
-            cn = _c(cs[0].get("name") if isinstance(cs[0], dict) else cs[0])
+            cn = one_protein(rows[0]) if rows else ""
             pr = self.ents.resolve(cn, "interaction", "protein", make=False) if cn else None
             if pr is not None and pr["entity_type"] == "protein":
                 for pk, pl in self.known.get(pr["key"], {}).items():
