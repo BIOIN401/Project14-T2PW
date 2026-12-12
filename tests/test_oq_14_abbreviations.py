@@ -212,12 +212,11 @@ def test_a_changed_id_leaves_mapping_meta_too() -> None:
 
 
 def test_known_cost_a_long_form_that_is_not_a_name_takes_a_correct_id_away() -> None:
-    """KNOWN COST (OQ-14, review 2, Open question 2). Schwartz-Hearst cannot read "inorganic phosphate (Pi)" (no "i" in "phosphate"),
-    and the clause filter lets "phosphatase releases inorganic phosphate" through as a long form. It confirms nothing, so the
-    abbreviation's correct hit Pi -> 1104 is now refused (base kept it). Pins today's behaviour; the options are in the RESULT doc."""
+    """CLOSED BY OQ-17 (was OQ-14, review 2, Open question 2). Schwartz-Hearst cannot read "inorganic phosphate (Pi)" (no "i" in
+    "phosphate") and pairs the clause fragment "phosphatase releases inorganic phosphate" (4 words) with Pi (2 letters). OQ-17
+    refuses a long form with more words than letters, so there is no full name and Pi -> 1104 keeps its id (see
+    test_oq_17_long_form_word_count.py for the id kept end to end)."""
     from t2pw.pipeline.paper_lexicon import PaperLexicon
     text = "The phosphatase releases inorganic phosphate (Pi) from the substrate."
     full = map_ids._paper_full_name("Pi", PaperLexicon(text))
-    assert full == "phosphatase releases inorganic phosphate"
-    new, note = map_ids._apply_full_name({"name": "Pi"}, _mapped(1104, "Phosphate", "Pi", {"kegg": "C00009"}), full, _NoRows())
-    assert new["status"] == "unmapped" and note["decision"] == "refused" and note["refused_candidate"]["pathbank_compound_id"] == 1104
+    assert full == ""

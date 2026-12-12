@@ -1,0 +1,181 @@
+T2PW: C:\t\oq\OQ-70\src\t2pw\__init__.py
+.................................................s...................... [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 41%]
+........................................................................ [ 55%]
+.F.....F.F.F..F..F...................................................... [ 69%]
+........................................F............................... [ 83%]
+........................................................................ [ 97%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+_______ test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc _______
+
+run_transport = ({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export ......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc(run_transport):
+        outs, ir = run_transport
+>       assert "sbgn_regulatory_arc_missing" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+E       assert 'sbgn_regulatory_arc_missing' not in {'catalyst_mismatch:pwml_vs_sbgn', 'sbgn_regulatory_arc_missing'}
+E        +  where {'catalyst_mismatch:pwml_vs_sbgn', 'sbgn_regulatory_arc_missing'} = classes({'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...})
+E        +    where {'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 3}, 'pwml': {'compartments...to-entity interaction and the exporter omits non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': None}, ...}, ...} = <function cross_format at 0x00000249C8617EC0>({'kgml': b'<?xml version="1.0" encoding="UTF-8"?>\n<!--\nThis file is not a KEGG map. It is a KGML-structured export o...        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n'}, pwml_ir={'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'mitochondrial matrix state', 'species_key': 'sp... ...}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+E        +      where <function cross_format at 0x00000249C8617EC0> = consistency.cross_format
+
+tests\test_vision_checks.py:75: AssertionError
+________________________ test_clean_run_is_consistent _________________________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_clean_run_is_consistent(run):
+        _, outs, ir = run
+        rep = consistency.cross_format(outs, pwml_ir=ir)
+>       assert rep["ok"], rep["failures"]
+E       AssertionError: [{'class': 'sbgn_regulatory_arc_missing', 'examples': ["heme -> {Glycine, Pyridoxal 5'-phosphate, succinyl-CoA} -> {aminolevulinic acid}", 'heme -> {Glycine, succinyl-CoA} -> {aminolevulinic acid}'], 'n': 2}]
+E       assert False
+
+tests\test_vision_checks.py:131: AssertionError
+____________ test_canonical_name_difference_is_known_not_a_failure ____________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_canonical_name_difference_is_known_not_a_failure(run):
+        _, outs, ir = run
+        pwml = outs["pwml"].decode("utf-8")
+        renamed = pwml.replace("<name>Glycine</name>", "<name>Glycine (canonical)</name>", 1)
+        assert renamed != pwml
+        rep = consistency.cross_format(dict(outs, pwml=renamed.encode("utf-8")), pwml_ir=ir)
+>       assert rep["ok"], rep["failures"]  # same entity by database id
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [{'class': 'sbgn_regulatory_arc_missing', 'examples': ["heme -> {Glycine (canonical), Pyridoxal 5'-phosphate, succinyl-CoA} -> {aminolevulinic acid}", 'heme -> {Glycine (canonical), succinyl-CoA} -> {aminolevulinic acid}'], 'n': 2}]
+E       assert False
+
+tests\test_vision_checks.py:160: AssertionError
+________________ test_missing_entity_in_one_format_is_flagged _________________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_missing_entity_in_one_format_is_flagged(run):
+        _, outs, ir = run
+        sbml = outs["sbml"].decode("utf-8")
+        # heme, only in an interaction: VIS-30 lists it under t2pw:unusedEntities (no species); remove it from there too
+        cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", sbml, count=1, flags=re.S)
+>       assert cut != sbml and 'name="heme"' not in cut.split("unusedEntities")[1]
+E       assert ('<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...n        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n' != '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...n        </render:listOfRenderInformation>\n      </layout:layout>\n    </layout:listOfLayouts>\n  </model>\n</sbml>\n')
+
+tests\test_vision_checks.py:178: AssertionError
+___________ test_sbml_only_placement_is_a_known_class_not_a_failure ___________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_sbml_only_placement_is_a_known_class_not_a_failure(run):
+        _, outs, ir = run
+        sbml = outs["sbml"].decode("utf-8")
+        extra = sbml.replace("</listOfSpecies>", '<species id="s_99_cell" name="Glycine" compartment="c_cell"/></listOfSpecies>', 1)
+        assert extra != sbml  # SBML lists Glycine in a second compartment no process uses it in
+        rep = consistency.cross_format(dict(outs, sbml=extra.encode("utf-8")), pwml_ir=ir)
+>       assert rep["ok"], rep["failures"]
+E       AssertionError: [{'class': 'sbgn_regulatory_arc_missing', 'examples': ["heme -> {Glycine, Pyridoxal 5'-phosphate, succinyl-CoA} -> {aminolevulinic acid}", 'heme -> {Glycine, succinyl-CoA} -> {aminolevulinic acid}'], 'n': 2}]
+E       assert False
+
+tests\test_vision_checks.py:218: AssertionError
+______________ test_sbgn_regulatory_arcs_are_compared_with_sbml _______________
+
+run = ({'base': {'biological_states': [{'evidence': 'the cellular compartment where heme biosynthesis is initiated and termi......}, {'hidden': False, 'key': 'edge_6', 'path': 'M220 537 L920 489', 'visualization_template_id': 5, ...}, ...], ...})
+
+    def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
+        _, outs, ir = run
+        sbgn = outs["sbgn"].decode("utf-8")
+        # ElementTree's namespace registry is process-wide: once an SBML module registers the default namespace after export_sbgn
+        # did, the SBGN bytes carry an ns0: prefix, so the surgery takes the prefix the file uses
+        pre = (re.search(r"<(\w+:)?map[ >]", sbgn).group(1)) or ""
+        extra = sbgn.replace("</%smap>" % pre, '<%(p)sarc class="inhibition" id="a99" source="g1" target="p1"><%(p)sstart x="0" y="0" /><%(p)send x="0" y="0" /></%(p)sarc></%(p)smap>' % {"p": pre}, 1)
+        assert extra != sbgn  # an SBGN inhibition arc that nothing in SBML or PWML explains
+        assert "sbgn_regulatory_arc_extra" in classes(consistency.cross_format(dict(outs, sbgn=extra.encode("utf-8")), pwml_ir=ir))
+        sbml = outs["sbml"].decode("utf-8")
+        plus = sbml.replace('<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013">',
+                            '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>'
+                            '<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013">', 1)  # OQ-70: inserted before the catalyst, whose tag now has a child
+        assert plus != sbml  # an SBML regulator SBGN has no arc for
+        bad = consistency.cross_format(dict(outs, sbml=plus.encode("utf-8")), pwml_ir=ir)
+        assert "sbgn_regulatory_arc_missing" in classes(bad)
+        # class b only as far as the exporter's own report lists omitted reaction arcs
+        told = consistency.cross_format(dict(outs, sbml=plus.encode("utf-8")), pwml_ir=ir, sbgn_report={"omitted": {"reaction_arcs": {"role_not_regulatory": 1}}})
+>       assert "sbgn_regulatory_arc_missing" not in classes(told) and told["known"]["b_sbgn_omitted_regulatory_arcs"]["n"] == 1
+E       AssertionError: assert ('sbgn_regulatory_arc_missing' not in {'sbgn_regulatory_arc_missing'})
+E        +  where {'sbgn_regulatory_arc_missing'} = classes({'counts': {'kgml': {'compartments_used': 0, 'entities': 6, 'interactions': 2, 'processes': 2}, 'pwml': {'compartments...its non-regulatory ones (V2 / VD-8)', 'sbgn_report_omitted': {'reaction_arcs': {'role_not_regulatory': 1}}}, ...}, ...})
+
+tests\test_vision_checks.py:260: AssertionError
+_____________ test_drawing_vs_sbml_passes_when_both_say_the_same ______________
+
+good = <test_oq_00a_output_checks.World object at 0x00000249E68D6CF0>
+
+    def test_drawing_vs_sbml_passes_when_both_say_the_same(good):
+>       assert errs(good.findings("drawing_vs_sbml")) == []
+E       assert [{'check': 'd...(payload 0)'}] == []
+E         
+E         Left contains 2 more items, first extra item: {'check': 'drawing_vs_sbml', 'detail': "transporter 'Trans one' is a transporter in the drawing but a regulator in the SBML (t_1)", 'severity': 'error', 'where': 'T1 (payload 0)'}
+E         Use -v to get more diff
+
+tests\test_oq_00a_output_checks.py:180: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vision_checks.py::test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc
+FAILED tests/test_vision_checks.py::test_clean_run_is_consistent - AssertionE...
+FAILED tests/test_vision_checks.py::test_canonical_name_difference_is_known_not_a_failure
+FAILED tests/test_vision_checks.py::test_missing_entity_in_one_format_is_flagged
+FAILED tests/test_vision_checks.py::test_sbml_only_placement_is_a_known_class_not_a_failure
+FAILED tests/test_vision_checks.py::test_sbgn_regulatory_arcs_are_compared_with_sbml
+FAILED tests/test_oq_00a_output_checks.py::test_drawing_vs_sbml_passes_when_both_say_the_same
+7 failed, 509 passed, 1 skipped in 42.60s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f4-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f4.pin.json -q --basetemp=C:/t/bt/OQ70-f4 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : c:\t\oq\int
+root PID / process group: 100088 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 44.43 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 3  106300:python.exe, 107616:git.exe, 101400:python.exe
+descendants terminated  : 3  101400, 106300, 107616
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f4-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-f4
+command                 : env PYTHONPATH=C:/t/oq/OQ-70/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-f4-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-f4-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-70/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-70 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-f4.pin.json -q --basetemp=C:/t/bt/OQ70-f4 tests/test_oq_70_sbml_completeness.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : c:\t\oq\int
+root PID / process group: 102836 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 44.99 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 8  95392:python.exe, 99916:python.exe, 107508:git.exe, 106780:git.exe, 100088:python.exe, 106300:python.exe, 107616:git.exe, 101400:python.exe
+descendants terminated  : 8  95392, 99916, 100088, 101400, 106300, 106780, 107508, 107616
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-f4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-f4  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1

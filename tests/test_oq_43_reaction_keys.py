@@ -23,8 +23,11 @@ def _payload():
                      "proteins": [], "protein_complexes": []},
         "element_locations": {},
         "processes": {"reactions": [
-            _rx("rev stated", provenance="extracted", reversible=True, direction="<>"),
-            _rx("irrev stated", provenance="extracted", reversible=False),
+            _rx("rev stated", provenance="extracted", reversible=True, direction="<>", reversible_evidence="A and B interconvert"),
+            _rx("irrev stated", provenance="extracted", reversible=False, reversible_evidence="A is converted to B only"),
+            _rx("rev no quote", provenance="extracted", reversible=True),
+            _rx("direction only", provenance="extracted", direction="<>"),
+            _rx("direction only 2", provenance="extracted", direction="<=>"),
             _rx("neither", provenance="extracted"),
             _rx("rev unlabelled", reversible=True)], "transports": [], "interactions": []}}
 
@@ -41,7 +44,8 @@ def _stated(r):
 
 def test_round_trip_keeps_both_keys():
     raw = {"name": "r", "inputs": ["A"], "outputs": ["B"], "enzymes": [], "evidence": "A becomes B.",
-           "provenance": "extracted", "reversible": True, "direction": "<>", "reversible_basis": "quote"}
+           "provenance": "extracted", "reversible": True, "direction": "<>", "reversible_evidence": "A and B interconvert",
+           "reversible_basis": "quote"}
     r = Reaction.from_raw(raw)
     assert r.reversible.value is True and r.direction.value == "<>"
     assert "reversible" not in r.extras and "direction" not in r.extras and r.extras["reversible_basis"] == "quote"
@@ -52,6 +56,7 @@ def test_round_trip_keeps_both_keys():
 def test_stated_reversible_true_is_written_true_and_stated():
     r = _sbml()["rev stated"]
     assert r.get("reversible") == "true" and _stated(r) == "true"
+    assert r.find("s:annotation/t:info/t:directionEvidence", NS).text == "A and B interconvert"
 
 
 def test_explicit_false_is_stated_false():
@@ -67,3 +72,25 @@ def test_neither_key_unchanged():
 def test_value_on_a_row_the_paper_does_not_back_is_not_stated():
     r = _sbml()["rev unlabelled"]
     assert r.get("reversible") == "false" and _stated(r) == "false"
+
+
+def test_keys_union_of_oq_43_and_oq_70():
+    """Dropping either side's entries (OQ-43: direction, reversible; OQ-70: reversible_evidence) fails here and in the export tests."""
+    assert {"direction", "reversible", "reversible_evidence", "stated_stoichiometry", "stoichiometry_evidence"} <= set(Reaction.KEYS)
+
+
+def test_merged_reversible_step_reaches_sbml_with_paper_provenance():
+    r = _sbml()["rev stated"]
+    assert r.get("reversible") == "true" and _stated(r) == "true"
+    assert Reaction.from_raw(_rx("x", provenance="extracted", reversible=True, reversible_evidence="q")).reversible.prov.label == "paper"
+
+
+def test_reversible_without_its_quote_stays_not_stated():
+    r = _sbml()["rev no quote"]
+    assert r.get("reversible") == "false" and _stated(r) == "false"
+
+
+def test_direction_both_ways_alone_exports_reversible():
+    for n in ("direction only", "direction only 2"):
+        r = _sbml()[n]
+        assert r.get("reversible") == "true" and _stated(r) == "true"
