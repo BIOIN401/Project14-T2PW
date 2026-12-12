@@ -310,8 +310,11 @@ def test_an_unnamed_enzyme_is_the_alternative_only_of_the_named_enzymes_of_its_o
     assert cyp76["alternative_to"] == ["CYP71AV1"] and not any(k.startswith("alternative") for k in cpr)
     assert rep["enzymes"]["kept_as_alternative"][0]["alternative_to"] == ["CYP71AV1"]
     xml = sbml_text(build_from_payload(p, {}))
-    note = next(e for e in ET.fromstring(xml).iter() if e.tag.endswith("alternativeEnzyme") and "CYP76" in "".join(e.itertext()) + str(e.attrib))
-    assert note.get("to") == "CYP71AV1" and "CPR" not in note.get("to") and "alternative enzyme: CPR" not in xml
+    root = ET.fromstring(xml)
+    mod = next(e for e in root.iter() if e.tag.endswith("modifierSpeciesReference") and e.get("name") == "alternative enzyme: CYP76")
+    note = next(e for e in mod.iter() if e.tag.endswith("alternativeEnzyme"))
+    assert note.get("to") == "CYP71AV1"  # the drawing's "or" group is CYP71AV1 and CYP76; CPR is in no "to" anywhere
+    assert not any("CPR" in (e.get("to") or "") for e in root.iter() if e.tag.endswith("alternativeEnzyme")) and "alternative enzyme: CPR" not in xml
 
 
 def test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_papers_sentence():
