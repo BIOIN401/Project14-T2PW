@@ -98,6 +98,11 @@ def _alias_names(row: dict) -> List[str]:
             if isinstance(x, str) and x.strip()]
 
 
+def _rec_pointers(rec: dict) -> List[str]:
+    """The payload row of a drawn entity and every row folded into it (same name, shared id, synonym, or a one-protein wrapper complex)."""
+    return [rec.get("pointer")] + [d["pointer"] for k in ("dup_rows", "id_merged", "synonym_merged", "wrapper_merged") for d in rec.get(k, [])]
+
+
 def _carried_names(row: dict) -> List[str]:
     """Names the row's mapped database record carries (its own synonym list, primary name, UniProt names)."""
     out = [row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
@@ -365,8 +370,7 @@ def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, s
         used.update((_ref(p["left"]), _ref(p["right"])))
     pointers = set()
     for rec in ents.values():
-        pointers.update([rec.get("pointer")] + [d["pointer"] for d in rec.get("dup_rows", [])] + [d["pointer"] for d in rec.get("id_merged", [])]
-                        + [d["pointer"] for d in rec.get("synonym_merged", [])])
+        pointers.update(_rec_pointers(rec))
     for b, et in BUCKETS:
         for i, row in enumerate(_list(_dict(kept.get("entities")).get(b))):
             if isinstance(row, dict) and _c(row.get("name")) and "/entities/%s/%d" % (b, i) not in pointers:
@@ -447,8 +451,7 @@ def _drawn_entities(dm: dict, kept: dict) -> Dict[str, dict]:
     out = {}
     for key, rec in _ent(dm).items():
         names = {_k(rec["name"])}
-        for p in [rec.get("pointer")] + [d["pointer"] for d in rec.get("dup_rows", [])] + [d["pointer"] for d in rec.get("id_merged", [])] \
-                + [d["pointer"] for d in rec.get("synonym_merged", [])]:
+        for p in _rec_pointers(rec):
             row = _by_pointer(kept, p)
             if row:
                 names |= {_k(x) for x in _alias_names(row)}
@@ -1229,7 +1232,7 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
             return set()
         out = set(drawn[ent]["names"]) | _name_variants(drawn[ent]["name"])
         rec = ents.get(ent) or {}
-        for p in [rec.get("pointer")] + [d["pointer"] for d in rec.get("dup_rows", []) + rec.get("id_merged", []) + rec.get("synonym_merged", [])]:
+        for p in _rec_pointers(rec):
             row = _by_pointer(payload, p) or {}
             for c in _list(row.get("components")):
                 if not isinstance(c, dict):
