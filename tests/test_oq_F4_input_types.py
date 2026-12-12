@@ -404,3 +404,20 @@ def test_the_form_too_large_text_is_only_for_posts(site):
     assert r.status_code == 400 and "pasted a very long text" not in r.text
     r = site.client.post("/submit", data={"name_1": "x" * (limits.MAX_FORM_FIELD_BYTES + 10)})
     assert r.status_code == 400 and "pasted a very long text" in r.text
+
+
+def test_lost_files_stay_reported_until_files_come_back_or_the_visitor_says_to_run_without(site):
+    pdf = ("pdfs_1", ("my_unpublished_paper.pdf", _pdf(), "application/pdf"))
+    r1 = site.post(site.form(organism_1="Homo sapienz"), files=[pdf])
+    assert 'name="lost_files" value="my_unpublished_paper.pdf"' in r1.text
+    # second submit: still wrong, and the file box is empty (as a browser sends it)
+    r2 = site.post(site.form(organism_1="Homo sapienx", lost_files="my_unpublished_paper.pdf"))
+    assert r2.status_code == 400 and "Your files were not kept" in r2.text and "my_unpublished_paper.pdf" in r2.text
+    # third submit, typo fixed, still no files: not queued as a name-only job
+    r3 = site.post(site.form(lost_files="my_unpublished_paper.pdf"))
+    assert r3.status_code == 400 and "Run without the files" in r3.text and site.jobs() == 0
+    # choosing the file again, or ticking the box, queues it
+    (req,) = site.requests(site.post(site.form(lost_files="my_unpublished_paper.pdf"), files=[pdf]))
+    assert len(req.pdf_paths) == 1
+    (req,) = site.requests(site.post(site.form(lost_files="a.pdf", no_files_ok="1")))
+    assert req.pdf_paths == ()

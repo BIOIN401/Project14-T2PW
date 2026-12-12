@@ -15,8 +15,8 @@ only what you give it and does not search for more; the name tells it which path
   <li><strong>PubMed IDs.</strong> Up to {{ max_pmids }}. Only open-access full text can be read. For a paper without it, upload the PDF.
   A PMCID or DOI goes in the search box on the home page, which looks up its PubMed ID.</li>
   <li><strong>Paper files.</strong> Up to {{ max_pdf_files }} files per submission ({{ max_total_mb }} MB in total), PDF or plain text.
-  A PDF may be {{ max_pdf_mb }} MB and {{ max_pdf_pages }} pages; encrypted PDFs are refused. A text file (.txt or .md, UTF-8)
-  may be up to {{ "{:,}".format(max_text_file_chars) }} characters, which is long enough for several whole papers.</li>
+  A PDF may be {{ max_pdf_mb }} MB and {{ max_pdf_pages }} pages; encrypted PDFs are refused. Text files (.txt or .md, UTF-8)
+  may hold {{ "{:,}".format(max_text_file_chars) }} characters in all per submission, which is several whole papers.</li>
 </ul>
 <p>If one input cannot be used (an unreadable file, an unknown PubMed ID), the job is refused and says which one; nothing is dropped silently.
 A submission holds up to {{ max_items }} pathways, each with its own inputs.</p>

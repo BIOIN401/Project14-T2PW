@@ -19,7 +19,7 @@
         hint="Digits only, separated by commas, spaces or new lines. Only open-access full text can be read; if a paper has none, upload its PDF instead.",
         error=r.errors.get("pmids")) }}
   {{ c.file_field("pdfs_" ~ r.n, "Paper files (optional)", accept="application/pdf,.pdf,text/plain,.txt,.md", multiple=True,
-        hint="PDF, or plain text (.txt or .md, UTF-8). Up to " ~ max_pdf_mb ~ " MB each; PDFs up to " ~ max_pdf_pages ~ " pages; text files up to " ~ "{:,}".format(max_text_file_chars) ~ " characters. Re-select your files if the form is shown again.",
+        hint="PDF, or plain text (.txt or .md, UTF-8). Up to " ~ max_pdf_mb ~ " MB each; PDFs up to " ~ max_pdf_pages ~ " pages; all text files of a submission together up to " ~ "{:,}".format(max_text_file_chars) ~ " characters. Re-select your files if the form is shown again.",
         error=r.errors.get("pdfs")) }}
 {% endmacro %}
 
@@ -64,6 +64,11 @@ get a private link to come back to, and can leave an email address to be told wh
   </div>
   <p class="muted">Up to {{ max_items }} pathways per submission. Rows left empty are ignored.</p>
 
+  {% if lost_files %}
+  <input type="hidden" name="lost_files" value="{{ lost_files }}">
+  {{ c.checkbox_field("no_files_ok", "Run without the files listed above", checked=no_files_ok,
+        hint="Tick this only if you mean to submit without " ~ lost_files ~ ". Otherwise choose the files again.") }}
+  {% endif %}
   {{ c.checkbox_field("consent", "OK to add this pathway to PathBank", checked=consent,
         hint="If ticked, a finished and release-ready result may be passed to PathBank curators for review. Nothing is added to PathBank automatically.") }}
   {{ c.text_field("email", "Email (optional)", type="email", value=email, error=email_error or None,

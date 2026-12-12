@@ -234,7 +234,7 @@ def _blank_rows(n: int = MAX_ITEMS_PER_SUBMISSION) -> List[Dict[str, Any]]:
 
 
 def _submit_ctx(**kw: Any) -> Dict[str, Any]:
-    ctx = dict(rows=_blank_rows(), consent=True, email="", email_error="",
+    ctx = dict(rows=_blank_rows(), consent=True, email="", email_error="", lost_files="", no_files_ok=False,
                problems=[], active_nav="submit", **_limit_ctx())
     ctx.update(kw)
     return ctx
@@ -259,6 +259,8 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     costly upload save (W8 wiring note), so a typo never burns a daily slot."""
     consent = bool(form.get("consent"))
     email, long_email = _field(form, "email", 254)
+    prev = form.get("lost_files")  # names of files a refused form lost (our own text; shown escaped, cut to 500)
+    lost_prev = prev.replace("\r", " ").replace("\n", " ")[:500] if isinstance(prev, str) else ""
     email = email[:255]
     rows = _blank_rows()
     problems: List[str] = []
@@ -338,12 +340,19 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     if msg := limits.check_total_bytes(sizes):
         problems.append(msg)
 
+    # A browser empties every file box when the form comes back. The names ride along in a hidden field until
+    # files are chosen again or the visitor ticks "run without the files", so a second refusal cannot lose them.
+    lost = ", ".join(limits.sanitize_display_name(f.filename) for f in all_files) or lost_prev
+    no_files_ok = bool(form.get("no_files_ok"))
+
     def again(status: int, headers: Optional[Dict[str, str]] = None):
-        if all_files:  # a browser empties every file box when the form comes back: say so, or the next submit drops them
-            problems.append("Your files were not kept. Choose them again before you submit: "
-                            + ", ".join(limits.sanitize_display_name(f.filename) for f in all_files) + ".")
-        return ("form", status, _submit_ctx(rows=rows, consent=consent, email=email,
-                                            email_error=email_error, problems=problems), headers or {})
+        if lost:
+            problems.append("Your files were not kept. Choose them again before you submit: " + lost + ".")
+        return ("form", status, _submit_ctx(rows=rows, consent=consent, email=email, email_error=email_error,
+                                            problems=problems, lost_files=lost, no_files_ok=no_files_ok), headers or {})
+
+    if lost_prev and not all_files and not no_files_ok:
+        problems.append("Choose the files again, or tick \"Run without the files\".")
 
     if problems or email_error or any(r["errors"] for r in rows):
         return again(400)
