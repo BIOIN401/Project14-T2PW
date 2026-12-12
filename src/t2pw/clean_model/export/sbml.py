@@ -700,8 +700,10 @@ class _Exporter:
         m.attrs["name"] = "alternative enzyme: %s" % name
         m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
                                                                            "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
-        paras.append("%s is an alternative enzyme of this step (%s%s); it is stated for the step, not the only catalyst." % (
-            name, basis.replace("_", " "), "; alternative to " + ", ".join(to) if to else ""))
+        why = ("no quote of this step names it; it is listed because it is of the same enzyme class" if x.get("alternative")
+               else "it is of the same enzyme class" if basis == "same_ec_class" else "a quote says \"or\"")
+        paras.append("%s is an alternative enzyme of this step%s: %s (basis %s; provenance of the row: %s)." % (
+            name, " to " + ", ".join(to) if to else "", why, basis.replace("_", " "), prov or "not recorded"))
 
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""

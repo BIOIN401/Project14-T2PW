@@ -1,8 +1,10 @@
-"""OQ-41 round 3: (1) the product owner's ARG2 ruling, (2) ``reversible_evidence`` on a merged reversible step, (3) the biotin transport name.
+"""OQ-41 rounds 3 and 4: (1) the product owner's ARG2 ruling, (2) ``reversible_evidence`` and stated stoichiometry on a merged step,
+(3) the biotin transport name, (4) a paper-stated enzyme keeps its provenance when copies merge.
 
-(1) An enzyme no merged copy's quote names (ARG2 beside ARG1 on the arginase step) STAYS on the step as a marked alternative, with its own
-evidence and provenance; the drawing says "alternative" on its line and the SBML writes it as a named, annotated modifier. Required
-co-catalysts without an EC are not read as "or". Offline, hand-made payloads, no network, no LLM.
+(1) An enzyme no merged copy's quote names (ARG2 beside ARG1 on the arginase step) STAYS on the step with its own evidence and provenance. It is
+marked an alternative ONLY when it is of the same EC class (to the third level) as a named enzyme; a required co-catalyst (CPR beside CYP71AV1),
+an enzyme of unknown or another class, and a bare slash ("CYP71AV1/CPR system") are never "or". The drawing is OQ-60's "or" between the enzymes of
+one ``alternative_group``; the SBML writes the enzyme as a named, annotated modifier. Offline, hand-made payloads, no network, no LLM.
 """
 from __future__ import annotations
 
@@ -18,7 +20,6 @@ from t2pw.service import final_payload_reactions as R
 from t2pw.vision import diagram
 from t2pw.vision.drawing_model import from_payload
 
-NS = "{http://www.w3.org/2000/svg}"
 STATES = [{"name": "cytosol state", "species": "Homo sapiens", "subcellular_location": "cytosol"},
           {"name": "cytosolic state", "species": "Homo sapiens", "subcellular_location": "cytosol"}]
 
@@ -30,15 +31,15 @@ def _switches(monkeypatch):
 
 
 def ctx(**kw):
-    return {"fetcher": None, "cache": Cache(folder=None), "today": "2026-12-11", "chat_fn": None, "offline": True, "state": None, "organism": "", **kw}
+    return {"fetcher": None, "cache": Cache(folder=None), "today": "2026-12-12", "chat_fn": None, "offline": True, "state": None, "organism": "", **kw}
 
 
 def actor(name, ev, prov="extracted", conf=1.0, **kw):
     return {"entity": name, "entity_type": "protein", "role": "catalyst", "evidence": ev, "confidence": conf, "provenance": prov, **kw}
 
 
-def step(name, enz, ev, st="cytosol state"):
-    return {"name": name, "inputs": ["arg"], "outputs": ["orn", "urea"], "enzymes": copy.deepcopy(enz), "modifiers": copy.deepcopy(enz), "biological_state": st, "evidence": ev}
+def step(name, enz, ev, st="cytosol state", **kw):
+    return {"name": name, "inputs": ["arg"], "outputs": ["orn", "urea"], "enzymes": copy.deepcopy(enz), "modifiers": copy.deepcopy(enz), "biological_state": st, "evidence": ev, **kw}
 
 
 def payload(reactions, ecs):
@@ -61,7 +62,7 @@ def arg2_of(p):
     return r, next(a for a in r["enzymes"] if a["entity"] == "ARG2")
 
 
-# ---- the stage: the enzyme stays, marked, with its evidence and provenance -------------------------------------------------------------------
+# ---- the stage: the enzyme stays, marked when it is of the same class ------------------------------------------------------------------------
 
 def test_an_enzyme_of_the_same_class_that_no_quote_names_stays_as_a_marked_alternative_with_its_provenance():
     p = arginase()
@@ -78,27 +79,41 @@ def test_an_enzyme_of_the_same_class_that_no_quote_names_stays_as_a_marked_alter
     assert {"flag": "enzyme_not_named_in_evidence", "enzyme": "ARG2", "kept_as": "alternative", "basis": "same_ec_class"} in r["flags"]
 
 
-def test_an_unnamed_enzyme_of_an_unknown_class_stays_too_and_one_of_another_class_that_catalyses_a_step_elsewhere_is_taken_out():
-    p = arginase(ecs={"ARG1": None, "ARG2": None})
-    R.consolidate_reactions(p, ctx())
-    _, a2 = arg2_of(p)
-    assert a2["alternative"] is True and a2["alternative_basis"] == "ec_not_known"
-    p = arginase(ecs={"ARG1": "3.5.3.1", "ARG2": "4.2.1.9"})
-    p["processes"]["reactions"].append(dict(step("C to D", [actor("ARG2", "ARG2 does C")], "ARG2 does C", st="cytosol state"), inputs=["C"], outputs=["D"]))
+@pytest.mark.parametrize("ecs", [{"ARG1": None, "ARG2": None},                       # no EC known
+                                 {"ARG1": "3.5.3.1", "ARG2": "4.2.1.9"},             # another class
+                                 {"ARG1": "1.14.14.114", "ARG2": "1.6.2.4"}])        # CYP71AV1 and CPR: the true ECs of a required redox partner
+def test_an_unnamed_enzyme_of_another_or_unknown_class_stays_on_the_step_and_is_no_alternative(ecs):
+    p = arginase(ecs=ecs)
     rep = R.consolidate_reactions(p, ctx())
-    assert [x["entity"] for x in p["processes"]["reactions"][0]["enzymes"]] == ["ARG1"] and rep["enzymes"]["dropped"][0]["enzyme"] == "ARG2"
-    p = arginase(ecs={"ARG1": "3.5.3.1", "ARG2": "4.2.1.9"})  # another class but it catalyses nothing else: it would catalyse nothing, so it stays
+    r, a2 = arg2_of(p)
+    assert not any(k.startswith("alternative") for k in a2) and "enzyme_alternatives" not in r
+    assert a2["provenance"] == "inferred" and a2["evidence"].startswith("Mitochondrial ARG2")  # its own row, with its own provenance
+    assert any(f.get("flag") == "enzyme_not_named_in_evidence" and f["kept_as"] == "enzyme" for f in r["flags"])
+    assert rep["enzymes"]["kept_unnamed"][0]["enzyme"] == "ARG2" and not rep["enzymes"]["kept_as_alternative"] and not rep["enzymes"]["dropped"]
+    xml = sbml_text(build_from_payload(p, {}))
+    assert "alternative enzyme" not in xml  # nothing in the SBML calls it "or" either
+
+
+def test_an_unnamed_enzyme_whose_ec_differs_from_the_anchors_is_a_mismatch_not_an_alternative():
+    """Brief item 3 (CPS1 on the OTC step) holds for an enzyme no quote names, too."""
+    comp = lambda: {"source": "rhea", "rhea_id": "RHEA:5", "orientation": "as_written", "ec": "3.5.3.1", "participants": [], "paper_only": [], "balance": "balanced"}  # noqa: E731
+    p = arginase(ecs={"ARG1": "3.5.3.1", "ARG2": "6.3.4.16"})
+    for r in p["processes"]["reactions"]:
+        r["completion"] = comp()
     R.consolidate_reactions(p, ctx())
-    assert arg2_of(p)[1]["alternative_basis"] == "other_ec_class_but_catalyses_no_other_step"
+    (r,) = p["processes"]["reactions"]
+    assert [a["entity"] for a in r["enzymes"]] == ["ARG1"]
+    assert any(f.get("flag") == "enzyme_mismatch" and f["enzyme"] == "ARG2" and f["anchor_ec"] == "3.5.3.1" for f in r["flags"])
 
 
 def test_co_catalysts_without_an_ec_are_not_read_as_or_unless_a_quote_says_or():
-    """Q8 of review 1: CYB5 / CPR with CYP71AV1. Both named by the quotes, no EC: no alternative group. "X or Y" in a quote: a group."""
+    """CYB5 / CPR with CYP71AV1. Both named, no EC: no alternative group; a slash is not "or"; "X or Y" in a quote is."""
     two = lambda ev: payload([step("A", [actor("CYP", ev), actor("CPR", ev)], ev), step("A 2", [actor("CYP", ev)], ev, st="cytosolic state")], {"CYP": None, "CPR": None})  # noqa: E731
-    p = two("CYP71AV1 and CPR are needed: CYP and CPR oxidise arginine")
-    R.consolidate_reactions(p, ctx())
-    (r,) = p["processes"]["reactions"]
-    assert "enzyme_alternatives" not in r and not any("alternative_group" in a for a in r["enzymes"])
+    for ev in ("CYP71AV1 and CPR are needed: CYP and CPR oxidise arginine", "The CYP/CPR system oxidises arginine"):
+        p = two(ev)
+        R.consolidate_reactions(p, ctx())
+        (r,) = p["processes"]["reactions"]
+        assert "enzyme_alternatives" not in r and not any("alternative_group" in a for a in r["enzymes"]), ev
     p = two("arginine is oxidised by CYP or CPR")
     R.consolidate_reactions(p, ctx())
     assert [sorted(g) for g in p["processes"]["reactions"][0]["enzyme_alternatives"]] == [["CPR", "CYP"]]
@@ -112,28 +127,60 @@ def test_the_ruling_is_idempotent_and_leaves_one_step():
     assert p == once and not rep.get("merged")
 
 
+# ---- a paper-stated enzyme keeps its provenance when copies merge (review 2, finding 1) ---------------------------------------------------------
+
+def test_a_merge_keeps_the_better_supported_row_of_an_enzyme_both_copies_state():
+    """The kept copy (the one with more actors) carries CYP3A4 as inferred 0.95; the merged-away copy has it extracted 1.0 (irinotecan APC step)."""
+    q = "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC"
+    p = payload([step("APC", [actor("CYP3A4", q, prov="inferred", conf=0.95), actor("CYP3A5", q)], q),
+                 step("APC 2", [actor("CYP3A4", q)], q, st="cytosolic state")], {"CYP3A4": "1.14.14.1", "CYP3A5": "1.14.14.1"})
+    R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    for fld in ("enzymes", "modifiers"):
+        a = next(x for x in r[fld] if x["entity"] == "CYP3A4")
+        assert (a["provenance"], a["confidence"]) == ("extracted", 1.0), fld
+    assert next(x for x in r["enzymes"] if x["entity"] == "CYP3A4").get("alternative_group") == 0  # the mark of the kept row survives the swap
+    # the other way round, and a tie keeps the kept row
+    p = payload([step("APC", [actor("CYP3A4", q), actor("CYP3A5", q)], q), step("APC 2", [actor("CYP3A4", q, prov="inferred", conf=0.95)], q, st="cytosolic state")],
+                {"CYP3A4": "1.14.14.1", "CYP3A5": "1.14.14.1"})
+    R.consolidate_reactions(p, ctx())
+    assert next(x for x in p["processes"]["reactions"][0]["enzymes"] if x["entity"] == "CYP3A4")["provenance"] == "extracted"
+
+
+def test_a_merged_transport_keeps_the_better_supported_transporter_row():
+    tr = lambda n, fr, to, prov: {"name": n, "cargo": "biotin", "from_biological_state": fr, "to_biological_state": to, "evidence": "q " + n,  # noqa: E731
+                                  "transporters": [actor("BioY", "BioY (biotin transporter)", prov=prov, conf=0.95 if prov == "inferred" else 1.0)]}
+    p = payload([], {"BioY": None})
+    p["biological_states"] = [{"name": "cytosol state", "subcellular_location": "cytosol"}, {"name": "matrix state", "subcellular_location": "mitochondrial matrix"}]
+    p["entities"]["compounds"] = [{"name": "biotin", "class": "compound"}]
+    p["processes"]["transports"] = [tr("one", "cytosol state", "matrix state", "inferred"), tr("two", "cytosol state", "matrix state", "extracted")]
+    R.consolidate_reactions(p, ctx())
+    (t,) = p["processes"]["transports"]
+    assert [(x["entity"], x["provenance"]) for x in t["transporters"]] == [("BioY", "extracted")]
+
+
 # ---- the drawing and the SBML read the mark ---------------------------------------------------------------------------------------------
 
-def test_the_drawing_input_and_the_drawing_say_alternative_on_the_enzyme_line():
+def test_the_drawing_says_or_between_the_alternative_enzymes():
+    """OQ-60 draws the "or" from ``alternative_group``; this stage writes it (the vision files here are the integration's)."""
     p = arginase()
     R.consolidate_reactions(p, ctx())
     dm, _ = from_payload(p, "T")
     enz = dm["processes"]["reactions"][0]["enzymes"]
-    assert len(enz) == 2 and all(e["alternative"]["basis"] for e in enz)
-    assert sorted(e["alternative"]["to"][0] for e in enz) == ["ARG1", "ARG2"]  # each one names the other
+    assert len(enz) == 2 and {e["alternative_group"] for e in enz} == {"0"}
     for style in ("bands", "cell", "spine"):
         _, svg, m, _ = diagram._draw(dm, style)
         cat = [e for e in m.edges if e.kind == "cat"]
-        assert len(cat) == 2 and all(e.badge == "alternative" for e in cat), style
-        assert "alternative enzyme of this step" in svg and ">alternative<" in svg, style
+        assert len(cat) == 2 and all(e.alt == "0" for e in cat), style
+        assert 'data-pc="alt"' in svg, style
         assert diagram.selfcheck(dm, svg) == {"ok": True, "failures": []}, style
     plain = payload([step("ARG1 reaction", [actor("ARG1", "ARG1 hydrolyzes arginine into ornithine and urea")], "ARG1 hydrolyzes arginine into ornithine and urea")],
                     {"ARG1": "3.5.3.1"})
     _, svg, _, _ = diagram._draw(from_payload(plain, "T")[0], "bands")
-    assert ">alternative<" not in svg  # an ordinary catalyst gets no mark
+    assert 'data-pc="alt"' not in svg  # an ordinary catalyst gets no "or"
 
 
-def test_the_sbml_has_the_alternative_enzyme_as_a_named_annotated_modifier_with_its_provenance():
+def test_the_sbml_has_the_alternative_enzyme_as_a_named_annotated_modifier_that_says_why_it_is_there():
     p = arginase()
     R.consolidate_reactions(p, ctx())
     xml = sbml_text(build_from_payload(p, {}))
@@ -144,18 +191,18 @@ def test_the_sbml_has_the_alternative_enzyme_as_a_named_annotated_modifier_with_
     assert len(named) == 1
     note = next(e for e in named[0].iter() if e.tag.endswith("alternativeEnzyme"))
     assert note.get("basis") == "same_ec_class" and note.get("to") == "ARG1" and note.get("provenance") == "inferred" and note.get("confidence") == "0.9"
-    assert "ARG2 is an alternative enzyme of this step" in xml
+    assert "ARG2 is an alternative enzyme of this step to ARG1: no quote of this step names it" in xml and "provenance of the row: inferred" in xml
+    assert "is stated for the step" not in xml  # review 2 finding 7: it is the opposite of what is true for ARG2
     assert 'name="alternative enzyme: ARG1"' in xml  # the same-class group: ARG1 is one of the two alternatives as well
 
 
 # ---- reversible_evidence ---------------------------------------------------------------------------------------------------------------------
 
-def both(ev_b, **kw):
-    ps = {"MolA": None, "MolB": None}
-    a = {"name": "A to B", "inputs": ["MolA"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}], "biological_state": "cytosol state", "evidence": "E makes B from A"}
+def both(ev_b, ev_a="E makes B from A", kw_a=None, **kw):
+    a = {"name": "A to B", "inputs": ["MolA"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}], "biological_state": "cytosol state", "evidence": ev_a, **(kw_a or {})}
     b = {"name": "B to A", "inputs": ["MolB"], "outputs": ["MolA"], "enzymes": [{"entity": "E"}], "biological_state": "cytosol state", "evidence": ev_b, **kw}
     p = payload([a, b], {"E": None})
-    p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ps]
+    p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB")]
     return p
 
 
@@ -166,7 +213,7 @@ def test_a_merged_step_the_paper_states_reversible_carries_the_verbatim_quote_as
     (r,) = p["processes"]["reactions"]
     assert (r["direction"], r["reversible"], r["reversible_evidence"]) == ("<>", True, quote) and r["reversible_basis"].startswith("evidence quote")
     assert p[R.CONSOLIDATION_FIELD]["merged"][0]["reversible_evidence"] == quote
-    assert build_from_payload(p, {}).reactions[0].to_raw()["reversible_evidence"] == quote  # survives into the clean model (extras today, KEYS after OQ-70)
+    assert build_from_payload(p, {}).reactions[0].to_raw()["reversible_evidence"] == quote  # survives into the clean model (extras, or KEYS after OQ-70)
 
 
 def test_reversible_evidence_from_the_paper_text_is_the_sentence_and_a_bare_direction_field_has_none():
@@ -177,25 +224,63 @@ def test_reversible_evidence_from_the_paper_text_is_the_sentence_and_a_bare_dire
     q = both("E makes A from B", direction="<>")
     R.consolidate_reactions(q, ctx())
     (r,) = q["processes"]["reactions"]
-    assert r["reversible"] is True and "reversible_evidence" not in r  # no quote states it: nothing is made up, OQ-70 labels it inferred
+    assert r["reversible"] is True and "reversible_evidence" not in r  # no quote states it anywhere: nothing is made up, OQ-70 labels it inferred
 
 
-def test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote():
+def test_item8_the_quote_a_copy_has_is_carried_whichever_copy_has_the_flag_and_whichever_has_the_quote():
+    """Review 2, finding 4 a and b: the first copy has only ``reversible: true``; the second has the quote (as a field, or as its own evidence)."""
+    p = both("E makes A from B", kw_a={"reversible": True}, reversible_evidence="A and B interconvert")
+    R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    assert r["reversible"] is True and r["reversible_evidence"] == "A and B interconvert"
+    p = both("E makes A from B", ev_a="E catalyzes a reversible reaction converting A to B", kw_a={"reversible": True})
+    R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    assert r["reversible"] is True and r["reversible_evidence"] == "E catalyzes a reversible reaction converting A to B"
+
+
+def test_two_copies_one_of_which_states_reversible_merge_with_that_copys_quote_whichever_is_kept():
     a = {"name": "A to B", "inputs": ["MolA"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}], "biological_state": "cytosol state", "evidence": "E makes B from A"}
     b = dict(a, name="A to B again", evidence="E interconverts A and B", reversible=True, direction="<>")
-    p = payload([a, b], {"E": None})
+    for rows in ([a, b], [b, a]):
+        p = payload([copy.deepcopy(x) for x in rows], {"E": None})
+        p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB")]
+        R.consolidate_reactions(p, ctx())
+        (r,) = p["processes"]["reactions"]
+        assert (r["reversible"], r["direction"], r["reversible_evidence"]) == (True, "<>", "E interconverts A and B")
+    # review 2, finding 4 c: the kept copy has a bare ``reversible: true``, the merged-away copy has the quote
+    k = dict(a, name="A to B bare", reversible=True, enzymes=[{"entity": "E"}, {"entity": "E2"}], evidence="E makes B from A")
+    m = dict(a, name="A to B quoted", evidence="the reaction is reversible: E interconverts A and B")
+    p = payload([k, m], {"E": None, "E2": None})
     p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB")]
     R.consolidate_reactions(p, ctx())
     (r,) = p["processes"]["reactions"]
-    assert (r["reversible"], r["direction"], r["reversible_evidence"]) == (True, "<>", "E interconverts A and B")
+    assert r["reversible"] is True and r["reversible_evidence"] == "the reaction is reversible: E interconverts A and B"
+
+
+def test_a_stated_coefficient_of_a_merged_away_copy_is_not_lost():
+    """Review 2, finding 6: CPS1 "two ATP" on one copy only."""
+    a = {"name": "A to B", "inputs": ["MolA", "ATP"], "outputs": ["MolB"], "enzymes": [{"entity": "E"}, {"entity": "E2"}], "biological_state": "cytosol state", "evidence": "E makes B from A"}
+    b = dict(a, name="A to B again", enzymes=[{"entity": "E"}], stated_stoichiometry={"ATP": 2}, stoichiometry_evidence="driven by two ATP molecules")
+    p = payload([a, b], {"E": None, "E2": None})
+    p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB", "ATP")]
+    R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    assert r["stated_stoichiometry"] == {"ATP": 2} and r["stoichiometry_evidence"] == "driven by two ATP molecules"
+    c = dict(a, name="A to B third", stated_stoichiometry={"ATP": 3, "MolA": 2}, stoichiometry_evidence="three ATP and two A")
+    p = payload([copy.deepcopy(x) for x in (a, b, c)], {"E": None, "E2": None})
+    p["entities"]["compounds"] = [{"name": n, "class": "compound"} for n in ("MolA", "MolB", "ATP")]
+    R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    assert r["stated_stoichiometry"] == {"ATP": 2, "MolA": 2}  # a value the kept step already states is not overwritten
+    assert "two ATP molecules" in r["stoichiometry_evidence"] and "three ATP and two A" in r["stoichiometry_evidence"]
 
 
 # ---- biotin: the merged transport's name is the kept row's own ------------------------------------------------------------------------------
 
 def test_a_merged_transport_keeps_the_name_of_the_copy_whose_states_the_kept_row_has_not_the_longer_one():
     """The biotin run: 'BioY-mediated biotin uptake' (extracellular -> S. aureus intracellular) and 'BioY-mediated biotin transport'
-    (__auto_state__ -> cytoplasmic state) are one transport; the row that stays has the first one's states, so it keeps its name (before
-    c084c2c7 the longer 'transport' was picked, a name written for the other copy's states)."""
+    (__auto_state__ -> cytoplasmic state) are one transport; the row that stays has the first one's states, so it keeps its name."""
     states = [{"name": "__auto_state__", "subcellular_location": "cell"}, {"name": "extracellular", "subcellular_location": "cell"},
               {"name": "cytoplasmic state", "subcellular_location": "cytoplasm"}, {"name": "S. aureus intracellular", "subcellular_location": "cytoplasm"}]
     tr = lambda n, fr, to: {"name": n, "cargo": "biotin", "from_biological_state": fr, "to_biological_state": to, "transporters": [{"entity": "BioY"}], "evidence": "q " + n}  # noqa: E731

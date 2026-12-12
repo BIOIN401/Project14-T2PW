@@ -217,18 +217,19 @@ def test_the_pending_state_merge_report_lists_transports_too():
 
 # ---- item 3: enzymes of a merged step ------------------------------------------------------------------------------------------
 
-def test_item3_an_enzyme_no_copys_quote_names_is_taken_out_and_recorded():
-    """After the product owner's ARG2 ruling (test_oq_41_alternatives.py) only an enzyme of ANOTHER known class that catalyses another step
-    is taken out; any other unnamed enzyme stays as a marked alternative. Old: ENZ9 (no EC, catalyses nothing else) was dropped."""
+def test_item3_an_enzyme_no_copys_quote_names_stays_on_the_step_flagged_and_is_no_alternative_unless_of_the_same_class():
+    """Product owner's ARG2 ruling, narrowed by review 2: an unnamed enzyme is never taken off the step (old: ENZ9, no quote, was dropped); it is
+    flagged with its whole row kept, and marked an alternative ONLY if it is of the same EC class as a named one (test_oq_41_alternatives.py)."""
     p = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], ev="ENZ1 turns A into B"), rxn("A to B (2)", ["MolA"], ["MolB"], ["ENZ1", "ENZ9"], ev="A becomes B"),
                  rxn("C to D", ["MolC"], ["MolD"], ["ENZ9"], ev="ENZ9 turns C into D")],
                 proteins=[prot("ENZ1", "1.1.1.1"), prot("ENZ9", "4.2.1.9")])
     rep = R.consolidate_reactions(p, ctx())
     kept = p["processes"]["reactions"][0]
-    assert [a["entity"] for a in kept["enzymes"]] == ["ENZ1"] and [a["entity"] for a in kept["modifiers"]] == ["ENZ1"]
-    assert rep["enzymes"]["dropped"] == [{"reaction": kept["name"], "enzyme": "ENZ9", "why": "no merged copy's quote names it"}]
+    assert [a["entity"] for a in kept["enzymes"]] == ["ENZ1", "ENZ9"] and [a["entity"] for a in kept["modifiers"]] == ["ENZ1", "ENZ9"]
+    assert not rep["enzymes"]["dropped"] and rep["enzymes"]["kept_unnamed"][0]["enzyme"] == "ENZ9"
+    assert not any("alternative" in a or "alternative_group" in a for a in kept["enzymes"]) and "enzyme_alternatives" not in kept
     flag = next(f for f in kept["flags"] if f["flag"] == "enzyme_not_named_in_evidence")
-    assert flag["enzyme"] == "ENZ9" and flag["actor"] == {"entity": "ENZ9"}  # the whole actor row goes with the flag, nothing is lost
+    assert flag["enzyme"] == "ENZ9" and flag["kept_as"] == "enzyme"
 
 
 def test_item3_an_enzyme_one_copys_quote_names_is_kept_even_if_the_other_copys_does_not():

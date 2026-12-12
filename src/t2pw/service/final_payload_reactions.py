@@ -1199,6 +1199,35 @@ def _quotes(rx: Dict[str, Any]) -> List[str]:
     return out
 
 
+def _support(actor: Any) -> Tuple[int, float]:
+    """How well the data supports an actor row: a paper-stated one (anything but ``inferred``) beats an inferred one, then confidence."""
+    if not isinstance(actor, dict):
+        return (1, 1.0)
+    try:
+        conf = float(actor.get("confidence") or 0)
+    except (TypeError, ValueError):
+        conf = 0.0
+    return (0 if actor.get("provenance") == "inferred" else 1, conf)
+
+
+def _union_actors(M: Any, rx: Dict[str, Any], fld: str, more: List[Any]) -> None:
+    """Add the actors of a merged-away copy that the kept step lacks. An actor both have stays once, as the better-supported row (a paper-stated
+    enzyme must not turn into an inferred one because the kept copy happened to carry the inferred row)."""
+    if not more:
+        return
+    mine = rx.setdefault(fld, [])
+    for a in more:
+        k = M._actor_key(a)
+        i = next((j for j, b in enumerate(mine) if M._actor_key(b) == k), None)
+        if i is None:
+            mine.append(copy.deepcopy(a))
+        elif _support(a) > _support(mine[i]):
+            old = mine[i]
+            mine[i] = copy.deepcopy(a)
+            if isinstance(old, dict) and isinstance(mine[i], dict):  # marks written on the kept row (alternative groups) are kept
+                mine[i].update({k2: v for k2, v in old.items() if k2.startswith("alternative")})
+
+
 def _flag(rx: Dict[str, Any], flag: Dict[str, Any], change: List[Any]) -> None:
     """Append ``flag`` to the step's ``flags`` once (a second run adds nothing)."""
     fl = rx.get("flags")
@@ -1313,7 +1342,7 @@ class _Consol:
         self.merged: List[Dict[str, Any]] = []
         self.removed: List[Dict[str, Any]] = []
         self.flagged: List[Dict[str, Any]] = []
-        self.enzymes: Dict[str, List[Any]] = {"dropped": [], "mismatch": [], "alternatives": [], "all_unnamed": [], "kept_as_alternative": []}
+        self.enzymes: Dict[str, List[Any]] = {"dropped": [], "mismatch": [], "alternatives": [], "all_unnamed": [], "kept_as_alternative": [], "kept_unnamed": []}
         self.participants_flagged: List[Dict[str, Any]] = []
         self.quarantine: List[Dict[str, Any]] = []
         self.transports_merged: List[Dict[str, Any]] = []
@@ -1492,11 +1521,8 @@ class _Consol:
             others = [o for o in cl if o is not v]
             self.union_participants(kept, v, others, opposite)
             for fld in ("enzymes", "modifiers"):
-                have = {self.M._actor_key(a) for a in rx.get(fld) or []}
-                for a in v.rx.get(fld) or []:
-                    if self.M._actor_key(a) not in have:
-                        rx.setdefault(fld, []).append(copy.deepcopy(a))
-                        have.add(self.M._actor_key(a))
+                _union_actors(self.M, rx, fld, v.rx.get(fld) or [])
+            self.carry_stated_fields(rx, v.rx)
             self.retire(v, kept, MERGED_REASON, f"same {why.get(v.i, 'mains')} and same place as '{new_name}'", item,
                         {"into": new_name, "equal_by": why.get(v.i, "mains"), "enzymes_added": [n for n in v.enz if _nk(n) not in kept.enz_keys]})
         quotes: List[Dict[str, str]] = list(rx.get("evidence_quotes") or [])
@@ -1514,13 +1540,31 @@ class _Consol:
             review_required=False, sources=(LIN.LineageSource(source_id="paper", source_type="paper", locator="evidence quotes of the copies"),)))
         self.strip_own_paper_only(kept, cl)
         self.enzymes_of_merged(kept, cl)
-        if not opposite and any(v.rev for v in cl) and not kept.rev:  # a copy states it reversible: the one step states it
-            rx["reversible"], rx["direction"] = True, "<>"
-            quote = self.reversible_quote(cl)
-            if quote and not rx.get("reversible_evidence"):
-                rx["reversible_evidence"] = quote
+        if not opposite and any(v.rev for v in cl):  # a copy states it reversible: the one step states it, with that copy's quote
+            if not kept.rev:
+                rx["reversible"], rx["direction"] = True, "<>"
+            self.carry_reversible_quote(rx, cl)
         self.changes.append(1)
         return kept
+
+    def carry_reversible_quote(self, rx: Dict[str, Any], cl: List[_V]) -> None:
+        """A reversible merged step with no ``reversible_evidence`` takes the quote any copy has (its own field, else an evidence quote that says so)."""
+        if rx.get("reversible") is True and not (isinstance(rx.get("reversible_evidence"), str) and rx["reversible_evidence"].strip()):
+            quote = self.reversible_quote(cl)
+            if quote:
+                rx["reversible_evidence"] = quote
+
+    @staticmethod
+    def carry_stated_fields(rx: Dict[str, Any], other: Dict[str, Any]) -> None:
+        """OQ-30 fields of a merged-away copy: a stated coefficient the kept step lacks, with the quote behind it, must not stay only in the quarantine record."""
+        ss, mine = other.get("stated_stoichiometry"), rx.get("stated_stoichiometry")
+        if isinstance(ss, dict) and ss:
+            add = {k: v for k, v in ss.items() if not (isinstance(mine, dict) and k in mine)}
+            if add:
+                rx["stated_stoichiometry"] = {**(mine if isinstance(mine, dict) else {}), **add}
+                ev, have = other.get("stoichiometry_evidence"), rx.get("stoichiometry_evidence")
+                if isinstance(ev, str) and ev.strip() and ev != have:
+                    rx["stoichiometry_evidence"] = ev if not (isinstance(have, str) and have.strip()) else have + " | " + ev
 
     def in_anchor(self, v: _V, name: str) -> bool:
         """Is ``name`` one of the participants of the record ``v`` is anchored to (either side)?"""
@@ -1592,36 +1636,34 @@ class _Consol:
         anchor_ec = str(comp.get("ec") or "")
         ec_of = {id(a): self.actor_ec(a) for a in acts}
         differs = lambda a: bool(anchor_ec and ec_of[id(a)] and not any(e.split(".")[:3] == anchor_ec.split(".")[:3] for e in ec_of[id(a)]))  # noqa: E731
-        wrong = [a for a in named if differs(a)]
-        if len(wrong) == len(named):  # every enzyme differs from the record: the record, not the enzymes, is in doubt; nothing is moved
+        wrong = [a for a in acts if differs(a)]  # named or not: an enzyme whose EC differs from the record's is no catalyst of this step (CPS1 on OTC)
+        if len(wrong) == len(acts):  # every enzyme differs from the record: the record, not the enzymes, is in doubt; nothing is moved
             wrong = []
-        out = [a for a in named if a not in wrong]
         for a in wrong:
             # the whole actor row goes with the flag: taking it off the step must not lose its evidence, role or confidence
             _flag(rx, {"flag": "enzyme_mismatch", "enzyme": self.M._actor_name(a), "enzyme_ec": ec_of[id(a)][0], "anchor_ec": anchor_ec,
                        "rhea_id": comp.get("rhea_id"), "actor": copy.deepcopy(a)}, self.changes)
             self.enzymes["mismatch"].append({"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "enzyme_ec": ec_of[id(a)][0], "anchor_ec": anchor_ec})
-        # Product-owner ruling (ARG2 on the arginase step): an enzyme no copy's quote names STAYS on the step as a marked alternative, with
-        # its own evidence and provenance. Only one that is plainly another class of enzyme (both ECs known and different) AND catalyses
-        # another step is moved to flags (kept off, nothing lost).
+        named_ok = [a for a in named if a not in wrong]
+        out = named_ok + [a for a in acts if a not in named and a not in wrong]
+        # Product-owner ruling (ARG2 on the arginase step): an enzyme no copy's quote names STAYS on the step with its own evidence and
+        # provenance and the flag. It is marked an ALTERNATIVE only when it is of the same EC class (to the third level) as an enzyme that is named:
+        # a required co-catalyst (CPR beside CYP71AV1) is not "or" of anything, and neither is an enzyme of unknown or another class.
         klass = lambda e: ".".join(e[0].split(".")[:3]) if e else ""  # noqa: E731
-        kept_cls = {klass(self.actor_ec(a)) for a in out} - {""}
-        alt_names = [self.M._actor_name(a) for a in out]
+        kept_cls = {klass(self.actor_ec(a)) for a in named_ok} - {""}
+        alt_names = [self.M._actor_name(a) for a in named_ok]
         for a in acts:
-            if a in named:
+            if a in named or a in wrong:
                 continue
             ecs = self.actor_ec(a)
-            basis = ("same_ec_class" if klass(ecs) in kept_cls else "ec_not_known" if not ecs or not kept_cls
-                     else "other_ec_class_but_catalyses_no_other_step" if not self.catalysed_elsewhere(a, rx) else None)
-            if basis is None or not isinstance(a, dict):
-                _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a), "actor": copy.deepcopy(a)}, self.changes)
-                self.enzymes["dropped"].append({"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "why": "no merged copy's quote names it"})
-                continue
-            self.mark_alternative(rx, a, alternative=True, alternative_basis=basis, alternative_to=alt_names)
-            _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a), "kept_as": "alternative", "basis": basis}, self.changes)
-            self.enzymes["kept_as_alternative"].append({"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "basis": basis, "alternative_to": alt_names,
-                                                        "evidence": a.get("evidence"), "provenance": a.get("provenance")})
-            out.append(a)
+            same = bool(ecs) and klass(ecs) in kept_cls and isinstance(a, dict)
+            _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a), "kept_as": "alternative" if same else "enzyme",
+                       "basis": "same_ec_class" if same else "ec_not_the_same_class_or_not_known"}, self.changes)
+            if same:
+                self.mark_alternative(rx, a, alternative=True, alternative_basis="same_ec_class", alternative_to=alt_names)
+            self.enzymes["kept_as_alternative" if same else "kept_unnamed"].append(
+                {"reaction": rx.get("name"), "enzyme": self.M._actor_name(a), "alternative_to": alt_names if same else [],
+                 "evidence": a.get("evidence") if isinstance(a, dict) else None, "provenance": a.get("provenance") if isinstance(a, dict) else None})
         gone = {self.M._actor_key(a) for a in acts} - {self.M._actor_key(a) for a in out}
         rx["enzymes"] = [a for a in rx.get("enzymes") or [] if self.M._actor_key(a) not in gone]
         if rx.get("modifiers") is not None:
@@ -1630,10 +1672,11 @@ class _Consol:
         for a in out:
             ecs = self.actor_ec(a)
             groups.setdefault(".".join(ecs[0].split(".")[:3]) if ecs else "", []).append(a)
-        # Q8 (review 1): enzymes with no EC are "or" only when a quote says so ("X or Y", "X/Y"); a co-catalyst without an EC (CYB5 or CPR beside
-        # CYP71AV1) is not an alternative of anything. Enzymes of one KNOWN class stay alternatives, as the brief says.
-        if len(groups.get("", [])) > 1 and not self.joined_by_or(groups[""], quotes):
-            groups.pop("")
+        # Enzymes with no EC are "or" only when a quote says "or" between them; a bare slash ("CYP71AV1/CPR system") and a co-catalyst are not.
+        # Enzymes of one KNOWN class (same EC to the third level) are alternatives, as the brief says.
+        if "" in groups:
+            g0 = [a for a in groups[""] if a in named_ok]
+            groups[""] = g0 if len(g0) > 1 and self.joined_by_or(g0, quotes) else []
         alts = [[self.M._actor_name(a) for a in g] for g in groups.values() if len(g) > 1]
         if alts:
             rx["enzyme_alternatives"] = alts
@@ -1652,14 +1695,9 @@ class _Consol:
             if isinstance(m, dict) and m is not actor and self.M._actor_key(m) == self.M._actor_key(actor):
                 m.update(marks)
 
-    def catalysed_elsewhere(self, actor: Any, rx: Dict[str, Any]) -> bool:
-        names = self.actor_names(actor)
-        return any(isinstance(r, dict) and r is not rx and id(r) not in self.drop and any(self.actor_names(b) & names for b in r.get("enzymes") or [])
-                   for r in self.reactions)
-
     def joined_by_or(self, group: List[Any], quotes: List[str]) -> bool:
-        """Does a quote join EVERY enzyme of ``group`` to another of it with "or", "and/or" or a slash?"""
-        texts = [" " + _toks(re.sub(r"\s*/\s*|\band/or\b", " or ", q)) + " " for q in quotes]
+        """Does a quote join EVERY enzyme of ``group`` to another of it with "or" or "and/or"? (A bare slash is not an "or".)"""
+        texts = [" " + _toks(re.sub(r"\band/or\b", " or ", q)) + " " for q in quotes]
         names = [self.actor_names(a) for a in group]
         def pair(i: int, j: int) -> bool:
             return any(f" {x} or {y} " in t or f" {y} or {x} " in t for t in texts for x in names[i] for y in names[j])
@@ -1713,7 +1751,8 @@ class _Consol:
         found = self.states_reversible(a, b)
         if found:
             proof, quote = found
-            kept = self.merge_group([a, b], {a.i: "opposite", b.i: "opposite"}, 8, opposite=True)
+            quote = quote or self.reversible_quote([a, b])  # a direction field alone has no quote of its own: a copy's evidence field or quote may
+            kept =self.merge_group([a, b], {a.i: "opposite", b.i: "opposite"}, 8, opposite=True)
             kept.rx["direction"], kept.rx["reversible"] = "<>", True
             kept.rx["reversible_basis"] = proof  # kept for the report readers; ``reversible_evidence`` is what OQ-70 reads (the verbatim quote)
             self.merged[-1]["reversible_basis"] = proof
@@ -1885,11 +1924,7 @@ class _Consol:
             for i, t in g:
                 if t is kept:
                     continue
-                have = {_nk(self.M._actor_name(x)) for x in kept.get("transporters") or []}
-                for x in t.get("transporters") or []:
-                    if _nk(self.M._actor_name(x)) not in have:
-                        kept.setdefault("transporters", []).append(copy.deepcopy(x))
-                        have.add(_nk(self.M._actor_name(x)))
+                _union_actors(self.M, kept, "transporters", t.get("transporters") or [])  # the better-supported row of a transporter both copies state
                 ew = kept.setdefault("elements_with_states", [])
                 seen = {(_nk(e.get("element")), e.get("side"), _nk(e.get("biological_state"))) for e in ew if isinstance(e, dict)}
                 for e in t.get("elements_with_states") or []:
@@ -2031,7 +2066,7 @@ def consolidate_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
     try:
         report: Dict[str, Any] = {"reactions_before": len(procs.get("reactions") or []), "transports_before": len(procs.get("transports") or []),
                                   "merged": [], "removed": [], "flagged": [], "participants_flagged": [], "transports_merged": [],
-                                  "enzymes": {"dropped": [], "mismatch": [], "alternatives": [], "all_unnamed": [], "kept_as_alternative": []}, "rounds": 0}
+                                  "enzymes": {"dropped": [], "mismatch": [], "alternatives": [], "all_unnamed": [], "kept_as_alternative": [], "kept_unnamed": []}, "rounds": 0}
         changed = False
         for _ in range(3):  # a merged step has other enzymes now: the anchoring looks at it again, and what it finds may merge with another step
             c = _Consol(payload, ctx)
