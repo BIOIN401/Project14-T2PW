@@ -551,8 +551,11 @@ def _routes(app: FastAPI) -> None:
     def result(request: Request, sid: str, pos: str):
         item, view = _item(request, sid, pos)
         from t2pw.vision.web_routes import run_dir_of  # F6: has this job a drawing + SBML to offer (one payload)?
-        return _page(request, "result.html", sid=sid, it=view, active_nav="",
-                     vision=run_dir_of(request.app.state.work_root, item) is not None)
+        vision = run_dir_of(request.app.state.work_root, item) is not None
+        if view["pwml_refused"] and not vision:  # only the PWML refused, but the pathway data is gone: say so, do not promise a drawing
+            view.update(failed=True, headline="Could not build this pathway", detail=(
+                "The PathWhiz (PWML) file could not be made for this run, and the pathway data a drawing needs was not kept." + views.NO_FILES))
+        return _page(request, "result.html", sid=sid, it=view, active_nav="", vision=vision)
 
     @app.get("/job/{sid}/{pos}/file/{kind}")
     @app.get("/job/{sid}/{pos}/file/{kind}/{name}")

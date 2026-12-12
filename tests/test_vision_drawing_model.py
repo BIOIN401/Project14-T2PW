@@ -134,10 +134,8 @@ def test_refused_pwml_leaves_every_other_format_intact(monkeypatch):
 
 @pytest.mark.parametrize("error", [
     "quarantine boundary refused the view: nothing",
-    "PWML export stopped by the quarantine boundary: nothing",
     "quarantine decision controls changed between the run and this export",
     "PWML export stopped by validation-only pre-export Stage 3 revalidation: gate failed",
-    "PWML required-field gate failed: protein without a name",
     "Pre-freeze canonicalization failed: x",
     "the review step that unlocks PWML export was not reached",
     "boom: unexpected exception text",
@@ -152,6 +150,8 @@ def test_a_refusal_that_is_not_the_pwml_exporter_alone_gives_no_format(monkeypat
 
 
 @pytest.mark.parametrize("error", ["PWML_IR_DUPLICATE_NAMED_ROW: 2 rows", "PWML IR validation failed.",
+                                   "PWML required-field gate failed: protein without a name",  # F6: judges the PWML file only
+                                   "PWML export stopped by the quarantine boundary: nothing",  # F6: strict-db decision; generate re-checks non-strict
                                    "PWML export failed: PWML IR validation failed before serialization: x"])
 def test_a_pwml_ir_refusal_is_the_exporter_alone(monkeypatch, error):
     from t2pw.vision.refusal import pwml_only_refusal
@@ -164,7 +164,7 @@ def test_a_pwml_ir_refusal_is_the_exporter_alone(monkeypatch, error):
 
 def test_the_predicate_rejects_everything_else_at_the_pwml_stage():
     from t2pw.vision.refusal import pwml_only_refusal, pwml_only_result
-    for m in ("", None, "PWML export failed: quarantine decision controls changed", "PWML required-field gate failed: x",
+    for m in ("", None, "PWML export failed: quarantine decision controls changed", "PWML export failed: Hard-gate validation failed",
               "PWML export failed: Pre-freeze canonicalization failed: PWML_IR"):
         assert not pwml_only_refusal(m), m
     res = {"status": "fail", "stage": "pwml_export", "message": "PWML export failed: PWML_IR_DUPLICATE_NAMED_ROW: x"}

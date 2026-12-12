@@ -132,3 +132,52 @@ def test_a_job_with_no_drawing_says_so_in_plain_words(site, res):
     page = site.client.get("/job/%s/0" % sid).text
     assert "no drawing and no sbml file" in page.lower(), page[page.find("<h1"):][:1500]
     assert "Traceback" not in page and "[server path]" not in page
+
+
+@pytest.mark.parametrize("message", [
+    "PWML export failed: PWML required-field gate failed.",
+    "PWML export failed: PWML IR validation failed.",
+    "PWML export failed: PWML export stopped by the quarantine boundary: strict database check",
+])
+def test_a_run_only_the_pwml_file_failed_still_gets_drawing_and_sbml_and_one_plain_line(site, message):
+    sid = site.job(dict(status="fail", stage="pwml_export", failure_kind="contract", message=message,
+                        release_status=None, pwml_path=None), pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "PathWhiz (PWML) file could not be made" in page
+    assert "Traceback" not in page and "required-field" not in page
+    panel = site.client.get("/job/%s/0/vision" % sid).text
+    assert "download/sbml" in panel and "download/svg" in panel
+    assert site.client.get("/job/%s/0/download/sbml?scope=default" % sid).status_code == 200
+
+
+def test_a_pwml_only_failure_without_a_kept_payload_does_not_promise_a_drawing(site):
+    sid = site.job(dict(status="fail", stage="pwml_export", failure_kind="contract",
+                        message="PWML export failed: PWML required-field gate failed.", release_status=None, pwml_path=None),
+                   payload=False, pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "no drawing and no sbml file" in page.lower() and "Drawing and files ready" not in page
+
+
+@pytest.mark.parametrize("message", [
+    "PWML export failed: stopped by validation-only pre-export Stage 3 revalidation",
+    "PWML export failed: Pre-freeze canonicalization failed: x",
+])
+def test_a_run_whose_content_the_gates_refused_shows_no_draft_picture_as_the_result(site, message):
+    sid = site.job(dict(status="fail", stage="pwml_export", failure_kind="contract", message=message,
+                        release_status=None, pwml_path=None), pwml=False)  # the draft picture and a payload are on disk
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "/file/image" not in page and "Pathway diagram" not in page
+    assert "no drawing and no sbml file" in page.lower()
+    assert site.client.get("/job/%s/0/vision" % sid).text == ""
+
+
+def test_a_diagnostic_only_run_shows_no_draft_picture_as_the_result(site):
+    sid = site.job(dict(status="fail", stage="post_pipeline", failure_kind="contract", pwml_path=None,
+                        release_status={"status": "diagnostic_only", "reasons": ["strict_technical_gates_blocked_export"]}), pwml=False)
+    page = site.client.get("/job/%s/0" % sid).text
+    assert "/file/image" not in page and "no drawing and no sbml file" in page.lower()
+
+
+def test_a_pathbank_answer_says_it_is_not_a_run_and_offers_the_run_button():
+    src = (Path(__file__).parents[1] / "src" / "t2pw" / "web" / "templates" / "pathbank.html").read_text(encoding="utf-8")
+    assert "not a T2PW run" in src and "Generate from literature instead" in src and "no T2PW drawing or SBML" in src

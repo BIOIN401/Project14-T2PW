@@ -1,8 +1,8 @@
 """One predicate for "the PWML exporter alone refused" (VIS-37), shared by ``generate`` and the web layer.
 
-Only the exporter's own contract refusals qualify: a ``PWML_IR_*`` code or "PWML IR validation failed". Everything else the
-``pwml_export`` stage reports (quarantine refusal, changed decision controls, the pre-export Stage-3 revalidation, the
-required-field gate, pre-freeze canonicalization, exceptions, "review step not reached") is a refusal of the payload itself,
+Qualifying: a ``PWML_IR_*`` code, "PWML IR validation failed", "PWML required-field gate failed" and the strict-database
+quarantine stop (F6). Everything else the ``pwml_export`` stage reports (changed decision controls, the pre-export Stage-3
+revalidation, pre-freeze canonicalization, hard-gate, exceptions, "review step not reached") is a refusal of the payload itself,
 so no format may be built from it.
 """
 
@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-PWML_ONLY = ("PWML_IR_", "PWML IR validation failed")
+# F6 (PO ruling 2026-12-04, PWML is no longer a deliverable): the exporter's own contract (IR codes), its required-field gate and the
+# strict-database quarantine decision judge the PWML file, not the payload. generate() re-runs the quarantine on the payload itself
+# (non-strict) and refuses every format if that refuses, so a strict-only refusal still leaves a checked payload for drawing and SBML.
+PWML_ONLY = ("PWML_IR_", "PWML IR validation failed", "PWML required-field gate failed", "PWML export stopped by the quarantine boundary")
 _LEAD = "PWML export failed:"  # the service layer's prefix on the exporter's own message
 
 

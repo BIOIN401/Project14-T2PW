@@ -529,7 +529,7 @@ def test_a_run_that_failed_earlier_than_the_pwml_export_gets_no_panel(site):
     "PWML export failed: stopped by validation-only pre-export Stage 3 revalidation: gate failed",
     "PWML export failed: quarantine decision controls changed since the run",
     "PWML export failed: quarantine boundary refused the view",
-    "PWML export failed: PWML required-field gate failed: x",
+    "PWML export failed: Pre-freeze canonicalization failed: x",
     "the review step that unlocks PWML export was not reached",
 ])
 def test_a_pwml_export_stage_failure_that_is_not_the_exporter_alone_gets_no_panel(site, message):

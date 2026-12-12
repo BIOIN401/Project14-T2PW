@@ -308,14 +308,14 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
     elif rs == "diagnostic_only":
         view["failed"] = True
         view["headline"] = "No usable PWML"
-        view["detail"] = ("The run finished but its result is for diagnosis only, not for use. "
+        view["detail"] = ("The run finished but what it found is not complete or consistent enough to draw, so it is not offered as a result. "
                           "The reports below may show why." + NO_FILES)
     elif res.get("status") == STATUS_PASS:
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
     elif view["pwml_refused"]:  # VIS-37: only the PWML exporter refused; the drawing and the other formats are fine
         view["headline"] = "Drawing and files ready"
-        view["detail"] = "No PWML file could be written for this run. The drawing and the other formats below are built from the same pathway data."
+        view["detail"] = "The PathWhiz (PWML) file could not be made for this run. The drawing and the SBML file below are built from the same pathway data and are not affected."
     else:
         view["failed"] = True
         view["headline"] = "Could not build this pathway"
