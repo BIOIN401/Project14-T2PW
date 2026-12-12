@@ -338,8 +338,20 @@ class Ents:
             rec["row_name"] = rec["name"]  # the first row's own name: what a step may call it, and what the SBML database layer is filed under
             if shown and shown != rec["name"]:
                 rec["name"], rec["db_name"] = shown, db
-                if rec not in self.by_alias.setdefault(_norm(shown), []):  # the name SHOWN resolves to it too (the layout looks nodes up by it)
-                    self.by_alias[_norm(shown)].append(rec)
+        # two entities of one kind the paper's names cannot tell apart (same raw_name, different ids: they are NOT one entity) would be two
+        # nodes with one label: those show their own row names instead (OQ-50 S8)
+        clash: Dict[tuple, List[dict]] = {}
+        for rec in self.by_key.values():
+            clash.setdefault((rec["entity_type"], rec["name"].casefold()), []).append(rec)
+        for recs in clash.values():
+            if len(recs) > 1:
+                for rec in recs:
+                    if rec["row_name"] != rec["name"]:
+                        rec["name"], rec["db_name"] = rec["row_name"], None
+                        self.report.setdefault("same_name_kept_apart", []).append({"name": rec["row_name"], "key": rec["key"]})
+        for rec in self.by_key.values():
+            if rec["name"] != rec["row_name"] and rec not in self.by_alias.setdefault(_norm(rec["name"]), []):  # the name SHOWN resolves to it too
+                self.by_alias[_norm(rec["name"])].append(rec)
 
     # -- reading ----------------------------------------------------------------------------------------------------
     def resolve(self, name: Any, role: str, hint: str = "", *, make: bool = True) -> Optional[dict]:
