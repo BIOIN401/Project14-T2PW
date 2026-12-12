@@ -26,8 +26,11 @@ def _payload():
             _rx("rev stated", provenance="extracted", reversible=True, direction="<>", reversible_evidence="A and B interconvert"),
             _rx("irrev stated", provenance="extracted", reversible=False, reversible_evidence="A is converted to B only"),
             _rx("rev no quote", provenance="extracted", reversible=True),
-            _rx("direction only", provenance="extracted", direction="<>"),
-            _rx("direction only 2", provenance="extracted", direction="<=>"),
+            _rx("direction only", provenance="extracted", direction="<>", reversible_evidence="A and B interconvert"),
+            _rx("direction only 2", provenance="extracted", direction="<=>", reversible_evidence="A and B interconvert"),
+            _rx("rev both no quote", provenance="extracted", reversible=True, direction="<>"),
+            _rx("irrev both no quote", provenance="extracted", reversible=False, direction="<>"),
+            _rx("direction no quote", provenance="extracted", direction="<>"),
             _rx("neither", provenance="extracted"),
             _rx("rev unlabelled", reversible=True)], "transports": [], "interactions": []}}
 
@@ -90,7 +93,14 @@ def test_reversible_without_its_quote_stays_not_stated():
     assert r.get("reversible") == "false" and _stated(r) == "false"
 
 
-def test_direction_both_ways_alone_exports_reversible():
+def test_direction_both_ways_with_its_quote_exports_reversible():
     for n in ("direction only", "direction only 2"):
         r = _sbml()[n]
         assert r.get("reversible") == "true" and _stated(r) == "true"
+
+
+def test_direction_both_ways_without_a_quote_is_not_stated():
+    """OQ-70 rule: no quote, not stated. `direction` must not carry what `reversible` may not."""
+    for n in ("rev both no quote", "irrev both no quote", "direction no quote"):
+        r = _sbml()[n]
+        assert r.get("reversible") == "false" and _stated(r) == "false"

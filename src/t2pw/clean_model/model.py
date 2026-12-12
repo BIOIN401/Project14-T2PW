@@ -404,8 +404,8 @@ class Reaction(Node):
         n = super().from_raw(raw)
         # OQ-70: a direction or a coefficient is the paper's only beside the quote that states it (the Stage-1 cleaner keeps no
         # value without one). A RAG row's bare ``reversible`` has no quote: it stays a pipeline value, never `paper`.
-        for key, attr, ev in (("reversible", "reversible", "reversible_evidence"), ("stated_stoichiometry", "stated_stoichiometry",
-                                                                                      "stoichiometry_evidence")):
+        for key, attr, ev in (("reversible", "reversible", "reversible_evidence"), ("direction", "direction", "reversible_evidence"),
+                              ("stated_stoichiometry", "stated_stoichiometry", "stoichiometry_evidence")):
             f = getattr(n, attr)
             quote = raw.get(ev)
             if not f.absent:
