@@ -1,0 +1,62 @@
+T2PW: C:\t\oq\F4\src\t2pw\__init__.py
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 78%]
+........................................................................ [ 98%]
+......                                                                   [100%]
+366 passed in 53.98s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-F4-b-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/F4/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/F4 --pin-verdict C:/t/vis-runs/logs/oq/OQ-F4-b.pin.json -q --basetemp=C:/t/bt/OQ-F4-b C:/t/oq/F4/tests/test_oq_F4_input_types.py C:/t/oq/F4/tests/test_web_app.py C:/t/oq/F4/tests/test_web_browser_fixes.py C:/t/oq/F4/tests/test_web_smart_search.py C:/t/oq/F4/tests/test_web_limits.py C:/t/oq/F4/tests/test_web_review_reasons.py C:/t/oq/F4/tests/test_web_design_system.py C:/t/oq/F4/tests/test_web_jobs.py C:/t/oq/F4/tests/test_web_worker.py C:/t/oq/F4/tests/test_web_retry.py C:/t/oq/F4/tests/test_web_curator_queue.py C:/t/oq/F4/tests/test_web_container_glue.py C:/t/oq/F4/tests/test_service_inputs.py C:/t/oq/F4/tests/test_service_driver_bridge.py
+cwd                     : C:\t\oq\train
+root PID / process group: 56196 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1300 s
+duration                : 56.56 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 110  61208:python.exe, 60584:python.exe, 61656:python.exe, 61936:python.exe, 59596:python.exe, 41732:python.exe, 57604:python.exe, 54840:python.exe, 56668:python.exe, 44524:python.exe, 60108:python.exe, 36844:python.exe, 61720:python.exe, 51660:python.exe, 61676:python.exe, 54324:python.exe, 62360:python.exe, 42396:python.exe, 54720:python.exe, 56048:python.exe, 60756:python.exe, 54560:python.exe, 60168:python.exe, 13872:python.exe, 49240:python.exe, 56580:python.exe, 54588:python.exe, 43532:python.exe, 62044:python.exe, 56216:python.exe, 56808:python.exe, 55840:python.exe, 57396:python.exe, 21552:python.exe, 59048:python.exe, 33072:python.exe, 39292:python.exe, 55728:python.exe, 58800:python.exe, 58448:python.exe, 55624:python.exe, 57284:python.exe, 56300:python.exe, 56528:python.exe, 12736:python.exe, 57096:python.exe, 56720:python.exe, 61816:python.exe, 57712:python.exe, 60160:python.exe, 42392:python.exe, 58640:python.exe, 56260:python.exe, 59948:python.exe, 52564:python.exe, 54828:python.exe, 55924:python.exe, 58704:python.exe, 57568:python.exe, 59812:python.exe, 44536:python.exe, 48376:python.exe, 57408:python.exe, 58424:python.exe, 51412:python.exe, 55488:tasklist.exe, 20792:python.exe, 21000:python.exe, 13792:python.exe, 48072:python.exe, 55980:python.exe, 57076:python.exe, 55708:python.exe, 58596:python.exe, 62268:python.exe, 50724:python.exe, 54672:python.exe, 14340:python.exe, 59356:python.exe, 10132:python.exe, 59480:python.exe, 33696:python.exe, 46504:python.exe, 57060:python.exe, 59032:python.exe, 36344:python.exe, 57864:python.exe, 25272:python.exe, 33728:python.exe, 27456:python.exe, 48404:python.exe, 52096:python.exe, 59652:python.exe, 54792:python.exe, 55716:python.exe, 8224:python.exe, 58320:python.exe, 20972:python.exe, 61892:python.exe, 58852:python.exe, 33688:python.exe, 60476:python.exe, 54492:python.exe, 59276:python.exe, 58252:python.exe, 59724:python.exe, 47556:python.exe, 59668:python.exe, 40168:python.exe, 56256:python.exe
+descendants terminated  : 110  8224, 10132, 12736, 13792, 13872, 14340, 20792, 20972, 21000, 21552, 25272, 27456, 33072, 33688, 33696, 33728, 36344, 36844, 39292, 40168, 41732, 42392, 42396, 43532, 44524, 44536, 46504, 47556, 48072, 48376, 48404, 49240, 50724, 51412, 51660, 52096, 52564, 54324, 54492, 54560, 54588, 54672, 54720, 54792, 54828, 54840, 55488, 55624, 55708, 55716, 55728, 55840, 55924, 55980, 56048, 56216, 56256, 56260, 56300, 56528, 56580, 56668, 56720, 56808, 57060, 57076, 57096, 57284, 57396, 57408, 57568, 57604, 57712, 57864, 58252, 58320, 58424, 58448, 58596, 58640, 58704, 58800, 58852, 59032, 59048, 59276, 59356, 59480, 59596, 59652, 59668, 59724, 59812, 59948, 60108, 60160, 60168, 60476, 60584, 60756, 61208, 61656, 61676, 61720, 61816, 61892, 61936, 62044, 62268, 62360
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-F4-b-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-F4-b
+command                 : env PYTHONPATH=C:/t/oq/F4/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-F4-b-inner --timeout 1300 --json C:/t/vis-runs/logs/oq/OQ-F4-b-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/F4/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/F4 --pin-verdict C:/t/vis-runs/logs/oq/OQ-F4-b.pin.json -q --basetemp=C:/t/bt/OQ-F4-b C:/t/oq/F4/tests/test_oq_F4_input_types.py C:/t/oq/F4/tests/test_web_app.py C:/t/oq/F4/tests/test_web_browser_fixes.py C:/t/oq/F4/tests/test_web_smart_search.py C:/t/oq/F4/tests/test_web_limits.py C:/t/oq/F4/tests/test_web_review_reasons.py C:/t/oq/F4/tests/test_web_design_system.py C:/t/oq/F4/tests/test_web_jobs.py C:/t/oq/F4/tests/test_web_worker.py C:/t/oq/F4/tests/test_web_retry.py C:/t/oq/F4/tests/test_web_curator_queue.py C:/t/oq/F4/tests/test_web_container_glue.py C:/t/oq/F4/tests/test_service_inputs.py C:/t/oq/F4/tests/test_service_driver_bridge.py
+cwd                     : C:\t\oq\train
+root PID / process group: 61116 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 57.22 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 113  2112:python.exe, 56380:python.exe, 50324:git.exe, 60556:git.exe, 56196:python.exe, 61208:python.exe, 60584:python.exe, 61656:python.exe, 61936:python.exe, 59596:python.exe, 41732:python.exe, 57604:python.exe, 54840:python.exe, 56668:python.exe, 44524:python.exe, 60108:python.exe, 36844:python.exe, 61720:python.exe, 51660:python.exe, 61676:python.exe, 54324:python.exe, 62360:python.exe, 42396:python.exe, 54720:python.exe, 56048:python.exe, 60756:python.exe, 54560:python.exe, 60168:python.exe, 13872:python.exe, 49240:python.exe, 56580:python.exe, 54588:python.exe, 43532:python.exe, 62044:python.exe, 56216:python.exe, 56808:python.exe, 55840:python.exe, 57396:python.exe, 21552:python.exe, 59048:python.exe, 33072:python.exe, 39292:python.exe, 55728:python.exe, 58800:python.exe, 58448:python.exe, 55624:python.exe, 57284:python.exe, 56300:python.exe, 56528:python.exe, 12736:python.exe, 57096:python.exe, 56720:python.exe, 61816:python.exe, 57712:python.exe, 60160:python.exe, 42392:python.exe, 58640:python.exe, 56260:python.exe, 59948:python.exe, 52564:python.exe, 54828:python.exe, 55924:python.exe, 58704:python.exe, 57568:python.exe, 59812:python.exe, 44536:python.exe, 48376:python.exe, 57408:python.exe, 51412:python.exe, 55488:tasklist.exe, 20792:python.exe, 21000:python.exe, 13792:python.exe, 48072:python.exe, 55980:python.exe, 57076:python.exe, 55708:python.exe, 58596:python.exe, 62268:python.exe, 50724:python.exe, 54672:python.exe, 14340:python.exe, 59356:python.exe, 10132:python.exe, 59480:python.exe, 33696:python.exe, 46504:python.exe, 57060:python.exe, 59032:python.exe, 36344:python.exe, 57864:python.exe, 25272:python.exe, 33728:python.exe, 27456:python.exe, 48404:python.exe, 52096:python.exe, 59652:python.exe, 54792:python.exe, 55716:python.exe, 8224:python.exe, 20972:python.exe, 61892:python.exe, 58852:python.exe, 33688:python.exe, 60476:python.exe, 54492:python.exe, 59276:python.exe, 58252:python.exe, 59724:python.exe, 47556:python.exe, 59668:python.exe, 40168:python.exe, 56256:python.exe
+descendants terminated  : 113  2112, 8224, 10132, 12736, 13792, 13872, 14340, 20792, 20972, 21000, 21552, 25272, 27456, 33072, 33688, 33696, 33728, 36344, 36844, 39292, 40168, 41732, 42392, 42396, 43532, 44524, 44536, 46504, 47556, 48072, 48376, 48404, 49240, 50324, 50724, 51412, 51660, 52096, 52564, 54324, 54492, 54560, 54588, 54672, 54720, 54792, 54828, 54840, 55488, 55624, 55708, 55716, 55728, 55840, 55924, 55980, 56048, 56196, 56216, 56256, 56260, 56300, 56380, 56528, 56580, 56668, 56720, 56808, 57060, 57076, 57096, 57284, 57396, 57408, 57568, 57604, 57712, 57864, 58252, 58448, 58596, 58640, 58704, 58800, 58852, 59032, 59048, 59276, 59356, 59480, 59596, 59652, 59668, 59724, 59812, 59948, 60108, 60160, 60168, 60476, 60556, 60584, 60756, 61208, 61656, 61676, 61720, 61816, 61892, 61936, 62044, 62268, 62360
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-F4-b.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-F4-b  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0
