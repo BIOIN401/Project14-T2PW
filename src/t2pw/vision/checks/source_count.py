@@ -15,7 +15,9 @@ SBML or the drawing shows. It is SOURCED only when something real stands behind 
       in ``--texts``). A quote under 20 characters is NOT accepted (it is found in any text); the number of elements that only a
       short quote would save is reported apart. A quote that belongs to a step counts for a molecule only if it names the molecule;
   (c) a named rule (lineage source type ``rule``/``named_rule`` with a name), tier 5. The written rule list does not exist yet.
-A provenance label (paper / db / inferred / default) alone is never a source. An element the SBML or drawing shows that has no
+A step merged by OQ-41 also counts the quotes of its copies (``evidence_quotes``); a regulation link's quote counts for the regulator and the target it names
+(``entity_1`` / ``entity_2``). A quote about a "cell line" or "cell culture" is no source for the place "cell". Links are no elements: the number of links without a
+verified quote is reported beside A2. A provenance label (paper / db / inferred / default) alone is never a source. An element the SBML or drawing shows that has no
 payload row is UNSOURCED (a molecule named only inside a process is "undeclared"; the count says whether a step quote names it).
 
 Small molecule = payload ``compounds`` row (needs ChEBI); protein = ``proteins`` row (needs UniProt); a protein complex needs a
@@ -161,6 +163,23 @@ def _basis_not_stated(row: Any) -> bool:
     return isinstance(row, dict) and any(str(row.get(k) or "").strip().casefold() == NOT_STATED for k in ("basis", "place_basis"))
 
 
+def _merged_quotes(row: dict) -> List[str]:
+    """OQ-41 keeps the quote of every copy it merged in ``evidence_quotes`` ([{"reaction" or "transport": name, "quote": text}])."""
+    return [q["quote"] for q in _l(row.get("evidence_quotes")) if isinstance(q, dict) and isinstance(q.get("quote"), str) and q["quote"].strip()]
+
+
+CULTURE = re.compile(r"\bcells?[- ](?:lines?|cultures?)\b")   # an experiment, not a place
+
+
+def _is_place_cell(name: str) -> bool:
+    return FA.fold_text(name) in ("cell", "cells")
+
+
+def _says_cell_as_place(quote: str) -> bool:
+    """The quote says the word "cell" outside "cell line" / "cell culture"."""
+    return re.search(r"\bcells?\b", CULTURE.sub(" ", FA.fold_text(quote))) is not None
+
+
 def _mentions(quote: str, names: List[str]) -> bool:
     qn = FA.fold_text(quote)
     return any(FA._has(FA.fold_text(n), qn) for n in names if _c(n))
@@ -211,9 +230,14 @@ class PayloadIndex:
                     continue
                 names = [x for f in ("inputs", "outputs") for x in _l(p.get(f)) if isinstance(x, str)] + [p.get("cargo")]
                 names += [e.get("element") for e in _l(p.get("elements_with_states")) if isinstance(e, dict)]
+                names += [p.get("entity_1"), p.get("entity_2")]  # a link (regulation) has a regulator and a target, not inputs and outputs
+                names = [n for n in names if isinstance(n, str)]
                 via = "%s %d (%s)" % (tag, i + 1, _short(p.get("name"), 40))
                 if isinstance(p.get("evidence"), str) and p["evidence"].strip():
-                    out.append((via, _c(p.get("evidence")), [n for n in names if isinstance(n, str)]))
+                    out.append((via, _c(p.get("evidence")), names))
+                for q in _merged_quotes(p):  # OQ-41: the quotes of the steps merged into this one
+                    if _c(q) != _c(p.get("evidence")):
+                        out.append((via + " merged copy", _c(q), names))
                 for f in ("enzymes", "modifiers", "transporters"):
                     for a in _l(p.get(f)):
                         if isinstance(a, dict) and isinstance(a.get("evidence"), str) and a["evidence"].strip():
@@ -398,7 +422,7 @@ def _title(g) -> str:
     return "".join(t.text or "" for t in g if t.tag == SC.NS + "title")
 
 
-FOLD_NOTE = re.compile(r"\s+\((?:\d+ rows? in data share this name|same compound as |same protein as |database name: |name not in the entity list)")  # drawing_model fold notes on line 1
+FOLD_NOTE = re.compile(r"\s+(?:\((?:\d+ rows? in data share this name|same compound as |same protein as |database name: |name not in the entity list)|- known place: )")  # drawing_model fold notes on line 1
 
 
 def _node_name(title: str, classes: Tuple[str, ...] = ()) -> Tuple[str, str]:
@@ -551,7 +575,10 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         for n in d["nodes"]:
             # the node's own type (data-ent) is the hint: a drawn complex is the complex row, not a protein of the same alias
             kind_hint = n["ent"] if n["ent"] in SBML_KIND else {"complex": "complex", "protein complex": "complex"}.get(n["kind"], n["kind"])
-            see(species_for(drawn_name(n), kind_hint), "svg:" + style, n["flagged"])
+            dn = drawn_name(n)
+            if not pi.find(pi.molecules, dn):  # a drawn name with no payload row: a new note wording shows up here instead of as a second molecule
+                findings.append("%s: the drawing shows %r, which has no payload row (a new note after the name?)" % (slug, dn))
+            see(species_for(dn, kind_hint), "svg:" + style, n["flagged"])
         for st in d["steps"]:
             for k in st["keys"]:
                 m = re.fullmatch(r"(rxn|tr)_(\d+)", k)
@@ -588,6 +615,7 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             sources += db_sources(r, "reaction") if r else []
             if isinstance(r.get("evidence"), str):
                 quotes.append(("own evidence", r["evidence"], None))
+            quotes += [("merged copy", q, None) for q in _merged_quotes(r) if _c(q) != _c(r.get("evidence"))]  # OQ-41
         else:  # compartment
             keys = {_rk(n) for n in names}
             for r in rows:
@@ -597,6 +625,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             for s in pi.states:
                 if keys & {_rk(s.get(f)) for f in ("subcellular_location", "tissue", "cell_type", "name")} and isinstance(s.get("evidence"), str):
                     quotes.append(("state evidence: " + _c(s.get("name")), s["evidence"], names))
+            if _is_place_cell(e["name"]):  # "A. annua cell line was established" says nothing about the place "cell"
+                quotes = [q for q in quotes if _says_cell_as_place(q[1])]
         ginfo: Dict[str, bool] = {}
         if in_payload:
             qs, short, n_q = quote_sources(quotes, text, label, other, rows, gate, ginfo)
@@ -663,6 +693,13 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
                 rec["rhea_in_sbml"] = any(rhea[0]["id"].replace("RHEA:", "") in x for x in e.get("sbml_xml", []))
         out_elements.append(rec)
 
+    # ---- links (regulation): drawn and written in the SBML but not elements of A2; their own number: how many have no verified quote
+    link_rows = [p for p in _l(_d(payload.get("processes")).get("interactions")) if isinstance(p, dict)]
+    links_bare = []
+    for p in link_rows:
+        lq = [("own evidence", q, None) for q in ([p["evidence"]] if isinstance(p.get("evidence"), str) else []) + _merged_quotes(p)]
+        if not quote_sources(lq, text, label, other, [], gate)[0]:
+            links_bare.append(_c(p.get("name")) or "%s -> %s" % (_c(p.get("entity_1")), _c(p.get("entity_2"))))
     # ---- totals for this pathway
     def unsrc(x):  # unsourced and neither a labelled gap (not_stated) nor an unchecked quote (not_verified): the A2 count
         return not x["sourced"] and not x.get("not_stated") and not x.get("not_verified")
@@ -692,6 +729,7 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         "not_stated": [{"kind": x["kind"], "name": x["name"], "seen_in": x["seen_in"], "reason": x["reason"]} for x in out_elements if x.get("not_stated")],
         "steps_place_not_stated": sum(bool(x.get("place_not_stated")) for x in out_elements),
         "unsourced_by_gate": sum(bool(x.get("unsourced_by_gate")) for x in out_elements),
+        "links_total": len(link_rows), "links_without_verified_quote": len(links_bare), "links_without_verified_quote_names": links_bare,
         "quote_gate": {"present": "quote_gate" in payload or "quote_gate_summary" in payload, "dropped": gate.n["dropped"], "not_checked": gate.n["not_checked"],
                        "checked": gate.summary.get("checked")},
         "undeclared_named_in_step_quote": sum(bool(x.get("named_in_step_quote")) for x in out_elements),
@@ -773,7 +811,7 @@ def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
     tiers = Counter()
     incomplete = {n: p for n, p in pathways.items() if p.get("incomplete") or p.get("missing")}
     tot["incomplete_pathways"] = len(incomplete)
-    for k in ("elements", "unsourced", "unsourced_not_in_payload", "unsourced_if_short_quotes_counted", "not_verified_count", "not_stated_count",
+    for k in ("elements", "unsourced", "links_total", "links_without_verified_quote", "unsourced_not_in_payload", "unsourced_if_short_quotes_counted", "not_verified_count", "not_stated_count",
               "sourced_only_by_unverified_db", "needed_id_only_unverified", "rhea_sourced_reactions", "rhea_in_sbml", "chebi_uniprot_species_in_sbml",
               "chebi_uniprot_id_written_in_sbml", "proteins_no_uniprot", "molecules_no_chebi", "other_no_id", "no_id_items"):
         tot[k] += 0  # present even when nothing was counted
@@ -781,6 +819,8 @@ def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
         tot["elements"] += sum(v["total"] for v in p["elements_by_kind"].values())
         tot["unsourced"] += p["unsourced_count"]
         tot["unsourced_not_in_payload"] += p["unsourced_not_in_payload"]
+        tot["links_total"] += p["links_total"]
+        tot["links_without_verified_quote"] += p["links_without_verified_quote"]
         for k in ("not_verified_count", "not_stated_count", "steps_place_not_stated", "unsourced_by_gate"):
             tot[k] += p[k]
         tot["quote_gate_dropped"] += p["quote_gate"]["dropped"]
@@ -808,7 +848,8 @@ def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
     return {"run": run_label, "incomplete": incomplete_list, "totals": {**dict(tot), "elements_by_tier": dict(sorted(tiers.items()))},
             "criteria": {"A2": {"rule": "unsourced elements == 0 (not_verified and not_stated are reported apart: an unchecked quote and a labelled gap)",
                                 "unsourced": tot["unsourced"], "not_verified": tot["not_verified_count"], "not_stated": tot["not_stated_count"],
-                                "incomplete_pathways": tot["incomplete_pathways"], "pass": tot["unsourced"] == 0 and complete},
+                                "incomplete_pathways": tot["incomplete_pathways"], "pass": tot["unsourced"] == 0 and complete,
+                                "links_without_verified_quote": tot["links_without_verified_quote"], "links_total": tot["links_total"]},  # beside A2, not in it
                          "A3": {"rule": "every no-id item flagged in the drawing and in the SBML (where it is shown)", "no_id_items": tot["no_id_items"],
                                 "unflagged_in_drawing": tot["drawing_unflagged"], "unflagged_in_sbml": tot["sbml_unflagged"],
                                 "incomplete_pathways": tot["incomplete_pathways"], "pass_drawing": drawing_ok, "pass_sbml": sbml_ok, "pass": drawing_ok and sbml_ok}}}
@@ -839,7 +880,8 @@ def markdown(report: Dict[str, Any]) -> str:
         "flagged %d, unflagged %d, not drawn %d" % (T.get("drawing_flagged", 0), T.get("drawing_unflagged", 0), T.get("drawing_not_drawn", 0)),
         "flagged %d, unflagged %d, not in SBML %d" % (T.get("sbml_flagged", 0), T.get("sbml_unflagged", 0), T.get("sbml_not_in_sbml", 0)), mix(T["elements_by_tier"]),
         T.get("not_verified_count", 0), T.get("not_stated_count", 0)))
-    L += ["", "Info: elements sourced only by an id the pipeline marks unverified: %d; molecules whose ChEBI/UniProt id is unverified: %d; "
+    L += ["", "Links (regulation) without a verified quote: %d of %d (beside A2, not counted in it)." % (T["links_without_verified_quote"], T["links_total"]),
+          "", "Info: elements sourced only by an id the pipeline marks unverified: %d; molecules whose ChEBI/UniProt id is unverified: %d; "
           "Rhea records in the payload: %d, written in the SBML: %d; ChEBI/UniProt ids of species in the SBML: %d, written there: %d." % (
               T["sourced_only_by_unverified_db"], T["needed_id_only_unverified"], T["rhea_sourced_reactions"], T["rhea_in_sbml"],
               T["chebi_uniprot_species_in_sbml"], T["chebi_uniprot_id_written_in_sbml"]),
@@ -850,6 +892,8 @@ def markdown(report: Dict[str, Any]) -> str:
         for k, v in p["elements_by_kind"].items():
             L.append("| %s | %d | %d | %d | %s |" % (k, v["total"], v["sourced"], v["unsourced"], mix(p["tier_by_kind"][k])))
         L += ["", "Unsourced (%d):" % p["unsourced_count"], ""] + ["- %s `%s`: %s" % (u["kind"], u["name"], u["reason"]) for u in p["unsourced"]]
+        if p["links_without_verified_quote"]:
+            L += ["", "Links without a verified quote (%d of %d; beside A2): %s" % (p["links_without_verified_quote"], p["links_total"], "; ".join(p["links_without_verified_quote_names"]))]
         if p["not_verified"] or p["not_stated"] or p["quote_gate"]["present"]:
             L += ["", "Quote gate (F1): dropped %d, not checked %d; unsourced by the gate %d. Not verified (%d), not_stated: visible open gap (%d), steps whose place is not stated: %d." % (
                 p["quote_gate"]["dropped"], p["quote_gate"]["not_checked"], p["unsourced_by_gate"], p["not_verified_count"], p["not_stated_count"], p["steps_place_not_stated"]), ""]
