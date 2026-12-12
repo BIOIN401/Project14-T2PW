@@ -1947,7 +1947,7 @@ def caption_boxes(nodes):
     """The rectangles of the captions drawn under the step junctions (the "x2 in data" badge, notes, a spine transport's crossing caption)."""
     out = []
     for n in nodes:
-        if n.kind != "junction":
+        if getattr(n, "kind", "") != "junction":
             continue
         py = n.y + n.h / 2 + 1
         for bt in (n.merge_note, n.note):
