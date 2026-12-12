@@ -1,0 +1,68 @@
+protein:prot_1 DBR2 ['aar', 'artemisinicaldehydedelta1113reductase', 'dbr2']
+protein:prot_2 ALDH1 ['aldehydedehydrogenase1', 'aldh1', 'artemisinicaldehydeoxidase', 'dihydroartemisinicaldehydeoxidase']
+protein:prot_3 CYP71AV1 ['amorpha411diene12monooxygenase', 'amorpha411dienec12oxidase', 'cyp71av1', 'cytochromep45071av1']
+protein:prot_4 ADS ['ads', 'amorpha411dienesynthase', 'ams1', 'kcs12']
+protein:prot_5 ADH1 ['adh1', 'alcoholdehydrogenase1', 'artemisinicaldehydesynthase']
+protein:prot_6 FPS ['2e6efarnesyldiphosphatesynthase', 'dimethylallyltranstransferase', 'farnesyldiphosphatesynthase', 'farnesylpyrophosphatesynthase', 'fds', 'fpps', 'fps', 'fps1', 'geranyltranstransferase']
+protein:prot_7 Unknown ['unknown']
+protein_complex:pc_1 ADS complex ['ads', 'adscomplex']
+protein_complex:pc_2 CYP71AV1 complex ['cyp71av1', 'cyp71av1complex']
+protein_complex:pc_3 ALDH1 complex ['aldh1', 'aldh1complex']
+protein_complex:pc_4 DBR2 complex ['dbr2', 'dbr2complex']
+protein_complex:pc_5 ADH1 complex ['adh1', 'adh1complex']
+protein_complex:pc_6 FPS complex ['fps', 'fpscomplex']
+protein_complex:pc_7 AaDHAADH(P26L) ['aadhaadh', 'aadhaadhp26l', 'p26l']
+protein_complex:pc_8 AaDHAADH ['aadhaadh']
+row DBR2 alias ['DBR2', 'DBR2', 'AAR', 'Artemisinic aldehyde Delta(11(13)) reductase'] carried ['DBR2', 'DBR2', 'AAR', 'Artemisinic aldehyde Delta(11(13)) reductase', 'Artemisinic aldehyde Delta(11(13)) reductase', 'Artemisinic aldehyde Delta(11(13)) reductase', 'DBR2', 'AAR'] & ADS keys: set()
+row ALDH1 alias ['ALDH1', 'Artemisinic aldehyde oxidase', 'Dihydroartemisinic aldehyde oxidase', 'ALDH1', 'Aldehyde dehydrogenase 1'] carried ['ALDH1', 'Artemisinic aldehyde oxidase', 'Dihydroartemisinic aldehyde oxidase', 'ALDH1', 'Aldehyde dehydrogenase 1', 'Aldehyde dehydrogenase 1', 'Aldehyde dehydrogenase 1', 'Artemisinic aldehyde oxidase', 'Dihydroartemisinic aldehyde oxidase', 'ALDH1'] & ADS keys: set()
+row CYP71AV1 alias ['CYP71AV1', 'Amorpha-4,11-diene C-12 oxidase', 'Cytochrome P450 71AV1', 'CYP71AV1', 'Amorpha-4,11-diene 12-monooxygenase'] carried ['CYP71AV1', 'Amorpha-4,11-diene C-12 oxidase', 'Cytochrome P450 71AV1', 'CYP71AV1', 'Amorpha-4,11-diene 12-monooxygenase', 'Amorpha-4,11-diene 12-monooxygenase', 'Amorpha-4,11-diene 12-monooxygenase', 'Amorpha-4,11-diene C-12 oxidase', 'Cytochrome P450 71AV1', 'CYP71AV1'] & ADS keys: set()
+row ADS alias ['ADS', 'AMS1', 'ADS', 'KCS12', 'Amorpha-4,11-diene synthase'] carried ['AMS1', 'AMS1', 'ADS', 'KCS12', 'Amorpha-4,11-diene synthase', 'Amorpha-4,11-diene synthase', 'Amorpha-4,11-diene synthase', 'AMS1', 'ADS', 'KCS12'] & ADS keys: {'amorpha411dienesynthase'}
+row ADH1 alias ['ADH1', 'Artemisinic aldehyde synthase', 'ADH1', 'Alcohol dehydrogenase 1'] carried ['ADH1', 'Artemisinic aldehyde synthase', 'ADH1', 'Alcohol dehydrogenase 1', 'Alcohol dehydrogenase 1', 'Alcohol dehydrogenase 1', 'Artemisinic aldehyde synthase', 'ADH1'] & ADS keys: set()
+row FPS alias ['FPS', '(2E,6E)-farnesyl diphosphate synthase', 'Dimethylallyltranstransferase', 'Farnesyl diphosphate synthase', 'Geranyltranstransferase', 'FPS1', 'FDS', 'FPPS', 'Farnesyl pyrophosphate synthase'] carried ['FPS1', '(2E,6E)-farnesyl diphosphate synthase', 'Dimethylallyltranstransferase', 'Farnesyl diphosphate synthase', 'Geranyltranstransferase', 'FPS1', 'FDS', 'FPPS', 'Farnesyl pyrophosphate synthase', 'Farnesyl pyrophosphate synthase', 'Farnesyl pyrophosphate synthase', '(2E,6E)-farnesyl diphosphate synthase', 'Dimethylallyltranstransferase', 'Farnesyl diphosphate synthase', 'Geranyltranstransferase', 'FPS1', 'FDS', 'FPPS'] & ADS keys: set()
+row Unknown alias ['Unknown'] carried [] & ADS keys: set()
+
+enzyme fields of #2: ['enzymes', 'modifiers'] {'enzymes': '[{"entity": "ADS complex", "entity_type": "protein_complex", "role": "catalyst", "evidence": "FPP is first converted into amorpha-4,11-diene (AD) by amorpha-4,11-diene synthase (ADS)", "confidence": 1', 'modifiers': '[{"entity": "ADS complex", "entity_type": "protein_complex", "role": "catalyst", "evidence": "FPP is first converted into amorpha-4,11-diene (AD) by amorpha-4,11-diene synthase (ADS)", "confidence": 1'}
+== as run integ enzymes {'found': 7, 'missing': ['CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit None
+     [('T4', 'equals', [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'status': 'equals', 'added_wrong': []}], None)]
+== as run head enzymes {'found': 7, 'missing': ['CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit []
+     [('T4', 'equals', [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'status': 'equals', 'added_wrong': []}], None)]
+== #2 by CYP71AV1 (ADS on no step) integ enzymes {'found': 6, 'missing': ['ADS', 'CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit None
+     [('T4', 'equals', [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'status': 'equals', 'added_wrong': []}], None)]
+== #2 by CYP71AV1 (ADS on no step) head enzymes {'found': 6, 'missing': ['ADS', 'CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit ['#2 (reaction): T4: enzyme: the payload step names CYP71AV1 complex, the reference ADS']
+     [('T4', 'missing', [], [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'reason': 'enzyme: the payload step names CYP71AV1 complex, the reference ADS'}])]
+== control: #2 by DBR2 integ enzymes {'found': 6, 'missing': ['ADS', 'CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit None
+     [('T4', 'equals', [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'status': 'equals', 'added_wrong': []}], None)]
+== control: #2 by DBR2 head enzymes {'found': 6, 'missing': ['ADS', 'CPR', 'CYB5', 'IDI1'], 'wrong': []} step_fit ['#2 (reaction): T4: enzyme: the payload step names DBR2 complex, the reference ADS']
+     [('T4', 'missing', [], [{'payload_step': '#2 ADS-catalyzed conversion of FPP to AD', 'reason': 'enzyme: the payload step names DBR2 complex, the reference ADS'}])]
+
+reference names / aka split at a locant comma:
+   irinotecan CES2 CES1,2 ['ces12']
+   irinotecan CES1 CES1,2 ['ces12']
+   artemisinin ADS Amorpha-4,11-diene synthase ['amorpha411dienesynthase']
+   artemisinin ADS amorpha-4,11-diene synthase ['amorpha411dienesynthase']
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : r4comma
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/review3-OQ-00c/rv3_comma2.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 45136 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 600 s
+duration                : 2.65 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  1216:python.exe
+descendants terminated  : 1  1216
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/scratch/oq/r4/e.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

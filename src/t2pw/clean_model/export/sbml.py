@@ -247,6 +247,7 @@ class _Exporter:
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}
         self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
         self.ix_rx: Dict[int, List[str]] = {}  # OQ-70: interaction index -> ids of the reactions it was written on as a modifier
+        self.ix_tx: Dict[int, List[str]] = {}  # OQ-71: interaction index -> ids of the transports whose transporter it regulates (annotation)
         self.ix_skipped: Dict[int, List[str]] = {}  # OQ-70b: interaction index -> ids of the reactions it was NOT written on because its target is only an inferred catalyst there
         self.regulators = self._regulators()
 
@@ -857,7 +858,7 @@ class _Exporter:
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "bidirectional", "both"):
+                if v in (True, "reversible", "<->", "<>", "<=>", "bidirectional", "both"):
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
@@ -1027,6 +1028,23 @@ class _Exporter:
                    El("listOfProducts", kids=parts["listOfProducts"]) if parts["listOfProducts"] else None,
                    El("listOfModifiers", kids=mods) if mods else None])
 
+    def _regulated_by(self, e: _Ent, ref: Any, tid: str) -> List[El]:
+        """OQ-71: the signed links whose target is this transporter, as `t2pw:regulatedBy` beside `t2pw:transporter` in the transporter
+        reference's annotation: regulator, sign, role word, provenance (the weaker of the link and the transporter's role in this transport,
+        as for a reaction modifier). An annotation only, never a modifier (see transport_el)."""
+        out = []
+        for j, ix, es, word in self.regulators.get(e.n, []):
+            link, role = self._row_prov(ix).label, ref.entity.prov.label
+            self.ix_tx.setdefault(j, [])
+            if tid not in self.ix_tx[j]:
+                self.ix_tx[j].append(tid)
+            out.append(El("t2pw:regulatedBy", {"interaction": "i_%d" % (j + 1), "regulator": es.name, "regulatorEntity": es.eid, "role": word,
+                                               "kind": _str(ix.kind), "sign": _str(ix.sign), "relationship": _str(ix.relationship),
+                                               "label": _weaker(link, role), "linkLabel": link, "targetRoleLabel": role,
+                                               "note": "the link's target is this transporter: written as an annotation, not as a modifier "
+                                                       "(the drawing draws the link entity to entity and the SBGN export has no arc on a transport)"}))
+        return out
+
     def transport_el(self, i: int, t: Any) -> Optional[El]:
         name = _str(t.name)
         cargo = self.entity(t.cargo.value) if isinstance(_val(t.cargo), str) else None
@@ -1055,13 +1073,13 @@ class _Exporter:
                 continue
             s = self.sp(e, self.pick(e, None))
             # OQ-70: never the catalyst term. The role is SBO:0000019 plus `t2pw:transporter` (see sbo.MODIFIER for why not SBO:0000284)
-            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")])
+            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")] + self._regulated_by(e, ref, tid))
             if m is not None:
                 mods.append(m)
                 tmods.append((s, "transporter"))
-        # No regulator is written on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
-        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays
-        # in t2pw:interactions and says so (interaction_el).
+        # No regulator is a MODIFIER on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
+        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). OQ-71: the link
+        # is an annotation on the transporter's reference (`t2pw:regulatedBy`, see _regulated_by); it also stays in t2pw:interactions.
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         label = t.name.prov.label if not t.name.absent else "unknown"
@@ -1114,6 +1132,7 @@ class _Exporter:
                                         "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
                                         "provenance": self._row_prov(ix).label,
                                         "modifierOn": " ".join(rxs) if rxs else None, "annotationOnlyBecause": why,
+                                        "regulatesTransporterOn": " ".join(self.ix_tx[j]) if self.ix_tx.get(j) else None,
                                         "notOn": " ".join(skipped) if skipped else None, "notOnBecause": NOT_STATED_ON if skipped else None,
                                         "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
 

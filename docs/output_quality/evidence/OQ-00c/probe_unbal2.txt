@@ -1,0 +1,33 @@
+as run, formulas injected: [('error', "reaction #7 'CPS1 reaction'", 'elements right minus left: {"H": 1} (anchored to RHEA:18029, coefficients from the record)')]
+ATP coefficient 2 -> 1: [('error', "reaction #7 'CPS1 reaction'", 'elements right minus left: {"C": 10, "H": 17, "N": 5, "O": 13, "P": 3} (anchored to RHEA:18029, coefficients from the record)')]
+same step, not anchored (all counted as 1): [('info', "reaction #7 'CPS1 reaction'", 'elements right minus left: {"H": 1, "O": 3, "P": 1} (not anchored; no stoichiometry stated: counted as 1)')]
+names: [('input', 'Hydrogen carbonate', 1, 'Hydrogen carbonate'), ('input', 'NH4+', 1, 'ammonia'), ('input', 'ATP', 2, 'Adenosine triphosphate'), ('output', 'carbamoyl phosphate', 1, 'carbamoyl phosphate'), ('output', 'ADP', 2, 'Adenosine diphosphate'), ('output', 'phosphate', 1, 'Pi'), ('output', 'H+', 2, 'H+')]
+rx 7: ['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] ['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi', 'H+']
+[('ammonia', 'H4N'), ('Hydrogen carbonate', 'CHO3'), ('Adenosine triphosphate', 'C10H12N5O13P3'), ('carbamoyl phosphate', 'CH2NO5P'), ('Adenosine diphosphate', 'C10H12N5O10P2'), ('Pi', 'HO4P'), ('H+', 'H')]
+rows k=ammonia: [('ammonia', 'H4N', 'NH3')]
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq00c-probe-u2
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I probe_unbal2.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-00c
+root PID / process group: 384700 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 2.37 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  384612:python.exe
+descendants terminated  : 1  384612
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq00c-probe-u2.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

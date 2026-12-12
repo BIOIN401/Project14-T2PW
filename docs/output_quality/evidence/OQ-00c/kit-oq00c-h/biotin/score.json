@@ -1,0 +1,202 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 2,
+   "incomplete": 0,
+   "missing": 1,
+   "not_anchored": 4,
+   "partial": 0,
+   "reference_problem": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:14781",
+    "id": "S1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 pimelic acid to pimeloyl-CoA (BioW)",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:20712",
+    "id": "S2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 pimeloyl-CoA to KAPA (BioF)",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#5 BioF reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:16861",
+    "id": "S3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 KAPA to DAPA (BioA)",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 BioA reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:15805",
+    "id": "S4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 DAPA to DTB (BioD)",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 BioD reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:22060",
+    "id": "S5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 DTB to biotin (BioB)",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#8 BioB reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "S6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 BioY-mediated biotin import",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 biotin import via BioY",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:28458",
+    "id": "S7",
+    "matches": [],
+    "status": "missing",
+    "tier": null
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "stoichiometry (7)"
+ ],
+ "reference_problems": [],
+ "reference_source": {
+  "folder": "C:/t/oq/OQ-00c",
+  "git_head": "75a735cd81c0e151017a0225a28d4d6c4b91d38a",
+  "sha256": "c9e5ed1b5ec28eb3b3b784257927d0498e6279f4a978369358d932abb20e8364",
+  "sha256_of": "the file with LF line ends"
+ },
+ "slug": "biotin",
+ "stated": {
+  "enzymes": {
+   "found": 5,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 5,
+   "wrong": []
+  },
+  "participants": {
+   "found": 7,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 7,
+   "wrong": []
+  },
+  "places": {
+   "found": 3,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 3,
+   "wrong": [
+    "cell"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 0,
+   "missing": [
+    "BirA -> endogenous biotin biosynthesis",
+    "biotin -> endogenous biotin biosynthesis"
+   ],
+   "recall_pct": 0.0,
+   "total": 2,
+   "wrong": []
+  },
+  "step_fit": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [
+    "BioY"
+   ],
+   "recall_pct": 0.0,
+   "total": 1,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 6,
+  "completion_steps": 7,
+  "must_not_hits": 0,
+  "reference_problems": 0,
+  "stated_recall_pct": 83.3,
+  "stated_wrong": 1,
+  "wrongly_added": 0
+ }
+}
