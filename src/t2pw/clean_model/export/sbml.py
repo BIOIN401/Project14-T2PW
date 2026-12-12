@@ -878,7 +878,7 @@ class _Exporter:
             paras.append("Sides not stated in the paper record (%s): %s" % (est[0], est[1]))
         paras += st["notes"]
         ref_src, ref_dst = self.sp(cargo, self._lk(fr)), self.sp(cargo, self._lk(to))
-        mods, seen, tmods = [], set(), []
+        mods, seen, tmods, tbasis = [], set(), [], []
         for x, e in st["transporters"]:
             s = self.sp(e, self._lk(x["place"]))
             m = self._modifier(s, _Plain(), seen)
@@ -886,6 +886,7 @@ class _Exporter:
                 m.attrs["sboTerm"] = "SBO:0000013"
                 mods.append(m)
                 tmods.append((s, "transporter"))
+                tbasis.append((e, x["place"]))
         tid = "t_%d" % i if k == 0 else "t_%d_%d" % (i, k + 1)
         mid = "m_" + tid
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
@@ -898,6 +899,7 @@ class _Exporter:
                                                El("t2pw:provenance", {"label": t.name.prov.label if not t.name.absent else "unknown"}),
                                                El("t2pw:placeBasis", {"side": "from", "basis": fr.basis}, text=fr.why),
                                                El("t2pw:placeBasis", {"side": "to", "basis": to.basis}, text=to.why),
+                                               *[El("t2pw:placeBasis", {"side": "transporter", "entity": e.name, "basis": pl.basis}, text=pl.why) for e, pl in tbasis],
                                                *([El("t2pw:compartmentSource", {"source": est[0]}, text=est[1])] if est else [])]),
                    El("listOfReactants", kids=[self._spref("speciesReference", ref_src, plain)]),
                    El("listOfProducts", kids=[self._spref("speciesReference", ref_dst, plain)]),
@@ -926,7 +928,9 @@ class _Exporter:
                                         "sourceSpecies": sa["id"] if sa else None, "targetSpecies": sb["id"] if sb else None,
                                         "kind": kind, "sign": sign, "sbo": sbo, "relationship": _str(ix.relationship),
                                         "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
-                                        "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
+                                        "undeclaredEndpoint": True if (es is None or et is None) else None},
+                  kids + ([El("t2pw:placeBasis", {"side": "source", "basis": st["pa"].basis}, text=st["pa"].why),
+                           El("t2pw:placeBasis", {"side": "target", "basis": st["pb"].basis}, text=st["pb"].why)] if st else []))
 
     # document -------------------------------------------------------------------------------------------------
     def build(self, layout: Optional[Dict[str, Any]] = None) -> El:

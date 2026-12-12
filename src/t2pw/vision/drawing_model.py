@@ -817,7 +817,7 @@ class Resolved:
                     continue
                 if sp is None or sp.basis == L.NOT_STATED:  # a transporter sits on the boundary: the from-side place of its cargo
                     first = elements[0]["from"] if elements else _not_stated("the transport has no cargo")
-                    sp = StepPlace(first.place, L.SHARED if first.place else L.NOT_STATED, first.state,
+                    sp = StepPlace(first.place, L.INFERRED if first.place else L.NOT_STATED, first.state,
                                    "the transporter states no place of its own: the place the cargo leaves (%s)" % first.name)
                 if e["entity_type"] not in ("protein", "protein_complex"):
                     self.report["actors_not_proteins"].append({"role": "transporter", "name": e["name"], "entity_type": e["entity_type"], "transport_payload_index": tidx})
@@ -868,22 +868,30 @@ class Resolved:
             k = next((k for k in mine if k in other), None) or next(iter(mine), None)
             return mine[k] if k is not None else None
 
-        def via(sp: StepPlace) -> StepPlace:
-            return StepPlace(sp.place, L.SHARED if sp.place else L.NOT_STATED, sp.state, "the place of the other end of the link (%s)" % sp.why)
+        def alone(rec: dict) -> StepPlace:
+            """An end drawn nowhere else takes no place from its partner (the paper did not state it): the one place the paper locates it
+            in, else not stated (OQ-50 round 4, N1)."""
+            kn = self.known.get(rec["key"], {})
+            firm = [pk for pk in kn if (rec["key"], pk) in self.firm]
+            if len(firm) == 1 and len(kn) == 1:
+                return StepPlace(kn[firm[0]], L.STATED, self.key_of_place(firm[0]), "the one place the paper locates it in; the link names no state")
+            return _not_stated("the link names no state and this end is drawn in no step, so no place is stated for it")
 
         sa, sb = own(da, db), own(db, da)
         if common:
             sa, sb = da[common[0]], db[common[0]]
         if sa is None and sb is not None:
-            sa = via(sb)
+            sa = alone(a)
         if sb is None and sa is not None:
-            sb = via(sa)
+            sb = alone(b)
         if sa is not None and sb is not None:
             return sa, sb
         ka, kb = self.known.get(a["key"]), self.known.get(b["key"])
         if ka and kb and len(set(ka) & set(kb)) == 1:
             pk = next(iter(set(ka) & set(kb)))
-            sp = StepPlace(ka[pk], L.SHARED, self.key_of_place(pk), "the one place both ends of the link are otherwise known to be in")
+            firm = (a["key"], pk) in self.firm and (b["key"], pk) in self.firm
+            sp = StepPlace(ka[pk], L.SHARED if firm else L.INFERRED, self.key_of_place(pk), "the one place both ends of the link are otherwise known to be in%s" % (
+                "" if firm else " (some of that evidence is a pipeline estimate or an inferred merge, not stated)"))
             return sp, sp
         if self.pathway_place is not None:
             return self.pathway_place, self.pathway_place
