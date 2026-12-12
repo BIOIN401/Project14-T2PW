@@ -12,8 +12,9 @@ model already holds them.
 Modifiers (OQ-70): one reference per (species, SBO term), each with `t2pw:provenance`; a catalyst is SBO:0000013, a transporter
 SBO:0000019 plus a `t2pw:transporter` element in the reference's annotation (never the catalyst term; SBO:0000284 draws libsbml
 warnings 10708 / 10713), an inhibitor 0000020, a stimulator 0000459, other roles read as the drawing reads them (`sbo.role_sbo`). A signed
-interaction is also written as an inhibitor / stimulator modifier on every reaction its target enzyme catalyses, labelled with the weaker
-of the link's and the target's own label in that step; the
+interaction is also written as an inhibitor / stimulator modifier on each reaction the paper states its target enzyme to catalyse, labelled with the weaker
+of the link's and the target's own label in that step, never on a step where the target is only an inferred catalyst (OQ-70b), and the
+regulator sits where the drawing draws the link's end (the link's own state, else the default state); the
 `t2pw:interaction` annotation stays and says where it was realised (`modifierOn`) or why it was not (`annotationOnlyBecause`).
 Identity and place logic is not changed here (OQ-50 owns it).
 """
@@ -35,6 +36,7 @@ SBML_NS = "http://www.sbml.org/sbml/level3/version2/core"
 T2PW_NS = "urn:t2pw:clean-model:1"
 XHTML_NS = "http://www.w3.org/1999/xhtml"
 UNSPEC_ID = "c_unspecified_location"
+NOT_STATED_ON = "the target is only an inferred catalyst of these reactions: the paper does not put this regulator on those steps (the regulator and the link are still written)"
 LEGACY_MATCH = "legacy_pathwhiz_id_unverified"  # compound_resolution.py: a PathBank id carried over without a name check
 CONFIRMED_DB_STATUS = frozenset({"matched", "matched_offline_name_index"})  # compound row's db_status; PO question in VIS-30.md
 _BAD_XML = re.compile("[^\t\n\r -퟿-�\U00010000-\U0010ffff]")
@@ -219,6 +221,15 @@ class _Ids:
 
 # ---- exporter -----------------------------------------------------------------------------------------------------
 
+# OQ-72: SBML has one reversible flag and no "stated backward". A backward ("<") step keeps its reactants / products in the order written
+# (the drawing's roles, the Rhea slots and the coefficients all follow that order) and says so in t2pw:direction.
+DIRECTION_DRAWN = {">": "arrowhead at the product end", "<>": "arrowhead at each end", "<": "arrowhead at the substrate end only"}
+DIRECTION_TEXT = {">": "forward: the listed reactants become the listed products",
+                  "<>": "two-way: reversible=true",
+                  "<": "backward: the step runs from the listed products to the listed reactants. SBML has no backward flag, so the "
+                       "participants keep the order written and reversible=false"}
+
+
 class _Ent:
     def __init__(self, kind: str, obj: Any, name: str, idx: int) -> None:
         self.kind, self.obj, self.name, self.idx = kind, obj, name, idx
@@ -245,6 +256,8 @@ class _Exporter:
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}
         self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
         self.ix_rx: Dict[int, List[str]] = {}  # OQ-70: interaction index -> ids of the reactions it was written on as a modifier
+        self.ix_tx: Dict[int, List[str]] = {}  # OQ-71: interaction index -> ids of the transports whose transporter it regulates (annotation)
+        self.ix_skipped: Dict[int, List[str]] = {}  # OQ-70b: interaction index -> ids of the reactions it was NOT written on because its target is only an inferred catalyst there
         self.regulators = self._regulators()
 
     # entities -------------------------------------------------------------------------------------------------
@@ -497,10 +510,15 @@ class _Exporter:
                                    "it sits in the unspecified-location compartment." % names)
         return pick
 
-    def _reg_place(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
-        """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, so the regulator is the one
-        molecule in one place, not one more molecule in each step it regulates: the species the molecule already has (the first one written) is
-        reused; else a molecule the data places in exactly one place keeps it; any other regulator is placed as every other participant of the step."""
+    def _reg_place(self, e: _Ent, ix: Any, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+        """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, in the place of the link's own
+        state, or in its default state when the link states none (drawing_model.state), whatever the data places the molecule in elsewhere. So
+        the regulator is the one molecule in that place, not one more molecule in each step it regulates. A link whose state names nothing the
+        drawing can read is drawn in the default state too. No default state at all: the species the molecule already has (the first one
+        written) is reused; else a molecule the data places in exactly one place keeps it; any other regulator is placed as every other participant."""
+        at = self._one(_str(ix.state)) or self.default_place
+        if at:
+            return self.ck(at)
         have = [lk for (n, lk) in self.species if n == e.n]
         if have:
             return have[0]
@@ -687,6 +705,17 @@ class _Exporter:
                 parts += self.confirmed_is(me) if me is not None else []
         return els, parts
 
+    def _no_id(self, e: _Ent) -> bool:
+        """OQ-F5: the row says it has no database id. An undeclared name that a declared row lists as a synonym is that row's molecule
+        (the drawing draws it as that node): it takes that row's answer; any other undeclared name has no row, so no id."""
+        if e.kind != "undeclared":
+            return e.obj is not None and "no_database_id" in e.obj.flags
+        k = _lkey(e.name)
+        for x in self.by_name.values():
+            if x.obj is not None and any(isinstance(y, str) and _lkey(y) == k for y in (_val(getattr(x.obj, "synonyms", None)) or [])):
+                return "no_database_id" in x.obj.flags
+        return True
+
     def species_el(self, s: Dict[str, Any]) -> El:
         e: _Ent = s["ent"]
         o = e.obj
@@ -704,8 +733,8 @@ class _Exporter:
             paras.append("Added from the database record %s (not stated by the paper): %s." % (da["accession"], da.get("chebi_name") or e.name))
             extra.append(El("t2pw:dbAdded", {"label": "db", "source": da.get("source"), "accession": da["accession"], "chebiId": da.get("chebi_id"),
                                              "chebiName": da.get("chebi_name")}))
-        if o is not None and "no_database_id" in o.flags:  # OQ-20: kept without an identifier; none is written for it
-            extra.append(El("t2pw:noDatabaseId", text="the paper names it and no database record identifies it"))
+        if self._no_id(e):  # OQ-20: kept without an identifier; none is written for it. OQ-F5: says what is missing, nothing more
+            extra.append(El("t2pw:noDatabaseId", text={"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data"}.get(e.kind, "no database id in the data")))
         for fld in ("gene_name", "synonyms"):
             v = _val(getattr(o, fld, None)) if o is not None else None
             if v:
@@ -833,12 +862,32 @@ class _Exporter:
         return El("modifierSpeciesReference", {"species": sp["id"], "sboTerm": term},
                   [El("annotation", kids=[El("t2pw:info", kids=info + list(extra or []))])])
 
+    @staticmethod
+    def _mark_alternative(m: El, ref: Any, name: str, paras: List[str]) -> None:
+        """OQ-41: a catalyst the payload marks as an alternative enzyme of the step (``alternative_group`` of one enzyme class, or ``alternative``
+        for one no quote names, kept by the product owner's ruling) is written as the same modifier, named and annotated as an alternative, with
+        its basis and the provenance of the row. The drawing says "alternative" on the same line."""
+        x = ref.extras if isinstance(ref.extras, dict) else {}
+        if not (x.get("alternative") or x.get("alternative_group") is not None):
+            return
+        to = [str(t) for t in x.get("alternative_to") or []]
+        basis = str(x.get("alternative_basis") or "same enzyme class")
+        prov = ref.provenance.value if not ref.provenance.absent else None
+        m.attrs["name"] = "alternative enzyme: %s" % name
+        m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
+                                                                           "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
+        why = ("no quote of this step names it; it is listed because it is of the same enzyme class" if x.get("alternative")
+               else "it is of the same enzyme class" if basis == "same_ec_class" else "a quote says \"or\"")
+        paras.append("%s is an alternative enzyme of this step%s: %s (basis %s; provenance of the row: %s)." % (
+            name, " to " + ", ".join(to) if to else "", why, basis.replace("_", " "), prov or "not recorded"))
+
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
+        from t2pw.vision.drawing_model import _direction as read_direction
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "bidirectional", "both"):
+                if v is True or (isinstance(v, str) and read_direction(v) == "<>"):  # the one reader of direction words (the drawing's)
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
@@ -857,13 +906,20 @@ class _Exporter:
 
     def _regulator_mods(self, targets: List[Tuple[_Ent, str]], step: str, seen: set, place: Any) -> Tuple[List[El], List[Tuple[Dict[str, Any], str]]]:
         """The modifiers a step gets from signed links onto its catalysts: ``targets`` is [(entity, strongest label of that
-        entity's role in this step)]. A regulator on a step needs two premises, the link and the target's role in it, so its label is the
-        weaker of the two (paper only when both are paper). One regulator reached through several targets or links is one modifier with the
+        entity's role in this step, True when every statement of it in this step is an explicit ``inferred``)]. A step where the enzyme is only
+        inferred gets no modifier (the link is drawn, so the regulator's species still exists). A regulator on a step needs two premises, the
+        link and the target's role in it, so its label is the weaker of the two (paper only when both are paper; a role can only contribute
+        paper or unknown here, an inferred one is skipped). One regulator reached through several targets or links is one modifier with the
         strongest label any of them gives. Returns the elements and the (species, role word) pairs for the layout."""
         best: Dict[Tuple[str, str], list] = {}
-        for e, role_lbl in targets:
+        for e, role_lbl, inferred in targets:
             for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, place(es))
+                s = self.sp(es, place(es, ix))  # the regulator is drawn (the link is), so its species exists in the drawn place whatever happens below
+                if inferred:  # OQ-70b: the paper does not put this enzyme on this step, so it does not put the regulator there either: no modifier here
+                    self.ix_skipped.setdefault(j, [])
+                    if step not in self.ix_skipped[j]:
+                        self.ix_skipped[j].append(step)
+                    continue
                 link = self._row_prov(ix).label
                 lbl = _weaker(link, role_lbl)
                 self.ix_rx.setdefault(j, [])
@@ -954,7 +1010,7 @@ class _Exporter:
                 rec["reactants" if tag == "listOfReactants" else "products"].append(s)
             parts[tag] = els
         self.rxrec[rid] = rec
-        mods, seen, cats, cat_lbl = [], set(), [], {}
+        mods, seen, cats, cat_lbl, cat_inf = [], set(), [], {}, {}
         for ref, dflt in [(r, "catalyst") for r in rx.catalysts or []] + [(r, "modifier") for r in rx.modifiers or []]:
             e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
             if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
@@ -968,25 +1024,52 @@ class _Exporter:
                 if e not in cats:
                     cats.append(e)
                 cat_lbl[e.n] = _stronger(cat_lbl.get(e.n), ref.entity.prov.label)
+                cat_inf[e.n] = cat_inf.get(e.n, True) and _str(ref.provenance) == "inferred"  # the word the drawing marks (drawing_model._prov), not the lineage reading
             if m is not None:
+                self._mark_alternative(m, ref, e.name, paras)
                 mods.append(m)
                 rec["mods"].append((s, dflt))
-        # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
-        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen, lambda es: self._reg_place(es, hint, near, rplace))
+        # OQ-70 item 4: a regulator of an enzyme is a modifier on each reaction the paper states the enzyme to catalyse (OQ-70b: not where it is only inferred)
+        rm, rr = self._regulator_mods([(e, cat_lbl[e.n], cat_inf[e.n]) for e in cats], rid, seen, lambda es, ix: self._reg_place(es, ix, hint, near, rplace))
         mods += rm
         rec["mods"] += rr
         rev, rev_stated = self._direction(rx)
+        # OQ-72: the direction the drawing shows (one reading, vision.drawing_model.drawn_direction), so that a step drawn "<>" (inferred
+        # `reversible`, or `direction: both`) does not say reversible="false" in the SBML.
+        from t2pw.vision.drawing_model import direction_stated, drawn_direction
+        dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
+        rev_raw = None if rx.reversible.absent else rx.reversible.value
+        quote = _str(rx.reversible_evidence) or ("paper" if self._stated(rx.reversible) or self._stated(rx.direction) else "")  # a paper-labelled field has its quote
+        dd = drawn_direction(dir_raw, rev_raw, self._stated(rx.reversible))  # paper-labelled = it has its quote
+        if dd == "<>":  # the arrow is two-way: reversible="true"; stated only beside its quote, the test the drawing's legend and tooltip use
+            rev, rev_stated = True, direction_stated(dir_raw, rev_raw, quote)
+        elif rev:
+            rev, rev_stated = False, False
+        rec["dir"] = dd  # the layout's Render section reads it: the heads of the step's lines follow it
         self.cnt["reactions"] += 1
         self.cnt["directionStated"] += rev_stated
         spon = "true" if self._stated(rx.spontaneous) and rx.spontaneous.value is True else "false" if self._stated(rx.spontaneous) and rx.spontaneous.value is False else "unstated"
         mid = "m_" + rid
         ids = self.ids_for("reaction", _str(rx.name), rx)
+        cp = self._completion(rx)
+        if cp:  # OQ-72: the Rhea record the step was completed from (OQ-40 keeps it in extras.completion) is the reaction's own database id
+            ids.add("rhea", cp["rhea_id"], {"label": "db", "source": "rhea", "accession": cp["rhea_id"], "retrieved": cp.get("retrieved")}, "completion.rhea_id")
         extra = [El("t2pw:directionStated", text="true" if rev_stated else "false"), El("t2pw:spontaneous", text=spon),
                  El("t2pw:provenance", {"label": rx.name.prov.label if not rx.name.absent else "unknown"})]
-        if not rev_stated:
+        if rev and not rev_stated:
+            extra.append(El("t2pw:reversibleNote", text="reversible=true follows the two-way arrow the drawing shows; the payload gives it without a paper quote, so it is not a paper-stated direction"))
+        elif dd == "<" and quote:  # a backward step with its quote: the direction is stated (t2pw:direction), the flag has no value for "backward"
+            extra.append(El("t2pw:reversibleNote", text='reversible=false: the payload gives this step backward (t2pw:direction value "<"), which the SBML flag has no value for; the quote that came with it is in t2pw:directionEvidence'))
+            if _str(rx.reversible_evidence):
+                extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
+        elif not rev_stated:
             extra.append(El("t2pw:reversibleNote", text="reversible=false is the required SBML placeholder; the paper did not state a direction"))
         elif _str(rx.reversible_evidence):
             extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
+        if dd != ">" or rev_stated or dir_raw is not None or not rx.reversible.absent:  # the direction the drawing's arrowheads show (OQ-72)
+            own = rx.direction if not rx.direction.absent else None  # a "<" is the direction field's own value, never the quote of `reversible`
+            lbl = "paper" if rev_stated and dd != "<" else own.prov.label if own is not None else "inferred"
+            extra.append(El("t2pw:direction", {"value": dd, "label": lbl, "drawn": DIRECTION_DRAWN[dd]}, text=DIRECTION_TEXT[dd]))
         if est:
             extra.append(El("t2pw:compartmentSource", {"source": est[0]}, text=est[1]))
         extra.append(El("t2pw:placeBasis", {"basis": self._place_basis(st, hint, est)}))
@@ -999,6 +1082,23 @@ class _Exporter:
                    El("listOfReactants", kids=parts["listOfReactants"]) if parts["listOfReactants"] else None,
                    El("listOfProducts", kids=parts["listOfProducts"]) if parts["listOfProducts"] else None,
                    El("listOfModifiers", kids=mods) if mods else None])
+
+    def _regulated_by(self, e: _Ent, ref: Any, tid: str) -> List[El]:
+        """OQ-71: the signed links whose target is this transporter, as `t2pw:regulatedBy` beside `t2pw:transporter` in the transporter
+        reference's annotation: regulator, sign, role word, provenance (the weaker of the link and the transporter's role in this transport,
+        as for a reaction modifier). An annotation only, never a modifier (see transport_el)."""
+        out = []
+        for j, ix, es, word in self.regulators.get(e.n, []):
+            link, role = self._row_prov(ix).label, ref.entity.prov.label
+            self.ix_tx.setdefault(j, [])
+            if tid not in self.ix_tx[j]:
+                self.ix_tx[j].append(tid)
+            out.append(El("t2pw:regulatedBy", {"interaction": "i_%d" % (j + 1), "regulator": es.name, "regulatorEntity": es.eid, "role": word,
+                                               "kind": _str(ix.kind), "sign": _str(ix.sign), "relationship": _str(ix.relationship),
+                                               "label": _weaker(link, role), "linkLabel": link, "targetRoleLabel": role,
+                                               "note": "the link's target is this transporter: written as an annotation, not as a modifier "
+                                                       "(the drawing draws the link entity to entity and the SBGN export has no arc on a transport)"}))
+        return out
 
     def transport_el(self, i: int, t: Any) -> Optional[El]:
         name = _str(t.name)
@@ -1028,13 +1128,13 @@ class _Exporter:
                 continue
             s = self.sp(e, self.pick(e, None))
             # OQ-70: never the catalyst term. The role is SBO:0000019 plus `t2pw:transporter` (see sbo.MODIFIER for why not SBO:0000284)
-            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")])
+            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")] + self._regulated_by(e, ref, tid))
             if m is not None:
                 mods.append(m)
                 tmods.append((s, "transporter"))
-        # No regulator is written on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
-        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays
-        # in t2pw:interactions and says so (interaction_el).
+        # No regulator is a MODIFIER on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
+        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). OQ-71: the link
+        # is an annotation on the transporter's reference (`t2pw:regulatedBy`, see _regulated_by); it also stays in t2pw:interactions.
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         label = t.name.prov.label if not t.name.absent else "unknown"
@@ -1071,11 +1171,13 @@ class _Exporter:
             kids.append(El("t2pw:note", text=note))
         live = lambda x: x is not None and x.n in self.live  # noqa: E731  an entity with no species is named only
         rxs = self.ix_rx.get(j, [])
-        # OQ-70 item 4: a signed link whose target catalyses a written reaction is also a modifier on each such reaction (never on a transport);
+        # OQ-70 item 4: a signed link whose target catalyses a written reaction is also a modifier on each such reaction where the catalyst is stated (never on a transport);
         # any other link (no sign, an operon or gene target that no reaction uses) is written here only, and no species is made for it
+        skipped = [x for x in self.ix_skipped.get(j, []) if x not in rxs]  # steps where it was not written because the target is only an inferred catalyst
         why = None if rxs else ("the link has no sign (neither activation nor inhibition)" if sign == "unsigned" or kind not in ("activation", "inhibition")
                                 else "an end is not a declared entity" if es is None or et is None
                                 else "the link joins an entity to itself: it regulates no other participant" if es is et
+                                else NOT_STATED_ON if skipped
                                 else "the target is the transporter of a transport and of no reaction: a regulator is written on reactions, not on transports "
                                      "(the drawing and the SBGN export carry none there)" if any(self._lookup(r.entity.value) is et for t in (self.m.transports or []) for r in (t.transporters or []))
                                 else "the target is the catalyst of no written reaction")
@@ -1085,6 +1187,8 @@ class _Exporter:
                                         "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
                                         "provenance": self._row_prov(ix).label,
                                         "modifierOn": " ".join(rxs) if rxs else None, "annotationOnlyBecause": why,
+                                        "regulatesTransporterOn": " ".join(self.ix_tx[j]) if self.ix_tx.get(j) else None,
+                                        "notOn": " ".join(skipped) if skipped else None, "notOnBecause": NOT_STATED_ON if skipped else None,
                                         "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
 
     # document -------------------------------------------------------------------------------------------------
@@ -1150,7 +1254,7 @@ class _Exporter:
         extra.append(El("t2pw:statedCounts", dict(self.cnt)))
         extra.append(El("t2pw:omissions", {"count": len(omis)}, omis))
         extra.append(El("t2pw:interactions", {"count": len(ixs), "note": "SBML core has no interaction object; a signed link whose target catalyses "
-                                                                          "a written reaction is also a modifier on each such reaction (modifierOn), never on a transport; these are not reactions"}, ixs))
+                                                                          "a written reaction is also a modifier on each such reaction where the paper states that catalyst (modifierOn; notOn lists the reactions where the catalyst is only inferred), never on a transport; these are not reactions"}, ixs))
         mnp = [x for x in m.extras["top"].get("mentioned_not_placed") or [] if isinstance(x, dict) and isinstance(x.get("name"), str)]
         if mnp:  # the paper names them and assigns them to no step: listed here, never written as species
             extra.append(El("t2pw:mentionedNotPlaced", {"count": len(mnp), "note": "named by the paper, assigned to no step; not written as species"},
@@ -1166,12 +1270,12 @@ class _Exporter:
             "No initial amount or concentration is given: the paper states none.",
             "Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.",
             ("%d entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments)." % len(unused)) if unused else "",
-            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.",
+            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true, or the payload gives an unquoted two-way direction the drawing shows (then reversible=\"true\", directionStated=false and a reversibleNote says so).",
             "Direction stated for %d of %d reactions and transports; stoichiometry stated for %d of %d participant references, taken from a database record for %d more. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible=\"false\" and flagged t2pw:directionStated=false." % (
                 self.cnt["directionStated"], self.cnt["reactions"], self.cnt["stoichiometryStated"], self.cnt["speciesReferences"],
                 self.cnt["stoichiometryFromDatabase"]),
             "A coefficient or a molecule that a database record gave is labelled db with the record's accession (t2pw:stoichiometry, t2pw:dbAdded); the rest is the paper's or unstated.",
-            "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses a written reaction is also written as an inhibitor or stimulator modifier on each such reaction (never on a transport).",
+            "Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses a written reaction is also written as an inhibitor or stimulator modifier on each such reaction where the paper states that catalyst (never where it is only inferred, never on a transport).",
         ]
         pcs += ["Database attribution: " + x for x in lic] or ["No database attribution lines are recorded in the model."]
         model_name = title or pmc

@@ -1,0 +1,54 @@
+### biotin (anchored): reactions 9 -> 5, transports 4 -> 2; error=None
+-- REFERENCE steps (docs/output_quality/reference)
+  S1    reaction  in=['pimelic acid'] out=['pimeloyl-CoA'] enz=['BioW'] tr=[] place=None rev=None tier=None
+  S2    reaction  in=[] out=['7-keto-8-aminopelarogonic acid'] enz=['BioF'] tr=[] place=None rev=None tier=None
+  S3    reaction  in=['7-keto-8-aminopelarogonic acid'] out=['7,8-diaminopelargonic acid'] enz=['BioA'] tr=[] place=None rev=None tier=None
+  S4    reaction  in=[] out=['dethibiotin'] enz=['BioD'] tr=[] place=None rev=None tier=None
+  S5    reaction  in=['S-adenosyl-methionine'] out=['biotin'] enz=['BioB'] tr=[] place=None rev=None tier=None
+  S6    transport in=['biotin'] out=['biotin'] enz=[] tr=['BioY'] place=environment -> cell rev=None tier=None
+  S7    transport in=['biotin'] out=['biotin'] enz=[] tr=[] place=cell -> environment rev=None tier=None
+-- BEFORE (9)
+  'pimelic acid to pimeloyl-CoA (BioW)'                        st='cytoplasmic state'                in=['pimelic acid'] out=['pimeloyl-CoA'] enz=['BioW complex'] dir=None rev=None anchor=None flags=[]
+  'pimeloyl-CoA to KAPA (BioF)'                                st='S. aureus intracellular'          in=['pimeloyl-CoA'] out=['7-keto-8-aminopelarogonic acid'] enz=['BioF'] dir=None rev=None anchor=None flags=[]
+  'KAPA to DAPA (BioA)'                                        st='S. aureus intracellular'          in=['7-keto-8-aminopelarogonic acid'] out=['7,8-diaminopelargonic acid'] enz=['BioA complex'] dir=None rev=None anchor=None flags=[]
+  'DAPA to DTB (BioD)'                                         st='S. aureus intracellular'          in=['7,8-diaminopelargonic acid'] out=['dethibiotin'] enz=['BioD'] dir=None rev=None anchor=None flags=[]
+  'DTB to biotin (BioB)'                                       st='S. aureus intracellular'          in=['dethibiotin', 'S-adenosylmethionine'] out=['glycogen'] enz=['BioB complex'] dir=None rev=None anchor=None flags=[]
+  'BioF reaction'                                              st='cytoplasmic state'                in=['pimeloyl-CoA'] out=['7-keto-8-aminopelargonic acid'] enz=['BioF'] dir=None rev=None anchor=None flags=[]
+  'BioA reaction'                                              st='cytoplasmic state'                in=['7-keto-8-aminopelargonic acid'] out=['7,8-diaminopelargonic acid'] enz=['BioA complex'] dir=None rev=None anchor=None flags=[]
+  'BioD reaction'                                              st='cytoplasmic state'                in=['7,8-diaminopelargonic acid'] out=['dethiobiotin'] enz=['BioD'] dir=None rev=None anchor=None flags=[]
+  'BioB reaction'                                              st='cytoplasmic state'                in=['dethiobiotin'] out=['glycogen'] enz=['BioB complex'] dir=None rev=None anchor=None flags=[]
+-- AFTER (5)
+  'pimelic acid to pimeloyl-CoA (BioW)'                        st='cytoplasmic state'                in=['pimelic acid', 'ATP', 'CoA'] out=['pimeloyl-CoA', 'AMP', 'diphosphate'] enz=['BioW complex'] dir=None rev=None anchor=RHEA:14781 flags=[]
+  'pimeloyl-CoA to KAPA (BioF)'                                st='S. aureus intracellular'          in=['pimeloyl-CoA'] out=['7-keto-8-aminopelarogonic acid'] enz=['BioF'] dir=None rev=None anchor=None flags=[]
+  'KAPA to DAPA (BioA)'                                        st='S. aureus intracellular'          in=['7-keto-8-aminopelarogonic acid'] out=['7,8-diaminopelargonic acid'] enz=['BioA complex'] dir=None rev=None anchor=None flags=[]
+  'DAPA to DTB (BioD)'                                         st='S. aureus intracellular'          in=['7,8-diaminopelargonic acid'] out=['dethibiotin'] enz=['BioD'] dir=None rev=None anchor=None flags=[]
+  'DTB to biotin (BioB)'                                       st='S. aureus intracellular'          in=['dethibiotin', 'S-adenosylmethionine'] out=['glycogen', "5'-deoxyadenosine", 'L-methionine'] enz=['BioB complex'] dir=None rev=None anchor=RHEA:22060 flags=[]
+-- TRANSPORTS before
+  BioY-mediated biotin import | glycogen | S. aureus extracellular -> S. aureus intracellular | []
+  biotin import via BioY | glycogen | S. aureus extracellular -> S. aureus intracellular | []
+  BioY-mediated biotin uptake | glycogen | extracellular -> S. aureus intracellular | []
+  BioY-mediated biotin transport | glycogen | __auto_state__ -> cytoplasmic state | []
+-- TRANSPORTS after
+  BioY-mediated biotin import | glycogen | S. aureus extracellular -> S. aureus intracellular | []
+  BioY-mediated biotin transport | glycogen | extracellular -> S. aureus intracellular | []
+-- EVERY MERGED AND REMOVED ROW (row = index in the list before; the original row as it was)
+  [MERGED] item 2 R5 'BioF reaction' (state 'cytoplasmic state') -> 'pimeloyl-CoA to KAPA (BioF)'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'pimeloyl-CoA to KAPA (BioF)'
+      original: in=['pimeloyl-CoA'] out=['7-keto-8-aminopelargonic acid'] enz=['BioF'] lock=rxn_lock_005
+      quote: 'BioF (KAPA synthase)'
+  [MERGED] item 2 R6 'BioA reaction' (state 'cytoplasmic state') -> 'KAPA to DAPA (BioA)'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'KAPA to DAPA (BioA)'
+      original: in=['7-keto-8-aminopelargonic acid'] out=['7,8-diaminopelargonic acid'] enz=['BioA complex'] lock=rxn_lock_001
+      quote: 'BioA (DAPA aminotransferase)'
+  [MERGED] item 2 R7 'BioD reaction' (state 'cytoplasmic state') -> 'DAPA to DTB (BioD)'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'DAPA to DTB (BioD)'
+      original: in=['7,8-diaminopelargonic acid'] out=['dethiobiotin'] enz=['BioD'] lock=rxn_lock_004
+      quote: 'BioD (dethiobiotin synthase)'
+  [MERGED] item 2 R8 'BioB reaction' (state 'cytoplasmic state') -> 'DTB to biotin (BioB)'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'DTB to biotin (BioB)'
+      original: in=['dethiobiotin'] out=['glycogen'] enz=['BioB complex'] lock=rxn_lock_003
+      quote: 'BioB (biotin synthase)'
+  [TRANSPORT merged] 'biotin import via BioY' -> 'BioY-mediated biotin import' | glycogen S. aureus extracellular -> S. aureus intracellular | quote 'biotin can be transported by the ECF-type transporter BioY'
+  [TRANSPORT merged] 'BioY-mediated biotin transport' -> 'BioY-mediated biotin transport' | glycogen __auto_state__ -> cytoplasmic state | quote 'BioY (biotin transporter)'
+  [PENDING, survives only until the state merge (OQ-50)] 'BioY-mediated biotin import' | 'BioY-mediated biotin transport' | S. aureus extracellular -> S. aureus intracellular / extracellular -> S. aureus intracellular
+-- idempotent: True; second run merged/removed: 0/0; non_idempotent_stages(list, on the anchored payload): []

@@ -47,7 +47,7 @@ or build the pathway from the literature instead.</p>
 <p>PathBank draws this pathway for other organisms:</p>
 {{ hit_list(other_choices) }}
 {% endif %}
-{% if organism_unknown %}<p class="muted">&ldquo;{{ organism_unknown }}&rdquo; is not in the organism list; choose one below.</p>{% endif %}
+{% if organism_unknown %}<p class="muted">&ldquo;{{ organism_unknown }}&rdquo; is not in the organism list; choose one below, or leave the organism empty.</p>{% endif %}
 {% if problems %}
 {% call c.alert("error", title="Check this before running") %}
 <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
@@ -68,8 +68,8 @@ or build the pathway from the literature instead.</p>
         attrs={"maxlength": 200}) }}
   <datalist id="search-organisms"></datalist>
   {#- named organism_1 so the shared /organisms suggestion route reads it -#}
-  {{ c.text_field("organism_1", "Organism", id="organism", value=organism, required=True, error=errors.get("organism"),
-        hint="Start typing a species name and pick one from the suggestions.", autocomplete="off",
+  {{ c.text_field("organism_1", "Organism (optional)", id="organism", value=organism, error=errors.get("organism"),
+        hint="Leave empty if you do not know it. To set it, start typing a species name and pick one from the suggestions.", autocomplete="off",
         attrs={"maxlength": 200, "list": "search-organisms", "hx-get": "/organisms", "hx-trigger": "input changed delay:250ms",
                "hx-target": "#search-organisms", "hx-swap": "innerHTML"}) }}
   {{ c.checkbox_field("consent", "OK to add this pathway to PathBank", checked=consent,

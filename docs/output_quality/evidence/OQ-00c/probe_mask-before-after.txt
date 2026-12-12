@@ -1,0 +1,18 @@
+probe_mask.py (reviewer probe, urea oq00c-a payload, merged reference), run by me via bounded_run (labels f5probe, f5probe2, 0 survivors)
+
+BEFORE (head 164386c3), spermine added to #18 spermidine synthase outputs:
+  wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]                      <- spermine NOT reported
+  A4 ('partial', [('#18 ...', 'partial', []), ('#19 ...', 'partial', [])])
+  A5 ('equals',  [('#18 ...', 'partial', []), ('#19 ...', 'equals', [])])
+  control, urea added: wrongly_added also has ('A4', '#18', 'urea'), ('A5', '#18', 'urea')
+
+AFTER (head 1b85239a), same edit:
+  wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('A4', '#18 spermidine synthase reaction', 'spermine')]
+  A4 ('partial', [('#18 ...', 'wrong', ['spermine']), ('#19 ...', 'partial', [])])
+  A5 ('equals',  [('#18 ...', 'partial', []), ('#19 ...', 'equals', [])])   <- spermine is A5's own record product: not an addition for A5, correct
+  control, urea added: unchanged (A4 and A5 both report urea)
+  as run (no edit): identical before and after (wrongly_added only U2 AMP; A4 equals, A5 equals)
+
+f5_oldcode_check.py (new test run against git show 164386c3 output_checks.py, then the working tree):
+  old: test_r5_two_steps_sharing_a_cofactor_pair... FAIL; test_r5_one_payload_step_for_two... PASS
+  new: both PASS

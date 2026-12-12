@@ -491,7 +491,7 @@ def test_pasted_text_prefills_and_queues(tmp_path, index):
 def test_run_form_validation(tmp_path, index):
     site = Site(tmp_path, index)
     c = site.client
-    assert "Choose an organism." in c.post("/search/run", data={"kind": "name", "name": "x"}).text
+    assert "not in the organism list" in c.post("/search/run", data={"kind": "name", "name": "x", "organism_1": "Martians"}).text  # F4: an organism is optional, a typed one must be listed
     assert "Enter at least one PubMed ID." in c.post("/search/run", data={"kind": "paper"}).text
     assert "not PubMed IDs" in c.post("/search/run", data={"kind": "paper", "pmids": "abc"}).text
     r = c.post("/search/run", data={"kind": "text", "text": "x", "organism_1": "Homo sapiens"})

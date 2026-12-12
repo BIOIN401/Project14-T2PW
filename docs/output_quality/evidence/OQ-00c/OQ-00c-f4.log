@@ -1,0 +1,781 @@
+== tree C:/t/oq/OQ-00c
+HEAD b38ab64f65ee5a965d7af28cfdd1acfb0b5c7b90
+STATUS_BEGIN
+STATUS_END
+== new
+T2PW: C:\t\oq\OQ-00c\src\t2pw\__init__.py
+........................................................................ [ 60%]
+...............................................                          [100%]
+119 passed in 4.79s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f4-new
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-00c/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-00c --pin-verdict C:/t/vis-runs/logs/oq/OQ-00c-f4.new.pin.json -q -rf --basetemp=C:/t/bt/OQ-00c-f4/new tests/test_oq_00a_output_checks.py tests/test_oq_00c_output_checks.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 42104 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 500 s
+duration                : 5.82 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  57592:python.exe
+descendants terminated  : 1  57592
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f4-new.json
+json report written     : True
+pre-existing (reported, NEVER killed): 12
+================================================
+EXIT_new=0
+== old code (15316a65) against the 00c tests
+FFFFFFFFFFFFFFFFF.FFFFFFFFF.F.                                           [100%]
+================================== FAILURES ===================================
+__ test_a_a_list_valued_target_step_is_the_union_of_the_enzymes_of_its_steps __
+
+    def test_a_a_list_valued_target_step_is_the_union_of_the_enzymes_of_its_steps():
+        p = base()
+        p["entities"]["proteins"].append({"name": "Regulator one"})
+        p["processes"]["interactions"] = [{"name": "R1 inhibits %s" % t, "entity_1": "Regulator one", "entity_2": t, "relationship": "inhibition", "biological_state": "cyt"}
+                                          for t in ("Enz one", "Enz two")]
+        r = ref()
+        r["regulation"] = [{"regulator": "Regulator one", "target": "the enzymes of the first two steps", "target_step": ["s1", "s2"], "effect": "inhibition"}]
+>       reg = OC.score(p, r)["stated"]["regulation"]  # on the OQ-00a code: TypeError, unhashable type 'list'
+              ^^^^^^^^^^^^^^
+
+tests\test_oq_00c_output_checks.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'biological_states': [{'name': 'cyt', 'species': 'Homo sapiens', 'subcellular_location': 'cytoplasm'}, {'name': 'ext'...rts': [{'cargo': 'gamma', 'from_biological_state': 'cyt', 'name': 'gamma export', 'to_biological_state': 'ext', ...}]}}
+reference = {'molecules': [{'chebi': ['CHEBI:1001'], 'name': 'alpha'}, {'chebi': ['CHEBI:1002'], 'name': 'beta'}, {'chebi': ['CHEB...ion', 'regulator': 'Regulator one', 'target': 'the enzymes of the first two steps', 'target_step': ['s1', 's2']}], ...}
+displayed_names = None
+
+    def score(payload: dict, reference: Optional[dict], displayed_names: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        """The payload against a reference answer (``docs/output_quality/reference/<slug>.json``). Tier 1: what the paper states (recall and
+        wrong items for main participants, enzymes, transporters, places, regulation). Tier 2: completion, per reference step. Plus
+        ``must_not_appear``. Molecules are matched by ChEBI id first, then by the reference's name and aka lists. ``reference=None``: skipped."""
+        if not reference:
+            return {"available": False, "skipped": "no reference file"}
+        from t2pw.vision.drawing_model import from_payload
+        dm, _rep = from_payload(payload, "pathway")
+        ents, steps, st = _ent(dm), _model_steps(dm), _states(dm)
+        drawn = _drawn_entities(dm, payload)
+        mols = _Mols(_list(reference.get("molecules")))
+        # the steps: `steps` and the paper-stated `secondary_steps` (kept apart by `_group`, their own `tier` kept)
+        rsteps = [s for s in _list(reference.get("steps")) if isinstance(s, dict)] \
+            + [dict(s, _group="secondary_steps") for s in _list(reference.get("secondary_steps")) if isinstance(s, dict)]
+        stated_ix: List[Dict[str, set]] = []  # per reference step: stated in / out and the complete record's in / out, as molecule indexes
+        problems: List[Dict[str, str]] = []  # reference defects, named here and never scored: stated names that are no entry of ``molecules``, keys the score does not read
+        problems += _reference_key_problems(reference, rsteps)
+        bad_steps: set = set()  # steps with a stated name that resolved to nothing
+    
+        def stated_mol(sid: str, field: str, n: Any) -> Optional[int]:
+            if not isinstance(n, str) or not n.strip():
+                return None
+            i = mols.resolve(n)
+            if i is None:
+                problems.append({"step": sid, "field": field, "name": n, "problem": "matches no name or aka of any entry of `molecules`"})
+                bad_steps.add(sid)
+            return i
+    
+        for n_, s in enumerate(rsteps):
+            sid = s.get("id") or "step %d" % (n_ + 1)
+            stt, comp = _dict(s.get("stated")), _dict(s.get("complete"))
+            ix: Dict[str, set] = {"in": set(), "out": set(), "cin": set(), "cout": set(), "cof": set()}
+            for field in ("in", "out"):
+                ix[field] |= {i for i in (stated_mol(sid, field, n) for n in _list(stt.get(field))) if i is not None}
+            ix["cof"] |= {i for i in (stated_mol(sid, "cofactors", n) for n in _list(stt.get("cofactors"))) if i is not None}  # stated by the paper, on no side
+            for n in _list(stt.get("cargo")) + _list(stt.get("molecules")):
+                i = stated_mol(sid, "cargo", n)
+                if i is not None:
+                    ix["in"].add(i)
+                    ix["out"].add(i)
+            for field, sidekey in (("in", "cin"), ("out", "cout")):
+                ix[sidekey] |= {mols.add(e["name"], _as_list(e.get("chebi"))) for e in _list(comp.get(field)) if isinstance(e, dict) and e.get("name")}
+            stated_ix.append(ix)
+    
+        def mol_of(ent: str) -> Any:
+            """The reference molecule a drawn entity is (by ChEBI id, then by name or raw name), else ('?', name): not in the reference."""
+            rec = ents.get(ent) or {}
+            row = _by_pointer(payload, rec.get("pointer")) or {}
+            chebi = _row_chebi(row) | ({_chebi(rec.get("chebi_id")), _chebi(_dict(rec.get("mapped_ids")).get("chebi"))} - {""})
+            i = mols.find([rec.get("name", ""), row.get("raw_name") or ""], chebi)
+            return i if i is not None else ("?", _k(rec.get("name")) or ent)
+    
+        def aliases(ent: str) -> set:
+            """Every folded name the drawn entity answers to: its rows' names, and for a complex the names of its component rows (the paper names the gene,
+            the drawing shows the complex under its database name)."""
+            if ent not in drawn:
+                return set()
+            out = set(drawn[ent]["names"]) | _name_variants(drawn[ent]["name"])
+            rec = ents.get(ent) or {}
+            for p in [rec.get("pointer")] + [d["pointer"] for d in rec.get("dup_rows", []) + rec.get("id_merged", []) + rec.get("synonym_merged", [])]:
+                row = _by_pointer(payload, p) or {}
+                for c in _list(row.get("components")):
+                    if not isinstance(c, dict):
+                        continue
+                    cn = [c.get("name"), c.get("gene_name"), _dict(c.get("mapped_ids")).get("gene_name")]
+                    for prow in _rows(payload, "proteins"):  # the component's own protein row, when the payload has one
+                        if _k(prow.get("name")) in {_k(x) for x in cn if x}:
+                            cn += _alias_names(prow) + _carried_names(prow)
+                    for x in cn:
+                        if isinstance(x, str) and x.strip():
+                            out |= _name_variants(x)
+            return out
+    
+        psteps = []
+        for s in steps:
+            if s["kind"] == "reaction":
+                left, right = {mol_of(e) for e in s["left"]}, {mol_of(e) for e in s["right"]}
+                psteps.append({"kind": "reaction", "idx": s["idx"], "name": s["name"], "left": left, "right": right, "enz": s["enz"], "trn": [],
+                               "place": s["place"], "ck": s["ck"], "dirn": s["direction"]})
+            else:
+                cargo = {mol_of(m["ent"]) for m in s["moves"]}
+                places = sorted({m["from_name"] for m in s["moves"]} | {m["to_name"] for m in s["moves"]})
+                psteps.append({"kind": "transport", "idx": s["idx"], "name": s["name"], "left": cargo, "right": cargo, "enz": [], "trn": s["trn"], "place": " > ".join(places), "ck": None,
+                               "moves": [(m["from_name"], m["to_name"]) for m in s["moves"]]})
+        pmols = {m for p in psteps for m in p["left"] | p["right"]}
+        name_of = lambda m: (mols.m[m]["name"] if isinstance(m, int) else m[1])  # noqa: E731
+    
+        # ---- tier 1
+        r_main = {m for ix in stated_ix for m in ix["in"] | ix["out"] | ix["cof"]}
+        r_any = r_main | {m for ix in stated_ix for m in ix["cin"] | ix["cout"]}
+        t1: Dict[str, Any] = {}
+        found = sorted(name_of(m) for m in r_main & pmols)
+        t1["participants"] = {"total": len(r_main), "found": len(found), "recall_pct": _ratio(len(found), len(r_main)),
+                              "missing": sorted(name_of(m) for m in r_main - pmols), "wrong": sorted(name_of(m) for m in pmols - r_any)}
+        for cat, field, side in (("enzymes", "enzymes", "enz"), ("transporters", "transporters", "trn")):
+            ref_n = sorted({n for s in rsteps for n in _list(_dict(s.get("stated")).get(field)) if isinstance(n, str)})
+            pay = {e for p in psteps for e in p[side]}
+            pay_keys = {e: aliases(e) for e in pay}
+            got = [n for n in ref_n if any(_name_variants(n) & v for v in pay_keys.values())]
+            ref_keys = {n: _name_variants(n) for n in ref_n}
+            t1[cat] = {"total": len(ref_n), "found": len(got), "recall_pct": _ratio(len(got), len(ref_n)), "missing": sorted(set(ref_n) - set(got)),
+                       "wrong": sorted(ents[e]["name"] for e, v in pay_keys.items() if not any(v & rk for rk in ref_keys.values()))}  # a reference that lists none makes every one wrong
+        rp = _dict(reference.get("pathway_place"))
+        ref_texts = [_c(_dict(s.get("stated")).get("place")) for s in rsteps] \
+            + ([_c(rp.get("value"))] if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else [])
+        ref_places = sorted({p for t in ref_texts for p in _split_places(t)})  # single places: "environment -> cell" is two
+        pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location unknown"})
+        got_pl = [r for r in ref_places if any(_place_eq(r, p) for p in pay_places)]
+        t1["places"] = {"total": len(ref_places), "found": len(got_pl), "recall_pct": _ratio(len(got_pl), len(ref_places)), "missing": sorted(set(ref_places) - set(got_pl)),
+                        "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places))}
+        regs = [r for r in _list(reference.get("regulation")) if isinstance(r, dict)]
+        step_enz = {s.get("id"): {v for n in _list(_dict(s.get("stated")).get("enzymes")) if isinstance(n, str) for v in _name_variants(n)} for s in rsteps}
+        pregs = []
+        for it in dm["processes"]["interactions"]:
+            a, b = _ref(it["left"]), _ref(it["right"])
+            pregs.append({"a": aliases(a), "b": aliases(b), "effect": _effect(it.get("interaction_type")), "label": "%s -> %s" % (nm_(ents, a), nm_(ents, b))})
+        got_rg, eff_wrong, hit = [], [], set()
+        for r in regs:
+            ka = _name_variants(r.get("regulator"))
+>           kb = _name_variants(r.get("target")) | step_enz.get(r.get("target_step"), set())  # the target is the text, or the enzymes of the step it names
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: unhashable type: 'list'
+
+src\t2pw\vision\checks\output_checks.py:1236: TypeError
+_______________ test_a_a_list_valued_place_is_a_list_of_places ________________
+
+    def test_a_a_list_valued_place_is_a_list_of_places():
+        r = ref()
+        r["steps"][0]["stated"]["place"] = ["cytoplasm", "extracellular space"]
+        pl = OC.score(base(), r)["stated"]["places"]
+>       assert pl["total"] == 2 and pl["found"] == 2 and pl["missing"] == [] and pl["wrong"] == []  # OQ-00a read the list as the text "['cytoplasm', ...]"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (4 == 2)
+
+tests\test_oq_00c_output_checks.py:84: AssertionError
+_ test_a_implied_names_are_neither_a_recall_target_nor_wrong_and_they_identify_the_step _
+
+    def test_a_implied_names_are_neither_a_recall_target_nor_wrong_and_they_identify_the_step():
+        r = ref()
+        r["steps"][0]["stated"]["in"] = []  # the paper names no substrate for the arrow; the sentence order implies alpha
+        r["steps"][0]["implied"] = {"in": ["alpha"]}
+        s = OC.score(base(), r)
+>       assert s["stated"]["participants"]["wrong"] == [] and "alpha" not in s["stated"]["participants"]["missing"]
+E       AssertionError: assert (['alpha'] == []
+E         
+E         Left contains one more item: 'alpha'
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:95: AssertionError
+__________ test_a_an_unresolved_implied_name_is_a_reference_problem ___________
+
+    def test_a_an_unresolved_implied_name_is_a_reference_problem():
+        r = ref()
+        r["steps"][0]["implied"] = {"in": ["alpha in the liver"]}
+        s = OC.score(base(), r)
+>       assert [(x["step"], x["field"]) for x in s["reference_problems"]] == [("s1", "implied.in")]
+E       AssertionError: assert [('s1', 'implied')] == [('s1', 'implied.in')]
+E         
+E         At index 0 diff: ('s1', 'implied') != ('s1', 'implied.in')
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:110: AssertionError
+______ test_a_complete_parts_the_union_of_the_records_is_the_completion _______
+
+    def test_a_complete_parts_the_union_of_the_records_is_the_completion():
+        s = OC.score(lumped_payload(), complete_parts_ref())  # OQ-00a: 'unverified' and no molecules, so water and phosphate were wrong additions
+>       assert status_of(s, "t1") == "equals" and s["completion"]["wrongly_added"] == [] and s["completion"]["counts"]["wrong"] == 0
+E       AssertionError: assert ('wrong' == 'equals'
+E         
+E         - equals
+E         + wrong)
+
+tests\test_oq_00c_output_checks.py:139: AssertionError
+_ test_a_proteins_aka_name_an_enzyme_a_transporter_and_a_regulator_case_insensitively _
+
+    def test_a_proteins_aka_name_an_enzyme_a_transporter_and_a_regulator_case_insensitively():
+        r = ref()
+        r["steps"][0]["stated"]["enzymes"] = ["Reference enzyme one"]
+        r["steps"][2]["stated"]["transporters"] = ["Reference transporter"]
+        r["proteins"] = [{"name": "Reference enzyme one", "role": "enzyme", "aka": ["ENZ ONE"]}, {"name": "Reference transporter", "role": "transporter", "aka": ["trans one"]}]
+        s = OC.score(base(), r)["stated"]
+>       assert s["enzymes"]["missing"] == [] and s["enzymes"]["wrong"] == [] and s["transporters"]["missing"] == [] and s["transporters"]["wrong"] == []
+E       AssertionError: assert (['Reference enzyme one'] == []
+E         
+E         Left contains one more item: 'Reference enzyme one'
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:157: AssertionError
+_ test_a_every_key_of_the_merged_format_is_read_or_known_and_a_real_unknown_key_is_still_named _
+
+    def test_a_every_key_of_the_merged_format_is_read_or_known_and_a_real_unknown_key_is_still_named():
+        p = base()
+        r = complete_parts_ref()
+        r["steps"][0]["implied"] = {"in": ["alpha"]}
+        r["steps"][0]["basis"] = "figure legend only"
+        r["steps"][0]["quotes_extra"] = ["x"]
+        r["steps"][0]["tier"] = "core"
+        r["proteins"] = [{"name": "Enz one", "role": "enzyme", "aka": ["E1"]}]
+        r["non_proteins"], r["non_molecules"], r["notes"], r["not_stated"], r["mentioned_not_placed"], r["text_limit"] = [], [], "n", [], [], "t"
+        r["regulation"] = [{"regulator": "Enz one", "target": "Enz two", "target_step": ["t1"], "effect": "control", "note": "n", "quotes_extra": [], "tier": "x", "quote": "q"}]
+>       assert OC.score(p, r)["reference_problems"] == []  # on the OQ-00a code: implied, complete_parts, basis, proteins, non_proteins, non_molecules, note, quotes_extra
+               ^^^^^^^^^^^^^^
+
+tests\test_oq_00c_output_checks.py:179: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+payload = {'biological_states': [{'name': 'cyt', 'species': 'Homo sapiens', 'subcellular_location': 'cytoplasm'}, {'name': 'ext'...rts': [{'cargo': 'gamma', 'from_biological_state': 'cyt', 'name': 'gamma export', 'to_biological_state': 'ext', ...}]}}
+reference = {'mentioned_not_placed': [], 'molecules': [{'chebi': ['CHEBI:1001'], 'name': 'alpha'}, {'chebi': ['CHEBI:1002'], 'name...], 'name': 'water'}, {'chebi': ['CHEBI:43474'], 'name': 'phosphate'}], 'must_not_appear': [], 'non_molecules': [], ...}
+displayed_names = None
+
+    def score(payload: dict, reference: Optional[dict], displayed_names: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        """The payload against a reference answer (``docs/output_quality/reference/<slug>.json``). Tier 1: what the paper states (recall and
+        wrong items for main participants, enzymes, transporters, places, regulation). Tier 2: completion, per reference step. Plus
+        ``must_not_appear``. Molecules are matched by ChEBI id first, then by the reference's name and aka lists. ``reference=None``: skipped."""
+        if not reference:
+            return {"available": False, "skipped": "no reference file"}
+        from t2pw.vision.drawing_model import from_payload
+        dm, _rep = from_payload(payload, "pathway")
+        ents, steps, st = _ent(dm), _model_steps(dm), _states(dm)
+        drawn = _drawn_entities(dm, payload)
+        mols = _Mols(_list(reference.get("molecules")))
+        # the steps: `steps` and the paper-stated `secondary_steps` (kept apart by `_group`, their own `tier` kept)
+        rsteps = [s for s in _list(reference.get("steps")) if isinstance(s, dict)] \
+            + [dict(s, _group="secondary_steps") for s in _list(reference.get("secondary_steps")) if isinstance(s, dict)]
+        stated_ix: List[Dict[str, set]] = []  # per reference step: stated in / out and the complete record's in / out, as molecule indexes
+        problems: List[Dict[str, str]] = []  # reference defects, named here and never scored: stated names that are no entry of ``molecules``, keys the score does not read
+        problems += _reference_key_problems(reference, rsteps)
+        bad_steps: set = set()  # steps with a stated name that resolved to nothing
+    
+        def stated_mol(sid: str, field: str, n: Any) -> Optional[int]:
+            if not isinstance(n, str) or not n.strip():
+                return None
+            i = mols.resolve(n)
+            if i is None:
+                problems.append({"step": sid, "field": field, "name": n, "problem": "matches no name or aka of any entry of `molecules`"})
+                bad_steps.add(sid)
+            return i
+    
+        for n_, s in enumerate(rsteps):
+            sid = s.get("id") or "step %d" % (n_ + 1)
+            stt, comp = _dict(s.get("stated")), _dict(s.get("complete"))
+            ix: Dict[str, set] = {"in": set(), "out": set(), "cin": set(), "cout": set(), "cof": set()}
+            for field in ("in", "out"):
+                ix[field] |= {i for i in (stated_mol(sid, field, n) for n in _list(stt.get(field))) if i is not None}
+            ix["cof"] |= {i for i in (stated_mol(sid, "cofactors", n) for n in _list(stt.get("cofactors"))) if i is not None}  # stated by the paper, on no side
+            for n in _list(stt.get("cargo")) + _list(stt.get("molecules")):
+                i = stated_mol(sid, "cargo", n)
+                if i is not None:
+                    ix["in"].add(i)
+                    ix["out"].add(i)
+            for field, sidekey in (("in", "cin"), ("out", "cout")):
+                ix[sidekey] |= {mols.add(e["name"], _as_list(e.get("chebi"))) for e in _list(comp.get(field)) if isinstance(e, dict) and e.get("name")}
+            stated_ix.append(ix)
+    
+        def mol_of(ent: str) -> Any:
+            """The reference molecule a drawn entity is (by ChEBI id, then by name or raw name), else ('?', name): not in the reference."""
+            rec = ents.get(ent) or {}
+            row = _by_pointer(payload, rec.get("pointer")) or {}
+            chebi = _row_chebi(row) | ({_chebi(rec.get("chebi_id")), _chebi(_dict(rec.get("mapped_ids")).get("chebi"))} - {""})
+            i = mols.find([rec.get("name", ""), row.get("raw_name") or ""], chebi)
+            return i if i is not None else ("?", _k(rec.get("name")) or ent)
+    
+        def aliases(ent: str) -> set:
+            """Every folded name the drawn entity answers to: its rows' names, and for a complex the names of its component rows (the paper names the gene,
+            the drawing shows the complex under its database name)."""
+            if ent not in drawn:
+                return set()
+            out = set(drawn[ent]["names"]) | _name_variants(drawn[ent]["name"])
+            rec = ents.get(ent) or {}
+            for p in [rec.get("pointer")] + [d["pointer"] for d in rec.get("dup_rows", []) + rec.get("id_merged", []) + rec.get("synonym_merged", [])]:
+                row = _by_pointer(payload, p) or {}
+                for c in _list(row.get("components")):
+                    if not isinstance(c, dict):
+                        continue
+                    cn = [c.get("name"), c.get("gene_name"), _dict(c.get("mapped_ids")).get("gene_name")]
+                    for prow in _rows(payload, "proteins"):  # the component's own protein row, when the payload has one
+                        if _k(prow.get("name")) in {_k(x) for x in cn if x}:
+                            cn += _alias_names(prow) + _carried_names(prow)
+                    for x in cn:
+                        if isinstance(x, str) and x.strip():
+                            out |= _name_variants(x)
+            return out
+    
+        psteps = []
+        for s in steps:
+            if s["kind"] == "reaction":
+                left, right = {mol_of(e) for e in s["left"]}, {mol_of(e) for e in s["right"]}
+                psteps.append({"kind": "reaction", "idx": s["idx"], "name": s["name"], "left": left, "right": right, "enz": s["enz"], "trn": [],
+                               "place": s["place"], "ck": s["ck"], "dirn": s["direction"]})
+            else:
+                cargo = {mol_of(m["ent"]) for m in s["moves"]}
+                places = sorted({m["from_name"] for m in s["moves"]} | {m["to_name"] for m in s["moves"]})
+                psteps.append({"kind": "transport", "idx": s["idx"], "name": s["name"], "left": cargo, "right": cargo, "enz": [], "trn": s["trn"], "place": " > ".join(places), "ck": None,
+                               "moves": [(m["from_name"], m["to_name"]) for m in s["moves"]]})
+        pmols = {m for p in psteps for m in p["left"] | p["right"]}
+        name_of = lambda m: (mols.m[m]["name"] if isinstance(m, int) else m[1])  # noqa: E731
+    
+        # ---- tier 1
+        r_main = {m for ix in stated_ix for m in ix["in"] | ix["out"] | ix["cof"]}
+        r_any = r_main | {m for ix in stated_ix for m in ix["cin"] | ix["cout"]}
+        t1: Dict[str, Any] = {}
+        found = sorted(name_of(m) for m in r_main & pmols)
+        t1["participants"] = {"total": len(r_main), "found": len(found), "recall_pct": _ratio(len(found), len(r_main)),
+                              "missing": sorted(name_of(m) for m in r_main - pmols), "wrong": sorted(name_of(m) for m in pmols - r_any)}
+        for cat, field, side in (("enzymes", "enzymes", "enz"), ("transporters", "transporters", "trn")):
+            ref_n = sorted({n for s in rsteps for n in _list(_dict(s.get("stated")).get(field)) if isinstance(n, str)})
+            pay = {e for p in psteps for e in p[side]}
+            pay_keys = {e: aliases(e) for e in pay}
+            got = [n for n in ref_n if any(_name_variants(n) & v for v in pay_keys.values())]
+            ref_keys = {n: _name_variants(n) for n in ref_n}
+            t1[cat] = {"total": len(ref_n), "found": len(got), "recall_pct": _ratio(len(got), len(ref_n)), "missing": sorted(set(ref_n) - set(got)),
+                       "wrong": sorted(ents[e]["name"] for e, v in pay_keys.items() if not any(v & rk for rk in ref_keys.values()))}  # a reference that lists none makes every one wrong
+        rp = _dict(reference.get("pathway_place"))
+        ref_texts = [_c(_dict(s.get("stated")).get("place")) for s in rsteps] \
+            + ([_c(rp.get("value"))] if _c(rp.get("value")) and rp.get("basis") in ("stated", "implied by organism") else [])
+        ref_places = sorted({p for t in ref_texts for p in _split_places(t)})  # single places: "environment -> cell" is two
+        pay_places = sorted({n for p in psteps for n in ([p["place"]] if p["kind"] == "reaction" else p["place"].split(" > ")) if n and n != "location unknown"})
+        got_pl = [r for r in ref_places if any(_place_eq(r, p) for p in pay_places)]
+        t1["places"] = {"total": len(ref_places), "found": len(got_pl), "recall_pct": _ratio(len(got_pl), len(ref_places)), "missing": sorted(set(ref_places) - set(got_pl)),
+                        "wrong": sorted(p for p in pay_places if not any(_place_eq(r, p) for r in ref_places))}
+        regs = [r for r in _list(reference.get("regulation")) if isinstance(r, dict)]
+        step_enz = {s.get("id"): {v for n in _list(_dict(s.get("stated")).get("enzymes")) if isinstance(n, str) for v in _name_variants(n)} for s in rsteps}
+        pregs = []
+        for it in dm["processes"]["interactions"]:
+            a, b = _ref(it["left"]), _ref(it["right"])
+            pregs.append({"a": aliases(a), "b": aliases(b), "effect": _effect(it.get("interaction_type")), "label": "%s -> %s" % (nm_(ents, a), nm_(ents, b))})
+        got_rg, eff_wrong, hit = [], [], set()
+        for r in regs:
+            ka = _name_variants(r.get("regulator"))
+>           kb = _name_variants(r.get("target")) | step_enz.get(r.get("target_step"), set())  # the target is the text, or the enzymes of the step it names
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: unhashable type: 'list'
+
+src\t2pw\vision\checks\output_checks.py:1236: TypeError
+____ test_b1_a_stated_cofactor_with_no_molecules_entry_is_named_not_scored ____
+
+    def test_b1_a_stated_cofactor_with_no_molecules_entry_is_named_not_scored():
+        r = ref()
+        r["steps"][0]["stated"]["cofactors"] = ["delta"]  # the paper states it; the reference forgot its `molecules` entry
+        p = base()
+        add_mol(p, "delta", "CHEBI:1004")
+        p["processes"]["reactions"][0]["inputs"] = ["alpha", "delta"]
+        s = OC.score(p, r)
+        assert [(x["step"], x["field"], x["name"]) for x in s["reference_problems"]] == [("s1", "cofactors", "delta")]
+>       assert s["stated"]["participants"]["wrong"] == [] and s["completion"]["wrongly_added"] == [] and s["totals"]["stated_wrong"] == 0
+E       AssertionError: assert (['delta'] == []
+E         
+E         Left contains one more item: 'delta'
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:198: AssertionError
+_ test_b2_a_step_in_another_place_or_with_another_enzyme_is_not_the_reference_step _
+
+    def test_b2_a_step_in_another_place_or_with_another_enzyme_is_not_the_reference_step():
+        p = base()
+        p["processes"]["reactions"][0]["biological_state"] = "ext"  # probe_b 1: s1 moved into the extracellular state
+        s = OC.score(p, ref())
+>       assert status_of(s, "s1") == "missing" and "place" in step_of(s, "s1")["rejected"][0]["reason"]  # OQ-00a: equals
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('equals' == 'missing'
+E         
+E         - missing
+E         + equals)
+
+tests\test_oq_00c_output_checks.py:211: AssertionError
+_ test_b2_a_step_that_one_reference_step_accepts_is_not_wrong_for_the_one_that_refuses_it _
+
+    def test_b2_a_step_that_one_reference_step_accepts_is_not_wrong_for_the_one_that_refuses_it():
+        r = ref()  # two reference steps with one chemistry: the payload's step is the first one's, and the second one is missing
+        r["steps"].append({"id": "s4", "kind": "reaction", "stated": {"in": ["alpha"], "out": ["beta"], "enzymes": ["Enz four"], "transporters": [], "place": "extracellular space"}})
+        s = OC.score(base(), r)
+>       assert status_of(s, "s1") == "equals" and status_of(s, "s4") == "missing" and s["stated"]["step_fit"]["wrong"] == []
+E       AssertionError: assert ('equals' == 'equals'
+E         
+E           equals and 'equals' == 'missing'
+E         
+E         - missing
+E         + equals)
+
+tests\test_oq_00c_output_checks.py:226: AssertionError
+______ test_b2_two_candidates_the_one_with_the_stated_enzyme_is_the_step ______
+
+    def test_b2_two_candidates_the_one_with_the_stated_enzyme_is_the_step():
+        p = base()
+        p["entities"]["proteins"].append({"name": "Enz four"})
+        p["processes"]["reactions"].append({"name": "alpha to beta again", "inputs": ["alpha"], "outputs": ["beta"], "enzymes": ["Enz four"], "biological_state": "cyt"})
+        s = OC.score(p, ref())
+        one = step_of(s, "s1")
+>       assert [m["payload_step"] for m in one["matches"]] == ["#0 alpha to beta"] and [x["payload_step"] for x in one["rejected"]] == ["#2 alpha to beta again"]
+E       AssertionError: assert (['#0 alpha to...o beta again'] == ['#0 alpha to beta']
+E         
+E         Left contains one more item: '#2 alpha to beta again'
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:235: AssertionError
+_ test_b2_guard_a_place_that_is_not_a_compartment_or_names_none_is_no_contradiction _
+
+    def test_b2_guard_a_place_that_is_not_a_compartment_or_names_none_is_no_contradiction():
+        for place in ("liver", "glandular trichomes", "activated hepatic stellate cells", "cell"):
+            p = base()
+            p["biological_states"][0]["subcellular_location"] = place
+            s = OC.score(p, ref())
+>           assert status_of(s, "s1") == "equals" and s["stated"]["step_fit"]["wrong"] == [], place
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'step_fit'
+
+tests\test_oq_00c_output_checks.py:244: KeyError
+_________________________ test_b3_cells_fold_to_cell __________________________
+
+    def test_b3_cells_fold_to_cell():
+>       assert OC._place_eq("Kupffer cells", "Kupffer cell") and OC._place_eq("Kupffer cell", "Kupffer cells")
+E       AssertionError: assert (False)
+E        +  where False = <function _place_eq at 0x00000268BA793600>('Kupffer cells', 'Kupffer cell')
+E        +    where <function _place_eq at 0x00000268BA793600> = OC._place_eq
+
+tests\test_oq_00c_output_checks.py:251: AssertionError
+__ test_b4_a_payload_cell_matches_a_reference_cell_at_the_end_of_a_transport __
+
+    def test_b4_a_payload_cell_matches_a_reference_cell_at_the_end_of_a_transport():
+        p = base()
+        p["biological_states"][0]["subcellular_location"] = "cell"  # biotin's payload places the cell as 'cell'
+>       assert status_of(OC.score(p, end_ref("cell -> extracellular space")), "s3") == "equals"  # OQ-00a: missing
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'missing' == 'equals'
+E         
+E         - equals
+E         + missing
+
+tests\test_oq_00c_output_checks.py:273: AssertionError
+________________ test_b5_a_comma_qualifier_is_no_identity_key _________________
+
+    def test_b5_a_comma_qualifier_is_no_identity_key():
+        def with_enzyme(name):
+            p = base()
+            p["entities"]["proteins"][0]["name"] = name
+            p["processes"]["reactions"][0]["enzymes"] = [name]
+            return p
+        r = ref()
+        r["steps"][0]["stated"]["enzymes"] = ["Ornithine carbamoyltransferase, mitochondrial"]
+        e = OC.score(with_enzyme("Carbamoyl-phosphate synthase, mitochondrial"), r)["stated"]["enzymes"]
+>       assert e["found"] == 1 and e["missing"] == ["Ornithine carbamoyltransferase, mitochondrial"]  # (Enz two is found) OQ-00a: both, through the key 'mitochondrial'
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert (2 == 1)
+
+tests\test_oq_00c_output_checks.py:288: AssertionError
+_ test_b6_a_colon_splits_a_place_and_a_note_with_a_step_id_or_an_enzyme_is_no_place _
+
+    def test_b6_a_colon_splits_a_place_and_a_note_with_a_step_id_or_an_enzyme_is_no_place():
+>       assert OC._split_places("whole body: blood") == ["whole body", "blood"]
+E       AssertionError: assert ['whole body: blood'] == ['whole body', 'blood']
+E         
+E         At index 0 diff: 'whole body: blood' != 'whole body'
+E         Right contains one more item: 'blood'
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:297: AssertionError
+_ test_b8_a_transport_is_a_candidate_only_through_the_move_of_the_stated_cargo _
+
+    def test_b8_a_transport_is_a_candidate_only_through_the_move_of_the_stated_cargo():
+        def swap(gamma_from, gamma_to):
+            p = base()
+            add_mol(p, "delta", "CHEBI:1004")
+            p["processes"]["transports"] = [{"name": "swap", "transporters": [{"protein": "Trans one", "biological_state": "cyt"}], "transport_elements": [
+                {"element": "gamma", "from_biological_state": gamma_from, "to_biological_state": gamma_to},
+                {"element": "delta", "from_biological_state": "cyt" if gamma_from == "ext" else "ext", "to_biological_state": "ext" if gamma_from == "ext" else "cyt"}]}]
+            return p
+        r = end_ref("cytoplasm -> extracellular space")
+>       assert status_of(OC.score(swap("ext", "cyt"), r), "s3") == "missing"  # gamma is imported; delta is the one exported (OQ-00a: a candidate through delta's move)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'wrong' == 'missing'
+E         
+E         - missing
+E         + wrong
+
+tests\test_oq_00c_output_checks.py:317: AssertionError
+_ test_r5_one_payload_step_for_two_reference_steps_is_not_accused_of_the_other_steps_molecules _
+
+    def test_r5_one_payload_step_for_two_reference_steps_is_not_accused_of_the_other_steps_molecules():
+        r = ref()
+        r["steps"] = r["steps"][:2]  # no lumped_group: the reference splits one paper sentence in two and says so by nothing
+        p = base()
+        p["processes"]["reactions"] = [{"name": "Enz one and Enz two", "inputs": ["alpha"], "outputs": ["beta", "gamma"],
+                                        "enzymes": ["Enz one", "Enz two"], "biological_state": "cyt"}]
+        s = OC.score(p, r)  # OQ-00a: gamma is a wrong addition to s1 (urea cycle U5 'ASS1 and ASL', fumarate)
+>       assert s["completion"]["wrongly_added"] == [] and status_of(s, "s1") == "not_anchored"
+E       AssertionError: assert ([{'participan..._step': 's1'}] == []
+E         
+E         Left contains one more item: {'participant': 'gamma', 'payload_step': '#0 Enz one and Enz two', 'reference_step': 's1'}
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:355: AssertionError
+__ test_c_two_steps_with_one_rhea_record_in_one_place_are_a_duplicate_error ___
+
+    def test_c_two_steps_with_one_rhea_record_in_one_place_are_a_duplicate_error():
+        p = anchored(anchored(base(), 0), 1)  # different substrates and products: no in / out duplicate, only the anchor says it
+        found = dup(OC.invariants(p))
+>       assert len(found) == 1 and found[0]["severity"] == "error" and "#0" in found[0]["detail"] and "#1" in found[0]["detail"] and "RHEA:1" in found[0]["detail"]
+E       assert (0 == 1)
+E        +  where 0 = len([])
+
+tests\test_oq_00c_output_checks.py:374: AssertionError
+____________ test_c_a_class_record_on_two_steps_is_only_a_warning _____________
+
+    def test_c_a_class_record_on_two_steps_is_only_a_warning():
+        p = anchored(anchored(base(), 0, source="rhea_generic"), 1, source="rhea_generic")
+        found = dup(OC.invariants(p))
+>       assert [f["severity"] for f in found] == ["warning"] and "class record" in found[0]["detail"]
+E       AssertionError: assert ([] == ['warning']
+E         
+E         Right contains one more item: 'warning'
+E         Use -v to get more diff)
+
+tests\test_oq_00c_output_checks.py:388: AssertionError
+_________ test_c_an_unbalanced_anchored_step_is_an_error_and_says_so __________
+
+    def test_c_an_unbalanced_anchored_step_is_an_error_and_says_so():
+        p = formulas(base(), alpha="C2H4O", beta="C2H5O")  # one hydrogen too many on the right
+        anchored(p, 0, parts=[part("input", "alpha", 1), part("output", "beta", 1)])
+        found = unbalanced(OC.invariants(p))
+>       assert [(f["severity"], f["where"]) for f in found] == [("error", "reaction #0 'alpha to beta'")]
+E       assert [('info', "re...ha to beta'")] == [('error', "r...ha to beta'")]
+E         
+E         At index 0 diff: ('info', "reaction #0 'alpha to beta'") != ('error', "reaction #0 'alpha to beta'")
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:410: AssertionError
+___ test_c_a_step_balanced_with_the_records_coefficients_is_not_unbalanced ____
+
+    def test_c_a_step_balanced_with_the_records_coefficients_is_not_unbalanced():
+        p = formulas(base(), alpha="CH2", beta="C2H4")  # 2 alpha = beta
+        assert [f["severity"] for f in unbalanced(OC.invariants(p))] == ["info"]  # not anchored: counted as 1, so it does not balance
+        anchored(p, 0, parts=[part("input", "alpha", 2), part("output", "beta", 1)])
+>       assert unbalanced(OC.invariants(p)) == []  # OQ-00a: an 'info' for the false imbalance
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert [{'check': 'i...ha to beta'"}] == []
+E         
+E         Left contains one more item: {'check': 'invariants:unbalanced_step', 'detail': 'elements right minus left: {"C": 1, "H": 2} (no stoichiometry stated: counted as 1)', 'severity': 'info', 'where': "reaction #0 'alpha to beta'"}
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:422: AssertionError
+______ test_c_a_saved_runs_participants_have_a_slot_and_no_payload_name _______
+
+    def test_c_a_saved_runs_participants_have_a_slot_and_no_payload_name():
+        """The shape of a real ``completion`` (urea CPS1, RHEA:18029): ``name`` is Rhea's, ``name_at_anchoring`` and ``slot`` find the payload name; there is no ``payload_name``."""
+        p = formulas(base(), alpha="CH2", beta="C2H4")  # 2 alpha = beta
+        real = [{"side": "input", "name": "Alpha (Rhea's spelling)", "coefficient": 2, "name_at_anchoring": "alpha", "slot": 0},
+                {"side": "output", "name": "Beta (Rhea's spelling)", "coefficient": 1, "name_at_anchoring": "beta", "slot": 0}]
+        anchored(p, 0, parts=real)
+>       assert unbalanced(OC.invariants(p)) == []  # OQ-00a-style lookup by payload_name finds no coefficient: coefficient 1 on both sides, a false error
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert [{'check': 'i...ha to beta'"}] == []
+E         
+E         Left contains one more item: {'check': 'invariants:unbalanced_step', 'detail': 'elements right minus left: {"C": 1, "H": 2} (no stoichiometry stated: counted as 1)', 'severity': 'info', 'where': "reaction #0 'alpha to beta'"}
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:433: AssertionError
+_____________ test_c_an_unanchored_step_stays_info_counted_as_one _____________
+
+    def test_c_an_unanchored_step_stays_info_counted_as_one():
+        p = formulas(base(), alpha="C2H4O", beta="C2H6O")
+        found = unbalanced(OC.invariants(p))
+>       assert [f["severity"] for f in found] == ["info"] and "not anchored" in found[0]["detail"] and "counted as 1" in found[0]["detail"]
+E       assert (['info'] == ['info']
+E         
+E         Use -v to get more diff and 'not anchored' in 'elements right minus left: {"H": 2} (no stoichiometry stated: counted as 1)')
+
+tests\test_oq_00c_output_checks.py:441: AssertionError
+_ test_c_a_participant_the_record_does_not_list_counts_as_one_and_the_detail_says_so _
+
+    def test_c_a_participant_the_record_does_not_list_counts_as_one_and_the_detail_says_so():
+        p = formulas(base(), alpha="C2H4O", beta="C2H5O")
+        anchored(p, 0, parts=[part("output", "beta", 1)])  # alpha is the paper's only
+        found = unbalanced(OC.invariants(p))
+>       assert found[0]["severity"] == "error" and "1 participant(s) the record does not list counted as 1" in found[0]["detail"]
+E       AssertionError: assert ('info' == 'error'
+E         
+E         - error
+E         + info)
+
+tests\test_oq_00c_output_checks.py:451: AssertionError
+__________________ test_d_the_score_has_no_provisional_label __________________
+
+    def test_d_the_score_has_no_provisional_label():
+        s = OC.score(base(), REF)
+>       assert "provisional" not in s and not hasattr(OC, "SCORE_PROVISIONAL")
+E       AssertionError: assert ('provisional' not in {'available': True, 'completion': {'counts': {'equals': 3, 'incomplete': 0, 'missing': 0, 'not_anchored': 0, ...}, 'st...ly_added': []}, 'must_not_appear': {'hits': []}, 'provisional': 'scored against an unreviewed reference (OQ-00b)', ...})
+
+tests\test_oq_00c_output_checks.py:458: AssertionError
+_____ test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter _____
+
+    def test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter():
+>       assert _transporter_errors(lambda r: re.sub(r'sboTerm="SBO:0000013"\s*/>', 'sboTerm="SBO:0000019">' + MARK + "</modifierSpeciesReference>", r)) == []
+E       assert [{'check': 'd...(payload 0)'}] == []
+E         
+E         Left contains 2 more items, first extra item: {'check': 'drawing_vs_sbml', 'detail': "transporter 'Trans one' is a transporter in the drawing but a regulator in the SBML (t_1)", 'severity': 'error', 'where': 'T1 (payload 0)'}
+E         Use -v to get more diff
+
+tests\test_oq_00c_output_checks.py:486: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_00c_output_checks.py::test_a_a_list_valued_target_step_is_the_union_of_the_enzymes_of_its_steps
+FAILED tests/test_oq_00c_output_checks.py::test_a_a_list_valued_place_is_a_list_of_places
+FAILED tests/test_oq_00c_output_checks.py::test_a_implied_names_are_neither_a_recall_target_nor_wrong_and_they_identify_the_step
+FAILED tests/test_oq_00c_output_checks.py::test_a_an_unresolved_implied_name_is_a_reference_problem
+FAILED tests/test_oq_00c_output_checks.py::test_a_complete_parts_the_union_of_the_records_is_the_completion
+FAILED tests/test_oq_00c_output_checks.py::test_a_proteins_aka_name_an_enzyme_a_transporter_and_a_regulator_case_insensitively
+FAILED tests/test_oq_00c_output_checks.py::test_a_every_key_of_the_merged_format_is_read_or_known_and_a_real_unknown_key_is_still_named
+FAILED tests/test_oq_00c_output_checks.py::test_b1_a_stated_cofactor_with_no_molecules_entry_is_named_not_scored
+FAILED tests/test_oq_00c_output_checks.py::test_b2_a_step_in_another_place_or_with_another_enzyme_is_not_the_reference_step
+FAILED tests/test_oq_00c_output_checks.py::test_b2_a_step_that_one_reference_step_accepts_is_not_wrong_for_the_one_that_refuses_it
+FAILED tests/test_oq_00c_output_checks.py::test_b2_two_candidates_the_one_with_the_stated_enzyme_is_the_step
+FAILED tests/test_oq_00c_output_checks.py::test_b2_guard_a_place_that_is_not_a_compartment_or_names_none_is_no_contradiction
+FAILED tests/test_oq_00c_output_checks.py::test_b3_cells_fold_to_cell - Asser...
+FAILED tests/test_oq_00c_output_checks.py::test_b4_a_payload_cell_matches_a_reference_cell_at_the_end_of_a_transport
+FAILED tests/test_oq_00c_output_checks.py::test_b5_a_comma_qualifier_is_no_identity_key
+FAILED tests/test_oq_00c_output_checks.py::test_b6_a_colon_splits_a_place_and_a_note_with_a_step_id_or_an_enzyme_is_no_place
+FAILED tests/test_oq_00c_output_checks.py::test_b8_a_transport_is_a_candidate_only_through_the_move_of_the_stated_cargo
+FAILED tests/test_oq_00c_output_checks.py::test_r5_one_payload_step_for_two_reference_steps_is_not_accused_of_the_other_steps_molecules
+FAILED tests/test_oq_00c_output_checks.py::test_c_two_steps_with_one_rhea_record_in_one_place_are_a_duplicate_error
+FAILED tests/test_oq_00c_output_checks.py::test_c_a_class_record_on_two_steps_is_only_a_warning
+FAILED tests/test_oq_00c_output_checks.py::test_c_an_unbalanced_anchored_step_is_an_error_and_says_so
+FAILED tests/test_oq_00c_output_checks.py::test_c_a_step_balanced_with_the_records_coefficients_is_not_unbalanced
+FAILED tests/test_oq_00c_output_checks.py::test_c_a_saved_runs_participants_have_a_slot_and_no_payload_name
+FAILED tests/test_oq_00c_output_checks.py::test_c_an_unanchored_step_stays_info_counted_as_one
+FAILED tests/test_oq_00c_output_checks.py::test_c_a_participant_the_record_does_not_list_counts_as_one_and_the_detail_says_so
+FAILED tests/test_oq_00c_output_checks.py::test_d_the_score_has_no_provisional_label
+FAILED tests/test_oq_00c_output_checks.py::test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter
+27 failed, 3 passed in 1.89s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f4-old
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -m pytest -q -rf -p no:cacheprovider --basetemp=C:/t/bt/OQ-00c-f4/old tests/test_oq_00c_output_checks.py
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-00c\old
+root PID / process group: 59368 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 2.49 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  58020:python.exe
+descendants terminated  : 1  58020
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f4-old.json
+json report written     : True
+pre-existing (reported, NEVER killed): 10
+================================================
+EXIT_old=1
+== vision
+T2PW: C:\t\oq\OQ-00c\src\t2pw\__init__.py
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+.................s.......                                                [100%]
+456 passed, 1 skipped in 88.89s (0:01:28)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f4-vision
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-00c/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-00c --pin-verdict C:/t/vis-runs/logs/oq/OQ-00c-f4.vision.pin.json -q -rf --basetemp=C:/t/bt/OQ-00c-f4/vision tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 58484 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 91.68 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  58776:python.exe, 60748:git.exe, 53796:python.exe, 67492:python.exe, 41620:python.exe, 67012:python.exe
+descendants terminated  : 6  41620, 53796, 58776, 60748, 67012, 67492
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f4-vision.json
+json report written     : True
+pre-existing (reported, NEVER killed): 10
+================================================
+EXIT_vision=0
+== ruff
+All checks passed!
+EXIT_ruff=0
+OQ00C_F1_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-00c-f4.sh
+cwd                     : C:\t\oq\int
+root PID / process group: 58120 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 103.09 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 34  57872:bash.exe, 58232:git.exe, 58360:bash.exe, 3916:python.exe, 44200:bash.exe, 53544:python.exe, 3180:git.exe, 57620:git.exe, 42104:python.exe, 57592:python.exe, 58540:bash.exe, 58564:mkdir.exe, 58588:bash.exe, 58620:git.exe, 58928:bash.exe, 58952:python.exe, 58972:python.exe, 59064:git.exe, 59252:git.exe, 58020:python.exe, 59368:python.exe, 58380:python.exe, 58604:bash.exe, 58668:python.exe, 53160:git.exe, 58484:python.exe, 58776:python.exe, 53796:python.exe, 67492:python.exe, 41620:python.exe, 67012:python.exe, 72272:bash.exe, 72320:python.exe, 72332:python.exe
+descendants terminated  : 34  3180, 3916, 41620, 42104, 44200, 53160, 53544, 53796, 57592, 57620, 57872, 58020, 58232, 58360, 58380, 58484, 58540, 58564, 58588, 58604, 58620, 58668, 58776, 58928, 58952, 58972, 59064, 59252, 59368, 67012, 67492, 72272, 72320, 72332
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-00c-f4  acquired=True  released=True
+pre-existing (reported, NEVER killed): 9
+================================================
+BW_EXIT=0

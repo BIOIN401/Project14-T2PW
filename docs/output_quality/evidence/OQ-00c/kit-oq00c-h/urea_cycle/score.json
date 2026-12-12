@@ -1,0 +1,449 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 10,
+   "incomplete": 0,
+   "missing": 5,
+   "not_anchored": 3,
+   "partial": 0,
+   "reference_problem": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:24292",
+    "id": "U1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 NAGS reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 NAGS reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:18029",
+    "id": "U2",
+    "matches": [
+     {
+      "added_wrong": [
+       "AMP"
+      ],
+      "payload_step": "#1 CPS1 reaction",
+      "status": "wrong"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CPS1 reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#11 CPS1 reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:19513",
+    "id": "U3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 OTC reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#8 OTC reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#12 OTC reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "U4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 citrulline transport from mitochondrial matrix state to cytosolic state",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:10932",
+    "id": "U5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 ASS1 reaction",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#9 ASS1 and ASL reaction",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#13 ASS1 reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:24020",
+    "id": "U6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#14 ASL reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:20569",
+    "id": "U7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 ARG1 reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#10 ARG1 reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#15 ARG1 reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:24660",
+    "id": "A1",
+    "matches": [],
+    "status": "missing",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:24664",
+    "id": "A2",
+    "matches": [],
+    "status": "missing",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:22964",
+    "id": "A3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#17 ODC1 reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:12721",
+    "id": "A4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#18 spermidine synthase reaction",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#19 spermine synthase reaction",
+      "status": "partial"
+     }
+    ],
+    "status": "equals",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:19973",
+    "id": "A5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#18 spermidine synthase reaction",
+      "status": "partial"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#19 spermine synthase reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": "polyamine branch"
+   },
+   {
+    "complete_source": "RHEA:20569",
+    "id": "A6",
+    "matches": [],
+    "rejected": [
+     {
+      "payload_step": "#5 ARG1 reaction",
+      "reason": "enzyme: the payload step names Arginase-1, the reference ARG2; place: the payload step is in 'cytosol (hepatocyte)', the reference says 'mitochondria'"
+     },
+     {
+      "payload_step": "#10 ARG1 reaction",
+      "reason": "place: the payload step is in 'cytosol (hepatocyte)', the reference says 'mitochondria'"
+     },
+     {
+      "payload_step": "#15 ARG1 reaction",
+      "reason": "enzyme: the payload step names Arginase-1, the reference ARG2; place: the payload step is in 'cytosol', the reference says 'mitochondria'"
+     }
+    ],
+    "status": "missing",
+    "tier": "arginine branch"
+   },
+   {
+    "complete_source": "RHEA:16169",
+    "id": "A7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#20 glutamine synthetase reaction",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": "ammonia scavenging"
+   },
+   {
+    "complete_source": "RHEA:13665",
+    "id": "A8",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#22 soluble guanylate cyclase reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": "NO signalling"
+   },
+   {
+    "complete_source": "RHEA:15133",
+    "id": "A9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#23 glutamate dehydrogenase 2 reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": "ammonia handling"
+   },
+   {
+    "complete_source": "RHEA:51188",
+    "id": "A10",
+    "matches": [],
+    "status": "missing",
+    "tier": "NO signalling"
+   },
+   {
+    "complete_source": "unverified",
+    "id": "A11",
+    "matches": [],
+    "status": "missing",
+    "tier": "arginine branch"
+   }
+  ],
+  "wrongly_added": [
+   {
+    "participant": "AMP",
+    "payload_step": "#1 CPS1 reaction",
+    "reference_step": "U2"
+   }
+  ]
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "complete_alt (1)",
+  "stoichiometry (18)"
+ ],
+ "reference_problems": [],
+ "reference_source": {
+  "folder": "C:/t/oq/OQ-00c",
+  "git_head": "75a735cd81c0e151017a0225a28d4d6c4b91d38a",
+  "sha256": "d60e1346059fee02cbe4e6aee5db93ace8d31bfdc2c5ad119672d7dcd08ac823",
+  "sha256_of": "the file with LF line ends"
+ },
+ "slug": "urea_cycle",
+ "stated": {
+  "enzymes": {
+   "found": 12,
+   "missing": [
+    "arginine:glycine amidinotransferase",
+    "spermidine synthase",
+    "spermine synthase"
+   ],
+   "recall_pct": 80.0,
+   "total": 15,
+   "wrong": []
+  },
+  "participants": {
+   "found": 23,
+   "missing": [
+    "N(omega)-hydroxy-L-arginine",
+    "creatine",
+    "peroxynitrite",
+    "superoxide"
+   ],
+   "recall_pct": 85.2,
+   "total": 27,
+   "wrong": []
+  },
+  "places": {
+   "found": 7,
+   "missing": [
+    "Kupffer cells",
+    "activated hepatic stellate cells",
+    "nervous system",
+    "pericentral region",
+    "vascular endothelium"
+   ],
+   "recall_pct": 58.3,
+   "total": 12,
+   "wrong": [
+    "macrophage"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 1,
+   "missing": [
+    "AMPK -> ASS1",
+    "C/EBPβ -> ARG1",
+    "CREB -> NAGS",
+    "DNA methylation -> CPS1",
+    "DNA methylation -> NAGS",
+    "DNA methylation -> OTC",
+    "FoxO -> ASL",
+    "GR agonists -> ARG1",
+    "HIF-1α -> ARG1",
+    "HIF-1α -> NOS",
+    "IL-13 -> ARG1",
+    "IL-1β -> NOS",
+    "IL-4 -> ARG1",
+    "IL-6 -> NOS",
+    "LPS -> NOS",
+    "O-GlcNAc glycosylation -> CPS1",
+    "PGC-1α -> ASL",
+    "PKA -> CPS1",
+    "PKC -> CPS1",
+    "PPARγ agonists -> ARG1",
+    "PPARδ agonists -> ARG1",
+    "RAR/RXR heterodimers -> ARG1",
+    "SIRT5 -> CPS1",
+    "SIRT5 -> CPS1",
+    "SIRT5 -> OTC",
+    "STAT6 -> ARG1",
+    "Sp1 -> NAGS",
+    "TFIIS -> ARG1",
+    "TGF-β -> CPS1",
+    "TLR4 -> NOS",
+    "TNF-α -> NOS",
+    "ammonia -> ARG2",
+    "ammonia -> ODC1",
+    "arginine -> ARG2",
+    "arginine -> ODC1",
+    "cAMP -> ASL",
+    "cAMP -> NAGS",
+    "caloric restriction -> ARG1",
+    "fasting -> ARG1",
+    "galectin-12 -> ARG1",
+    "glucagon -> NAGS",
+    "glucocorticoid receptor -> ARG1",
+    "glucocorticoids -> ASL",
+    "glucocorticoids -> NAGS",
+    "glucose -> ASL",
+    "hepatocyte nuclear factor 1 -> NAGS",
+    "histone deacetylase 1 -> NAGS",
+    "hypoxia -> ASL",
+    "insulin -> ASL",
+    "mTOR -> ARG1",
+    "nitric oxide -> ARG1",
+    "nitric oxide -> ARG2",
+    "nitric oxide -> CPS1",
+    "nitric oxide -> CPS1",
+    "nitric oxide -> ODC1",
+    "nitric oxide -> soluble guanylate cyclase",
+    "nuclear factor Y -> NAGS",
+    "p53 -> ASS1",
+    "peroxynitrite -> CPS1"
+   ],
+   "recall_pct": 1.7,
+   "total": 60,
+   "wrong": []
+  },
+  "step_fit": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 13,
+  "completion_steps": 18,
+  "must_not_hits": 0,
+  "reference_problems": 0,
+  "stated_recall_pct": 37.7,
+  "stated_wrong": 1,
+  "wrongly_added": 1
+ }
+}

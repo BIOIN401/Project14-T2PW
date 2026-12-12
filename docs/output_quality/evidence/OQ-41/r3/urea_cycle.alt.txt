@@ -1,0 +1,11 @@
+### urea_cycle (anchored): reactions -> 20; error=None; idempotent=True
+  STEP 'ARG1 reaction' state='hepatocyte cytosol state': Arginase-1 alt=None group=0 basis=None to=['ARG2 complex'] prov=extracted conf=1.0; ARG2 complex alt=True group=0 basis=same_ec_class to=['Arginase-1'] prov=inferred conf=0.9
+  [ENZYMES alternatives] {"reaction": "ARG1 reaction", "groups": [["Arginase-1", "ARG2 complex"]]}
+  [ENZYMES kept_as_alternative] {"reaction": "ARG1 reaction", "enzyme": "ARG2 complex", "basis": "same_ec_class", "alternative_to": ["Arginase-1"], "evidence": "Mitochondrial ARG2 is upregulated and hydrolyzes arginine to ornithine and urea", "provenance": "inferred"}
+  DRAWING INPUT 'ARG1 reaction': [["Arginase-1", {"basis": "same enzyme class", "to": ["ARG2 complex"]}], ["ARG2 complex", {"basis": "same_ec_class", "to": ["Arginase-1"]}]]
+  DRAWN cat edge 'Arginase-1' -> 'R6' badge='alternative' tip='Arginase-1: alternative enzyme of this step (to ARG2 complex); basis: same enzyme class'
+  DRAWN cat edge 'ARG2 complex' -> 'R6' badge='alternative' tip='ARG2 complex: alternative enzyme of this step (to Arginase-1); basis: same_ec_class'
+  svg 'alternative' badges: 4; selfcheck: {'ok': False, 'failures': ["full: line R16 sub compound:cmp_3 runs through 'carbamoyl phosphate [compound]', which it does not end at", "core: enzyme 'Carbamoyl-phosphate synthase [ammonia], ' stands next to step R13, which it does not catalyse"]}
+  WITHOUT the marks: svg badges 0; selfcheck: {'ok': False, 'failures': ["full: line R16 sub compound:cmp_3 runs through 'carbamoyl phosphate [compound]', which it does not end at", "core: enzyme 'Carbamoyl-phosphate synthase [ammonia], ' stands next to step R13, which it does not catalyse"]}
+  SBML reaction 'ARG1 reaction': modifier species=s_51_cytosol_hepatocyte name='alternative enzyme: Arginase-1'
+  SBML reaction 'ARG1 reaction': modifier species=s_50_cytosol_hepatocyte name='alternative enzyme: ARG2 complex'
