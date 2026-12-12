@@ -1,0 +1,54 @@
+#0 NAGS reaction RHEA:24292 balance=balanced inputs=['glutamate', 'Acetyl-CoA'] outputs=['N-Acetyl-L-glutamic acid', 'CoA', 'H+'] no-formula=['glutamate', 'N-Acetyl-L-glutamic acid', 'CoA', 'H+']
+    participants: [('input', 'L-glutamate', 1, '<absent>', 0), ('input', 'Acetyl-CoA', 1, '<absent>', 1), ('output', 'N-acetyl-L-glutamate', 1, '<absent>', 0), ('output', 'CoA', 1, '<absent>', 1), ('output', 'H+', 1, '<absent>', 2)]
+#2 OTC reaction RHEA:19513 balance=balanced inputs=['carbamoyl phosphate', 'ornithine'] outputs=['citrulline', 'Pi', 'H+'] no-formula=['ornithine', 'Pi', 'H+']
+    participants: [('input', 'carbamoyl phosphate', 1, '<absent>', 0), ('input', 'L-ornithine', 1, '<absent>', 1), ('output', 'L-citrulline', 1, '<absent>', 0), ('output', 'phosphate', 1, '<absent>', 1), ('output', 'H+', 1, '<absent>', 2)]
+#5 ARG1 reaction RHEA:20569 balance=balanced inputs=['arginine', 'Water'] outputs=['ornithine', 'urea'] no-formula=['arginine', 'Water', 'ornithine']
+    participants: [('input', 'L-arginine', 1, '<absent>', 0), ('input', 'H2O', 1, '<absent>', 1), ('output', 'urea', 1, '<absent>', 1), ('output', 'L-ornithine', 1, '<absent>', 0)]
+#6 NAGS reaction RHEA:24292 balance=balanced inputs=['glutamate', 'Acetyl-CoA'] outputs=['N-Acetyl-L-glutamic acid', 'CoA', 'H+'] no-formula=['glutamate', 'N-Acetyl-L-glutamic acid', 'CoA', 'H+']
+    participants: [('input', 'L-glutamate', 1, '<absent>', 0), ('input', 'Acetyl-CoA', 1, '<absent>', 1), ('output', 'N-acetyl-L-glutamate', 1, '<absent>', 0), ('output', 'CoA', 1, '<absent>', 1), ('output', 'H+', 1, '<absent>', 2)]
+#7 CPS1 reaction RHEA:18029 balance=balanced inputs=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] outputs=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi', 'H+'] no-formula=['Hydrogen carbonate', 'Pi', 'H+']
+    participants: [('input', 'Hydrogen carbonate', 1, '<absent>', 1), ('input', 'NH4+', 1, '<absent>', 0), ('input', 'ATP', 2, '<absent>', 2), ('output', 'carbamoyl phosphate', 1, '<absent>', 0), ('output', 'ADP', 2, '<absent>', 1), ('output', 'phosphate', 1, '<absent>', 2), ('output', 'H+', 2, '<absent>', 3)]
+#8 OTC reaction RHEA:19513 balance=balanced inputs=['carbamoyl phosphate', 'ornithine'] outputs=['citrulline', 'Pi', 'H+'] no-formula=['ornithine', 'Pi', 'H+']
+    participants: [('input', 'carbamoyl phosphate', 1, '<absent>', 0), ('input', 'L-ornithine', 1, '<absent>', 1), ('output', 'L-citrulline', 1, '<absent>', 0), ('output', 'phosphate', 1, '<absent>', 1), ('output', 'H+', 1, '<absent>', 2)]
+#10 ARG1 reaction RHEA:20569 balance=balanced inputs=['arginine', 'Water'] outputs=['ornithine', 'urea'] no-formula=['arginine', 'Water', 'ornithine']
+    participants: [('input', 'L-arginine', 1, '<absent>', 0), ('input', 'H2O', 1, '<absent>', 1), ('output', 'urea', 1, '<absent>', 1), ('output', 'L-ornithine', 1, '<absent>', 0)]
+#15 ARG1 reaction RHEA:20569 balance=balanced inputs=['arginine', 'Water'] outputs=['ornithine', 'urea'] no-formula=['arginine', 'Water', 'ornithine']
+    participants: [('input', 'L-arginine', 1, '<absent>', 0), ('input', 'H2O', 1, '<absent>', 1), ('output', 'urea', 1, '<absent>', 1), ('output', 'L-ornithine', 1, '<absent>', 0)]
+#16 iNOS reaction RHEA:19897 balance=balanced inputs=['arginine', 'NADPH', 'O2', 'H+'] outputs=['nitric oxide', 'citrulline', 'NADP+', 'Water'] no-formula=['arginine', 'O2', 'H+', 'NADP+', 'Water']
+    participants: [('input', 'L-arginine', 2, '<absent>', 0), ('input', 'NADPH', 3, '<absent>', 1), ('input', 'O2', 4, '<absent>', 2), ('input', 'H+', 1, '<absent>', 3), ('output', 'L-citrulline', 2, '<absent>', 1), ('output', 'nitric oxide', 2, '<absent>', 0), ('output', 'NADP+', 3, '<absent>', 2), ('output', 'H2O', 4, '<absent>', 3)]
+#17 ODC1 reaction RHEA:22964 balance=balanced inputs=['ornithine', 'H+'] outputs=['putrescine', 'CO2'] no-formula=['ornithine', 'H+', 'putrescine', 'CO2']
+    participants: [('input', 'L-ornithine', 1, '<absent>', 0), ('input', 'H+', 1, '<absent>', 1), ('output', 'putrescine', 1, '<absent>', 0), ('output', 'CO2', 1, '<absent>', 1)]
+#18 spermidine synthase reaction RHEA:12721 balance=balanced inputs=['putrescine', 'S-adenosyl 3-(methylsulfanyl)propylamine'] outputs=['spermidine', "S-methyl-5'-thioadenosine", 'H+'] no-formula=['putrescine', 'S-adenosyl 3-(methylsulfanyl)propylamine', 'spermidine', "S-methyl-5'-thioadenosine", 'H+']
+    participants: [('input', 'S-adenosyl 3-(methylsulfanyl)propylamine', 1, '<absent>', 1), ('input', 'putrescine', 1, '<absent>', 0), ('output', "S-methyl-5'-thioadenosine", 1, '<absent>', 1), ('output', 'spermidine', 1, '<absent>', 0), ('output', 'H+', 1, '<absent>', 2)]
+#19 spermine synthase reaction RHEA:19973 balance=balanced inputs=['spermidine', 'S-adenosyl 3-(methylsulfanyl)propylamine'] outputs=['spermine', "S-methyl-5'-thioadenosine", 'H+'] no-formula=['spermidine', 'S-adenosyl 3-(methylsulfanyl)propylamine', 'spermine', "S-methyl-5'-thioadenosine", 'H+']
+    participants: [('input', 'S-adenosyl 3-(methylsulfanyl)propylamine', 1, '<absent>', 1), ('input', 'spermidine', 1, '<absent>', 0), ('output', 'spermine', 1, '<absent>', 0), ('output', "S-methyl-5'-thioadenosine", 1, '<absent>', 1), ('output', 'H+', 1, '<absent>', 2)]
+#20 glutamine synthetase reaction RHEA:16169 balance=balanced inputs=['ammonia', 'glutamate', 'Adenosine triphosphate'] outputs=['glutamine', 'Adenosine diphosphate', 'Pi', 'H+'] no-formula=['glutamate', 'Pi', 'H+']
+    participants: [('input', 'L-glutamate', 1, '<absent>', 1), ('input', 'NH4+', 1, '<absent>', 0), ('input', 'ATP', 1, '<absent>', 2), ('output', 'L-glutamine', 1, '<absent>', 0), ('output', 'ADP', 1, '<absent>', 1), ('output', 'phosphate', 1, '<absent>', 2), ('output', 'H+', 1, '<absent>', 3)]
+#21 iNOS reaction RHEA:19897 balance=balanced inputs=['arginine', 'NADPH', 'O2', 'H+'] outputs=['nitric oxide', 'citrulline', 'NADP+', 'Water'] no-formula=['arginine', 'O2', 'H+', 'NADP+', 'Water']
+    participants: [('input', 'L-arginine', 2, '<absent>', 0), ('input', 'NADPH', 3, '<absent>', 1), ('input', 'O2', 4, '<absent>', 2), ('input', 'H+', 1, '<absent>', 3), ('output', 'L-citrulline', 2, '<absent>', 1), ('output', 'nitric oxide', 2, '<absent>', 0), ('output', 'NADP+', 3, '<absent>', 2), ('output', 'H2O', 4, '<absent>', 3)]
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq00c-probe-f
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I probe_formula.py urea_cycle
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-00c
+root PID / process group: 381252 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 1.87 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  381212:python.exe
+descendants terminated  : 1  381212
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq00c-probe-f.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

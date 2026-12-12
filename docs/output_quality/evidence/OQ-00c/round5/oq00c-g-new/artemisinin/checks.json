@@ -1,0 +1,469 @@
+{
+ "counts": {
+  "drawing_vs_sbml": {
+   "error": 65
+  },
+  "invariants:sbml_layout": {
+   "info": 1
+  },
+  "invariants:stoichiometry_not_stated": {
+   "warning": 1
+  },
+  "invariants:unbalanced_step": {
+   "info": 2
+  }
+ },
+ "findings": [
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'AaDHAADH': the drawing places it in 'glandular trichomes', the SBML (r_1) in 'cell line'",
+   "severity": "error",
+   "where": "R1 (payload 0)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'AaDHAADH(P26L)': the drawing places it in 'glandular trichomes', the SBML (r_1) in 'unspecified location'",
+   "severity": "error",
+   "where": "R1 (payload 0)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'dihydroartemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_1) in 'cell line'",
+   "severity": "error",
+   "where": "R1 (payload 0)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'artemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_1) in 'cell line'",
+   "severity": "error",
+   "where": "R1 (payload 0)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'FPS': the drawing places it in 'glandular trichomes', the SBML (r_10) in 'cytoplasm'",
+   "severity": "error",
+   "where": "R10 (payload 9)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'farnesyl diphosphate': the drawing places it in 'glandular trichomes', the SBML (r_10) in 'cell'",
+   "severity": "error",
+   "where": "R10 (payload 9)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'dimethylallyl pyrophosphate': the drawing places it in 'glandular trichomes', the SBML (r_10) in 'cell'",
+   "severity": "error",
+   "where": "R10 (payload 9)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'isopentenyl pyrophosphate': the drawing places it in 'glandular trichomes', the SBML (r_10) in 'cell'",
+   "severity": "error",
+   "where": "R10 (payload 9)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'CYP71AV1': the drawing places it in 'glandular trichomes', the SBML (r_11) in 'cell'",
+   "severity": "error",
+   "where": "R11 (payload 10)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_11) in 'cell'",
+   "severity": "error",
+   "where": "R11 (payload 10)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'amorpha-4,11-diene': the drawing places it in 'glandular trichomes', the SBML (r_11) in 'cell'",
+   "severity": "error",
+   "where": "R11 (payload 10)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'ADH1': the drawing places it in 'glandular trichomes', the SBML (r_12) in 'cytoplasm'",
+   "severity": "error",
+   "where": "R12 (payload 11)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinic alcohol': the drawing places it in 'glandular trichomes', the SBML (r_12) in 'cell'",
+   "severity": "error",
+   "where": "R12 (payload 11)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'artemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_12) in 'cell'",
+   "severity": "error",
+   "where": "R12 (payload 11)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'AaDHAADH': the drawing places it in 'glandular trichomes', the SBML (r_2) in 'cell line'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_2) in 'cell line'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'dihydroartemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_2) in 'cell line'",
+   "severity": "error",
+   "where": "R2 (payload 1)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'ADS': the drawing places it in 'glandular trichomes', the SBML (r_3) in 'cell'",
+   "severity": "error",
+   "where": "R3 (payload 2)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'amorpha-4,11-diene': the drawing places it in 'glandular trichomes', the SBML (r_3) in 'cell'",
+   "severity": "error",
+   "where": "R3 (payload 2)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'diphosphate': the drawing places it in 'glandular trichomes', the SBML (r_3) in 'unspecified location'",
+   "severity": "error",
+   "where": "R3 (payload 2)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'farnesyl diphosphate': the drawing places it in 'glandular trichomes', the SBML (r_3) in 'cell'",
+   "severity": "error",
+   "where": "R3 (payload 2)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'CYP71AV1': the drawing places it in 'glandular trichomes', the SBML (r_4) in 'cell'",
+   "severity": "error",
+   "where": "R4 (payload 3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinol': the drawing places it in 'glandular trichomes', the SBML (r_4) in 'cell'",
+   "severity": "error",
+   "where": "R4 (payload 3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'amorpha-4,11-diene': the drawing places it in 'glandular trichomes', the SBML (r_4) in 'cell'",
+   "severity": "error",
+   "where": "R4 (payload 3)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'ALDH1': the drawing places it in 'glandular trichomes', the SBML (r_5) in 'cell'",
+   "severity": "error",
+   "where": "R5 (payload 4)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'CYP71AV1': the drawing places it in 'glandular trichomes', the SBML (r_5) in 'cell'",
+   "severity": "error",
+   "where": "R5 (payload 4)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_5) in 'cell line'",
+   "severity": "error",
+   "where": "R5 (payload 4)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'artemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_5) in 'cell'",
+   "severity": "error",
+   "where": "R5 (payload 4)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'DBR2': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'cell'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'NADP+': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'dihydroartemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'cell'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'H+': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'NADPH': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'unspecified location'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'artemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_6) in 'cell'",
+   "severity": "error",
+   "where": "R6 (payload 5)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'ALDH1': the drawing places it in 'glandular trichomes', the SBML (r_7) in 'cell'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'AaDHAADH': the drawing places it in 'glandular trichomes', the SBML (r_7) in 'cell line'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'dihydroartemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_7) in 'cell line'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'dihydroartemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_7) in 'cell'",
+   "severity": "error",
+   "where": "R7 (payload 6)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'ADH1': the drawing places it in 'glandular trichomes', the SBML (r_8) in 'cytoplasm'",
+   "severity": "error",
+   "where": "R8 (payload 7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "catalyst 'CYP71AV1': the drawing places it in 'glandular trichomes', the SBML (r_8) in 'cell'",
+   "severity": "error",
+   "where": "R8 (payload 7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "product 'artemisinic aldehyde': the drawing places it in 'glandular trichomes', the SBML (r_8) in 'cell'",
+   "severity": "error",
+   "where": "R8 (payload 7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'artemisinol': the drawing places it in 'glandular trichomes', the SBML (r_8) in 'cell'",
+   "severity": "error",
+   "where": "R8 (payload 7)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "substrate 'dihydroartemisinic acid': the drawing places it in 'glandular trichomes', the SBML (r_9) in 'cell line'",
+   "severity": "error",
+   "where": "R9 (payload 8)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cytoplasm'",
+   "severity": "error",
+   "where": "molecule ADH1"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule ADS"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule ALDH1"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell line'",
+   "severity": "error",
+   "where": "molecule AaDHAADH"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule AaDHAADH(P26L)"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule CYP71AV1"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule DBR2"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cytoplasm'",
+   "severity": "error",
+   "where": "molecule FPS"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule H+"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule NADP+"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule NADPH"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule amorpha-4,11-diene"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell line'",
+   "severity": "error",
+   "where": "molecule artemisinic acid"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule artemisinic alcohol"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule artemisinic aldehyde"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule artemisinol"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell line'",
+   "severity": "error",
+   "where": "molecule dihydroartemisinic acid"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule dihydroartemisinic aldehyde"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule dimethylallyl pyrophosphate"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'unspecified location'",
+   "severity": "error",
+   "where": "molecule diphosphate"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule farnesyl diphosphate"
+  },
+  {
+   "check": "drawing_vs_sbml",
+   "detail": "the drawing shows it in 'glandular trichomes'; the SBML has 1 species of it, in 'cell'",
+   "severity": "error",
+   "where": "molecule isopentenyl pyrophosphate"
+  },
+  {
+   "check": "invariants:sbml_layout",
+   "detail": "1 compartments without a layout glyph: c_nucleus",
+   "severity": "info",
+   "where": "sbml compartments"
+  },
+  {
+   "check": "invariants:stoichiometry_not_stated",
+   "detail": "stoichiometry is stated for 0 of 29 participant references",
+   "severity": "warning",
+   "where": "sbml"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"H\": -2, \"O\": 1} (not anchored; no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #10 'CYP71AV1 reaction'"
+  },
+  {
+   "check": "invariants:unbalanced_step",
+   "detail": "elements right minus left: {\"O\": 1} (not anchored; no stoichiometry stated: counted as 1)",
+   "severity": "info",
+   "where": "reaction #4 'AO oxidation to AA'"
+  }
+ ],
+ "meta": {
+  "drawing_input": {
+   "entities": 23,
+   "interactions": 0,
+   "reactions": 12,
+   "transports": 0
+  },
+  "drawing_model": {
+   "entities": 23,
+   "interactions": 0,
+   "reactions": 12,
+   "transports": 0
+  },
+  "payload": {
+   "entities": 30,
+   "interactions": 0,
+   "reactions": 12,
+   "transports": 0
+  },
+  "pwml_export": "ok",
+  "sbml": {
+   "compartments": 6,
+   "participant_references": 29,
+   "reactions": 12,
+   "species": 23,
+   "stoichiometry_stated": 0
+  },
+  "stages_applied": true,
+  "style_drawn": "bands",
+  "styles": [
+   "auto",
+   "bands",
+   "cell",
+   "spine"
+  ]
+ },
+ "slug": "artemisinin"
+}

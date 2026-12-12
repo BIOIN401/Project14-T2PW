@@ -1,0 +1,43 @@
+#### urea_cycle (reactions 0..1000000)
+{
+ "2 enzymes: SILENT": 8,
+ "2 enzymes: reported": 262,
+ "no enzyme: reported": 180,
+ "one enzyme: reported": 1444,
+ "own or present": 124,
+ "steps no reference step accepts": 4
+}
+  #12 OTC reaction inputs   + ammonia                        enzymes=2 accepted by ['U3']
+  #12 OTC reaction outputs  + ammonia                        enzymes=2 accepted by ['U3']
+  #12 OTC reaction inputs   + bicarbonate                    enzymes=2 accepted by ['U3']
+  #12 OTC reaction outputs  + bicarbonate                    enzymes=2 accepted by ['U3']
+  #12 OTC reaction inputs   + ATP                            enzymes=2 accepted by ['U3']
+  #12 OTC reaction outputs  + ATP                            enzymes=2 accepted by ['U3']
+  #12 OTC reaction inputs   + ADP                            enzymes=2 accepted by ['U3']
+  #12 OTC reaction outputs  + ADP                            enzymes=2 accepted by ['U3']
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : enum5-urea_cycle-0
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/OQ-00c-r5/enum_real.py C:/t/oq/OQ-00c oq00c-f urea_cycle 0 1000000
+cwd                     : C:\t\oq\train
+root PID / process group: 54340 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 580 s
+duration                : 230.55 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  55304:python.exe
+descendants terminated  : 1  55304
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-r5-enum-urea_cycle-0.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

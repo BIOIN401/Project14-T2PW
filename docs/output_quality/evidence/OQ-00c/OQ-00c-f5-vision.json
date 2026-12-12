@@ -1,0 +1,133 @@
+{
+  "label": "OQ-00c-f5-vision",
+  "command": [
+    "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\.venv\\Scripts\\python.exe",
+    "-u",
+    "C:/t/oq/OQ-00c/docs/pwml_recovery_sprint/evidence/pinned_pytest.py",
+    "--expect-tree",
+    "C:/t/oq/OQ-00c",
+    "--pin-verdict",
+    "C:/t/vis-runs/logs/oq/OQ-00c-f5.vision.pin.json",
+    "-q",
+    "-rf",
+    "--basetemp=C:/t/bt/OQ-00c-f5/vision",
+    "tests/test_vision_bench.py",
+    "tests/test_vision_checks.py",
+    "tests/test_vision_diagram.py",
+    "tests/test_vision_drawing_model.py",
+    "tests/test_vision_extend_lit.py",
+    "tests/test_vision_extend_merge.py",
+    "tests/test_vision_generate.py",
+    "tests/test_vision_labels.py",
+    "tests/test_vision_layout.py",
+    "tests/test_vision_payload.py",
+    "tests/test_vision_sbgn.py",
+    "tests/test_vision_scope.py",
+    "tests/test_vision_side.py",
+    "tests/test_vision_view.py",
+    "tests/test_vision_vis38_spine.py",
+    "tests/test_vision_vis39_reversible.py",
+    "tests/test_vision_vis40_labels.py",
+    "tests/test_vision_vis43_autostyle.py",
+    "tests/test_vision_vis45_nits.py",
+    "tests/test_vision_vis45_order.py",
+    "tests/test_vision_vis45_pick.py",
+    "tests/test_vision_web.py"
+  ],
+  "cwd": "C:\\t\\oq\\OQ-00c",
+  "started_at": "2026-12-11T18:07:30+00:00",
+  "finished_at": "2026-12-11T18:08:23+00:00",
+  "duration_seconds": 52.728343400000085,
+  "timeout_seconds": 800.0,
+  "root_pid": 250628,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 251412,
+      "name": "python.exe",
+      "ppid": 250628
+    },
+    {
+      "pid": 256540,
+      "name": "python.exe",
+      "ppid": 251412
+    },
+    {
+      "pid": 256560,
+      "name": "python.exe",
+      "ppid": 256540
+    },
+    {
+      "pid": 256580,
+      "name": "python.exe",
+      "ppid": 251412
+    },
+    {
+      "pid": 256600,
+      "name": "python.exe",
+      "ppid": 256580
+    }
+  ],
+  "descendants_terminated": [
+    251412,
+    256540,
+    256560,
+    256580,
+    256600
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 225720,
+      "name": "python.exe"
+    },
+    {
+      "pid": 225920,
+      "name": "python.exe"
+    },
+    {
+      "pid": 242104,
+      "name": "python.exe"
+    },
+    {
+      "pid": 247568,
+      "name": "python.exe"
+    },
+    {
+      "pid": 250152,
+      "name": "python.exe"
+    },
+    {
+      "pid": 254552,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/OQ-00c-f5-vision.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {}
+}

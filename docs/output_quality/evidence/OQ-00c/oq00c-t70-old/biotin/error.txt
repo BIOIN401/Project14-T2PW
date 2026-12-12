@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "C:\t\vis-runs\oqkit\oq_run.py", line 198, in main
+    results.append(one(slug, rd, jobs))
+                   ~~~^^^^^^^^^^^^^^^^
+  File "C:\t\vis-runs\oqkit\oq_run.py", line 181, in one
+    res = OC.run_all(fm, kept, dm, rep, svgs, geometry, sbml, reference, paper_text)
+  File "C:\t/vis-runs/scratch/oq/OQ-00c/t70x-old/src\t2pw\vision\checks\output_checks.py", line 1377, in run_all
+    return {"findings": f, "counts": counts(f), "meta": meta, "score": score(kept, reference, shown)}
+                                                                       ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\t/vis-runs/scratch/oq/OQ-00c/t70x-old/src\t2pw\vision\checks\output_checks.py", line 1236, in score
+    kb = _name_variants(r.get("target")) | step_enz.get(r.get("target_step"), set())  # the target is the text, or the enzymes of the step it names
+                                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: unhashable type: 'list'
