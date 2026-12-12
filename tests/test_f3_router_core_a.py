@@ -260,6 +260,18 @@ def test_sources_of_gives_f2s_shape_for_every_tier():
     assert all({"type", "tier", "verified", "via", "scope"} <= set(s) for s in (a, b, c, d, e))
 
 
+def test_a_paper_row_with_only_ids_conflicts_or_corroboration_carries_no_drop_the_row_marker():
+    p = payload()
+    row = p["processes"]["reactions"][0]
+    comp = p["entities"]["compounds"][2]
+    RT.write(p, {"op": "id", "row": comp, "field": "kegg_id", "value": "C00077"}, mode="added", tier=3, source="kegg", accession="C00077")
+    RT.write(p, {"op": "conflict", "row": row, "conflict": {"field": "enzyme", "db_value": "x"}}, mode="corroborated", tier=3, source="reactome", accession="R-HSA-2")
+    RT.write(p, {"op": "corroborate", "row": row}, mode="corroborated", tier=3, source="reactome", accession="R-HSA-3")
+    for r in (row, comp):
+        assert RT.markers_of(r) and not {"source_route", "db_added", "inferred_transport"} & set(RT.markers_of(r))
+        assert "drop_row" not in {RT.MARKER_ACTION[m] for m in RT.markers_of(r)}
+
+
 def test_a_participant_source_does_not_source_the_step_and_a_plain_row_has_none():
     p = payload()
     rx = p["processes"]["reactions"][3]
@@ -271,11 +283,12 @@ def test_a_participant_source_does_not_source_the_step_and_a_plain_row_has_none(
 
 def test_f2_contract():
     sc = pytest.importorskip("t2pw.vision.checks.source_count")
-    if not hasattr(sc, "router_sources"):  # the F2 hook is its own commit after F2 merges (review 2, C10)
+    if "final_payload_router" not in Path(sc.__file__).read_text(encoding="utf-8"):  # the F2 hook is core-B's, its own commit after F2 merges (C10)
         pytest.skip("F2's hook for the router's sources is absent")
     p = payload()
-    RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": "a"}}, mode="added", tier=3, source="rhea", accession="RHEA:2")
-    assert sc.db_sources(p["entities"]["compounds"][-1], "compound")
+    for tier, kw in ((2, dict(source="pathbank", accession="9")), (3, dict(source="reactome", accession="R-HSA-1")), (5, dict(rule="r_one"))):
+        RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": f"n{tier}"}}, mode="added", tier=tier, **kw)
+        assert sc.db_sources(p["entities"]["compounds"][-1], "compound")
 
 
 # ======================================================================================================================================
@@ -362,10 +375,12 @@ def test_v4_deadline_is_min_of_120_and_the_job_deadline_and_zero_when_closed(mon
 # ======================================================================================================================================
 
 def test_missing_ids_compound_protein_and_the_unknown_sentinel_complex():
-    gaps, other = RT.find_missing_ids(payload())
+    gaps = RT.find_missing_ids(payload())
     got = {(g["element"], g["why"]) for g in gaps}
-    assert got == {("ornithine", "no_compound_id"), ("OTC", "no_uniprot_id"), ("glutamine synthetase", "complex_components_without_uniprot")}
-    assert [o["element"] for o in other] == ["MK-x"] and other[0]["has"] == ["kegg_id"]  # listed apart, not a gap
+    assert got == {("ornithine", "no_compound_id"), ("OTC", "no_uniprot_id"), ("glutamine synthetase", "complex_components_without_uniprot"),
+                   ("MK-x", "no_chebi_has_other_id")}
+    mk = next(g for g in gaps if g["element"] == "MK-x")
+    assert mk["has"] == ["kegg_id"] and mk["listed_only"] and RT.plan_tries(mk, RT.Gate(ctx())) == []  # listed, no lookup would add anything
     cx = next(g for g in gaps if g["element"] == "glutamine synthetase")
     assert (cx["components_without_id"], cx["components"], cx["identity_status"]) == (1, 1, "placeholder")  # review 2, C5
     assert not any(g["element"] in ("gas", "GS", "GS complex", "glutamate", "glutamine") for g in gaps)  # no_database_id, real ids
@@ -373,13 +388,13 @@ def test_missing_ids_compound_protein_and_the_unknown_sentinel_complex():
 
 def test_a_protein_whose_only_id_is_the_unknown_sentinel_is_a_gap():
     p = {"entities": {"proteins": [{"name": "X", "uniprot": "Unknown"}, {"name": "Y", "drugbank_id": "DB00001"}]}}
-    assert [g["element"] for g in RT.find_missing_ids(p)[0]] == ["X"]
+    assert [g["element"] for g in RT.find_missing_ids(p)] == ["X"]
 
 
 def test_the_generated_unknown_sentinel_protein_row_is_not_an_element_its_wrapper_is():
     sentinel = {"name": "Unknown", "pathbank_protein_id": 9659, "uniprot_id": "Unknown", "mapped_ids": {"uniprot": "Unknown", "pathbank_protein_id": 9659},
                 "mapping_meta": {"chosen_rule": "pathbank_unknown_protein_fallback", "cross_species_placeholder": True}, "uniprot": "UNKNOWN"}
-    assert RT.find_missing_ids({"entities": {"proteins": [sentinel]}})[0] == []
+    assert RT.find_missing_ids({"entities": {"proteins": [sentinel]}}) == []
 
 
 def test_missing_participants_only_for_a_step_rhea_judged_for_a_reason_that_is_not_direction_or_spontaneity():
@@ -418,6 +433,36 @@ def test_place_gaps_are_recorded_as_absent_without_oq_42_and_read_from_it_when_p
     assert why is None and [(g["element"], g["why"], g["step"]) for g in gaps] == [("ornithine", "states_unmerged", "OTC reaction"), ("citrulline", "no_transport_stated", "ASS")]
     mod.find_gaps = lambda p, lookup: 1 / 0
     assert RT.find_place_gaps(payload())[0] == []  # a raising finder never stops the others
+
+
+def test_missing_steps_one_gap_per_pair_of_disconnected_parts_and_open_ends_are_listed_not_counted():
+    p = {"entities": {"compounds": [cmp_("a", chebi_id="1"), cmp_("A alias", chebi_id="1", synonyms=["a"])]},
+         "processes": {"reactions": [{"name": "r1", "inputs": ["a", "ATP"], "outputs": ["b", "ADP"]}, {"name": "r2", "inputs": ["A alias"], "outputs": ["b"]},
+                                     {"name": "r3", "inputs": ["x"], "outputs": ["y"]}, {"name": "r4", "inputs": ["p"], "outputs": ["q"]}],
+                       "transports": [{"name": "t", "cargo": "y"}]}}
+    gaps, ends = RT.find_missing_steps(p)
+    assert len(gaps) == 3 and {g["kind"] for g in gaps} == {"missing_step"}  # three parts: {a, b}, {x, y}, {p, q}; currency (ATP, ADP) joins nothing
+    assert all(len(g["parts"]) == 2 for g in gaps) and RT.find_missing_steps(p)[0] == gaps
+    assert sorted(e["element"] for e in ends) == ["a", "p", "x"]  # used, never made or brought in (a's alias counts as a)
+    assert RT.find_missing_steps({"processes": {"reactions": [{"name": "r", "inputs": ["a"], "outputs": ["b"]}, {"name": "s", "inputs": ["b"], "outputs": ["c"]}]}})[0] == []
+
+
+def test_unsourced_elements_need_f2_and_a_paper_text_and_are_otherwise_recorded_not_checked(monkeypatch):
+    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", None)
+    assert RT.find_unsourced(payload(), PAPER)[0] == [] and RT.find_unsourced(payload(), PAPER)[1].startswith("source_not_built")
+    mod = types.ModuleType("t2pw.vision.checks.source_count")
+    mod.db_sources = lambda row, kind: [{"type": "db"}] if row.get("completion", {}).get("rhea_id") else []
+    mod.PaperText = lambda raw, label: raw
+    mod.quote_status = lambda q, text: "verbatim" if q and q in text else "no"
+    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", mod)
+    assert RT.find_unsourced(payload(), None)[1] == "not_checked: no paper text"
+    p = payload()
+    r0, r1, r2, r3 = p["processes"]["reactions"]
+    r0["evidence"], r1["evidence"], r3["evidence"] = QUOTE, "words the paper never says", "other words not in the paper"
+    r2["completion"] = {"source": "rhea", "rhea_id": "RHEA:1"}
+    RT.write(p, {"op": "new_reaction", "row": {"name": "added", "inputs": ["m"], "outputs": ["n"]}}, mode="added", tier=3, source="reactome", accession="R-HSA-1")
+    gaps, why = RT.find_unsourced(p, PAPER)
+    assert why is None and {g["element"] for g in gaps} == {"OTC reaction", "plain reaction"}  # a verbatim quote, a db record and a router source each count
 
 
 def test_gap_ids_are_stable_and_name_based():
@@ -478,9 +523,9 @@ def test_report_mode_adds_only_the_report_and_changes_nothing_else(stages):
     assert {k: v for k, v in p.items() if k != RT.SECTION_KEY} == before
     assert reps[RT.STAGE_IDS]["written"] == 0 and reps[RT.STAGE_FILL]["written"] == 0 and reps[RT.STAGE_REPORT] == p[RT.SECTION_KEY]
     sec = p[RT.SECTION_KEY]
-    assert sec["mode"] == "report" and sec["lookups"] == "open" and sec["tiers"] == {} and sec["kinds_not_built"][:2] == ["missing_step", "unsourced_element"]
+    assert sec["mode"] == "report" and sec["lookups"] == "open" and sec["tiers"] == {} and any(x.startswith("unsourced_element: source_not_built") for x in sec["kinds_not_built"])
     kinds = {g["kind"] for g in sec["gaps"]}
-    assert kinds == {"missing_id", "missing_participant", "missing_direction"} and all(g["state"] == "open" for g in sec["gaps"])
+    assert kinds == {"missing_id", "missing_participant", "missing_direction", "missing_step"} and all(g["state"] == "open" for g in sec["gaps"])
 
 
 def test_add_mode_is_report_in_core_a_and_says_so(stages, monkeypatch):
@@ -502,7 +547,7 @@ def test_offline_the_gaps_are_open_partly_not_checked_with_the_reason_never_noth
         sec = p[RT.SECTION_KEY]
         assert sec["lookups"] == why
         for g in sec["gaps"]:
-            if g["kind"] == "missing_direction":
+            if g.get("listed_only"):
                 continue
             assert RT.gap_status(g) == "open_partly_not_checked", g
             assert why in {t["reason"] for t in g["tries"]}
@@ -520,10 +565,16 @@ def test_no_model_is_called_and_no_socket_is_opened(stages, monkeypatch):
     def boom(*a, **k):
         raise AssertionError("network")
     monkeypatch.setattr(socket.socket, "connect", boom)
+    import requests
+    import pymysql
+    monkeypatch.setattr(requests.Session, "request", boom)
+    monkeypatch.setattr(pymysql, "connect", boom)
     chat = lambda *a, **k: (_ for _ in ()).throw(AssertionError("a model call"))  # noqa: E731
     p = payload()
-    reps = ST.apply_output_stages(p, ctx(chat_fn=chat, offline=False))
+    before = copy.deepcopy(p)
+    reps = ST.apply_output_stages(p, ctx(chat_fn=chat, offline=False, fetcher=None))
     assert not any("error" in r for r in reps.values())
+    assert set(p) - set(before) == {RT.SECTION_KEY} and {k: v for k, v in p.items() if k != RT.SECTION_KEY} == before
 
 
 # ======================================================================================================================================

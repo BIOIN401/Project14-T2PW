@@ -2,9 +2,10 @@
 
 What is built here (brief ``docs/output_quality/briefs/F3-source-router.md`` v2 plus Opus review 2, C1 / C2 / C9):
 
-* the GAP RECORD ``{id, kind, element, step, why, state, tries}`` and a gap finder for the kinds whose evidence is already in the payload
-  (``missing_id``, ``missing_participant``, ``missing_direction`` (listed only), ``missing_place_or_transport`` (OQ-42's ``find_gaps`` when that
-  branch is merged)). ``missing_step`` and ``unsourced_element`` are NOT built yet (core-B): the report says so, it never says "nothing found";
+* the GAP RECORD ``{id, kind, element, step, why, state, tries}`` and a finder for all six kinds (no lookup: those are core-B): ``missing_id`` (incl.
+  the PathBank Unknown wrapper and "no ChEBI, has <db>"), ``missing_participant`` (Rhea-judged steps), ``missing_step`` (disconnected parts of the step
+  graph, plus ``open_ends``), ``missing_place_or_transport`` (OQ-42's ``find_gaps``, run time), ``missing_direction`` (listed only) and
+  ``unsourced_element`` (F2's ``db_sources``, run time). A finder whose branch is absent is recorded in ``kinds_not_built``, never as "nothing found";
 * the LOOKUP STATUS list: a lookup ends in ``found``, ``searched_nothing`` or ``not_checked`` (with a reason), never a blur of the last two;
 * the GATE (``ctx["_source_router"]``): lookups run only with a fetcher and a non-zero ``T2PW_FINAL_PAYLOAD_BUDGET_S``; per-gap and per-source request
   caps, a host that errors three times in a row stops being asked, "searched nothing" only after a known-good query to that host answered;
@@ -65,7 +66,6 @@ HOST_ERRORS_STOP = 3
 V4_SECONDS = 120.0   # each V4 source gets its own limit of this (review 2, should-fix 6)
 
 KINDS = ("missing_id", "missing_participant", "missing_step", "missing_place_or_transport", "missing_direction", "unsourced_element")
-KINDS_NOT_BUILT = ("missing_step", "unsourced_element")  # core-B
 
 # carriers (review 2, C2): the marker and what row 8 (the PWML copy) does with it
 ADDED_MARKERS = ("source_route", "router_added", "db_added", "completion.participants[added]", "inferred_transport", "corroborated_by",
@@ -484,11 +484,11 @@ def _dedupe(gaps: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return list(seen.values())
 
 
-def find_missing_ids(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """(gaps, no_chebi_has_other_id). A compound with none of ChEBI / KEGG / HMDB / PubChem (nor CAS / DrugBank), a protein with no real UniProt or DrugBank id,
-    and a complex with a component that has none (the generated PathBank "Unknown" wrapper: review 2, C5). A compound whose only id is not ChEBI is listed apart."""
+def find_missing_ids(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """A compound with none of ChEBI / KEGG / HMDB / PubChem (nor CAS / DrugBank), a protein with no real UniProt or DrugBank id,
+    and a complex with a component that has none (the generated PathBank "Unknown" wrapper: review 2, C5). A compound with another id but no ChEBI is
+    listed (``why`` "no_chebi_has_other_id", ``listed_only``: the fill skips it, a ChEBI exact-name lookup would repeat nothing)."""
     gaps: List[Dict[str, Any]] = []
-    other: List[Dict[str, Any]] = []
     for c in _rows(payload, "compounds"):
         name = c.get("name")
         if not _s(name) or c.get("no_database_id"):
@@ -497,7 +497,7 @@ def find_missing_ids(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Lis
         if not ids:
             gaps.append(make_gap("missing_id", name, "no_compound_id", kind_of="compound"))
         elif "chebi_id" not in ids:
-            other.append({"element": _s(name), "has": sorted(ids)})
+            gaps.append(make_gap("missing_id", name, "no_chebi_has_other_id", kind_of="compound_no_chebi", listed_only=True, has=sorted(ids)))
     for p in _rows(payload, "proteins"):
         if _s(p.get("name")) and not p.get("no_database_id") and not protein_id(p) and not EI.is_pathbank_unknown_protein(p):  # the sentinel row is not an element: its wrapper is the gap
             gaps.append(make_gap("missing_id", p["name"], "no_uniprot_id", kind_of="protein"))
@@ -507,7 +507,7 @@ def find_missing_ids(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Lis
         if _s(cx.get("name")) and missing:
             gaps.append(make_gap("missing_id", cx["name"], "complex_components_without_uniprot", kind_of="protein_complex",
                                  components_without_id=len(missing), components=len(comps), identity_status=cx.get("identity_status")))
-    return _dedupe(gaps), sorted(other, key=lambda x: x["element"])
+    return _dedupe(gaps)
 
 
 def _rhea_try(comp: Dict[str, Any]) -> Dict[str, Any]:
@@ -539,6 +539,88 @@ def find_missing_directions(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
                    for rx in _reactions(payload) if _s(rx.get("name")) and rx.get("reversible") is None and not _s(rx.get("direction")))
 
 
+def _molecule_keys(payload: Dict[str, Any]) -> Dict[str, str]:
+    """name key -> one canonical key per molecule: the ChEBI id when a compound row has one, else the first name key; synonyms / raw names join."""
+    canon: Dict[str, str] = {}
+    for c in _rows(payload, "compounds"):
+        names = [c.get("name"), c.get("raw_name")] + [x for x in _l(c.get("synonyms")) + _l(c.get("aliases"))]
+        ids = compound_ids(c)
+        rep_key = ("id:" + ids["chebi_id"].upper().removeprefix("CHEBI:")) if "chebi_id" in ids else _key(c.get("name"))
+        for n in names:
+            if _key(n) and _key(n) not in canon:
+                canon[_key(n)] = rep_key
+    return canon
+
+
+def find_missing_steps(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(gaps, open_ends). The graph has the main (non-currency) molecules as nodes and each step and transport as edges between everything it joins. One
+    ``missing_step`` gap per pair of disconnected parts (review 2, C8; found with no candidate, so it has tries even when nothing fits). ``open_ends``:
+    main molecules a step uses that no step makes and no transport brings: reported, never counted as gaps."""
+    from t2pw.vision import currency as CUR  # lazy: the router imports no vision code at load
+    canon = _molecule_keys(payload)
+
+    def node(n: Any) -> Optional[str]:
+        return None if (not _s(n) or CUR.is_currency(_s(n))) else canon.get(_key(n)) or _key(n)
+
+    parent: Dict[str, str] = {}
+    shown: Dict[str, str] = {}
+
+    def find(x: str) -> str:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    used, made = set(), set()
+    for rx in _reactions(payload):
+        ins = [n for n in (node(x) for x in _l(rx.get("inputs"))) if n]
+        outs = [n for n in (node(x) for x in _l(rx.get("outputs"))) if n]
+        for raw in _l(rx.get("inputs")) + _l(rx.get("outputs")):
+            if node(raw):
+                shown.setdefault(node(raw), _s(raw))
+        used.update(ins), made.update(outs)
+        for a, b in zip(ins + outs, (ins + outs)[1:]):
+            parent[find(a)] = find(b)
+        for n in ins + outs:
+            find(n)
+    for t in _transports(payload):
+        cargo = node(t.get("cargo") or t.get("molecule") or t.get("name"))
+        if cargo:
+            find(cargo)
+            made.add(cargo)
+            shown.setdefault(cargo, _s(t.get("cargo") or t.get("molecule")))
+    comps: Dict[str, List[str]] = {}
+    for n in list(parent):
+        comps.setdefault(find(n), []).append(n)
+    reps = sorted(min(shown.get(n, n) for n in ns) for ns in comps.values())
+    gaps = [make_gap("missing_step", f"{a} / {b}", "disconnected_parts_of_the_step_graph", parts=[a, b]) for i, a in enumerate(reps) for b in reps[i + 1:]]
+    ends = [{"element": shown.get(n, n)} for n in sorted(used - made, key=lambda k: shown.get(k, k))]
+    return _dedupe(gaps), ends
+
+
+def find_unsourced(payload: Dict[str, Any], paper_text: Optional[str]) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    """``unsourced_element`` (review 2, C7): a reaction or transport for which F2's ``db_sources`` (and the router's own ``sources_of``) is empty AND whose
+    ``evidence`` quote is not verbatim in the paper text. F2 is imported at run time: absent, or no paper text, gives ([], why_not)."""
+    try:
+        from t2pw.vision.checks import source_count as SC
+        db_sources, PaperText, quote_status = SC.db_sources, SC.PaperText, SC.quote_status
+    except Exception as exc:  # absent on this tree: recorded, not an error
+        return [], f"source_not_built ({type(exc).__name__})"
+    if not (isinstance(paper_text, str) and paper_text.strip()):
+        return [], "not_checked: no paper text"
+    text = PaperText(paper_text, "paper text")
+    gaps = []
+    for kind, rows in (("reaction", _reactions(payload)), ("transport", _transports(payload))):
+        for r in rows:
+            if not _s(r.get("name")) or db_sources(r, kind) or [x for x in sources_of(r) if x["scope"] != "participant"]:
+                continue
+            if quote_status(r.get("evidence"), text) == "verbatim":
+                continue
+            gaps.append(make_gap("unsourced_element", r["name"], "no_database_source_and_no_verified_quote", r["name"], kind_of=kind))
+    return _dedupe(gaps), None
+
+
 def find_place_gaps(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Optional[str]]:
     """OQ-42's ``find_gaps(payload, None)`` (no lookup is made) when that branch is merged. (gaps, None) or ([], why_not)."""
     try:
@@ -561,6 +643,9 @@ def find_place_gaps(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Opti
 # lookups planned per kind; tiers 4 and 5 belong to the outer package. (tier, source, reason while nothing is built)
 _PLANNED = {
     "missing_id:compound": [(3, "kegg", "source_not_built"), (3, "hmdb", "source_unreliable"), (3, "pubchem", "source_not_built")],
+    "missing_id:compound_no_chebi": [],
+    "missing_step": [(3, "reactome", "source_not_built"), (2, "pathbank", "source_not_built")],
+    "unsourced_element": [(3, "reactome", "source_not_built"), (2, "pathbank", "source_not_built")],
     "missing_id:protein": [(3, "uniprot", "source_not_built")],
     "missing_id:protein_complex": [(3, "uniprot", "source_not_built")],
     "missing_participant": [(3, "reactome", "source_not_built"), (2, "pathbank", "source_not_built"), (4, "europe_pmc", "source_not_built"),
@@ -677,17 +762,19 @@ def detect_plugins() -> Dict[str, Any]:
     return plug
 
 
-def build_section(payload: Dict[str, Any], gate: Gate, today: str) -> Dict[str, Any]:
+def build_section(payload: Dict[str, Any], gate: Gate, today: str, paper_text: Optional[str] = None) -> Dict[str, Any]:
     """The whole ``payload["source_router"]`` for the payload as it is now, merged with the one already there."""
     labelled = label_external_additions(payload, today)
-    ids, other = find_missing_ids(payload)
+    ids = find_missing_ids(payload)
     place, place_why = find_place_gaps(payload)
-    found = ids + find_missing_participants(payload) + find_missing_directions(payload) + place
+    steps, open_ends = find_missing_steps(payload)
+    unsourced, unsourced_why = find_unsourced(payload, paper_text)
+    found = ids + find_missing_participants(payload) + steps + find_missing_directions(payload) + place + unsourced
     for g in found:
         g["tries"] = plan_tries(g, gate)
     prev = _d(payload.get(SECTION_KEY))
     gaps = merge_gaps(_l(prev.get("gaps")), found)
-    not_built = list(KINDS_NOT_BUILT) + (["missing_place_or_transport (OQ-42 find_gaps absent)"] if place_why else [])
+    not_built = ([f"missing_place_or_transport: {place_why}"] if place_why else []) + ([f"unsourced_element: {unsourced_why}"] if unsourced_why else [])
     by_state: Dict[str, int] = {}
     by_kind: Dict[str, int] = {}
     for g in gaps:
@@ -697,8 +784,7 @@ def build_section(payload: Dict[str, Any], gate: Gate, today: str) -> Dict[str, 
     return {"schema": SCHEMA, "mode": mode(), "mode_note": "core-A has no lookup: add mode behaves as report" if mode() == "add" else "",
             "lookups": gate.closed_reason or "open", "plugins": detect_plugins(), "kinds_not_built": not_built,
             "gaps": gaps, "open_by_kind": dict(sorted(by_kind.items())), "by_status": dict(sorted(by_state.items())),
-            "tiers": _labelled_counts(payload), "unsourced_added": labelled["unsourced_added"],
-            "no_chebi_has_other_id": other}
+            "tiers": _labelled_counts(payload), "unsourced_added": labelled["unsourced_added"], "open_ends": open_ends}
 
 
 def rolled_back_section(report: Any) -> Optional[Dict[str, Any]]:
@@ -721,8 +807,8 @@ def source_router_ids(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = N
     if not enabled():
         return _off_report()
     gate = get_gate(ctx, fresh=True)
-    ids, other = find_missing_ids(payload)
-    return {"mode": mode(), "lookups": gate.closed_reason or "open", "id_gaps": len(ids), "no_chebi_has_other_id": len(other), "written": 0,
+    ids = find_missing_ids(payload)
+    return {"mode": mode(), "lookups": gate.closed_reason or "open", "id_gaps": len(ids), "written": 0,
             "note": "no id lookup is built yet (core-B)"}
 
 
@@ -733,7 +819,7 @@ def source_router_fill(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = 
     gate = get_gate(ctx)
     place, place_why = find_place_gaps(payload)
     return {"mode": mode(), "lookups": gate.closed_reason or "open", "participant_gaps": len(find_missing_participants(payload)),
-            "direction_listed": len(find_missing_directions(payload)), "place_gaps": len(place), "place_gaps_unavailable": place_why, "written": 0,
+            "direction_listed": len(find_missing_directions(payload)), "step_gaps": len(find_missing_steps(payload)[0]), "place_gaps": len(place), "place_gaps_unavailable": place_why, "written": 0,
             "note": "no participant, bridge or transport lookup is built yet (core-B)"}
 
 
@@ -745,7 +831,8 @@ def source_router_report(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] 
     ctx = ctx if isinstance(ctx, dict) else {}
     gate = ctx.pop(CTX_KEY, None)
     gate = gate if isinstance(gate, Gate) else Gate(ctx)
-    section = build_section(payload, gate, str(ctx.get("today") or datetime.date.today().isoformat()))
+    pt = ctx.get("paper_text")
+    section = build_section(payload, gate, str(ctx.get("today") or datetime.date.today().isoformat()), pt if isinstance(pt, str) else None)
     if payload.get(SECTION_KEY) != section:
         payload[SECTION_KEY] = section
     return copy.deepcopy(section)
