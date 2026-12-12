@@ -452,8 +452,11 @@ class Resolved:
             for j, o in enumerate(self.states):
                 if j == i or first[j] is None:
                     continue
-                if n in {L.fold(re.sub(r"(?i)[\s_]*state$", "", _c(o.get("name")))), L.fold(o.get("tissue")), L.fold(o.get("cell_type")),
-                         L.fold(L.stated_sub_text(o))} - {""}:
+                tis, ct, loc = L.fold(o.get("tissue")), L.fold(o.get("cell_type")), L.fold(L.stated_sub_text(o))
+                loc = "" if loc in L.GENERIC else loc
+                # the name must name the WHOLE place of the other state: its tissue "liver" is not its hepatocyte (OQ-50 S1: never a finer place)
+                if n == L.fold(re.sub(r"(?i)[\s_]*state$", "", _c(o.get("name")))) or (n == tis and not ct and not loc) or (
+                        n == ct and not loc) or (n == loc and not ct and not tis):
                     cands[first[j].key] = first[j]
                     others.add(first[j].key)
             if len(cands) == 1:

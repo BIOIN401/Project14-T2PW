@@ -727,6 +727,16 @@ def _transport_pairs(payload: Dict[str, Any]) -> List[Tuple[str, str]]:
     return out
 
 
+def _names_whole_place(core: str, b: Dict[str, Any]) -> bool:
+    """True when the name ``core`` (a state name without " state") names exactly the place state ``b`` states: its own name, or its tissue /
+    cell type / location when that is all (or, for a cell type, all but the tissue) it states. A match on one field of a finer place (the
+    tissue "liver" of a hepatocyte state) would invent the finer place for a state that only said "liver" (OQ-50 S1)."""
+    f = _stated_place_fields(b)
+    loc = "" if _singular(f["location"]) in ("", "cell", "whole cell") else _singular(f["location"])
+    tis, ct = _singular(f["tissue"]), _singular(f["cell_type"])
+    return core == _state_name_core(b) or (core == tis and not ct and not loc) or (core == ct and not loc) or (core == loc and not ct and not tis)
+
+
 def _next_state_merge(payload: Dict[str, Any], rule: str, report: Dict[str, Any]) -> Optional[Tuple[int, int]]:
     """(row to merge away, row it merges into) for the first state the rule joins, else None."""
     states = payload["biological_states"]
@@ -741,8 +751,7 @@ def _next_state_merge(payload: Dict[str, Any], rule: str, report: Dict[str, Any]
             if not core or any(fa.values()):
                 continue
             cands = [j for j, b in enumerate(states) if j != i and _same_species(a, b) and not is_placeholder(b) and any(_stated_place_fields(b).values())
-                     and core in {_state_name_core(b), _singular(_stated_place_fields(b)["tissue"]), _singular(_stated_place_fields(b)["cell_type"]),
-                                  _singular(_stated_place_fields(b)["location"])} - {""}]
+                     and _names_whole_place(core, b)]
         else:
             if fa["cell_type"] or not fa["location"]:
                 continue
