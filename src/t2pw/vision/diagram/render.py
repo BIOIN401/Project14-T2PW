@@ -2591,16 +2591,63 @@ def caption_boxes(nodes):
     for n in nodes:
         if getattr(n, "kind", "") != "junction":
             continue
-        py = n.y + n.h / 2 + 1
+        cdx, cdy = getattr(n, "capo", (0, 0))  # OQ-76: where place_captions moved the stack
+        py = n.y + n.h / 2 + 1 + cdy
         for bt in (n.merge_note, n.note, getattr(n, "pbnote", "")):
             if bt:
-                out.append((n.x - n.w / 2, py, n.x - n.w / 2 + tw(bt, True) + 10, py + 14))
+                out.append((n.x - n.w / 2 + cdx, py, n.x - n.w / 2 + cdx + tw(bt, True) + 10, py + 14))
                 py += 15
         cross = getattr(n, "cross", "")
         if cross:
             cw = tw(cross, True) / 2 + 3
             out.append((n.x - cw, py - 1, n.x + cw, py + 11))
     return out
+
+
+def place_captions(nodes, edges, W):
+    """OQ-76: the captions under a step (place, merge, note) are drawn under its box; where that covers an arrowhead, a catalysis end, an "or"/coefficient
+    pill or another box, the stack takes the nearest spot (below, above, aside) that covers none of them, else the least covered (``n.capo`` = offset)."""
+    hz = []
+    for e in edges:
+        if not e.pts or len(e.pts) < 2:
+            continue
+        if e.kind in ARROW_END or e.kind == "cat":
+            hz.append((e.pts[-1][0] - 7, e.pts[-1][1] - 7, e.pts[-1][0] + 7, e.pts[-1][1] + 7))
+        if e.kind == "sub" and e.rev:
+            hz.append((e.pts[0][0] - 7, e.pts[0][1] - 7, e.pts[0][0] + 7, e.pts[0][1] + 7))
+        if e.cpill:
+            px_, py_ = pill_at(e)
+            pw_ = tw(e.cpill[0], True) + 8
+            hz.append((px_ - pw_ / 2, py_ - 7, px_ + pw_ / 2, py_ + 7))
+
+    def ov(a, rs):
+        return sum(max(0.0, min(a[2], r[2]) - max(a[0], r[0])) * max(0.0, min(a[3], r[3]) - max(a[1], r[1])) for r in rs)
+    placed = []
+    for n in nodes:
+        texts = [t for t in (getattr(n, "merge_note", ""), getattr(n, "note", ""), getattr(n, "pbnote", "")) if t]
+        if getattr(n, "kind", "") != "junction" or not texts:
+            continue
+        sw, sh = max(tw(t, True) + 10 for t in texts), 15 * len(texts) - 1
+        x0, y0 = n.x - n.w / 2, n.y + n.h / 2 + 1
+        boxes = [o.rect() for o in nodes if o is not n]
+
+        def rect(dx, dy):
+            return (x0 + dx, y0 + dy, x0 + dx + sw, y0 + dy + sh)
+
+        def score(dx, dy):
+            r = rect(dx, dy)
+            off = 1000.0 if r[0] < 0 or r[2] > W or r[1] < 0 else 0.0
+            return (ov(r, hz) + ov(r, boxes) + ov(r, placed)) * 10 + off + 0.01 * (abs(dx) + abs(dy))
+        best = (score(0, 0), 0, 0)
+        if ov(rect(0, 0), hz + boxes + placed) > 0:
+            for dx in (0, n.w / 2 + 4 + sw / 2, -(n.w / 2 + 4 + sw / 2), sw / 2 + 4, -(sw / 2 + 4)):
+                for dy in (0, 16, 32, -(n.h + sh + 2), -(n.h + sh + 18)):
+                    sc = score(dx, dy)
+                    if sc < best[0]:
+                        best = (sc, dx, dy)
+        if (best[1], best[2]) != (0, 0):
+            n.capo = (best[1], best[2])
+        placed.append(rect(*getattr(n, "capo", (0, 0))))
 
 
 def iface_label_x(r, nodes):
@@ -3159,6 +3206,7 @@ def draw_view(m, lay, vcls):
     out.append("</g>")
     out.append(hops_svg(m, lay))
     # nodes
+    place_captions(nodes, m.edges, W)
     out.append('<g class="nodes">')
     for n in nodes:
         out.append(node_svg(n, style, m))
@@ -3302,14 +3350,15 @@ def node_svg(n, style, m=None):
         else:
             s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>'
         s += f'<text x="{x:.1f}" y="{y + 3.6:.1f}" text-anchor="middle">{escape(n.label)}</text>'
-        py = y + h / 2 + 1
+        cdx, cdy = getattr(n, "capo", (0, 0))
+        py = y + h / 2 + 1 + cdy
         if getattr(n, "nocomp", False):  # OQ-60: honest gap: no database reaction completed this step
             s += (f'<g class="nocomp"><circle cx="{x + w / 2:.1f}" cy="{y - h / 2:.1f}" r="5"/>'
                   f'<path d="M{x + w / 2 - 3:.1f},{y - h / 2:.1f} L{x + w / 2 + 3:.1f},{y - h / 2:.1f}"/></g>')
         for bt, bc in ((n.merge_note, " merged"), (n.note, ""), (pbn, " pbnote")):
             if bt:
-                s += f'<g class="badge{bc}"><rect x="{x - w / 2:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
-                     f'<text x="{x - w / 2 + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
+                s += f'<g class="badge{bc}"><rect x="{x - w / 2 + cdx:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
+                     f'<text x="{x - w / 2 + cdx + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
                 py += 15
         cross = getattr(n, "cross", "")
         if cross:
