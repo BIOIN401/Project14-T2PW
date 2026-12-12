@@ -124,10 +124,11 @@ def test_old_payload_without_quote_gate_keeps_the_old_numbers():
     p = _count(new, _sbml(place=None))
     assert p["quote_gate"]["present"] is False and p["not_verified_count"] == p["unsourced_by_gate"] == p["steps_place_not_stated"] == 0
     assert _el(p, "aa")["sourced"] and _el(p, "dd")["sourced"] and _el(p, "gg")["sourced"] and _el(p, "cc")["tier"] == 2
-    assert not _el(p, "bb")["sourced"] and not _el(p, "ee")["sourced"] and p["unsourced_count"] == 3       # bb (no source), ee (quote not in paper), location not stated (no row)
+    assert not _el(p, "bb")["sourced"] and not _el(p, "ee")["sourced"] and p["unsourced_count"] == 2       # bb (no source), ee (quote not in paper)
+    assert p["not_stated_count"] == 1 and _el(p, "location not stated")["not_stated"]   # the SBML compartment of that name: a labelled gap, found by name
     # and on payloads that already shipped, the report summary keeps its shape and A2 stays about unsourced elements
     rep = S.summarise({"toy": p}, "toy")
-    assert rep["criteria"]["A2"]["unsourced"] == 3 and rep["criteria"]["A2"]["pass"] is False
+    assert rep["criteria"]["A2"]["unsourced"] == 2 and rep["criteria"]["A2"]["pass"] is False
     assert "| toy |" in S.markdown({**rep, "pathways": {"toy": p}})
 
 
