@@ -40,12 +40,13 @@ def rx(name, outs, ev, enzymes=(), state=None, **kw):
 def payload(rows):
     return {"biological_states": copy.deepcopy(STATES),
             "entities": {"compounds": [{"name": n, "class": "compound"} for n in ("irinotecan", "M4", "NPC")],
-                         "proteins": [{"name": n, "class": "protein"} for n in ("CYP3A4", "CYP3A5", "CES1")], "protein_complexes": []},
+                         "proteins": [{"name": n, "class": "protein"} for n in ("CYP3A4", "CYP3A5", "CES1", "FMO3")], "protein_complexes": []},
             "processes": {"reactions": rows, "transports": [], "interactions": []}, "reaction_order": [r["name"] for r in rows]}
 
 
-EV_M4, EV_M4_B = "CYP3A4/5 converts irinotecan to M4", "M4 is formed from irinotecan"
-EV_NPC, EV_NPC_B = "CYP3A4/5 converts irinotecan to NPC", "NPC is formed from irinotecan"
+SENT = "This oxidative route yields additional minor metabolites, including M4 and NPC"  # irino-h1: both rows of each pair quote this sentence
+EV_M4, EV_M4_B = SENT, SENT
+EV_NPC, EV_NPC_B = SENT, SENT
 
 
 def irino(extra=()):
@@ -73,8 +74,7 @@ def test_the_enzymeless_steps_fold_into_the_enzyme_steps_and_both_quotes_stay():
     for r, out, ev, evb in ((rs[0], "M4", EV_M4, EV_M4_B), (rs[1], "NPC", EV_NPC, EV_NPC_B)):
         assert r["outputs"] == [out] and r["name"].startswith("CYP3A4/5-mediated")
         assert sorted(a["entity"] for a in r["enzymes"]) == ["CYP3A4", "CYP3A5"] and all(a["provenance"] == "extracted" for a in r["enzymes"])
-        q = quotes_of(r)
-        assert ev in q and evb in q  # the evidence of both copies is kept
+        assert ev in quotes_of(r)
     assert {m["reaction"] for m in p[R.CONSOLIDATION_FIELD]["merged"]} == {"formation of M4 from irinotecan", "formation of NPC from irinotecan"}
 
 
@@ -120,3 +120,75 @@ def test_a_step_that_says_it_is_the_spontaneous_route_is_a_separate_route_and_is
     p = payload([rx("CYP3A4 makes M4", ["M4"], EV_M4, [enz("CYP3A4", EV_M4)]), rx("spontaneous formation of M4 from irinotecan", ["M4"], "M4 also forms spontaneously")])
     R.consolidate_reactions(p, ctx())
     assert len(names(p)) == 2
+
+
+REVIEWER_27 = ["M4 also forms spontaneously", "M4 is formed by non-enzymatic oxidation", "M4 is formed nonenzymatically", "M4 is formed by non\u2011enzymatic oxidation",
+               "M4 is formed by non\u2013enzymatic oxidation", "M4 is formed by an uncatalysed reaction", "M4 is formed by an uncatalyzed reaction",
+               "M4 is formed by a non-catalyzed reaction", "M4 is formed without any enzyme", "M4 is formed in the absence of enzymes",
+               "M4 forms independently of any enzyme", "this conversion does not require an enzyme", "M4 arises by autoxidation of irinotecan", "M4 arises by auto-oxidation",
+               "M4 arises by photo-oxidation", "M4 is formed by chemical oxidation of irinotecan", "no enzyme is needed for M4 formation", "M4 forms by chemical hydrolysis at alkaline pH",
+               "M4 is formed from irinotecan by an unknown enzyme", "M4 is formed by an as yet unidentified oxidase", "M4 is also formed by another enzyme",
+               "a second, uncharacterised enzyme also converts irinotecan to M4", "the enzyme responsible for M4 formation from irinotecan is not known",
+               "CES1 converts irinotecan to M4", "FMO3 also converts irinotecan to M4", "M4 is formed by a CYP3A4-independent pathway", "bacterial enzymes of the gut also convert irinotecan to M4"]
+REAL_TWO = ["DHAA converts into antimalarial drug artemisinin (ART) by auto-oxidation",
+            "phosphorylation of external ManNAc is not conducted by MNK but by a yet unknown sugar kinase"]
+
+
+def pair(v_quote, e_quote):
+    return payload([rx("CYP3A4-mediated conversion of irinotecan to M4", ["M4"], e_quote, [enz("CYP3A4", e_quote)]), rx("formation of M4 from irinotecan", ["M4"], v_quote)])
+
+
+@pytest.mark.parametrize("sentence", REVIEWER_27 + REAL_TWO)
+def test_no_sentence_of_another_route_folds_whether_the_other_row_quotes_another_sentence_or_the_same_one(sentence):
+    for e_quote in ("CYP3A4/5 converts irinotecan to M4", sentence):  # another sentence / one sentence that states both routes
+        p = pair(sentence, e_quote)
+        R.consolidate_reactions(p, ctx())
+        assert len(names(p)) == 2, (sentence, e_quote)
+
+
+def test_a_plain_other_sentence_does_not_fold_and_the_pair_is_flagged_in_the_stage_report():
+    p = pair("M4 is formed from irinotecan", "CYP3A4/5 converts irinotecan to M4")
+    rep = R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2
+    assert any(f.get("flag") == "enzymeless_step_other_sentence" and f["reaction"] == "formation of M4 from irinotecan" for f in rep["flagged"])
+    assert p[R.CONSOLIDATION_FIELD]["flagged"] == rep["flagged"]
+
+
+def test_one_quote_contained_in_the_other_is_the_same_sentence_and_the_normal_spelling_does_not_matter():
+    p = pair("M4 is formed from irinotecan", "Irinotecan is oxidised: M4 is formed from  IRINOTECAN, as shown in Fig. 2.")
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 1
+
+
+def test_cofactors_that_differ_are_not_put_on_one_step_and_a_side_one_row_leaves_out_is_no_difference():
+    a = rx("CYP3A4-mediated conversion of irinotecan to M4", ["M4"], SENT, [enz("CYP3A4", SENT)], inputs=["irinotecan", "NADPH"])
+    b = rx("formation of M4 from irinotecan", ["M4"], SENT, inputs=["irinotecan", "NADH"])
+    p = payload([a, b])
+    p["entities"]["compounds"] += [{"name": "NADPH", "class": "compound"}, {"name": "NADH", "class": "compound"}]
+    rep = R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2 and any(f.get("flag") == "enzymeless_step_other_cofactors" for f in rep["flagged"])
+    c = rx("formation of M4 from irinotecan", ["M4"], SENT, inputs=["irinotecan"])
+    q = payload([copy.deepcopy(a), c])
+    q["entities"]["compounds"] += [{"name": "NADPH", "class": "compound"}]
+    R.consolidate_reactions(q, ctx())
+    assert len(names(q)) == 1
+
+
+def test_the_several_flag_is_in_the_stage_report():
+    p = payload([rx("CYP3A4 makes M4", ["M4"], SENT, [enz("CYP3A4", SENT)], reversible=False), rx("CES1 makes M4", ["M4"], SENT, [enz("CES1", SENT)], reversible=True),
+                 rx("formation of M4 from irinotecan", ["M4"], SENT)])
+    rep = R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 3 and any(f.get("flag") == "no_enzyme_could_fold_into_several" for f in rep["flagged"])
+
+
+def test_the_real_lpx_folds_stay_a_list_of_enzymes_that_names_the_kept_one_and_a_caption_that_holds_the_sentence():
+    """PMC12444477 (lipid A): the quote of the enzyme-less row lists LpxH, LpxI or LpxG by organism, or is a whole figure caption that holds the sentence."""
+    caption = ("The LpxA product is deacetylated by the committed enzyme in the lipid A pathway, LpxC. Other enzymes in the pathway have also been implicated. "
+               "LpxB then forms a disaccharide, which is phosphorylated by LpxK to produce lipid IV A. " * 8 + "Next, WaaA adds a number of Kdo residues")
+    for v_q, e_q, enzs in (("removal of UMP by LpxH, LpxI, or LpxG depending on the organism", "removal of UMP by LpxH", ["LpxH"]),
+                           (caption, "WaaA adds a number of Kdo residues", ["WaaA"])):
+        e = rx("lipid reaction", ["M4"], e_q, [enz(n, e_q) for n in enzs])
+        p = payload([e, rx("formation of M4 from irinotecan", ["M4"], v_q)])
+        p["entities"]["proteins"] += [{"name": n, "class": "protein"} for n in ("LpxH", "LpxI", "LpxG", "LpxC", "LpxK", "WaaA")]
+        R.consolidate_reactions(p, ctx())
+        assert len(names(p)) == 1, v_q[:40]

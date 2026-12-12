@@ -1286,7 +1286,13 @@ class _Places:
         return False
 
 
-_SEPARATE_ROUTE = re.compile(r"\b(spontaneous\w*|non-?\s?enzymatic\w*|uncatalys\w*|un-catalys\w*|enzyme[- ]independent|without (an )?enzyme|non-?catalys\w*)", re.I)
+# Words that make a step another route than the enzyme step beside it (read on the normalised tokens, so every hyphen and dash is a space): uncatalysed
+# or uncatalyzed, non-enzymatic, spontaneous, auto-oxidation, chemical oxidation or hydrolysis, no / without / independent of an enzyme, an unknown or
+# unidentified enzyme, another or a second enzyme, "not ... by".
+_SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|reaction|conversion)"
+                             r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
+                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative)\s\w*\s?(?:enzyme|oxidase|kinase|reductase|transferase|hydrolase)"
+                             r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
 
 
 class _V:
@@ -1505,20 +1511,69 @@ class _Consol:
             if len(cl) > 1:
                 self.merge_group(cl, why, 1 if any(why.get(v.i) == "anchor" for v in cl) else 2)
 
+    @staticmethod
+    def shared_sentences(a: _V, b: _V) -> List[str]:
+        """The sentences both steps rest on, as normalised words: where one quote is contained in the other, both (a whole caption that holds the sentence of the
+        other step counts only as the shorter one, which is the sentence itself)."""
+        ta = [" " + t + " " for t in (_toks(q) for q in a.quotes) if t]
+        tb = [" " + t + " " for t in (_toks(q) for q in b.quotes) if t]
+        out: List[str] = []
+        for x in ta:
+            for y in tb:
+                if x in y or y in x:
+                    short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+                    out += [short.strip()] + ([long_.strip()] if len(long_) <= 600 else [])  # a long one is a caption or paragraph: not read as one sentence
+        return out
+
+    def other_enzyme_named(self, sentences: List[str], e: _V) -> bool:
+        """Does one of the sentences name a protein of the payload that is not an enzyme of ``e`` and not name an enzyme of ``e``?"""
+        allowed: Set[str] = set()
+        for a in list(e.rx.get("enzymes") or []) + list(e.rx.get("modifiers") or []):
+            allowed |= self.actor_names(a)
+        texts = [" " + t + " " for t in sentences]
+        texts = [t for t in texts if not any(" " + n + " " in t for n in allowed)]  # a sentence that names the kept enzyme too lists enzymes (LpxH, LpxI or LpxG by organism)
+        for row in list(self.prot.values()) + list(self.cplx.values()):
+            names = self.actor_names({"entity": row.get("name")}) - allowed
+            if any(" " + n + " " in t for n in names for t in texts):
+                return True
+        return False
+
+    def cofactors_differ(self, v: _V, e: _V) -> bool:
+        """Both steps state cofactors on a side and they are not the same ones (NADH on one, NADPH on the other); a side one of them leaves out is no difference."""
+        for side in ("ins", "outs"):
+            cv, ce = [n for n in getattr(v, side) if self.cur(n)], [n for n in getattr(e, side) if self.cur(n)]
+            if cv and ce and not self.same_set(cv, ce):
+                return True
+        return False
+
     def fold_enzymeless(self) -> None:
-        """A step with no enzyme folds into the same step that has one (same participants, place and direction): the enzyme and both quotes stay,
-        the merged step is the enzyme step. When the step could fold into SEVERAL steps with different enzymes it is not guessed: it stays, flagged."""
+        """A step with no enzyme folds into the same step that has one only when both rest on the SAME sentence of the paper (one quote contained in the
+        other) and nothing says it is another route (no word guard hit, no other enzyme named, no different cofactors). Otherwise both stay and the pair is
+        flagged in the stage report. When it could fold into SEVERAL steps with different enzymes it is not guessed: it stays, flagged."""
+        def keep(v: _V, cands: List[_V], flag: str, why: str) -> None:
+            _flag(v.rx, {"flag": flag, "candidates": [c.name for c in cands]}, self.changes)
+            _review(v.rx, f"no enzyme named; the same step is written with an enzyme ({', '.join(c.name for c in cands)}); not folded: {why}", self.changes)
+            self.flagged.append({"item": 2, "reaction": v.name, "other": [c.name for c in cands], "flag": flag, "why": why})
+
         for v in self.views():
             if not (v.mi and v.mo) or v.rx.get("enzymes") or v.rx.get("modifiers") or id(v.rx) in self.drop:
                 continue
-            if _SEPARATE_ROUTE.search(" ".join([v.name] + v.quotes)):  # the step says it is the uncatalysed route: that is a separate route, not a copy
-                continue
             cands = [e for e in self.views() if e is not v and (e.rx.get("enzymes") or e.rx.get("modifiers")) and self.compat(v, e, loose=True)]
-            if len(cands) == 1:
-                self.merge_group([cands[0], v], {v.i: "mains", cands[0].i: "mains"}, 2, prefer=cands[0])
-            elif len(cands) > 1:
-                _flag(v.rx, {"flag": "no_enzyme_could_fold_into_several", "candidates": [c.name for c in cands]}, self.changes)
-                _review(v.rx, "no enzyme named; the same step has more than one enzyme row: " + ", ".join(c.name for c in cands) + "; not folded", self.changes)
+            if len(cands) > 1:
+                keep(v, cands, "no_enzyme_could_fold_into_several", "more than one enzyme row of the same step")
+                continue
+            if not cands:
+                continue
+            e = cands[0]
+            sent = self.shared_sentences(v, e)
+            if not sent:
+                keep(v, cands, "enzymeless_step_other_sentence", "the two steps do not rest on the same sentence of the paper")
+            elif _SEPARATE_ROUTE.search(" ".join([_toks(v.name)] + sent)) or self.other_enzyme_named(sent, e):
+                keep(v, cands, "enzymeless_step_may_be_another_route", "its words say it is not the enzyme's route (uncatalysed, spontaneous, unknown or another enzyme, ...)")
+            elif self.cofactors_differ(v, e):
+                keep(v, cands, "enzymeless_step_other_cofactors", "the two steps state different cofactors")
+            else:
+                self.merge_group([e, v], {v.i: "mains", e.i: "mains"}, 2, prefer=e)
 
     def merge_group(self, cl: List[_V], why: Dict[int, str], item: int, opposite: bool = False, prefer: Optional[_V] = None) -> _V:
         """Write the steps ``cl`` once. The kept one: anchored first, the one whose record lacks the fewest stated participants (item 6: the
