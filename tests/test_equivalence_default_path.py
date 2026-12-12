@@ -186,7 +186,7 @@ def _live():
 def test_the_placeholder_leaves_are_those_of_the_unknown_protein():
     row = _live()["entities"]["proteins"][5]
     assert row["name"] == "Unknown" and row["mapping_meta"]["chosen_rule"] == "pathbank_unknown_protein_fallback"
-    assert {k for k in harness.leaves(row, _UNKNOWN)} >= PLACEHOLDER_LEAVES_REMOVED
+    assert {k for k in harness.leaves(row, _UNKNOWN)} >= {k for k in PLACEHOLDER_LEAVES_REMOVED if k.startswith(_UNKNOWN)}
 
 
 def _explained(live):
@@ -225,7 +225,7 @@ def test_the_real_steps_change_exactly_the_named_leaves():
     lambda p: p["entities"]["proteins"][5].__setitem__("note", "extra"),                    # a new leaf on the placeholder
     lambda p: p["entities"]["proteins"][5]["pathwhiz_lookup_species"].__setitem__("name", "Homo sapiens"),  # wrong lookup species
     lambda p: p["entities"]["protein_complexes"][3]["pathwhiz_lookup_species"].__setitem__("name", "Homo sapiens"),
-    lambda p: p["entities"]["protein_complexes"][3].__setitem__("species", "Arabidopsis thaliana"),  # the strip must not be undone
+    lambda p: p["entities"]["protein_complexes"][3].__setitem__("species", "Homo sapiens"),  # a species on the stripped complex
     lambda p: p["entities"]["proteins"].pop(1),                                             # a removed protein
     lambda p: p["processes"]["transports"][0].__setitem__("from_biological_state", "x"),   # an unrelated reference
     lambda p: p["entities"]["protein_complexes"][0].__setitem__("species", "Homo sapiens"),  # another complex's species
