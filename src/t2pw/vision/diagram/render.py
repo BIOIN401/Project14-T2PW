@@ -2130,6 +2130,26 @@ def badge_pos(e):
     return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
 
 
+def clear_stub_slots(nodes):
+    """OQ-50: a side stub hangs half a row off its step, a few px clear of the next row's node, and snapping each to the
+    grid can close that gap. Slide the whole slot one cell toward, else away from, its step until it meets nothing
+    (nothing moves when it is already clear)."""
+    def meets(mem, rest, dy):
+        for s in mem:
+            a = s.rect()
+            for n in rest:
+                b = n.rect()
+                if a[0] < b[2] and b[0] < a[2] and a[1] + dy < b[3] and b[1] < a[3] + dy:
+                    return True
+        return False
+    for j in nodes:
+        for side, mem in (getattr(j, "slots", None) or {}).items():
+            rest = [n for n in nodes if n not in mem]
+            dy = next((d for d in (0, -side * CELL, side * CELL) if not meets(mem, rest, d)), 0)
+            for s in mem:
+                s.y += dy
+
+
 def draw_view(m, lay, vcls):
     """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
     W, H = lay["W"], lay["H"]
@@ -2150,6 +2170,7 @@ def draw_view(m, lay, vcls):
     for n in nodes:  # snap centres to the routing grid so edges meet nodes orthogonally
         n.x = math.floor(n.x / CELL) * CELL + CELL / 2
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
+    clear_stub_slots(nodes)
     for n in nodes:
         if style == "spine" and n.kind == "junction" and n.jkind == "transport":
             n.cross = cross_caption(m, n)
