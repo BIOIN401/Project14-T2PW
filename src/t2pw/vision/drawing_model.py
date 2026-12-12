@@ -497,6 +497,18 @@ class Resolved:
                     for j in self.same_name.get(_norm(row.get("biological_state")), []):
                         if self.place[j] is not None:
                             self.known[rec["key"]].setdefault(self.place[j].key, self.place[j])
+        # a one-component complex is known where its one protein is known (the paper locates the protein CES2; a step names the complex
+        # "Cocaine esterase" whose one component is CES2). A place lookup only: identity still never crosses kinds.
+        for cx in self.ents.recs.get("protein_complexes", []):
+            rows = self.ents.members.get(cx["key"], [])
+            cs = rows[0].get("components") if rows and isinstance(rows[0].get("components"), list) else []
+            if len(cs) != 1:
+                continue
+            cn = _c(cs[0].get("name") if isinstance(cs[0], dict) else cs[0])
+            pr = self.ents.resolve(cn, "interaction", "protein", make=False) if cn else None
+            if pr is not None and pr["entity_type"] == "protein":
+                for pk, pl in self.known.get(pr["key"], {}).items():
+                    self.known.setdefault(cx["key"], {}).setdefault(pk, pl)
 
     def _know(self, rec: dict, sp: StepPlace) -> None:
         if sp.place is not None:
