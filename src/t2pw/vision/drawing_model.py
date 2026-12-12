@@ -426,7 +426,7 @@ def _gap_made(row: Any) -> str:
     compartment is that stage's default); "db" for another row or state of that stage (database grounded or a state it synthesised); else ""."""
     for ln in _list(row.get("provenance_lineage") if isinstance(row, dict) else None):
         if isinstance(ln, dict) and ln.get("stage") == "gap_resolution":
-            if "default" in _c(ln.get("uncertainty")).lower():
+            if _c(ln.get("support")) == "unsupported":
                 return "default"
             return "db"
     return ""
@@ -608,7 +608,7 @@ class Resolved:
         if self.from_other[i]:
             return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which states no place; the place of the state its name points to" % _c(self.states[i].get("name"))), "ok"
         if _gap_made(self.states[i]):
-            return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which the gap resolver made from a database; the paper does not state it" % _c(self.states[i].get("name"))), "ok"
+            return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which the gap resolver made (from a database or by default); the paper does not state it" % _c(self.states[i].get("name"))), "ok"
         return StepPlace(self.place[i], L.STATED, i, "biological state %s" % _c(self.states[i].get("name"))), "ok"
 
     def label(self, sp: StepPlace, source: Any, holder: Any, field: str) -> StepPlace:
