@@ -40,3 +40,5 @@ can be overturned. One row per choice. "By" says who decided: PO (stated in the 
 | 33 | A step is two-way in the data but no quote says so | Drawing and SBML both show it two-way, and the legend says "both ways, not stated by the paper" | orchestrator | draw it one-way |
 | 34 | Only the PathWhiz file of a run fails | The run still ends with drawing and SBML, with one line about the missing file. If the content itself is refused, there is no drawing, and the page says why | orchestrator | fail the whole run |
 | 35 | A molecule is drawn only as the end of a regulation arrow | It is a species in the SBML too | orchestrator | leave it out of the SBML, or out of the drawing |
+| 36 | Some quotes about a place are found in the paper and some are not | The place counts as stated when at least one found quote names it, and drawing and SBML give one and the same answer everywhere; otherwise it stays, marked as inferred | orchestrator | call it stated always, or drop the place |
+| 37 | A pathway has no step with any support in the paper or the literature | No drawing and no SBML are offered, and the page says why | orchestrator | draw it anyway with a warning |
