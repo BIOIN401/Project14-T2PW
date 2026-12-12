@@ -612,6 +612,8 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 key = (src, _place_key(sx["comp"]))
                 if not ref["link"]:
                     ord_keys.add(key)
+                    if (src, _SBO_EFFECT.get(ref["sbo"], "other"), key[1]) in want:
+                        got.add((src, _SBO_EFFECT[ref["sbo"]], key[1]))  # the step's own reference of the same sign is the one the exporter shares with the link
                     continue
                 link_keys.add(key)
                 e_ = _SBO_EFFECT.get(ref["sbo"], "other")
@@ -626,9 +628,9 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
             for (a, e_, pk), targets in sorted(want.items()):
                 if (a, e_, pk) in got:
                     continue
-                if all(any(r["why"] and _species_entity(r["source"], "", drawn) == a and _species_entity(r["target"], "", drawn) == b and eff(r["kind"], r["sign"], r["relationship"]) == e_
+                if all(any(r["why"] and r["sign"] == "unsigned" and _species_entity(r["source"], "", drawn) == a and _species_entity(r["target"], "", drawn) == b and eff(r["kind"], r["sign"], r["relationship"]) == e_
                            for r in link_rows.values()) for b in targets):
-                    continue  # the annotation of each such link says why it is not written as a modifier
+                    continue  # only an unsigned link is annotation only; `want` already leaves out the inferred catalysts
                 nm = (drawn.get(a) or {}).get("name", a)
                 out.append(_f(C, "error", label, "regulation link %r (%s) is drawn onto a catalyst of this step in %r; the SBML (%s) has no such modifier" % (nm, e_, pk, s["id"])))
         sbml_parts["regulator"] -= link_keys - ord_keys  # a molecule that is also a stated step regulator keeps that reference

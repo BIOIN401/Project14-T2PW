@@ -278,3 +278,21 @@ def test_n4_a_database_catalyst_with_a_non_paper_lineage_is_not_dropped_as_infer
     c = dict(enz("EnzX", prov="database"), provenance_lineage=[{"origin": "db_lookup"}])
     root = doc(world([rx("r1", ["A"], ["B"], [c])], [link("Drug", "EnzX")]))
     assert ("Drug", "SBO:0000020") in mod_names(root, "r1")
+
+
+def test_r2s1_a_molecule_that_is_a_stated_step_inhibitor_and_inhibits_the_enzyme_by_a_link_is_no_false_alarm():
+    for role, rel in (("inhibitor", "inhibits"), ("activator", "activates")):
+        p = world([dict(rx("r1", ["A"], ["B"], [enz("EnzX")]), modifiers=[enz("Drug", role=role)]), TWO[1]], [link("Drug", "EnzX", rel)])
+        assert check(p, sbml_of(p)) == [], role
+
+
+def test_r2s2_a_reason_the_drawing_contradicts_does_not_excuse_a_missing_modifier():
+    """The rows say 'only an inferred catalyst' but the drawing shows EnzX as a stated catalyst: only an unsigned link is annotation only."""
+    p = world(TWO, [link("Drug", "EnzX")])
+
+    def f(r):
+        rid(r, "r_1").find(SB + "listOfModifiers").remove(lmod(r, "r_1"))
+        for x in r.iter(TW + "interaction"):
+            x.set("annotationOnlyBecause", "the target is only an inferred catalyst of these reactions")
+    found = check(p, mutate(sbml_of(p), f))
+    assert any("has no such modifier" in x["detail"] for x in found), found
