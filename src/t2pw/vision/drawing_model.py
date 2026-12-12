@@ -903,7 +903,7 @@ class Resolved:
     def _ends(self, a: dict, b: dict) -> Tuple[StepPlace, StepPlace]:
         """Where the two ends of a link with no state of its own are drawn: where an end is drawn already (the link ends on that node:
         one node per entity per place, whatever its roles), the place both are drawn in when they share one; an end drawn nowhere keeps
-        the one place the paper locates it in, else the pathway's, else is not stated (never its partner's); neither is drawn: the one place both are known to be in, the pathway's, or not stated."""
+        the one place the paper locates it in, else the pathway's, else is not stated (never its partner's); neither is drawn: the one place both are known to be in, else each end as an end drawn nowhere (its own stated place, the pathway's, or not stated)."""
         da, db = self.drawn.get(a["key"], {}), self.drawn.get(b["key"], {})
         common = [k for k in da if k in db]
 
@@ -938,10 +938,7 @@ class Resolved:
             sp = StepPlace(ka[pk], L.SHARED if firm else L.INFERRED, self.key_of_place(pk), "the one place both ends of the link are otherwise known to be in%s" % (
                 "" if firm else " (some of that evidence is a pipeline estimate or an inferred merge, not stated)"))
             return sp, sp
-        if self.pathway_place is not None:
-            return self.pathway_place, self.pathway_place
-        sp = _not_stated("the link names no state and its ends share no known place")
-        return sp, sp
+        return alone(a), alone(b)  # neither end is drawn and they share no one place: each keeps what the paper states for it (OQ-50 round 7, B1)
 
 
 def resolve_model(kept: Dict[str, Any]) -> Resolved:
