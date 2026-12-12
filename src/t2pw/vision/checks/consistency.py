@@ -197,9 +197,12 @@ def parse_sbml(data: bytes) -> Model:
     for rx in [c for l in _kids(model, "listOfReactions") for c in l]:
         refs = lambda tag: [sp[c.get("species")] for l in _kids(rx, tag) for c in l if c.get("species") in sp]  # noqa: E731
         mods = [c for l in _kids(rx, "listOfModifiers") for c in l if c.get("species") in sp]
-        cats = [sp[c.get("species")] for c in mods if c.get("sboTerm") == "SBO:0000013"]
-        m.derived += [(sp[c.get("species")], k) for c in mods if c.get("sboTerm") != "SBO:0000013" for k in cats]
-        m.regs += [(sp[c.get("species")], len(m.procs), c.get("sboTerm") or "") for c in mods if c.get("sboTerm") != "SBO:0000013"]
+        # OQ-70: a catalyst is SBO:0000013; a transporter is SBO:0000019 plus a t2pw:transporter element in its annotation (SBO:0000284 is an
+        # entity term and libsbml warns on it as a role). Both are the step's catalyst-type actor; every other modifier is a regulator.
+        is_cat = lambda c: c.get("sboTerm") == "SBO:0000013" or any(_local(x) == "transporter" for x in c.iter())  # noqa: E731
+        cats = [sp[c.get("species")] for c in mods if is_cat(c)]
+        m.derived += [(sp[c.get("species")], k) for c in mods if not is_cat(c) for k in cats]
+        m.regs += [(sp[c.get("species")], len(m.procs), c.get("sboTerm") or "") for c in mods if not is_cat(c)]
         m.procs.append({"name": rx.get("name") or rx.get("id"), "ins": refs("listOfReactants"), "outs": refs("listOfProducts"), "cats": cats})
     for it in root.iter():
         if _local(it) == "interaction" and it.get("sourceName") is not None:
@@ -490,6 +493,15 @@ def cross_format(outputs: Dict[str, bytes], *, pwml_ir: Optional[dict] = None, s
                                if (f, a) in cl and (f, b) in cl and _rel_class(t)} if f in models else set()
         pair_set = reg_pairs("pwml") | reg_pairs("sbml") | Ds  # only a regulatory interaction explains an SBGN arc
         missing = sorted(Rs - Rg, key=str)
+        # A link PWML itself withheld (its own record in ir.processes.interactions[].withheld: it stores only some interaction types and no
+        # bare-protein end) never reaches the SBGN, which is built from the PWML path. Since OQ-20 the SBML (output path) resolves such a link and
+        # writes the regulator as a modifier, so the SBGN arc is missing for the reason PWML already records (class e), not a second difference.
+        # An SBML modifier PWML has no withheld record for (the injected one in the tests) stays a failure.
+        via_withheld = [(x, s_) for x, s_ in missing if any((x, k) in withheld for k in cats_of.get(s_, ()))]
+        missing = [m for m in missing if m not in via_withheld]
+        known["e_sbgn_regulatory_arcs_of_withheld_interactions"] = {
+            "n": len(via_withheld), "examples": ["%s -> %s" % (name_of(x), show(s_)) for x, s_ in via_withheld[:5]],
+            "note": "SBML modifiers whose link PWML withheld (ir withheld record): the SBGN is built from the PWML path and has no arc for it"}
         allowed = sum(((sbgn_report or {}).get("omitted") or {}).get("reaction_arcs", {}).values())
         for x, s_ in missing[allowed:]:
             _add(fails, "sbgn_regulatory_arc_missing", "%s -> %s" % (name_of(x), show(s_)))

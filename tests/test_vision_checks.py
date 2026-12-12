@@ -42,6 +42,52 @@ def classes(rep):
     return {f["class"] for f in rep["failures"]}
 
 
+@pytest.fixture(scope="module")
+def run_transport():
+    """(outputs, PWML IR) of the run39 fixture with one synthetic transport that has a transporter (the fixture has no transport)."""
+    fm = json.loads(FIX.read_text(encoding="utf-8"))
+    fm["biological_states"].append({"name": "cytosol state", "species": "Homo sapiens", "subcellular_location": "cytosol", "evidence": "x"})
+    fm["processes"]["transports"] = [{"name": "heme export", "cargo": "heme", "from_biological_state": "mitochondrial matrix state",
+                                      "to_biological_state": "cytosol state", "evidence": "heme leaves the mitochondrion", "provenance": "extracted",
+                                      "transporters": [{"entity": "ALAS2", "entity_type": "protein", "role": "transporter", "provenance": "extracted", "evidence": "x"}]}]
+    G._MEMO.clear()
+    G._KEPT.clear()
+    big = build_big_payload(fm)
+    outs = {f: G.generate(big, DEFAULT, f, export=OPTS) for f in ("pwml", "sbml", "sbgn", "kgml")}
+    from t2pw.vision.view import view
+    ir = G._export_pwml(view(big, DEFAULT), dict(OPTS))[1]
+    G._MEMO.clear()
+    G._KEPT.clear()
+    return outs, ir
+
+
+# OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element, not SBO:0000013. Before the parser read that element, SBML's
+# transporter was a "regulator" with no catalyst: both classes below fired on a payload whose three formats agree.
+
+def test_a_transporter_in_sbml_is_not_a_catalyst_mismatch_against_pwml(run_transport):
+    outs, ir = run_transport
+    assert b"<t2pw:transporter" in outs["sbml"]
+    assert "catalyst_mismatch:pwml_vs_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+
+
+def test_a_transporter_in_sbml_is_not_a_missing_sbgn_regulatory_arc(run_transport):
+    outs, ir = run_transport
+    assert "sbgn_regulatory_arc_missing" not in classes(consistency.cross_format(outs, pwml_ir=ir))
+
+
+def test_parse_sbml_reads_the_transporter_as_the_catalyst_type_actor_and_other_modifiers_as_regulators(run_transport):
+    outs, _ = run_transport
+    sbml = outs["sbml"].decode("utf-8")
+    m = consistency.parse_sbml(outs["sbml"])
+    t = next(p for p in m.procs if p["name"] == "heme export")
+    assert len(t["cats"]) == 1 and not [r for r in m.regs if r[1] == m.procs.index(t)]
+    no_marker = re.sub(r"<t2pw:transporter\s*/>", "", sbml)
+    assert no_marker != sbml  # without the element the same file reads as a regulator with no catalyst (the old false positive)
+    m2 = consistency.parse_sbml(no_marker.encode("utf-8"))
+    t2 = next(p for p in m2.procs if p["name"] == "heme export")
+    assert t2["cats"] == [] and [r for r in m2.regs if r[1] == m2.procs.index(t2)]
+
+
 # ---------------------------------------------------------------- validators
 
 def test_valid_outputs_pass(run):
@@ -127,15 +173,47 @@ def test_payload_formats_that_disagree_on_a_name_fail(run):
 def test_missing_entity_in_one_format_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    # heme, only in an interaction: VIS-30 lists it under t2pw:unusedEntities (no species); remove it from there too
-    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", sbml, count=1, flags=re.S)
-    assert cut != sbml and 'name="heme"' not in cut.split("unusedEntities")[1]
-    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # listed = present
+    # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
+    # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
+    hid = re.search(r'<species id="([^"]+)"[^>]*? name="heme"', sbml).group(1)
+    cut = re.sub(r'<species id="%s"[^>]*?(?:/>|>.*?</species>)' % re.escape(hid), "", sbml, count=1, flags=re.S)
+    cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
+    cut = re.sub(r'<layout:speciesGlyph [^>]*layout:species="%s".*?</layout:speciesGlyph>' % re.escape(hid), "", cut, flags=re.S)
+    cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", cut, count=1, flags=re.S)
+    assert cut != sbml and hid not in cut
+    assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # a declared species = present
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert "entity_missing_in_sbml" in classes(rep)
     # SBGN does not draw heme (only in an interaction): known class b, not a failure
     assert "entity_missing_in_sbgn" not in classes(consistency.cross_format(outs, pwml_ir=ir))
     assert consistency.cross_format(outs, pwml_ir=ir)["known"]["b_sbgn_entities_only_in_interactions"]["n"] == 1
+
+
+def test_an_arc_missing_in_sbgn_for_a_link_pwml_withheld_is_class_e_and_an_unexplained_one_is_still_a_failure(run):
+    """OQ-70 + OQ-20: heme inhibits ALAS2. PWML withheld that link (no bare-protein end: ALAS2 is a single-protein wrapper there) and the SBGN is
+    built from the PWML path; the SBML, on the output path, resolves it and writes heme as the inhibitor of both ALAS2 steps. The two missing arcs
+    are the reason PWML already records (class e). An SBML modifier PWML withheld nothing for (test_sbgn_regulatory_arcs_are_compared_with_sbml)
+    is a failure."""
+    _, outs, ir = run
+    rep = consistency.cross_format(outs, pwml_ir=ir)
+    assert "sbgn_regulatory_arc_missing" not in classes(rep)
+    k = rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]
+    assert k["n"] == 2 and all(x.startswith("heme -> ") for x in k["examples"])
+
+
+def test_the_class_e_excuse_needs_the_withheld_target_to_be_a_catalyst_of_the_step_not_only_the_regulator(run):
+    """Review 3 nit: the excuse is keyed on (regulator, a catalyst of the SBGN step). Retarget PWML's withheld record of heme to Glycine, which
+    catalyses neither step: heme is still the regulator of the withheld record, but the link no longer explains the missing ALAS2 arcs."""
+    import copy
+    _, outs, ir = run
+    ir2 = copy.deepcopy(ir)
+    hit = [i for i in ir2["processes"]["interactions"] if i.get("export_status") == "withheld" and i["withheld"].get("left") == "heme"]
+    assert hit
+    for i in hit:
+        i["withheld"]["right"] = "Glycine"
+    rep = consistency.cross_format(outs, pwml_ir=ir2)
+    assert "sbgn_regulatory_arc_missing" in classes(rep)
+    assert rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]["n"] == 0
 
 
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
@@ -185,8 +263,10 @@ def test_entity_placed_in_a_format_but_not_in_pwml_is_flagged(run):
 def test_injected_catalyst_mismatch_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    changed = sbml.replace('<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013"/>',
-                           '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000013"/>', 1)
+    # OQ-70: a modifier now carries its t2pw:provenance annotation, so the tag is no longer self-closing: swap the species in the opening tag
+    # (OQ-16/OQ-20 renumbered the catalyst species s_7 -> s_6)
+    changed = sbml.replace('<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013">',
+                           '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000013">', 1)
     assert changed != sbml
     assert "catalyst_mismatch:pwml_vs_sbml" in classes(consistency.cross_format(dict(outs, sbml=changed.encode("utf-8")), pwml_ir=ir))
 
@@ -201,9 +281,9 @@ def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
     assert extra != sbgn  # an SBGN inhibition arc that nothing in SBML or PWML explains
     assert "sbgn_regulatory_arc_extra" in classes(consistency.cross_format(dict(outs, sbgn=extra.encode("utf-8")), pwml_ir=ir))
     sbml = outs["sbml"].decode("utf-8")
-    plus = sbml.replace('<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013"/>',
-                        '<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013"/>'
-                        '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>', 1)
+    plus = sbml.replace('<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013">',
+                        '<modifierSpeciesReference species="s_1_mitochondrial_matrix" sboTerm="SBO:0000459"/>'
+                        '<modifierSpeciesReference species="s_6_mitochondrial_matrix" sboTerm="SBO:0000013">', 1)  # OQ-70: inserted before the catalyst, whose tag now has a child
     assert plus != sbml  # an SBML regulator SBGN has no arc for
     bad = consistency.cross_format(dict(outs, sbml=plus.encode("utf-8")), pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" in classes(bad)

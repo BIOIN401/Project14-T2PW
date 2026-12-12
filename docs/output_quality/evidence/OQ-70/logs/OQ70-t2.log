@@ -1,0 +1,65 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-70\trial50\src\t2pw\__init__.py
+........................................................................ [ 12%]
+........................................s............................... [ 24%]
+........................................................................ [ 37%]
+........................................................................ [ 49%]
+........................................................................ [ 61%]
+........................................................................ [ 74%]
+........................................................................ [ 86%]
+........................................................................ [ 98%]
+......                                                                   [100%]
+581 passed, 1 skipped in 71.40s (0:01:11)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-t2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/trial50/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/trial50 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-t2.pin.json -q --basetemp=C:/t/bt/OQ70-t2 tests/test_oq_70_sbml_completeness.py tests/test_oq_50_one_model.py tests/test_oq_12_state_defaults.py tests/test_gap_resolver_lineage.py tests/test_vis44_synonym_merge.py tests/test_vision_labels.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : C:\t\oq\int
+root PID / process group: 562080 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 73.65 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 2  562000:python.exe, 572580:python.exe
+descendants terminated  : 2  562000, 572580
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-t2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-t2
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-70/trial50/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-t2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-t2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/trial50/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/trial50 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-t2.pin.json -q --basetemp=C:/t/bt/OQ70-t2 tests/test_oq_70_sbml_completeness.py tests/test_oq_50_one_model.py tests/test_oq_12_state_defaults.py tests/test_gap_resolver_lineage.py tests/test_vis44_synonym_merge.py tests/test_vision_labels.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : C:\t\oq\int
+root PID / process group: 570068 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 74.81 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 8  564284:python.exe, 568632:python.exe, 567468:git.exe, 569424:git.exe, 562080:python.exe, 562000:python.exe, 570956:git.exe, 572580:python.exe
+descendants terminated  : 8  562000, 562080, 564284, 567468, 568632, 569424, 570956, 572580
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-t2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-t2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

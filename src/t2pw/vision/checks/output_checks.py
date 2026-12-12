@@ -412,7 +412,9 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         m = re.fullmatch(r"([rt])_(\d+)", r.get("id") or "")  # r_<n> / t_<n> is the n-th reaction / transport of the payload
         reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
                           "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
-                          "modifiers": [(x.get("species"), x.get("sboTerm") or "") for x in r.iter(core + "modifierSpeciesReference")]})
+                          # OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element; the role bucket below reads it as the catalyst term, not as a regulator
+                          "modifiers": [(x.get("species"), "SBO:0000013" if x.find(".//" + t2 + "transporter") is not None else x.get("sboTerm") or "")
+                                        for x in r.iter(core + "modifierSpeciesReference")]})
     inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or ""}
              for x in model.iter(t2 + "interaction")]
     sc = model.find(core + "annotation/" + t2 + "info/" + t2 + "statedCounts")

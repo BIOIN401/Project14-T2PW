@@ -1,0 +1,28 @@
+artemisinin reactions 10 transports 0 transporter refs 0 {('reaction-enzyme', 'extracted'): 9, ('reaction-enzyme', 'inferred'): 5}
+    inferred_enzymes [('CYP71AV1 AOH to AO', 'ADH1 complex'), ('CYP71AV1 reaction', 'CPR complex'), ('ALDH1 reaction (AO to AA)', 'CYP71AV1 complex'), ('Aa DHAADH reduction (AA to DHAA)', 'AaDHAADH (P26L)'), ('Aa DHAADH oxidation (DHAA to AA)', 'AaDHAADH (P26L)')]
+    inferred modifier CYP71AV1 AOH to AO -> ADH1 | attrs {'label': 'inferred'}
+    inferred modifier CYP71AV1 reaction -> CPR | attrs {'label': 'inferred'}
+    inferred modifier ALDH1 reaction (AO to AA) -> CYP71AV1 | attrs {'label': 'inferred'}
+    inferred modifier Aa DHAADH reduction (AA to DHAA) -> AaDHAADH (P26L) | attrs {'label': 'inferred'}
+    inferred modifier Aa DHAADH oxidation (DHAA to AA) -> AaDHAADH (P26L) | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 9, ('SBO:0000013', 'inferred', '', ''): 5}
+   transporters in the SBML: []
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 0 annotation-only: []
+biotin reactions 6 transports 3 transporter refs 3 {('reaction-enzyme', 'extracted'): 5, ('reaction-enzyme', 'inferred'): 1, ('transporter', None): 3}
+    inferred_enzymes [('Pyc reaction', 'Pyc complex')]
+    transporters [('BioY-mediated biotin import', 'BioY', None), ('biotin uptake by BioY', 'BioY', None), ('BioY-mediated biotin transport', 'BioY', None)]
+    inferred modifier Pyc reaction -> Pyc | attrs {'label': 'inferred'}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 5, ('SBO:0000013', 'inferred', '', ''): 1, ('SBO:0000019', 'unknown', 'transporter', ''): 3}
+   transporters in the SBML: ['BioY']
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 0 annotation-only: []
+irinotecan reactions 3 transports 3 transporter refs 0 {('reaction-enzyme', 'extracted'): 6}
+   modifiers (sbo, provenance, transporter, regulator): {('SBO:0000013', 'paper', '', ''): 6, ('SBO:0000020', 'paper', '', 'regulator'): 5}
+   transporters in the SBML: []
+   links onto a transporter (finding 2): []
+   links FROM a transporter: []
+   interactions 10 annotation-only: [('M4', 'irinotecan', 'the link has no sign (neither activation nor inhibition)'), ('NPC', 'irinotecan', 'the link has no sign (neither activation nor inhibition)')]
+
