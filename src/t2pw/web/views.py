@@ -33,7 +33,7 @@ from t2pw.service.pathway import (
     STATUS_SCOPE_CONFLICT,
     STATUS_TIMEOUT,
 )
-from t2pw.service.driver_bridge import CODE_UNSUPPORTED
+from t2pw.service.driver_bridge import CODE_NO_INPUT, CODE_UNSUPPORTED
 from t2pw.vision.refusal import pwml_only_result
 from t2pw.web.retry import MAX_RETRIES
 
@@ -174,6 +174,9 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
     if CODE_UNSUPPORTED in (res.get("issue_codes") or []):  # BR: refused before any run
         return ("This pathway was not run because the request cannot be used as given: "
                 f"{scrub(res.get('message')).rstrip('.')}.")
+    if CODE_NO_INPUT in (res.get("issue_codes") or []):  # F4: an input could not be read; say which
+        return ("Nothing was run because an input could not be used: "
+                f"{scrub(res.get('message')).rstrip('.')}. Fix or remove that input and submit again.")
     if kind == KIND_NO_REACTIONS:
         return "No reactions could be extracted from the sources, so no PWML was produced."
     if kind in (KIND_CONTRACT, KIND_AMBIGUOUS):
@@ -196,8 +199,10 @@ def _inputs_line(item: Dict[str, Any]) -> str:
     bits = []
     if r.pmids:
         bits.append(f"{len(r.pmids)} PubMed ID{'s' if len(r.pmids) != 1 else ''}")
+    if r.texts:
+        bits.append("pasted text")
     if r.pdf_paths:
-        bits.append(f"{len(r.pdf_paths)} PDF file{'s' if len(r.pdf_paths) != 1 else ''}")
+        bits.append(f"{len(r.pdf_paths)} file{'s' if len(r.pdf_paths) != 1 else ''}")
     return ", ".join(bits) or "pathway name"
 
 

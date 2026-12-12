@@ -112,7 +112,7 @@ def test_each_public_page_renders(site):
 
 def test_submit_form_controls(site):
     html = site.client.get("/").text
-    assert html.count('name="mode"') == 3
+    assert 'name="mode"' not in html  # F4: no one-mode radio; every row takes any mix of inputs
     assert re.search(r'name="consent"[^>]*\schecked', html), "PathBank consent must be on by default"
     assert 'type="email"' in html and 'name="email"' in html
     assert html.count('list="organism-options"') == 5 and '<datalist id="organism-options">' in html
@@ -182,7 +182,6 @@ def test_pdf_mode_saves_uploads_under_the_server_dir(site):
 
 @pytest.mark.parametrize("over,needle", [
     ({"name_1": ""}, "Enter the pathway name"),
-    ({"organism_1": ""}, "Choose an organism"),
     ({"organism_1": "Homo sapient"}, "not in the organism list"),
     ({"email": "not-an-email"}, "valid email"),
     ({"name_1": "x" * 201}, "at most 200"),

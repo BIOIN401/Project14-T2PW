@@ -19,6 +19,7 @@ and never see a server path; every response carries CSP / nosniff / no-referrer.
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import os
@@ -52,7 +53,6 @@ WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
 
-MODES = (("name", "Pathway name"), ("pmids", "PubMed IDs"), ("pdfs", "PDF files"))
 #: Largest request body: the PDF total plus room for the text fields and multipart framing.
 MAX_BODY_BYTES = limits.MAX_TOTAL_PDF_BYTES + 1024 * 1024
 
@@ -222,17 +222,17 @@ def _limit_ctx() -> Dict[str, Any]:
     return dict(
         max_items=MAX_ITEMS_PER_SUBMISSION, max_pdf_files=limits.MAX_PDF_FILES,
         max_pdf_mb=limits.MAX_PDF_BYTES // 2**20, max_total_mb=limits.MAX_TOTAL_PDF_BYTES // 2**20,
-        max_pdf_pages=limits.MAX_PDF_PAGES, max_pmids=limits.MAX_PMIDS,
+        max_pdf_pages=limits.MAX_PDF_PAGES, max_pmids=limits.MAX_PMIDS, max_text_chars=limits.MAX_TEXT_CHARS,
         rate_per_day=limits.RATE_LIMIT_SUBMISSIONS)
 
 
 def _blank_rows(n: int = MAX_ITEMS_PER_SUBMISSION) -> List[Dict[str, Any]]:
-    return [dict(n=i, name="", organism="", pmids="", errors={}, open=i == 1) for i in range(1, n + 1)]
+    return [dict(n=i, name="", organism="", pmids="", text="", errors={}, open=i == 1) for i in range(1, n + 1)]
 
 
 def _submit_ctx(**kw: Any) -> Dict[str, Any]:
-    ctx = dict(mode="name", rows=_blank_rows(), consent=True, email="", email_error="",
-               problems=[], modes=MODES, active_nav="submit", **_limit_ctx())
+    ctx = dict(rows=_blank_rows(), consent=True, email="", email_error="",
+               problems=[], active_nav="submit", **_limit_ctx())
     ctx.update(kw)
     return ctx
 
@@ -254,8 +254,6 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     """Validate, rate-limit, save uploads, queue. Returns ``("ok", sid)`` or
     ``("form", status, ctx, headers)``. Order: cheap checks, then the rate limit, then the
     costly upload save (W8 wiring note), so a typo never burns a daily slot."""
-    mode = form.get("mode") if isinstance(form.get("mode"), str) else "name"
-    mode = mode if mode in dict(MODES) else "name"
     consent = bool(form.get("consent"))
     email, long_email = _field(form, "email", 254)
     rows = _blank_rows()
@@ -264,14 +262,17 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     pdf_rows: Dict[int, List[UploadFile]] = {}
     parsed: Dict[int, Dict[str, Any]] = {}
 
+    # F4: every row takes any mix of name, organism, pasted text, PubMed IDs and files, and all of it goes
+    # into ONE PathwayRequest. Nothing a visitor typed or attached is ignored: it is used or it gets an error.
     for row in rows:
         i = row["n"]
         name, name_long = _field(form, f"name_{i}", 200)
         organism, org_long = _field(form, f"organism_{i}", 200)
         pmids_text, pm_long = _field(form, f"pmids_{i}", 2000)
+        text, text_long = _field(form, f"text_{i}", limits.MAX_TEXT_CHARS)
         files = [f for f in form.getlist(f"pdfs_{i}") if isinstance(f, UploadFile) and f.filename]
-        row.update(name=name, organism=organism, pmids=pmids_text)
-        if not (name or organism or files or pmids_text):
+        row.update(name=name, organism=organism, pmids=pmids_text, text=text)
+        if not (name or organism or files or pmids_text or text):
             continue  # an empty row is simply not part of the submission
         row["open"] = True
         err = row["errors"]
@@ -280,44 +281,42 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
         if org_long:
             err["organism"] = "Use at most 200 characters."
         org = organism_data.get_by_label(organism, app.state.organisms_path) if organism else None
-        if not organism:
-            err["organism"] = "Choose an organism."
-        elif org is None and "organism" not in err:
+        if organism and org is None and "organism" not in err:  # the organism is optional; a typed one must be a listed one
             near = views.search_organisms(_organisms(app), organism, 6)
             err["organism"] = ("This is not in the organism list." + (
                 " Did you mean: " + "; ".join(o.label for o in near) + "?" if near else
-                " Start typing a species name and pick one of the suggestions."))
+                " Start typing a species name and pick one of the suggestions, or leave it empty."))
         ids: List[str] = []
-        if not name:  # every mode (PO, Q-BR-1): the run uses the organism only with a name
-            err["name"] = ("Enter the pathway name." if mode == "name" else
-                           "Enter the pathway name these papers describe; it is needed to use the organism.")
-        if mode == "pmids":
-            if pm_long:
-                err["pmids"] = "Too long: enter up to %d PubMed IDs." % limits.MAX_PMIDS
-            else:
-                ids, bad = views.parse_pmids(pmids_text)
-                if not ids and not bad:
-                    err["pmids"] = "Enter at least one PubMed ID."
-                elif bad:
-                    err["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
-        elif mode == "pdfs":
-            if not files:
-                err["pdfs"] = "Choose at least one PDF file."
-            else:
-                for f in files:
-                    if f.size is not None and (m := limits.check_pdf_bytes(f.size, views.scrub(f.filename, 80))):
-                        err["pdfs"] = m
-                        break
-                    if m := _cheap_pdf_problem(f):  # before the rate slot: a typo costs nothing
-                        err["pdfs"] = m
-                        break
-        parsed[i] = dict(name=name, org=org, ids=ids)
-        pdf_rows[i] = files if mode == "pdfs" else []
+        if not name:  # the pathway name is the one thing every row needs (PO, Q-BR-1)
+            err["name"] = ("Enter the pathway name these papers describe; "
+                           + ("it is needed to use the organism." if organism else "it tells the run which pathway to extract.")
+                           if (pmids_text or text or files) else "Enter the pathway name.")
+        if pm_long:
+            err["pmids"] = "Too long: enter up to %d PubMed IDs." % limits.MAX_PMIDS
+        elif pmids_text:
+            ids, bad = views.parse_pmids(pmids_text)
+            if bad:
+                err["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
+        if text_long:
+            err["text"] = limits.check_text([text])
+        for f in files:
+            shown = views.scrub(f.filename, 80)
+            if f.size is not None and (m := limits.check_pdf_bytes(f.size, shown)):
+                err["pdfs"] = m
+                break
+            if m := _cheap_file_problem(f):  # before the rate slot: a typo costs nothing
+                err["pdfs"] = m
+                break
+        parsed[i] = dict(name=name, org=org, ids=ids, text=text)
+        pdf_rows[i] = files
 
     if long_email or (email and not is_valid_email(email)):
         email_error = "Enter a valid email address, or leave this blank."
     active = list(parsed)
     if msg := limits.check_pathway_count(len(active)):
+        problems.append(msg)
+    if not any("text" in r["errors"] for r in rows) and (
+            msg := limits.check_text([parsed[i]["text"] for i in active])):  # all rows together
         problems.append(msg)
     all_ids = [x for i in active for x in parsed[i]["ids"]]
     if msg := limits.check_pmids(all_ids):
@@ -330,7 +329,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
         problems.append(msg)
 
     def again(status: int, headers: Optional[Dict[str, str]] = None):
-        return ("form", status, _submit_ctx(mode=mode, rows=rows, consent=consent, email=email,
+        return ("form", status, _submit_ctx(rows=rows, consent=consent, email=email,
                                             email_error=email_error, problems=problems), headers or {})
 
     if problems or email_error or any(r["errors"] for r in rows):
@@ -348,14 +347,16 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
         problems.append(str(e))
         return again(400)
 
+    _write_upload_names(upload_dir, saved)
     it = iter(saved)
     requests = []
     for i in active:
         mine = tuple(next(it).path for _ in pdf_rows[i])
+        p = parsed[i]
         requests.append(PathwayRequest(
-            pmids=tuple(parsed[i]["ids"]), pdf_paths=mine,
-            scope=RequestedScope(requested_pathway=parsed[i]["name"],
-                                 requested_organism=parsed[i]["org"].scope)))
+            texts=(p["text"],) if p["text"] else (), pmids=tuple(p["ids"]), pdf_paths=mine,
+            scope=RequestedScope(requested_pathway=p["name"],
+                                 requested_organism=p["org"].scope if p["org"] else "")))
     try:
         with _open_store(app) as store:
             sid = store.submit(requests, consent=consent, email=email or None)
@@ -379,22 +380,44 @@ def _rate_hit(app: FastAPI, remote: str, forwarded_for: Optional[str]) -> Tuple[
         rl.close()
 
 
-def _cheap_pdf_problem(f: UploadFile) -> Optional[str]:
-    """Empty or not starting ``%PDF-``: the same two refusals ``save_uploads`` would make,
-    found from the first five bytes so the visitor keeps their daily slot. The page count
-    (the costly check) still runs after the rate limit."""
+def _cheap_file_problem(f: UploadFile) -> Optional[str]:
+    """The refusals ``save_uploads`` would make from the first bytes, found early so the visitor
+    keeps their daily slot: empty, a ``.pdf`` that is not a PDF, a ``.txt``/``.md`` that is a PDF
+    or binary. The page count (the costly check) still runs after the rate limit."""
     name = limits.sanitize_display_name(f.filename)
+    text = limits.is_text_name(name)
     try:
-        head = f.file.read(5)
+        head = f.file.read(8192 if text else 5)
         f.file.seek(0)
     except (OSError, ValueError):
         return None  # let save_uploads decide
-    return f"{name} is empty." if not head else limits.check_pdf_magic(head, name)
+    if not head:
+        return f"{name} is empty."
+    if not text:
+        return limits.check_pdf_magic(head, name)
+    if head.startswith(b"%PDF-"):
+        return f"{name} is a PDF file. Give it a name ending in .pdf and upload it again."
+    if b"\x00" in head:
+        return f"{name} is not a plain text file. Save it as UTF-8 text, or upload a PDF."
+    return None
+
+
+def _write_upload_names(upload_dir: Path, saved) -> None:
+    """Record the visitor's own file names beside the uploads so a refusal names their file, not
+    the random server name. Best effort: without it a message shows the server name."""
+    if not saved:
+        return
+    try:
+        (upload_dir / limits.NAMES_FILE).write_text(
+            json.dumps({s.path.name: s.display_name for s in saved}), encoding="utf-8")
+    except OSError:
+        log.warning("could not write the upload name file")
 
 
 def _discard(upload_dir: Path, saved) -> None:
     for s in saved:
         s.path.unlink(missing_ok=True)
+    (upload_dir / limits.NAMES_FILE).unlink(missing_ok=True)
     try:
         upload_dir.rmdir()
     except OSError:

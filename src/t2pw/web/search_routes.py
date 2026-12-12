@@ -182,7 +182,9 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
         if route.kind == ss.PAPER:
             return paper_answer(request, route, network)
         if route.kind == ss.TEXT:
-            return run_form(request, kind="text", query=q[:80], text=route.query)
+            too_long = limits.check_text([route.query])
+            return run_form(request, kind="text", query=q[:80], text=route.query,
+                            errors={"text": too_long} if too_long else {})
         if route.kind == ss.URL_ONLY:
             return run_form(request, view="message", query=route.query,
                             notice="T2PW cannot read a web page directly. Give the paper's PubMed ID, PMCID or "
@@ -200,7 +202,9 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
         form = await request.form()
         try:
             q = form.get("q")
-            q = q[:limits.MAX_TEXT_CHARS] if isinstance(q, str) else ""
+            # F4: one character past the limit is kept so an over-long paste is refused with a message (the run
+            # form shows it) instead of being cut silently.
+            q = q[:limits.MAX_TEXT_CHARS + 1] if isinstance(q, str) else ""
         finally:
             await form.close()
         return await run_in_threadpool(answer, request, q, True)
@@ -235,23 +239,26 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
         name, organism, email = f["name"].strip(), f["organism"].strip(), f["email"].strip()
         text, consent = f["text"].strip(), bool(f["consent"])
         errors: Dict[str, str] = {}
-        # Same rules as /submit (PO ruling Q-BR-1): a pathway name and a listed organism in every mode.
+        # Same rules as /submit (PO ruling Q-BR-1, F4): a pathway name in every mode; the organism is optional
+        # but, when typed, must be a listed one.
         if len(name) > 200:
             errors["name"] = "Use at most 200 characters."
         elif not name:
             errors["name"] = ("Enter the pathway name." if kind == "name" else
-                              "Enter the pathway name this text or these papers describe; it is needed to use the organism.")
+                              "Enter the pathway name this text or these papers describe; "
+                              + ("it is needed to use the organism." if organism else "it tells the run which pathway to extract."))
         org = organism_data.get_by_label(organism, s.organisms_path) if organism else None
-        if not organism:
-            errors["organism"] = "Choose an organism."
-        elif org is None:
+        if organism and org is None:
             near = views.search_organisms(organisms(), organism, 6)
             errors["organism"] = ("This is not in the organism list." + (
-                " Did you mean: " + "; ".join(o.label for o in near) + "?" if near else ""))
+                " Did you mean: " + "; ".join(o.label for o in near) + "?" if near else
+                " Pick one of the suggestions, or leave it empty."))
         ids: List[str] = []
         if kind == "paper":
-            ids, bad = views.parse_pmids(f["pmids"][:4000])
-            if bad:
+            ids, bad = views.parse_pmids(f["pmids"][:4001])
+            if len(f["pmids"]) > 4000:  # F4: never cut the list silently (a cut could also split an ID in two)
+                errors["pmids"] = "Too long: enter up to %d PubMed IDs." % limits.MAX_PMIDS
+            elif bad:
                 errors["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
             elif not ids:
                 errors["pmids"] = "Enter at least one PubMed ID."
@@ -275,7 +282,7 @@ def register(app: FastAPI, page: Callable[..., Any], cross_site: Callable[[Reque
                     {"Retry-After": str(max(1, math.ceil(wait)))})
         req = PathwayRequest(texts=(text,) if kind == "text" else (), pmids=tuple(ids),
                              scope=RequestedScope(requested_pathway=name,
-                                                  requested_organism=org.scope))
+                                                  requested_organism=org.scope if org else ""))
         try:
             with open_store(app) as store:
                 sid = store.submit([req], consent=consent, email=email or None)

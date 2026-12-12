@@ -221,29 +221,40 @@ def check_pmids(pmids: Sequence[str]) -> Optional[str]:
 
 
 def check_text(texts: Sequence[str]) -> Optional[str]:
-    total = sum(len(t) for t in texts)
-    if total > MAX_TEXT_CHARS:
-        return (f"The pasted text is {total:,} characters; the limit is {MAX_TEXT_CHARS:,}. "
-                "Paste only the relevant sections, or upload the PDF instead.")
+    # F4: callers may hand over a copy cut at MAX_TEXT_CHARS + 1 to detect "too long" cheaply, so no exact count is shown.
+    if sum(len(t) for t in texts) > MAX_TEXT_CHARS:
+        return (f"The pasted text is longer than the limit of {MAX_TEXT_CHARS:,} characters. "
+                "Paste only the relevant sections, or upload the paper as a file instead.")
     return None
 
 
 def check_pdf_count(n: int) -> Optional[str]:
     if n > MAX_PDF_FILES:
-        return f"A submission can hold at most {MAX_PDF_FILES} PDF files; you uploaded {n}."
+        return f"A submission can hold at most {MAX_PDF_FILES} files (PDF files and text files together); you uploaded {n}."
     return None
 
 
 def check_pdf_bytes(size: int, name: str = "This file") -> Optional[str]:
     if size > MAX_PDF_BYTES:
-        return f"{name} is larger than the {MAX_PDF_BYTES // 2**20} MB limit per PDF."
+        return f"{name} is larger than the {MAX_PDF_BYTES // 2**20} MB limit per file."
     return None
 
 
 def check_total_bytes(sizes: Sequence[int]) -> Optional[str]:
     if sum(sizes) > MAX_TOTAL_PDF_BYTES:
-        return f"The uploaded PDFs together are larger than the {MAX_TOTAL_PDF_BYTES // 2**20} MB limit."
+        return f"The uploaded files together are larger than the {MAX_TOTAL_PDF_BYTES // 2**20} MB limit."
     return None
+
+
+#: F4: beside the uploads: {server file name: the visitor's sanitised file name}. Same literal as
+#: ``service.inputs.NAMES_FILE`` (the service must not import the web package; a test pins them equal).
+NAMES_FILE = "names.json"
+#: F4: upload names ending like this are read as plain text, not as a PDF.
+TEXT_SUFFIXES = (".txt", ".md")
+
+
+def is_text_name(name: str) -> bool:
+    return (name or "").lower().endswith(TEXT_SUFFIXES)
 
 
 def check_pdf_magic(head: bytes, name: str = "This file") -> Optional[str]:
@@ -331,12 +342,13 @@ def save_upload(stream: BinaryIO, upload_dir: Path | str, *, display_name: str =
     created ``0o600`` and exclusively (``O_EXCL`` also refuses a pre-planted symlink).
     """
     name = sanitize_display_name(display_name)
+    text = is_text_name(name)  # F4: .txt / .md are plain-text papers: no PDF magic, no page count
     folder = Path(upload_dir)
     if folder.is_symlink() or getattr(os.path, "isjunction", lambda p: False)(folder):
         log.error("upload directory is a link; refusing to save")
         raise UploadRejected("Uploads are not available right now; please try again later.")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    dest = folder / f"{uuid.uuid4().hex}.pdf"
+    dest = folder / f"{uuid.uuid4().hex}{'.txt' if text else '.pdf'}"
     size, head = 0, b""
     try:
         fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
@@ -347,18 +359,23 @@ def save_upload(stream: BinaryIO, upload_dir: Path | str, *, display_name: str =
                     break
                 if len(head) < len(_MAGIC):
                     head += chunk[:len(_MAGIC) - len(head)]
-                    if not _MAGIC.startswith(head):
+                    if text and head == _MAGIC:
+                        raise UploadRejected(f"{name} is a PDF file. Give it a name ending in .pdf and upload it again.")
+                    if not text and not _MAGIC.startswith(head):
                         raise UploadRejected(check_pdf_magic(head, name))
+                if text and b"\x00" in chunk:  # UTF-16, a Word file or other binary: not plain text
+                    raise UploadRejected(f"{name} is not a plain text file. Save it as UTF-8 text, or upload a PDF.")
                 size += len(chunk)
                 if size > max_bytes:
-                    raise UploadRejected(too_large or f"{name} is larger than the {max(1, max_bytes // 2**20)} MB limit per PDF.")
+                    raise UploadRejected(too_large or f"{name} is larger than the {max(1, max_bytes // 2**20)} MB limit per file.")
                 out.write(chunk)
         if size == 0:
             raise UploadRejected(f"{name} is empty.")
-        if len(head) < len(_MAGIC):
-            raise UploadRejected(check_pdf_magic(head, name))
-        if msg := check_pdf_pages(dest, name):
-            raise UploadRejected(msg)
+        if not text:
+            if len(head) < len(_MAGIC):
+                raise UploadRejected(check_pdf_magic(head, name))
+            if msg := check_pdf_pages(dest, name):
+                raise UploadRejected(msg)
     except BaseException:
         dest.unlink(missing_ok=True)
         raise
