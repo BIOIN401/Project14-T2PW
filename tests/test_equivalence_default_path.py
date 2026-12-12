@@ -107,12 +107,101 @@ def test_the_pwml_is_layout_v2(default_path):
     assert len(root.findall(".//label-locations/label-location")) > 0
 
 
+# OQ-12b (b), PO ruling 2026-12-12: the final payload takes the species off PathBank's "Unknown" placeholder protein (D-W24 7c, L8),
+# keeps it under a lookup field no biology reader reads, and records what it did.  The recorded run was made before that step, so
+# these are the leaves that step changes on the sour fixture (protein 5 is the Unknown protein; the guard test below checks that),
+# named one by one.  Every other difference still fails.
+_UNKNOWN = "/entities/proteins/5"
+PLACEHOLDER_LEAVES_REMOVED = {f"{_UNKNOWN}/{k}" for k in ("organism", "pathbank_species_id", "species", "species_id", "taxonomy_id")}
+PLACEHOLDER_LEAVES_ADDED = {f"{_UNKNOWN}/{k}" for k in (
+    "pathwhiz_lookup_species/name", "pathwhiz_lookup_species/pathbank_species_id", "pathwhiz_lookup_species/species_id",
+    "pathwhiz_lookup_species/taxonomy_id", "pathwhiz_lookup_species/role", "species_not_asserted")} | {
+    "/final_payload_evidence/decision", "/final_payload_evidence/paper_text", "/final_payload_evidence/flagged_elements",
+    "/final_payload_evidence/placeholder_species_removed/0"}  # the evidence record exists because a species was removed
+
+# OQ-12b, a SECOND group the ruling did not name (reported to the coordinator): the new recording names two taste-cell states twice
+# ("Type III cell ..." beside "... of Type III cell"), and the default-ON state merge folds the duplicates (``final_payload_merge``).
+# Rows 9 and 11 are folded into 6 and 7, so rows 10 and 11 vanish, 8 and 9 take the next rows' content, and five references are
+# re-pointed.  Named leaf by leaf; the ``final_payload_merge`` record the step writes is allowed as a prefix, like the title record.
+MERGE_LEAVES_REMOVED = {f"/biological_states/{i}/{k}" for i, ks in {
+    9: ("cell_type",), 10: ("cell_type", "evidence", "name", "species", "subcellular_location", "tissue"),
+    11: ("evidence", "name", "species", "subcellular_location", "tissue")}.items() for k in ks}
+MERGE_LEAVES_ADDED = {"/biological_states/6/aliases/0", "/biological_states/7/aliases/0"}
+MERGE_LEAVES_CHANGED = {f"/biological_states/{i}/{k}" for i in (8, 9) for k in ("evidence", "name", "subcellular_location")} | {
+    "/element_locations/compound_locations/9/biological_state", "/element_locations/protein_locations/6/biological_state",
+    "/element_locations/protein_locations/7/biological_state", "/entities/compounds/1/element_states/3/biological_state",
+    "/processes/transports/3/from_biological_state"}
+_ADDED_PREFIXES = ("/final_payload_pathway/", "/final_payload_merge/")
+
+
+def unexplained_differences(live: dict, new: dict) -> list:
+    """Every leaf difference between the recorded live payload and the replayed default-path payload that the default-ON final
+    payload does not explain: the ``retrieved_at`` stamps, the title and merge records, and the leaves named above."""
+
+    a, b = harness.leaves(live), harness.leaves(new)
+    out = [("removed", k) for k in sorted(set(a) - set(b)) if k not in PLACEHOLDER_LEAVES_REMOVED | MERGE_LEAVES_REMOVED]
+    out += [("added", k) for k in sorted(set(b) - set(a))
+            if not k.startswith(_ADDED_PREFIXES) and k not in PLACEHOLDER_LEAVES_ADDED | MERGE_LEAVES_ADDED]
+    out += [("changed", k) for k in sorted(set(a) & set(b))
+            if a[k] != b[k] and not k.endswith("/retrieved_at") and k not in MERGE_LEAVES_CHANGED]
+    return out
+
+
 def test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title(default_path):
     """Against the recorded live run (made with the final payload off): the same leaves, except the ``retrieved_at`` stamps (live
-    wall-clock times; the replay freezes the clock) and the ``final_payload_pathway`` record the default-ON title step adds
-    (a dead network falls back to the paper's own title). Nothing else may differ."""
+    wall-clock times; the replay freezes the clock), the ``final_payload_pathway`` record the default-ON title step adds (a dead
+    network falls back to the paper's own title), the Unknown placeholder's species (D-W24 7c) and the state merge (see above).
+    Nothing else may differ."""
 
     live = harness.load_fixture()["recorded"]["canonical_payload"]
-    a, b = harness.leaves(live), harness.leaves(default_path["app"]["canonical_payload"])
-    assert set(a) <= set(b) and all(k.startswith("/final_payload_pathway/") for k in set(b) - set(a)), sorted(set(b) ^ set(a))[:10]
-    assert sorted(k for k in a if a[k] != b[k] and not k.endswith("/retrieved_at")) == []
+    assert unexplained_differences(live, default_path["app"]["canonical_payload"]) == []
+
+
+def _live():
+    return harness.load_fixture()["recorded"]["canonical_payload"]
+
+
+def test_the_placeholder_leaves_are_those_of_the_unknown_protein():
+    row = _live()["entities"]["proteins"][5]
+    assert row["name"] == "Unknown" and row["mapping_meta"]["chosen_rule"] == "pathbank_unknown_protein_fallback"
+    assert {k for k in harness.leaves(row, _UNKNOWN)} >= PLACEHOLDER_LEAVES_REMOVED
+
+
+def test_the_real_species_strip_changes_exactly_the_named_placeholder_leaves():
+    """Not a hand-made list: the product's own ``strip_placeholder_species`` run on the recorded payload differs from it by the
+    named placeholder leaves and by nothing else (so none is named that the step does not change, and none is missing)."""
+
+    import copy
+
+    from t2pw.service.final_payload_evidence import strip_placeholder_species
+
+    live = _live()
+    stripped = copy.deepcopy(live)
+    assert strip_placeholder_species(stripped) == ["Arabidopsis thaliana"]
+    a, b = harness.leaves(live), harness.leaves(stripped)
+    assert set(a) - set(b) == PLACEHOLDER_LEAVES_REMOVED
+    assert set(b) - set(a) == {k for k in PLACEHOLDER_LEAVES_ADDED if k.startswith(_UNKNOWN)}
+    assert [k for k in a if k in b and a[k] != b[k]] == []
+
+
+@pytest.mark.parametrize("mutate", [
+    lambda p: p["entities"]["proteins"][0].__setitem__("species", "Homo sapiens"),          # another protein's species
+    lambda p: p["entities"]["proteins"][5].__setitem__("name", "Kir2.1"),                   # the placeholder's own name
+    lambda p: p["entities"]["proteins"][5].__setitem__("taxonomy_id", "9606"),              # a placeholder leaf, wrong value
+    lambda p: p["entities"]["proteins"][5].__setitem__("note", "extra"),                    # a new leaf on the placeholder
+    lambda p: p["entities"]["proteins"].pop(1),                                             # a removed protein
+    lambda p: p["processes"]["transports"][0].__setitem__("from_biological_state", "x"),   # an unrelated reference
+    lambda p: p["entities"]["protein_complexes"][0].__setitem__("species", "Homo sapiens"),  # the complex keeps its species
+], ids=["other-protein-species", "placeholder-name", "placeholder-leaf-value", "placeholder-new-leaf", "protein-removed",
+        "unrelated-reference", "complex-species"])
+def test_an_unrelated_difference_still_turns_the_comparison_red(mutate):
+    import copy
+
+    from t2pw.service.final_payload_evidence import strip_placeholder_species
+
+    live = _live()
+    new = copy.deepcopy(live)
+    strip_placeholder_species(new)
+    assert unexplained_differences(live, new) == []  # the explained difference alone is green
+    mutate(new)
+    assert unexplained_differences(live, new) != []
