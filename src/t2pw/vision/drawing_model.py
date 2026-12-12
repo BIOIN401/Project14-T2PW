@@ -856,6 +856,10 @@ class Resolved:
                         pk, pl = next(iter(kn.items()))
                         sp = StepPlace(pl, L.STATED if (e["key"], pk) in self.firm else L.INFERRED, self.key_of_place(pk),
                                        "the one place the payload locates the transporter in" + ("" if (e["key"], pk) in self.firm else " (not stated by the paper)"))
+                    elif len(kn) > 1 and self._enclosing(kn.values()) is not None:  # several places in one cell type: that cell type (OQ-50 round 7, B3)
+                        pl = self._enclosing(kn.values())
+                        sp = StepPlace(pl, L.INFERRED, self.key_of_place(pl.key), "the payload locates the transporter in several places (%s), all within %s; the transport names none" % (
+                            ", ".join(sorted(p.name for p in kn.values())), pl.name))
                     elif len(kn) > 1:
                         sp = _not_stated("the payload locates the transporter in several places (%s) and the transport names none" % ", ".join(sorted(p.name for p in kn.values())))
                     elif self._member_place(e) is not None:  # a complex nowhere located itself: where its located members are (OQ-50 round 7, B2)
@@ -903,6 +907,16 @@ class Resolved:
                     self._draw(rec, sp)
             self.report["step_places"].append({"kind": "interaction", "index": iidx, "left": ends[0].name, "right": ends[1].name,
                                                "left_basis": ends[0].basis, "right_basis": ends[1].basis})
+
+    def _enclosing(self, places) -> Optional[L.Place]:
+        """The place of a state that holds every one of ``places``: the cell-type place when they all name one cell type, else the tissue place
+        when they all name one tissue; None when no state states that place (nothing is invented)."""
+        places = list(places)
+        for level, attr in (("cell_type", "cell_type"), ("tissue", "tissue")):
+            vals = {getattr(p, attr).casefold() for p in places}
+            if len(vals) == 1 and "" not in vals:
+                return next((q for q in self.place if q is not None and q.level == level and getattr(q, attr).casefold() in vals), None)
+        return None
 
     def _member_place(self, cx: dict) -> Optional[Tuple[L.Place, List[str]]]:
         """(the one place every located member of a complex is known in, those members' names), or None: not a complex, no member located,
