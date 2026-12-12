@@ -2599,6 +2599,11 @@ def text_boxes(m, lay, style, nodes):
 ARROW_END = ("prod", "xout", "act", "inh", "assoc", "enz")
 
 
+def _head_at_start(e):
+    """A substrate line of a backward ("<") or two-way ("<>") step carries its arrowhead at the substrate end (OQ-72)."""
+    return e.kind == "sub" and bool(e.rev)
+
+
 def route_edges(order, W, H, rects, ports):
     """Route every edge on a fresh grid; with ports, the ends listed there leave / enter their node at that port.
     VIS-38: draw_view sets e.nodes_all (every node, for the last-resort retry of an edge that finds no way round the
@@ -2653,7 +2658,7 @@ def route_edges(order, W, H, rects, ports):
             p = ([ps[1]] if ps else []) + p + ([pt[1]] if pt else [])
         p = simplify(p)
         if not ps:
-            p = clip_start(p, e.a.rect(1))
+            p = clip_start(p, e.a.rect(3 if _head_at_start(e) else 1))  # OQ-72: room for the arrowhead of a backward / two-way step
         if not pt:
             p = clip_end(p, e.b.rect(3 if e.kind in ARROW_END else 1))
         e.pts = p
@@ -2715,7 +2720,7 @@ def plan_ports(order):
         lst.sort(key=lambda t: ((t[0].b if t[1] == 0 else t[0].a).y if horiz else (t[0].b if t[1] == 0 else t[0].a).x,
                                 str((t[0].b if t[1] == 0 else t[0].a).id)))
         for off, (e, end, _) in zip(offs, lst):
-            clr = 3 if (end == 1 and e.kind in ARROW_END) else 1
+            clr = 3 if (end == 1 and e.kind in ARROW_END) or (end == 0 and _head_at_start(e)) else 1
             if side == "R":
                 bx = n.x + n.w / 2
                 cell, bp, d = (int((bx + 8) // CELL) * CELL + CELL / 2, n.y + off, 0), (bx + clr, n.y + off), (0, 1)
@@ -3227,7 +3232,7 @@ def node_svg(n, style, m=None):
 
 DEFS = """<defs>
 <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
-<marker id="arrs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M10,0 L0,5 L10,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
 <marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
 <marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
 <marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>

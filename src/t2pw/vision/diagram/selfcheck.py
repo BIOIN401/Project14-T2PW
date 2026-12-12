@@ -149,7 +149,34 @@ def check_overlaps(view, label, issues):
         issues.append(f"{label}: {len(hits)} pair(s) of drawings overlap: " + "; ".join(hits[:4]))
 
 
-def check_marks(ir, view, label, issues, merged, tmerged, jn):
+def head_of(root, ref, at_start):
+    """What an arrowhead really is where a line carries ``marker-start`` / ``marker-end`` = ``url(#id)`` (OQ-72): None (no marker),
+    "out" (the drawn triangle's tip points away from the line, its body is on the line), "in" (the tip points along the line, into it) or
+    "bad" (not a triangle, or its tip is not at the line end). Read from the marker's own path, ``orient`` and ``refX``, as a viewer draws it."""
+    m = re.fullmatch(r"url\(#([^)]+)\)", ref or "")
+    if not m:
+        return None
+    mk = next((e for e in root.iter(NS + "marker") if e.get("id") == m.group(1)), None)
+    pth = None if mk is None else next((e for e in mk.iter(NS + "path")), None)
+    if pth is None:
+        return "bad"
+    v = [(a, b) for a, b in zip(*[iter(float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", pth.get("d") or ""))] * 2)]
+    if len(v) < 3:
+        return "bad"
+    cx = sum(p[0] for p in v) / len(v)
+    tip, base = max(v, key=lambda p: abs(p[0] - cx)), min(v, key=lambda p: abs(p[0] - cx))  # a triangle on the marker's x axis
+    ref_x = float(mk.get("refX") or 0)
+    if tip[0] == base[0] or abs(ref_x - tip[0]) >= abs(ref_x - max(v, key=lambda p: abs(p[0] - ref_x))[0]):
+        return "bad"  # the ref point (the line end) must lie at the tip's side, or the head sits inside the node / past the line
+    sx = 1 if tip[0] > cx else -1  # direction the tip points, in marker space
+    orient = mk.get("orient") or "0"
+    if orient not in ("auto", "auto-start-reverse"):
+        return "bad"
+    along = -sx if (at_start and orient == "auto-start-reverse") else sx  # +1: tip points along the path direction
+    return "out" if along == (-1 if at_start else 1) else "in"
+
+
+def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
     """OQ-60: what the drawing says about each part, read back from its data-* attributes against the IR's own fields. Every mark is
     conditional on a field the IR carries, so an IR without them (a hand-made one, an old run) is checked for none of it, and a mark the
     IR does not call for is a failure too."""
@@ -180,11 +207,18 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
         for (kind, ref), cs in want.items():
             es = E.get((tag, kind, ref), [])
             for ed in es:
-                mk_s, mk_e = ed.get("marker-start"), ed.get("marker-end")
-                if kind == "sub" and bool(mk_s) != ("<" in d):
-                    issues.append(f"{label}: {tag} substrate line of {ref}: arrowhead at the substrate end is {'missing' if '<' in d else 'drawn'} for a step stated {d!r}")
-                if kind == "prod" and bool(mk_e) != (d != "<"):
-                    issues.append(f"{label}: {tag} product line of {ref}: arrowhead at the product end is {'missing' if d != '<' else 'drawn'} for a step stated {d!r}")
+                # OQ-72: the heads the line really carries, read from the marker's drawn geometry (tip side, orient, ref point), not its name
+                hs, he = head_of(root, ed.get("marker-start"), True), head_of(root, ed.get("marker-end"), False)
+                at_node, at_step = (hs, he) if kind == "sub" else (he, hs)  # a sub line runs node -> step, a prod line step -> node
+                want_head = ("<" in d) if kind == "sub" else (d != "<")
+                nm = "substrate" if kind == "sub" else "product"
+                if want_head and at_node != "out":
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: arrowhead at the {nm} end is "
+                                  f"{'missing' if at_node is None else 'drawn pointing the wrong way (' + at_node + ')'} for a step stated {d!r}")
+                if not want_head and at_node is not None:
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: arrowhead at the {nm} end is drawn for a step stated {d!r}")
+                if at_step is not None:
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: an arrowhead is drawn at the step end")
                 c = ed.get("data-coef")
                 if c is not None and c not in cs:
                     issues.append(f"{label}: {tag} {kind} {ref}: draws coefficient {c}, the data states {sorted(cs) or 'none'}")
@@ -408,7 +442,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     for tag, ts in tmerged.items():
         if len(ts) > 1 and not re.search(rf"×{len(ts)} in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == tag for t in g.itertext())):
             issues.append(f"{label}: {tag} stands for {len(ts)} identical transports but has no x{len(ts)} badge")
-    check_marks(ir, view, label, issues, merged, tmerged, jn)
+    check_marks(ir, view, label, issues, merged, tmerged, jn, root)
     # interactions
     for it in P.get("interactions", []):
         k = it["key"]

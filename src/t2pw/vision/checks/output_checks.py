@@ -410,7 +410,12 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         def refs(lst: str) -> List[Tuple[str, bool]]:  # (species id, stoichiometry stated)
             return [(x.get("species"), x.get("stoichiometry") is not None) for x in r.iterfind(core + lst + "/" + core + "speciesReference")]
         m = re.fullmatch(r"([rt])_(\d+)", r.get("id") or "")  # r_<n> / t_<n> is the n-th reaction / transport of the payload
+        dr = r.find(core + "annotation/" + t2 + "info/" + t2 + "direction")  # OQ-72: what the file says about the step's direction, and its Rhea ids
+        rdf = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
+        rhea = {(x.get(rdf + "resource") or "").rsplit("/", 1)[-1] for x in r.iterfind(core + "annotation//" + rdf + "li")
+                if "identifiers.org/rhea/" in (x.get(rdf + "resource") or "")}
         reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
+                          "reversible": (r.get("reversible") or "").lower() == "true", "direction": dr.get("value") if dr is not None else None, "rhea": rhea,
                           "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
                           # OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element; the role bucket below reads it as the catalyst term, not as a regulator
                           "modifiers": [(x.get("species"), "SBO:0000013" if x.find(".//" + t2 + "transporter") is not None else x.get("sboTerm") or "")
@@ -504,8 +509,12 @@ def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]
                 ent = _species_entity(s["name"], s["kind"], drawn) or "?:" + _k(s["name"])
                 parts[role].add((ent, _place_key(s["comp"])))
                 names[(ent, _place_key(s["comp"]))] = (s["name"], s["comp"])
-        out[(r["kind"], r["idx"])] = {"id": r["id"], "name": r["name"], "parts": parts, "names": names}
+        out[(r["kind"], r["idx"])] = {"id": r["id"], "name": r["name"], "parts": parts, "names": names,
+                                      "reversible": r["reversible"], "direction": r["direction"], "rhea": r["rhea"]}
     return out
+
+
+DIRECTION_WORDS = {">": "forward", "<>": "two-way", "<": "backward"}
 
 
 def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -> List[Dict[str, str]]:
@@ -534,6 +543,22 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                     sbml_parts[role] |= p
                 sbml_names.update(s["names"])
         sid = "/".join(s["id"] for s in sm if s)
+        if st["kind"] == "reaction":  # OQ-72: the arrowheads the drawing's model states, and the Rhea record, are in the SBML reaction
+            for i, s in zip(st["idx"], sm):
+                rec = next((p for p in dm["processes"]["reactions"] if p.get("payload_index") == i), None)
+                if s is None or rec is None:
+                    continue
+                d = rec.get("direction") or ">"
+                if s["reversible"] != (d == "<>"):
+                    out.append(_f(C, "error", label, "the drawing's arrowheads say %r (%s), the SBML reaction %s has reversible=%s" % (
+                        d, DIRECTION_WORDS[d], s["id"], str(s["reversible"]).lower())))
+                if d != ">" and s["direction"] != d or s["direction"] not in (None, d):
+                    out.append(_f(C, "error", label, "the drawing's arrowheads say %r (%s), the SBML reaction %s says t2pw:direction %r" % (
+                        d, DIRECTION_WORDS[d], s["id"], s["direction"])))
+                comp = rec.get("completion") or {}
+                rid = re.sub(r"\D", "", str(comp.get("rhea_id") or ""))
+                if comp.get("source") in ("rhea", "rhea_generic") and rid and rid not in s["rhea"]:
+                    out.append(_f(C, "error", label, "the step is anchored to RHEA:%s but the SBML reaction %s carries no bqbiol:is identifiers.org/rhea/%s" % (rid, s["id"], rid)))
         for role in ("substrate", "product", "catalyst", "transporter", "regulator"):
             d, s = st["parts"].get(role, set()), sbml_parts.get(role, set())
             d_by, s_by = defaultdict(set), defaultdict(set)

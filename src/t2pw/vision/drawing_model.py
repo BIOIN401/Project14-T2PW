@@ -69,6 +69,13 @@ def _direction(v: Any) -> str:
     return "<" if t in ("<", "left", "reverse") else "<>" if t in ("<>", "<=>", "both", "reversible") else ">"
 
 
+def drawn_direction(direction: Any, reversible: Any) -> str:
+    """The direction a step is drawn with (OQ-60): ``reversible: true`` (OQ-30) is two-way; ``reversible: false`` beats a "both" direction.
+    One reading for the drawing model and the SBML export (OQ-72), so the two cannot differ."""
+    d = _direction(direction)
+    return "<>" if reversible is True else ">" if reversible is False and d == "<>" else d
+
+
 def _participants(v: Any) -> List[str]:
     return [n for _, n in _slotted(v)]
 
@@ -424,14 +431,10 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             continue
         r = {"key": "rxn_%d" % (len(dm["processes"]["reactions"]) + 1), "type": "reaction", "payload_index": ridx,
              "name": _c(raw.get("name")) or "Reaction %d" % (len(dm["processes"]["reactions"]) + 1),
-             "direction": _direction(raw.get("direction")), "biological_state_key": state(raw.get("biological_state")),
+             # OQ-60. Reversible is drawn when the paper stated it: ``reversible: true`` (OQ-30), or a direction the payload itself says is
+             # both ways. ``reversible: false`` is a statement too and wins over a "both" direction. Never taken from a database record.
+             "direction": drawn_direction(raw.get("direction"), raw.get("reversible")), "biological_state_key": state(raw.get("biological_state")),
              "left": [], "right": [], "enzymes": [], "regulators": [], "spontaneous": False}
-        # OQ-60. Reversible is drawn when the paper stated it: ``reversible: true`` (OQ-30), or a direction the payload itself says is
-        # both ways. ``reversible: false`` is a statement too and wins over a "both" direction. Never taken from a database record.
-        if raw.get("reversible") is True:
-            r["direction"] = "<>"
-        elif raw.get("reversible") is False and r["direction"] == "<>":
-            r["direction"] = ">"
         notes = _participant_notes(raw, kept, resolve, report, r["name"], ridx)
         for side, f in (("left", "inputs"), ("right", "outputs")):
             r[side] = []
