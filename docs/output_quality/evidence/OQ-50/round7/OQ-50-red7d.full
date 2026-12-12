@@ -1,0 +1,25 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________ test_a_pill_over_the_label_moves_it_to_the_right_of_the_pill _________
+
+    def test_a_pill_over_the_label_moves_it_to_the_right_of_the_pill():
+        pill = _Box(x=95, y=525, w=57, h=28)
+        assert not _free(BAND.x + 22, pill)  # the scene is a real overlap
+>       x = R.iface_label_x(BAND, [pill])
+            ^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute 'iface_label_x'
+
+tests\test_oq_50_r7_b3_boundary_label.py:26: AttributeError
+___________________ test_a_label_with_nothing_over_it_stays ___________________
+
+    def test_a_label_with_nothing_over_it_stays():
+>       assert R.iface_label_x(BAND, [_Box(x=400, y=525, w=57, h=28)]) == BAND.x + 22
+               ^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute 'iface_label_x'
+
+tests\test_oq_50_r7_b3_boundary_label.py:31: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r7_b3_boundary_label.py::test_a_pill_over_the_label_moves_it_to_the_right_of_the_pill
+FAILED tests/test_oq_50_r7_b3_boundary_label.py::test_a_label_with_nothing_over_it_stays
+2 failed in 0.30s

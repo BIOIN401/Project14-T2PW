@@ -1,0 +1,29 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+_______________ test_a_gap_resolver_default_row_places_nothing ________________
+
+    def test_a_gap_resolver_default_row_places_nothing():
+        r = D.resolve_model(_p(lineage=DEFAULT))
+>       assert r.reactions[0].basis == L.NOT_STATED
+E       AssertionError: assert 'shared' == 'not_stated'
+E         
+E         - not_stated
+E         + shared
+
+tests\test_oq_50_n2_gap_default.py:36: AssertionError
+__________ test_a_state_the_gap_resolver_made_is_inferred_not_stated __________
+
+    def test_a_state_the_gap_resolver_made_is_inferred_not_stated():
+        sp = D.resolve_model(_p(state_lineage=SYNTH, step_state="mito")).reactions[0]
+>       assert (sp.basis, sp.name) == (L.INFERRED, "mitochondrion")
+E       AssertionError: assert ('stated', 'mitochondrion') == ('inferred', 'mitochondrion')
+E         
+E         At index 0 diff: 'stated' != 'inferred'
+E         Use -v to get more diff
+
+tests\test_oq_50_n2_gap_default.py:43: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_n2_gap_default.py::test_a_gap_resolver_default_row_places_nothing
+FAILED tests/test_oq_50_n2_gap_default.py::test_a_state_the_gap_resolver_made_is_inferred_not_stated
+2 failed, 1 passed in 0.30s

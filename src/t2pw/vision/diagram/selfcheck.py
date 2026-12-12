@@ -18,7 +18,7 @@ def _ref(x):
     return f'{x["entity_type"]}:{x["entity_key"]}'
 
 
-NOT_STATED = "location unknown"  # the renderer's name for a state with no place (render.NOT_STATED)
+NOT_STATED = "location not stated"  # the renderer's name for a state with no place (render.NOT_STATED)
 # spellings of the cell interior: never an organelle (render.SYNONYM_FAMILY, cytoplasm members)
 CYTOPLASM = {"cytoplasm", "cytosol", "intracellular", "cytoplasmic", "intracellular space"}
 
@@ -346,6 +346,8 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
         issues.append(f"{label}: a box whose place is a default does not say so in its caption")
     if not want_ and text in vtxt:
         issues.append(f"{label}: a caption says {text!r} but no box has that basis")
+    if NOT_STATED in drawn_ and NOT_STATED not in vtxt:  # OQ-50m5 (ruling 21): the box a step of an unstated place is drawn in says so
+        issues.append(f"{label}: a box for a place the paper does not state is drawn without its label {NOT_STATED!r}")
     # what the paper names and gives no step: one note under the legend, never nodes
     ents = {e["key"]: e for lst in ir["entities"].values() for e in lst}
     drawn = {re.sub(r"\W+", "", (ents.get(n.get("data-ent", ":").split(":", 1)[1]) or {}).get("name", "").casefold()) for n in nodes}

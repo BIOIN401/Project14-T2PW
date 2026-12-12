@@ -1,0 +1,19 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_same_raw_name_with_conflicting_ids_shows_the_row_names _________
+
+    def test_same_raw_name_with_conflicting_ids_shows_the_row_names():
+        rows = [{"name": "alpha-D-glucose", "raw_name": "glucose", "chebi_id": "CHEBI:17925"}, {"name": "beta-D-glucose", "raw_name": "glucose", "chebi_id": "CHEBI:15903"}]
+        p = _payload(compounds=rows + ["Z"], reactions=[{"name": "r", "inputs": ["alpha-D-glucose", "beta-D-glucose"], "outputs": ["Z"], "biological_state": "cytosol"}])
+        want = ["Z", "alpha-D-glucose", "beta-D-glucose"]
+>       assert sorted(e["name"] for e in _drawing(p)["entities"]["compounds"]) == want
+E       AssertionError: assert ['Z', 'glucose', 'glucose'] == ['Z', 'alpha-...ta-D-glucose']
+E         
+E         At index 1 diff: 'glucose' != 'alpha-D-glucose'
+E         Use -v to get more diff
+
+tests\test_oq_50_s8_same_raw_name.py:11: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s8_same_raw_name.py::test_same_raw_name_with_conflicting_ids_shows_the_row_names
+1 failed, 1 passed in 0.30s

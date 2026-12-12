@@ -67,7 +67,7 @@ def test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_speci
     ent = NS(n=7, name="x")
     sp = {"id": "s_7_1", "ent": ent, "lk": "k", "cid": "c_1"}
     ex = NS(comps={"k": {"id": "c_1", "members": []}}, parent_of={}, species={(7, None): sp}, rxrec={}, ck=lambda s: s,
-            entity=lambda name, create=False: ent)
+            entity=lambda name, create=False, hint="": ent)
     node = {"kind": "compound", "label": "x", "name": "x", "comp": None, "et": "compound", "ent": "x", "side": False,
             "x": 100.0, "y": 200.0, "w": 50.0, "h": 20.0}  # a spine-style node: no drawing compartment, so no region and no box
     g = {"nodes": [node], "comps": [], "edges": [], "regions": [], "cell_boxes": [], "W": 1000, "H": 800, "style": "spine", "palette": {}}

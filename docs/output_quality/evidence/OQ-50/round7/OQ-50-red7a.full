@@ -1,0 +1,18 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.                                                                       [100%]
+================================== FAILURES ===================================
+_______ test_a_link_with_neither_end_drawn_keeps_each_ends_stated_place _______
+
+    def test_a_link_with_neither_end_drawn_keeps_each_ends_stated_place():
+        p = _link([("X", "mito"), ("Y", "cytosol")])
+        ix = D.resolve_model(p).interactions[0]
+>       assert (ix["left_place"].name, ix["left_place"].basis) == ("mitochondrion", L.STATED)
+E       AssertionError: assert ('location no... 'not_stated') == ('mitochondrion', 'stated')
+E         
+E         At index 0 diff: 'location not stated' != 'mitochondrion'
+E         Use -v to get more diff
+
+tests\test_oq_50_r7_b1_link_places.py:22: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r7_b1_link_places.py::test_a_link_with_neither_end_drawn_keeps_each_ends_stated_place
+1 failed, 1 passed in 0.52s

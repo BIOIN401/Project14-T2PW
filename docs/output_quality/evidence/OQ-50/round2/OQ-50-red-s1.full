@@ -1,0 +1,19 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F..                                                                      [100%]
+================================== FAILURES ===================================
+______________ test_the_stage_does_not_merge_into_a_finer_place _______________
+
+    def test_the_stage_does_not_merge_into_a_finer_place():
+        p = _payload(states=[FINER, BARE], reactions=[R], extra_entities={"cell_types": [{"name": "hepatocyte"}], "tissues": [{"name": "liver"}]})
+        out = copy.deepcopy(p)
+        rep = resolve_states(out, {})
+>       assert [s["name"] for s in out["biological_states"]] == ["hepatocyte cytosol", "liver state"] and not rep["merged"]
+E       AssertionError: assert (['hepatocyte cytosol'] == ['hepatocyte ...'liver state']
+E         
+E         Right contains one more item: 'liver state'
+E         Use -v to get more diff)
+
+tests\test_oq_50_s1_no_finer_place.py:24: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s1_no_finer_place.py::test_the_stage_does_not_merge_into_a_finer_place
+1 failed, 2 passed in 0.60s
