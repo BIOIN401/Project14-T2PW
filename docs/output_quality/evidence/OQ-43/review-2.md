@@ -33,12 +33,12 @@ is exported as stated by the paper.**
   OQ-43 tests pass, only the one in B2 fails, and the five OQ-72 SBML tests I ran pass on the merged tree.
 - It also removes "`direction: ">"` alone counts as stated irreversible" (N1 of review 1).
 
-**B2 [blocking, with B1] `tests/test_oq_43_reaction_keys.py:92`: `test_direction_both_ways_alone_exports_reversible` fixes the wrong rule.**
+**B2 [blocking, with B1] `tests/test_oq_43_reaction_keys.py:93`: `test_direction_both_ways_alone_exports_reversible` fixes the wrong rule.**
 It requires an unquoted `"<>"` to be stated. It should have two halves: with `reversible_evidence`, `true` and stated; without it, `false`
 and not stated. Also add the missing rows `reversible: true` + `"<>"` and `reversible: false` + `"<>"`, both without a quote. The existing
 "rev no quote" row has no `direction`, which is why B1 was not caught. Correct the S2 sentence in the RESULT doc.
 
-**N1 [nit] `tests/test_oq_43_reaction_keys.py:80`:** `test_merged_reversible_step_reaches_sbml_with_paper_provenance` passes on both old
+**N1 [nit] `tests/test_oq_43_reaction_keys.py:82`:** `test_merged_reversible_step_reaches_sbml_with_paper_provenance` passes on both old
 trees, so it guards the rule but does not prove this change. On integration, `reversible` with a quote already reaches the SBML through OQ-70.
 What OQ-43 still adds there is the `direction` key and the `<>` / `<=>` reading.
 
