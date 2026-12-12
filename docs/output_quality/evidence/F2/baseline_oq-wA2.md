@@ -6,11 +6,11 @@ Read-only count over the finished outputs (payload, SBML, drawing). A2 pass: Fal
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | artemisinin | 41 | 10 | 10 | 2 | 2 | 4 | 0 | unflagged 6 | unflagged 6 | t1 16, t2 9, t3 6, t6 10 | 0 | 0 |
 | biotin | 35 | 7 | 6 | 0 | 2 | 1 | 0 | unflagged 3 | unflagged 3 | t1 23, t2 5, t6 7 | 0 | 0 |
-| irinotecan | 45 | 7 | 5 | 1 | 0 | 1 | 0 | unflagged 1 | unflagged 1 | t1 26, t2 12, t6 7 | 0 | 0 |
-| urea_cycle | 96 | 12 | 12 | 5 | 2 | 11 | 0 | unflagged 13 | unflagged 13 | t1 56, t2 23, t3 5, t6 12 | 0 | 0 |
-| **total** | 217 | 36 | 33 | 8 | 6 | 17 | 0 | flagged 0, unflagged 23, not drawn 0 | flagged 0, unflagged 23, not in SBML 0 | t1 121, t2 49, t3 11, t6 36 | 0 | 0 |
+| irinotecan | 38 | 7 | 5 | 1 | 0 | 1 | 0 | unflagged 1 | unflagged 1 | t1 20, t2 11, t6 7 | 0 | 0 |
+| urea_cycle | 91 | 12 | 12 | 5 | 2 | 11 | 0 | unflagged 13 | unflagged 13 | t1 51, t2 23, t3 5, t6 12 | 0 | 0 |
+| **total** | 205 | 36 | 33 | 8 | 6 | 17 | 0 | flagged 0, unflagged 23, not drawn 0 | flagged 0, unflagged 23, not in SBML 0 | t1 110, t2 48, t3 11, t6 36 | 0 | 0 |
 
-Info: elements sourced only by an id the pipeline marks unverified: 3; molecules whose ChEBI/UniProt id is unverified: 4; Rhea records in the payload: 18, written in the SBML: 0; ChEBI/UniProt ids of species in the SBML: 69, written there: 69.
+Info: elements sourced only by an id the pipeline marks unverified: 5; molecules whose ChEBI/UniProt id is unverified: 6; Rhea records in the payload: 18, written in the SBML: 0; ChEBI/UniProt ids of species in the SBML: 69, written there: 69.
 
 Tier 6 = nothing found (unsourced). Tier 1 = quote of the user's text, 2 = local PathBank data, 3 = online curated (UniProt API, Rhea), 4 = other paper, 5 = named rule.
 
@@ -79,7 +79,7 @@ paper text: user's text 01_source_text.txt; PMID 42272844
 
 | kind | total | sourced | unsourced | by tier |
 |---|---|---|---|---|
-| species | 24 | 24 | 0 | t1 12, t2 12 |
+| species | 17 | 17 | 0 | t1 6, t2 11 |
 | reaction | 14 | 12 | 2 | t1 12, t6 2 |
 | compartment | 7 | 2 | 5 | t1 2, t6 5 |
 
@@ -107,7 +107,7 @@ paper text: user's text 01_source_text.txt; PMID 42272250
 
 | kind | total | sourced | unsourced | by tier |
 |---|---|---|---|---|
-| species | 57 | 56 | 1 | t1 32, t2 23, t3 1, t6 1 |
+| species | 52 | 51 | 1 | t1 27, t2 23, t3 1, t6 1 |
 | reaction | 27 | 26 | 1 | t1 22, t3 4, t6 1 |
 | compartment | 12 | 2 | 10 | t1 2, t6 10 |
 
