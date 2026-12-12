@@ -37,6 +37,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from t2pw.pipeline.name_keys import reference_key as _rk
 from t2pw.vision.checks import faithfulness as FA
+from t2pw.service import paper_names as PN
 from t2pw.vision.checks import output_checks as OC
 from t2pw.vision.extend import literature as LIT
 
@@ -180,8 +181,22 @@ def _says_cell_as_place(quote: str) -> bool:
     return re.search(r"\bcells?\b", CULTURE.sub(" ", FA.fold_text(quote))) is not None
 
 
+class MainNames(list):
+    """The names a STEP quote must carry (a main input / output / the cargo, with the row's synonyms and the paper's own abbreviations)."""
+
+
+ENZYME_AFTER = re.compile(r"\s+[a-z0-9\-]*(?:ase|ases|transporter|transporters|permease|carrier|exporter|importer|channel)(?![0-9a-z])")
+
+
 def _mentions(quote: str, names: List[str]) -> bool:
     qn = FA.fold_text(quote)
+    if isinstance(names, MainNames):  # "DAPA aminotransferase", "KAPA synthase" is the enzyme's name, not the molecule
+        for n in names:
+            f = FA.fold_text(n) if _c(n) else ""
+            for m in (re.finditer(r"(?<![0-9a-z])%s(?![0-9a-z])" % re.escape(f), qn) if f else []):
+                if not ENZYME_AFTER.match(qn, m.end()):
+                    return True
+        return False
     return any(FA._has(FA.fold_text(n), qn) for n in names if _c(n))
 
 
@@ -529,13 +544,32 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         e["rows"] = [pool[use]]
         return e
 
+    abbr_cache: Dict[str, Any] = {}
+
+    def main_names(step: dict) -> MainNames:
+        """Main participants of a reaction / transport: inputs, outputs, cargo (currency molecules left out) with recorded synonyms and the
+        paper's own abbreviations (``paper_names``). ponytail: when only currency molecules are listed they stay."""
+        if "ab" not in abbr_cache:
+            ents = [type("E", (), {"key": "%s/%d" % (m["section"], m["idx"]), "aliases": [a for a in OC._alias_names(m["row"]) if _c(a)]}) for m in pi.molecules]
+            abbr_cache["ab"] = PN.paper_abbreviations(text.raw, ents)[0] if text is not None and text.raw else {}
+        raw = [x for f in ("inputs", "outputs") for x in _l(step.get(f)) if isinstance(x, str)] + ([step["cargo"]] if isinstance(step.get("cargo"), str) else [])
+        keep = [x for x in raw if PN.norm(x) not in PN.COFACTORS] or raw
+        out, keys = [], set()
+        for x in keep:
+            out.append(x)
+            for m in pi.find(pi.molecules, x):
+                out += OC._alias_names(m["row"])
+                keys.add("%s/%d" % (m["section"], m["idx"]))
+        out += [a for a, k in abbr_cache["ab"].items() if k in keys]
+        return MainNames(n for n in out if isinstance(n, str) and _c(n))
+
     def drawn_name(n: dict) -> str:
         """The payload name a drawn node stands for. Not by the wording of the notes after it: the whole first line is looked up first, then
         the line without a trailing [kind]; only then each cut at " (" from the right (a name that ends in its own "(...)" must win over
         a shorter name of another row: "Kdo-lipid A (LpxL product)" is not "Kdo-lipid A"); if no row matches the fold notes are stripped.
         ponytail: a name not in the payload whose text before " (" is a known name counts as that name ("NAD (form x)" -> NAD)."""
         cuts = [b[:m.start()].rstrip() for b in (n["raw"], n["bare"]) for m in reversed(list(re.finditer(r" \(", b)))]
-        for c in [n["raw"], n["bare"]] + cuts:
+        for c in [n["name"], n["raw"], n["bare"]] + cuts:
             if c and (pi.find(pi.molecules, c) or pi.find(pi.compartments, c)):
                 return c
         return n["name"]
@@ -613,9 +647,11 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         elif kind == "reaction":
             r = rows[0] if rows else {}
             sources += db_sources(r, "reaction") if r else []
+            mn = main_names(r) if r else None  # a step quote must name a main participant, not only the enzyme (review 5, ruled for every step)
             if isinstance(r.get("evidence"), str):
-                quotes.append(("own evidence", r["evidence"], None))
-            quotes += [("merged copy", q, None) for q in _merged_quotes(r) if _c(q) != _c(r.get("evidence"))]  # OQ-41
+                quotes.append(("own evidence", r["evidence"], mn))
+            quotes += [("merged copy", q, mn) for q in _merged_quotes(r) if _c(q) != _c(r.get("evidence"))]  # OQ-41
+            enz_quotes = [(v, q, None) for v, q, _n in quotes]
         else:  # compartment
             keys = {_rk(n) for n in names}
             for r in rows:
@@ -628,9 +664,12 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             if _is_place_cell(e["name"]):  # "A. annua cell line was established" says nothing about the place "cell"
                 quotes = [q for q in quotes if _says_cell_as_place(q[1])]
         ginfo: Dict[str, bool] = {}
+        enzyme_only = False
         if in_payload:
             qs, short, n_q = quote_sources(quotes, text, label, other, rows, gate, ginfo)
             sources += qs
+            if kind == "reaction" and not sources and enz_quotes and not any(s["type"] == "db" for s in sources):
+                enzyme_only = bool(quote_sources(enz_quotes, text, label, other, [], gate)[0])
         else:
             short = False
         # OQ-50: a compartment named "location not stated", or a row whose basis is not_stated, is an open gap, never a source (tier 6)
@@ -651,6 +690,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             reason = "not in payload (seen in %s)" % ", ".join(e["seen_in"])
         elif not_verified:
             reason = "not verified: the quote was not checked (it cites another paper whose text is not in the run)"
+        elif not sourced and enzyme_only:
+            reason = "quote names only the enzyme (a verified quote that names no main input, output or cargo)"
         elif not sourced:
             reason = "no database id, no verified quote" + (" (only a quote under %d characters)" % MIN_QUOTE if short else "")
         else:
@@ -669,6 +710,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
             rec["place_not_stated"] = True  # the step's own source is judged as usual; its place is the gap (reported apart)
         if not sourced and short:
             rec["only_short_quote"] = True
+        if enzyme_only and not sourced and not gate_rows and not not_stated:
+            rec["quote_names_only_enzyme"] = True
         if not in_payload and step_only:
             rec["named_in_step_quote"] = True
         if sourced and all(s["type"] == "db" and not s.get("verified", True) for s in sources):
@@ -729,6 +772,8 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         "not_stated": [{"kind": x["kind"], "name": x["name"], "seen_in": x["seen_in"], "reason": x["reason"]} for x in out_elements if x.get("not_stated")],
         "steps_place_not_stated": sum(bool(x.get("place_not_stated")) for x in out_elements),
         "unsourced_by_gate": sum(bool(x.get("unsourced_by_gate")) for x in out_elements),
+        "quote_names_only_enzyme": sum(bool(x.get("quote_names_only_enzyme")) and unsrc(x) for x in out_elements),
+        "quote_names_only_enzyme_names": [x["name"] for x in out_elements if x.get("quote_names_only_enzyme") and unsrc(x)],
         "links_total": len(link_rows), "links_without_verified_quote": len(links_bare), "links_without_verified_quote_names": links_bare,
         "quote_gate": {"present": "quote_gate" in payload or "quote_gate_summary" in payload, "dropped": gate.n["dropped"], "not_checked": gate.n["not_checked"],
                        "checked": gate.summary.get("checked")},
