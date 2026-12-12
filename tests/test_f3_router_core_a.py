@@ -497,14 +497,22 @@ def test_missing_steps_one_gap_per_pair_of_disconnected_parts_and_open_ends_are_
     assert RT.find_missing_steps({"processes": {"reactions": [{"name": "r", "inputs": ["a"], "outputs": ["b"]}, {"name": "s", "inputs": ["b"], "outputs": ["c"]}]}})[0] == []
 
 
+def f2_reader(monkeypatch, module):
+    """Force what ``find_unsourced`` reads as F2: ``None`` is "absent", a module is a stand-in. The package attribute goes too, or ``from pkg import mod``
+    would hand back the real F2 whatever ``sys.modules`` says (F2 is on this tree)."""
+    import t2pw.vision.checks as checks
+    monkeypatch.delattr(checks, "source_count", raising=False)
+    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", module)
+
+
 def test_unsourced_elements_need_f2_and_a_paper_text_and_are_otherwise_recorded_not_checked(monkeypatch):
-    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", None)
+    f2_reader(monkeypatch, None)
     assert RT.find_unsourced(payload(), PAPER)[0] == [] and RT.find_unsourced(payload(), PAPER)[1].startswith("source_not_built")
     mod = types.ModuleType("t2pw.vision.checks.source_count")
     mod.db_sources = lambda row, kind: [{"type": "db"}] if row.get("completion", {}).get("rhea_id") else []
     mod.PaperText = lambda raw, label: raw
     mod.quote_status = lambda q, text: "verbatim" if q and q in text else "no"
-    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", mod)
+    f2_reader(monkeypatch, mod)
     assert RT.find_unsourced(payload(), None)[1] == "not_checked: no paper text"
     p = payload()
     r0, r1, r2, r3 = p["processes"]["reactions"]
@@ -574,7 +582,8 @@ def test_report_mode_adds_only_the_report_and_changes_nothing_else(stages, monke
     assert {k: v for k, v in p.items() if k != RT.SECTION_KEY} == before
     assert reps[RT.STAGE_IDS]["written"] == 0 and reps[RT.STAGE_FILL]["written"] == 0 and reps[RT.STAGE_REPORT] == p[RT.SECTION_KEY]
     sec = p[RT.SECTION_KEY]
-    assert sec["mode"] == "report" and sec["lookups"] == "open" and sec["tiers"] == {} and any(x.startswith("unsourced_element: source_not_built") for x in sec["kinds_not_built"])
+    assert sec["mode"] == "report" and sec["lookups"] == "open" and sec["tiers"] == {}
+    assert "unsourced_element: not_checked: no paper text" in sec["kinds_not_built"]  # F2 is on this tree: the finder runs, and has no paper text to read
     kinds = {g["kind"] for g in sec["gaps"]}
     assert kinds == {"missing_id", "missing_participant", "missing_direction", "missing_step"} and all(g["state"] == "open" for g in sec["gaps"])
 
