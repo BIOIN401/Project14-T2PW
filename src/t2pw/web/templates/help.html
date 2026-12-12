@@ -26,6 +26,11 @@ A submission holds up to {{ max_items }} pathways, each with its own inputs.</p>
 a private job page that updates itself. If a run fails for a temporary reason (a service did not
 answer) it is retried automatically, up to two more times; a run that hits the 90-minute limit is not retried. The job page lists every attempt.</p>
 
+<h2>What you get</h2>
+<p>The result page shows the pathway as a drawing and offers an SBML file made from the same pathway data, so the two always match.
+Choose how much of the pathway to show (only what the paper says, the paper and its immediate context, or the whole pathway); the
+SBML you download is the one for the view on screen. If a run cannot give a drawing, the page says so and says why.</p>
+
 <h2>Statuses</h2>
 <dl class="defs">
   <dt>{{ c.status_badge("queued") }}</dt><dd>Waiting for its turn.</dd>

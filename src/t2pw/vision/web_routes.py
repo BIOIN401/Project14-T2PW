@@ -119,24 +119,30 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
                     view_href="%s/view?scope=%s" % (base, slug), maxlen=MAX_MESSAGE,
                     preview="%s/download/svg?scope=%s&inline=1" % (base, slug) if preview and not message else "")
 
-    @app.get("/job/{sid}/{pos}/vision", response_class=HTMLResponse)
-    def vision_panel(request: Request, sid: str, pos: str):
-        view, run_dir = _find(request, sid, pos)
-        if run_dir is None:
-            return HTMLResponse("")  # nothing stored for this job: the loader on the result page just goes away
-        return page(request, "_vision_panel.html", it=view, vp=_panel(view, "default", run_dir=run_dir))
-
-    @app.get("/job/{sid}/{pos}/view", response_class=HTMLResponse)
-    def vision_view(request: Request, sid: str, pos: str, scope: Optional[str] = None):
-        view, run_dir = _target(request, sid, pos)
-        slug, message = scope_arg(scope), ""
+    def _view_panel(view, run_dir, slug: str) -> dict:
+        """The panel of one view, its drawing made first: the message is why there is no file, else the drawing and the files."""
+        message = ""
         try:
             serve.run_generate(run_dir, slug, "svg")
         except serve.Refused as e:
             message = "The PWML export refused this view, so no file was made for it: %s" % e
         except serve.ServeError as e:
             message = "This view could not be generated: %s" % e
-        return page(request, "result.html", sid=sid, it=view, vp=_panel(view, slug, message, preview=True, run_dir=run_dir))
+        return _panel(view, slug, message, preview=True, run_dir=run_dir)
+
+    @app.get("/job/{sid}/{pos}/vision", response_class=HTMLResponse)
+    def vision_panel(request: Request, sid: str, pos: str):
+        view, run_dir = _find(request, sid, pos)
+        if run_dir is None:
+            return HTMLResponse("")  # nothing stored for this job: the loader on the result page just goes away
+        # F6: the result page's drawing is this view's own (the file the SBML below is made with, one payload), so the
+        # default view is made here, once, and the panel shows it; a refusal is said here, in words
+        return page(request, "_vision_panel.html", it=view, vp=_view_panel(view, run_dir, "default"))
+
+    @app.get("/job/{sid}/{pos}/view", response_class=HTMLResponse)
+    def vision_view(request: Request, sid: str, pos: str, scope: Optional[str] = None):
+        view, run_dir = _target(request, sid, pos)
+        return page(request, "result.html", sid=sid, it=view, vision=True, vp=_view_panel(view, run_dir, scope_arg(scope)))
 
     @app.get("/job/{sid}/{pos}/download/{fmt}")
     def vision_download(request: Request, sid: str, pos: str, fmt: str, scope: Optional[str] = None,

@@ -82,7 +82,7 @@ def test_result_page_carries_the_panel_loader_and_the_panel_lists_every_format(s
     for fmt, (label, _, _) in web_routes.FORMATS.items():
         assert "/job/%s/0/download/%s?scope=default" % (sid, fmt) in panel.text and "Download " + label in panel.text
     assert 'name="message"' in panel.text and 'action="/job/%s/0/rescope"' % sid in panel.text
-    assert site.calls == [], "the panel itself must not run a generation"
+    assert site.calls == [(site.out.resolve(), "default", "svg")], "F6: the panel makes the default view first, so the page's drawing is the SBML's drawing"
 
 
 def test_no_panel_without_a_stored_payload_or_release(site):

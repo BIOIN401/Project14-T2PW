@@ -30,7 +30,7 @@
 {% call c.alert("warning", title="Warnings") %}<ul>{% for w in it.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endcall %}
 {% endif %}
 {% if it.failed %}
-{% call c.alert("error", title="No PWML was produced") %}<p>{{ it.detail }}</p>{% endcall %}
+{% call c.alert("error", title="No drawing or SBML file was made") %}<p>{{ it.detail }}</p>{% endcall %}
 {% endif %}
 
 {% if not it.finished %}
@@ -42,14 +42,16 @@
 <h2>Download</h2>
 <p>{{ c.download_link(it.downloads.pwml.href, "Download PWML", filename=it.downloads.pwml.name, meta="PathWhiz pathway file") }}</p>
 {% endif %}
-{% if it.finished and (it.downloads.pwml or it.pwml_refused) %}{% include "_vision_panel.html" %}{% endif %}
-{% if it.downloads.image %}
+{% if it.finished and (it.downloads.pwml or it.pwml_refused or vision) %}{% include "_vision_panel.html" %}{% endif %}
+{#- F6: when the view panel is offered it holds the drawing and the SBML made from one payload; the run's own picture is a second, different drawing, so it is shown only when there is no panel -#}
+{% if it.downloads.image and not vision %}
 <h2>Pathway diagram</h2>
 {% set shown = it.downloads.image.svg or it.downloads.image.href %}
+{% set no_sbml = " No SBML file was made for this run." %}
 {% if it.downloads.image.pathbank %}
-{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem.") }}
+{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above. Organelle and cell art: PathBank / PathWhiz. Structures: PubChem." ~ no_sbml) }}
 {% else %}
-{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above.") }}
+{{ c.viewer(shown, "Rendered diagram of " ~ it.title, caption="Rendered from the PWML above." ~ no_sbml) }}
 {% endif %}
 <p>{% if it.downloads.image.svg %}{{ c.download_link(it.downloads.image.svg, "Download diagram (SVG)", filename="pathway.svg", meta="vector, sharp at any zoom") }}
 {% endif %}{{ c.download_link(it.downloads.image.href, "Download diagram (PNG)", filename="pathway.png", meta="picture") }}</p>

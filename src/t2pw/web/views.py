@@ -140,6 +140,10 @@ _KIND_TEXT = {
 }
 
 
+#: F6: a run that failed gives neither file, and the page says so (the drawing and the SBML are the deliverables)
+NO_FILES = " No drawing and no SBML file were made for it."
+
+
 def _kind_text(kind: str) -> str:
     return _KIND_TEXT.get(kind, "an unexpected problem occurred")
 
@@ -170,7 +174,8 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
     status, kind = res.get("status"), res.get("failure_kind") or ""
     if status == STATUS_SCOPE_CONFLICT:
         return ("The papers found appear to describe a different pathway or organism than the one "
-                "you asked for, so no PWML was produced.")
+                "you asked for. Check the name and the organism, or give the paper yourself "
+                "(pasted text, a PubMed ID or a file).")
     if CODE_UNSUPPORTED in (res.get("issue_codes") or []):  # BR: refused before any run
         return ("This pathway was not run because the request cannot be used as given: "
                 f"{scrub(res.get('message')).rstrip('.')}.")
@@ -178,15 +183,16 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
         return ("Nothing was run because an input could not be used: "
                 f"{scrub(res.get('message')).rstrip('.')}. Fix or remove that input and submit again.")
     if kind == KIND_NO_REACTIONS:
-        return "No reactions could be extracted from the sources, so no PWML was produced."
+        return ("No reactions could be extracted from the sources. Try another paper, or give the paper "
+                "yourself (pasted text, a PubMed ID or a file).")
     if kind in (KIND_CONTRACT, KIND_AMBIGUOUS):
-        return ("The extracted pathway did not pass the quality checks, so no PWML was produced. "
+        return ("The extracted pathway did not pass the quality checks. "
                 "A different or richer source may help.")
     if kind in _KIND_TEXT or status in (STATUS_TIMEOUT, STATUS_ERROR):
         return (f"This pathway could not be completed after {attempts} "
                 f"attempt{'s' if attempts != 1 else ''} because {_kind_text(kind)}. "
                 "This is usually temporary: you can submit it again.")
-    return "No PWML was produced for this pathway."
+    return "This pathway could not be built."
 
 
 def _title(item: Dict[str, Any]) -> str:
@@ -303,7 +309,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         view["failed"] = True
         view["headline"] = "No usable PWML"
         view["detail"] = ("The run finished but its result is for diagnosis only, not for use. "
-                          "The reports below may show why.")
+                          "The reports below may show why." + NO_FILES)
     elif res.get("status") == STATUS_PASS:
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
@@ -313,7 +319,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
     else:
         view["failed"] = True
         view["headline"] = "Could not build this pathway"
-        view["detail"] = _failure_text(res, max(attempts_done, 1))
+        view["detail"] = _failure_text(res, max(attempts_done, 1)) + NO_FILES
 
     # lifecycle steps
     if state == "queued":

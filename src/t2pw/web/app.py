@@ -549,8 +549,10 @@ def _routes(app: FastAPI) -> None:
 
     @app.get("/job/{sid}/{pos}", response_class=HTMLResponse)
     def result(request: Request, sid: str, pos: str):
-        _, view = _item(request, sid, pos)
-        return _page(request, "result.html", sid=sid, it=view, active_nav="")
+        item, view = _item(request, sid, pos)
+        from t2pw.vision.web_routes import run_dir_of  # F6: has this job a drawing + SBML to offer (one payload)?
+        return _page(request, "result.html", sid=sid, it=view, active_nav="",
+                     vision=run_dir_of(request.app.state.work_root, item) is not None)
 
     @app.get("/job/{sid}/{pos}/file/{kind}")
     @app.get("/job/{sid}/{pos}/file/{kind}/{name}")
