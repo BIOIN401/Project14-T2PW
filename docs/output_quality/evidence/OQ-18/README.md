@@ -1,0 +1,1 @@
+OQ-18 investigation evidence. chebi_cache.json: 133 ChEBI answers (read-only GET, 2026-12-10), ChEBI data is CC BY 4.0, https://www.ebi.ac.uk/chebi/. db.out: SELECT-only rows of PathBank compounds (id, name, ids). Scripts are the scratch scripts used.

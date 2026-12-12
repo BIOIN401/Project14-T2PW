@@ -51,6 +51,11 @@ What a stage author must know that the ctx does not say:
   registered at import, every existing test that reaches ``maybe_apply_final_id_fill`` runs it with ``cache=None``, i.e. the on-disk
   ``<tree>/clean_model_cache``.
 
+Registered stages, in order: ``chebi_crosscheck`` (OQ-18: removes a ChEBI id that ChEBI contradicts or does not know; ``final_payload_chebi_check``),
+``reaction_anchoring`` (OQ-40). ``chebi_crosscheck`` also runs a SECOND time after the pre-freeze resolver (``prefreeze_with_final_fill`` ->
+``run_stage_again``; report ``output_stages["chebi_crosscheck_after_resolver"]``), because the resolver can still stamp a PathBank ChEBI id:
+every shipped id is checked, and a live run sees what a replay of ``final_mapped.json`` sees.
+
 Fail open per stage: the payload is copied before each stage; a raising stage is rolled back, reported as
 ``{"error": "<type>: <message>"}``, and the next stage still runs. ``T2PW_OUTPUT_STAGES`` unset or empty is on; ``0``,
 ``false``, ``no``, ``off`` turns it off (returns ``{}``, payload untouched).
@@ -70,16 +75,24 @@ def output_stages_enabled() -> bool:
 
 def _run(payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
     """One pass over ``STAGES`` with the per-stage rollback; no flag check."""
-    reports: Dict[str, Any] = {}
-    for name, fn in list(STAGES):
-        snapshot = copy.deepcopy(payload)
-        try:
-            reports[name] = fn(payload, ctx)
-        except Exception as exc:  # fail open: the payload is exactly what it was before this stage
-            payload.clear()
-            payload.update(snapshot)
-            reports[name] = {"error": f"{type(exc).__name__}: {exc}"}
-    return reports
+    return {name: _run_one(fn, payload, ctx) for name, fn in list(STAGES)}
+
+
+def _run_one(fn: Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]], payload: Dict[str, Any], ctx: Dict[str, Any]) -> Dict[str, Any]:
+    snapshot = copy.deepcopy(payload)
+    try:
+        return fn(payload, ctx)
+    except Exception as exc:  # fail open: the payload is exactly what it was before this stage
+        payload.clear()
+        payload.update(snapshot)
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
+def run_stage_again(name: str, payload: Dict[str, Any], ctx: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Run ONE registered stage again (same per-stage rollback); None when the flag is off or no such stage is registered.
+    ``final_payload.prefreeze_with_final_fill`` uses it to run ``chebi_crosscheck`` a second time AFTER the pre-freeze resolver."""
+    fn = dict(STAGES).get(name)
+    return _run_one(fn, payload, ctx) if fn is not None and output_stages_enabled() else None
 
 
 def apply_output_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -123,6 +136,8 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
     return bad
 
 
+from t2pw.service.final_payload_chebi_check import crosscheck_chebi  # noqa: E402
 from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
 
+STAGES.append(("chebi_crosscheck", crosscheck_chebi))  # OQ-18: before anchoring, so a reaction never matches a participant on a wrong id
 STAGES.append(("reaction_anchoring", anchor_reactions))
