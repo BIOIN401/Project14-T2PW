@@ -1292,15 +1292,17 @@ class _Places:
 # Words that make a step another route than the enzyme step beside it (read on the normalised tokens, so every hyphen and dash is a space): uncatalysed
 # or uncatalyzed, non-enzymatic, spontaneous, auto-oxidation, chemical oxidation or hydrolysis, no / without / independent of an enzyme, an unknown or
 # unidentified enzyme, another or a second enzyme, "not ... by".
+# An enzyme word: enzyme, isoform, isozyme, isoenzyme, P450, or any word ending in -ase (dehydrogenase, esterase, synthase) except the ordinary ones that do.
+_ASE_ORDINARY = ("increase", "decrease", "release", "disease", "database", "purchase", "showcase", "staircase", "suitcase", "paraphrase", "decease", "grease", "crease", "cease", "please", "lease")
+_ENZ = r"(?:enzymes?|isoforms?|iso\s?zymes?|iso\s?enzymes?|p450s?|(?!(?:" + "|".join(_ASE_ORDINARY) + r")s?\b)[a-z]{3,}ases?)\b"
 _SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|conversion)|\bchemically\b|abiotic|photoly|\bby\sheat\b|acid\shydrolys"
                              r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
-                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s\w*\s?(?:enzyme|p450|oxidase|kinase|reductase|transferase|hydrolase)"
-                             r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
+                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s(?:\w+\s){0,3}" + _ENZ
+                             + r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
 # Another, an additional or an unnamed agent or route ("also formed by other enzymes", "by a non-CYP route", "by an alternative pathway"). Read on the shared
 # sentence and on every quote of the enzyme-less step up to 600 characters, NOT on a whole caption (a figure caption of PMC12444477 says "other enzymes in the
 # pathway" and its fold is right).
-_OTHER_AGENT = re.compile(r"\b(?:other|alternative|additional|further|another|different|second)\s(?:\w+\s)?(?:enzymes?|p450s?|oxidases?|kinases?|reductases?|transferases?|hydrolases?"
-                          r"|routes?|pathways?|mechanisms?|processes|agents?|catalysts?)\b|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
+_OTHER_AGENT = re.compile(r"\b(?:other|alternative|additional|further|another|different|second)\s(?:\w+\s){0,3}(?:" + _ENZ + r"|routes?\b|pathways?\b|mechanisms?\b|processes\b|agents?\b|catalysts?\b)|\bnon\s\w+\s(?:routes?|pathways?|mechanisms?)\b")
 
 
 class _V:

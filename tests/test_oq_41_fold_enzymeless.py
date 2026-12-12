@@ -266,3 +266,31 @@ def test_a_second_quote_that_states_another_additional_or_unnamed_agent_or_route
     p = payload(rows)
     R.consolidate_reactions(p, ctx())
     assert [r for r in p["processes"]["reactions"] if not r.get("enzymes")], names(p)
+
+
+# -- OQ-41b: enzyme words matched by their ending (-ase, isoform, isoenzyme); ordinary words ending in -ase do not keep the rows apart ----------------------
+OTHER_ENZYME_BY_ENDING = ["M4 is also formed by other dehydrogenases", "M4 is also formed by another esterase", "M4 is also formed by an additional carboxylesterase",
+                          "M4 is also formed by a further isoform", "M4 is also formed by other isoenzymes", "M4 is also formed by other cytochrome isozymes",
+                          "M4 is also formed by a different aldo-keto reductase", "M4 is also formed by an alternative synthase"]
+ORDINARY_ASE_WORDS = ["M4 is formed from irinotecan in the other phase of the assay", "M4 is formed from irinotecan, another increase was seen", "M4 is formed from irinotecan in a different case",
+                      "M4 is formed from irinotecan in an additional database", "M4 is formed from irinotecan with a further release", "M4 is formed from irinotecan in another disease model",
+                      "M4 is formed from irinotecan, the other bases were unchanged", "M4 is formed from irinotecan, a further decrease followed"]
+
+
+@pytest.mark.parametrize("q", OTHER_ENZYME_BY_ENDING)
+@pytest.mark.parametrize("how", ["evidence_list", "evidence_quotes_field", "second_copy", "one_sentence"])
+def test_another_enzyme_is_recognised_by_its_ending(q, how):
+    if how == "one_sentence":
+        p = pair(q, q)
+    else:
+        p = payload({"evidence_list": [_e(), _v([SENT, q])], "evidence_quotes_field": [_e(), _v(SENT, evidence_quotes=[{"reaction": "x", "quote": q}])],
+                     "second_copy": [_e(), _v(SENT), _v(q, "M4 from irinotecan")]}[how])
+    R.consolidate_reactions(p, ctx())
+    assert [r for r in p["processes"]["reactions"] if not r.get("enzymes")], names(p)
+
+
+@pytest.mark.parametrize("q", ORDINARY_ASE_WORDS)
+def test_an_ordinary_word_ending_in_ase_does_not_keep_the_steps_apart(q):
+    p = pair(q, q)
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 1, q
