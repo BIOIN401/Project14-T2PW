@@ -1,0 +1,121 @@
+{
+ "anchoring": {
+  "already_anchored": 0,
+  "anchored_generic": 1,
+  "anchored_specific": 1,
+  "cache_files_after": 635,
+  "cache_files_before": 635,
+  "cache_folder": "C:/t/vis-runs/oqkit/rhea_cache",
+  "not_anchored": 7,
+  "not_anchored_reasons": {
+   "direction_not_evidenced": 2,
+   "no_candidate_record": 3,
+   "no_fitting_record": 2
+  },
+  "note": "",
+  "on": true,
+  "participants_added": 6,
+  "reactions": 9,
+  "rhea_answers": 7,
+  "today": "2026-12-01"
+ },
+ "applied": true,
+ "ctx_keys": [
+  "cache",
+  "offline",
+  "paper_text",
+  "today"
+ ],
+ "reason": "",
+ "reports": {
+  "reaction_anchoring": {
+   "already_anchored": 0,
+   "anchored_generic": 1,
+   "anchored_specific": 1,
+   "compounds_added": 6,
+   "compounds_reused": 0,
+   "details": [
+    {
+     "added": [
+      "input: ATP",
+      "input: CoA",
+      "output: AMP",
+      "output: diphosphate"
+     ],
+     "outcome": "anchored",
+     "reaction": "pimelic acid to pimeloyl-CoA (BioW)",
+     "rhea_id": "RHEA:14781"
+    },
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "pimeloyl-CoA to KAPA (BioF)",
+     "reason": "no_candidate_record"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelarogonic acid' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "KAPA to DAPA (BioA)",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "DAPA to DTB (BioD)",
+     "reason": "no_candidate_record"
+    },
+    {
+     "added": [
+      "output: 5'-deoxyadenosine",
+      "output: L-methionine"
+     ],
+     "outcome": "anchored",
+     "reaction": "DTB to biotin (BioB)",
+     "rhea_id": "RHEA:22060"
+    },
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "BioF reaction",
+     "reason": "no_candidate_record"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '7-keto-8-aminopelargonic acid' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "BioA reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "BioD reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_not_in_paper): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "BioB reaction",
+     "reason": "direction_not_evidenced"
+    }
+   ],
+   "model_calls": 0,
+   "multi_candidate": 0,
+   "net": {
+    "cache_hits": 38,
+    "errors": 0,
+    "requests": 0,
+    "rhea_answers": 7,
+    "stopped": null,
+    "unanswered": 0
+   },
+   "not_anchored": {
+    "direction_not_evidenced": 2,
+    "no_candidate_record": 3,
+    "no_fitting_record": 2
+   },
+   "participants_added": 6,
+   "reactions": 9,
+   "unavailable": 0
+  }
+ }
+}

@@ -1,0 +1,337 @@
+{
+  "label": "OQ-00c-f8",
+  "command": [
+    "C:\\Program Files\\Git\\bin\\bash.exe",
+    "C:/t/vis-runs/scratch/oq/OQ-00c-f8.sh",
+    "."
+  ],
+  "cwd": "C:\\t\\oq\\train",
+  "started_at": "2026-12-12T02:10:56+00:00",
+  "finished_at": "2026-12-12T02:12:21+00:00",
+  "duration_seconds": 83.65809309999895,
+  "timeout_seconds": 3600.0,
+  "root_pid": 31384,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 53320,
+      "name": "bash.exe",
+      "ppid": 31384
+    },
+    {
+      "pid": 54248,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 56024,
+      "name": "git.exe",
+      "ppid": 54248
+    },
+    {
+      "pid": 36304,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 50028,
+      "name": "python.exe",
+      "ppid": 56236
+    },
+    {
+      "pid": 56236,
+      "name": "python.exe",
+      "ppid": 36304
+    },
+    {
+      "pid": 56588,
+      "name": "git.exe",
+      "ppid": 50028
+    },
+    {
+      "pid": 56524,
+      "name": "git.exe",
+      "ppid": 50028
+    },
+    {
+      "pid": 43760,
+      "name": "python.exe",
+      "ppid": 50028
+    },
+    {
+      "pid": 54640,
+      "name": "python.exe",
+      "ppid": 43760
+    },
+    {
+      "pid": 46156,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 54496,
+      "name": "git.exe",
+      "ppid": 46156
+    },
+    {
+      "pid": 2408,
+      "name": "python.exe",
+      "ppid": 55648
+    },
+    {
+      "pid": 55648,
+      "name": "python.exe",
+      "ppid": 55952
+    },
+    {
+      "pid": 55952,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 12336,
+      "name": "git.exe",
+      "ppid": 2408
+    },
+    {
+      "pid": 13296,
+      "name": "python.exe",
+      "ppid": 2408
+    },
+    {
+      "pid": 55352,
+      "name": "python.exe",
+      "ppid": 13296
+    },
+    {
+      "pid": 21636,
+      "name": "git.exe",
+      "ppid": 45136
+    },
+    {
+      "pid": 45136,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 29800,
+      "name": "python.exe",
+      "ppid": 36288
+    },
+    {
+      "pid": 36288,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 51796,
+      "name": "python.exe",
+      "ppid": 29800
+    },
+    {
+      "pid": 52324,
+      "name": "git.exe",
+      "ppid": 51796
+    },
+    {
+      "pid": 17692,
+      "name": "python.exe",
+      "ppid": 56572
+    },
+    {
+      "pid": 56572,
+      "name": "python.exe",
+      "ppid": 51796
+    },
+    {
+      "pid": 48456,
+      "name": "python.exe",
+      "ppid": 56544
+    },
+    {
+      "pid": 49076,
+      "name": "python.exe",
+      "ppid": 48456
+    },
+    {
+      "pid": 56544,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 56180,
+      "name": "git.exe",
+      "ppid": 49076
+    },
+    {
+      "pid": 52764,
+      "name": "python.exe",
+      "ppid": 49076
+    },
+    {
+      "pid": 55192,
+      "name": "python.exe",
+      "ppid": 52764
+    },
+    {
+      "pid": 51324,
+      "name": "python.exe",
+      "ppid": 57304
+    },
+    {
+      "pid": 57304,
+      "name": "python.exe",
+      "ppid": 55192
+    },
+    {
+      "pid": 9640,
+      "name": "bash.exe",
+      "ppid": 53320
+    },
+    {
+      "pid": 46340,
+      "name": "ruff.exe",
+      "ppid": 47004
+    },
+    {
+      "pid": 47004,
+      "name": "python.exe",
+      "ppid": 51932
+    },
+    {
+      "pid": 51932,
+      "name": "python.exe",
+      "ppid": 9640
+    }
+  ],
+  "descendants_terminated": [
+    2408,
+    9640,
+    12336,
+    13296,
+    17692,
+    21636,
+    29800,
+    36288,
+    36304,
+    43760,
+    45136,
+    46156,
+    46340,
+    47004,
+    48456,
+    49076,
+    50028,
+    51324,
+    51796,
+    51932,
+    52324,
+    52764,
+    53320,
+    54248,
+    54496,
+    54640,
+    55192,
+    55352,
+    55648,
+    55952,
+    56024,
+    56180,
+    56236,
+    56524,
+    56544,
+    56572,
+    56588,
+    57304
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 9152,
+      "name": "python.exe"
+    },
+    {
+      "pid": 10868,
+      "name": "python.exe"
+    },
+    {
+      "pid": 34596,
+      "name": "python.exe"
+    },
+    {
+      "pid": 50440,
+      "name": "python.exe"
+    },
+    {
+      "pid": 51976,
+      "name": "python.exe"
+    },
+    {
+      "pid": 54564,
+      "name": "python.exe"
+    },
+    {
+      "pid": 54588,
+      "name": "python.exe"
+    },
+    {
+      "pid": 54708,
+      "name": "python.exe"
+    },
+    {
+      "pid": 54852,
+      "name": "python.exe"
+    },
+    {
+      "pid": 55892,
+      "name": "python.exe"
+    },
+    {
+      "pid": 56916,
+      "name": "python.exe"
+    },
+    {
+      "pid": 57332,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/OQ-00c-f8.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "OQ-00c-f8",
+    "token": "OQ-00c-f8:51976:1a53c0993c261560",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}

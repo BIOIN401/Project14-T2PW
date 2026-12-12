@@ -1,0 +1,52 @@
+### irinotecan (plain): reactions 8 -> 6, transports 6 -> 6; error=None
+-- REFERENCE steps (docs/output_quality/reference)
+  I1    reaction  in=['irinotecan'] out=['SN-38'] enz=['CES2', 'CES1', 'butyrylcholinesterase'] tr=[] place=['liver', 'intestine'] rev=None tier=None
+  I2    reaction  in=['SN-38'] out=['SN-38G'] enz=['UGT1A1', 'UGT1A9'] tr=[] place=['liver', 'intestine'] rev=None tier=None
+  I3    reaction  in=['irinotecan'] out=['APC'] enz=['CYP3A4', 'CYP3A5'] tr=[] place=['liver', 'intestine'] rev=None tier=None
+  I4    reaction  in=[] out=['M4', 'NPC'] enz=[] tr=[] place=None rev=None tier=None
+  I6    transport in=['irinotecan'] out=['irinotecan'] enz=[] tr=[] place=liver -> gut lumen rev=None tier=None
+  I7    transport in=['SN-38'] out=['SN-38'] enz=[] tr=[] place=liver -> gut lumen rev=None tier=None
+  I8    transport in=['SN-38G'] out=['SN-38G'] enz=[] tr=[] place=liver -> gut lumen rev=None tier=None
+  I9    reaction  in=['SN-38G'] out=['SN-38'] enz=['beta-glucuronidase'] tr=[] place=gut lumen rev=None tier=None
+-- BEFORE (8)
+  'CPT-11 activation to SN-38'                                 st=None                               in=['irinotecan (CPT-11)'] out=['SN-38'] enz=['Cocaine esterase', 'Liver carboxylesterase 1'] dir=None rev=None anchor=None flags=[]
+  'SN-38 glucuronidation'                                      st=None                               in=['SN-38'] out=['SN-38G'] enz=['UDP-glucuronosyltransferase 1-1', 'UDP-glucuronosyltransferase 1-9'] dir=None rev=None anchor=None flags=[]
+  'CYP3A4-mediated oxidation of irinotecan to APC'             st=None                               in=['irinotecan (CPT-11)'] out=['APC'] enz=['Cytochrome P450 3A4'] dir=None rev=None anchor=None flags=[]
+  'CYP3A5-mediated oxidation of irinotecan to APC'             st=None                               in=['irinotecan (CPT-11)'] out=['APC'] enz=['Cytochrome P450 3A5', 'Cytochrome P450 3A4'] dir=None rev=None anchor=None flags=[]
+  'SN-38G deconjugation by GUS'                                st='Gut lumen'                        in=['SN-38G'] out=['SN-38'] enz=['Beta-glucuronidase'] dir=None rev=None anchor=None flags=[]
+  'CPT-11 oxidation to M4'                                     st=None                               in=['irinotecan (CPT-11)'] out=['M4'] enz=['Cytochrome P450 3A4', 'Cytochrome P450 3A5'] dir=None rev=None anchor=None flags=[]
+  'CPT-11 oxidation to NPC'                                    st=None                               in=['irinotecan (CPT-11)'] out=['NPC'] enz=['Cytochrome P450 3A4', 'Cytochrome P450 3A5'] dir=None rev=None anchor=None flags=[]
+  'CES2-mediated conversion of irinotecan to SN-38'            st=None                               in=['irinotecan (CPT-11)'] out=['SN-38'] enz=['Cocaine esterase'] dir=None rev=None anchor=None flags=[]
+-- AFTER (6)
+  'CES2-mediated conversion of irinotecan to SN-38'            st=None                               in=['irinotecan (CPT-11)'] out=['SN-38'] enz=['Cocaine esterase', 'Liver carboxylesterase 1'] dir=None rev=None anchor=None flags=[]
+  'SN-38 glucuronidation'                                      st=None                               in=['SN-38'] out=['SN-38G'] enz=['UDP-glucuronosyltransferase 1-1', 'UDP-glucuronosyltransferase 1-9'] dir=None rev=None anchor=None flags=[]
+  'CYP3A4-mediated oxidation of irinotecan to APC'             st=None                               in=['irinotecan (CPT-11)'] out=['APC'] enz=['Cytochrome P450 3A5', 'Cytochrome P450 3A4'] dir=None rev=None anchor=None flags=[]
+  'SN-38G deconjugation by GUS'                                st='Gut lumen'                        in=['SN-38G'] out=['SN-38'] enz=['Beta-glucuronidase'] dir=None rev=None anchor=None flags=[]
+  'CPT-11 oxidation to M4'                                     st=None                               in=['irinotecan (CPT-11)'] out=['M4'] enz=['Cytochrome P450 3A4', 'Cytochrome P450 3A5'] dir=None rev=None anchor=None flags=[]
+  'CPT-11 oxidation to NPC'                                    st=None                               in=['irinotecan (CPT-11)'] out=['NPC'] enz=['Cytochrome P450 3A4', 'Cytochrome P450 3A5'] dir=None rev=None anchor=None flags=[]
+-- TRANSPORTS before
+  biliary excretion of irinotecan | irinotecan (CPT-11) | liver state -> Bile | []
+  biliary excretion of SN-38 | SN-38 | liver state -> Bile | []
+  biliary excretion of SN-38G | SN-38G | liver state -> Bile | []
+  Biliary excretion of CPT-11 | irinotecan (CPT-11) | liver state -> Gut lumen | []
+  Biliary excretion of SN-38 | SN-38 | liver state -> Gut lumen | []
+  Biliary excretion of SN-38G | SN-38G | liver state -> Gut lumen | []
+-- TRANSPORTS after
+  biliary excretion of irinotecan | irinotecan (CPT-11) | liver state -> Bile | []
+  biliary excretion of SN-38 | SN-38 | liver state -> Bile | []
+  biliary excretion of SN-38G | SN-38G | liver state -> Bile | []
+  Biliary excretion of CPT-11 | irinotecan (CPT-11) | liver state -> Gut lumen | []
+  Biliary excretion of SN-38 | SN-38 | liver state -> Gut lumen | []
+  Biliary excretion of SN-38G | SN-38G | liver state -> Gut lumen | []
+-- EVERY MERGED AND REMOVED ROW (row = index in the list before; the original row as it was)
+  [MERGED] item 2 R7 'CES2-mediated conversion of irinotecan to SN-38' (state None) -> 'CES2-mediated conversion of irinotecan to SN-38'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'CES2-mediated conversion of irinotecan to SN-38'
+      original: in=['irinotecan (CPT-11)'] out=['SN-38'] enz=['Cocaine esterase'] lock=rxn_lock_003
+      quote: 'Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2)'
+  [MERGED] item 2 R2 'CYP3A4-mediated oxidation of irinotecan to APC' (state None) -> 'CYP3A4-mediated oxidation of irinotecan to APC'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'CYP3A4-mediated oxidation of irinotecan to APC'
+      original: in=['irinotecan (CPT-11)'] out=['APC'] enz=['Cytochrome P450 3A4'] lock=rxn_lock_008
+      quote: 'CPT-11 undergoes CYP3A4/5-mediated oxidation to APC'
+  [ENZYMES alternatives] {"reaction": "CES2-mediated conversion of irinotecan to SN-38", "groups": [["Cocaine esterase", "Liver carboxylesterase 1"]]}
+  [ENZYMES alternatives] {"reaction": "CYP3A4-mediated oxidation of irinotecan to APC", "groups": [["Cytochrome P450 3A5", "Cytochrome P450 3A4"]]}
+-- idempotent: True; second run merged/removed: 0/0; non_idempotent_stages(list, on the anchored payload): []

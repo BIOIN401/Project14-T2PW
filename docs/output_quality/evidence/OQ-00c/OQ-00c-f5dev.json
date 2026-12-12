@@ -1,0 +1,149 @@
+{
+  "label": "OQ-00c-f5dev",
+  "command": [
+    "env",
+    "PYTHONPATH=C:/t/oq/OQ-00c/src",
+    "T2PW_OFFLINE_CURATOR=1",
+    "C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe",
+    "C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py",
+    "--label",
+    "OQ-00c-f5dev-inner",
+    "--timeout",
+    "800",
+    "--json",
+    "C:/t/vis-runs/logs/oq/OQ-00c-f5dev-inner.json",
+    "--",
+    "C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe",
+    "-u",
+    "C:/t/oq/OQ-00c/docs/pwml_recovery_sprint/evidence/pinned_pytest.py",
+    "--expect-tree",
+    "C:/t/oq/OQ-00c",
+    "--pin-verdict",
+    "C:/t/vis-runs/logs/oq/OQ-00c-f5dev.pin.json",
+    "-q",
+    "--basetemp=C:/t/bt/OQ-00c-f5dev",
+    "C:/t/oq/OQ-00c/tests/test_oq_00a_output_checks.py",
+    "C:/t/oq/OQ-00c/tests/test_oq_00c_output_checks.py"
+  ],
+  "cwd": "C:\\t\\oq\\int",
+  "started_at": "2026-12-11T17:30:59+00:00",
+  "finished_at": "2026-12-11T17:31:03+00:00",
+  "duration_seconds": 4.0072392000001855,
+  "timeout_seconds": 900.0,
+  "root_pid": 167476,
+  "isolation": "windows_job_object(KILL_ON_JOB_CLOSE)",
+  "process_group": null,
+  "exit_reason": "completed",
+  "exit_code": 0,
+  "returned_code": 0,
+  "descendants_observed": [
+    {
+      "pid": 157076,
+      "name": "python.exe",
+      "ppid": 168736
+    },
+    {
+      "pid": 168736,
+      "name": "python.exe",
+      "ppid": 167476
+    },
+    {
+      "pid": 140908,
+      "name": "git.exe",
+      "ppid": 157076
+    },
+    {
+      "pid": 169140,
+      "name": "git.exe",
+      "ppid": 157076
+    },
+    {
+      "pid": 170328,
+      "name": "python.exe",
+      "ppid": 157076
+    },
+    {
+      "pid": 170340,
+      "name": "python.exe",
+      "ppid": 170328
+    }
+  ],
+  "descendants_terminated": [
+    140908,
+    157076,
+    168736,
+    169140,
+    170328,
+    170340
+  ],
+  "graceful_attempted": false,
+  "forced": false,
+  "final_surviving_count": 0,
+  "survivors": [],
+  "preexisting_reported": [
+    {
+      "pid": 26696,
+      "name": "python.exe"
+    },
+    {
+      "pid": 27516,
+      "name": "python.exe"
+    },
+    {
+      "pid": 143904,
+      "name": "python.exe"
+    },
+    {
+      "pid": 147344,
+      "name": "python.exe"
+    },
+    {
+      "pid": 165616,
+      "name": "python.exe"
+    },
+    {
+      "pid": 169180,
+      "name": "python.exe"
+    },
+    {
+      "pid": 169216,
+      "name": "python.exe"
+    },
+    {
+      "pid": 169684,
+      "name": "python.exe"
+    }
+  ],
+  "cleanup_success": true,
+  "notes": [],
+  "json_report_path": "C:/t/vis-runs/logs/oq/OQ-00c-f5dev.json",
+  "json_report_written": true,
+  "json_report_error": "",
+  "schema_version": 1,
+  "wrapper_build": {
+    "digest": "sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0",
+    "digest_algorithm": "sha256",
+    "digest_scope": "raw_bytes_of_the_executing_module_file",
+    "path": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\docs\\pwml_recovery_sprint\\evidence\\bounded_run.py",
+    "size_bytes": 67831,
+    "digest_error": "",
+    "repo_root": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW",
+    "repo_head": "2ab0f09a24086f44aed56ac2b9c0354135afc8bb",
+    "repo_source": "git",
+    "wrapper_vs_head": "clean",
+    "repo_tracked_files_dirty": true,
+    "repo_error": ""
+  },
+  "heavy_lock": {
+    "requested": true,
+    "path": "C:\\t\\heavylock",
+    "holder": "OQ-00c-f5dev",
+    "token": "OQ-00c-f5dev:147344:a41af01906d3ce8d",
+    "holder_file": "C:\\t\\heavylock\\holder.json",
+    "acquired": true,
+    "released": true,
+    "acquire_error": "",
+    "release_refusal": "",
+    "holder_seen": ""
+  }
+}

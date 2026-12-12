@@ -1,0 +1,53 @@
+t2pw from C:\t/vis-runs/scratch/oq/OQ-71/base/src\t2pw
+PASS test_a_link_with_no_sign_or_not_onto_a_transporter_adds_no_regulated_by
+FAIL test_a_regulator_of_a_transporter_is_written_on_the_transporter_reference_with_sign_and_provenance | AssertionError 
+PASS test_a_transport_with_a_regulated_transporter_still_validates
+FAIL test_a_transporter_that_is_also_a_catalyst_gets_both_the_modifier_on_the_reaction_and_the_annotation_on_the_transport | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosteric activation] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosteric activator of] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosteric activator] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosteric activates] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosterically activates] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[Allosteric_Activation] | AssertionError 
+FAIL test_an_allosteric_activation_is_an_activation_in_the_vocabulary_and_in_the_drawing[allosteric-activator-of] | AssertionError 
+FAIL test_an_allosteric_activation_link_is_a_stimulator_modifier_in_the_sbml | AssertionError 
+FAIL test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosteric inhibition] | AssertionError 
+PASS test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosteric inhibitor of]
+FAIL test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosteric inhibitor] | AssertionError 
+FAIL test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosteric inhibits] | AssertionError 
+FAIL test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosterically inhibits] | AssertionError 
+PASS test_an_allosteric_inhibition_is_an_inhibition_in_the_vocabulary_and_in_the_drawing[allosteric_inhibitor_of]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[regulates]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[modulates]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[affects]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[allosteric regulation]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[allosterically regulates]
+PASS test_no_sign_is_read_into_regulates_modulates_affects[allosteric modulator of]
+FAIL test_the_interaction_annotation_says_where_the_regulator_of_a_transporter_was_written | AssertionError 
+TOTAL 25 FAILED 15
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : q71base
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I run_checks.py C:/t/vis-runs/scratch/oq/OQ-71/base
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-71
+root PID / process group: 57212 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 1.31 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  56080:python.exe
+descendants terminated  : 1  56080
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : logs/q71base.json
+json report written     : True
+pre-existing (reported, NEVER killed): 12
+================================================

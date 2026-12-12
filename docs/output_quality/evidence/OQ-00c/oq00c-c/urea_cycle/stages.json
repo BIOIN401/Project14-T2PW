@@ -1,0 +1,262 @@
+{
+ "anchoring": {
+  "already_anchored": 0,
+  "anchored_generic": 0,
+  "anchored_specific": 14,
+  "cache_files_after": 635,
+  "cache_files_before": 635,
+  "cache_folder": "C:/t/vis-runs/oqkit/rhea_cache",
+  "not_anchored": 11,
+  "not_anchored_reasons": {
+   "direction_not_evidenced": 4,
+   "no_fitting_record": 5,
+   "no_main_participant_on_a_side": 1,
+   "several_fitting_records": 1
+  },
+  "note": "",
+  "on": true,
+  "participants_added": 35,
+  "reactions": 25,
+  "rhea_answers": 25,
+  "today": "2026-12-01"
+ },
+ "applied": true,
+ "ctx_keys": [
+  "cache",
+  "offline",
+  "paper_text",
+  "today"
+ ],
+ "reason": "",
+ "reports": {
+  "reaction_anchoring": {
+   "already_anchored": 0,
+   "anchored_generic": 0,
+   "anchored_specific": 14,
+   "compounds_added": 6,
+   "compounds_reused": 29,
+   "details": [
+    {
+     "added": [
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "NAGS reaction",
+     "rhea_id": "RHEA:24292"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. stated output 'AMP' is not in the record, which has 'phosphate' of the same cofactor pair",
+     "outcome": "none",
+     "reaction": "CPS1 reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "added": [
+      "output: Pi",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "OTC reaction",
+     "rhea_id": "RHEA:19513"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'arginine' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "ASS1 reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. input 'arginine' is on the other side of the record",
+     "outcome": "none",
+     "reaction": "ASL reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "added": [
+      "input: Water"
+     ],
+     "outcome": "anchored",
+     "reaction": "ARG1 reaction",
+     "rhea_id": "RHEA:20569"
+    },
+    {
+     "added": [
+      "output: CoA",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "NAGS reaction",
+     "rhea_id": "RHEA:24292"
+    },
+    {
+     "added": [
+      "output: Adenosine diphosphate",
+      "output: Pi",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "CPS1 reaction",
+     "rhea_id": "RHEA:18029"
+    },
+    {
+     "added": [
+      "output: Pi",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "OTC reaction",
+     "rhea_id": "RHEA:19513"
+    },
+    {
+     "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'arginine' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "ASS1 and ASL reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "added": [
+      "input: Water"
+     ],
+     "outcome": "anchored",
+     "reaction": "ARG1 reaction",
+     "rhea_id": "RHEA:20569"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "CPS1 reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "OTC reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "ASS1 reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "ASL reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "added": [],
+     "outcome": "anchored",
+     "reaction": "ARG1 reaction",
+     "rhea_id": "RHEA:20569"
+    },
+    {
+     "added": [
+      "input: NADPH",
+      "input: O2",
+      "input: H+",
+      "output: citrulline",
+      "output: NADP+",
+      "output: Water"
+     ],
+     "outcome": "anchored",
+     "reaction": "iNOS reaction",
+     "rhea_id": "RHEA:19897"
+    },
+    {
+     "added": [
+      "input: H+",
+      "output: CO2"
+     ],
+     "outcome": "anchored",
+     "reaction": "ODC1 reaction",
+     "rhea_id": "RHEA:22964"
+    },
+    {
+     "added": [
+      "input: S-adenosyl 3-(methylsulfanyl)propylamine",
+      "output: S-methyl-5'-thioadenosine",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "spermidine synthase reaction",
+     "rhea_id": "RHEA:12721"
+    },
+    {
+     "added": [
+      "input: S-adenosyl 3-(methylsulfanyl)propylamine",
+      "output: S-methyl-5'-thioadenosine",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "spermine synthase reaction",
+     "rhea_id": "RHEA:19973"
+    },
+    {
+     "added": [
+      "input: Adenosine triphosphate",
+      "output: Adenosine diphosphate",
+      "output: Pi",
+      "output: H+"
+     ],
+     "outcome": "anchored",
+     "reaction": "glutamine synthetase reaction",
+     "rhea_id": "RHEA:16169"
+    },
+    {
+     "added": [
+      "input: NADPH",
+      "input: O2",
+      "input: H+",
+      "output: NADP+",
+      "output: Water"
+     ],
+     "outcome": "anchored",
+     "reaction": "iNOS reaction",
+     "rhea_id": "RHEA:19897"
+    },
+    {
+     "detail": "every stated participant on one side is a side molecule",
+     "outcome": "none",
+     "reaction": "soluble guanylate cyclase reaction",
+     "reason": "no_main_participant_on_a_side"
+    },
+    {
+     "detail": "2 Rhea records fit and none was chosen",
+     "multi_candidate": true,
+     "outcome": "none",
+     "reaction": "glutamate dehydrogenase 2 reaction",
+     "reason": "several_fitting_records"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'tetrahydrobiopterin' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "eNOS reaction (hepatocyte cytosol)",
+     "reason": "no_fitting_record"
+    }
+   ],
+   "id_conflicts": 1,
+   "model_calls": 0,
+   "model_skipped": 1,
+   "multi_candidate": 1,
+   "net": {
+    "cache_hits": 199,
+    "errors": 0,
+    "requests": 0,
+    "rhea_answers": 25,
+    "stopped": null,
+    "unanswered": 0
+   },
+   "not_anchored": {
+    "direction_not_evidenced": 4,
+    "no_fitting_record": 5,
+    "no_main_participant_on_a_side": 1,
+    "several_fitting_records": 1
+   },
+   "participants_added": 35,
+   "reactions": 25,
+   "unavailable": 0
+  }
+ }
+}
