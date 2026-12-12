@@ -135,9 +135,8 @@ def split_actors(raw: dict) -> Tuple[List[Tuple[str, str, Any]], List[Tuple[str,
 # ===================================================================================================================
 
 def _carried(row: dict) -> List[str]:
-    """Names the row's mapped database record confirms: its synonyms and short / common / gene names, the enrichment names. Not the row's
-    own name: that is what is being checked (a typo would confirm itself)."""
-    out = [row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
+    """Names the row's mapped database record confirms: its own name, its synonyms and short / common / gene names, the enrichment names."""
+    out = [row.get("name"), row.get("short_name"), row.get("common_name"), row.get("gene_name"), *_list(row.get("synonyms"))]
     enr = row.get("enrichment") if isinstance(row.get("enrichment"), dict) else {}
     comp = enr.get("compound") if isinstance(enr.get("compound"), dict) else {}
     out += [comp.get("primary_name"), *_list(comp.get("synonyms"))]
@@ -158,6 +157,15 @@ def one_protein(row: dict) -> str:
     return n if n and n.casefold() != "unknown" and st == 1 and not isinstance(st, bool) else ""
 
 
+def _primary_names(row: dict) -> List[str]:
+    """The names a row's mapped record gives the entity itself: the compound's primary name, UniProt's recommended name."""
+    enr = row.get("enrichment") if isinstance(row.get("enrichment"), dict) else {}
+    comp = enr.get("compound") if isinstance(enr.get("compound"), dict) else {}
+    uni = enr.get("protein", {}).get("uniprot") if isinstance(enr.get("protein"), dict) else None
+    out = [comp.get("primary_name"), uni.get("recommended_name") if isinstance(uni, dict) else None]
+    return [x for x in out if isinstance(x, str) and x.strip()]
+
+
 def _display_name(rows: List[dict]) -> Tuple[str, str]:
     """(display name, database name) of one entity (OQ-50 rule 2). The paper's own name is ``raw_name`` when the row has one, else the
     extraction name. When rows merged, a spelling the mapped records confirm as a name or synonym wins over one they do not (a typo). A
@@ -175,6 +183,11 @@ def _display_name(rows: List[dict]) -> Tuple[str, str]:
     if not cands:
         return db_name, db_name
     if len(cands) > 1:
+        # the name the mapped record itself calls the entity (its primary name) beats a row's own spelling: a typo in a row's name is not
+        # confirmed by that row (OQ-50 S7). Without such a name the rows' own names and synonyms decide, as before.
+        primary = {re.sub(r"\s+", " ", x).casefold() for r in rows for x in _primary_names(r)}
+        cands = [x for x in cands if x.casefold() in primary] + [x for x in cands if x.casefold() not in primary] if any(
+            x.casefold() in primary for x in cands) else cands
         confirmed = {re.sub(r"\s+", " ", x).casefold() for r in rows for x in _carried(r)}
         cands = [x for x in cands if x.casefold() in confirmed] + [x for x in cands if x.casefold() not in confirmed]
     return cands[0], db_name
