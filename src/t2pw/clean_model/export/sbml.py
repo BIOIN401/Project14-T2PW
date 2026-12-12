@@ -256,6 +256,7 @@ class _Exporter:
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}
         self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
         self.ix_rx: Dict[int, List[str]] = {}  # OQ-70: interaction index -> ids of the reactions it was written on as a modifier
+        self.ix_tx: Dict[int, List[str]] = {}  # OQ-71: interaction index -> ids of the transports whose transporter it regulates (annotation)
         self.ix_skipped: Dict[int, List[str]] = {}  # OQ-70b: interaction index -> ids of the reactions it was NOT written on because its target is only an inferred catalyst there
         self.regulators = self._regulators()
 
@@ -861,12 +862,31 @@ class _Exporter:
         return El("modifierSpeciesReference", {"species": sp["id"], "sboTerm": term},
                   [El("annotation", kids=[El("t2pw:info", kids=info + list(extra or []))])])
 
+    @staticmethod
+    def _mark_alternative(m: El, ref: Any, name: str, paras: List[str]) -> None:
+        """OQ-41: a catalyst the payload marks as an alternative enzyme of the step (``alternative_group`` of one enzyme class, or ``alternative``
+        for one no quote names, kept by the product owner's ruling) is written as the same modifier, named and annotated as an alternative, with
+        its basis and the provenance of the row. The drawing says "alternative" on the same line."""
+        x = ref.extras if isinstance(ref.extras, dict) else {}
+        if not (x.get("alternative") or x.get("alternative_group") is not None):
+            return
+        to = [str(t) for t in x.get("alternative_to") or []]
+        basis = str(x.get("alternative_basis") or "same enzyme class")
+        prov = ref.provenance.value if not ref.provenance.absent else None
+        m.attrs["name"] = "alternative enzyme: %s" % name
+        m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
+                                                                           "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
+        why = ("no quote of this step names it; it is listed because it is of the same enzyme class" if x.get("alternative")
+               else "it is of the same enzyme class" if basis == "same_ec_class" else "a quote says \"or\"")
+        paras.append("%s is an alternative enzyme of this step%s: %s (basis %s; provenance of the row: %s)." % (
+            name, " to " + ", ".join(to) if to else "", why, basis.replace("_", " "), prov or "not recorded"))
+
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "bidirectional", "both"):
+                if v in (True, "reversible", "<->", "<>", "<=>", "bidirectional", "both"):
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
@@ -1005,6 +1025,7 @@ class _Exporter:
                 cat_lbl[e.n] = _stronger(cat_lbl.get(e.n), ref.entity.prov.label)
                 cat_inf[e.n] = cat_inf.get(e.n, True) and _str(ref.provenance) == "inferred"  # the word the drawing marks (drawing_model._prov), not the lineage reading
             if m is not None:
+                self._mark_alternative(m, ref, e.name, paras)
                 mods.append(m)
                 rec["mods"].append((s, dflt))
         # OQ-70 item 4: a regulator of an enzyme is a modifier on each reaction the paper states the enzyme to catalyse (OQ-70b: not where it is only inferred)
@@ -1053,6 +1074,23 @@ class _Exporter:
                    El("listOfProducts", kids=parts["listOfProducts"]) if parts["listOfProducts"] else None,
                    El("listOfModifiers", kids=mods) if mods else None])
 
+    def _regulated_by(self, e: _Ent, ref: Any, tid: str) -> List[El]:
+        """OQ-71: the signed links whose target is this transporter, as `t2pw:regulatedBy` beside `t2pw:transporter` in the transporter
+        reference's annotation: regulator, sign, role word, provenance (the weaker of the link and the transporter's role in this transport,
+        as for a reaction modifier). An annotation only, never a modifier (see transport_el)."""
+        out = []
+        for j, ix, es, word in self.regulators.get(e.n, []):
+            link, role = self._row_prov(ix).label, ref.entity.prov.label
+            self.ix_tx.setdefault(j, [])
+            if tid not in self.ix_tx[j]:
+                self.ix_tx[j].append(tid)
+            out.append(El("t2pw:regulatedBy", {"interaction": "i_%d" % (j + 1), "regulator": es.name, "regulatorEntity": es.eid, "role": word,
+                                               "kind": _str(ix.kind), "sign": _str(ix.sign), "relationship": _str(ix.relationship),
+                                               "label": _weaker(link, role), "linkLabel": link, "targetRoleLabel": role,
+                                               "note": "the link's target is this transporter: written as an annotation, not as a modifier "
+                                                       "(the drawing draws the link entity to entity and the SBGN export has no arc on a transport)"}))
+        return out
+
     def transport_el(self, i: int, t: Any) -> Optional[El]:
         name = _str(t.name)
         cargo = self.entity(t.cargo.value) if isinstance(_val(t.cargo), str) else None
@@ -1081,13 +1119,13 @@ class _Exporter:
                 continue
             s = self.sp(e, self.pick(e, None))
             # OQ-70: never the catalyst term. The role is SBO:0000019 plus `t2pw:transporter` (see sbo.MODIFIER for why not SBO:0000284)
-            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")])
+            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")] + self._regulated_by(e, ref, tid))
             if m is not None:
                 mods.append(m)
                 tmods.append((s, "transporter"))
-        # No regulator is written on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
-        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays
-        # in t2pw:interactions and says so (interaction_el).
+        # No regulator is a MODIFIER on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
+        # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). OQ-71: the link
+        # is an annotation on the transporter's reference (`t2pw:regulatedBy`, see _regulated_by); it also stays in t2pw:interactions.
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         label = t.name.prov.label if not t.name.absent else "unknown"
@@ -1140,6 +1178,7 @@ class _Exporter:
                                         "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
                                         "provenance": self._row_prov(ix).label,
                                         "modifierOn": " ".join(rxs) if rxs else None, "annotationOnlyBecause": why,
+                                        "regulatesTransporterOn": " ".join(self.ix_tx[j]) if self.ix_tx.get(j) else None,
                                         "notOn": " ".join(skipped) if skipped else None, "notOnBecause": NOT_STATED_ON if skipped else None,
                                         "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
 

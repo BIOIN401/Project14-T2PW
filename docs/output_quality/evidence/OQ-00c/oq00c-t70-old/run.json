@@ -1,0 +1,50 @@
+{
+ "label": "oq00c-t70-old",
+ "runs": [
+  {
+   "error": "TypeError: unhashable type: 'list'",
+   "ok": false,
+   "slug": "biotin"
+  },
+  {
+   "error": "TypeError: unhashable type: 'list'",
+   "ok": false,
+   "slug": "irinotecan"
+  },
+  {
+   "error": "TypeError: unhashable type: 'list'",
+   "ok": false,
+   "slug": "urea_cycle"
+  },
+  {
+   "anchoring": {
+    "cache_files_after": 635,
+    "cache_files_before": 635,
+    "cache_folder": "C:/t/vis-runs/oqkit/rhea_cache",
+    "note": "anchoring off (OQ_RHEA_ANCHORING=0)",
+    "on": false,
+    "today": "2026-12-01"
+   },
+   "counts": {
+    "drawing_vs_sbml": {
+     "error": 57
+    },
+    "invariants:sbml_layout": {
+     "info": 1
+    },
+    "invariants:stoichiometry_not_stated": {
+     "warning": 1
+    },
+    "invariants:unbalanced_step": {
+     "info": 4
+    },
+    "model_vs_drawing": {
+     "warning": 7
+    }
+   },
+   "ok": true,
+   "slug": "artemisinin"
+  }
+ ],
+ "tree": "C:/t/vis-runs/scratch/oq/OQ-00c/t70x-old"
+}

@@ -1,0 +1,1350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t2pw:clean-model:1" level="3" version="2">
+  <model id="t2pw_pmc13246723" metaid="m_model" name="Development of an adult whole-body PBPK model of irinotecan and its metabolites for predicting UGT1A1/CYP3A-mediated drug-drug interactions." substanceUnits="mole" timeUnits="second" volumeUnits="litre" areaUnits="u_metre2" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Exported from the T2PW clean model. Values the paper did not state are omitted or marked unstated, never filled with defaults.</p>
+        <p>No initial amount or concentration is given: the paper states none.</p>
+        <p>Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.</p>
+        <p>12 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>
+        <p>Reaction direction: reversible="false" is the SBML-required placeholder unless t2pw:directionStated is true.</p>
+        <p>Direction stated for 0 of 12 reactions and transports; stoichiometry stated for 0 of 24 participant references. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible="false" and flagged t2pw:directionStated=false.</p>
+        <p>Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object.</p>
+        <p>No database attribution lines are recorded in the model.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#m_model">
+          <bqmodel:isDescribedBy>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/pubmed/42272844"/>
+              <rdf:li rdf:resource="https://identifiers.org/pmc/PMC13246723"/>
+              <rdf:li rdf:resource="https://identifiers.org/doi/10.3389/fphar.2026.1801897"/>
+            </rdf:Bag>
+          </bqmodel:isDescribedBy>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy/9606"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+      <t2pw:info>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-04" key="title">Development of an adult whole-body PBPK model of irinotecan and its metabolites for predicting UGT1A1/CYP3A-mediated drug-drug interactions.</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-04" key="pmid">42272844</t2pw:meta>
+        <t2pw:meta label="paper" source="final_payload_pathway: run input" matchType="paper" key="pmcid">PMC13246723</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-04" key="doi">10.3389/fphar.2026.1801897</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-04" key="authors">Chen B; Li L; Xu W; Xu H; Zhu X; He Q; Zhu X; Chi-Lui Ho P; Xiang X; Ji P</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-04" key="year">2026</t2pw:meta>
+        <t2pw:meta label="paper" key="organism">Homo sapiens</t2pw:meta>
+        <t2pw:meta label="db" key="taxonId">9606</t2pw:meta>
+        <t2pw:meta label="default" key="tool">t2pw</t2pw:meta>
+        <t2pw:statedCounts reactions="12" directionStated="0" speciesReferences="24" stoichiometryStated="0"/>
+        <t2pw:omissions count="13">
+          <t2pw:omission kind="protein" name="P-glycoprotein" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="BCRP" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="OATP1B1" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="OATP1B3" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="OATP2B1" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="MRP2" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="reaction" name="CES1-mediated conversion of irinotecan to SN-38" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="UGT1A9-mediated glucuronidation of SN-38 to SN-38G" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="CES1-mediated conversion of irinotecan to SN-38" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="CYP3A4-mediated oxidation of irinotecan to APC" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="CPT-11 oxidation to APC" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="CES2-mediated conversion of irinotecan to SN-38" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="reaction" name="CYP3A4-mediated oxidation of irinotecan to APC" reason="duplicate_locked_reaction" source="payload.quarantined_locked_reactions"/>
+        </t2pw:omissions>
+        <t2pw:interactions count="8" note="SBML core has no interaction object; these are not reactions">
+          <t2pw:interaction target="e_20" sourceName="ketoconazole" targetName="Cytochrome P450 3A4" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "ketoconazole, a potent CYP3A inhibitor"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_21" sourceName="ketoconazole" targetName="Cytochrome P450 3A5" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "ketoconazole, a potent CYP3A inhibitor"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_23" sourceName="sorafenib" targetName="UDP-glucuronosyltransferase 1-1" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "Sorafenib primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_20" sourceName="sorafenib" targetName="Cytochrome P450 3A4" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "Sorafenib primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_21" sourceName="sorafenib" targetName="Cytochrome P450 3A5" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "Sorafenib primarily inhibits UGT1A1 (with ancillary CYP3A inhibition)"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_23" sourceName="lopinavir" targetName="UDP-glucuronosyltransferase 1-1" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_20" sourceName="ritonavir" targetName="Cytochrome P450 3A4" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"</t2pw:note>
+          </t2pw:interaction>
+          <t2pw:interaction target="e_21" sourceName="ritonavir" targetName="Cytochrome P450 3A5" kind="inhibition" sign="negative" sbo="SBO:0000169" relationship="inhibition" label="inferred">
+            <t2pw:note>Relationship as written: inhibition. Evidence: "lopinavir/ritonavir combination concurrently inhibits both UGT1A1 (via lopinavir) and CYP3A (via ritonavir)"</t2pw:note>
+          </t2pw:interaction>
+        </t2pw:interactions>
+        <t2pw:unusedEntities count="12" note="entities no reaction or transport uses as a species; not declared as SBML species">
+          <t2pw:entity name="ketoconazole" kind="compound" entityId="e_3" hasSpecies="false" unusedIn="cell">
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:47518"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0012242"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="47576"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="65277-42-1"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB01026"/>
+          </t2pw:entity>
+          <t2pw:entity name="lopinavir" kind="compound" entityId="e_4" hasSpecies="false" unusedIn="cell">
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:31781"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C12871"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0015539"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="92727"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="192725-17-0"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB01601"/>
+          </t2pw:entity>
+          <t2pw:entity name="ritonavir" kind="compound" entityId="e_7" hasSpecies="false" unusedIn="cell">
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:45409"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C07240"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014646"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="392622"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="155213-67-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00503"/>
+          </t2pw:entity>
+          <t2pw:entity name="SN-38" kind="compound" entityId="e_8" hasSpecies="true" unusedIn="blood">
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:161315"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11173"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060510"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="104842"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="86639-52-3"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB05482"/>
+          </t2pw:entity>
+          <t2pw:entity name="sorafenib" kind="compound" entityId="e_10" hasSpecies="false" unusedIn="cell">
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:50924"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014542"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="216239"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="284461-73-0"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00398"/>
+          </t2pw:entity>
+          <t2pw:entity name="CES1" kind="protein" entityId="e_11" hasSpecies="false" unusedIn="liver; intestine">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P23141"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.1"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.56"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.13"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="CES2" kind="protein" entityId="e_12" hasSpecies="false" unusedIn="liver; intestine">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="O00748"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.84"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.1"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.1.1.56"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="CYP3A4" kind="protein" entityId="e_13" hasSpecies="false" unusedIn="liver">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P08684"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.14.1"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.14.55"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.14.73"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.14.56"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="CYP3A5" kind="protein" entityId="e_14" hasSpecies="false" unusedIn="liver">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P20815"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.14.1"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="UGT1A1" kind="protein" entityId="e_15" hasSpecies="false" unusedIn="liver; intestine">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P22309"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.4.1.17"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="UGT1A9" kind="protein" entityId="e_16" hasSpecies="false" unusedIn="liver; intestine">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="O60656"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.4.1.17"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+          <t2pw:entity name="β-glucuronidase (GUS)" kind="protein" entityId="e_17" hasSpecies="false" unusedIn="gut lumen">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P08236"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="3.2.1.31"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="9606"/>
+          </t2pw:entity>
+        </t2pw:unusedEntities>
+      </t2pw:info>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="u_metre2" name="square metre">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="c_bile" metaid="m_c_bile" name="bile" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: bile.</p>
+            <p>Context stated for this location: Homo sapiens, tissue bile.</p>
+            <p>Place: bile.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_blood" metaid="m_c_blood" name="blood" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: blood.</p>
+            <p>Context stated for this location: Homo sapiens, tissue blood.</p>
+            <p>Place: blood.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_cell" metaid="m_c_cell" name="cell" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: cell.</p>
+            <p>Context stated for this location: Homo sapiens.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_gut_lumen" metaid="m_c_gut_lumen" name="gut lumen" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: gut lumen.</p>
+            <p>Context stated for this location: Homo sapiens, tissue gut lumen.</p>
+            <p>Place: gut lumen.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_intestine" metaid="m_c_intestine" name="intestine" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: intestine.</p>
+            <p>Context stated for this location: Homo sapiens, tissue intestine.</p>
+            <p>Place: intestine.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_liver" metaid="m_c_liver" name="liver" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: liver.</p>
+            <p>Context stated for this location: Homo sapiens, tissue liver.</p>
+            <p>Place: liver.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_unspecified_location" metaid="m_c_unspecified_location" name="unspecified location" constant="true" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>The paper did not state a location for the entities placed here.</p>
+          </body>
+        </notes>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="s_1_blood" metaid="m_s_1_blood" name="APC" compartment="c_blood" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: APC (provenance of the name: paper).</p>
+            <p>Synonyms: APC, Aminopropylcadaverine.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_1_blood">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:64860"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16565"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0012189"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/65523"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/56-19-9"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:64860"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16565"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0012189"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="65523"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="56-19-9"/>
+            <t2pw:entity entityId="e_1" kind="compound" label="paper"/>
+            <t2pw:synonym>APC</t2pw:synonym>
+            <t2pw:synonym>Aminopropylcadaverine</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_bile" metaid="m_s_2_bile" name="irinotecan (CPT-11)" compartment="c_bile" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: irinotecan (CPT-11) (provenance of the name: paper).</p>
+            <p>Synonyms: irinotecan (CPT-11), Irinotecan.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_bile">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:105985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0014900"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/60838"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/97682-44-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00762"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:105985"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16641"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014900"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="60838"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="97682-44-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00762"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>irinotecan (CPT-11)</t2pw:synonym>
+            <t2pw:synonym>Irinotecan</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_blood" metaid="m_s_2_blood" name="irinotecan (CPT-11)" compartment="c_blood" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: irinotecan (CPT-11) (provenance of the name: paper).</p>
+            <p>Placed in blood and bile in the data; a step with no location of its own uses the place of the other participants of this step: blood.</p>
+            <p>Synonyms: irinotecan (CPT-11), Irinotecan.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_blood">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:105985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0014900"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/60838"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/97682-44-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00762"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:105985"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16641"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014900"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="60838"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="97682-44-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00762"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>irinotecan (CPT-11)</t2pw:synonym>
+            <t2pw:synonym>Irinotecan</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_gut_lumen" metaid="m_s_2_gut_lumen" name="irinotecan (CPT-11)" compartment="c_gut_lumen" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: irinotecan (CPT-11) (provenance of the name: paper).</p>
+            <p>Synonyms: irinotecan (CPT-11), Irinotecan.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_gut_lumen">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:105985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0014900"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/60838"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/97682-44-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00762"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:105985"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16641"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014900"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="60838"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="97682-44-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00762"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>irinotecan (CPT-11)</t2pw:synonym>
+            <t2pw:synonym>Irinotecan</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_liver" metaid="m_s_2_liver" name="irinotecan (CPT-11)" compartment="c_liver" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: irinotecan (CPT-11) (provenance of the name: paper).</p>
+            <p>Synonyms: irinotecan (CPT-11), Irinotecan.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_liver">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:105985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0014900"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/60838"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/97682-44-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00762"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:105985"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16641"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014900"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="60838"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="97682-44-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00762"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>irinotecan (CPT-11)</t2pw:synonym>
+            <t2pw:synonym>Irinotecan</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_unspecified_location" metaid="m_s_2_unspecified_location" name="irinotecan (CPT-11)" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: irinotecan (CPT-11) (provenance of the name: paper).</p>
+            <p>Placed in blood and bile in the data and nothing in the data decides which one this step uses; it sits in the unspecified-location compartment.</p>
+            <p>Synonyms: irinotecan (CPT-11), Irinotecan.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_unspecified_location">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:105985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0014900"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/60838"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/97682-44-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00762"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:105985"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16641"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0014900"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="60838"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="97682-44-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00762"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>irinotecan (CPT-11)</t2pw:synonym>
+            <t2pw:synonym>Irinotecan</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_5_cell" metaid="m_s_5_cell" name="M4" compartment="c_cell" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: M4 (provenance of the name: paper).</p>
+            <p>Synonyms: M4.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_5_cell">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/73157197"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="PathBankDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="73157197"/>
+            <t2pw:entity entityId="e_5" kind="compound" label="paper"/>
+            <t2pw:synonym>M4</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_6_cell" metaid="m_s_6_cell" name="NPC" compartment="c_cell" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: NPC (provenance of the name: paper).</p>
+            <p>Synonyms: NPC.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_6_cell">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:80552"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C16543"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0060499"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/11756356"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="ChEBI/KEGG/HMDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:80552"/>
+            <t2pw:id label="db" source="ChEBI/KEGG/HMDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C16543"/>
+            <t2pw:id label="db" source="ChEBI/KEGG/HMDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060499"/>
+            <t2pw:id label="db" source="ChEBI/KEGG/HMDB" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="11756356"/>
+            <t2pw:entity entityId="e_6" kind="compound" label="paper"/>
+            <t2pw:synonym>NPC</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_8_bile" metaid="m_s_8_bile" name="SN-38" compartment="c_bile" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38 (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_8_bile">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:161315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11173"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0060510"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/104842"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/86639-52-3"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB05482"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:161315"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11173"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060510"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="104842"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="86639-52-3"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB05482"/>
+            <t2pw:entity entityId="e_8" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_8_gut_lumen" metaid="m_s_8_gut_lumen" name="SN-38" compartment="c_gut_lumen" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38 (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_8_gut_lumen">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:161315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11173"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0060510"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/104842"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/86639-52-3"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB05482"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:161315"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11173"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060510"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="104842"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="86639-52-3"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB05482"/>
+            <t2pw:entity entityId="e_8" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_8_liver" metaid="m_s_8_liver" name="SN-38" compartment="c_liver" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38 (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_8_liver">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:161315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11173"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0060510"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/104842"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/86639-52-3"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB05482"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:161315"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11173"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060510"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="104842"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="86639-52-3"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB05482"/>
+            <t2pw:entity entityId="e_8" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_8_unspecified_location" metaid="m_s_8_unspecified_location" name="SN-38" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38 (provenance of the name: paper).</p>
+            <p>Placed in blood and bile and gut lumen in the data and nothing in the data decides which one this step uses; it sits in the unspecified-location compartment.</p>
+            <p>Synonyms: SN-38.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_8_unspecified_location">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:161315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11173"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0060510"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/104842"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/86639-52-3"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB05482"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:161315"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11173"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0060510"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="104842"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="86639-52-3"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB05482"/>
+            <t2pw:entity entityId="e_8" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_9_bile" metaid="m_s_9_bile" name="SN-38G" compartment="c_bile" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38G (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38G, SN38 glucuronide.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_9_bile">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:8990"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11376"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0061360"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/443154"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:8990"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11376"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0061360"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="443154"/>
+            <t2pw:entity entityId="e_9" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38G</t2pw:synonym>
+            <t2pw:synonym>SN38 glucuronide</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_9_gut_lumen" metaid="m_s_9_gut_lumen" name="SN-38G" compartment="c_gut_lumen" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38G (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38G, SN38 glucuronide.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_9_gut_lumen">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:8990"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11376"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0061360"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/443154"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:8990"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11376"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0061360"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="443154"/>
+            <t2pw:entity entityId="e_9" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38G</t2pw:synonym>
+            <t2pw:synonym>SN38 glucuronide</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_9_liver" metaid="m_s_9_liver" name="SN-38G" compartment="c_liver" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38G (provenance of the name: paper).</p>
+            <p>Synonyms: SN-38G, SN38 glucuronide.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_9_liver">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:8990"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11376"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0061360"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/443154"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:8990"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11376"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0061360"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="443154"/>
+            <t2pw:entity entityId="e_9" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38G</t2pw:synonym>
+            <t2pw:synonym>SN38 glucuronide</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_9_unspecified_location" metaid="m_s_9_unspecified_location" name="SN-38G" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: SN-38G (provenance of the name: paper).</p>
+            <p>Placed in bile and gut lumen in the data and nothing in the data decides which one this step uses; it sits in the unspecified-location compartment.</p>
+            <p>Synonyms: SN-38G, SN38 glucuronide.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_9_unspecified_location">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:8990"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C11376"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0061360"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/443154"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:8990"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C11376"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0061360"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="443154"/>
+            <t2pw:entity entityId="e_9" kind="compound" label="paper"/>
+            <t2pw:synonym>SN-38G</t2pw:synonym>
+            <t2pw:synonym>SN38 glucuronide</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_18_gut_lumen" metaid="m_s_18_gut_lumen" name="Beta-glucuronidase" compartment="c_gut_lumen" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: Beta-glucuronidase (provenance of the name: inferred).</p>
+            <p>Members: β-glucuronidase (GUS).</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_18_gut_lumen">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P08236"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_18" kind="complex" label="inferred"/>
+            <t2pw:member name="β-glucuronidase (GUS)"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_19_unspecified_location" metaid="m_s_19_unspecified_location" name="Cocaine esterase" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: Cocaine esterase (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: CES2.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_19_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/O00748"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_19" kind="complex" label="inferred"/>
+            <t2pw:member name="CES2"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_20_unspecified_location" metaid="m_s_20_unspecified_location" name="Cytochrome P450 3A4" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: Cytochrome P450 3A4 (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: CYP3A4.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_20_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P08684"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_20" kind="complex" label="inferred"/>
+            <t2pw:member name="CYP3A4"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_21_unspecified_location" metaid="m_s_21_unspecified_location" name="Cytochrome P450 3A5" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: Cytochrome P450 3A5 (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: CYP3A5.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_21_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P20815"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_21" kind="complex" label="inferred"/>
+            <t2pw:member name="CYP3A5"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_22_unspecified_location" metaid="m_s_22_unspecified_location" name="Liver carboxylesterase 1" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: Liver carboxylesterase 1 (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: CES1.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_22_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P23141"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_22" kind="complex" label="inferred"/>
+            <t2pw:member name="CES1"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_23_unspecified_location" metaid="m_s_23_unspecified_location" name="UDP-glucuronosyltransferase 1-1" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: UDP-glucuronosyltransferase 1-1 (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: UGT1A1.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_23_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P22309"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_23" kind="complex" label="inferred"/>
+            <t2pw:member name="UGT1A1"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_24_unspecified_location" metaid="m_s_24_unspecified_location" name="UDP-glucuronosyltransferase 1-9" compartment="c_unspecified_location" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000253">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>complex: UDP-glucuronosyltransferase 1-9 (provenance of the name: inferred).</p>
+            <p>Location not stated for this species; it sits in the unspecified-location compartment.</p>
+            <p>Members: UGT1A9.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_24_unspecified_location">
+              <bqbiol:hasPart>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/O60656"/>
+                </rdf:Bag>
+              </bqbiol:hasPart>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:entity entityId="e_24" kind="complex" label="inferred"/>
+            <t2pw:member name="UGT1A9"/>
+          </t2pw:info>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction id="r_1" metaid="m_r_1" name="CES2-mediated conversion of irinotecan to SN-38" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2), with a minor contribution from CES1."</p>
+            <p>Location of this reaction not stated.</p>
+            <p>Evidence for Cocaine esterase: "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2)"</p>
+            <p>Cocaine esterase is an alternative enzyme of this step to Liver carboxylesterase 1: it is of the same enzyme class (basis same ec class; provenance of the row: extracted).</p>
+            <p>Evidence for Liver carboxylesterase 1: "with a minor contribution from CES1"</p>
+            <p>Liver carboxylesterase 1 is an alternative enzyme of this step to Cocaine esterase: it is of the same enzyme class (basis same ec class; provenance of the row: extracted).</p>
+            <p>Evidence for Cocaine esterase: "Conversion to SN-38 is mediated primarily by carboxylesterase-2 (CES2)"</p>
+            <p>Evidence for Liver carboxylesterase 1: "with a minor contribution from CES1"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:compartmentSource source="unresolved">no compartment stated and none could be estimated (no linked reaction has a stated compartment; model step deferred); left where the PWML puts it, 'liver state' (the referenced placeholder, or the first listed state), because no estimate was available (D-W24 2, L7)</t2pw:compartmentSource>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">0</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_8_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_19_unspecified_location" sboTerm="SBO:0000013" name="alternative enzyme: Cocaine esterase">
+            <annotation>
+              <t2pw:alternativeEnzyme basis="same_ec_class" to="Liver carboxylesterase 1" group="0" provenance="extracted" confidence="1.0"/>
+            </annotation>
+          </modifierSpeciesReference>
+          <modifierSpeciesReference species="s_22_unspecified_location" sboTerm="SBO:0000013" name="alternative enzyme: Liver carboxylesterase 1">
+            <annotation>
+              <t2pw:alternativeEnzyme basis="same_ec_class" to="Cocaine esterase" group="0" provenance="extracted" confidence="1.0"/>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_2" metaid="m_r_2" name="SN-38 glucuronidation" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "SN-38 is eliminated mainly through UGT1A1-catalyzed glucuronidation to SN-38G"</p>
+            <p>Location of this reaction not stated.</p>
+            <p>Evidence for UDP-glucuronosyltransferase 1-9: "UGT1A1-and UGT1A9-mediated glucuronidation, forming SN-38G"</p>
+            <p>Evidence for UDP-glucuronosyltransferase 1-9: "UGT1A1-and UGT1A9-mediated glucuronidation, forming SN-38G"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:compartmentSource source="unresolved">no compartment stated and none could be estimated (no linked reaction has a stated compartment; model step deferred); left where the PWML puts it, 'liver state' (the referenced placeholder, or the first listed state), because no estimate was available (D-W24 2, L7)</t2pw:compartmentSource>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">1</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_8_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_9_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_23_unspecified_location" sboTerm="SBO:0000013"/>
+          <modifierSpeciesReference species="s_24_unspecified_location" sboTerm="SBO:0000013"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_3" metaid="m_r_3" name="CYP3A4-mediated oxidation of irinotecan to APC" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "CPT-11 undergoes CYP3A4/5-mediated oxidation to APC"</p>
+            <p>Location of this reaction not stated.</p>
+            <p>Cytochrome P450 3A5 is an alternative enzyme of this step to Cytochrome P450 3A4: it is of the same enzyme class (basis same ec class; provenance of the row: extracted).</p>
+            <p>Cytochrome P450 3A4 is an alternative enzyme of this step to Cytochrome P450 3A5: it is of the same enzyme class (basis same ec class; provenance of the row: extracted).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:compartmentSource source="unresolved">no compartment stated and none could be estimated (no linked reaction has a stated compartment; model step deferred); left where the PWML puts it, 'liver state' (the referenced placeholder, or the first listed state), because no estimate was available (D-W24 2, L7)</t2pw:compartmentSource>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">2</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_blood" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_1_blood" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_21_unspecified_location" sboTerm="SBO:0000013" name="alternative enzyme: Cytochrome P450 3A5">
+            <annotation>
+              <t2pw:alternativeEnzyme basis="same_ec_class" to="Cytochrome P450 3A4" group="0" provenance="extracted" confidence="1.0"/>
+            </annotation>
+          </modifierSpeciesReference>
+          <modifierSpeciesReference species="s_20_unspecified_location" sboTerm="SBO:0000013" name="alternative enzyme: Cytochrome P450 3A4">
+            <annotation>
+              <t2pw:alternativeEnzyme basis="same_ec_class" to="Cytochrome P450 3A5" group="0" provenance="extracted" confidence="1.0"/>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_4" metaid="m_r_4" name="SN-38G deconjugation by GUS" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "microbial β-glucuronidase (GUS) can regenerate SN-38 from SN-38G"</p>
+            <p>Location (from the paper's biological state Gut lumen): gut lumen.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">5</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_9_gut_lumen" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_8_gut_lumen" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_18_gut_lumen" sboTerm="SBO:0000013"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_5" metaid="m_r_5" name="CPT-11 oxidation to M4" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "This oxidative route yields additional minor metabolites, including M4 and NPC."</p>
+            <p>Location of this reaction not stated.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:compartmentSource source="unresolved">no compartment stated and none could be estimated (no linked reaction has a stated compartment; model step deferred); left where the PWML puts it, 'liver state' (the referenced placeholder, or the first listed state), because no estimate was available (D-W24 2, L7)</t2pw:compartmentSource>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">3</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_5_cell" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_20_unspecified_location" sboTerm="SBO:0000013"/>
+          <modifierSpeciesReference species="s_21_unspecified_location" sboTerm="SBO:0000013"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_6" metaid="m_r_6" name="CPT-11 oxidation to NPC" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "This oxidative route yields additional minor metabolites, including M4 and NPC."</p>
+            <p>Location of this reaction not stated.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:compartmentSource source="unresolved">no compartment stated and none could be estimated (no linked reaction has a stated compartment; model step deferred); left where the PWML puts it, 'liver state' (the referenced placeholder, or the first listed state), because no estimate was available (D-W24 2, L7)</t2pw:compartmentSource>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">4</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_unspecified_location" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_6_cell" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_20_unspecified_location" sboTerm="SBO:0000013"/>
+          <modifierSpeciesReference species="s_21_unspecified_location" sboTerm="SBO:0000013"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="t_1" metaid="m_t_1" name="biliary excretion of irinotecan" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of irinotecan"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_2_bile" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+      <reaction id="t_2" metaid="m_t_2" name="biliary excretion of SN-38" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of SN-38"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_8_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_8_bile" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+      <reaction id="t_3" metaid="m_t_3" name="biliary excretion of SN-38G" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of SN-38G"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_9_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_9_bile" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+      <reaction id="t_4" metaid="m_t_4" name="Biliary excretion of CPT-11" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances."</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_2_gut_lumen" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+      <reaction id="t_5" metaid="m_t_5" name="Biliary excretion of SN-38" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances."</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_8_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_8_gut_lumen" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+      <reaction id="t_6" metaid="m_t_6" name="Biliary excretion of SN-38G" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Biliary excretion of irinotecan, SN-38, and SN-38G was incorporated using literature-based intrinsic clearances."</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_9_liver" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_9_gut_lumen" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

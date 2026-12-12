@@ -1,0 +1,50 @@
+### artemisinin (anchored): reactions 12 -> 10, transports 0 -> 0; error=None
+-- REFERENCE steps (docs/output_quality/reference)
+  T1    reaction  in=['isopentenyl pyrophosphate'] out=['2-methylallyl pyrophosphate'] enz=['IDI1'] tr=[] place=None rev=None tier=None
+  T2    reaction  in=['isopentenyl pyrophosphate', '2-methylallyl pyrophosphate'] out=['farnesyl diphosphate'] enz=['FPS'] tr=[] place=None rev=None tier=None
+  T4    reaction  in=['farnesyl diphosphate'] out=['amorpha-4,11-diene'] enz=['ADS'] tr=[] place=None rev=None tier=None
+  T5    reaction  in=['amorpha-4,11-diene'] out=['artemisinol'] enz=['CYP71AV1', 'CYB5', 'CPR'] tr=[] place=None rev=None tier=None
+  T6    reaction  in=['artemisinol'] out=['artemisinic aldehyde'] enz=['ADH1', 'CYP71AV1'] tr=[] place=None rev=None tier=None
+  T7    reaction  in=['artemisinic aldehyde'] out=['artemisinic acid'] enz=['ALDH1', 'CYP71AV1'] tr=[] place=None rev=None tier=None
+  T8    reaction  in=['artemisinic aldehyde'] out=['dihydroartemisinic aldehyde'] enz=['DBR2'] tr=[] place=cytoplasm rev=None tier=None
+  T9    reaction  in=['dihydroartemisinic aldehyde'] out=['dihydroartemisinic acid'] enz=['ALDH1'] tr=[] place=None rev=None tier=None
+  T10   reaction  in=['artemisinic acid'] out=['dihydroartemisinic acid'] enz=['AaDHAADH'] tr=[] place=['cytoplasm', 'nucleus'] rev=True tier=None
+  T11   reaction  in=['dihydroartemisinic acid'] out=['artemisinin'] enz=[] tr=[] place=None rev=None tier=None
+-- BEFORE (12)
+  'AaDHAADH(P26L)-catalyzed conversion of AA to DHAA'          st=None                               in=['artemisinic acid'] out=['dihydroartemisinic acid'] enz=['AaDHAADH(P26L)', 'AaDHAADH'] dir=None rev=None anchor=None flags=[]
+  'AaDHAADH-catalyzed conversion of DHAA to AA'                st=None                               in=['dihydroartemisinic acid'] out=['artemisinic acid'] enz=['AaDHAADH'] dir=None rev=None anchor=None flags=[]
+  'ADS-catalyzed conversion of FPP to AD'                      st=None                               in=['farnesyl diphosphate'] out=['amorpha-4,11-diene'] enz=['ADS complex'] dir=None rev=None anchor=None flags=[]
+  'CYP71AV1-catalyzed oxidation of AD to AOH'                  st=None                               in=['amorpha-4,11-diene'] out=['artemisinol'] enz=['CYP71AV1 complex'] dir=None rev=None anchor=None flags=[]
+  'AO oxidation to AA'                                         st=None                               in=['artemisinic aldehyde'] out=['artemisinic acid'] enz=['CYP71AV1 complex', 'ALDH1 complex'] dir=None rev=None anchor=None flags=[]
+  'DBR2-catalyzed reduction of AO to DHAO'                     st=None                               in=['artemisinic aldehyde'] out=['dihydroartemisinic aldehyde'] enz=['DBR2 complex'] dir=None rev=None anchor=None flags=[]
+  'ALDH1-catalyzed oxidation of DHAO to DHAA'                  st=None                               in=['dihydroartemisinic aldehyde'] out=['dihydroartemisinic acid'] enz=['ALDH1 complex', 'AaDHAADH'] dir=None rev=None anchor=None flags=[]
+  'ADH1-catalyzed oxidation of AOH to AO'                      st=None                               in=['artemisinol'] out=['artemisinic aldehyde'] enz=['ADH1 complex', 'CYP71AV1 complex'] dir=None rev=None anchor=None flags=[]
+  'spontaneous oxidation of DHAA to ART'                       st=None                               in=['dihydroartemisinic acid'] out=['artemisinin'] enz=[] dir=None rev=None anchor=None flags=[]
+  'FPP synthase reaction'                                      st=None                               in=['isopentenyl pyrophosphate', 'dimethylallyl pyrophosphate'] out=['farnesyl diphosphate'] enz=['FPS complex'] dir=None rev=None anchor=None flags=[]
+  'CYP71AV1 reaction'                                          st=None                               in=['amorpha-4,11-diene'] out=['artemisinic aldehyde'] enz=['CYP71AV1 complex'] dir=None rev=None anchor=None flags=[]
+  'ADH1 reaction'                                              st=None                               in=['artemisinic aldehyde'] out=['artemisinic alcohol'] enz=['ADH1 complex'] dir=None rev=None anchor=None flags=[]
+-- AFTER (10)
+  'AaDHAADH(P26L)-catalyzed conversion of AA to DHAA'          st=None                               in=['artemisinic acid'] out=['dihydroartemisinic acid'] enz=['AaDHAADH(P26L)', 'AaDHAADH'] dir=<> rev=True anchor=None flags=[]
+  'ADS-catalyzed conversion of FPP to AD'                      st=None                               in=['farnesyl diphosphate'] out=['amorpha-4,11-diene', 'diphosphate'] enz=['ADS complex'] dir=None rev=None anchor=RHEA:18325 flags=[]
+  'CYP71AV1-catalyzed oxidation of AD to AOH'                  st=None                               in=['amorpha-4,11-diene'] out=['artemisinol'] enz=['CYP71AV1 complex'] dir=None rev=None anchor=None flags=[]
+  'AO oxidation to AA'                                         st=None                               in=['artemisinic aldehyde'] out=['artemisinic acid'] enz=['CYP71AV1 complex', 'ALDH1 complex'] dir=None rev=None anchor=None flags=[]
+  'DBR2-catalyzed reduction of AO to DHAO'                     st=None                               in=['artemisinic aldehyde', 'NADPH', 'H+'] out=['dihydroartemisinic aldehyde', 'NADP+'] enz=['DBR2 complex'] dir=None rev=None anchor=RHEA:32883 flags=[]
+  'ALDH1-catalyzed oxidation of DHAO to DHAA'                  st=None                               in=['dihydroartemisinic aldehyde'] out=['dihydroartemisinic acid'] enz=['ALDH1 complex', 'AaDHAADH'] dir=None rev=None anchor=None flags=[]
+  'ADH1-catalyzed oxidation of AOH to AO'                      st=None                               in=['artemisinol'] out=['artemisinic aldehyde'] enz=['ADH1 complex', 'CYP71AV1 complex'] dir=None rev=None anchor=None flags=[]
+  'spontaneous oxidation of DHAA to ART'                       st=None                               in=['dihydroartemisinic acid'] out=['artemisinin'] enz=[] dir=None rev=None anchor=None flags=[]
+  'FPP synthase reaction'                                      st=None                               in=['isopentenyl pyrophosphate', 'dimethylallyl pyrophosphate'] out=['farnesyl diphosphate'] enz=['FPS complex'] dir=None rev=None anchor=None flags=[]
+  'ADH1 reaction'                                              st=None                               in=['artemisinic aldehyde'] out=['artemisinic alcohol'] enz=['ADH1 complex'] dir=None rev=None anchor=None flags=[]
+-- TRANSPORTS before
+-- TRANSPORTS after
+-- EVERY MERGED AND REMOVED ROW (row = index in the list before; the original row as it was)
+  [MERGED] item 8 R1 'AaDHAADH-catalyzed conversion of DHAA to AA' (state None) -> 'AaDHAADH(P26L)-catalyzed conversion of AA to DHAA'
+      reason=duplicate_locked_reaction | why: same opposite and same place as 'AaDHAADH(P26L)-catalyzed conversion of AA to DHAA'
+      original: in=['dihydroartemisinic acid'] out=['artemisinic acid'] enz=['AaDHAADH'] lock=rxn_lock_013
+      quote: 'AaDHAADH catalyzes the bidirectional conversion between AA and DHAA'
+      reversible_basis: evidence quote: AaDHAADH catalyzes the bidirectional conversion between AA and DHAA
+  [REMOVED] item 4 R10 'CYP71AV1 reaction' (state None) -> None
+      reason=consolidated_lumped_step | why: replaced by its parts 'CYP71AV1-catalyzed oxidation of AD to AOH' and 'ADH1-catalyzed oxidation of AOH to AO' (same state, through 'artemisinol'; its enzymes are theirs)
+      original: in=['amorpha-4,11-diene'] out=['artemisinic aldehyde'] enz=['CYP71AV1 complex'] lock=rxn_lock_015
+      quote: 'CYP71AV1 (GeneBank ID: Q1PS23) were cloned from A. annua cDNA'
+  [ENZYMES alternatives] {"reaction": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA", "groups": [["AaDHAADH(P26L)", "AaDHAADH"]]}
+-- idempotent: True; second run merged/removed: 0/0; non_idempotent_stages(list, on the anchored payload): []

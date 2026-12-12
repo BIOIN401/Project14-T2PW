@@ -1,0 +1,144 @@
+{
+ "anchoring": {
+  "already_anchored": 0,
+  "anchored_generic": 0,
+  "anchored_specific": 2,
+  "cache_files_after": 635,
+  "cache_files_before": 635,
+  "cache_folder": "C:/t/vis-runs/oqkit/rhea_cache",
+  "not_anchored": 10,
+  "not_anchored_reasons": {
+   "direction_not_evidenced": 2,
+   "enzymes_disagree": 1,
+   "no_candidate_record": 3,
+   "no_fitting_record": 3,
+   "several_fitting_records": 1
+  },
+  "note": "",
+  "on": true,
+  "participants_added": 4,
+  "reactions": 12,
+  "rhea_answers": 14,
+  "today": "2026-12-01"
+ },
+ "applied": true,
+ "ctx_keys": [
+  "cache",
+  "offline",
+  "paper_text",
+  "today"
+ ],
+ "reason": "",
+ "reports": {
+  "reaction_anchoring": {
+   "already_anchored": 0,
+   "anchored_generic": 0,
+   "anchored_specific": 2,
+   "compounds_added": 4,
+   "compounds_reused": 0,
+   "details": [
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+     "reason": "no_candidate_record"
+    },
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "AaDHAADH-catalyzed conversion of DHAA to AA",
+     "reason": "no_candidate_record"
+    },
+    {
+     "added": [
+      "output: diphosphate"
+     ],
+     "outcome": "anchored",
+     "reaction": "ADS-catalyzed conversion of FPP to AD",
+     "rhea_id": "RHEA:18325"
+    },
+    {
+     "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'artemisinol' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "CYP71AV1-catalyzed oxidation of AD to AOH",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "'ALDH1 complex': a fitting Rhea record; 'CYP71AV1 complex': none, so the step's other enzymes would be drawn with this chemistry",
+     "outcome": "none",
+     "reaction": "AO oxidation to AA",
+     "reason": "enzymes_disagree"
+    },
+    {
+     "added": [
+      "input: NADPH",
+      "input: H+",
+      "output: NADP+"
+     ],
+     "outcome": "anchored",
+     "reaction": "DBR2-catalyzed reduction of AO to DHAO",
+     "rhea_id": "RHEA:32883"
+    },
+    {
+     "detail": "2 Rhea records fit and none was chosen",
+     "multi_candidate": true,
+     "outcome": "none",
+     "reaction": "ALDH1-catalyzed oxidation of DHAO to DHAA",
+     "reason": "several_fitting_records"
+    },
+    {
+     "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'artemisinol' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "ADH1-catalyzed oxidation of AOH to AO",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "Rhea has no record with these molecules",
+     "outcome": "none",
+     "reaction": "spontaneous oxidation of DHAA to ART",
+     "reason": "no_candidate_record"
+    },
+    {
+     "detail": "2 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'dimethylallyl pyrophosphate' is not a participant of the record",
+     "outcome": "none",
+     "reaction": "FPP synthase reaction",
+     "reason": "no_fitting_record"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "CYP71AV1 reaction",
+     "reason": "direction_not_evidenced"
+    },
+    {
+     "detail": "nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction",
+     "outcome": "none",
+     "reaction": "ADH1 reaction",
+     "reason": "direction_not_evidenced"
+    }
+   ],
+   "id_conflicts": 2,
+   "model_calls": 0,
+   "model_skipped": 1,
+   "multi_candidate": 1,
+   "net": {
+    "cache_hits": 54,
+    "errors": 0,
+    "requests": 0,
+    "rhea_answers": 14,
+    "stopped": null,
+    "unanswered": 0
+   },
+   "not_anchored": {
+    "direction_not_evidenced": 2,
+    "enzymes_disagree": 1,
+    "no_candidate_record": 3,
+    "no_fitting_record": 3,
+    "several_fitting_records": 1
+   },
+   "participants_added": 4,
+   "reactions": 12,
+   "unavailable": 0
+  }
+ }
+}

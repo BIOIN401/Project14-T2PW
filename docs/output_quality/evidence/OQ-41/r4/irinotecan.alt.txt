@@ -1,0 +1,15 @@
+### irinotecan (anchored): reactions -> 6; error=None; idempotent=True
+  STEP 'CES2-mediated conversion of irinotecan to SN-38' state=None: Cocaine esterase alt=None group=0 basis=same_ec_class to=['Liver carboxylesterase 1'] prov=extracted conf=1.0; Liver carboxylesterase 1 alt=None group=0 basis=same_ec_class to=['Cocaine esterase'] prov=extracted conf=1.0
+  STEP 'CYP3A4-mediated oxidation of irinotecan to APC' state=None: Cytochrome P450 3A5 alt=None group=0 basis=same_ec_class to=['Cytochrome P450 3A4'] prov=extracted conf=1.0; Cytochrome P450 3A4 alt=None group=0 basis=same_ec_class to=['Cytochrome P450 3A5'] prov=extracted conf=1.0
+  [ENZYMES alternatives] {"reaction": "CES2-mediated conversion of irinotecan to SN-38", "groups": [["Cocaine esterase", "Liver carboxylesterase 1"]]}
+  [ENZYMES alternatives] {"reaction": "CYP3A4-mediated oxidation of irinotecan to APC", "groups": [["Cytochrome P450 3A5", "Cytochrome P450 3A4"]]}
+  DRAWN cat edge 'Cocaine esterase' -> 'R1' badge='' alt='0' tip=''
+  DRAWN cat edge 'Liver carboxylesterase 1' -> 'R1' badge='' alt='0' tip=''
+  DRAWN cat edge 'Cytochrome P450 3A5' -> 'R3' badge='' alt='0' tip=''
+  DRAWN cat edge 'Cytochrome P450 3A4' -> 'R3' badge='' alt='0' tip=''
+  svg 'alternative' badges: 0; selfcheck: {'ok': True, 'failures': []}
+  WITHOUT the marks: svg badges 0; selfcheck: {'ok': True, 'failures': []}
+  SBML reaction 'CES2-mediated conversion of irinotecan to SN-38': modifier species=s_19_unspecified_location name='alternative enzyme: Cocaine esterase'
+  SBML reaction 'CES2-mediated conversion of irinotecan to SN-38': modifier species=s_22_unspecified_location name='alternative enzyme: Liver carboxylesterase 1'
+  SBML reaction 'CYP3A4-mediated oxidation of irinotecan to APC': modifier species=s_21_unspecified_location name='alternative enzyme: Cytochrome P450 3A5'
+  SBML reaction 'CYP3A4-mediated oxidation of irinotecan to APC': modifier species=s_20_unspecified_location name='alternative enzyme: Cytochrome P450 3A4'

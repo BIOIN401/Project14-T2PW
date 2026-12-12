@@ -1,0 +1,66 @@
+HEAD e7eaf0c00cc7ef1e596f6425bf8adf2a3bae9135
+STATUS_BEGIN
+STATUS_END
+T2PW: C:\t\oq\OQ-00c\src\t2pw\__init__.py
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+.........................                                                [100%]
+169 passed in 4.95s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f9
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-00c/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-00c --pin-verdict C:/t/vis-runs/logs/oq/OQ-00c-f9.pin.json -q -rf --basetemp=C:/t/ocr7/f9/new tests/test_oq_00a_output_checks.py tests/test_oq_00c_output_checks.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 55112 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 5.73 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  47408:python.exe
+descendants terminated  : 1  47408
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f9-run.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+EXIT_new=0
+All checks passed!
+EXIT_ruff=0
+OQ00C_F9_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-00c-f9
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-00c-f9.sh
+cwd                     : C:\t\oq\train
+root PID / process group: 61784 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 6.72 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 13  44124:bash.exe, 35568:bash.exe, 54704:git.exe, 15628:python.exe, 44972:python.exe, 48996:bash.exe, 61116:git.exe, 47408:python.exe, 55112:python.exe, 16288:python.exe, 41772:bash.exe, 59020:python.exe, 62128:ruff.exe
+descendants terminated  : 13  15628, 16288, 35568, 41772, 44124, 44972, 47408, 48996, 54704, 55112, 59020, 61116, 62128
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-f9.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-00c-f9  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

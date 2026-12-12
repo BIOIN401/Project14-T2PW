@@ -536,7 +536,7 @@ def _quality(view, edges, nodes) -> Dict[str, Any]:
         ent = (g.get("data-ent") or "") if _local(g) == "g" else ""
         if ent.startswith("compound:"):
             name = _norm(" ".join((t.text or "").strip() for t in g if _local(t) == "text" and "chip" not in _classes(t)))
-            if name not in CURRENCY:  # currency molecules are drawn as local copies on purpose
+            if re.sub(r"^\d+(?:\.\d+)?\s+", "", name) not in CURRENCY:  # currency molecules are drawn as local copies on purpose ('3 NADPH' stub too)
                 per_ent[ent] += 1
     chips = Counter(t.text.strip() for t in view.iter() if _local(t) == "text" and "chip" in _classes(t) and t.text)
     hops = sum(1 for p in view.iter() if _local(p) == "path" and "hop" in _classes(p))
