@@ -439,6 +439,7 @@ def build(ir):
         J.subs, J.prods = subs, prods
         J.tip = r.get("name", "")
         J.dir = d
+        J.dq = d == "<>" and r.get("direction_stated") is False  # two-way without its quote (a model that does not say: as before, stated)
         cm = r.get("completion") or {}
         J.csrcs, J.pbs = [cm.get("source")], [r.get("place_basis") or ""]  # one entry per copy of the step (see decorate)
         J.cinfo = cm
@@ -3154,6 +3155,8 @@ def node_svg(n, style, m=None):
         cinfo = getattr(n, "cinfo", None) or {}
         if getattr(n, "nocomp", False):
             tipt += "  |  not completed: " + (cinfo.get("reason") or "no database reaction found; the paper's participants are all that is drawn")
+        if n.jkind == "reaction" and getattr(n, "dir", ">") == "<>":
+            tipt += "  |  both ways, not stated by the paper" if getattr(n, "dq", False) else "  |  both ways, stated by the paper"
         pbn = getattr(n, "pbnote", "")
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
@@ -3415,8 +3418,8 @@ def _sym(kind, x, y):
     if kind == "nocomp":
         return (f'<g class="jn reaction"><rect x="{x}" y="{y - 8}" width="28" height="16" rx="8"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">R#</text></g>'
                 f'<g class="nocomp"><circle cx="{x + 28}" cy="{y - 8}" r="5"/><path d="M{x + 25},{y - 8} L{x + 31},{y - 8}"/></g>')
-    if kind in ("rev", "back"):
-        return (f'<path class="e prod" d="M{x},{y} h{SYM_W - 4}" marker-start="url(#arrs)"' + (' marker-end="url(#arr)"' if kind == "rev" else "") + "/>")
+    if kind in ("rev", "revu", "back"):
+        return (f'<path class="e prod" d="M{x},{y} h{SYM_W - 4}" marker-start="url(#arrs)"' + (' marker-end="url(#arr)"' if kind != "back" else "") + "/>")
     if kind in ("coef", "alt"):
         t = "2×" if kind == "coef" else "or"
         return f'<g class="cpill {kind}"><rect x="{x + 3}" y="{y - 7}" width="26" height="14" rx="7"/><text x="{x + 16}" y="{y + 3.5}" text-anchor="middle">{t}</text></g>'
@@ -3515,9 +3518,11 @@ def legend_plan(m, lay):
         items.append(("xinf", "inferred: no transport stated in the paper"))
     if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
         items.append(("nocomp", "not completed: no database reaction found, only the paper's molecules"))
-    rev_ = [e for e in m.edges if e.kind == "sub" and e.rev]
-    if any(not any(p.nofwd for p in m.edges if p.kind == "prod" and p.a is e.b) for e in rev_):
+    rev_ = [e for e in m.edges if e.kind == "sub" and e.rev and not any(p.nofwd for p in m.edges if p.kind == "prod" and p.a is e.b)]
+    if any(not getattr(e.b, "dq", False) for e in rev_):
         items.append(("rev", "reversible step (stated by the paper)"))
+    if any(getattr(e.b, "dq", False) for e in rev_):
+        items.append(("revu", "both ways, not stated by the paper"))
     if any(e.nofwd for e in m.edges if e.kind == "prod"):
         items.append(("back", "backward step: the arrow points at the substrate"))
     if any(e.cpill and e.cpill[1] == "coef" for e in m.edges):

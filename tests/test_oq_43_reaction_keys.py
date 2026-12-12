@@ -101,6 +101,8 @@ def test_direction_both_ways_with_its_quote_exports_reversible():
 
 def test_direction_both_ways_without_a_quote_is_not_stated():
     """OQ-70 rule: no quote, not stated. `direction` must not carry what `reversible` may not."""
-    for n in ("rev both no quote", "irrev both no quote", "direction no quote"):
+    # OQ-72 ruling: the SBML follows the drawing. An unquoted "<>" is drawn two-way: reversible="true", directionStated=false (and a note);
+    # a row drawn one-way (reversible: false beats "both") stays false.
+    for n, rev in (("rev both no quote", "true"), ("irrev both no quote", "false"), ("direction no quote", "true")):
         r = _sbml()[n]
-        assert r.get("reversible") == "false" and _stated(r) == "false"
+        assert r.get("reversible") == rev and _stated(r) == "false"

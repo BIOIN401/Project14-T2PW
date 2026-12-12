@@ -76,6 +76,12 @@ def drawn_direction(direction: Any, reversible: Any, evidence: Any = None) -> st
     return "<>" if reversible is True and str(evidence or "").strip() else ">" if reversible is False and d == "<>" else d
 
 
+def direction_stated(direction: Any, reversible: Any, evidence: Any = None) -> bool:
+    """True when the step is drawn two-way AND its quote (``reversible_evidence``) is there: the one test the drawing's legend and tooltip and the
+    SBML's ``t2pw:directionStated`` share (OQ-72). A two-way step without a quote is drawn two-way and never claims the paper."""
+    return drawn_direction(direction, reversible, evidence) == "<>" and bool(str(evidence or "").strip())
+
+
 def _participants(v: Any) -> List[str]:
     return [n for _, n in _slotted(v)]
 
@@ -433,7 +439,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
              "name": _c(raw.get("name")) or "Reaction %d" % (len(dm["processes"]["reactions"]) + 1),
              # OQ-60. Reversible is drawn when the paper stated it: ``reversible: true`` (OQ-30), or a direction the payload itself says is
              # both ways. ``reversible: false`` is a statement too and wins over a "both" direction. Never taken from a database record.
-             "direction": drawn_direction(raw.get("direction"), raw.get("reversible"), raw.get("reversible_evidence")), "biological_state_key": state(raw.get("biological_state")),
+             "direction": drawn_direction(raw.get("direction"), raw.get("reversible"), raw.get("reversible_evidence")),
+             "direction_stated": direction_stated(raw.get("direction"), raw.get("reversible"), raw.get("reversible_evidence")), "biological_state_key": state(raw.get("biological_state")),
              "left": [], "right": [], "enzymes": [], "regulators": [], "spontaneous": False}
         notes = _participant_notes(raw, kept, resolve, report, r["name"], ridx)
         for side, f in (("left", "inputs"), ("right", "outputs")):
