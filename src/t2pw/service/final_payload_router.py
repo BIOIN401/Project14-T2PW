@@ -90,7 +90,7 @@ _MAPPED_ALIASES = {"chebi": "chebi_id", "kegg": "kegg_id", "hmdb": "hmdb_id", "p
                    "drugbank": "drugbank_id", "drugbank_id": "drugbank_id"}
 # the id fields ``write`` may fill: field -> (database whose accession it holds, or None; pattern)
 ID_FIELDS = {"chebi_id": ("chebi", ACCESSION["chebi"]), "kegg_id": ("kegg", ACCESSION["kegg"]), "hmdb_id": ("hmdb", ACCESSION["hmdb"]),
-             "pubchem_cid": ("pubchem", ACCESSION["pubchem"]), "uniprot_id": ("uniprot", ACCESSION["uniprot"]), "cas": (None, r"\d{2,7}-\d{2}-\d"),
+             "pubchem_cid": ("pubchem", ACCESSION["pubchem"]), "uniprot": ("uniprot", ACCESSION["uniprot"]), "cas": (None, r"\d{2,7}-\d{2}-\d"),
              "drugbank_id": (None, r"DB\d{5}")}
 _RULE_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -211,6 +211,8 @@ def gap_status(gap: Dict[str, Any]) -> str:
     if gap.get("state") in ("closed", "rolled_back"):
         return str(gap["state"])
     tries = _l(gap.get("tries"))
+    if gap.get("handled_by") and not tries:
+        return "open_handled_by_" + str(gap["handled_by"])
     if any(t.get("status") == FOUND for t in tries):
         return "open_found_not_written"
     if any(t.get("status") == NOT_CHECKED for t in tries):
@@ -476,23 +478,31 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         if f not in ID_FIELDS:
             raise WriteRefused(f"{f!r} is not an id field the router fills: {sorted(ID_FIELDS)}")
         db, pat = ID_FIELDS[f]
-        if any(e.get("field") == f and _s(e.get("value")) == v for e in _l(row.get("router_ids"))):
-            return False  # the same write again
+        if any(e.get("field") == f and _idnorm(e.get("value")) == _idnorm(v) for e in _l(row.get("router_ids"))):
+            return False  # the same write again ("15422" and "CHEBI:15422" are one id)
         if not _real(v) or not re.fullmatch(pat, v, re.I):
             raise WriteRefused(f"{v!r} is not a {f}")
         if db == route["source"] and _idnorm(v) != _idnorm(route["accession"]):
             raise WriteRefused(f"the id {v!r} is not the accession {route['accession']!r} of its own source")
         if _slot_filled(row, f):
             raise WriteRefused(f"{f} is already filled (own field or mapped_ids): an id never overwrites")
-        row[f] = v
-        row.setdefault("router_ids", []).append({"field": f, "value": v, "tier": tier, "checks": route["checks"], "retrieved": when, **_public(route)})
-        _add_lineage(row, route, why)
+        if _refused_id(row, db or f, f, v):
+            raise WriteRefused(f"{v!r} was refused for this row by the cross-check: the router never writes it back")
+        new = copy.deepcopy(row)  # all or nothing: the lineage is built first, a broken one leaves the row as it was
+        new[f] = v
+        new.setdefault("router_ids", []).append({"field": f, "value": v, "tier": tier, "checks": route["checks"], "retrieved": when, **_public(route)})
+        _add_lineage(new, route, why)
+        row.clear()
+        row.update(new)
         return True
     if op == "corroborate":
         if any(e.get("source") == route["source"] and e.get("accession") == route["accession"] for e in _l(row.get("corroborated_by"))):
             return False
-        row.setdefault("corroborated_by", []).append(_public(route))
-        _add_lineage(row, route, why)
+        new = copy.deepcopy(row)
+        new.setdefault("corroborated_by", []).append(_public(route))
+        _add_lineage(new, route, why)
+        row.clear()
+        row.update(new)
         return True
     if op == "conflict":
         c = dict(_d(target.get("conflict")))
@@ -511,6 +521,22 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         return False
     row["tier"], row["source_route"] = tier, route
     return True
+
+
+def _refused_id(row: Dict[str, Any], db: str, field: str, value: str) -> bool:
+    """The value is one the ChEBI cross-check (``rejected_mapped_ids``) refused for this row."""
+    keys = {db.casefold(), field.casefold(), field.casefold().removesuffix("_id")}
+    for k, val in _d(row.get("rejected_mapped_ids")).items():
+        if str(k).casefold() in keys:
+            for x in (val if isinstance(val, (list, tuple, set)) else [val]):
+                if _idnorm(x) and _idnorm(x) == _idnorm(value):
+                    return True
+    return False
+
+
+def _live_ids(row: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """``router_ids`` entries whose id is still in the row (a cross-check may have dropped it again: review P4)."""
+    return [e for e in _l(row.get("router_ids")) if isinstance(e, dict) and _idnorm(row.get(e.get("field"))) and _idnorm(row.get(e.get("field"))) == _idnorm(e.get("value"))]
 
 
 def _idnorm(v: Any) -> str:
@@ -562,7 +588,7 @@ def sources_of(row: Any) -> List[Dict[str, Any]]:
     if isinstance(sr, dict) and sr.get("source"):
         out.append(_src(dict(sr, tier=sr.get("tier") or row.get("tier")), "row", "source_route"))
     out += [_src(e, "row", "corroborated_by") for e in _l(row.get("corroborated_by")) if isinstance(e, dict) and e.get("source")]
-    out += [_src(e, "id", "router_ids", field=e.get("field")) for e in _l(row.get("router_ids")) if isinstance(e, dict) and e.get("source")]
+    out += [_src(e, "id", "router_ids", field=e.get("field")) for e in _live_ids(row) if e.get("source")]
     out += [_src(e, "participant", "router_added", participant=e.get("name")) for e in _l(row.get("router_added")) if isinstance(e, dict) and e.get("source")]
     return out
 
@@ -795,19 +821,23 @@ def plan_tries(gap: Dict[str, Any], gate: Gate) -> List[Dict[str, Any]]:
         if (tier, source) in have:
             continue
         why = reason if reason == "source_unreliable" else (gate.closed_reason or reason)
-        tries.append(make_try(tier, source, NOT_CHECKED, why))
+        t = make_try(tier, source, NOT_CHECKED, why)
+        t["planned"] = True  # made up by the router, not recorded by a lookup: a recorded try is never replaced by it (review P2)
+        tries.append(t)
     return sorted(tries, key=lambda t: (t["tier"], t["source"]))
 
 
 # ---- the report (idempotent and merging: review 2, C1) -------------------------------------------------------------------------
 
 def _merge_tries(old: List[Dict[str, Any]], new: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """One try per (tier, source). An old ``found`` stays; a new ``not_checked`` never replaces an old real outcome (found / searched_nothing)."""
+    """One try per (tier, source). An old ``found`` stays; a new ``not_checked`` never replaces an old real outcome (found / searched_nothing); a PLANNED
+    row (``planned: True``) never replaces a recorded one, so the reason and query a lookup recorded survive a later pass or a report-mode pass."""
     out = {(t["tier"], t["source"]): t for t in new}
     for t in old:
         k = (t["tier"], t["source"])
         cur = out.get(k)
-        if cur is None or t.get("status") == FOUND or (cur.get("status") == NOT_CHECKED and t.get("status") == SEARCHED_NOTHING):
+        if cur is None or t.get("status") == FOUND or (cur.get("planned") and not t.get("planned")) \
+                or (cur.get("status") == NOT_CHECKED and t.get("status") == SEARCHED_NOTHING):
             out[k] = t
     return sorted(out.values(), key=lambda t: (t["tier"], t["source"]))
 
@@ -884,7 +914,7 @@ def _labelled_counts(payload: Dict[str, Any]) -> Dict[str, int]:
         for r in rows:
             if isinstance(r.get("source_route"), dict):
                 bump(r["source_route"].get("tier"))
-            for e in _l(r.get("router_added")) + _l(r.get("router_ids")) + _l(r.get("corroborated_by")):
+            for e in _l(r.get("router_added")) + _live_ids(r) + _l(r.get("corroborated_by")):
                 bump(_d(e).get("tier"))
             for p in _l(_d(r.get("completion")).get("participants")):
                 if isinstance(p, dict) and isinstance(p.get("source_route"), dict):
@@ -1027,7 +1057,7 @@ def build_section(payload: Dict[str, Any], gate: Gate, today: str, paper_text: O
         g["tries"] = _merge_tries(g["tries"], _l(e.get("tries")))
     if place and _compartment_on():
         for g in place:
-            g["searched_by"] = "compartment_gaps"  # a source that was searched must not read as not searched
+            g["handled_by"] = "compartment_gaps"  # that stage does its own search and says what it asked; the router claims no search for it (review P5)
     for g in found:
         if g.get("state") == "open":
             g["tries"] = plan_tries(g, gate)

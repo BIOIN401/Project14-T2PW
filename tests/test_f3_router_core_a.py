@@ -48,6 +48,12 @@ def stages(monkeypatch):
     return lst
 
 
+def hide_plugins(monkeypatch, only=None):
+    for name in RT.PLUGIN_MODULES:
+        if only is None or name.endswith(only):
+            monkeypatch.setitem(sys.modules, name, None)  # an import of it fails: source_not_built
+
+
 class _Net:
     """A fetcher that must never be asked."""
     refused = 0
@@ -581,6 +587,7 @@ def test_the_default_mode_is_add_and_with_no_plugin_installed_nothing_is_written
     monkeypatch.setenv(RT.MODE_SWITCH, "Report")
     assert RT.mode() == "report"
     monkeypatch.delenv(RT.MODE_SWITCH)
+    hide_plugins(monkeypatch)
     p = payload()
     before = copy.deepcopy(p)
     reps = ST.apply_output_stages(p, ctx())
@@ -938,7 +945,7 @@ def test_b4_an_id_never_overwrites_a_slot_filled_through_mapped_ids_and_must_be_
     p["entities"]["proteins"].append(prot)
     before = blob(p)
     with pytest.raises(RT.WriteRefused):
-        RT.write(p, {"op": "id", "row": prot, "field": "uniprot_id", "value": "Q9Y6K9"}, mode="added", tier=3, source="uniprot", accession="Q9Y6K9")
+        RT.write(p, {"op": "id", "row": prot, "field": "uniprot", "value": "Q9Y6K9"}, mode="added", tier=3, source="uniprot", accession="Q9Y6K9")
     assert blob(p) == before
 
 
@@ -1001,6 +1008,7 @@ def _fake_plugin(monkeypatch, name="t2pw.service.final_payload_router_lookups"):
 
 
 def test_d1_a_plugin_module_is_called_by_the_stages_and_what_it_did_shows_after_pass_one_and_stays_after_pass_two(stages, monkeypatch):
+    hide_plugins(monkeypatch, "outer")
     mod = _fake_plugin(monkeypatch)
     p = payload()
     reps = ST.apply_output_stages(p, ctx())
@@ -1035,6 +1043,7 @@ def test_d1_planned_not_checked_rows_never_overwrite_what_a_plugin_found_or_sear
 
 
 def test_d1_a_raising_plugin_is_rolled_back_and_recorded_and_a_nested_import_error_is_an_error_not_source_not_built(stages, monkeypatch):
+    hide_plugins(monkeypatch, "outer")
     mod = _fake_plugin(monkeypatch)
 
     def bad(pl, cx, gate):
@@ -1207,9 +1216,9 @@ def test_n4_write_takes_only_known_id_fields_real_values_and_the_label_of_an_add
     p = payload()
     orn = next(c for c in p["entities"]["compounds"] if c["name"] == "ornithine")
     bad = [dict(field="provenance", value="literature"), dict(field="KEGG_ID", value="C00001"), dict(field="chebi_id", value="banana"),
-           dict(field="chebi_id", value="999", acc="CHEBI:15422"), dict(field="kegg_id", value="C00002", acc="C00001"), dict(field="uniprot_id", value="Uniprot")]
+           dict(field="chebi_id", value="999", acc="CHEBI:15422"), dict(field="kegg_id", value="C00002", acc="C00001"), dict(field="uniprot", value="Uniprot"), dict(field="uniprot_id", value="Q9Y6K9")]
     for b in bad:
-        src = {"kegg_id": "kegg", "uniprot_id": "uniprot"}.get(b["field"], "chebi")
+        src = {"kegg_id": "kegg", "uniprot": "uniprot", "uniprot_id": "uniprot"}.get(b["field"], "chebi")
         with pytest.raises((RT.WriteRefused, RT.SourceError)):  # a wrong field or value is refused whichever check sees it first
             RT.write(p, {"op": "id", "row": orn, "field": b["field"], "value": b["value"]}, mode="added", tier=3, source=src, accession=b.get("acc", b["value"]))
     for field, value in (("provenance", "literature"), ("KEGG_ID", "C00001")):  # a valid source and accession, the field itself is wrong
@@ -1268,4 +1277,88 @@ def test_r4_oq42_gaps_of_one_molecule_and_step_stay_separate_and_say_who_searche
     ST.apply_output_stages(p, ctx())
     gs = gaps_of(p, "missing_place_or_transport")
     assert len(gs) == 2 and {g["why"] for g in gs} == {"states_unmerged", "no_database_transport_record"}
-    assert all(g["searched_by"] == "compartment_gaps" and g["tries"] == [] for g in gs)  # no pathbank / reactome row that reads "not checked"
+    assert all(g["handled_by"] == "compartment_gaps" and g["tries"] == [] for g in gs)  # no pathbank / reactome row that reads "not checked"
+    assert {RT.gap_status(g) for g in gs} == {"open_handled_by_compartment_gaps"}  # not "open_not_looked": the router claims no search of its own
+
+
+
+# ======================================================================================================================================
+# core-A review 3 (P1-P5)
+# ======================================================================================================================================
+
+def test_p1_a_uniprot_id_is_written_in_the_field_the_clean_model_reads():
+    from t2pw.clean_model.model import Protein
+    p = payload()
+    row = {"name": "OTC2"}
+    p["entities"]["proteins"].append(row)
+    with pytest.raises(RT.WriteRefused):  # the model knows only "uniprot": a "uniprot_id" would read closed and show nothing
+        RT.write(p, {"op": "id", "row": row, "field": "uniprot_id", "value": "P00480"}, mode="added", tier=3, source="uniprot", accession="P00480")
+    assert RT.write(p, {"op": "id", "row": row, "field": "uniprot", "value": "P00480"}, mode="added", tier=3, source="uniprot", accession="P00480")
+    assert Protein.from_raw(row).uniprot.value == "P00480" and RT.protein_id(row) == "P00480"
+
+
+def _record_down(pl, cx, gate):
+    gaps = {g["element"]: g for g in RT.find_missing_ids(pl)}
+    gate.record(gaps["OTC"], RT.make_try(3, "uniprot", RT.NOT_CHECKED, "source_down", "gene OTC human"))
+    return {"written": 0}
+
+
+def test_p2_a_planned_row_never_replaces_what_a_lookup_recorded(stages, monkeypatch):
+    hide_plugins(monkeypatch, "outer")
+    mod = types.ModuleType("t2pw.service.final_payload_router_lookups")
+    mod.fill_ids = _record_down
+    monkeypatch.setitem(sys.modules, "t2pw.service.final_payload_router_lookups", mod)
+    p = payload()
+    ST.apply_output_stages(p, ctx())
+
+    def uni():
+        g = next(x for x in gaps_of(p, "missing_id") if x["element"] == "OTC")
+        return next(t for t in g["tries"] if t["source"] == "uniprot")
+
+    assert (uni()["reason"], uni()["query"]) == ("source_down", "gene OTC human") and not uni().get("planned")
+    once = copy.deepcopy(p[RT.SECTION_KEY])
+    RT.source_router_report(p, ctx())  # the report stage alone: a planned row is made up again for uniprot
+    assert p[RT.SECTION_KEY] == once
+    assert ST.non_idempotent_stages(p, ctx()) == []
+    mod.fill_ids = lambda pl, cx, g: {"written": 0}  # a later run records nothing
+    ST.apply_output_stages(p, ctx(fetcher=None))
+    assert (uni()["reason"], uni()["query"]) == ("source_down", "gene OTC human")  # the old record survives a closed gate
+    monkeypatch.setenv(RT.MODE_SWITCH, "report")
+    ST.apply_output_stages(p, ctx())
+    assert (uni()["reason"], uni()["query"]) == ("source_down", "gene OTC human")  # ... and a pass in report mode
+    # a planned row still replaces an older planned one, and a new recorded outcome replaces an old not_checked
+    a = [dict(RT.make_try(3, "kegg", RT.NOT_CHECKED, "offline"), planned=True)]
+    assert RT._merge_tries(a, [dict(RT.make_try(3, "kegg", RT.NOT_CHECKED, "no_fetcher"), planned=True)])[0]["reason"] == "no_fetcher"
+    assert RT._merge_tries([RT.make_try(3, "kegg", RT.NOT_CHECKED, "source_down")], [RT.make_try(3, "kegg", RT.NOT_CHECKED, "budget_spent")])[0]["reason"] == "budget_spent"
+
+
+def test_p3_an_id_the_cross_check_refused_is_never_written_back_and_a_broken_lineage_leaves_the_row_alone():
+    p = payload()
+    row = next(c for c in p["entities"]["compounds"] if c["name"] == "ornithine")
+    row["rejected_mapped_ids"] = {"chebi": "CHEBI:15422"}
+    before = blob(row)
+    for v in ("15422", "CHEBI:15422"):
+        with pytest.raises(RT.WriteRefused):
+            RT.write(p, {"op": "id", "row": row, "field": "chebi_id", "value": v}, mode="added", tier=3, source="chebi", accession="15422")
+    assert blob(row) == before
+    row2 = next(c for c in p["entities"]["compounds"] if c["name"] == "gas")
+    row2.pop("no_database_id")
+    from t2pw.pipeline import lineage as LIN
+    row2[LIN.LINEAGE_KEY] = [{"stage": "chebi_crosscheck", "origin": "database_grounded", "support": "direct", "paper_explicit": "not_explicit", "reason": "r",
+                              "review_required": False, "sources": []}]
+    before2 = blob(row2)
+    with pytest.raises(Exception) as ei:
+        RT.write(p, {"op": "id", "row": row2, "field": "chebi_id", "value": "16526"}, mode="added", tier=3, source="chebi", accession="16526")
+    assert blob(row2) == before2  # not half written: no id, no router_ids
+    ok = next(c for c in p["entities"]["compounds"] if c["name"] == "glutamine")
+    assert RT.write(p, {"op": "id", "row": ok, "field": "hmdb_id", "value": "HMDB0000641"}, mode="added", tier=3, source="hmdb", accession="HMDB0000641")
+    assert not RT.write(p, {"op": "id", "row": ok, "field": "hmdb_id", "value": "HMDB0000641"}, mode="added", tier=3, source="hmdb", accession="HMDB0000641")
+
+
+def test_p4_an_id_the_cross_check_dropped_again_is_no_source_and_no_tier():
+    p = payload()
+    row = next(c for c in p["entities"]["compounds"] if c["name"] == "ornithine")
+    RT.write(p, {"op": "id", "row": row, "field": "chebi_id", "value": "15729"}, mode="added", tier=3, source="chebi", accession="15729")
+    assert [x["scope"] for x in RT.sources_of(row)] == ["id"] and RT._labelled_counts(p) == {"online_database": 1}
+    row.pop("chebi_id")  # what OQ-18's _drop does
+    assert RT.sources_of(row) == [] and RT._labelled_counts(p) == {}
