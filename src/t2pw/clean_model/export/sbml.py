@@ -472,24 +472,11 @@ class _Exporter:
         for st in self.ix:
             for sp in ([st["pa"], st["pb"]]) if st else []:
                 seen(sp.place.name if sp.place else None)
-        # VIS-30 rule 4: spellings of one place merge, by the renderer's own tables (SYNONYM_FAMILY, order-free name_tokens).
-        # Not display_family's membrane branch: that would join the two leaflets of a membrane, which are different places.
-        # VIS-37: an organelle of a cell type merges only with the same cell type's organelle ("cytosol" / "cytoplasm" of one cell type).
-        from t2pw.vision.diagram.render import display_family
-        moves = {frozenset((_lkey(st["from"].place.name), _lkey(st["to"].place.name))) for st in self.tr
-                 if st and st["from"].place and st["to"].place}  # a transport's two sides are two places: never one compartment
-        groups: Dict[Any, List[str]] = {}
-        for k, n in names.items():  # insertion order = first seen in the data
-            pl = self.place_of.get(k)
-            sub_of_ct = pl is not None and pl.level == "sub" and pl.cell_type
-            fam = display_family(pl.sub if sub_of_ct else n, None)
-            gk = fam if fam[1] else ("raw", k)  # no a-z0-9 token (non-ASCII name): never merged
-            if sub_of_ct and fam[1]:
-                gk = (_lkey(pl.cell_type), fam)
-            if any(frozenset((x, k)) in moves for x in groups.get(gk, ())):
-                gk = ("apart", k)
-            groups.setdefault(gk, []).append(k)
-        self.canon: Dict[str, str] = {k: ks[0] for ks in groups.values() for k in ks}
+        # B5: spellings of one place are merged once, by the resolved model (``Resolved._canon``); the steps already carry the one place. The
+        # other spellings of it are listed here and still resolve to it (a location record spelled the other way).
+        groups: Dict[Any, List[str]] = {k: [k] for k in names}
+        self.canon: Dict[str, str] = dict(self.res.alias_key)
+        self.canon.update({k: k for k in names})
         self.comps: Dict[str, Dict[str, Any]] = {}
         used: set = set()
         for ks in sorted(groups.values(), key=lambda g: g[0]):
@@ -499,7 +486,7 @@ class _Exporter:
             while cid in used or cid == UNSPEC_ID:
                 cid, i = "%s_%d" % (base, i), i + 1
             used.add(cid)
-            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": [names[x] for x in ks[1:]], "members": ks}
+            self.comps[k] = {"id": cid, "name": names[k], "objs": [], "also": list(self.res.place_also.get(k, [])), "members": ks}
         for lo in self.m.locations or []:
             n = self.reg.name("location", _str(lo.name))
             if n and self.ck(n) in self.comps:

@@ -417,6 +417,7 @@ class Resolved:
         for rec, sp in self._pending:
             self._draw(rec, sp)
         self._interactions()
+        self._canon()
         self.ents.finish()
 
     # -- states -----------------------------------------------------------------------------------------------------
@@ -478,6 +479,56 @@ class Resolved:
                     self.by_loc.setdefault(_norm(L.stated_sub_text(s)), set()).add(i)
             for al in _list(s.get("aliases")):
                 self.by_alias.setdefault(_norm(al), i)
+
+    def _canon(self) -> None:
+        """OQ-50 B5: spellings of ONE place are one place, decided here once, for the drawing and the SBML alike (VIS-30 rule 4: the renderer's
+        own tables, ``SYNONYM_FAMILY`` / order-free ``name_tokens`` via ``display_family``; a cell type's organelle merges only with that cell
+        type's; the two sides of a transport are never one place). Only places something is in take part. The first spelling in step order is
+        the place; every place of the model (steps, participants, links, known places, the states) is re-pointed to it. ``place_also`` lists
+        the other spellings of each place by the key of its name; ``alias_key`` maps the name key of every spelling to that of its place."""
+        from t2pw.vision.diagram.render import display_family
+        lk = lambda n: re.sub(r"\s+", " ", str(n)).strip().casefold()  # noqa: E731
+        plans = [p for p in self.transports if p and not p["withheld"]]
+        sps = [sp for sp in self.reactions if sp is not None]
+        for p in plans:
+            sps += [x for el in p["elements"] for x in (el["from"], el["to"])] + [x["place"] for x in p["transporters"]]
+        sps += [x for it in self.interactions if it for x in (it["left_place"], it["right_place"])]
+        names: Dict[str, L.Place] = {}
+        for sp in sps:
+            if sp.place is not None:
+                names.setdefault(lk(sp.place.name), sp.place)
+        moves = {frozenset((lk(el["from"].place.name), lk(el["to"].place.name))) for p in plans for el in p["elements"] if el["from"].place and el["to"].place}
+        groups: Dict[Any, List[str]] = {}
+        for k, pl in names.items():
+            sub_of_ct = pl.level == "sub" and bool(pl.cell_type)
+            fam = display_family(pl.sub if sub_of_ct else pl.name, None)
+            gk: Any = fam if fam[1] else ("raw", k)  # no a-z0-9 token (non-ASCII name): never merged
+            if sub_of_ct and fam[1]:
+                gk = (lk(pl.cell_type), fam)
+            if any(frozenset((x, k)) in moves for x in groups.get(gk, ())):
+                gk = ("apart", k)
+            groups.setdefault(gk, []).append(k)
+        canon: Dict[tuple, L.Place] = {}
+        self.place_also: Dict[str, List[str]] = {}
+        self.alias_key: Dict[str, str] = {}
+        for ks in groups.values():
+            self.place_also[ks[0]] = [names[x].name for x in ks[1:]]
+            for x in ks:
+                canon[names[x].key] = names[ks[0]]
+                self.alias_key[x] = ks[0]
+        if not any(self.place_also.values()):
+            return
+        fix = lambda pl: canon.get(pl.key, pl) if pl is not None else None  # noqa: E731
+        seen: set = set()
+        for sp in sps + ([self.pathway_place] if self.pathway_place else []):
+            if id(sp) not in seen:
+                seen.add(id(sp))
+                sp.place = fix(sp.place)
+        self.place = [fix(pl) for pl in self.place]
+        nk = lambda pk: canon[pk].key if pk in canon else pk  # noqa: E731
+        self.known = {k: {nk(pk): fix(pl) for pk, pl in d.items()} for k, d in self.known.items()}
+        self.firm = {(k, nk(pk)) for k, pk in self.firm}
+        self.drawn = {k: {nk(pk): sp for pk, sp in d.items()} for k, d in self.drawn.items()}
 
     def _pk(self, i: int) -> Optional[tuple]:
         return self.place[i].key if self.place[i] is not None else None
