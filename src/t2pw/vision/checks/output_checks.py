@@ -471,7 +471,8 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         e = s.find(core + "annotation/" + t2 + "info/" + t2 + "entity")
         species[s.get("id")] = {"id": s.get("id"), "name": s.get("name") or "", "comp_id": s.get("compartment"),
                                 "comp": comps.get(s.get("compartment"), s.get("compartment")), "kind": e.get("kind") if e is not None else "",
-                                "known_place": " ".join(x.text or "" for x in s.iter(t2 + "knownPlace"))}  # OQ-50 round 7: the place note
+                                "known_place": " ".join(x.text or "" for x in s.iter(t2 + "knownPlace")),  # OQ-50 round 7: the place note
+                                "other_names": [x.text or "" for x in s.iter() if x.tag in (t2 + "databaseName", t2 + "synonym")]}  # OQ-76: the names it also bears
     reactions = []
     for r in model.iter(core + "reaction"):
         def refs(lst: str) -> List[Tuple[str, bool]]:  # (species id, stoichiometry stated)
@@ -497,7 +498,8 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         m = re.search(r"Also written in the source as: (.*?)\. These spellings name the same place", notes)
         for other in (m.group(1).split("; ") if m else []):
             aliases[_rk(other.casefold())] = _rk((c.get("name") or "").casefold())
-    return {"compartments": comps, "aliases": aliases, "species": species, "reactions": reactions, "interactions": inter,
+    unused = [{"name": x.get("name") or "", "unused_in": x.get("unusedIn") or ""} for u in model.iter(t2 + "unusedEntities") for x in u.iter(t2 + "entity")]
+    return {"compartments": comps, "aliases": aliases, "species": species, "reactions": reactions, "interactions": inter, "unused": unused,
             "counts": dict(sc.attrib) if sc is not None else {}, "glyphs": glyph, "has_layout": model.find(lay + "listOfLayouts") is not None}
 
 
@@ -1811,12 +1813,16 @@ def load_reference(tree: Any, slug: str) -> Optional[dict]:
 
 
 def _state_places(kept: dict) -> Dict[str, Tuple[str, str]]:
-    """folded state name or alias -> (the subcellular location the state states, its cell type)."""
+    """folded state name or alias -> (the place the state states, its cell type). The place is the subcellular location; when that is only "cell"
+    (liver, blood, bile or a cell line say nothing finer there), the cell type, else the tissue (OQ-76)."""
     out: Dict[str, Tuple[str, str]] = {}
     for s in _list(kept.get("biological_states")):
-        if isinstance(s, dict) and _c(s.get("subcellular_location")):
+        if isinstance(s, dict) and (_c(s.get("subcellular_location")) or _c(s.get("cell_type")) or _c(s.get("tissue"))):
+            pl = _c(s.get("subcellular_location"))
+            if _place_tokens(pl) in _GENERIC_PLACES:
+                pl = _c(s.get("cell_type")) or _c(s.get("tissue")) or pl
             for n in [s.get("name"), *_list(s.get("aliases"))]:
-                out.setdefault(_k(n), (_c(s["subcellular_location"]), _c(s.get("cell_type"))))
+                out.setdefault(_k(n), (pl, _c(s.get("cell_type"))))
     return out
 
 
@@ -1906,7 +1912,8 @@ def transporter_places(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
 def stated_place_kept(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
     """OQ-50 round 7: a place the paper states for an entity (an element_locations row of its own, not gap-made, estimated or merged) is not lost:
     some species of the entity is written in a compartment of that place, or says it in its known-place note (the entity is drawn elsewhere). An
-    entity with no species of that name is not judged here (a name the model shows differently)."""
+    entity with no species of that name must be listed under unusedEntities (OQ-76). The place is the state's subcellular location, else its cell
+    type, else its tissue."""
     if not sbml:
         return []
     sf = sbml_facts(sbml)
@@ -1921,6 +1928,11 @@ def stated_place_kept(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
             if nm_ is None or not pl or _place_tokens(pl[0]) in _GENERIC_PLACES:
                 continue
             sps = [x for x in sf["species"].values() if _k(x["name"]) == _k(nm_)]
+            if not sps:  # written under its database name or a synonym (the paper's "Adenosine triphosphate" is the species "ATP")
+                sps = [x for x in sf["species"].values() if _k(nm_) in {_k(o) for o in x["other_names"]}]
+            if not sps and _k(nm_) not in {_k(u["name"]) for u in sf["unused"]}:  # OQ-76: no species of that name: it must be listed as an unused entity
+                out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
+                              "the paper states %r for %r; the SBML has no species and no unused entity of that name" % (pl[0], _c(nm_))))
             if sps and not any(_in_place(pl[0], x["comp"]) or _place_tokens(pl[0]) <= _place_tokens(x["known_place"]) for x in sps):
                 out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
                               "the paper states %r for %r; its species are written in %s and none names that place" % (
