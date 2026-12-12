@@ -2773,6 +2773,26 @@ def badge_pos(e):
     return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
 
 
+def _clear_tag(x, y, w, placed, paths, own=None):
+    """OQ-76: where a 16 px tag centred at (x, y) goes. Where it overlaps no tag placed before and no line but its own (``own`` = its points),
+    it stays (byte for byte as before); else the nearest of a few spots that overlaps neither a placed tag nor a line, else the least."""
+    def ov(bx, by, rs):
+        return sum(max(0.0, min(bx + w / 2, r[2]) - max(bx - w / 2, r[0])) * max(0.0, min(by + 8, r[3]) - max(by - 8, r[1])) for r in rs)
+
+    def segs(ps):
+        return [(min(a[0], b[0]) - 1, min(a[1], b[1]) - 1, max(a[0], b[0]) + 1, max(a[1], b[1]) + 1) for p in ps for a, b in zip(p[:-1], p[1:])]
+    others, every = segs([p for p in paths if p is not own]), segs(paths)
+    if not ov(x, y, placed) and not ov(x, y, others):
+        return x, y
+    best = None
+    for dx in (0, -(w + 8), w + 8):
+        for dy in (26, -26, 16, -16, 42, -42):
+            sc = ov(x + dx, y + dy, placed) * 100 + ov(x + dx, y + dy, every)
+            if best is None or sc < best[0]:
+                best = (sc, x + dx, y + dy)
+    return best[1], best[2]
+
+
 def _hit(a, b):
     ra, rb = a.rect(), b.rect()
     return ra[0] < rb[2] and rb[0] < ra[2] and ra[1] < rb[3] and rb[1] < ra[3]
@@ -3035,6 +3055,7 @@ def draw_view(m, lay, vcls):
             out.append(f'<text class="spinecomp" x="10" y="20">all in {escape(lay["main_comp"])}{escape(" (" + mn + ")" if mn else "")} unless labelled</text>')
     # edges
     out.append('<g class="edges">')
+    placed_tags = []
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
@@ -3077,6 +3098,9 @@ def draw_view(m, lay, vcls):
         out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
         if e.badge:
             bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
+            if not getattr(e, "badge_at", None):  # OQ-76: a "same as" tag over another tag moves to the nearest spot clear of the other tags and of every line
+                bx, by_ = _clear_tag(bx, by_, bw, placed_tags, [x.pts for x in m.edges if x.pts and len(x.pts) > 1], e.pts)
+            placed_tags.append((bx - bw / 2, by_ - 8, bx + bw / 2, by_ + 8))
             mid = (bx, by_)
             out.append(f'<g class="badge"><rect x="{mid[0] - bw / 2:.1f}" y="{mid[1] - 8:.1f}" width="{bw:.1f}" height="16" rx="8"/><text x="{mid[0]:.1f}" y="{mid[1] + 3.5:.1f}" text-anchor="middle">{escape(e.badge)}</text></g>')
         if e.cpill:  # OQ-60: a coefficient ("×2") or "or" (alternative enzymes), drawn on the line next to the molecule
