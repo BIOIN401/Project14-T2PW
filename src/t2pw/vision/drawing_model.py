@@ -337,6 +337,8 @@ class Ents:
             rec["row_name"] = rec["name"]  # the first row's own name: what a step may call it, and what the SBML database layer is filed under
             if shown and shown != rec["name"]:
                 rec["name"], rec["db_name"] = shown, db
+                if rec not in self.by_alias.setdefault(_norm(shown), []):  # the name SHOWN resolves to it too (the layout looks nodes up by it)
+                    self.by_alias[_norm(shown)].append(rec)
 
     # -- reading ----------------------------------------------------------------------------------------------------
     def resolve(self, name: Any, role: str, hint: str = "", *, make: bool = True) -> Optional[dict]:
