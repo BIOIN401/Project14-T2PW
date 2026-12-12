@@ -63,8 +63,18 @@ def normalise(raw: Any) -> str:
     return re.sub(r"[\s_\-]+", " ", str(raw or "")).casefold().strip(" \"'`.")
 
 
+def _drawn_sign(raw: Any) -> Tuple[str, str] | None:
+    """``(kind, sign)`` when the diagram draws the word as an inhibition / activation (``render.icls``), else ``None``."""
+    from t2pw.vision.diagram.render import icls  # lazy: render pulls in PIL; sbo.py does the same
+
+    return {"inh": ("inhibition", "negative"), "act": ("activation", "positive")}.get(icls(str(raw or "")))
+
+
 def classify(raw: Any) -> Tuple[str, str]:
     """``(kind, sign)`` for a relationship word; unmapped words are ``("other_unsigned", "unsigned")``."""
+    drawn = _drawn_sign(raw)
+    if drawn:  # OQ-71b: the drawing's word list is the one list; the SBML never reads a different sign than it draws
+        return drawn
     typed = pwml_interaction_type(raw)  # Activation / Inhibition only when the sign is in the word
     if typed == "Activation":
         return "activation", "positive"
@@ -78,4 +88,4 @@ def classify(raw: Any) -> Tuple[str, str]:
 
 
 def is_mapped(raw: Any) -> bool:
-    return bool(pwml_interaction_type(raw)) or bool(pwml_interaction_type(normalise(raw))) or normalise(raw) in _TABLE
+    return bool(_drawn_sign(raw)) or bool(pwml_interaction_type(raw)) or bool(pwml_interaction_type(normalise(raw))) or normalise(raw) in _TABLE
