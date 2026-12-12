@@ -1,0 +1,35 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+__ test_a_transporter_written_where_the_payload_locates_it_gives_no_finding ___
+
+    def test_a_transporter_written_where_the_payload_locates_it_gives_no_finding():
+        p = _p(["mito"])
+>       assert O.transporter_places(p, _text(p)) == []
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'transporter_places'
+
+tests\test_oq_50_s1_transporter_place_check.py:35: AttributeError
+______________ test_a_transporter_written_elsewhere_is_an_error _______________
+
+    def test_a_transporter_written_elsewhere_is_an_error():
+        p = _p(["mito"])
+>       f = O.transporter_places(p, _move_t(_text(p), "cytosol"))
+            ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'transporter_places'
+
+tests\test_oq_50_s1_transporter_place_check.py:40: AttributeError
+_____ test_a_transporter_the_payload_locates_in_two_places_is_not_checked _____
+
+    def test_a_transporter_the_payload_locates_in_two_places_is_not_checked():
+        p = _p(["mito", "cytosol"])
+>       assert O.transporter_places(p, _text(p)) == []
+               ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'transporter_places'
+
+tests\test_oq_50_s1_transporter_place_check.py:47: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s1_transporter_place_check.py::test_a_transporter_written_where_the_payload_locates_it_gives_no_finding
+FAILED tests/test_oq_50_s1_transporter_place_check.py::test_a_transporter_written_elsewhere_is_an_error
+FAILED tests/test_oq_50_s1_transporter_place_check.py::test_a_transporter_the_payload_locates_in_two_places_is_not_checked
+3 failed in 0.33s

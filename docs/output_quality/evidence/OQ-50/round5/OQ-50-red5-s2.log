@@ -1,0 +1,17 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.                                                                       [100%]
+================================== FAILURES ===================================
+______ test_an_end_drawn_nowhere_takes_the_pathways_place_not_not_stated ______
+
+    def test_an_end_drawn_nowhere_takes_the_pathways_place_not_not_stated():
+        ix = D.resolve_model(_p(["A", "B", "X"], [{"name": "X inhibits A", "left": "X", "right": "A", "type": "inhibition"}])).interactions[0]
+>       assert ix["left_place"].name == "cytosol" and ix["left_place"].basis == L.PATHWAY
+E       AssertionError: assert ('location not stated' == 'cytosol'
+E         
+E         - cytosol
+E         + location not stated)
+
+tests\test_oq_50_s2_pathway_end.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s2_pathway_end.py::test_an_end_drawn_nowhere_takes_the_pathways_place_not_not_stated
+1 failed, 1 passed in 0.27s
