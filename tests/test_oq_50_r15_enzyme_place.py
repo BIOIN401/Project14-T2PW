@@ -30,3 +30,13 @@ def test_an_allowed_step_takes_its_enzymes_place_as_inferred_in_both_outputs(mon
     assert dm["processes"]["reactions"][0]["place_basis"] == L.INFERRED
     assert _drawn_places(dm)["oxidation"] == _sbml_places(_root(p))["oxidation"] == "mitochondrion"
     assert _drawn_places(dm)["other step"] == _sbml_places(_root(p))["other step"] == NOT_STATED
+
+
+def test_the_checked_list_is_empty_so_no_step_takes_an_enzymes_place_in_either_output():
+    """Ruling 15 is built but no step is on a checked list (the biology review did not happen): adding one must be a deliberate edit of this set."""
+    assert D.ENZYME_PLACE_STEPS == frozenset()
+    p = _p()
+    r = D.resolve_model(p)
+    assert all("enzyme" not in x.why for x in r.reactions)
+    dm = _drawing(p)
+    assert {_drawn_places(dm)[n] for n in ("oxidation", "other step")} == {_sbml_places(_root(p))[n] for n in ("oxidation", "other step")} == {NOT_STATED}
