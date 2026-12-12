@@ -381,6 +381,7 @@ def build(ir):
             J0.pbs.append(r.get("place_basis") or "")
             J0.mism += [z for z in r.get("enzyme_mismatch") or [] if z not in J0.mism]
             J0.merged.append(r)
+            J0.dq = J0.dq and r.get("direction_stated") is False  # one quoted copy makes the drawn step stated (as merge_notes does)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + r.get("name", "")
             J0.merge_note = f"×{len(J0.merged)} in data"
@@ -3674,6 +3675,7 @@ def geometry(m, lay):
         if n.kind == "junction":
             d["jkind"] = n.jkind
             if n.jkind == "reaction":
+                d["dir"], d["dq"] = getattr(n, "dir", ">"), bool(getattr(n, "dq", False))  # what the drawing says of the arrow (OQ-72: stated or not)
                 d["members"] = [dict(payload_index=r.get("payload_index"), left=[[x["entity_type"], x["entity_key"]] for x in r["left"]],
                                      right=[[x["entity_type"], x["entity_key"]] for x in r["right"]],
                                      enz=[[x["entity_type"], x["entity_key"]] for x in r.get("enzymes", [])],

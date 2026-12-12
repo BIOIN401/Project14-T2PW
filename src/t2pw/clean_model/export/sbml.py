@@ -883,10 +883,11 @@ class _Exporter:
 
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
+        from t2pw.vision.drawing_model import _direction as read_direction
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "<>", "<=>", "bidirectional", "both"):
+                if v is True or (isinstance(v, str) and read_direction(v) == "<>"):  # the one reader of direction words (the drawing's)
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
@@ -1033,8 +1034,8 @@ class _Exporter:
         mods += rm
         rec["mods"] += rr
         rev, rev_stated = self._direction(rx)
-        # OQ-72: the direction the drawing shows (one reading, vision.drawing_model.drawn_direction). The payload's `direction` is a Reaction
-        # extra, so it was never read here: a step drawn "<>" (inferred `reversible`, or `direction: both`) said reversible="false" in the SBML.
+        # OQ-72: the direction the drawing shows (one reading, vision.drawing_model.drawn_direction), so that a step drawn "<>" (inferred
+        # `reversible`, or `direction: both`) does not say reversible="false" in the SBML.
         from t2pw.vision.drawing_model import direction_stated, drawn_direction
         dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
         rev_raw = None if rx.reversible.absent else rx.reversible.value
@@ -1057,6 +1058,10 @@ class _Exporter:
                  El("t2pw:provenance", {"label": rx.name.prov.label if not rx.name.absent else "unknown"})]
         if rev and not rev_stated:
             extra.append(El("t2pw:reversibleNote", text="reversible=true follows the two-way arrow the drawing shows; the payload gives it without a paper quote, so it is not a paper-stated direction"))
+        elif dd == "<" and quote:  # a backward step with its quote: the direction is stated (t2pw:direction), the flag has no value for "backward"
+            extra.append(El("t2pw:reversibleNote", text='reversible=false: the paper states this step backward (t2pw:direction value "<"); the SBML flag has no value for that'))
+            if _str(rx.reversible_evidence):
+                extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
         elif not rev_stated:
             extra.append(El("t2pw:reversibleNote", text="reversible=false is the required SBML placeholder; the paper did not state a direction"))
         elif _str(rx.reversible_evidence):

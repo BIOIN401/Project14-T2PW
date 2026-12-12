@@ -66,7 +66,7 @@ def _conflict(a: Dict[str, str], b: Dict[str, str]) -> bool:
 
 def _direction(v: Any) -> str:
     t = _c(v).casefold()
-    return "<" if t in ("<", "left", "reverse") else "<>" if t in ("<>", "<=>", "both", "reversible") else ">"
+    return "<" if t in ("<", "left", "reverse") else "<>" if t in ("<>", "<=>", "<->", "both", "reversible", "bidirectional") else ">"
 
 
 def drawn_direction(direction: Any, reversible: Any, evidence: Any = None) -> str:

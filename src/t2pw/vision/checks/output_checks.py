@@ -462,12 +462,14 @@ def sbml_facts(text: str) -> Dict[str, Any]:
         def refs(lst: str) -> List[Tuple[str, bool]]:  # (species id, stoichiometry stated)
             return [(x.get("species"), x.get("stoichiometry") is not None) for x in r.iterfind(core + lst + "/" + core + "speciesReference")]
         m = re.fullmatch(r"([rt])_(\d+)", r.get("id") or "")  # r_<n> / t_<n> is the n-th reaction / transport of the payload
+        ds = r.find(core + "annotation/" + t2 + "info/" + t2 + "directionStated")
         dr = r.find(core + "annotation/" + t2 + "info/" + t2 + "direction")  # OQ-72: what the file says about the step's direction, and its Rhea ids
         rdf = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}"
         rhea = {(x.get(rdf + "resource") or "").rsplit("/", 1)[-1] for x in r.iterfind(core + "annotation//" + rdf + "li")
                 if "identifiers.org/rhea/" in (x.get(rdf + "resource") or "")}
         reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
                           "reversible": (r.get("reversible") or "").lower() == "true", "direction": dr.get("value") if dr is not None else None, "rhea": rhea,
+                          "stated": ds is not None and (ds.text or "").strip().lower() == "true",
                           "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
                           # OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element; the role bucket below reads it as the catalyst term, not as a regulator
                           "modifiers": [(x.get("species"), "SBO:0000013" if x.find(".//" + t2 + "transporter") is not None else x.get("sboTerm") or "")
@@ -538,7 +540,7 @@ def _drawing_steps(geometry: dict) -> List[dict]:
     nodes = geometry["nodes"]
     place = lambda n: _node_place(geometry, n)  # noqa: E731
     steps = {n["i"]: {"label": n["label"], "kind": n["jkind"], "idx": [m["payload_index"] for m in n["members"]] if n["jkind"] == "reaction" or n.get("members")  # (OQ-13: identical transports drawn once list each)
-                      else [n.get("payload_index")], "parts": defaultdict(set), "names": {}} for n in nodes if n["kind"] == "junction"}
+                      else [n.get("payload_index")], "parts": defaultdict(set), "names": {}, "dir": n.get("dir"), "dq": n.get("dq")} for n in nodes if n["kind"] == "junction"}
     for e in geometry["edges"]:
         a, b, k = nodes[e["a"]], nodes[e["b"]], e["kind"]
         if k in ("act", "inh", "assoc") and e["b"] in steps and steps[e["b"]]["kind"] == "reaction":  # OQ-13: a regulator stated on a step (the base renderer links entities only)
@@ -583,7 +585,7 @@ def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]
                 parts[role].add((ent, _place_key(s["comp"])))
                 names[(ent, _place_key(s["comp"]))] = (s["name"], s["comp"])
         out[(r["kind"], r["idx"])] = {"id": r["id"], "name": r["name"], "parts": parts, "names": names,
-                                      "reversible": r["reversible"], "direction": r["direction"], "rhea": r["rhea"]}
+                                      "reversible": r["reversible"], "direction": r["direction"], "rhea": r["rhea"], "stated": r["stated"]}
     return out
 
 
@@ -692,6 +694,11 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 rid = re.sub(r"\D", "", str(comp.get("rhea_id") or ""))
                 if comp.get("source") in ("rhea", "rhea_generic") and rid and rid not in s["rhea"]:
                     out.append(_f(C, "error", label, "the step is anchored to RHEA:%s but the SBML reaction %s carries no bqbiol:is identifiers.org/rhea/%s" % (rid, s["id"], rid)))
+            if st.get("dir") == "<>":  # the drawn two-way step claims the paper (legend, tooltip) exactly when one of its SBML reactions says directionStated=true
+                says, has = not st.get("dq"), any(s["stated"] for s in sm if s)
+                if says != has:
+                    out.append(_f(C, "error", label, "the drawing says this two-way step is %sstated by the paper, the SBML says t2pw:directionStated=%s on %s" % (
+                        "" if says else "not ", str(has).lower(), "/".join(s["id"] for s in sm if s))))
         # OQ-70: a modifier written from a regulation link is that link (the drawing draws it regulator -> enzyme, never onto the step). Each such
         # reference is compared with the drawn link by its own sign (sboTerm), place and step, never by its label; the drawn links the step should
         # have are compared the other way round (a drawn link whose target is a drawn, not inferred, catalyst of the step needs its modifier).
