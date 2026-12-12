@@ -937,14 +937,17 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         lk = component("subcellular_locations", pl.draw_loc if pl else "", "scl")
         dm["biological_states"].append({
             "key": "bs_%d" % (i + 1), "name": _c(raw.get("name")) or "State %d" % (i + 1), "subcellular_location_key": lk,
-            "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else ""})
+            "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else "",
+            # Ruling 21: consumers read the basis, not the name (not_stated / inferred / stated)
+            "place_basis": L.NOT_STATED if pl is None else (L.INFERRED if res.from_other[i] else L.STATED)})
     # the one state of a step whose place is not stated: an unplaced state the renderer draws as "location not stated". The payload's own
     # __auto_state__ when it has one; otherwise a state of that name is added for it (no payload row, no reference to it)
     def ns() -> str:  # made on first use, so a drawing whose every step has a place gets no empty not-stated box (rule 5)
         k = next((s["key"] for s in dm["biological_states"] if s["name"].startswith("__auto") and not s["place"]), None)
         if k is None:
             k = "bs_%d" % (len(dm["biological_states"]) + 1)
-            dm["biological_states"].append({"key": k, "name": "__auto_state__", "subcellular_location_key": None, "cell_type_key": None, "place": ""})
+            dm["biological_states"].append({"key": k, "name": "__auto_state__", "subcellular_location_key": None, "cell_type_key": None, "place": "",
+                                           "place_basis": L.NOT_STATED})
             dm["not_stated_state"] = k
         return k
 
