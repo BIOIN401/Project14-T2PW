@@ -885,8 +885,8 @@ class Resolved:
 
     def _ends(self, a: dict, b: dict) -> Tuple[StepPlace, StepPlace]:
         """Where the two ends of a link with no state of its own are drawn: where an end is drawn already (the link ends on that node:
-        one node per entity per place, whatever its roles), the place both are drawn in when they share one; an end drawn nowhere takes
-        its partner's place; neither is drawn: the one place both are known to be in, the pathway's, or not stated."""
+        one node per entity per place, whatever its roles), the place both are drawn in when they share one; an end drawn nowhere keeps
+        the one place the paper locates it in, else the pathway's, else is not stated (never its partner's); neither is drawn: the one place both are known to be in, the pathway's, or not stated."""
         da, db = self.drawn.get(a["key"], {}), self.drawn.get(b["key"], {})
         common = [k for k in da if k in db]
 
@@ -901,6 +901,8 @@ class Resolved:
             firm = [pk for pk in kn if (rec["key"], pk) in self.firm]
             if len(firm) == 1 and len(kn) == 1:
                 return StepPlace(kn[firm[0]], L.STATED, self.key_of_place(firm[0]), "the one place the paper locates it in; the link names no state")
+            if self.pathway_place is not None:
+                return self.pathway_place
             return _not_stated("the link names no state and this end is drawn in no step, so no place is stated for it")
 
         sa, sb = own(da, db), own(db, da)
