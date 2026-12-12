@@ -314,18 +314,26 @@ NO_SUPPORT_REASON = ("No step of this pathway has support in the paper or in the
                      "are made for it (no_defensible_reaction_support).")
 CONTENT_GATE_CODES = frozenset({"compound_missing_name", "protein_missing_name", "reaction_missing_left_participants",
                                 "reaction_missing_right_participants", "enzyme_reference_not_found"})
+# F6 (review 2, B2): the gate raises enzyme_reference_not_found also for an enzyme that IS in the payload but typed protein where
+# the step says complex (or the reverse), a PathWhiz typing rule; only a name in no entity bucket is dangling.
+PWML_NO_SUPPORT_REASON = ("The steps this file would keep have no support in the paper or in the literature found for it, so this file is not made "
+                          "(no_defensible_reaction_support). The drawing and the SBML file are made from the steps that do have support.")
 
 
-def _refuse_content(p: Dict[str, Any]) -> None:
+def _refuse_content(p: Dict[str, Any], support: bool = True, pwml: bool = False) -> None:
     """Raise GenerateError when the payload fails a content check of the required-field gate (strict_db off, so identifier checks
-    do not count): no step with support (PRODUCT_CONTRACT 2), a nameless entity, a step with an empty side, a dangling enzyme."""
+    do not count): no step with support (PRODUCT_CONTRACT 2), a nameless entity, a step with an empty side, a dangling enzyme.
+    ``pwml``: the payload is what the PWML export keeps (SBGN, KGML), so a refusal speaks of that file only."""
     from t2pw.pipeline.reaction_support import reaction_support_issue
-    from t2pw.pwml.ir import validate_required_pwml_contract
-    if reaction_support_issue(p) is not None:
-        raise GenerateError(NO_SUPPORT_REASON)
-    codes = sorted({e.get("code") for e in validate_required_pwml_contract(p, strict_db=False).get("errors", [])} & CONTENT_GATE_CODES)
+    from t2pw.pwml.ir import ENTITY_BUCKETS, _canonical, _norm, validate_required_pwml_contract
+    if support and reaction_support_issue(p) is not None:
+        raise GenerateError(PWML_NO_SUPPORT_REASON if pwml else NO_SUPPORT_REASON)
+    names = {_norm(_canonical(e.get("name"))) for b in ENTITY_BUCKETS.values() for e in (p.get("entities") or {}).get(b) or [] if isinstance(e, dict)}
+    codes = sorted({e.get("code") for e in validate_required_pwml_contract(p, strict_db=False).get("errors", [])
+                    if e.get("code") in CONTENT_GATE_CODES and not (e.get("code") == "enzyme_reference_not_found" and _norm(e.get("enzyme_name")) in names)})
     if codes:
-        raise GenerateError("The pathway data fails a content check (%s), so no drawing and no SBML file are made for it." % ", ".join(codes))
+        raise GenerateError("The pathway data fails a content check (%s), so no %s are made for it." % (
+            ", ".join(codes), "SBGN or KGML file" if pwml else "drawing and no SBML file"))
 
 
 def _kept(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) -> Dict[str, Any]:
@@ -366,7 +374,7 @@ def _kept_pwml(v: Dict[str, Any], opts: Dict[str, Any], offline: bool = True) ->
                                  mode=coerce_mode(opts.get("export_mode", DEFAULT_EXPORT_MODE)))
     if not r.ok:
         raise GenerateError("quarantine boundary refused the view: " + "; ".join(r.refusal_reasons))
-    _refuse_content(r.payload)
+    _refuse_content(r.payload, pwml=True)
     return r.payload
 
 

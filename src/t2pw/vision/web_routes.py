@@ -127,7 +127,7 @@ def register(app, item_lookup: Callable, page: Callable, cross_site: Callable) -
         except serve.Refused as e:
             message = "No file was made for this view: %s" % e
         except serve.Busy:
-            message, retry = "The server is busy making other drawings. This page asks again by itself in a few seconds.", True
+            message, retry = "The server is busy making other drawings. " + ("This page asks again by itself in a few seconds." if slug == "default" else "Reload this page in a few seconds."), True
         except serve.ServeError as e:
             message = "This view could not be generated: %s" % e
         return _panel(view, slug, message, preview=True, run_dir=run_dir, retry=retry and slug == "default")

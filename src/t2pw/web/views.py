@@ -316,7 +316,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str, dra
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
     elif view["pwml_refused"]:  # VIS-37: only the PWML exporter refused; the drawing and the other formats are fine
-        view["headline"] = "No PathWhiz file; drawing and SBML below"
+        view["headline"] = "No PathWhiz file; drawing and SBML below, if they can be made"
         view["detail"] = ("The PathWhiz (PWML) file could not be made for this run. The drawing and the SBML file below are built from the same pathway data. "
                           "If a view cannot be made, the panel below says why."
                           + (" Some proteins have no UniProt or DrugBank identifier, or no species, in the sources; they are drawn and marked as such."

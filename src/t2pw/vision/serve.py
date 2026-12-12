@@ -50,7 +50,7 @@ _LOCK = threading.Lock()  # ponytail: one process; several uvicorn workers would
 # ponytail: a prefix whitelist; the upgrade is a structured error kind from run_pwml_export.
 _GENUINE = ("PWML export stopped", "quarantine boundary refused", "PWML required-field gate failed",
             "PWML IR validation failed", "Hard-gate validation failed", "Pre-freeze canonicalization failed",
-            "PWML_IR_", "No step of this pathway has support", "The pathway data fails a content check")  # the IR's own contract refusals (PWML_IR_DUPLICATE_NAMED_ROW, PWML_IR_COMPOUND_VERDICT_MISSING, ...)
+            "PWML_IR_", "No step of this pathway has support", "The steps this file would keep have no support", "The pathway data fails a content check")  # the IR's own contract refusals (PWML_IR_DUPLICATE_NAMED_ROW, PWML_IR_COMPOUND_VERDICT_MISSING, ...)
 
 
 class ServeError(RuntimeError):
