@@ -2,8 +2,9 @@
 
 The payload's ``relationship`` is free text (48 spellings over the 152 canonical runs). ``classify`` maps it
 to ``(kind, sign)``. A sign is given only when the word states it: Activation/Inhibition are read from
-``t2pw.pwml.interaction_types`` (read-only reuse), plus a few more words that state a sign outright
-(``inactivates``, ``allosteric inhibitor of``, ``allosteric activation``). Never a guessed sign for regulates / modulates /
+``t2pw.pwml.interaction_types`` (read-only reuse), plus the short whitelist of whole active wordings in ``_drawn_sign``
+(``inhibitor``, ``activator of``, ``allosteric activation``, ``inactivates`` ...). Fail closed: any other wording (passive,
+negated, a loss or reversal, unlisted) is unsigned. Never a guessed sign for regulates / modulates /
 competition / binding (D-104 Amendment 1). Unknown words become ``other_unsigned``; the raw text is kept
 by the caller.
 """
@@ -63,24 +64,25 @@ def normalise(raw: Any) -> str:
     return re.sub(r"[\s_\-]+", " ", str(raw or "")).casefold().strip(" \"'`.")
 
 
-_PASSIVE_OR_NEGATED = re.compile(
-    r"\bby\b|\b(not|no|never|cannot|without)\b|n't\b|^(prevents?|blocks?|relieves?|reverses?|counteracts?|abolish\w*) \S")
+# A sign comes only from a short explicit list of WHOLE active wordings: [modifiers] sign-word [of]. Anything else (passive, negated,
+# a loss or reversal, "inhibits inactivation of", a wording nobody listed) gets no sign here and falls through to the exact tables below.
+# Fail closed: do not grow a list of bad words, add a good one. ``render.icls`` is a substring match and signs far more than this
+# (inhibited_by, derepresses, ...); the drawing is not changed here, the SBML is the safe side.
+_MODIFIERS = ("allosteric", "allosterically", "competitive", "competitively", "non competitive", "noncompetitive", "uncompetitive",
+              "feedback", "product", "strongly", "weakly", "partially")
+_NEGATIVE = ("inhibitor", "inhibitors", "inhibits", "inhibition", "inactivates", "inactivation", "represses", "repression", "repressor",
+             "suppresses", "suppression", "downregulates", "downregulation")
+_POSITIVE = ("activator", "activators", "activates", "activation", "stimulates", "stimulation", "stimulator", "induces", "induction",
+             "inducer", "upregulates", "upregulation")
+_WHOLE = re.compile(r"^(?:(?:%s) )*(%s|%s)(?: of)?$" % ("|".join(_MODIFIERS), "|".join(_NEGATIVE), "|".join(_POSITIVE)))
 
 
 def _drawn_sign(raw: Any) -> Tuple[str, str] | None:
-    """``(kind, sign)`` when the diagram draws the word as an inhibition / activation (``render.icls``), else ``None``.
-
-    Only for active, unnegated words. ``icls`` is a substring match, so a passive ("inhibited by", "activated_by": the ends
-    are the other way round) or a negated / reversing wording ("does not inhibit", "prevents activation of") would be signed
-    the wrong way; those return ``None`` and fall through to the old table (unsigned unless the word itself is listed). The
-    drawing still signs them (finding for the drawing owner, RESULT section 7); the SBML is the safe side.
-    """
-    from t2pw.vision.diagram.render import icls  # lazy: render pulls in PIL; sbo.py does the same
-
-    k = normalise(raw)
-    if _PASSIVE_OR_NEGATED.search(k):
+    """``(kind, sign)`` for a whole active wording on the list above, else ``None``. Needs no drawing code (no import cycle)."""
+    m = _WHOLE.match(normalise(raw).replace("up regulat", "upregulat").replace("down regulat", "downregulat"))
+    if not m:
         return None
-    return {"inh": ("inhibition", "negative"), "act": ("activation", "positive")}.get(icls(str(raw or "")))
+    return ("inhibition", "negative") if m.group(1) in _NEGATIVE else ("activation", "positive")
 
 
 def classify(raw: Any) -> Tuple[str, str]:

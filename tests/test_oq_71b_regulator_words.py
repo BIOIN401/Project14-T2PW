@@ -58,8 +58,31 @@ def test_the_drawing_still_signs_the_passive_words_so_the_two_differ_on_purpose(
     assert icls("inhibited_by") == "inh" and icls("activated by") == "act"  # delete this when the drawing reads passives with ends swapped
 
 
+FAIL_CLOSED = PASSIVE_OR_NEGATED + ["derepresses", "de-represses", "disinhibits", "relieves inhibition", "loss of inhibition", "fails to inhibit",
+                                    "inactivates the inhibitor", "reverses inhibition", "lacks inhibition", "reduces inhibition of", "alleviates inhibition of",
+                                    "releases inhibition of", "removes repression of", "suppresses inhibition of", "inhibits inactivation of",
+                                    "insensitive to inhibition", "doesn\u2019t inhibit", "decreases activation of", "attenuates inhibition of",
+                                    "deactivates", "inhibits by competition", "some unlisted wording"]
+
+
+@pytest.mark.parametrize("word", FAIL_CLOSED)
+def test_nothing_off_the_whitelist_is_signed(word):
+    assert classify(word) == ("other_unsigned", "unsigned"), word
+
+
+@pytest.mark.parametrize("word", ["inhibitor", "inhibits", "activator", "activates", "represses", "inhibitor of", "activator of", "allosteric inhibitor of",
+                                  "feedback inhibition", "competitive inhibitor of", "partially inhibits", "up-regulates", "down-regulates", "stimulates"])
+def test_whitelisted_wordings_keep_their_sign(word):
+    assert classify(word)[1] == ("negative" if icls(word) == "inh" or "down" in word else "positive")
+
+
+def test_inactivates_is_an_inhibition_not_an_activation():
+    assert classify("inactivates") == ("inhibition", "negative") and classify("inactivation") == ("inhibition", "negative")
+
+
+@pytest.mark.parametrize("word", PASSIVE_OR_NEGATED + FAIL_CLOSED)
 @pytest.mark.parametrize("a,b", [("Enz1", "Inh1"), ("Inh1", "Enz1")])
-def test_a_passive_link_writes_no_regulator_modifier(a, b):
+def test_a_passive_link_writes_no_regulator_modifier(a, b, word):
     from t2pw.clean_model import build_from_payload
     from t2pw.clean_model.export import sbml as X
     import xml.etree.ElementTree as ET
@@ -71,7 +94,7 @@ def test_a_passive_link_writes_no_regulator_modifier(a, b):
                       "protein_complexes": [], "nucleic_acids": []},
          "processes": {"reactions": [{"name": "r1", "inputs": ["A"], "outputs": ["B"], "biological_state": "cyto", "evidence": "q",
                                       "enzymes": [enz("Enz1"), enz("Inh1")]}], "transports": [],
-                       "interactions": [{"entity_1": a, "entity_2": b, "relationship": "inhibited_by", "evidence": "x inhibited_by y", "provenance": "extracted"}]}}
+                       "interactions": [{"entity_1": a, "entity_2": b, "relationship": word, "evidence": "x %s y" % word, "provenance": "extracted"}]}}
     root = ET.fromstring(X.sbml_text(build_from_payload(p, {})).encode("utf-8"))
     assert not [m for m in root.iter(sb + "modifierSpeciesReference") if m.get("sboTerm") in ("SBO:0000020", "SBO:0000459")]
     ix = next(root.iter(tw + "interaction"))
