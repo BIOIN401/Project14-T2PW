@@ -1,0 +1,52 @@
+=== OLD (9c14489d src + new alternatives test; plain run, scratch archive)
+        for kw in ({"direction": "<>"}, {"reversible": True}):
+            p = both("E makes A from B", kw_a=kw)
+            R.consolidate_reactions(p, ctx())
+            rs = p["processes"]["reactions"]
+>           assert len(rs) == 2 and not any("reversible_evidence" in r for r in rs)
+E           AssertionError: assert (1 == 2)
+E            +  where 1 = len([{'biological_state': 'cytosol state', 'consolidated_from': ['B to A'], 'direction': '<>', 'enzymes': [{'entity': 'E'}], ...}])
+
+tests\test_oq_41_alternatives.py:331: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_41_alternatives.py::test_a_bare_reversible_flag_with_no_quote_anywhere_keeps_both_stated_directions_flagged
+1 failed, 19 passed in 1.04s
+EXIT=1
+=== NEW
+HEAD 0d7a3e58224357cbd809417fdf684f6a8426b0dd
+STATUS_BEGIN
+STATUS_END
+T2PW: C:\t\oq\OQ-41\src\t2pw\__init__.py
+........................................................................ [ 35%]
+........................................................................ [ 71%]
+..........................................................               [100%]
+202 passed in 1.33s
+EXIT=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r7-f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r7/both.sh
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 60644 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1200 s
+duration                : 3.88 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  59704:bash.exe, 51224:python.exe, 52380:python.exe, 53628:bash.exe, 61724:bash.exe
+descendants terminated  : 5  51224, 52380, 53628, 59704, 61724
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r7-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r7  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

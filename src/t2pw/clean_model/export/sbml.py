@@ -853,6 +853,25 @@ class _Exporter:
         return El("modifierSpeciesReference", {"species": sp["id"], "sboTerm": term},
                   [El("annotation", kids=[El("t2pw:info", kids=info + list(extra or []))])])
 
+    @staticmethod
+    def _mark_alternative(m: El, ref: Any, name: str, paras: List[str]) -> None:
+        """OQ-41: a catalyst the payload marks as an alternative enzyme of the step (``alternative_group`` of one enzyme class, or ``alternative``
+        for one no quote names, kept by the product owner's ruling) is written as the same modifier, named and annotated as an alternative, with
+        its basis and the provenance of the row. The drawing says "alternative" on the same line."""
+        x = ref.extras if isinstance(ref.extras, dict) else {}
+        if not (x.get("alternative") or x.get("alternative_group") is not None):
+            return
+        to = [str(t) for t in x.get("alternative_to") or []]
+        basis = str(x.get("alternative_basis") or "same enzyme class")
+        prov = ref.provenance.value if not ref.provenance.absent else None
+        m.attrs["name"] = "alternative enzyme: %s" % name
+        m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
+                                                                           "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
+        why = ("no quote of this step names it; it is listed because it is of the same enzyme class" if x.get("alternative")
+               else "it is of the same enzyme class" if basis == "same_ec_class" else "a quote says \"or\"")
+        paras.append("%s is an alternative enzyme of this step%s: %s (basis %s; provenance of the row: %s)." % (
+            name, " to " + ", ".join(to) if to else "", why, basis.replace("_", " "), prov or "not recorded"))
+
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
         for f in (rx.reversible, rx.direction):
@@ -997,6 +1016,7 @@ class _Exporter:
                 cat_lbl[e.n] = _stronger(cat_lbl.get(e.n), ref.entity.prov.label)
                 cat_inf[e.n] = cat_inf.get(e.n, True) and _str(ref.provenance) == "inferred"  # the word the drawing marks (drawing_model._prov), not the lineage reading
             if m is not None:
+                self._mark_alternative(m, ref, e.name, paras)
                 mods.append(m)
                 rec["mods"].append((s, dflt))
         # OQ-70 item 4: a regulator of an enzyme is a modifier on each reaction the paper states the enzyme to catalyse (OQ-70b: not where it is only inferred)
