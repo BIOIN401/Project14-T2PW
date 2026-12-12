@@ -44,6 +44,7 @@ KINDS = (("compounds", "compound", "cmp"), ("proteins", "protein", "prot"), ("nu
 _ORDER = {"reaction_member": ["compound", "nucleic_acid", "element_collection", "protein_complex", "protein"],
           "enzyme": ["protein_complex", "protein"], "transporter": ["protein_complex", "protein"],
           "interaction": ["protein", "protein_complex", "compound", "nucleic_acid", "element_collection"]}
+CATALYSTS = ("protein", "protein_complex", "nucleic_acid")  # what a step's catalyst can be (a ribozyme is one; a compound is not drawn as one)
 _ID_KEYS = ("db_id", "pathwhiz_id", "pathbank_compound_id", "pathbank_protein_id", "pathbank_complex_id", "chebi_id", "kegg_id")
 DIFFERENT_IDS = "rows with different ids drawn as one node"
 _ESTIMATE_SOURCES = frozenset({"neighbour_estimate", "llm_estimate", "estimated", "organism_default"})  # final_payload_compartments / merge: filled in, not stated
@@ -646,7 +647,7 @@ class Resolved:
     def enzyme(self, name: Any, hint: str = "") -> Optional[dict]:
         """The protein or complex an enzyme name of a step stands for; None for a name that is not one (a compound is no catalyst)."""
         e = self.ents.resolve(name, "enzyme", hint) if _c(name) else None
-        return e if e is not None and e["entity_type"] in ("protein", "protein_complex") else None
+        return e if e is not None and e["entity_type"] in CATALYSTS else None
 
     def regulator(self, name: Any, hint: str = "") -> Optional[dict]:
         """The entity a regulator of a step stands for; None for a name no entity carries or a type the drawing does not draw."""
@@ -955,7 +956,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                                             evidence=_c(actor.get("evidence")) if isinstance(actor, dict) else ""))
         for name, hint, actor in enz:
             e = E.resolve(name, "enzyme", hint) if name else None
-            if e and e["entity_type"] in ("protein", "protein_complex") and ref(e) not in r["enzymes"]:
+            if e and e["entity_type"] in CATALYSTS and ref(e) not in r["enzymes"]:
                 r["enzymes"].append(ref(e))
         dm["processes"]["reactions"].append(r)
 
