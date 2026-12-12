@@ -2,13 +2,6 @@
 
 .lead { font-size: var(--text-lg); max-width: var(--measure); }
 
-/* Input-mode switch: hide the fields of the modes that are not selected.
-   Browsers without :has() drop these rules and show every field (still correct). */
-.submit:has(#mode-1:checked) .only-pmids,
-.submit:has(#mode-1:checked) .only-pdfs,
-.submit:has(#mode-2:checked) .only-pdfs,
-.submit:has(#mode-3:checked) .only-pmids { display: none; }
-
 .submit .choices { margin-bottom: var(--space-5); }
 .rows > * { margin-bottom: var(--space-4); }
 

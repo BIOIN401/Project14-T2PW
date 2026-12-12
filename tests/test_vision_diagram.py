@@ -54,7 +54,7 @@ def test_reaction_transport_fixture_counts_and_pin():
     assert {g.get("data-ent").split(":")[0] for g in drawn} >= {"compound", "protein_complex"}
     assert dg.selfcheck(ir, svg)["failures"] == []
     if "segoeui" in Path(str(getattr(dg._R._FONT, "path", ""))).name.lower():  # layout depends on the measuring font
-        assert hashlib.sha256(svg.encode()).hexdigest() == "e47792b5d749c4dc1487f63a1964e7c2ee937e5604fd73c8c9dc86f80b03d853"  # OQ-76: re-pinned, the 22 dark-mode membrane CSS selectors lost their ".dg" (the drawing itself did not move; was cfa6e64b...a090a); OQ-50 merge: re-pinned on the merged tree (OQ-50 + OQ-60 + OQ-61 + F5 css); was 352cb46b...3b51 (integration); OQ-F5: the two new .mark.noid CSS lines every drawing embeds (the drawing itself did not move); was 0bfd3752...062c9 (OQ-60: unoverlap nudged one stub, pin was e481da18...8a57)
+        assert hashlib.sha256(svg.encode()).hexdigest() == "9aecfb6088edfec47c0370820acba6abd8a4206a229be653f3d6fb31b2213854"  # OQ-76 merge: re-pinned, the 22 dark-mode membrane CSS selectors lost their .dg (the drawing did not move; was dd383eee...7b30 with OQ-72); OQ-76: re-pinned, the 22 dark-mode membrane CSS selectors lost their ".dg" (the drawing itself did not move; was cfa6e64b...a090a); OQ-50 merge: re-pinned on the merged tree (OQ-50 + OQ-60 + OQ-61 + F5 css); was 352cb46b...3b51 (integration); OQ-F5: the two new .mark.noid CSS lines every drawing embeds (the drawing itself did not move); was 0bfd3752...062c9 (OQ-60: unoverlap nudged one stub, pin was e481da18...8a57)
 
 
 def test_bad_font_env_falls_through(tmp_path):

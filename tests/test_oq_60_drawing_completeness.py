@@ -122,7 +122,8 @@ def test_2_db_added_molecules_look_different_and_say_where_from():
 def test_3_reversible_step_has_its_own_arrow_and_backward_is_not_it():
     p = payload()
     p["processes"]["reactions"] += [
-        {"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state", "reversible": True},
+        {"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state", "reversible": True,
+         "reversible_evidence": "the step is reversible"},
         {"name": "gamma to delta", "inputs": ["gamma"], "outputs": ["delta"], "biological_state": "cyto state", "direction": "<"},
         {"name": "delta to alpha", "inputs": ["delta"], "outputs": ["alpha"], "biological_state": "cyto state", "reversible": False, "direction": "<>"}]
     dm, rep, svg, root = draw(p)
@@ -405,6 +406,19 @@ def test_snapping_a_stub_into_its_neighbour_is_undone_and_a_clean_drawing_is_not
     y = stub.y
     R.unoverlap([main, stub])
     assert stub.y == y  # nothing overlaps: nothing moves
+
+
+def test_two_stubs_of_neighbouring_steps_that_overlap_are_pulled_apart():
+    """OQ-50m3: the slots of two neighbouring steps can be wider than the step spacing, so two stubs overlap side by side (diphosphate / NADH)."""
+    from t2pw.vision.diagram import render as R
+    a, b = R.Node(("a",), "compound", "diphosphate"), R.Node(("b",), "compound", "NADH")
+    a.make_side("ppi")
+    b.make_side("nad")
+    a.x, a.y, b.y = 555.0, 155.0, 155.0
+    b.x = a.x + (a.w + b.w) / 2 - 8  # 8 px into the neighbour
+    assert R._hit(a, b)
+    R.unoverlap([a, b])
+    assert not R._hit(a, b) and a.x == 555.0 and (a.y, b.y) == (155.0, 155.0) and b.x > a.x + (a.w + b.w) / 2 - 8  # the later stub slid sideways, the other stayed
 
 
 def test_enterobactin_hides_regulation_without_overlap():
