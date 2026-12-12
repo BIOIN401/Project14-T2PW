@@ -760,12 +760,15 @@ def _next_state_merge(payload: Dict[str, Any], rule: str, report: Dict[str, Any]
                      and (not fa["tissue"] or _stated_place_fields(b)["tissue"] == fa["tissue"])]
         if len(cands) != 1:
             if len(cands) > 1:
-                report["deferred"].append({"state": a.get("name"), "row": i, "rule": rule, "reason": "more_than_one_state_it_could_be",
-                                           "candidates": [states[j].get("name") for j in cands]})
+                d = {"state": a.get("name"), "reason": "more_than_one_state_it_could_be", "rule": rule, "candidates": [states[j].get("name") for j in cands]}
+                if not any(all(x.get(k) == v for k, v in d.items()) for x in report["deferred"]):  # the search restarts after each merge: report once
+                    report["deferred"].append({**d, "row": i})
             continue
         j = cands[0]
         if any({x, y} == {names[i], names[j]} for x, y in pairs):  # the two ends of one transport are two places
-            report["deferred"].append({"state": a.get("name"), "row": i, "rule": rule, "reason": "transport_ends_would_merge", "into": states[j].get("name")})
+            d = {"state": a.get("name"), "rule": rule, "reason": "transport_ends_would_merge", "into": states[j].get("name")}
+            if not any(all(x.get(k) == v for k, v in d.items()) for x in report["deferred"]):
+                report["deferred"].append({**d, "row": i})
             continue
         if any(names[j] == names[k] for k in range(len(states)) if k != j):  # the kept name must still name it alone
             continue
