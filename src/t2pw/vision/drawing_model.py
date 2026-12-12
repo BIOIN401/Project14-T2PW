@@ -858,6 +858,10 @@ class Resolved:
                                        "the one place the payload locates the transporter in" + ("" if (e["key"], pk) in self.firm else " (not stated by the paper)"))
                     elif len(kn) > 1:
                         sp = _not_stated("the payload locates the transporter in several places (%s) and the transport names none" % ", ".join(sorted(p.name for p in kn.values())))
+                    elif self._member_place(e) is not None:  # a complex nowhere located itself: where its located members are (OQ-50 round 7, B2)
+                        pl, names = self._member_place(e)
+                        sp = StepPlace(pl, L.INFERRED, self.key_of_place(pl.key),
+                                       "the complex has no place of its own; its located members (%s) are all in this one place" % ", ".join(names))
                     else:  # nowhere known: a transporter sits on the boundary, the from-side place of its cargo
                         first = elements[0]["from"] if elements else _not_stated("the transport has no cargo")
                         sp = StepPlace(first.place, L.INFERRED if first.place else L.NOT_STATED, first.state,
@@ -899,6 +903,20 @@ class Resolved:
                     self._draw(rec, sp)
             self.report["step_places"].append({"kind": "interaction", "index": iidx, "left": ends[0].name, "right": ends[1].name,
                                                "left_basis": ends[0].basis, "right_basis": ends[1].basis})
+
+    def _member_place(self, cx: dict) -> Optional[Tuple[L.Place, List[str]]]:
+        """(the one place every located member of a complex is known in, those members' names), or None: not a complex, no member located,
+        or the located members are in different places (the caller then falls back to the cargo's from-side)."""
+        if cx["entity_type"] != "protein_complex":
+            return None
+        names = [_c(c.get("name")) for r in self.ents.members.get(cx["key"], []) for c in _list(r.get("components")) if isinstance(c, dict)]
+        found: Dict[str, Dict[tuple, L.Place]] = {}
+        for n in names:
+            m = self.ents.resolve(n, "interaction", "protein", make=False) if n else None
+            if m is not None and m["entity_type"] == "protein" and self.known.get(m["key"]):
+                found[m["name"]] = self.known[m["key"]]
+        places = {pk: pl for d in found.values() for pk, pl in d.items()}
+        return (next(iter(places.values())), sorted(found)) if len(places) == 1 else None
 
     def _ends(self, a: dict, b: dict) -> Tuple[StepPlace, StepPlace]:
         """Where the two ends of a link with no state of its own are drawn: where an end is drawn already (the link ends on that node:
