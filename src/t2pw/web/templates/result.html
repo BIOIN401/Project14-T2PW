@@ -8,7 +8,7 @@
 <p><a href="/job/{{ sid }}">&larr; All pathways in this job</a></p>
 <h1>{{ it.title }}</h1>
 <p class="job-item__head">{{ c.status_badge(it.badge, it.badge_label) }}
-<span class="muted">{{ it.organism }} · {{ it.inputs }}</span></p>
+<span class="muted">{% if it.organism %}{{ it.organism }} · {% endif %}{{ it.inputs }}</span></p>
 <p><strong>{{ it.headline }}.</strong> {{ it.detail }}</p>
 
 {% if it.review_required %}

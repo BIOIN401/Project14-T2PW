@@ -26,6 +26,7 @@ user for an email.
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -276,6 +277,35 @@ class PdfResult:
         return self.status == OK
 
 
+#: Upload folders carry ``{server file name: the visitor's own (sanitised) file name}`` here, so a
+#: refusal can name the file the visitor chose. Written by the web form; absent = use the file name.
+NAMES_FILE = "names.json"
+
+
+def _shown_names(folder: Path) -> Dict[str, str]:
+    try:
+        data = json.loads((folder / NAMES_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def _read_text_file(path: Path, key: str, name: str) -> "PdfResult":
+    """An uploaded plain-text paper: UTF-8 (BOM allowed), else Windows-1252 as Word and Notepad write it."""
+    try:
+        raw = path.read_bytes()
+    except OSError as exc:
+        return PdfResult(key, ERROR, message=f"could not read {name}", detail=type(exc).__name__)
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252", errors="replace")
+    text = text.replace("\r\n", "\n").strip()  # a Windows file: a CR left in would double every line break downstream
+    if not text:
+        return PdfResult(key, EMPTY, method="text", message=f"{name} has no text in it")
+    return PdfResult(key, OK, text, "text")
+
+
 def read_pdfs(
     paths: Sequence[Any],
     *,
@@ -293,8 +323,11 @@ def read_pdfs(
     out: List[PdfResult] = []
     for raw in paths:
         path = Path(raw)
-        name = path.name
+        name = _shown_names(path.parent).get(path.name) or path.name
         key = str(raw)
+        if path.suffix.lower() == ".txt":  # F4: an uploaded plain-text paper (the web form saves .txt / .md as .txt)
+            out.append(_read_text_file(path, key, name))
+            continue
         try:
             with path.open("rb") as fh:
                 is_pdf = fh.read(5) == b"%PDF-"
