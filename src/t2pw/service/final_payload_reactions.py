@@ -1286,6 +1286,9 @@ class _Places:
         return False
 
 
+_SEPARATE_ROUTE = re.compile(r"\b(spontaneous\w*|non-?\s?enzymatic\w*|uncatalys\w*|un-catalys\w*|enzyme[- ]independent|without (an )?enzyme|non-?catalys\w*)", re.I)
+
+
 class _V:
     """One reaction as the stage reads it: its place, the stated participants (what a database added is left out), its mains, its
     anchor, its quotes, its enzymes."""
@@ -1507,6 +1510,8 @@ class _Consol:
         the merged step is the enzyme step. When the step could fold into SEVERAL steps with different enzymes it is not guessed: it stays, flagged."""
         for v in self.views():
             if not (v.mi and v.mo) or v.rx.get("enzymes") or v.rx.get("modifiers") or id(v.rx) in self.drop:
+                continue
+            if _SEPARATE_ROUTE.search(" ".join([v.name] + v.quotes)):  # the step says it is the uncatalysed route: that is a separate route, not a copy
                 continue
             cands = [e for e in self.views() if e is not v and (e.rx.get("enzymes") or e.rx.get("modifiers")) and self.compat(v, e, loose=True)]
             if len(cands) == 1:

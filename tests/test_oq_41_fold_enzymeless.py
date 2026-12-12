@@ -114,3 +114,9 @@ def test_a_step_with_another_product_is_not_folded():
     p = payload([rx("CYP3A4 makes M4", ["M4"], EV_M4, [enz("CYP3A4", EV_M4)]), rx("formation of NPC from irinotecan", ["NPC"], EV_NPC_B)])
     R.consolidate_reactions(p, ctx())
     assert len(names(p)) == 2
+
+
+def test_a_step_that_says_it_is_the_spontaneous_route_is_a_separate_route_and_is_not_folded():
+    p = payload([rx("CYP3A4 makes M4", ["M4"], EV_M4, [enz("CYP3A4", EV_M4)]), rx("spontaneous formation of M4 from irinotecan", ["M4"], "M4 also forms spontaneously")])
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2
