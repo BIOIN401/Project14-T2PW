@@ -101,7 +101,8 @@ def test_injected_missing_reaction_is_flagged(run):
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert not rep["ok"] and "process_missing_in_sbml" in classes(rep)
     kgml = outs["kgml"].decode("utf-8")
-    cut = re.sub(r'<reaction id="8".*?</reaction>', "", kgml, count=1, flags=re.S)
+    last = re.findall(r'<reaction id="(\d+)"', kgml)[-1]  # OQ-50 B2: a one-protein wrapper complex folds into its protein, so the entry numbers shift by one
+    cut = re.sub(r'<reaction id="%s".*?</reaction>' % last, "", kgml, count=1, flags=re.S)
     assert cut != kgml and "process_missing_in_kgml" in classes(consistency.cross_format(dict(outs, kgml=cut.encode("utf-8")), pwml_ir=ir))
 
 
