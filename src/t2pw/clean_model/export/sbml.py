@@ -221,6 +221,15 @@ class _Ids:
 
 # ---- exporter -----------------------------------------------------------------------------------------------------
 
+# OQ-72: SBML has one reversible flag and no "stated backward". A backward ("<") step keeps its reactants / products in the order written
+# (the drawing's roles, the Rhea slots and the coefficients all follow that order) and says so in t2pw:direction.
+DIRECTION_DRAWN = {">": "arrowhead at the product end", "<>": "arrowhead at each end", "<": "arrowhead at the substrate end only"}
+DIRECTION_TEXT = {">": "forward: the listed reactants become the listed products",
+                  "<>": "two-way: reversible=true",
+                  "<": "backward: the step runs from the listed products to the listed reactants. SBML has no backward flag, so the "
+                       "participants keep the order written and reversible=false"}
+
+
 class _Ent:
     def __init__(self, kind: str, obj: Any, name: str, idx: int) -> None:
         self.kind, self.obj, self.name, self.idx = kind, obj, name, idx
@@ -874,10 +883,11 @@ class _Exporter:
 
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
+        from t2pw.vision.drawing_model import _direction as read_direction
         for f in (rx.reversible, rx.direction):
             if self._stated(f):
                 v = f.value
-                if v in (True, "reversible", "<->", "<>", "<=>", "bidirectional", "both"):
+                if v is True or (isinstance(v, str) and read_direction(v) == "<>"):  # the one reader of direction words (the drawing's)
                     return True, True
                 if v in (False, "irreversible", "->", ">", "forward"):
                     return False, True
@@ -1024,17 +1034,42 @@ class _Exporter:
         mods += rm
         rec["mods"] += rr
         rev, rev_stated = self._direction(rx)
+        # OQ-72: the direction the drawing shows (one reading, vision.drawing_model.drawn_direction), so that a step drawn "<>" (inferred
+        # `reversible`, or `direction: both`) does not say reversible="false" in the SBML.
+        from t2pw.vision.drawing_model import direction_stated, drawn_direction
+        dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
+        rev_raw = None if rx.reversible.absent else rx.reversible.value
+        quote = _str(rx.reversible_evidence) or ("paper" if self._stated(rx.reversible) or self._stated(rx.direction) else "")  # a paper-labelled field has its quote
+        dd = drawn_direction(dir_raw, rev_raw, self._stated(rx.reversible))  # paper-labelled = it has its quote
+        if dd == "<>":  # the arrow is two-way: reversible="true"; stated only beside its quote, the test the drawing's legend and tooltip use
+            rev, rev_stated = True, direction_stated(dir_raw, rev_raw, quote)
+        elif rev:
+            rev, rev_stated = False, False
+        rec["dir"] = dd  # the layout's Render section reads it: the heads of the step's lines follow it
         self.cnt["reactions"] += 1
         self.cnt["directionStated"] += rev_stated
         spon = "true" if self._stated(rx.spontaneous) and rx.spontaneous.value is True else "false" if self._stated(rx.spontaneous) and rx.spontaneous.value is False else "unstated"
         mid = "m_" + rid
         ids = self.ids_for("reaction", _str(rx.name), rx)
+        cp = self._completion(rx)
+        if cp:  # OQ-72: the Rhea record the step was completed from (OQ-40 keeps it in extras.completion) is the reaction's own database id
+            ids.add("rhea", cp["rhea_id"], {"label": "db", "source": "rhea", "accession": cp["rhea_id"], "retrieved": cp.get("retrieved")}, "completion.rhea_id")
         extra = [El("t2pw:directionStated", text="true" if rev_stated else "false"), El("t2pw:spontaneous", text=spon),
                  El("t2pw:provenance", {"label": rx.name.prov.label if not rx.name.absent else "unknown"})]
-        if not rev_stated:
+        if rev and not rev_stated:
+            extra.append(El("t2pw:reversibleNote", text="reversible=true follows the two-way arrow the drawing shows; the payload gives it without a paper quote, so it is not a paper-stated direction"))
+        elif dd == "<" and quote:  # a backward step with its quote: the direction is stated (t2pw:direction), the flag has no value for "backward"
+            extra.append(El("t2pw:reversibleNote", text='reversible=false: the payload gives this step backward (t2pw:direction value "<"), which the SBML flag has no value for; the quote that came with it is in t2pw:directionEvidence'))
+            if _str(rx.reversible_evidence):
+                extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
+        elif not rev_stated:
             extra.append(El("t2pw:reversibleNote", text="reversible=false is the required SBML placeholder; the paper did not state a direction"))
         elif _str(rx.reversible_evidence):
             extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
+        if dd != ">" or rev_stated or dir_raw is not None or not rx.reversible.absent:  # the direction the drawing's arrowheads show (OQ-72)
+            own = rx.direction if not rx.direction.absent else None  # a "<" is the direction field's own value, never the quote of `reversible`
+            lbl = "paper" if rev_stated and dd != "<" else own.prov.label if own is not None else "inferred"
+            extra.append(El("t2pw:direction", {"value": dd, "label": lbl, "drawn": DIRECTION_DRAWN[dd]}, text=DIRECTION_TEXT[dd]))
         if est:
             extra.append(El("t2pw:compartmentSource", {"source": est[0]}, text=est[1]))
         extra.append(El("t2pw:placeBasis", {"basis": self._place_basis(st, hint, est)}))
@@ -1235,7 +1270,7 @@ class _Exporter:
             "No initial amount or concentration is given: the paper states none.",
             "Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.",
             ("%d entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments)." % len(unused)) if unused else "",
-            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.",
+            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true, or the payload gives an unquoted two-way direction the drawing shows (then reversible=\"true\", directionStated=false and a reversibleNote says so).",
             "Direction stated for %d of %d reactions and transports; stoichiometry stated for %d of %d participant references, taken from a database record for %d more. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible=\"false\" and flagged t2pw:directionStated=false." % (
                 self.cnt["directionStated"], self.cnt["reactions"], self.cnt["stoichiometryStated"], self.cnt["speciesReferences"],
                 self.cnt["stoichiometryFromDatabase"]),
