@@ -1,0 +1,26 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_a_slot_over_the_badge_slides_clear_of_it ________________
+
+    def test_a_slot_over_the_badge_slides_clear_of_it():
+        j, stub = _scene("\u00d72 in data")
+>       box = R.caption_boxes([j])[0]
+              ^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.diagram.render' has no attribute 'caption_boxes'
+
+tests\test_oq_50_badge_slot.py:22: AttributeError
+_ test_a_spine_transport_caption_has_a_canvas_halo_where_the_steps_own_line_runs_through_it _
+
+    def test_a_spine_transport_caption_has_a_canvas_halo_where_the_steps_own_line_runs_through_it():
+        css = R._css() if hasattr(R, "_css") else open(R.__file__.replace("render.py", "diagram.css"), encoding="utf-8").read()
+        rule = next(x for x in css.split("}") if "jn text.xcap" in x)
+>       assert "paint-order:stroke" in rule and "stroke:var(--canvas)" in rule  # irinotecan_live T3: its line ran through its own "liver -> gut lumen" label
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('paint-order:stroke' in '\n.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent)')
+
+tests\test_oq_50_badge_slot.py:39: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_badge_slot.py::test_a_slot_over_the_badge_slides_clear_of_it
+FAILED tests/test_oq_50_badge_slot.py::test_a_spine_transport_caption_has_a_canvas_halo_where_the_steps_own_line_runs_through_it
+2 failed, 1 passed in 0.22s

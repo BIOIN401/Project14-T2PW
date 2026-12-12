@@ -1,0 +1,17 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_the_shown_name_of_a_wrapper_complex_resolves_to_that_complex ______
+
+    def test_the_shown_name_of_a_wrapper_complex_resolves_to_that_complex():
+        p = _payload(extra_entities={"protein_complexes": [{"name": "Cocaine esterase", "components": [{"name": "CES2", "stoichiometry": 1}]}]},
+                     reactions=[{"name": "r", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "Cocaine esterase"}], "biological_state": "cytosol"}])
+        ex = X._Exporter(build_from_payload(p, {}))
+        e = ex.entity("CES2", create=False)
+>       assert e is not None and e.kind == "complex" and e.name == "CES2"
+E       assert (None is not None)
+
+tests\test_oq_50_s6_display_name_lookup.py:15: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s6_display_name_lookup.py::test_the_shown_name_of_a_wrapper_complex_resolves_to_that_complex
+1 failed in 0.30s

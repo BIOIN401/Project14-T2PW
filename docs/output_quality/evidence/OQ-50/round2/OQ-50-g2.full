@@ -1,0 +1,190 @@
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................................................................ [  6%]
+........................................s............................... [ 13%]
+.................EEEEEE................................................. [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+....................................F................................... [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.................................................                        [100%]
+=================================== ERRORS ====================================
+___ ERROR at setup of test_the_defaults_are_final_payload_on_and_layout_v2 ____
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+_________ ERROR at setup of test_the_run_completes_and_writes_a_pwml __________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+__ ERROR at setup of test_the_final_payload_ran_on_both_arms_and_failed_open __
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+____________ ERROR at setup of test_the_app_and_run_pathway_agree _____________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+________________ ERROR at setup of test_the_pwml_is_layout_v2 _________________
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+_ ERROR at setup of test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title _
+
+tmp_path_factory = TempPathFactory(_given_basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _trace=<pluggy._tracing.TagTracerSub object at 0x00000201EF54A650>, _basetemp=WindowsPath('C:/t/bt/OQ-50-g2/run'), _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def default_path(tmp_path_factory):
+        fixture = harness.load_fixture()
+        mp = pytest.MonkeyPatch()
+        try:
+>           harness.replay_env(mp, fixture)
+
+tests\test_equivalence_default_path.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+mp = <_pytest.monkeypatch.MonkeyPatch object at 0x00000201EF6AD550>
+fixture = {'audit_timeout_seconds': 1800, 'case': {'full_text': '2005 f1000res F1000Research F1000Res Faculty of 1000 Ltd PMC705...: {'LLM_MAX_RETRIES': '3', 'LLM_MAX_TOKENS': '128000', 'LLM_PROVIDER': 'openrouter', 'LLM_TEMPERATURE': '0', ...}, ...}
+
+    def replay_env(mp: pytest.MonkeyPatch, fixture: Dict[str, Any]) -> None:
+        """Pin the fixture's environment for replay. Must precede the first ``t2pw.llm.client`` import."""
+    
+        if "t2pw.llm.client" in sys.modules:
+>           raise RuntimeError("t2pw.llm.client is already imported: run the equivalence test in its own process")
+E           RuntimeError: t2pw.llm.client is already imported: run the equivalence test in its own process
+
+tests\equivalence\harness.py:516: RuntimeError
+================================== FAILURES ===================================
+_ test_a_listed_name_must_be_in_the_rows_own_synonyms_not_in_anothers_or_its_other_names _
+
+    def test_a_listed_name_must_be_in_the_rows_own_synonyms_not_in_anothers_or_its_other_names():
+        p = payload([{"name": "A"}, {"name": "B", "raw_name": "A", "short_name": "A", "common_name": "A"}, {"name": "other"}])
+        dm, rep = from_payload(p, "x")
+        # only the synonym list counts: B is still its own row and entity. OQ-50: B is shown by its raw_name "A" (was: its name "B")
+>       assert names(dm) == ["A", "A", "other"] and len(dm["entities"]["compounds"]) == 3 and rep["merged_by_synonym"] == []
+E       AssertionError: assert (['A', 'B', 'other'] == ['A', 'A', 'other']
+E         
+E         At index 1 diff: 'B' != 'A'
+E         Use -v to get more diff)
+
+tests\test_vis44_synonym_merge.py:60: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vis44_synonym_merge.py::test_a_listed_name_must_be_in_the_rows_own_synonyms_not_in_anothers_or_its_other_names
+ERROR tests/test_equivalence_default_path.py::test_the_defaults_are_final_payload_on_and_layout_v2
+ERROR tests/test_equivalence_default_path.py::test_the_run_completes_and_writes_a_pwml
+ERROR tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+ERROR tests/test_equivalence_default_path.py::test_the_app_and_run_pathway_agree
+ERROR tests/test_equivalence_default_path.py::test_the_pwml_is_layout_v2 - Ru...
+ERROR tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+1 failed, 1049 passed, 1 skipped, 6 errors in 84.12s (0:01:24)

@@ -1,0 +1,19 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_the_added_participant_does_not_stop_the_other_participants_sharing_a_place _
+
+    def test_the_added_participant_does_not_stop_the_other_participants_sharing_a_place():
+        el = {"compound_locations": [{"compound": "A", "biological_state": "mito"}, {"compound": "B", "biological_state": "mito"}], "protein_locations": []}
+        p = _payload(compounds=["A", "B", _added("coenzyme X")], element_locations=el, reactions=[{"name": "r", "inputs": ["A", "coenzyme X"], "outputs": ["B"]}])
+        dm = _drawing(p)
+>       assert dm["processes"]["reactions"][0]["place_basis"] == L.SHARED
+E       AssertionError: assert 'not_stated' == 'shared'
+E         
+E         - shared
+E         + not_stated
+
+tests\test_oq_50_s3_added_participant.py:13: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s3_added_participant.py::test_the_added_participant_does_not_stop_the_other_participants_sharing_a_place
+1 failed in 0.33s

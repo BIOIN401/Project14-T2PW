@@ -307,7 +307,7 @@ class _UF:
 
 
 UNKNOWN = "unknown"                                   # the PathBank "Unknown" sentinel protein (clean_model/builder.py)
-UNSPECIFIED = frozenset(norm(x) for x in ("unspecified location", "unspecified"))  # where SBML / SBGN put an entity with no stated location
+UNSPECIFIED = frozenset(norm(x) for x in ("unspecified location", "location not stated", "unspecified"))  # where SBML / SBGN put an entity with no stated location
 
 
 def _is_sentinel(fmt: str, e: Dict[str, Any]) -> bool:

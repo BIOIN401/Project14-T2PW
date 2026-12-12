@@ -371,7 +371,7 @@ def test_replay_of_a_resolved_payload_gives_the_live_verdicts():
 
 def test_registered_before_reaction_anchoring_and_idempotent_in_the_real_list(monkeypatch):
     monkeypatch.undo()  # the module's own list, not the test's
-    assert [n for n, _ in fps.STAGES] == ["chebi_crosscheck", "reaction_anchoring"]
+    assert [n for n, _ in fps.STAGES] == ["resolve_states", "chebi_crosscheck", "reaction_anchoring"]  # OQ-50 merge: resolve_states (merged states) runs first
 
 
 def seam_payload(*rows):

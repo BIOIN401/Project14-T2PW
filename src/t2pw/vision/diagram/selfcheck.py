@@ -18,7 +18,7 @@ def _ref(x):
     return f'{x["entity_type"]}:{x["entity_key"]}'
 
 
-NOT_STATED = "location unknown"  # the renderer's name for a state with no place (render.NOT_STATED)
+NOT_STATED = "location not stated"  # the renderer's name for a state with no place (render.NOT_STATED)
 # spellings of the cell interior: never an organelle (render.SYNONYM_FAMILY, cytoplasm members)
 CYTOPLASM = {"cytoplasm", "cytosol", "intracellular", "cytoplasmic", "intracellular space"}
 

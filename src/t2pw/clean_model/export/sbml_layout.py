@@ -237,7 +237,7 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
     for ni, n in enumerate(nodes):  # a node no reaction reached: by its name and place, when the SBML has that species
         if n["kind"] == "junction" or ni in carried:
             continue
-        e = ex.entity(n["name"], create=False)
+        e = ex.entity(n["name"], create=False, hint=n.get("et") or "")
         place = comps[n["comp"]].get("place") if n["comp"] is not None else ""
         s = ex.species.get((e.n, ex.ck(place) if place else None)) if e is not None else None
         if s is not None:

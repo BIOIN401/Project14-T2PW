@@ -117,10 +117,11 @@ def test_no_cytosol_is_shared_by_two_cell_types_in_sbml():
     # the 2 hepatocyte spellings are one; "hepatic stellate cells" is written only in the plural here, so that spelling is kept
     assert drug_places == ["cytoplasm (hepatic stellate cells)", "cytosol (hepatocyte)", "cytosol (macrophage)"]
     by_name = {c.get("name"): c for c in root.iter("{%s}compartment" % X.SBML_NS)}
-    # nesting: organelle in its cell type, cell type in its tissue (SBML L3 has no `outside`: bqbiol:isPartOf and t2pw:parent)
+    # OQ-50 rule 5: a cell type or a tissue nothing is in is no compartment, so there is no isPartOf to one; the nesting is in the note.
+    # Was: an isPartOf "#m_c_hepatocyte" on the organelle and a hepatocyte compartment "#m_c_liver" under its tissue.
+    assert "hepatocyte" not in by_name and "liver" not in by_name
     ann = ET.tostring(by_name["cytosol (hepatocyte)"], encoding="unicode")
-    assert "isPartOf" in ann and "#m_c_hepatocyte" in ann
-    assert "#m_c_liver" in ET.tostring(by_name["hepatocyte"], encoding="unicode")
+    assert "isPartOf" not in ann and "Place: hepatocyte &gt; cytosol." in ann
     note = ET.tostring(by_name["cytosol (hepatocyte)"], encoding="unicode")
     assert "hepatocytes" in note and "singular / plural" in note  # the merge is visible in the SBML
 
@@ -129,4 +130,4 @@ def test_a_payload_without_tissue_or_cell_type_keeps_its_subcellular_compartment
     p = payload([state("c", sub="cytoplasm"), state("e", sub="extracellular")],
                 reactions=[{"name": "r", "inputs": ["drug"], "outputs": ["metab"], "biological_state": "c"}])
     _, comps = compartment_of_species(sbml_root(p))
-    assert sorted(comps.values()) == ["cytoplasm", "extracellular"]
+    assert sorted(comps.values()) == ["cytoplasm"]  # OQ-50 rule 5: the extracellular state has nothing in it, so it is no compartment (was: both)

@@ -51,7 +51,7 @@ What a stage author must know that the ctx does not say:
   registered at import, every existing test that reaches ``maybe_apply_final_id_fill`` runs it with ``cache=None``, i.e. the on-disk
   ``<tree>/clean_model_cache``.
 
-Registered stages, in order: ``chebi_crosscheck`` (OQ-18: removes a ChEBI id that ChEBI contradicts or does not know; ``final_payload_chebi_check``),
+Registered stages, in order: ``resolve_states`` (OQ-50: one state per place, ``final_payload_merge``), ``chebi_crosscheck`` (OQ-18: removes a ChEBI id that ChEBI contradicts or does not know; ``final_payload_chebi_check``),
 ``reaction_anchoring`` (OQ-40). ``chebi_crosscheck`` also runs a SECOND time after the pre-freeze resolver (``prefreeze_with_final_fill`` ->
 ``run_stage_again``; report ``output_stages["chebi_crosscheck_after_resolver"]``), because the resolver can still stamp a PathBank ChEBI id:
 every shipped id is checked, and a live run sees what a replay of ``final_mapped.json`` sees.
@@ -137,7 +137,9 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
 
 
 from t2pw.service.final_payload_chebi_check import crosscheck_chebi  # noqa: E402
+from t2pw.service.final_payload_merge import resolve_states  # noqa: E402
 from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
 
+STAGES.append(("resolve_states", resolve_states))  # OQ-50: first, so the later stages read the merged states
 STAGES.append(("chebi_crosscheck", crosscheck_chebi))  # OQ-18: before anchoring, so a reaction never matches a participant on a wrong id
 STAGES.append(("reaction_anchoring", anchor_reactions))

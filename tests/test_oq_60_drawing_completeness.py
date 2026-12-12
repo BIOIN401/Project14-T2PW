@@ -225,9 +225,9 @@ def test_6_not_completed_and_default_place_say_so():
     q["biological_states"][0]["subcellular_location_is_default"] = True  # OQ-12 flag on the state row
     for style in ("bands", "cell", "spine"):
         dm2, _, svg2, root2 = draw(q, style)
-        assert "place not stated in the paper (default)" in " ".join(view_core(root2).itertext()), style
+        assert "location not stated" in " ".join(view_core(root2).itertext()), style  # OQ-50 / ruling 21: the caption is "location not stated" (was "place not stated in the paper (default)")
         ok(dm2, svg2)
-    assert "place not stated" not in " ".join(draw(payload())[3].itertext())
+    assert "location not stated" not in " ".join(draw(payload())[3].itertext())  # a drawing whose every step has a place draws no such box
 
 
 def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
@@ -240,8 +240,9 @@ def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
         {"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
     rx(p)["place_basis"] = "pathway"  # a payload row is not where the field lives: read by nobody
     dm, rep = from_payload(p, "OQ-60 test")
-    assert not any(r.get("place_basis") for r in dm["processes"]["reactions"])
-    assert not any(g.get("data-pb") for g in groups(ET.fromstring(diagram.render_svg(dm)), "jn"))  # no basis anywhere: nothing marked
+    # OQ-50 merge (was: "no basis anywhere: nothing marked"): the model tags every step with the basis it decided; the payload row's field is still read by nobody
+    assert all(r.get("place_basis") for r in dm["processes"]["reactions"]) and rx(p)["place_basis"] == "pathway"
+    assert dm["processes"]["reactions"][0]["place_basis"] != "pathway"
     dm["processes"]["reactions"][0]["place_basis"] = "pathway"
     dm["processes"]["reactions"][1]["place_basis"] = "stated"
     t1, t2 = dm["processes"]["transports"]

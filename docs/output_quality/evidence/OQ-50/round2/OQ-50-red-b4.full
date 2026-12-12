@@ -1,0 +1,71 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+______________ test_a_organism_default_is_inferred_never_stated _______________
+
+    def test_a_organism_default_is_inferred_never_stated():
+        for src in ("organism_default", "neighbour_estimate", "llm_estimate", "estimated"):
+            p = _payload(reactions=[dict(R, biological_state="cytosol", compartment_source=src)])
+>           assert _both(p) == (L.INFERRED, L.INFERRED), src
+                                ^^^^^^^^^^
+E           AttributeError: module 't2pw.vision.locations' has no attribute 'INFERRED'
+
+tests\test_oq_50_b4_place_basis.py:35: AttributeError
+_ test_b_a_place_reached_through_an_inferred_merge_is_inferred_but_a_direct_reference_stays_stated _
+
+    def test_b_a_place_reached_through_an_inferred_merge_is_inferred_but_a_direct_reference_stays_stated():
+        p = _payload(states=[{"name": "mito hepatocyte", "species": "Homo sapiens", "cell_type": "hepatocyte", "subcellular_location": "mitochondrion"},
+                             {"name": "mito", "species": "Homo sapiens", "subcellular_location": "mitochondrion"}],
+                     extra_entities={"cell_types": [{"name": "hepatocyte"}]},
+                     reactions=[dict(R, biological_state="mito"), {"name": "r2", "inputs": ["B"], "outputs": ["A"], "biological_state": "mito hepatocyte"}])
+        out = copy.deepcopy(p)
+        assert resolve_states(out, {})["merged"]
+        dm = _drawing(out)
+>       assert [r["place_basis"] for r in dm["processes"]["reactions"]] == [L.INFERRED, L.STATED]
+                                                                            ^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.locations' has no attribute 'INFERRED'
+
+tests\test_oq_50_b4_place_basis.py:47: AttributeError
+______ test_c_a_state_named_cell_with_no_place_of_its_own_is_not_stated _______
+
+    def test_c_a_state_named_cell_with_no_place_of_its_own_is_not_stated():
+        p = _payload(locations=("cytosol", "cell"), states=[{"name": "cell state", "species": "Homo sapiens"},
+                                                               {"name": "cytosol", "species": "Homo sapiens", "subcellular_location": "cytosol"}],
+                     reactions=[dict(R, biological_state="cell state")])
+>       assert _both(p) == (L.NOT_STATED, L.NOT_STATED)
+E       AssertionError: assert ('stated', 'stated') == ('not_stated', 'not_stated')
+E         
+E         At index 0 diff: 'stated' != 'not_stated'
+E         Use -v to get more diff
+
+tests\test_oq_50_b4_place_basis.py:56: AssertionError
+__________ test_d_only_the_estimated_side_of_a_transport_is_inferred __________
+
+    def test_d_only_the_estimated_side_of_a_transport_is_inferred():
+        t = {"name": "A in", "cargo": "A", "from_biological_state": "cytosol", "to_biological_state": "mito", "compartment_source": "neighbour_estimate",
+             "compartment_estimate": [{"field": "to_biological_state", "to_state": "mito", "source": "neighbour_estimate", "reason": "x"}]}
+        el = D.resolve_model(_payload(transports=[t])).transports[0]["elements"][0]
+>       assert (el["from"].basis, el["to"].basis) == (L.STATED, L.INFERRED)
+                                                                ^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.locations' has no attribute 'INFERRED'
+
+tests\test_oq_50_b4_place_basis.py:64: AttributeError
+__ test_e_a_shared_place_built_on_estimated_locations_is_inferred_not_shared __
+
+    def test_e_a_shared_place_built_on_estimated_locations_is_inferred_not_shared():
+        def els(src):
+            row = lambda n: {"compound": n, "biological_state": "mito", **({"compartment_source": src} if src else {})}  # noqa: E731
+            return {"compound_locations": [row("A"), row("B")], "protein_locations": []}
+        assert _both(_payload(element_locations=els(None), reactions=[R])) == (L.SHARED, L.SHARED)
+>       assert _both(_payload(element_locations=els("organism_default"), reactions=[R])) == (L.INFERRED, L.INFERRED)
+                                                                                             ^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.locations' has no attribute 'INFERRED'
+
+tests\test_oq_50_b4_place_basis.py:75: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_b4_place_basis.py::test_a_organism_default_is_inferred_never_stated
+FAILED tests/test_oq_50_b4_place_basis.py::test_b_a_place_reached_through_an_inferred_merge_is_inferred_but_a_direct_reference_stays_stated
+FAILED tests/test_oq_50_b4_place_basis.py::test_c_a_state_named_cell_with_no_place_of_its_own_is_not_stated
+FAILED tests/test_oq_50_b4_place_basis.py::test_d_only_the_estimated_side_of_a_transport_is_inferred
+FAILED tests/test_oq_50_b4_place_basis.py::test_e_a_shared_place_built_on_estimated_locations_is_inferred_not_shared
+5 failed in 0.35s

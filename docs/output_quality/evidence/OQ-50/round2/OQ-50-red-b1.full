@@ -1,0 +1,35 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.FF                                                                     [100%]
+================================== FAILURES ===================================
+_____________ test_a_subunit_is_not_the_complex_in_either_output ______________
+
+    def test_a_subunit_is_not_the_complex_in_either_output():
+        for comps in (["EcfT"], [{"name": "EcfT"}], [{"name": "EcfT", "stoichiometry": 2}]):
+>           assert _names(comps) == (["ECF transporter"], ["ECF transporter"]), comps
+E           AssertionError: ['EcfT']
+E           assert (['EcfT'], ['EcfT']) == (['ECF transp...transporter'])
+E             
+E             At index 0 diff: ['EcfT'] != ['ECF transporter']
+E             Use -v to get more diff
+
+tests\test_oq_50_b1_one_protein.py:22: AssertionError
+________________ test_the_unknown_placeholder_is_never_a_name _________________
+
+    def test_the_unknown_placeholder_is_never_a_name():
+>       from t2pw.vision.drawing_model import one_protein
+E       ImportError: cannot import name 'one_protein' from 't2pw.vision.drawing_model' (C:\t\oq\OQ-50-red\src\t2pw\vision\drawing_model.py)
+
+tests\test_oq_50_b1_one_protein.py:30: ImportError
+________ test_the_names_check_carries_the_component_only_for_a_wrapper ________
+
+    def test_the_names_check_carries_the_component_only_for_a_wrapper():
+>       assert "LCAA" not in _carried_names({"name": "Mg-Proto ME cyclase", "components": ["LCAA"]})
+E       AssertionError: assert 'LCAA' not in ['LCAA']
+E        +  where ['LCAA'] = _carried_names({'components': ['LCAA'], 'name': 'Mg-Proto ME cyclase'})
+
+tests\test_oq_50_b1_one_protein.py:36: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_b1_one_protein.py::test_a_subunit_is_not_the_complex_in_either_output
+FAILED tests/test_oq_50_b1_one_protein.py::test_the_unknown_placeholder_is_never_a_name
+FAILED tests/test_oq_50_b1_one_protein.py::test_the_names_check_carries_the_component_only_for_a_wrapper
+3 failed, 1 passed in 0.36s
