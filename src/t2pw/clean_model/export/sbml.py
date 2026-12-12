@@ -216,6 +216,7 @@ class _Ent:
         self.row_name = name     # the first row's own name: what the database layer of the model is filed under
         self.row_names = {name}  # the own name of every row folded into this entity
         self.db_name: Optional[str] = None  # the database's name, when the name shown is the paper's own
+        self.objs = [obj]        # the model object of every row folded into this entity (the first is ``obj``): the ids of all of them count
 
 
 def _nm(name: Any) -> set:
@@ -282,6 +283,7 @@ class _Exporter:
             e = _Ent(kind, obj, rec["name"], idx, rec)
             e.row_name = _str(obj.name) or rec["name"]
             e.row_names = {_str(o.name) for _, o, _ in rows if _str(o.name)}
+            e.objs = [o for _, o, _ in rows]
             e.db_name = rec.get("db_name") or (e.row_name if _lkey(e.row_name) != _lkey(e.name) else None)
             for k, (kk, o, _i) in enumerate(rows[1:], 1):  # the identity rule (VIS-37, VIS-44) made these rows one entity: written once, and named
                 ptr = (E.pointers.get(rec["key"]) or [])[k] if k < len(E.pointers.get(rec["key"]) or []) else ""
@@ -569,6 +571,22 @@ class _Exporter:
                 ids.add(FIELD_IDTYPE[(kind, it["field"])], it.get("value"), it.get("prov") or {}, it["field"], guard)
         return ids
 
+    def ids_of(self, e: _Ent) -> _Ids:
+        """The ids of an entity: the first row's, then, for each id type the first row lacks, the ids of the rows folded into it (OQ-50 B3: a
+        merge of two rows must not lose a ChEBI id only the second row carries; an id type both rows state keeps the first row's value)."""
+        ids = self.ids_for(e.kind, e.row_names, e.obj)
+        for o in e.objs[1:]:
+            more = self.ids_for(e.kind, e.row_names, o)
+            have = {t for t, _, _ in ids.valid + ids.invalid}
+            for x in more.valid:
+                if x[0] not in have:
+                    ids.valid.append(x)
+                    if (x[0], x[1]) in more.related:
+                        ids.related.add((x[0], x[1]))
+            ids.invalid += [x for x in more.invalid if x[0] not in have]
+            ids.inferred += [x for x in more.inferred if x not in ids.inferred]
+        return ids
+
     def layer_elems(self, kind: str, name: Optional[str]) -> List[El]:
         out: List[El] = []
         for it in self.layer["items"]:
@@ -598,7 +616,7 @@ class _Exporter:
         """identifiers.org URIs of the ids this entity is (bqbiol:is): the confirmed ones only."""
         if e.obj is None or e.kind not in ("compound", "protein"):
             return []
-        ids = self.ids_for(e.kind, e.name, e.obj)
+        ids = self.ids_of(e)
         return ["https://identifiers.org/%s/%s" % (IDTYPES[t][0], i) for t, i, _ in ids.valid if self.qualifier(ids, t, i) == "bqbiol:is"]
 
     def annotation(self, metaid: str, ids: Optional[_Ids], extra: List[El], more_rdf: Optional[List[Tuple[str, str]]] = None) -> Optional[El]:
@@ -726,7 +744,7 @@ class _Exporter:
             extra += els
         ids = _Ids()
         if e.kind in ("compound", "protein"):
-            ids = self.ids_for(e.kind, e.row_names, o)
+            ids = self.ids_of(e)
             extra += self.layer_elems(e.kind, e.row_names)
             for fld in ("inchikey", "formula", "smiles"):
                 if o is not None and _val(getattr(o, fld, None)) is not None:
@@ -930,7 +948,7 @@ class _Exporter:
                 gone = [None]  # never placed and never used
             if not gone:
                 continue
-            ids = self.ids_for(e.kind, e.row_names, e.obj) if e.kind in ("compound", "protein") else _Ids()
+            ids = self.ids_of(e) if e.kind in ("compound", "protein") else _Ids()
             unused.append(El("t2pw:entity", {"name": e.name, "kind": e.kind, "entityId": e.eid, "hasSpecies": e.n in self.live,
                                              "unusedIn": "; ".join((self.comps[lk]["name"] if lk in self.comps else self.pname.get(lk, lk)) if lk else NOT_STATED_NAME for lk in gone)},
                              [El("t2pw:id", dict(pv, qualifier=self.qualifier(ids, t, i), db=t, id=i)) for t, i, pv in ids.valid]
