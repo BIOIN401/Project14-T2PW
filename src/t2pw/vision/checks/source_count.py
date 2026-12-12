@@ -19,8 +19,8 @@ A provenance label (paper / db / inferred / default) alone is never a source. An
 payload row is UNSOURCED (a molecule named only inside a process is "undeclared"; the count says whether a step quote names it).
 
 Small molecule = payload ``compounds`` row (needs ChEBI); protein = ``proteins`` row (needs UniProt); a protein complex needs a
-UniProt id for every component. "Visibly flagged": see ``_svg_flagged`` and ``_sbml_flagged`` (the renderer emits no such marker
-today; the finding is in ``findings``)."""
+UniProt id for every component. "Visibly flagged": see ``_svg_flagged`` and ``_sbml_flagged`` (drawings from before F5 carry no such
+marker; the finding is then in ``findings``)."""
 from __future__ import annotations
 
 import argparse
@@ -257,10 +257,19 @@ def db_sources(row: dict, kind: str) -> List[dict]:
     """Well-formed database ids on the row (row fields, ``mapped_ids``, lineage sources, Rhea completion; complex: its components)."""
     found: Dict[Tuple[str, str], dict] = {}
 
+    rej = set()  # ids the mapper rejected but may have left on the row: never "verified"
+    for k, v in _d(_d(row.get("mapping_meta")).get("rejected_mapped_ids")).items():
+        for x in v if isinstance(v, list) else [v]:
+            r = _valid(k, x)
+            if r:
+                rej.add((DB_ALIAS.get(str(k).lower(), str(k).lower()), re.sub(r"^[A-Z]+:", "", r)))
+
     def add(db, value, tier, verified, via):
         v = _valid(db, value)
         if v:
             d = DB_ALIAS.get(str(db).lower(), str(db).lower())
+            if (d, re.sub(r"^[A-Z]+:", "", v)) in rej:
+                verified = False
             found.setdefault((d, v), {"type": "db", "db": d, "id": v, "tier": tier, "verified": verified, "via": via})
 
     unverified = str(row.get("db_status") or "").endswith("unverified")
@@ -389,7 +398,7 @@ def _title(g) -> str:
     return "".join(t.text or "" for t in g if t.tag == SC.NS + "title")
 
 
-FOLD_NOTE = re.compile(r"\s+\((?:\d+ rows? in data share this name|same compound as |name not in the entity list)")  # drawing_model fold notes on line 1
+FOLD_NOTE = re.compile(r"\s+\((?:\d+ rows? in data share this name|same compound as |same protein as |database name: |name not in the entity list)")  # drawing_model fold notes on line 1
 
 
 def _node_name(title: str, classes: Tuple[str, ...] = ()) -> Tuple[str, str]:
@@ -423,7 +432,9 @@ def read_svg(svg: str) -> Optional[dict]:
     for n in nodes:
         name, kind = _node_name(_title(n), tuple((n.get("class") or "").split()))
         classes = (n.get("class") or "").split()
-        drawn_nodes.append({"name": name, "kind": kind, "class": classes, "flagged": _svg_flagged(n), "comp": n.get("data-comp") or ""})
+        raw = _title(n).strip().split("\n", 1)[0].strip()   # line 1 as drawn: the name, its fold notes, maybe a [kind]
+        drawn_nodes.append({"name": name, "kind": kind, "class": classes, "flagged": _svg_flagged(n), "comp": n.get("data-comp") or "",
+                            "raw": raw, "bare": re.sub(r"\s*\[[^\]]*\]\s*$", "", raw), "ent": (n.get("data-ent") or "").split(":")[0]})
     steps = []
     for els in jn.values():
         g = els[0]
@@ -494,6 +505,16 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
         e["rows"] = [pool[use]]
         return e
 
+    def drawn_name(n: dict) -> str:
+        """The payload name a drawn node stands for. Not by the wording of the notes after it: the whole first line is looked up first, then
+        the line cut at each " (" from the right, then without a trailing [kind]; only if no row matches the fold notes are stripped."""
+        for base in (n["raw"], n["bare"]):
+            cands = [base] + [base[:m.start()].rstrip() for m in reversed(list(re.finditer(r" \(", base)))]
+            for c in cands:
+                if c and (pi.find(pi.molecules, c) or pi.find(pi.compartments, c)):
+                    return c
+        return n["name"]
+
     # ---- SBML
     facts = read_sbml(sbml_text) if sbml_text else None
     if facts:
@@ -515,14 +536,21 @@ def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict
     # ---- drawing (every style that exists)
     bad_svgs: List[str] = []
     for style, svg in svgs.items():
-        d = read_svg(svg)
+        try:
+            d = read_svg(svg)
+        except Exception:  # noqa: BLE001  a cut-off SVG
+            d = None
         if d is None:
             findings.append("%s: %s.svg has no readable view" % (slug, style))
             bad_svgs.append(style)
             continue
+        if not d["nodes"]:
+            findings.append("%s: %s.svg draws no node" % (slug, style))
+            bad_svgs.append(style)
         for n in d["nodes"]:
-            kind_hint = {"complex": "complex", "protein complex": "complex"}.get(n["kind"], n["kind"])
-            see(species_for(n["name"], kind_hint), "svg:" + style, n["flagged"])
+            # the node's own type (data-ent) is the hint: a drawn complex is the complex row, not a protein of the same alias
+            kind_hint = n["ent"] if n["ent"] in SBML_KIND else {"complex": "complex", "protein complex": "complex"}.get(n["kind"], n["kind"])
+            see(species_for(drawn_name(n), kind_hint), "svg:" + style, n["flagged"])
         for st in d["steps"]:
             for k in st["keys"]:
                 m = re.fullmatch(r"(rxn|tr)_(\d+)", k)
@@ -725,8 +753,15 @@ def run_folder(folder: Path, explicit: Dict[str, str], runs: Dict[str, str], tex
         if not isinstance(payload, dict):
             out[d.name] = {"incomplete": True, "missing": missing, "error": err_line}
             continue
-        out[d.name] = count_pathway(d.name, payload, sb.read_text(encoding="utf-8") if sb.is_file() else None, svgs,
-                                    _paper(d.name, payload, explicit, runs), other)
+        sbml_text = sb.read_text(encoding="utf-8", errors="replace") if sb.is_file() else None
+        if sbml_text is not None:
+            try:
+                ok = bool(read_sbml(sbml_text)["species"])
+            except Exception:  # noqa: BLE001  empty, cut off, no model
+                ok = False
+            if not ok:  # an SBML that is empty, does not parse or holds no species proves nothing
+                sbml_text, missing = None, missing + ["served.sbml (empty, unreadable or without species)"]
+        out[d.name] = count_pathway(d.name, payload, sbml_text, svgs, _paper(d.name, payload, explicit, runs), other)
         out[d.name]["missing"] = missing + ["unreadable %s.svg" % s for s in out[d.name]["unreadable_drawings"]]
         out[d.name]["error"] = err_line
     return out
