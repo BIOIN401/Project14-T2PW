@@ -71,3 +71,26 @@ None.
 ## Not verified
 
 SMOKE/golden/equivalence on the very last commit (see above); real network lookups (none exist); `find_place_gaps` against OQ-42's real module (tested with a fake module of its documented return shape, read from its branch source); behaviour with the other OQ stages actually merged.
+
+---
+
+## Follow-up (Opus review 1 of core-A, brief v4 section 10.1 and 16): code head `5818e630`
+
+Verification on the committed tree `5818e630`, queue, zero surviving processes: focus set (19 files) **557 passed, 1 skipped**; SMOKE **511 passed**; golden seam 2 / 8 / 4 / 24 passed, unchanged; equivalence 8 / 14 / 6 passed. This supersedes the "not re-run" line above. Study payloads re-run (`evidence/F3/core-a-study-off-on.json`): switch OFF is byte-identical to before on all four, switch ON adds only `source_router`, pass 2 identical (ALL_OK). Review file: `evidence/F3/core-a-review-1.md`.
+
+| finding | what changed |
+|---|---|
+| B1 | `not_checked` in the section: steps with no `completion` and nothing the router added, reason `source_off` (anchoring switch off) or `no_answer`; `plugins.plugins_on` says which stages are on. Both reasons added to `NOT_CHECKED_REASONS` |
+| B2 | `merge_gaps(previous, now, ran)`: an earlier gap whose finder did not run is kept as it was (a pass without paper text no longer closes the `unsourced_element` gaps) |
+| B3 | `no_main_participant_on_a_side` is `not_checked: no_query_possible`. `several_fitting_records` and `enzymes_disagree` stay `searched_nothing` with the reason and a `candidates` list (max 8). **Decision:** not `found`, because brief v4 defines `found` as accepted and written (a `found` try on an open gap reads as closed) |
+| B4 | `write`: whitelist of sources (`SOURCE_TIER`, `pathbank*`), tier must match the source, accession shape per source, placeholders refused; an `id` write checks `mapped_ids` aliases and a real UniProt/DrugBank id and needs a real value; a new row may not carry source carriers; `label_external_additions` lists a refused source in `unsourced_added` |
+| S1 | gate per host (`open_hosts`), global time budget from `deadline`; bool fallback for fakes; V4 limit 120 s, PathBank 150 s |
+| S2 | `gap_status` follows `state`; open with a `found` try is `open_found_not_written` |
+| S3 | `_key` keeps Greek letters and (+)/(-) as words (stricter than `final_payload_reactions._nk`, which drops the signs; so not reused) |
+| S4 | `missing_direction` only for steps with no `reversible`/`direction` and a truthy `_unevidenced_direction`; `listed_only` gaps counted in `listed_by_kind`, not in `open_by_kind` / `by_status` |
+| S5 | `rolled_back_section` recomputes counts, `tiers={}`, `unsourced_added=[]` |
+| S6 | same-name steps share one gap with `count` |
+| D1 | stage 2 calls `fill_ids(payload, ctx, gate)` and stage 6 `fill(payload, ctx, gate)` of `final_payload_router_lookups` then `final_payload_router_outer`, imported at stage time. Absent (`ModuleNotFoundError` with that module's name) is `source_not_built`; a nested import error or a raise is an error: payload and ledger are restored and the next stage still runs. Gate ledger: `record(gap or id, try)` (alias `add_try`), `close(...)`. The report merges the ledger first; planned `not_checked` rows only fill sources with no outcome; `_merge_tries` never lets a new `not_checked` replace `found` / `searched_nothing`. A step holding `router_added` is a closed `missing_participant` gap. `plugin_status` in the section. Test with a fake lookup module: one closed id, one filled participant, one refused candidate, visible after pass 1 and unchanged after pass 2 |
+| D5 | unset mode is `add`; `report` is explicit and calls no plug-in. With no plug-in module present, `add` writes nothing. Main switch still OFF, no flip |
+
+Open points: `install_stages` must stay the last statement in `final_payload_stages.py`; a plug-in that raises is rolled back inside the router (finer than the seam's whole-stage rollback) and reported as `error`; `missing_step` ids use the representative name, so a renamed part gives a new gap id; a ledger stub made from a bare gap id that the finder never sees is closed as `no_longer_a_gap`. Not verified: any real lookup (none exists in core-A); the `final_payload_compartment_gaps` module is absent on this tree, so `plugins_on.compartment_gaps` and the OQ-42 gap path were tested with a fake only. One scratch script edit used `sed -i` on a scratch file under `C:/t/vis-runs` (not in the repo).
