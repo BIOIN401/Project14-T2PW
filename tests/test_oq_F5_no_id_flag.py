@@ -129,7 +129,7 @@ def test_an_undeclared_name_takes_the_answer_of_the_row_that_lists_it_as_a_synon
     p["processes"]["reactions"].append({"name": "Aa to C", "inputs": ["Aa"], "outputs": ["C"], "enzymes": [{"entity": "BioF"}], "biological_state": "cytosol"})
     kept = G._kept(p, CTX)
     sb = _sbml_flags(G._sbml(kept, {}))
-    assert sb["Aa"] is False  # the SBML declares the alias as its own species; it is the molecule A, which has its id
+    assert "Aa" not in sb  # OQ-50: the alias resolves to the molecule A: ONE species (A), which has its id (old: the SBML declared the alias as its own species)
     assert sb["C"] is True and sb["A"] is False
 
 

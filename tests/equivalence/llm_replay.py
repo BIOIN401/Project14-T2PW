@@ -383,6 +383,9 @@ class Cassette:
         mp.setattr(map_ids.PathBankDbResolver, "_query", _query)
         if self.mode == "replay":
             self._block_sockets(mp)
+            # Timing only, like LLM_CALL_SPACING: a recorded timeout is re-raised at once, and ``HttpClient.get`` must not sleep its
+            # 0.6 s / 1.2 s back-off before giving up on it (196 sleeps = 160 s on the sour replay). Every caller uses the default.
+            mp.setattr(map_ids.HttpClient.__init__, "__defaults__", (15, 3, 0.0))
 
     def _block_sockets(self, mp: Any) -> None:
         real_connect, real_connect_ex = socket.socket.connect, socket.socket.connect_ex

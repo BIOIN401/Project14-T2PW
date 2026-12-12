@@ -1,0 +1,568 @@
+{
+ "biotin": {
+  "audit_defaulted_states_before": [
+   "extracellular"
+  ],
+  "states_before": [
+   {
+    "name": "S. aureus intracellular",
+    "subcellular_location": "cytoplasm"
+   },
+   {
+    "name": "S. aureus extracellular",
+    "subcellular_location": "extracellular"
+   },
+   {
+    "name": "extracellular",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "cytoplasmic state",
+    "subcellular_location": "cytoplasm"
+   },
+   {
+    "name": "__auto_state__",
+    "subcellular_location": "cell"
+   }
+  ],
+  "states_after": [
+   {
+    "name": "S. aureus intracellular",
+    "subcellular_location": "cytoplasm"
+   },
+   {
+    "name": "S. aureus extracellular",
+    "subcellular_location": "extracellular"
+   },
+   {
+    "name": "extracellular",
+    "subcellular_location": "extracellular"
+   },
+   {
+    "name": "cytoplasmic state",
+    "subcellular_location": "cytoplasm"
+   },
+   {
+    "name": "__auto_state__",
+    "subcellular_location": "cell"
+   }
+  ],
+  "gate_errors_before": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "EXCEPTION": "DuplicateNamedRowError: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cm"
+  },
+  "gate_errors_after": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "EXCEPTION": "DuplicateNamedRowError: PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cm"
+  },
+  "gates_identical": true,
+  "ir_states_before": [],
+  "ir_states_after": [],
+  "ir_digest_before": "74234e98afe7498f",
+  "ir_digest_after": "74234e98afe7498f",
+  "ir_identical": true
+ },
+ "irinotecan": {
+  "audit_defaulted_states_before": [
+   "liver state",
+   "intestine state",
+   "blood state",
+   "Blood",
+   "Bile",
+   "Gut lumen"
+  ],
+  "states_before": [
+   {
+    "name": "liver state",
+    "tissue": "liver",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "intestine state",
+    "tissue": "intestine",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "blood state",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "Blood",
+    "tissue": "blood",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "Bile",
+    "tissue": "bile",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "Gut lumen",
+    "tissue": "gut lumen",
+    "subcellular_location": "cell"
+   }
+  ],
+  "states_after": [
+   {
+    "name": "liver state",
+    "tissue": "liver"
+   },
+   {
+    "name": "intestine state",
+    "tissue": "intestine"
+   },
+   {
+    "name": "blood state",
+    "tissue": "blood"
+   },
+   {
+    "name": "Blood",
+    "tissue": "blood"
+   },
+   {
+    "name": "Bile",
+    "tissue": "bile"
+   },
+   {
+    "name": "Gut lumen",
+    "tissue": "gut lumen"
+   }
+  ],
+  "gate_errors_before": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gate_errors_after": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gates_identical": true,
+  "ir_states_before": [
+   [
+    "liver state",
+    "scl_1"
+   ],
+   [
+    "intestine state",
+    "scl_1"
+   ],
+   [
+    "blood state",
+    "scl_1"
+   ],
+   [
+    "Blood",
+    "scl_1"
+   ],
+   [
+    "Bile",
+    "scl_1"
+   ],
+   [
+    "Gut lumen",
+    "scl_1"
+   ]
+  ],
+  "ir_states_after": [
+   [
+    "liver state",
+    "scl_1"
+   ],
+   [
+    "intestine state",
+    "scl_1"
+   ],
+   [
+    "blood state",
+    "scl_1"
+   ],
+   [
+    "Blood",
+    "scl_1"
+   ],
+   [
+    "Bile",
+    "scl_1"
+   ],
+   [
+    "Gut lumen",
+    "scl_1"
+   ]
+  ],
+  "ir_digest_before": "7bc5cadf39c1a12d",
+  "ir_digest_after": "f130b0426f3c7431",
+  "ir_identical": false
+ },
+ "urea_cycle": {
+  "audit_defaulted_states_before": [
+   "hepatocyte",
+   "hepatic macrophage",
+   "liver tissue"
+  ],
+  "states_before": [
+   {
+    "name": "mitochondrial matrix state",
+    "tissue": "liver",
+    "cell_type": "hepatocytes",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "cytosolic state",
+    "tissue": "liver",
+    "cell_type": "hepatocytes",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte mitochondrial matrix state",
+    "cell_type": "hepatocyte",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "hepatocyte cytosol state",
+    "cell_type": "hepatocyte",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte mitochondrial matrix",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "hepatocyte cytosol",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte",
+    "cell_type": "hepatocyte",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "hepatic macrophage",
+    "tissue": "liver",
+    "cell_type": "macrophage",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "liver tissue",
+    "tissue": "liver",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "HSC mitochondrial matrix state",
+    "tissue": "liver",
+    "cell_type": "hepatic stellate cells",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "HSC cytosol state",
+    "tissue": "liver",
+    "cell_type": "hepatic stellate cells",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "macrophage cytosol state",
+    "tissue": "liver",
+    "cell_type": "macrophages",
+    "subcellular_location": "cytosol"
+   }
+  ],
+  "states_after": [
+   {
+    "name": "mitochondrial matrix state",
+    "tissue": "liver",
+    "cell_type": "hepatocytes",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "cytosolic state",
+    "tissue": "liver",
+    "cell_type": "hepatocytes",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte mitochondrial matrix state",
+    "cell_type": "hepatocyte",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "hepatocyte cytosol state",
+    "cell_type": "hepatocyte",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte mitochondrial matrix",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "hepatocyte cytosol",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "hepatocyte",
+    "cell_type": "hepatocyte"
+   },
+   {
+    "name": "hepatic macrophage",
+    "tissue": "liver",
+    "cell_type": "macrophage"
+   },
+   {
+    "name": "liver tissue",
+    "tissue": "liver"
+   },
+   {
+    "name": "HSC mitochondrial matrix state",
+    "tissue": "liver",
+    "cell_type": "hepatic stellate cells",
+    "subcellular_location": "mitochondrial matrix"
+   },
+   {
+    "name": "HSC cytosol state",
+    "tissue": "liver",
+    "cell_type": "hepatic stellate cells",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "macrophage cytosol state",
+    "tissue": "liver",
+    "cell_type": "macrophages",
+    "subcellular_location": "cytosol"
+   }
+  ],
+  "gate_errors_before": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gate_errors_after": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gates_identical": true,
+  "ir_states_before": [
+   [
+    "mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "cytosolic state",
+    "scl_2"
+   ],
+   [
+    "hepatocyte mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "hepatocyte cytosol state",
+    "scl_2"
+   ],
+   [
+    "hepatocyte mitochondrial matrix",
+    "scl_1"
+   ],
+   [
+    "hepatocyte cytosol",
+    "scl_2"
+   ],
+   [
+    "hepatocyte",
+    "scl_3"
+   ],
+   [
+    "hepatic macrophage",
+    "scl_3"
+   ],
+   [
+    "liver tissue",
+    "scl_3"
+   ],
+   [
+    "HSC mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "HSC cytosol state",
+    "scl_2"
+   ],
+   [
+    "macrophage cytosol state",
+    "scl_2"
+   ]
+  ],
+  "ir_states_after": [
+   [
+    "mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "cytosolic state",
+    "scl_2"
+   ],
+   [
+    "hepatocyte mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "hepatocyte cytosol state",
+    "scl_2"
+   ],
+   [
+    "hepatocyte mitochondrial matrix",
+    "scl_1"
+   ],
+   [
+    "hepatocyte cytosol",
+    "scl_2"
+   ],
+   [
+    "hepatocyte",
+    "scl_3"
+   ],
+   [
+    "hepatic macrophage",
+    "scl_3"
+   ],
+   [
+    "liver tissue",
+    "scl_3"
+   ],
+   [
+    "HSC mitochondrial matrix state",
+    "scl_1"
+   ],
+   [
+    "HSC cytosol state",
+    "scl_2"
+   ],
+   [
+    "macrophage cytosol state",
+    "scl_2"
+   ]
+  ],
+  "ir_digest_before": "58e1b46a021d08e6",
+  "ir_digest_after": "58e1b46a021d08e6",
+  "ir_identical": true
+ },
+ "artemisinin": {
+  "audit_defaulted_states_before": [
+   "glandular trichome state",
+   "Artemisia annua cell line"
+  ],
+  "states_before": [
+   {
+    "name": "glandular trichome state",
+    "tissue": "glandular trichomes",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "cytosolic state",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "glandular trichome state",
+    "subcellular_location": "glandular trichomes"
+   },
+   {
+    "name": "Artemisia annua cell line",
+    "cell_type": "cell line",
+    "subcellular_location": "cell"
+   },
+   {
+    "name": "__auto_state__",
+    "subcellular_location": "cell"
+   }
+  ],
+  "states_after": [
+   {
+    "name": "glandular trichome state",
+    "tissue": "glandular trichomes"
+   },
+   {
+    "name": "cytosolic state",
+    "subcellular_location": "cytosol"
+   },
+   {
+    "name": "glandular trichome state",
+    "subcellular_location": "glandular trichomes"
+   },
+   {
+    "name": "Artemisia annua cell line",
+    "cell_type": "cell line"
+   },
+   {
+    "name": "__auto_state__",
+    "subcellular_location": "cell"
+   }
+  ],
+  "gate_errors_before": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gate_errors_after": {
+   "final_pre_export_stage3_gates": [],
+   "pre_export_stage3_revalidation": [],
+   "required_field_gate": [],
+   "pwml_ir_validation": []
+  },
+  "gates_identical": true,
+  "ir_states_before": [
+   [
+    "glandular trichome state",
+    "scl_5"
+   ],
+   [
+    "cytosolic state",
+    "scl_3"
+   ],
+   [
+    "glandular trichome state",
+    "scl_4"
+   ],
+   [
+    "Artemisia annua cell line",
+    "scl_5"
+   ],
+   [
+    "__auto_state__",
+    "scl_5"
+   ]
+  ],
+  "ir_states_after": [
+   [
+    "glandular trichome state",
+    "scl_5"
+   ],
+   [
+    "cytosolic state",
+    "scl_3"
+   ],
+   [
+    "glandular trichome state",
+    "scl_4"
+   ],
+   [
+    "Artemisia annua cell line",
+    "scl_5"
+   ],
+   [
+    "__auto_state__",
+    "scl_5"
+   ]
+  ],
+  "ir_digest_before": "4551ced54602515f",
+  "ir_digest_after": "4551ced54602515f",
+  "ir_identical": true
+ }
+}

@@ -1,0 +1,27 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________ test_an_id_only_the_second_row_carries_reaches_the_species __________
+
+    def test_an_id_only_the_second_row_carries_reaches_the_species():
+        text = _text([{"name": "DMK", "synonyms": ["demethylmenaquinone"]}, {"name": "demethylmenaquinone", "chebi_id": "CHEBI:48455"}, {"name": "Z"}])
+        root = ET.fromstring(text)
+        assert [n for n, _ in _species(root) if n in ("DMK", "demethylmenaquinone")] == ["DMK"]  # one entity
+>       assert "48455" in text
+E       assert '48455' in '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...      </speciesReference>\n        </listOfProducts>\n      </reaction>\n    </listOfReactions>\n  </model>\n</sbml>\n'
+
+tests\test_oq_50_b3_merged_ids.py:25: AssertionError
+_________ test_an_id_type_both_rows_state_keeps_the_first_rows_value __________
+
+    def test_an_id_type_both_rows_state_keeps_the_first_rows_value():
+        text = _text([{"name": "Glc", "kegg_id": "C00031"}, {"name": "D-Glc", "kegg_id": "C00031", "chebi_id": "CHEBI:4167"}, {"name": "Z"}])
+>       assert text.count("C00031") >= 1 and "4167" in text
+E       assert (2 >= 1 and '4167' in '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...      </speciesReference>\n        </listOfProducts>\n      </reaction>\n    </listOfReactions>\n  </model>\n</sbml>\n')
+E        +  where 2 = <built-in method count of str object at 0x0000024D52CC82B0>('C00031')
+E        +    where <built-in method count of str object at 0x0000024D52CC82B0> = '<?xml version="1.0" encoding="UTF-8"?>\n<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t...      </speciesReference>\n        </listOfProducts>\n      </reaction>\n    </listOfReactions>\n  </model>\n</sbml>\n'.count
+
+tests\test_oq_50_b3_merged_ids.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_b3_merged_ids.py::test_an_id_only_the_second_row_carries_reaches_the_species
+FAILED tests/test_oq_50_b3_merged_ids.py::test_an_id_type_both_rows_state_keeps_the_first_rows_value
+2 failed in 0.34s

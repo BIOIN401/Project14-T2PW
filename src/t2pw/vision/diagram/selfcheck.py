@@ -18,7 +18,7 @@ def _ref(x):
     return f'{x["entity_type"]}:{x["entity_key"]}'
 
 
-NOT_STATED = "location unknown"  # the renderer's name for a state with no place (render.NOT_STATED)
+NOT_STATED = "location not stated"  # the renderer's name for a state with no place (render.NOT_STATED)
 # spellings of the cell interior: never an organelle (render.SYNONYM_FAMILY, cytoplasm members)
 CYTOPLASM = {"cytoplasm", "cytosol", "intracellular", "cytoplasmic", "intracellular space"}
 
@@ -149,7 +149,34 @@ def check_overlaps(view, label, issues):
         issues.append(f"{label}: {len(hits)} pair(s) of drawings overlap: " + "; ".join(hits[:4]))
 
 
-def check_marks(ir, view, label, issues, merged, tmerged, jn):
+def head_of(root, ref, at_start):
+    """What an arrowhead really is where a line carries ``marker-start`` / ``marker-end`` = ``url(#id)`` (OQ-72): None (no marker),
+    "out" (the drawn triangle's tip points away from the line, its body is on the line), "in" (the tip points along the line, into it) or
+    "bad" (not a triangle, or its tip is not at the line end). Read from the marker's own path, ``orient`` and ``refX``, as a viewer draws it."""
+    m = re.fullmatch(r"url\(#([^)]+)\)", ref or "")
+    if not m:
+        return None
+    mk = next((e for e in root.iter(NS + "marker") if e.get("id") == m.group(1)), None)
+    pth = None if mk is None else next((e for e in mk.iter(NS + "path")), None)
+    if pth is None:
+        return "bad"
+    v = [(a, b) for a, b in zip(*[iter(float(x) for x in re.findall(r"-?\d+(?:\.\d+)?", pth.get("d") or ""))] * 2)]
+    if len(v) < 3:
+        return "bad"
+    cx = sum(p[0] for p in v) / len(v)
+    tip, base = max(v, key=lambda p: abs(p[0] - cx)), min(v, key=lambda p: abs(p[0] - cx))  # a triangle on the marker's x axis
+    ref_x = float(mk.get("refX") or 0)
+    if tip[0] == base[0] or abs(ref_x - tip[0]) >= abs(ref_x - max(v, key=lambda p: abs(p[0] - ref_x))[0]):
+        return "bad"  # the ref point (the line end) must lie at the tip's side, or the head sits inside the node / past the line
+    sx = 1 if tip[0] > cx else -1  # direction the tip points, in marker space
+    orient = mk.get("orient") or "0"
+    if orient not in ("auto", "auto-start-reverse"):
+        return "bad"
+    along = -sx if (at_start and orient == "auto-start-reverse") else sx  # +1: tip points along the path direction
+    return "out" if along == (-1 if at_start else 1) else "in"
+
+
+def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
     """OQ-60: what the drawing says about each part, read back from its data-* attributes against the IR's own fields. Every mark is
     conditional on a field the IR carries, so an IR without them (a hand-made one, an old run) is checked for none of it, and a mark the
     IR does not call for is a failure too."""
@@ -180,11 +207,18 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
         for (kind, ref), cs in want.items():
             es = E.get((tag, kind, ref), [])
             for ed in es:
-                mk_s, mk_e = ed.get("marker-start"), ed.get("marker-end")
-                if kind == "sub" and bool(mk_s) != ("<" in d):
-                    issues.append(f"{label}: {tag} substrate line of {ref}: arrowhead at the substrate end is {'missing' if '<' in d else 'drawn'} for a step stated {d!r}")
-                if kind == "prod" and bool(mk_e) != (d != "<"):
-                    issues.append(f"{label}: {tag} product line of {ref}: arrowhead at the product end is {'missing' if d != '<' else 'drawn'} for a step stated {d!r}")
+                # OQ-72: the heads the line really carries, read from the marker's drawn geometry (tip side, orient, ref point), not its name
+                hs, he = head_of(root, ed.get("marker-start"), True), head_of(root, ed.get("marker-end"), False)
+                at_node, at_step = (hs, he) if kind == "sub" else (he, hs)  # a sub line runs node -> step, a prod line step -> node
+                want_head = ("<" in d) if kind == "sub" else (d != "<")
+                nm = "substrate" if kind == "sub" else "product"
+                if want_head and at_node != "out":
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: arrowhead at the {nm} end is "
+                                  f"{'missing' if at_node is None else 'drawn pointing the wrong way (' + at_node + ')'} for a step stated {d!r}")
+                if not want_head and at_node is not None:
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: arrowhead at the {nm} end is drawn for a step stated {d!r}")
+                if at_step is not None:
+                    issues.append(f"{label}: {tag} {nm} line of {ref}: an arrowhead is drawn at the step end")
                 c = ed.get("data-coef")
                 if c is not None and c not in cs:
                     issues.append(f"{label}: {tag} {kind} {ref}: draws coefficient {c}, the data states {sorted(cs) or 'none'}")
@@ -291,7 +325,8 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
                        ("no database id", any(n.get("data-noid") for n in nodes)),
                        ("inferred: no transport stated", any("transport" in _cls(g) and g.get("data-prov") for g in jns)),
                        ("not completed", any(g.get("data-nc") for g in jns)),
-                       ("reversible step", any(g.get("data-dir") == "<>" for g in jns)),
+                       ("reversible step", any(g.get("data-dir") == "<>" and not g.get("data-dq") for g in jns)),
+                       ("both ways, not stated", any(g.get("data-dq") for g in jns)),
                        ("backward step", any(g.get("data-dir") == "<" for g in jns)),
                        ("number of molecules", any(p.get("data-pc") == "coef" for p in pills)),
                        ("alternative enzymes", any(p.get("data-pc") == "alt" for p in pills)),
@@ -300,8 +335,10 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
             issues.append(f"{label}: the legend " + ("has no line for" if used else "has a line for") + f" {text!r}, which the drawing " + ("uses" if used else "does not use"))
     # a box whose every state has a default place says so in its caption
     boxes = {}
+    cn_, drawn_ = comp_names(ir), {n.get("data-comp") for n in nodes}  # OQ-12b review S4: only a box this view draws a node in
     for s in ir.get("biological_states", []):
-        boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
+        if cn_.get(s["key"]) in drawn_:
+            boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
     vtxt = " ".join(view.itertext())
     text = "place not stated in the paper (default)"
     want_ = any(all(b) for b in boxes.values())
@@ -309,6 +346,8 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
         issues.append(f"{label}: a box whose place is a default does not say so in its caption")
     if not want_ and text in vtxt:
         issues.append(f"{label}: a caption says {text!r} but no box has that basis")
+    if NOT_STATED in drawn_ and NOT_STATED not in vtxt:  # OQ-50m5 (ruling 21): the box a step of an unstated place is drawn in says so
+        issues.append(f"{label}: a box for a place the paper does not state is drawn without its label {NOT_STATED!r}")
     # what the paper names and gives no step: one note under the legend, never nodes
     ents = {e["key"]: e for lst in ir["entities"].values() for e in lst}
     drawn = {re.sub(r"\W+", "", (ents.get(n.get("data-ent", ":").split(":", 1)[1]) or {}).get("name", "").casefold()) for n in nodes}
@@ -414,7 +453,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     for tag, ts in tmerged.items():
         if len(ts) > 1 and not re.search(rf"×{len(ts)} in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == tag for t in g.itertext())):
             issues.append(f"{label}: {tag} stands for {len(ts)} identical transports but has no x{len(ts)} badge")
-    check_marks(ir, view, label, issues, merged, tmerged, jn)
+    check_marks(ir, view, label, issues, merged, tmerged, jn, root)
     # interactions
     for it in P.get("interactions", []):
         k = it["key"]

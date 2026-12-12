@@ -232,12 +232,12 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
                             stats["unmatched_refs"] += 1
             for _role, e, s in refs:
                 want(e["node"], s)
-            rglyphs.append({"id": P + "r_%d" % (len(rglyphs) + 1), "reaction": rid, "j": j, "refs": refs})
+            rglyphs.append({"id": P + "r_%d" % (len(rglyphs) + 1), "reaction": rid, "j": j, "refs": refs, "dir": rec.get("dir", ">")})
     carried = {ni for ni, _ in sg}
     for ni, n in enumerate(nodes):  # a node no reaction reached: by its name and place, when the SBML has that species
         if n["kind"] == "junction" or ni in carried:
             continue
-        e = ex.entity(n["name"], create=False)
+        e = ex.entity(n["name"], create=False, hint=n.get("et") or "")
         place = comps[n["comp"]].get("place") if n["comp"] is not None else ""
         s = ex.species.get((e.n, ex.ck(place) if place else None)) if e is not None else None
         if s is not None:
@@ -321,12 +321,13 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
         srgs = []
         for role, e, s in rg["refs"]:
             nref += 1
-            by_role["catalyst" if role in MOD_ROLES else role].append(P + "x_%d" % nref)
+            orole = "catalyst" if role in MOD_ROLES else _head_role(role, rg["dir"])
+            by_role[orole].append(P + "x_%d" % nref)
             pts = e["pts"] or [[nodes[e["a"]]["x"] + nodes[e["a"]]["w"] / 2, nodes[e["a"]]["y"] + nodes[e["a"]]["h"] / 2],
                                [nodes[e["b"]]["x"] + nodes[e["b"]]["w"] / 2, nodes[e["b"]]["y"] + nodes[e["b"]]["h"] / 2]]
             srgs.append(El("layout:speciesReferenceGlyph", {
                 "layout:id": P + "x_%d" % nref, "layout:speciesGlyph": sg[(e["node"], s["id"])],
-                "layout:role": role, "render:objectRole": "catalyst" if role in MOD_ROLES else role}, [curve(pts)]))
+                "layout:role": role, "render:objectRole": orole}, [curve(pts)]))
         rgs.append(El("layout:reactionGlyph", {"layout:id": rg["id"], "layout:reaction": rg["reaction"], "render:objectRole": jn["jkind"]},
                       [_box(b), _lst("layout:listOfSpeciesReferenceGlyphs", srgs)]))
         text_glyph(rg["id"], jn["label"], b)
@@ -339,6 +340,15 @@ def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = N
               _lst("layout:listOfCompartmentGlyphs", cgs), _lst("layout:listOfSpeciesGlyphs", sgs), _lst("layout:listOfReactionGlyphs", rgs),
               _lst("layout:listOfTextGlyphs", texts), _render(g.get("palette") or {}, by_role, P)])
     return lay
+
+
+def _head_role(role: str, d: str) -> str:
+    """The Render object role of a reference glyph: ">" heads the product, "<>" both ends, "<" the substrate end only (the drawing's arrowheads)."""
+    if role in ("substrate", "sidesubstrate") and "<" in d:
+        return role + "-head"
+    if role in ("product", "sideproduct") and d == "<":
+        return role + "-none"
+    return role
 
 
 # ---- Render: one local renderInformation, styles by glyph role, colours from the renderer's palette -------------------------------
@@ -379,10 +389,14 @@ def _render(pal: Dict[str, str], by_role: Dict[str, List[str]], P: str = "g_") -
         styles.append(style("st_sp_" + role, [role], {"stroke": c(line), "stroke-width": w, "fill": c(fill)}, [rect(rx)], "SPECIESGLYPH"))
     for role in ("reaction", "transport"):
         styles.append(style("st_rx_" + role, [role], {"stroke": c("jn-line"), "stroke-width": "1.5", "fill": c("jn-fill", "#FFFFFF")}, [rect("20%")], "REACTIONGLYPH"))
+    # OQ-72: the heads follow the step's drawn direction (see _head_role): a substrate line runs node -> step, so its head is a startHead
     for role, key, end in (("substrate", "edge", None), ("sidesubstrate", "edge", None), ("product", "edge", "arrow"), ("sideproduct", "edge", "arrow"),
-                           ("catalyst", "edge", "dot")):
+                           ("substrate-head", "edge", "start"), ("sidesubstrate-head", "edge", "start"), ("product-none", "edge", None),
+                           ("sideproduct-none", "edge", None), ("catalyst", "edge", "dot")):
         gg = {"stroke": c(key), "stroke-width": "1.5" if role != "catalyst" else "1.2"}
-        if end:
+        if end == "start":
+            gg["startHead"] = P + "le_arrow"
+        elif end:
             gg["endHead"] = P + "le_" + end
         styles.append(style("st_ref_" + role, [role], gg, None, "SPECIESREFERENCEGLYPH"))
     styles.append(style("st_text", [], {"stroke": c("ink"), "font-size": "11", "text-anchor": "middle", "vtext-anchor": "middle"}, None, "TEXTGLYPH"))

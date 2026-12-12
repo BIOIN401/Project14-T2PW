@@ -426,6 +426,36 @@ def strip_placeholder_species(payload: Dict[str, Any]) -> List[str]:
     return taken
 
 
+def _strip_complex_placeholder_species(payload: Dict[str, Any]) -> List[str]:
+    """OQ-12b: a complex with no members and no known species was given PathBank's placeholder species (Arabidopsis thaliana) by
+    ``map_ids`` (``cross_species_placeholder``). Take it off like the Unknown protein's, only when the row is flagged and every species value
+    it holds is the placeholder's own (never a species the paper or a database gave), and keep the lookup key under the same field."""
+    from t2pw.pipeline.entity_identity import PATHBANK_UNKNOWN_LOOKUP_SPECIES as ph, SENTINEL_LOOKUP_SPECIES_FIELD
+
+    own = {"species": ph["name"], "organism": ph["name"], "species_id": ph["pathbank_species_id"],
+           "pathbank_species_id": ph["pathbank_species_id"], "taxonomy_id": ph["taxonomy_id"]}
+    ents = payload.get("entities") if isinstance(payload.get("entities"), dict) else {}
+    taken: List[str] = []
+    for row in ents.get("protein_complexes") or []:
+        if not isinstance(row, dict):
+            continue
+        meta = row.get("mapping_meta") if isinstance(row.get("mapping_meta"), dict) else {}
+        if meta.get("cross_species_placeholder") is not True or row.get("species_ref") or row.get("species_key"):
+            continue
+        present = {k: row[k] for k in own if row.get(k) not in (None, "")}
+        if not present or any(str(v).strip().casefold() != str(own[k]).casefold() for k, v in present.items()):
+            continue  # no species, or one that is not the placeholder's: leave the row alone
+        row[SENTINEL_LOOKUP_SPECIES_FIELD] = {**ph, "role": "PathWhiz lookup key of the placeholder member; not the complex's species (D-W24 7c, L8)"}
+        for k in own:
+            row.pop(k, None)
+        for k in ("species", "species_id"):
+            if meta.get(k) in own.values():
+                meta.pop(k)
+        row["species_not_asserted"] = "D-W24 7c, L8: the complex has no known members and no species; no species is asserted for it"
+        taken.append(ph["name"])
+    return taken
+
+
 def check_evidence(payload: Dict[str, Any], paper_text: Optional[str] = None, context: Optional[Dict[str, Any]] = None,
                    *, judge: Optional[Callable[..., Any]] = None) -> Dict[str, Any]:
     """Run every check; flag failing elements in place; return the report (also stored under ``FIELD``). Never raises."""
@@ -441,6 +471,7 @@ def check_evidence(payload: Dict[str, Any], paper_text: Optional[str] = None, co
     snapshot = copy.deepcopy(payload)
     try:
         report["placeholder_species_removed"] = strip_placeholder_species(payload)
+        report["placeholder_species_removed"] += [n for n in _strip_complex_placeholder_species(payload) if n not in report["placeholder_species_removed"]]
         procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
         rx = procs.get("reactions") if isinstance(procs.get("reactions"), list) else []
         tr = procs.get("transports") if isinstance(procs.get("transports"), list) else []

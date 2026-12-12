@@ -1,0 +1,18 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+..F                                                                      [100%]
+================================== FAILURES ===================================
+____________ test_a_stated_known_place_is_not_called_from_database ____________
+
+    def test_a_stated_known_place_is_not_called_from_database():
+        p = _p(lineage=None)  # the paper's own location row: firm, so the note names the place and nothing about a database (OQ-50 round 7, S1)
+>       assert _enzyme(_drawing(p)).get("place_note") == "cytosol"
+E       AssertionError: assert None == 'cytosol'
+E        +  where None = <built-in method get of dict object at 0x0000029B5D0C6900>('place_note')
+E        +    where <built-in method get of dict object at 0x0000029B5D0C6900> = {'class': '', 'dup_rows': [], 'entity_type': 'protein', 'key': 'prot_1', ...}.get
+E        +      where {'class': '', 'dup_rows': [], 'entity_type': 'protein', 'key': 'prot_1', ...} = _enzyme({'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'cyt', 'place': 'cytosol', ...}, {'cell_type_key... 'compound', 'key': 'cmp_2', ...}], 'element_collections': [], 'nucleic_acids': [], 'protein_complexes': [], ...}, ...})
+E        +        where {'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'cyt', 'place': 'cytosol', ...}, {'cell_type_key... 'compound', 'key': 'cmp_2', ...}], 'element_collections': [], 'nucleic_acids': [], 'protein_complexes': [], ...}, ...} = _drawing({'biological_states': [{'name': 'cyt', 'species': 'Homo sapiens', 'subcellular_location': 'cytosol'}], 'element_locati...omplexes': [], 'proteins': [{'name': 'E', 'species': 'Homo sapiens'}], ...}, 'metadata': {'pathway_name': 'Demo'}, ...})
+
+tests\test_oq_50_r6_known_place.py:47: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r6_known_place.py::test_a_stated_known_place_is_not_called_from_database
+1 failed, 2 passed in 0.47s

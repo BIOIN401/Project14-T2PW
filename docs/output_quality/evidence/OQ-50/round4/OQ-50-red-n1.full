@@ -1,0 +1,42 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_____ test_an_end_drawn_nowhere_else_is_not_stated_not_its_partners_place _____
+
+    def test_an_end_drawn_nowhere_else_is_not_stated_not_its_partners_place():
+        ix = D.resolve_model(_p()).interactions[0]
+>       assert ix["left_place"].basis == L.NOT_STATED and ix["left_place"].place is None
+E       AssertionError: assert ('shared' == 'not_stated'
+E         
+E         - not_stated
+E         + shared)
+
+tests\test_oq_50_n1_link_end.py:22: AssertionError
+___ test_the_sbml_writes_the_end_in_location_not_stated_and_labels_the_link ___
+
+    def test_the_sbml_writes_the_end_in_location_not_stated_and_labels_the_link():
+        root = _root(_p())
+>       assert ("lopinavir", NOT_STATED) in _species(root)
+E       AssertionError: assert ('lopinavir', 'location not stated') in [('A', 'mitochondrion'), ('B', 'mitochondrion'), ('lopinavir', 'mitochondrion')]
+E        +  where [('A', 'mitochondrion'), ('B', 'mitochondrion'), ('lopinavir', 'mitochondrion')] = _species(<Element '{http://www.sbml.org/sbml/level3/version2/core}sbml' at 0x000001A649645FD0>)
+
+tests\test_oq_50_n1_link_end.py:28: AssertionError
+____________ test_the_drawing_puts_the_end_in_the_not_stated_state ____________
+
+    def test_the_drawing_puts_the_end_in_the_not_stated_state():
+        dm = _drawing(_p())
+        st = {s["key"]: s for s in dm["biological_states"]}
+        link = dm["processes"]["interactions"][0]
+>       assert st[link["left_biological_state_key"]]["place_basis"] == L.NOT_STATED
+E       AssertionError: assert 'stated' == 'not_stated'
+E         
+E         - not_stated
+E         ? ----
+E         + stated
+
+tests\test_oq_50_n1_link_end.py:38: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_n1_link_end.py::test_an_end_drawn_nowhere_else_is_not_stated_not_its_partners_place
+FAILED tests/test_oq_50_n1_link_end.py::test_the_sbml_writes_the_end_in_location_not_stated_and_labels_the_link
+FAILED tests/test_oq_50_n1_link_end.py::test_the_drawing_puts_the_end_in_the_not_stated_state
+3 failed in 0.35s

@@ -1,0 +1,17 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+______ test_the_gap_default_is_read_from_support_not_from_the_free_text _______
+
+    def test_the_gap_default_is_read_from_support_not_from_the_free_text():
+        worded = [dict(DEFAULT[0], uncertainty="no location evidence; the compartment is a fallback, not a reported one")]  # no word "default" in the text
+>       assert D._gap_made(dict(provenance_lineage=worded)) == "default"
+E       AssertionError: assert 'db' == 'default'
+E         
+E         - default
+E         + db
+
+tests\test_oq_50_n3_gap_support.py:11: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_n3_gap_support.py::test_the_gap_default_is_read_from_support_not_from_the_free_text
+1 failed in 0.29s
