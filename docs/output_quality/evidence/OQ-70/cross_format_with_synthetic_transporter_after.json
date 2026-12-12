@@ -1,0 +1,151 @@
+{
+ "biotin": {
+  "formats": [
+   "kgml",
+   "sbgn",
+   "sbml"
+  ],
+  "refused": {
+   "pwml": "PWML_IR_DUPLICATE_NAMED_ROW: 2 rows at /entities/compounds share the PWML exporter name key '7keto8aminopelargonicacid': '7-keto-8-aminopelargonic acid' (key=cm"
+  },
+  "failure_classes": {
+   "entity_missing_in_kgml": 1,
+   "entity_missing_in_sbgn": 1,
+   "process_extra_in_kgml": 1,
+   "process_extra_in_sbgn": 1,
+   "process_missing_in_kgml": 1,
+   "process_missing_in_sbgn": 1,
+   "sbgn_regulatory_arc_missing": 1
+  },
+  "failures": [
+   {
+    "class": "entity_missing_in_kgml",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "entity_missing_in_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "process_extra_in_kgml",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "process_extra_in_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "process_missing_in_kgml",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "process_missing_in_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "sbgn_regulatory_arc_missing",
+    "n": 0,
+    "first": ""
+   }
+  ]
+ },
+ "irinotecan": {
+  "formats": [
+   "kgml",
+   "pwml",
+   "sbgn",
+   "sbml"
+  ],
+  "refused": {},
+  "failure_classes": {
+   "catalyst_mismatch:pwml_vs_sbgn": 1,
+   "catalyst_mismatch:pwml_vs_sbml": 1,
+   "compartment_placement_differs:sbml_vs_sbgn": 1,
+   "sbgn_regulatory_arc_missing": 1
+  },
+  "failures": [
+   {
+    "class": "catalyst_mismatch:pwml_vs_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "catalyst_mismatch:pwml_vs_sbml",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "compartment_placement_differs:sbml_vs_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "sbgn_regulatory_arc_missing",
+    "n": 0,
+    "first": ""
+   }
+  ]
+ },
+ "urea_cycle": {
+  "formats": [
+   "kgml",
+   "pwml",
+   "sbgn",
+   "sbml"
+  ],
+  "refused": {},
+  "failure_classes": {
+   "catalyst_mismatch:pwml_vs_sbgn": 1,
+   "catalyst_mismatch:pwml_vs_sbml": 1,
+   "compartment_placement_differs:sbml_vs_sbgn": 1,
+   "sbgn_regulatory_arc_missing": 1
+  },
+  "failures": [
+   {
+    "class": "catalyst_mismatch:pwml_vs_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "catalyst_mismatch:pwml_vs_sbml",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "compartment_placement_differs:sbml_vs_sbgn",
+    "n": 0,
+    "first": ""
+   },
+   {
+    "class": "sbgn_regulatory_arc_missing",
+    "n": 0,
+    "first": ""
+   }
+  ]
+ },
+ "artemisinin": {
+  "formats": [
+   "kgml",
+   "pwml",
+   "sbgn",
+   "sbml"
+  ],
+  "refused": {},
+  "failure_classes": {
+   "compartment_placement_differs:sbml_vs_sbgn": 1
+  },
+  "failures": [
+   {
+    "class": "compartment_placement_differs:sbml_vs_sbgn",
+    "n": 0,
+    "first": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,272 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-70\trial50\src\t2pw\__init__.py
+......F...FF............F............................................... [ 12%]
+........................................s............................... [ 24%]
+........................................................................ [ 37%]
+.......................F................................................ [ 49%]
+........................................................................ [ 61%]
+........................................................................ [ 74%]
+........................................................................ [ 86%]
+........................................................................ [ 98%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_a_stated_coefficient_finds_its_molecule_by_the_papers_spelling_and_names_one_that_it_cannot _
+
+    def test_a_stated_coefficient_finds_its_molecule_by_the_papers_spelling_and_names_one_that_it_cannot():
+        p = payload()
+        p["entities"]["compounds"][0]["raw_name"] = "compound alpha"
+        p["processes"]["reactions"] = [rx("r", ["A"], ["B"], stated_stoichiometry={"compound alpha": 2, "ghost": 3}, stoichiometry_evidence="q")]
+        root = doc(p)
+        r = rxs(root)["r"]
+>       assert by_name(root, r, "in")["A"][0] == "2.0"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'A'
+
+tests\test_oq_70_sbml_completeness.py:171: KeyError
+_ test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation_only _
+
+    def test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation_only():
+        root = doc(reg_payload())
+        ixs = {i.get("id"): i for i in root.iter(TW + "interaction")}
+        assert ixs["i_3"].get("modifierOn") is None and "no sign" in ixs["i_3"].get("annotationOnlyBecause")
+        assert ixs["i_4"].get("modifierOn") is None and "no written reaction" in ixs["i_4"].get("annotationOnlyBecause")
+        names = set(sp_name(root).values())
+>       assert "BirA" not in names and "operon" not in names  # no species with no reaction
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('BirA' not in {'A', 'Act1', 'B', 'BirA', 'C', 'EnzX', ...})
+
+tests\test_oq_70_sbml_completeness.py:249: AssertionError
+_ test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species _
+
+    def test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species():
+        """The drawing draws a link entity to entity, so the regulator is one molecule in its own place (urea cycle: N-acetylglutamate was
+        two species, one in the step's place, one in its own)."""
+        p = reg_payload()
+        p["element_locations"] = {"protein_locations": [{"protein": "Act1", "biological_state": "peri"}]}
+        root = doc(p)
+        comps = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
+>       assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "periplasm")]
+E       AssertionError: assert [('Act1', 'cytoplasm')] == [('Act1', 'periplasm')]
+E         
+E         At index 0 diff: ('Act1', 'cytoplasm') != ('Act1', 'periplasm')
+E         Use -v to get more diff
+
+tests\test_oq_70_sbml_completeness.py:261: AssertionError
+____________ test_a_place_that_is_a_default_or_not_stated_says_so _____________
+
+    def test_a_place_that_is_a_default_or_not_stated_says_so():
+        p = payload()
+        p["biological_states"].append({"name": "__auto_state__", "species": "Escherichia coli", "subcellular_location": "cell"})
+        p["processes"]["reactions"] = [rx("stated", ["A"], ["B"]), rx("default", ["B"], ["C"], biological_state="__auto_state__"),
+                                       {"name": "silent", "inputs": ["C"], "outputs": ["A"]}]
+        root = doc(p)
+        basis = {n: r.find("s:annotation/t:info/t:placeBasis", NS).get("basis") for n, r in rxs(root).items()}
+>       assert basis == {"stated": "stated", "default": "default", "silent": "not_stated"}
+E       AssertionError: assert {'default': '...ed': 'stated'} == {'default': '...ed': 'stated'}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'default': 'not_stated'} != {'default': 'default'}
+E         Use -v to get more diff
+
+tests\test_oq_70_sbml_completeness.py:432: AssertionError
+_ test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph _
+
+    def test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph():
+        from types import SimpleNamespace as NS
+        from t2pw.clean_model.export.sbml_layout import PAD, _one
+        ent = NS(n=7, name="x")
+        sp = {"id": "s_7_1", "ent": ent, "lk": "k", "cid": "c_1"}
+        ex = NS(comps={"k": {"id": "c_1", "members": []}}, parent_of={}, species={(7, None): sp}, rxrec={}, ck=lambda s: s,
+                entity=lambda name, create=False: ent)
+        node = {"kind": "compound", "label": "x", "name": "x", "comp": None, "et": "compound", "ent": "x", "side": False,
+                "x": 100.0, "y": 200.0, "w": 50.0, "h": 20.0}  # a spine-style node: no drawing compartment, so no region and no box
+        g = {"nodes": [node], "comps": [], "edges": [], "regions": [], "cell_boxes": [], "W": 1000, "H": 800, "style": "spine", "palette": {}}
+>       lay = _one(ex, g, 1)
+              ^^^^^^^^^^^^^^
+
+tests\test_sbml_layout.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ex = namespace(comps={'k': {'id': 'c_1', 'members': []}}, parent_of={}, species={(7, None): {'id': 's_7_1', 'ent': namespac..., 'members_without_sbml_reaction': [], 'unmatched_refs': 0, 'name_fallback_reactions': 0, 'second_species_on_node': 0})
+g = {'H': 800, 'W': 1000, 'cell_boxes': [], 'comps': [], ...}, n_view = 1
+strip = None
+
+    def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = None) -> El:
+        P = "g_" if n_view == 1 else "g%d_" % n_view  # glyph, layout and render ids start with this
+        nodes: List[Dict[str, Any]] = g["nodes"]
+        comps: List[Dict[str, Any]] = g["comps"]
+        box = lambda n: (n["x"], n["y"], n["w"], n["h"])  # noqa: E731
+        stats: Dict[str, Any] = {"nodes": sum(1 for n in nodes if n["kind"] != "junction"), "nodes_without_species": [], "species_without_glyph": [],
+                                 "reactions_without_glyph": [], "compartments": {"region": 0, "cell_box": 0, "molecules": 0, "nested": 0},
+                                 "members_without_sbml_reaction": [], "unmatched_refs": 0, "name_fallback_reactions": 0, "second_species_on_node": 0}
+        setattr(ex, "layout_stats" if n_view == 1 else "layout_stats_full", stats)
+    
+        # ---- compartments: drawing compartment index -> SBML compartment id ----------------------------------------------------
+        cids = {c["id"] for c in ex.comps.values()}
+        if any(s["lk"] is None for s in ex.species.values()) or not ex.comps:
+            cids.add(UNSPEC_ID)
+    
+        def comp_id(ci: Optional[int]) -> Optional[str]:
+            if ci is None:
+                return None
+            place = comps[ci].get("place") or ""
+            if not place:
+                return UNSPEC_ID if UNSPEC_ID in cids else None
+            c = ex.comps.get(ex.ck(place))
+            return c["id"] if c else None
+    
+        # ---- species and reaction glyph plan ------------------------------------------------------------------------------------
+        ent_name = {(n["et"], n["ent"]): n["name"] for n in nodes if n["kind"] != "junction"}
+        by_j: Dict[Tuple[int, str], List[Dict[str, Any]]] = defaultdict(list)  # (junction, edge kind) -> edges
+        for e in g["edges"]:
+            if e["kind"] in ("sub", "cat", "xin"):
+                by_j[(e["b"], e["kind"])].append(dict(e, node=e["a"], j=e["b"]))
+            elif e["kind"] in ("prod", "xout"):
+                by_j[(e["a"], e["kind"])].append(dict(e, node=e["b"], j=e["a"]))
+            elif e["kind"] in ("act", "inh", "assoc") and nodes[e["b"]]["kind"] == "junction":  # OQ-13: a regulator drawn onto a step
+                by_j[(e["b"], "reg")].append(dict(e, node=e["a"], j=e["b"]))
+    
+        def pair(refs: List[List[str]], written: List[Dict[str, Any]]) -> List[Tuple[List[str], Optional[Dict[str, Any]]]]:
+            if len(refs) == len(written):  # the drawing and the SBML list the same participants, in the data's order
+                return list(zip(refs, written))
+            stats["name_fallback_reactions"] += 1
+            out, used = [], set()
+            for r in refs:
+                nm = _lkey(ent_name.get((r[0], r[1]), ""))
+                k = next((i for i, s in enumerate(written) if i not in used and _lkey(s["ent"].name) == nm), None)
+                if k is not None:
+                    used.add(k)
+                out.append((r, written[k] if k is not None else None))
+            return out
+    
+        def same(node: Dict[str, Any], ref: List[str]) -> bool:
+            return node.get("et") == ref[0] and node.get("ent") == ref[1]
+    
+        def by_name(node: Dict[str, Any], written: List[Tuple[Dict[str, Any], str]]) -> Optional[Dict[str, Any]]:
+            return next((s for s, _ in written if _lkey(s["ent"].name) == _lkey(node["name"])), None)
+    
+        sg: Dict[Tuple[int, str], str] = {}  # (node index, species id) -> glyph id
+        rglyphs: List[Dict[str, Any]] = []  # one per SBML reaction: {"id", "reaction", "j", "refs": [(role, edge, species id)]}
+    
+        def want(ni: int, s: Dict[str, Any]) -> None:
+            if (ni, s["id"]) not in sg:
+                sg[(ni, s["id"])] = P + "s_%d" % (len(sg) + 1)
+    
+        for j, jn in enumerate(nodes):
+            if jn["kind"] != "junction":
+                continue
+            members = jn.get("members") or [{"payload_index": jn.get("payload_index"), "transport": True}]  # identical transports drawn once list each
+            for mem in members:
+                rid = ("r_%d" if not mem.get("transport") else "t_%d") % ((mem["payload_index"] or 0) + 1)
+                rec = ex.rxrec.get(rid)
+                if rec is None:
+                    stats["members_without_sbml_reaction"].append(rid)
+                    continue
+                refs: List[Tuple[str, Dict[str, Any], Dict[str, Any]]] = []  # (glyph role, edge, species)
+                if mem.get("transport"):
+                    for kind, written, role in (("xin", rec["reactants"], "substrate"), ("xout", rec["products"], "product")):
+                        s, es = written[0], by_j.get((j, kind), [])
+                        hit = [e for e in es if _lkey(nodes[e["node"]]["name"]) == _lkey(s["ent"].name)] or (es if len(es) == 1 else [])
+                        hit = [e for e in hit if comp_id(nodes[e["node"]]["comp"]) == s["cid"]] or hit
+                        refs += [(role, e, s) for e in hit[:1]]
+                    refs += [("modifier", e, s) for e in by_j.get((j, "cat"), []) for s in [by_name(nodes[e["node"]], rec["mods"])] if s is not None]
+                else:
+                    for kind, key, written in (("sub", "left", rec["reactants"]), ("prod", "right", rec["products"])):
+                        seen: Dict[Tuple[str, str], int] = defaultdict(int)
+                        for ref, s in pair(mem[key], written):
+                            cand = [e for e in by_j.get((j, kind), []) if same(nodes[e["node"]], ref)]
+                            if s is None or not cand:
+                                stats["unmatched_refs"] += 1
+                                continue
+                            e = cand[min(seen[tuple(ref)], len(cand) - 1)]
+                            seen[tuple(ref)] += 1
+                            side = nodes[e["node"]]["side"]
+                            refs.append(((("sidesubstrate" if side else "substrate") if kind == "sub" else ("sideproduct" if side else "product")), e, s))
+                    for ref in mem["enz"]:
+                        for e in [e for e in by_j.get((j, "cat"), []) if same(nodes[e["node"]], ref)][:1]:
+                            s = by_name(nodes[e["node"]], rec["mods"])
+                            if s is not None:
+                                refs.append(("modifier", e, s))
+                            else:
+                                stats["unmatched_refs"] += 1
+                    # a regulator the data states for this member, when this view draws it (the view without the links draws none: no glyph)
+                    for ref in mem.get("reg", []):
+                        for e in [e for e in by_j.get((j, "reg"), []) if same(nodes[e["node"]], ref) and e["kind"] == ref[3]][:1]:
+                            s = by_name(nodes[e["node"]], rec["mods"])
+                            if s is not None:
+                                refs.append(({"act": "activator", "inh": "inhibitor"}.get(ref[3], "modifier"), e, s))
+                            else:
+                                stats["unmatched_refs"] += 1
+                for _role, e, s in refs:
+                    want(e["node"], s)
+                rglyphs.append({"id": P + "r_%d" % (len(rglyphs) + 1), "reaction": rid, "j": j, "refs": refs})
+        carried = {ni for ni, _ in sg}
+        for ni, n in enumerate(nodes):  # a node no reaction reached: by its name and place, when the SBML has that species
+            if n["kind"] == "junction" or ni in carried:
+                continue
+>           e = ex.entity(n["name"], create=False, hint=n.get("et") or "")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph.<locals>.<lambda>() got an unexpected keyword argument 'hint'
+
+src\t2pw\clean_model\export\sbml_layout.py:240: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_stated_coefficient_finds_its_molecule_by_the_papers_spelling_and_names_one_that_it_cannot
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation_only
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species
+FAILED tests/test_oq_70_sbml_completeness.py::test_a_place_that_is_a_default_or_not_stated_says_so
+FAILED tests/test_sbml_layout.py::test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph
+5 failed, 576 passed, 1 skipped in 73.44s (0:01:13)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-t1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/trial50/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/trial50 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-t1.pin.json -q --basetemp=C:/t/bt/OQ70-t1 tests/test_oq_70_sbml_completeness.py tests/test_oq_50_one_model.py tests/test_oq_12_state_defaults.py tests/test_gap_resolver_lineage.py tests/test_vis44_synonym_merge.py tests/test_vision_labels.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : C:\t\oq\int
+root PID / process group: 545852 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 75.83 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  509616:python.exe, 558656:git.exe, 550412:python.exe, 559888:python.exe, 552788:python.exe, 559668:python.exe
+descendants terminated  : 6  509616, 550412, 552788, 558656, 559668, 559888
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-t1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ70-t1
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-70/trial50/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ70-t1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ70-t1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-70/trial50/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-70/trial50 --pin-verdict C:/t/vis-runs/logs/oq/OQ70-t1.pin.json -q --basetemp=C:/t/bt/OQ70-t1 tests/test_oq_70_sbml_completeness.py tests/test_oq_50_one_model.py tests/test_oq_12_state_defaults.py tests/test_gap_resolver_lineage.py tests/test_vis44_synonym_merge.py tests/test_vision_labels.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vision_checks.py tests/test_vision_drawing_model.py tests/test_vision_generate.py tests/test_vision_sbgn.py tests/test_oq_00a_output_checks.py tests/test_oq_20_output_rules.py tests/test_oq_16_alias_merge_refusals.py
+cwd                     : C:\t\oq\int
+root PID / process group: 557036 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 77.07 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 11  6928:python.exe, 554664:python.exe, 548640:git.exe, 557044:git.exe, 509616:python.exe, 545852:python.exe, 558656:git.exe, 550412:python.exe, 559888:python.exe, 552788:python.exe, 559668:python.exe
+descendants terminated  : 11  6928, 509616, 545852, 548640, 550412, 552788, 554664, 557044, 558656, 559668, 559888
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ70-t1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ70-t1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1

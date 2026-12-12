@@ -111,16 +111,17 @@ def test_rule2_complex_has_part_confirmed_member_ids_only():
 
 def test_rule3_unused_species_absent_and_listed_with_no_dangling_id():
     root = doc()
-    assert species(root, "Idle") == [] and species(root, "IdleProt") == [] and species(root, "Idle complex") == []
+    # OQ-70: IdleProt inhibits EnzV, which catalyses r1, so a reaction now uses it (an inhibitor modifier): it is a species, not an unused entity
+    assert species(root, "Idle") == [] and species(root, "Idle complex") == [] and len(species(root, "IdleProt")) == 1
     listing = root.find("s:model/s:annotation/t:info/t:unusedEntities", NS)
     got = {e.get("name"): e for e in listing.findall("t:entity", NS)}
-    assert set(got) == {"Idle", "IdleProt", "Idle complex"} and listing.get("count") == "3"
+    assert set(got) == {"Idle", "Idle complex"} and listing.get("count") == "2"
     assert [i.get("id") for i in got["Idle"].findall("t:id", NS)] == ["CHEBI:300"] and got["Idle"].get("unusedIn") == "cytoplasm"
     assert [m.get("name") for m in got["Idle complex"].findall("t:member", NS)] == ["EnzV", "IdleProt"]  # a dropped complex keeps its members
     notes = "".join(root.find("s:model/s:notes", NS).itertext())
-    assert "3 entities are listed" in notes
-    ix = [i for i in root.iter(TW + "interaction")][0]  # IdleProt has no species: named only
-    assert ix.get("source") is None and ix.get("sourceName") == "IdleProt" and ix.get("target")
+    assert "2 entities are listed" in notes
+    ix = [i for i in root.iter(TW + "interaction")][0]  # OQ-70: IdleProt has a species now (the inhibitor of r1); the link says where it was written
+    assert ix.get("source") and ix.get("sourceName") == "IdleProt" and ix.get("target") and ix.get("modifierOn") == "r_1"
     eids = {e.get("entityId") for sp in root.iter(SB + "species") for e in sp.iter(TW + "entity")}
     assert all(m.get("entityId") in eids for m in root.iter(TW + "member") if m.get("entityId"))
     # nothing is lost: every entity is a species or listed

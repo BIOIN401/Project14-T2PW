@@ -1,0 +1,39 @@
+biotin FAILED TypeError unhashable type: 'list'
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 0 compound(s) and 1 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=[]; species=['Homo sapiens']
+irinotecan FAILED TypeError unhashable type: 'list'
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 4 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['O2', 'NADP+', 'S-adenosyl 3-(methylsulfanyl)propylamine', "S-methyl-5'-thioadenosine"]; species=['Homo sapiens', 'Arabidopsis thaliana']
+urea_cycle FAILED TypeError unhashable type: 'list'
+Resolution DB unavailable (db_not_configured) and the offline name index does not cover 9 compound(s) and 2 species; their names may be non-canonical and will collide with existing rows on PathWhiz import. Configure the resolution DB (see docs/setup.md) or refresh the offline index. compounds=['artemisinic acid', 'amorpha-4,11-diene', 'artemisinol', 'artemisinic aldehyde', 'dihydroartemisinic aldehyde', 'artemisinic alcohol', 'diphosphate', 'NADPH', 'NADP+']; species=['Artemisia annua', 'Arabidopsis thaliana']
+artemisinin ok
+artemisinin_auto.png 2434 x 924
+artemisinin_bands.png 2180 x 752
+artemisinin_cell.png 2434 x 924
+artemisinin_spine.png 2036 x 760
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oqkit-oq70-k3
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/oqkit/oq_inner.sh C:/t/oq/OQ-70 oq70-k3 C:/t/vis-runs/oqkit/runs-study.tsv
+cwd                     : C:\t\oq\OQ-70
+root PID / process group: 12348 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3600 s
+duration                : 91.74 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 34  371480:bash.exe, 372236:bash.exe, 340584:bash.exe, 371504:git.exe, 340244:tr.exe, 370200:bash.exe, 371576:bash.exe, 372120:bash.exe, 340420:bash.exe, 361284:bash.exe, 369292:bash.exe, 371168:tr.exe, 373640:bash.exe, 373668:bash.exe, 339660:bash.exe, 373048:cut.exe, 373080:bash.exe, 360604:python.exe, 360944:python.exe, 370032:bash.exe, 372208:python.exe, 373888:python.exe, 375496:bash.exe, 368844:node.exe, 370168:chrome-headless-shell.exe, 341544:chrome-headless-shell.exe, 370708:chrome-headless-shell.exe, 375356:chrome-headless-shell.exe, 376004:chrome-headless-shell.exe, 376084:chrome-headless-shell.exe, 376164:chrome-headless-shell.exe, 376252:bash.exe, 376276:python.exe, 376304:python.exe
+descendants terminated  : 34  339660, 340244, 340420, 340584, 341544, 360604, 360944, 361284, 368844, 369292, 370032, 370168, 370200, 370708, 371168, 371480, 371504, 371576, 372120, 372208, 372236, 373048, 373080, 373640, 373668, 373888, 375356, 375496, 376004, 376084, 376164, 376252, 376276, 376304
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oqkit-oq70-k3.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq-kit  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
