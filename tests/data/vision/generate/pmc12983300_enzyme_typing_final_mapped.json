@@ -1,0 +1,1531 @@
+{
+  "entities": {
+    "species": [
+      {
+        "name": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via biological_state_species",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "11168",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "biological_state_species"
+              },
+              {
+                "source_id": "60169",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "biological_state_species"
+              }
+            ]
+          }
+        ],
+        "pathbank_species_id": 11168,
+        "species_id": 11168,
+        "taxonomy_id": "60169",
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Penicillium polonicum",
+            "pathbank_species_id": 11168,
+            "species_id": 11168,
+            "taxonomy_id": "60169",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "taxonomy_backfill": {
+            "source": "ncbi",
+            "taxonomy_id": "60169",
+            "classification": "Eukaryote"
+          },
+          "resolution": {
+            "status": "matched",
+            "order_step": "biological_state_species"
+          }
+        },
+        "classification": "Eukaryote",
+        "species_canonicalization": {
+          "status": "deterministic"
+        }
+      },
+      {
+        "name": "Arabidopsis thaliana",
+        "taxonomy_id": "3702",
+        "pathbank_species_id": 4,
+        "species_id": 4,
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Arabidopsis thaliana",
+            "taxonomy_id": "3702",
+            "pathbank_species_id": 4
+          },
+          "resolution": {
+            "status": "unresolved",
+            "order_step": "species_hydration"
+          }
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended unresolved",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          }
+        ],
+        "species_canonicalization": {
+          "status": "deterministic"
+        }
+      }
+    ],
+    "compounds": [
+      {
+        "name": "cyclo-L-Trp-L-Leu",
+        "class": "compound",
+        "confidence": 0.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended novel (no_db_candidates)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          },
+          {
+            "stage": "gap_resolution",
+            "origin": "database_grounded",
+            "support": "indirect",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution filled a missing identifier mapping for this compound from a api candidate the paper never supplied",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "C11587",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "CompoundAPI"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "cyclo-L-Trp-L-Leu"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [],
+          "chosen_rule": "novel_compound",
+          "confidence": 0.0,
+          "resolution": {
+            "status": "novel",
+            "issue": "no_db_candidates",
+            "order_step": "novel_compound"
+          },
+          "provider": "CompoundAPI"
+        },
+        "mapped_ids": {
+          "kegg": "C11587",
+          "chebi": "2965",
+          "pubchem": "13752"
+        },
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok",
+            "primary_name": "BQ 123",
+            "synonyms": [
+              "BQ 123",
+              "Cyclo[D-trp-D-asp-L-pro-D-val-L-leu]"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C31H42N6O7",
+            "charge": 0,
+            "mass_monoisotopic": 610.3115,
+            "mass_average": 610.7,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [],
+            "pathways": [
+              "Bile secretion"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "kegg_id": "C11587",
+              "pubchem_id": "13752",
+              "chebi_id": "2965"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C11587",
+              "primary_name": "BQ 123",
+              "synonyms": [
+                "BQ 123",
+                "Cyclo[D-trp-D-asp-L-pro-D-val-L-leu]"
+              ],
+              "formula": "C31H42N6O7",
+              "mass_monoisotopic": 610.3115,
+              "mass_average": 610.7,
+              "pathways": [
+                "Bile secretion"
+              ],
+              "kegg_class": [],
+              "cross_references": {
+                "kegg_id": "C11587",
+                "pubchem_id": "13752",
+                "chebi_id": "2965"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C11587",
+                "source_url": "https://rest.kegg.jp/get/cpd:C11587",
+                "retrieved_at": "2026-09-17T06:58:50Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {},
+            "hmdb": {},
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "KEGG",
+                "id": "C11587",
+                "retrieved_at": "2026-09-17T06:58:50Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "kegg_id": "C11587",
+        "chebi_id": "2965",
+        "pubchem_cid": "13752",
+        "short_name": "BQ 123",
+        "synonyms": [
+          "BQ 123",
+          "Cyclo[D-trp-D-asp-L-pro-D-val-L-leu]"
+        ],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Penicillium polonicum"
+          }
+        ],
+        "raw_name": "cyclo-L-Trp-L-Leu",
+        "db_status": "unmatched",
+        "db_match": {
+          "status": "unmatched",
+          "raw_name": "cyclo-L-Trp-L-Leu",
+          "chosen": null,
+          "candidates": [],
+          "chosen_rule": "",
+          "confidence": 0.0,
+          "reason": "No PathWhiz DB match by IDs or name"
+        },
+        "chosen_rule": ""
+      },
+      {
+        "name": "DMAPP",
+        "class": "compound",
+        "confidence": 0.7,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "excluded",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the match was refused without a record being retrieved (no_shared_meaningful_token), so the identifier was removed (kegg=C00235)",
+            "review_required": true,
+            "uncertainty": "no retrieved record contradicts this identifier: the refusal judged this entity's name against Dimethylallylpyrophosphate, Ipe, CPD-4211 and found no shared evidence. The removal is a lexical refusal, not a refutation",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended novel (implausible_name_match)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          },
+          {
+            "stage": "gap_resolution",
+            "origin": "database_grounded",
+            "support": "indirect",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution filled a missing identifier mapping for this compound from a api candidate the paper never supplied",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "C00235",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "ChEBI/KEGG/HMDB"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "DMAPP"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [],
+          "chosen_rule": "novel_compound",
+          "confidence": 0.0,
+          "resolution": {
+            "status": "novel",
+            "issue": "implausible_name_match",
+            "order_step": "name_plausibility_gate"
+          },
+          "provider": "ChEBI/KEGG/HMDB",
+          "resolved_name": "Dimethylallylpyrophosphate",
+          "name_gate": {
+            "verdict": "reject",
+            "reason": "no_shared_meaningful_token",
+            "entity_name": "DMAPP",
+            "kind": "compound",
+            "resolved_name": "Dimethylallylpyrophosphate",
+            "identity": "kegg:C00235",
+            "compared_names": [
+              "Dimethylallylpyrophosphate",
+              "Ipe",
+              "CPD-4211"
+            ]
+          },
+          "rejected_mapped_ids": {
+            "kegg": "C00235"
+          }
+        },
+        "mapped_ids": {},
+        "synonyms": [],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Penicillium polonicum"
+          }
+        ],
+        "raw_name": "DMAPP",
+        "db_status": "identity_refused_review_required",
+        "db_match": {
+          "status": "matched",
+          "raw_name": "DMAPP",
+          "chosen": {
+            "id": 874,
+            "name": "Dimethylallylpyrophosphate",
+            "hmdb_id": "HMDB0001120",
+            "description": "Dimethylallylpyrophosphate, also known as 2-isopentenyl diphosphate or delta-prenyl diphosphate, belongs to the class of organic compounds known as isoprenoid phosphates. These are prenol lipids containing a phosphate group linked to an isoprene (2-methylbuta-1,3-diene) unit. Dimethylallylpyrophosphate exists as a solid, slightly soluble (in water), and a moderately acidic compound (based on its pKa). Dimethylallylpyrophosphate has been found in human muscle tissue. Within the cell, dimethylallylpyrophosphate is primarily located in the peroxisome, cytoplasm and mitochondria. Dimethylallylpyrophosphate exists in all living organisms, ranging from bacteria to humans. In humans, dimethylallylpyrophosphate is involved in the lovastatin action pathway, the desmosterolosis pathway, the risedronate action pathway, and the ibandronate action pathway. Dimethylallylpyrophosphate is also involved in several metabolic disorders, some of which include the wolman disease pathway, the chondrodysplasia punctata II, X linked dominant (CDPX2) pathway, the mevalonic aciduria pathway, and the child syndrome pathway. Outside of the human body, dimethylallylpyrophosphate can be found in a number of food items such as ucuhuba, yellow wax bean, white cabbage, and european plum. This makes dimethylallylpyrophosphate a potential biomarker for the consumption of these food products. Dimethylallyl pyrophosphate (or -diphosphate) (DMAPP) is an intermediate product of both mevalonic acid (MVA) pathway and DOXP/MEP pathway. It is an isomer of isopentenyl pyrophosphate (IPP) and exists in virtually all life forms. (wikipedia).",
+            "cas": "358-72-5",
+            "kegg_id": "C00235",
+            "pubchem_cid": "647",
+            "chebi_id": "16057",
+            "biocyc_id": "CPD-4211",
+            "chemspider_id": "627",
+            "drugbank_id": "DB01785",
+            "pwc_id": "PW_C000874",
+            "short_name": "Ipe"
+          },
+          "candidates": [],
+          "chosen_rule": "exact_short_name_or_synonym",
+          "confidence": 0.7
+        },
+        "chosen_rule": "exact_short_name_or_synonym"
+      },
+      {
+        "name": "allo-brevicompanine B",
+        "class": "compound",
+        "confidence": 0.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended novel (no_db_candidates)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "allo-brevicompanine B"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [],
+          "chosen_rule": "novel_compound",
+          "confidence": 0.0,
+          "resolution": {
+            "status": "novel",
+            "issue": "no_db_candidates",
+            "order_step": "novel_compound"
+          }
+        },
+        "synonyms": [],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Penicillium polonicum"
+          }
+        ],
+        "raw_name": "allo-brevicompanine B",
+        "db_status": "unmatched",
+        "db_match": {
+          "status": "unmatched",
+          "raw_name": "allo-brevicompanine B",
+          "chosen": null,
+          "candidates": [],
+          "chosen_rule": "",
+          "confidence": 0.0,
+          "reason": "No PathWhiz DB match by IDs or name"
+        },
+        "chosen_rule": ""
+      },
+      {
+        "name": "Acetyl-CoA",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "392413",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "444493",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "72-89-9",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "940",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "ACETYL-COA",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "C00024",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "CHEBI:15351",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "HMDB0001206",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "392413",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "444493",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "72-89-9",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "940",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "ACETYL-COA",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "C00024",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "CHEBI:15351",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "HMDB0001206",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "Acetyl-CoA"
+          },
+          "route": "compound",
+          "route_reason": "declared_or_shaped_as_compound",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 940,
+              "name": "Acetyl-CoA",
+              "short_name": "Ac-CoA",
+              "score": 1.0,
+              "mapped_ids": {
+                "hmdb": "HMDB0001206",
+                "kegg": "C00024",
+                "chebi": "CHEBI:15351",
+                "pubchem": "444493",
+                "cas": "72-89-9",
+                "biocyc": "ACETYL-COA",
+                "chemspider": "392413",
+                "pathbank_compound_id": "940"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 940,
+          "resolved_name": "Acetyl-CoA"
+        },
+        "mapped_ids": {
+          "hmdb": "HMDB0001206",
+          "kegg": "C00024",
+          "chebi": "15351",
+          "pubchem": "444493",
+          "cas": "72-89-9",
+          "biocyc": "ACETYL-COA",
+          "chemspider": "392413",
+          "pathbank_compound_id": "940"
+        },
+        "pathbank_compound_id": 940,
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok_with_warnings",
+            "primary_name": "Acetyl-CoA",
+            "synonyms": [
+              "Acetyl-CoA",
+              "Acetyl coenzyme A"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C23H38N7O17P3S",
+            "charge": 0,
+            "mass_monoisotopic": 809.1258,
+            "mass_average": 809.57,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [
+              "Lipids [BR:br08002]",
+              "FA Fatty acyls",
+              "FA07 Fatty esters",
+              "FA0705 Fatty acyl CoAs",
+              "C00024 Acetyl-CoA"
+            ],
+            "pathways": [
+              "Glycolysis / Gluconeogenesis",
+              "Citrate cycle (TCA cycle)",
+              "Fatty acid biosynthesis",
+              "Fatty acid elongation",
+              "Fatty acid degradation",
+              "Mycolic acid biosynthesis",
+              "Aflatoxin biosynthesis",
+              "Valine, leucine and isoleucine degradation",
+              "Valine, leucine and isoleucine biosynthesis",
+              "Lysine biosynthesis",
+              "Lysine degradation",
+              "Phenylalanine metabolism",
+              "Benzoate degradation",
+              "Tryptophan metabolism",
+              "beta-Alanine metabolism",
+              "Taurine and hypotaurine metabolism",
+              "Glutathione metabolism",
+              "Inositol phosphate metabolism",
+              "Pyruvate metabolism",
+              "Dioxin degradation",
+              "Xylene degradation",
+              "Chloroalkane and chloroalkene degradation",
+              "Glyoxylate and dicarboxylate metabolism",
+              "Propanoate metabolism",
+              "Ethylbenzene degradation",
+              "Butanoate metabolism",
+              "C5-Branched dibasic acid metabolism",
+              "Methane metabolism",
+              "Other carbon fixation pathways",
+              "Lipoic acid metabolism",
+              "Terpenoid backbone biosynthesis",
+              "Pinene, camphor and geraniol degradation",
+              "Steroid degradation",
+              "Biosynthesis of various alkaloids",
+              "Biosynthesis of various other secondary metabolites",
+              "Biosynthesis of various antibiotics",
+              "Biosynthesis of various plant secondary metabolites",
+              "Biosynthesis of type II polyketide backbone",
+              "Biosynthesis of plant secondary metabolites",
+              "Biosynthesis of phenylpropanoids",
+              "Biosynthesis of terpenoids and steroids",
+              "Biosynthesis of alkaloids derived from shikimate pathway",
+              "Biosynthesis of alkaloids derived from ornithine, lysine and nicotinic acid",
+              "Biosynthesis of alkaloids derived from histidine and purine",
+              "Biosynthesis of alkaloids derived from terpenoid and polyketide",
+              "Biosynthesis of plant hormones",
+              "Metabolic pathways",
+              "Biosynthesis of secondary metabolites",
+              "Microbial metabolism in diverse environments",
+              "Carbon metabolism",
+              "2-Oxocarboxylic acid metabolism",
+              "Fatty acid metabolism",
+              "Degradation of aromatic compounds",
+              "Biosynthesis of cofactors",
+              "HIF-1 signaling pathway",
+              "AMPK signaling pathway",
+              "Ferroptosis",
+              "Thermogenesis",
+              "Cholinergic synapse",
+              "Glucagon signaling pathway",
+              "Insulin resistance",
+              "Alcoholic liver disease",
+              "Bile secretion",
+              "Central carbon metabolism in cancer",
+              "Diabetic cardiomyopathy"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "hmdb_id": "HMDB0001206",
+              "kegg_id": "C00024",
+              "chebi_id": "CHEBI:15351",
+              "pubchem_id": "444493",
+              "cas": "72-89-9",
+              "biocyc": "ACETYL-COA",
+              "chemspider": "392413",
+              "pathbank_compound_id": "940"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C00024",
+              "primary_name": "Acetyl-CoA",
+              "synonyms": [
+                "Acetyl-CoA",
+                "Acetyl coenzyme A"
+              ],
+              "formula": "C23H38N7O17P3S",
+              "mass_monoisotopic": 809.1258,
+              "mass_average": 809.57,
+              "pathways": [
+                "Glycolysis / Gluconeogenesis",
+                "Citrate cycle (TCA cycle)",
+                "Fatty acid biosynthesis",
+                "Fatty acid elongation",
+                "Fatty acid degradation",
+                "Mycolic acid biosynthesis",
+                "Aflatoxin biosynthesis",
+                "Valine, leucine and isoleucine degradation",
+                "Valine, leucine and isoleucine biosynthesis",
+                "Lysine biosynthesis",
+                "Lysine degradation",
+                "Phenylalanine metabolism",
+                "Benzoate degradation",
+                "Tryptophan metabolism",
+                "beta-Alanine metabolism",
+                "Taurine and hypotaurine metabolism",
+                "Glutathione metabolism",
+                "Inositol phosphate metabolism",
+                "Pyruvate metabolism",
+                "Dioxin degradation",
+                "Xylene degradation",
+                "Chloroalkane and chloroalkene degradation",
+                "Glyoxylate and dicarboxylate metabolism",
+                "Propanoate metabolism",
+                "Ethylbenzene degradation",
+                "Butanoate metabolism",
+                "C5-Branched dibasic acid metabolism",
+                "Methane metabolism",
+                "Other carbon fixation pathways",
+                "Lipoic acid metabolism",
+                "Terpenoid backbone biosynthesis",
+                "Pinene, camphor and geraniol degradation",
+                "Steroid degradation",
+                "Biosynthesis of various alkaloids",
+                "Biosynthesis of various other secondary metabolites",
+                "Biosynthesis of various antibiotics",
+                "Biosynthesis of various plant secondary metabolites",
+                "Biosynthesis of type II polyketide backbone",
+                "Biosynthesis of plant secondary metabolites",
+                "Biosynthesis of phenylpropanoids",
+                "Biosynthesis of terpenoids and steroids",
+                "Biosynthesis of alkaloids derived from shikimate pathway",
+                "Biosynthesis of alkaloids derived from ornithine, lysine and nicotinic acid",
+                "Biosynthesis of alkaloids derived from histidine and purine",
+                "Biosynthesis of alkaloids derived from terpenoid and polyketide",
+                "Biosynthesis of plant hormones",
+                "Metabolic pathways",
+                "Biosynthesis of secondary metabolites",
+                "Microbial metabolism in diverse environments",
+                "Carbon metabolism",
+                "2-Oxocarboxylic acid metabolism",
+                "Fatty acid metabolism",
+                "Degradation of aromatic compounds",
+                "Biosynthesis of cofactors",
+                "HIF-1 signaling pathway",
+                "AMPK signaling pathway",
+                "Ferroptosis",
+                "Thermogenesis",
+                "Cholinergic synapse",
+                "Glucagon signaling pathway",
+                "Insulin resistance",
+                "Alcoholic liver disease",
+                "Bile secretion",
+                "Central carbon metabolism in cancer",
+                "Diabetic cardiomyopathy"
+              ],
+              "kegg_class": [
+                "Lipids [BR:br08002]",
+                "FA Fatty acyls",
+                "FA07 Fatty esters",
+                "FA0705 Fatty acyl CoAs",
+                "C00024 Acetyl-CoA"
+              ],
+              "cross_references": {
+                "kegg_id": "C00024",
+                "pubchem_id": "3326",
+                "chebi_id": "15351"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C00024",
+                "source_url": "https://rest.kegg.jp/get/cpd:C00024",
+                "retrieved_at": "2026-03-24T06:13:47Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {
+              "status": "error",
+              "error_message": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500",
+              "provenance": {
+                "source": "ChEBI",
+                "id": "CHEBI:15351",
+                "source_url": "https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity",
+                "retrieved_at": "2026-03-24T06:13:46Z"
+              }
+            },
+            "hmdb": {
+              "status": "not_found",
+              "error_message": "HTTP 403",
+              "provenance": {
+                "source": "HMDB",
+                "id": "HMDB0001206",
+                "source_url": "https://hmdb.ca/metabolites/HMDB0001206",
+                "retrieved_at": "2026-03-24T06:13:47Z"
+              }
+            },
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "ChEBI",
+                "id": "CHEBI:15351",
+                "retrieved_at": "2026-03-24T06:13:46Z",
+                "status": "error",
+                "error_if_any": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500"
+              },
+              {
+                "source": "HMDB",
+                "id": "HMDB0001206",
+                "retrieved_at": "2026-03-24T06:13:47Z",
+                "status": "not_found",
+                "error_if_any": "HTTP 403"
+              },
+              {
+                "source": "KEGG",
+                "id": "C00024",
+                "retrieved_at": "2026-03-24T06:13:47Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "hmdb_id": "HMDB0001206",
+        "kegg_id": "C00024",
+        "chebi_id": "15351",
+        "pubchem_cid": "444493",
+        "cas": "72-89-9",
+        "biocyc_id": "ACETYL-COA",
+        "chemspider_id": "392413",
+        "short_name": "Ac-CoA",
+        "synonyms": [
+          "Acetyl-CoA",
+          "Acetyl coenzyme A"
+        ],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Penicillium polonicum"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 940,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 940
+      },
+      {
+        "name": "verrucofortine",
+        "class": "compound",
+        "confidence": 0.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended novel (no_db_candidates)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "verrucofortine"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [],
+          "chosen_rule": "novel_compound",
+          "confidence": 0.0,
+          "resolution": {
+            "status": "novel",
+            "issue": "no_db_candidates",
+            "order_step": "novel_compound"
+          }
+        },
+        "synonyms": [],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Penicillium polonicum"
+          }
+        ],
+        "raw_name": "verrucofortine",
+        "db_status": "unmatched",
+        "db_match": {
+          "status": "unmatched",
+          "raw_name": "verrucofortine",
+          "chosen": null,
+          "candidates": [],
+          "chosen_rule": "",
+          "confidence": 0.0,
+          "reason": "No PathWhiz DB match by IDs or name"
+        },
+        "chosen_rule": ""
+      }
+    ],
+    "proteins": [
+      {
+        "name": "Unknown",
+        "species": "Arabidopsis thaliana",
+        "organism": "Arabidopsis thaliana",
+        "species_id": 4,
+        "pathbank_species_id": 4,
+        "taxonomy_id": "3702",
+        "pathbank_protein_id": 9659,
+        "pw_protein_id": 9659,
+        "uniprot_id": "Unknown",
+        "mapped_ids": {
+          "uniprot": "Unknown",
+          "pathbank_protein_id": 9659
+        },
+        "identity_status": "placeholder",
+        "mapping_meta": {
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_unknown_protein_fallback",
+          "confidence": 0.0,
+          "identity_status": "placeholder",
+          "pathbank_protein_id": 9659,
+          "fallback_used": true,
+          "fallback_reason": "all_normal_protein_identity_strategies_failed",
+          "cross_species_placeholder": true,
+          "resolution": {
+            "status": "fallback",
+            "issue": "pathbank_unknown_sentinel",
+            "order_step": "pathbank_unknown_protein_fallback"
+          },
+          "placeholder_target_organisms": [
+            "Penicillium polonicum"
+          ]
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the actor ships on the PathBank Unknown-backed placeholder",
+            "review_required": true,
+            "uncertainty": "the biology is preserved but the identity is not established: the record named is a placeholder, not this entity",
+            "sources": []
+          }
+        ],
+        "uniprot": "UNKNOWN",
+        "synonyms": []
+      }
+    ],
+    "subcellular_locations": [
+      {
+        "name": "cell",
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      }
+    ],
+    "protein_complexes": [
+      {
+        "name": "VftPT",
+        "species": "Arabidopsis thaliana",
+        "organism": "Arabidopsis thaliana",
+        "species_id": 4,
+        "pathbank_species_id": 4,
+        "generated": true,
+        "generation_reason": "single_protein_pathwhiz_wrapper",
+        "components": [
+          {
+            "name": "Unknown",
+            "stoichiometry": 1,
+            "pathbank_protein_id": 9659,
+            "mapped_ids": {
+              "uniprot": "Unknown",
+              "pathbank_protein_id": 9659
+            }
+          }
+        ],
+        "identity_status": "placeholder",
+        "mapping_meta": {
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_unknown_protein_fallback",
+          "confidence": 0.0,
+          "identity_status": "placeholder",
+          "fallback_used": true,
+          "fallback_reason": "all_normal_protein_identity_strategies_failed",
+          "real_mapping_failure_reason": "implausible_name_match",
+          "role_evidence": {
+            "declared_role": "catalyst",
+            "allowed_role": "enzyme",
+            "role_basis": "canonical_actor_membership",
+            "reason": "canonical_actor_membership",
+            "ok": true,
+            "provenance": "extracted",
+            "evidence_digest": {
+              "chars": 32,
+              "sha256": "aab65f9642504de646391a2c7e858f90f95622c331767092182e3df6dc79f2a5",
+              "excerpt": "6 was clearly converted by VftPT",
+              "truncated": false
+            },
+            "direct_evidence_present": true
+          },
+          "cross_species_placeholder": true,
+          "target_organism": "Penicillium polonicum",
+          "functional_enzyme_name": "VftPT",
+          "sentinel_pathbank_protein_id": 9659,
+          "resolution": {
+            "status": "fallback",
+            "issue": "pathbank_unknown_sentinel_component",
+            "order_step": "pathbank_unknown_protein_fallback"
+          },
+          "provenance": "extracted",
+          "evidence_digest": {
+            "chars": 32,
+            "sha256": "aab65f9642504de646391a2c7e858f90f95622c331767092182e3df6dc79f2a5",
+            "excerpt": "6 was clearly converted by VftPT",
+            "truncated": false
+          }
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the actor ships on the PathBank Unknown-backed placeholder",
+            "review_required": true,
+            "uncertainty": "the biology is preserved but the identity is not established: the record named is a placeholder, not this entity",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "name": "VftAT",
+        "species": "Arabidopsis thaliana",
+        "organism": "Arabidopsis thaliana",
+        "species_id": 4,
+        "pathbank_species_id": 4,
+        "generated": true,
+        "generation_reason": "single_protein_pathwhiz_wrapper",
+        "components": [
+          {
+            "name": "Unknown",
+            "stoichiometry": 1,
+            "pathbank_protein_id": 9659,
+            "mapped_ids": {
+              "uniprot": "Unknown",
+              "pathbank_protein_id": 9659
+            }
+          }
+        ],
+        "identity_status": "placeholder",
+        "mapping_meta": {
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_unknown_protein_fallback",
+          "confidence": 0.0,
+          "identity_status": "placeholder",
+          "fallback_used": true,
+          "fallback_reason": "all_normal_protein_identity_strategies_failed",
+          "real_mapping_failure_reason": "implausible_name_match",
+          "role_evidence": {
+            "declared_role": "catalyst",
+            "allowed_role": "enzyme",
+            "role_basis": "canonical_actor_membership",
+            "reason": "canonical_actor_membership",
+            "ok": true,
+            "provenance": "extracted",
+            "evidence_digest": {
+              "chars": 42,
+              "sha256": "dc817da8e0ea711982c54f7278943acfa03add31bbf3d415f410d5503a4f94e3",
+              "excerpt": "VftAT leads to detection of verrucofortine",
+              "truncated": false
+            },
+            "direct_evidence_present": true
+          },
+          "cross_species_placeholder": true,
+          "target_organism": "Penicillium polonicum",
+          "functional_enzyme_name": "VftAT",
+          "sentinel_pathbank_protein_id": 9659,
+          "resolution": {
+            "status": "fallback",
+            "issue": "pathbank_unknown_sentinel_component",
+            "order_step": "pathbank_unknown_protein_fallback"
+          },
+          "provenance": "extracted",
+          "evidence_digest": {
+            "chars": 42,
+            "sha256": "dc817da8e0ea711982c54f7278943acfa03add31bbf3d415f410d5503a4f94e3",
+            "excerpt": "VftAT leads to detection of verrucofortine",
+            "truncated": false
+          }
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the actor ships on the PathBank Unknown-backed placeholder",
+            "review_required": true,
+            "uncertainty": "the biology is preserved but the identity is not established: the record named is a placeholder, not this entity",
+            "sources": []
+          }
+        ]
+      }
+    ]
+  },
+  "processes": {
+    "reactions": [
+      {
+        "inputs": [
+          "cyclo-L-Trp-L-Leu",
+          "DMAPP"
+        ],
+        "outputs": [
+          "allo-brevicompanine B"
+        ],
+        "locked_reaction_id": "rxn_lock_003",
+        "name": "VftPT prenylation",
+        "enzymes": [
+          {
+            "entity": "VftPT",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "6 was clearly converted by VftPT",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "evidence": "6 was clearly converted by VftPT to its C3ß-prenylated derivative, allo-brevicompanine B (7)",
+        "scope_membership": "core",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "VftPT",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "6 was clearly converted by VftPT",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ]
+      },
+      {
+        "inputs": [
+          "allo-brevicompanine B",
+          "Acetyl-CoA"
+        ],
+        "outputs": [
+          "verrucofortine"
+        ],
+        "locked_reaction_id": "rxn_lock_001",
+        "name": "VftAT acetylation",
+        "enzymes": [
+          {
+            "entity": "VftAT",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "VftAT leads to detection of verrucofortine",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "evidence": "leading to detection of the acetylated product verrucofortine (1)",
+        "scope_membership": "core",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "VftAT",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "VftAT leads to detection of verrucofortine",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ]
+      }
+    ],
+    "interactions": [],
+    "transports": []
+  },
+  "biological_states": [
+    {
+      "name": "Penicillium polonicum",
+      "species": "Penicillium polonicum",
+      "evidence": "Mining of the P. polonicum NRRL995 genome by using the antiSMASH 7.0 platform led to predict 61 BGCs.",
+      "subcellular_location": "cell",
+      "provenance_lineage": [
+        {
+          "stage": "audit_repair",
+          "origin": "audit_modified",
+          "support": "unsupported",
+          "paper_explicit": "not_evaluated",
+          "reason": "an accepted audit patch 'add' operation produced this row's content; it matched no row in this container immediately before the operation",
+          "review_required": false,
+          "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "element_locations": {
+    "compound_locations": [
+      {
+        "compound": "cyclo-L-Trp-L-Leu",
+        "biological_state": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'cyclo-L-Trp-L-Leu' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "DMAPP",
+        "biological_state": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'DMAPP' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "allo-brevicompanine B",
+        "biological_state": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'allo-brevicompanine B' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "Acetyl-CoA",
+        "biological_state": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'Acetyl-CoA' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "verrucofortine",
+        "biological_state": "Penicillium polonicum",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'verrucofortine' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      }
+    ],
+    "protein_locations": []
+  },
+  "source_text_index": {
+    "schema_version": 1,
+    "length": 45817,
+    "normalized": "pmc j agric food chem j agric food chem 822 acssd 0374755 jf journal of agricultural and food chemistry 0021 8561 1520 5118 pubs acs org jafc pmc is collection domain yes pmc collection title acs authorchoice pmc12983300 pmc12983300 1 12983300 12983300 41773516 10 1021 acs jafc 6c01966 1 article biotechnology and biological transformations elucidation of the verrucofortine biosynthetic pathway enables identification of a cyclodipeptide prenyltransferase with high catalytic efficiency 6632813 wei hui ling 7946633 pang li dan 6994009 chen xiao ling 954716 https orcid org 0000 0003 4583 2655 li shu ming 9377 philipps universität marburg fachbereich pharmazie institut für pharmazeutische biologie und biotechnologie robert koch strasse 4 35037 marburg germany email shuming li staff uni marburg de 03 3 2026 11 3 2026 74 9 509468 7752 7762 03 2 2026 26 2 2026 24 2 2026 03 3 2026 13 03 2026 14 03 2026 14 03 2026 2026 the authors published by american chemical society 2026 the authors https creativecommons org licenses by 4 0 this article is licensed under cc by 4 0 penicillium polonicum a common spoilage fungus affecting stored grains nuts and dried fruits produces diverse secondary metabolites including the indole diketopiperazine derivative verrucofortine here we elucidate its biosynthetic pathway through targeted gene deletion in a constructed low metabolite background strain and biochemical characterization with recombinant proteins a nonribosomal peptide synthetase vftps is responsible for assembling the cyclodipeptide scaffold which is then modified by the prenyltransferase vftpt and the acetyltransferase vftat notably vftpt shows higher catalytic efficiency toward all the tested tryptophan containing cyclodipeptides for c3ss prenylation at the indole ring than its known homologues highlighting its potential for biocatalysis and small molecule modification cyclodipeptide penicillium polonicum prenyltransferase verrucofortine biosynthesis china scholarship council 10 13039 501100004543 202206170092 china scholarship council 10 13039 501100004543 202206880003 china scholarship council 10 13039 501100004543 202408360064 pmc status qastatus 0 pmc status live yes pmc status embargo no pmc status released yes pmc prop open access yes pmc prop olf no pmc prop manuscript no pmc prop legally suppressed no pmc prop has pdf yes pmc prop has supplement yes pmc prop pdf only no pmc prop suppress copyright no pmc prop is real version no pmc prop is scanned article no pmc prop preprint no pmc prop in epmc yes pmc license ref cc by document id old 9 jf6c01966 document id new 14 jf6c01966 production flag mathml config version 3 production flag journal citation display style acs titles production flag journal date display style dates used rcd rvd acc production flag si avail yes document id alt 64 b55885d4a72f6fb713545def2a1024457dbbc9a671aa322a08afd389de0668c2 1 introduction penicillium polonicum is a widespread fungus and commonly found in soil decaying vegetation and stored agricultural products including grains dried fruits nuts and animal feed contamination with this fugus under suboptimal postharvest conditions especially with high humidity and moderate temperatures can lead to substantial quality deterioration discoloration and nutrient loss like most fungi p polonicum also produce a variety of secondary metabolites including mycotoxins harmful for animals and human being on the other hand mycotoxins can serve as potential biologically and pharmacologically interesting molecules and the enzymes involved in their biosynthesis can be used as useful biocatalysts among the metabolites produced by p polonicum verrucofortine 1 also known as fructigenine b in penicillium fructigenum represents a typical indole alkaloid and features a trp leu derived 2 5 diketopiperazine scaffold this compound is a member of pyrrolo 2 3 b indole type metabolites a distinctive class of fungal indole alkaloids characterized by a 2 5 diketopiperazine core fused with an indole derived pyrrolo framework their biosynthesis generally begins with the formation of a cyclodipeptide precursor via a nonribosomal peptide synthetase nrps or cyclodipeptide synthase cdps pathway which condense two free or trna activated amino acids often tryptophan and another residue into the 2 5 diketopiperazine scaffold this precursor subsequently undergoes extensive postassembly modifications such as prenylation methylation nucleobase transfer dimerization and hydroxylation for construction of the characteristic pyrrolo 2 3 b indole scaffold with high diversity and stereochemical complexity figure prenylation e g on indole of tryptophan containing cyclodipeptide backbones is a crucial tailoring reaction for structure diversity and biological activity to continue our studies on the biosynthesis of prenylated cyclodipeptide derivatives we elucidated the biosynthetic pathway of verrucofortine in p polonicum through a combination of genome mining targeted gene disruption and biochemical characterization kinetic analysis further revealed that vftpt is a highly efficient enzyme compared to most of the previously reported homologues highlighting its potential utility in biocatalysis and synthetic biology 1 representative diketopiperazine derivatives featuring the pyrrolo 2 3 b indole scaffold and the enzymes for their formation 2 materials and methods 2 1 general experimental procedures optical rotations were measured on a jasco dip 370 digital polarimeter jasco tokyo japan using the sodium d line λ 589 nm samples were dissolved in chcl 3 for analysis nmr spectra were taken on a jeol ecz400s or eca500 mhz spectrometer jeol akishima tokyo japan and processed using mestrenov 14 2 1 mestrelab research santiago de compostella spain samples were prepared in cdcl 3 cd 3 od or dmso d 6 all chemical shifts are referred to those of the solvent signals lc ms analysis was conducted on an agilent hplc 1260 series system equipped with a bruker microtof qiii mass spectrometer the separation was carried out with a vdspher pur100 c18 m se column 3 μm 150 2 0 mm vds optilab chromatographie technik at a flow rate of 0 3 ml min the elution employed a linear gradient from 5 to 100 acn in h 2 o containing 0 1 v v hcooh in 10 and 30 min were used the column was then washed with 100 acn for 5 min and equilibrated with 5 v v acn in h 2 o for 5 min containing 0 1 v v hcooh data collection and analysis were performed with the compass dataanalysis 4 2 software bruker bremen germany enzyme assays were analyzed on an agilent hplc 1260 with an agilent poroshell 120 ec c18 column 2 7 μm 100 3 0 mm the substances were eluted at a flow rate of 0 3 ml min with a linear gradient from 5 to 100 acn in h 2 o both containing 0 1 v v hcooh in 20 min the column was then washed and equilibrated as for the lc ms analysis detection was carried out on a photodiode array detector semipreparative hplc was performed on the same equipment with a vdspher pur 100 c18 m se column 5 μm 250 10 mm vds optilab chromatographie technik and acn h 2 o without acid at a flow rate of 2 ml min separation was done by stepped gradient elution preparative hplc was conducted using an agilent 1260 infinity ii system with an agilent eclipse vdspher pur100c18 m se column 5 μm 150 20 mm at 15 0 ml min employing acn in h 2 o as solvents 2 2 chemicals dimethylallyl diphosphate dmapp was prepared according to the method described for geranyl diphosphate cyclodipeptides were prepared as described previously or purchased from bachem bubendorf switzerland 2 3 strains media and growing conditions strains used in this study are listed in table s1 escherichia coli dh5α and bl21 de3 saccharomyces cerevisiae bj5464 npga and p polonicum strains were maintained and cultivated according to previously described methods 2 4 extraction of genomic dna and rna as well as cdna synthesis mycelia of p polonicum strains were cultivated in potato dextrose pd medium 24 g l for 2 3 days collected and transferred to 2 ml screw cap vials isolation of genomic dna and rna as well as synthesis of complementary dna were performed as described previously 2 5 gene amplification gene cloning and plasmid construction plasmids generated and used in this study are listed in table s2 the primers used for pcr amplification were synthesized by seqlab gmbh göttingen germany and are listed in table s3 pcr amplification was performed with the phusion high fidelity dna polymerase from new england biolabs neb on a t100 thermal cycler bio rad plasmids for gene deletion and heterologous expression were constructed by homologous recombination in e coli or s cerevisiae 2 6 genetic manipulation and cultivation of p polonicum fungal germination protoplast formation and transformation were carried out according to the protocol described before the potential transformants were verified via pcr amplification and cultivated on rice at 25 c for 14 days the etoac extracts were dissolved in methanol and analyzed by lc ms gene disruption was performed by homologous recombination for sequential deletion of backbone genes an auxotrophy based selection system was employed using a pyrg deficient strain for pyrg deletion about 1 5 kbp of the upstream and downstream flanking regions of pyrg were amplified and subsequently fused by pcr to generate a deletion cassette which was then transformed into the wild type strain to replace the pyrg locus the resulting δ pyrg strain was then used for auxotrophic selection allowing pyrg to be reused as a recyclable marker for further gene deletions selection of δ pyrg strains was carried out on medium at ph 4 supplemented with 1 mg ml 5 fluoroorotic acid 5 foa 0 5 g l uridine and 0 5 g l uracil targeted backbone gene disruption and marker recycling were performed using a split marker strategy according to a previous protocol the deletion cassette consisted of two fragments one of them was generated by fusion of approximately 1 5 kbp upstream flanking region of the target gene and two thirds of the pyrg marker from the 5 end the second fragment was amplified from a plasmid template constructed in s cerevisiae via homologous recombination based on the noti linearized pyh gpda vector this fragment contained 0 3 kbp of the upstream flanking sequence and approximately 1 5 kbp of the downstream of the target gene inserted behind the pyrg marker of pyh gpda to enable marker recycling deletion of vftpt and vftat was carried out using a split marker strategy as described previously with hygromycin b resistance hph as selection marker 2 7 overproduction and purification of vftpt and vftat for vftpt and vftat overproduction their coding regions were amplified from cdna and cloned into pet28a resulting in the expression plasmids phlw75 and phlw77 respectively these plasmids were then transferred into e coli bl21 de3 and cultivated in terrific broth tb medium 2 4 yeast extract 2 0 tryptone 0 4 glycerol 0 1 m phosphate buffer ph 7 4 overproduction of vftpt and vftat was induced with 0 1 mm iptg at 16 c for 20 h the his 6 tagged recombinant proteins were purified by ni nta affinity chromatography qiagen to nearly homogeneity which was confirmed on a sodium dodecyl sulfate polyacrylamide gel 12 for comparison cdpc3pt and cdpnpt were heterologously overproduced in e coli and purified as described previously 2 8 secondary metabolite extraction and isolation for structural elucidation of metabolites of interest the fungal strains were cultivated on rice or pd media at 25 c for 14 days the cultures were treated with etoac and the extracts were purified by silica gel 60 0 04 0 063 mm and 0 2 0 5 mm column chromatography viridicatol 2 viridicatin 3 and 3 o methylviridicatin 4 were isolated from the extract of p polonicum nrrl995 by using semipreparative hplc with acetonitrile water 50 50 v v or 40 60 v v as elution solvents deoxyverrucosidin 5 was isolated as described previously to isolate verrucofortine 1 from p polonicum δ vodb2 δ dova the crude extract was fractionated by preparative hplc using a linear gradient from 5 to 100 acn in h 2 o over 30 min resulting in 4 fractions 1 4 fraction 2 was further purified via semipreparative hplc using a linear gradient from 30 to 75 acn in h 2 o over 30 min yielding verrucofortine 1 cyclo l trp l leu 6 was isolated from a pd culture of p polonicum δ vdob2 δ dova δ vftpt the crude extract was fractionated by preparative hplc using a linear gradient of 5 100 acn in h 2 o over 30 min to afford three fractions fraction 2 was further purified by semipreparative hplc with a linear gradient of 20 55 acn in h 2 o over 20 min yielding compound 6 allo brevicompanine b 7 was isolated from a pd culture of p polonicum δ vdob2 δ dova δ vftat under the same preparative hplc conditions as for 6 with final purification by semipreparative hplc 50 80 acn in h 2 o over 30 min to isolate the enzymatic products 7a 7g the incubation mixtures of vftpt were extracted with etoac twice the extracts were purified via semipreparative hplc using a linear gradient of 5 100 acn in h 2 o containing 0 1 v v hcooh over 20 min affording compounds 7a 7g 2 9 in vitro assays with recombinant proteins standard prenyltransferase assays in 50 μl contained 50 mm tris hcl ph 7 5 5 mm cacl 2 1 mm cyclodipeptides 6 and 6a 6g 2 mm dmapp and 1 μm of one of the purified recombinant enzymes vftpt cdpc3pt or cdpnpt to test the enzyme activity of vftat reaction mixtures 50 μl contained 50 mm tris hcl ph 7 5 1 mm allo brevicompanine b 7 1 mm acetyl coa and 0 4 μm purified vftat the mixtures were incubated at 37 c for 30 min and terminated by addition of an equal volume of methanol samples were centrifuged 13 000 g 20 min and analyzed on lc ms enzyme assays for kinetic analysis were performed in 50 μl reaction mixtures containing 50 mm tris hcl ph 7 5 5 mm cacl 2 and purified recombinant proteins kinetic parameters of vftpt for dmapp were determined by using 0 07 μm enzyme 2 mm cyclo l trp l leu 6 and dmapp at concentrations of 0 5 0 mm for determination of its kinetic parameters toward cyclodipeptides dmapp was fixed at 2 mm 0 3 μm cdpc3pt and 0 5 μm cdpnpt were used respectively for determination of their kinetic parameters toward cyclodipeptides 6 and 6a 6g in the presence of 5 mm dmapp due to its low solubility the concentration of cyclo l trp l tyr was limited to 1 0 mm whereas final concentrations of up to 5 0 mm were used for other cyclodipeptides to determine the kinetic parameters of vftat toward acetyl coa 2 mm allo brevicompanine b 7 was used as the substrate with final acetyl coa concentrations of up to 5 0 mm for assessing the kinetic parameters of vftat toward allo brevicompanine b 7 acetyl coa was set at 2 mm the reaction mixtures in 50 μl contained 50 mm tris hcl ph 7 5 0 04 μm of purified recombinant vftat and 7 with final concentration of up to 5 0 mm all reaction mixtures were incubated at 37 c for 30 min and terminated by addition of 50 μl methanol proteins were removed by centrifugation at 13 000 g for 20 min the assays were carried out in three independent replicates sems are given as values kinetic parameters were calculated by nonlinear regression of the michaelis menten equation using graphpad prism 10 0 2 10 physicochemical properties of the compounds described in this study verrucofortine 1 pale yellow solid α d 20 170 6 c 0 2 chcl 3 1 h nmr data table s6 and spectrum figure s9 hresims m z 410 2456 m h calcd for c 24 h 32 n 3 o 3 410 2438 figure s24 viridicatol 2 yellow solid 1 h nmr data table s7 and spectrum figure s10 hresims m z 254 0806 m h calcd for c 15 h 12 no 3 254 0812 figure s24 viridicatin 3 yellow solid 1 h nmr data table s7 and spectrum figure s11 hresims m z 238 0861 m h calcd for c 15 h 12 no 2 238 0863 figure s24 3 o methylviridicatin 4 yellow solid 1 h nmr data table s7 and spectrum figure s12 hresims m z 252 1014 m h calcd for c 16 h 14 no 2 252 1019 figure s24 cyclo l trp l leu 6 white solid 1 h nmr data table s8 and spectrum figure s13 hresims m z 300 1722 m h calcd for c 17 h 22 n 3 o 2 300 1707 figure s24 allo brevicompanine b 7 white solid α d 20 265 c 0 2 chcl 3 1 h data table s8 and spectrum figure s14 hresims m z 368 2321 m h calcd for c 22 h 30 n 3 o 2 368 2333 figure s24 7a white solid 1 h nmr data table s9 and spectrum figure s15 hresims m z 418 2115 m h calcd for c 25 h 28 n 3 o 3 418 2125 figure s25 7b white solid 1 h nmr data table s9 and spectrum figure s16 hresims m z 402 2174 m h calcd for c 25 h 28 n 3 o 2 402 2176 figure s25 7c white solid 1 h nmr data table s10 and spectrum figure s17 hresims m z 441 2287 m h calcd for c 27 h 29 n 4 o 2 441 2285 figure s25 7d white solid 1 h nmr data table s10 and spectrum figure s18 hresims m z 352 2011 m h calcd for c 21 h 26 n 3 o 2 352 2020 figure s25 7e white solid 1 h nmr data table s11 and spectrum figure s19 hresims m z 326 1867 m h calcd for c 19 h 24 n 3 o 2 326 1863 figure s25 7f white solid 1 h nmr data table s11 and spectrum figure s20 hresims m z 392 2074 m h calcd for c 22 h 26 n 5 o 2 392 2081 figure s25 7g white solid 1 h nmr data table s12 and spectrum figure s21 hresims m z 312 1701 m h calcd for c 18 h 22 n 3 o 2 312 1707 figure s25 3 results and discussion 3 1 genome mining and identification of the verrucofortine biosynthetic gene cluster given the limited information on the biosynthesis of verrucofortine we intended to identify its biosynthetic gene cluster bgc in fungi mining of the p polonicum nrrl995 genome by using the antismash 7 0 platform led to predict 61 bgcs among them one distinct locus designed as vft cluster table s4 and figure a would meet the requirement for the biosynthesis of verrucofortine it consists of three genes coding for a nonribosomal peptide synthetase vftps a prenyltransferase vftpt and an acetyltransferase vftat the vftps protein with a canonical bimodular nrps architecture a t c a t c shares a sequence identity of 52 with pboa an enzyme for the formation of cyclo l trp l leu by condensation of l tryptophan and l leucine vftpt shows significant sequence identifies to known cyclodipeptide prenyltransferases phylogenetic analysis revealed that vftpt is located closely to enzymes such as roqd cdpc3pt and cdpnpt for c3ss prenylation of tryptophan containing cyclodipeptides at the indole ring figure s1 these bioinformatic clues collectively support the vft cluster as an interesting candidate for the biosynthesis of verrucofortine 2 the vft vdo2 and dov gene clusters in p polonicum and their responsibility for the metabolite biosynthesis a schematic illustration of the clusters b hplc chromatograms of 14 day old rice cultures c hplc chromatograms of 14 day old pd cultures the metabolites were detected on a photo array detector and illustrated for uv absorption at 280 nm 3 2 construction of a low metabolite background strain to facilitate product detection p polonicum nrrl995 produces a number of secondary metabolites figure b including viridicatol 2 viridicatin 3 and 3 o methylviridicatin 4 which were isolated and identified in this study table s7 and figures s10 s12 as well as deoxyverrucosidin and analogues recently investigated by our group one minor peak with a retention time at 21 min and a m h ion at m z 410 2456 shows maximal uv absorptions at 247 277 and 285 nm corresponding to those of verrucofortine to reduce the number of highly accumulated products and to provide a strain with low metabolite background we first constructed a p polonicum strain by deletion of their backbone genes for this purpose the frequently used recyclable selection marker pyrg gene coding for an orotidine 5 phosphate decarboxylase was first deleted via homologous recombination and selection with uracil uridine auxotrophy in the presence of 5 foa pcr verification confirmed the precise deletion of the pyrg locus yielding a strain suitable for subsequent iterative genome editing figure s2 with the recyclable pyrg marker established we next targeted the bgcs responsible for the viridicatol and deoxyverrucosidin biosynthesis comparative genomic analysis revealed the presence of a candidate bgc termed vdo2 table s4 for the biosynthesis of viridicatin type metabolites with more than 90 sequence identity to those of the previously characterized vdo cluster from penicillium palitans for viridicatol biosynthesis figures aii and s3 no putative methyltransferase gene was predicted in the vdo2 cluster it is likely that the conversion of viridicatin 3 to 3 o methylviridicatin 4 is catalyzed by a promiscuous enzyme encoded by a gene outside the vft cluster we sequentially deleted the backbone genes for the formation of viridicatol and deoxyverrucosidin i e the nrps gene vdob2 and the pks gene dova figures aii and 2aiii in the δ pyrg strain after verification by pcr figure s2 the deletion mutants were cultivated and the metabolite changes were monitored on lc ms as shown in figure b deletion of these two genes led to complete abolishment of the production for viridicatin and deoxyverrucosidin type metabolites figures bi iii providing a strain for convenient genetic manipulation 3 3 identification of verrucofortine and its biosynthetic gene cluster to confirm the involvement of the vft cluster in the biosynthesis of a prenylated and acetylated cyclodipeptide like verrucofortine the nrps gene vftps was deleted in the constructed strain p polonicum δ vodb2 δ dova figures ai and s2 lc ms analysis of the δ vftps mutant revealed disappearance of the peak at 21 min mentioned above figures biii and 2biv proving the involvement of the vft cluster for its formation to elucidate the structure of the peak at 21 min the strain δ vdob2 δ dova without deoxyverrucosidin accumulation was used for cultivation in rice culture which is easier for purification despite slightly lower yield for the peak of interest was detected than in the δ vdob2 strain after isolation on hplc the structure is confirmed by nmr and ms analyses to be verrucofortine an n1 acetylated and c3ss prenylated pyrrolo 2 3 b indole derivative originated from cyclo l trp l leu table s6 and figures b and s9 this structure meets perfectly the genetic information on the vft cluster illustrated in figure ai based on the sequence homology of the genes from the vft cluster with their homologues table s4 we proposed a biosynthetic pathway for verrucofortine in p polonicum figure a the nrps vftps assembles the cyclodipeptide 6 by condensation of l trp and l leu which is then modified by prenylation with vftpt and acetylation with vftat based on the biosynthesis of known c3 prenylated fungal pyrrolo 2 3 b indole derivatives like aszonalenin and roquefortine c meleagrin it can be proposed that the vftpt reaction takes place before that of vftat which should be proved by gene deletion and biochemical investigations 3 enzymes involved in the biosynthesis of verrucofortine 1 a proposed reaction scheme b hplc chromatograms of enzyme assays of vftpt with 6 c hplc chromatograms of enzyme assays of vftat with 7 and 6 the chromatograms were illustrated for uv absorptions at 254 nm targeted gene deletion experiments were afterward conducted on vftpt and vftat deletion of vftpt and vftat completely abolished verrucofortine production and led to accumulation of one product peak each in the resulted mutants i e 6 in δ vftpt and 7 in δ vftat figures bv and 2bvi interestingly similar product yields for 6 in δ vftpt were observed in both rice and pd media figures ci in contrast much higher product formation for 7 in δ vftat was detected in pd than in rice culture figures cii instead a significant peak x at 31 min with a m h ion at m z 614 3853 was accumulated in rice culture indicating the increased production of a product to be characterized in a future study isolation of 6 and 7 from pd cultures and structural elucidation confirmed them to be the nrps product cyclo l trp l leu and the deacetylated verrucofortine allo brevicompanine b respectively allo brevicompanine b was isolated from a deep ocean sediment derived penicillium strain these results provide direct evidence for the proposed pathway in figure a 3 4 biochemical characterization of vftpt and vftat to characterize these enzymes biochemically vftpt and vftat were heterologously overproduced in e coli and purified to near homogeneity sds page analysis confirmed the expected size and high purity figure s4 the activity of vftpt was examined by using 6 as a prenyl acceptor and dmapp as the donor as shown in figure bi 6 was clearly converted by vftpt to its c3ss prenylated derivative allo brevicompanine b 7 as confirmed by lc ms and nmr analyses table s8 and figure s14 in comparison no product was detected in the control with heat inactivated enzyme figures bi and 3bii these results prove that vftpt functions as a cyclodipeptide prenyltransferase catalyzing the c3ss prenylation at the indole residue with simultaneous ring formation between the original indole diketopiperazine to afford pyrrolo 2 3 b indole with a 6 5 5 6 fused ring system prenyltransferases are generally proposed to catalyze prenylation via an electrophilic mechanism in the case of c3 prenylation the formed cation at c2 of the indole ring after attachment of the prenyl moiety at c3 is attacked by the electron rich nitrogen at the diketopiperazine ring the pyrrolo 2 3 b indole scaffold is then formed by elimination of one proton from this nitrogen in comparison the prenylations with retention of the indole ring e g at n1 c2 and c4 c7 is an electrophilic substitution of one proton at these positions based on the crystal structures of some prenyltransferases like fgapt2 ftmpt1 and cdpnpt several key residues in the active sites corresponding to t102 k174 r244 and y191 in fgapt2 were identified mutagenetic studies at these positions revealed their responsibility for substrate recognition prenylation position and pattern sequence alignments of vftpt with fgapt2 and serval cyclodipeptide c2 and c3 prenyltransferases show conservation and differences at these positions even within the c3ss prenyltransferases vftpt cdpnpt and cdpc3pt figure s5 it is likely that several residues in the active site determine together the catalytic behavior of the respective prenyltransferase to evaluate its substrate specificity toward donors dmapp was replaced by farnesyl diphosphate fpp or geranyl diphosphate gpp vftpt failed to utilize these substrates indicating its high donor specificity figures biii and 3biv vftat was assayed afterward by using the prenylated intermediate 7 as substrate in the presence of acetyl coa leading to detection of the acetylated product verrucofortine 1 while no product formation was detected in control assay with heat inactivated enzyme figures ci and 3cii in addition no product was observed in the assay of 6 and acetyl coa with vftat figure ciii proving vftpt as the first and vftat the last tailoring enzyme in the proposed pathway depicted in figure a 3 5 kinetic parameters of vftpt and vftat toward their natural substrates kinetic parameters of vftat and vftpt were determined to assess their catalytic efficiencies as shown in figure both vftpt and vftat reactions follow the michael menten kinetics vftpt displayed high affinity and catalytic activities to both substrates with comparable k m values of approximate 0 1 mm and turnover number 1 3 1 4 s 1 the catalytic efficiency k cat k m was calculated for dmapp at 13 200 s 1 m 1 and cyclo l trp l leu 6 at 10 846 s 1 m 1 figure a b in contrast vftat exhibited much higher affinity to its acetyl donor than acceptor with k m value of 0 1 mm for acetyl coa and 0 54 mm for allo brevicompanine b 7 very high turnover numbers 7 61 8 30 s 1 were calculated for both substrates figure c d the much higher catalytic efficiency of vftat than vftpt could be the reason for the absence of allo brevicompanine b 7 in the strain nrrl995 figure bi 4 kinetic parameters of vftpt and vftat toward their natural substrates a b vftpt toward dmapp and cyclo l trp l leu c d vftat toward acetyl coa and allo brevicompanine b 3 6 substrate specificity and catalytic efficiency of vftpt compared to its homologues phylogenetic analysis identified cdpc3pt and cdpnpt as the two enzymes most closely related to vftpt figure s1 to assess their substrate specificity and catalytic performance the three enzymes were incubated parallelly with eight tryptophan containing cyclodipeptides in the presence of dmapp with same enzyme concentration under identical reaction conditions these cyclodipeptides include cyclo l trp l leu cwl 6 cyclo l trp l tyr cwy 6a cyclo l trp l phe cwf 6b cyclo l trp l trp cww 6c cyclo l trp l pro cwp 6d cyclo l trp l ala cwa 6e cyclo l trp l his cwh 6f and cyclo l trp gly cwg 6g representing diverse physicochemical features in side chain size hydrophobicity and aromaticity comparison of retention times uv spectra ms and ms as well as nmr analysis after isolation from the vftpt assays confirmed 7 and 7a 7g with the same structures as the products of cdpc3pt and cdpnpt for a given cyclodipeptide tables s8 s12 and figures s14 s21 obviously vftpt consistently exhibited higher activity than both cdpc3pt and cdpnpt toward all tested cyclodipeptides with product yields of 33 4 85 7 regardless of whether they are natural or non natural substrates figure in contract cdpc3pt showed higher activity only toward cwl and cwp with product yields of more than 30 while conversions of other cyclodipeptides remained lower than 15 a similar substrate preference was also observed for cdpnpt which afforded product yields of 32 9 for cwp and 17 9 for cww whereas conversions for the remaining cyclodipeptides are less than 10 5 5 conversion of selected cyclodipeptides 6 and 6a 6g by vftpt cdpc3pt and cdpnpt a hplc chromatograms of the incubation mixtures were monitored for absorptions at uv 254 nm the conversion rates to the products 7 and 7a 7g are given in blue at the upper right corner of each panel b prenylations of 6 and 6a 6g by vftpt cdpc3pt and cdpnpt in the presence of dmapp the kinetic parameters of vftpt cdpc3pt and cdpnpt were then determined to further evaluate their preference toward these cyclodipeptides and to allow direct comparison table and figures s6 s8 all three enzymes exhibited typical michaelis menten kinetics with the reaction velocity increasing in a substrate concentration dependent manner figures s6 s8 the k cat k m values were generally consistent with the observed conversion rates in figure confirming that vftpt displays higher catalytic efficiency toward the tested substrates relative to its close homologues cdpc3pt and cdpnpt as summarized in figure s6 vftpt exhibited k m values of 0 14 0 23 mm for 6a 6g being comparable or slightly higher than that of 6 at 0 10 mm the corresponding turnover numbers k cat ranged from 1 29 0 02 s 1 for 6a to 0 24 0 01 s 1 for 6g consistently vftpt displayed the highest catalytic efficiencies across all tested substrates reaching a maximum k cat k m of 10 846 s 1 m 1 for cwl and decreasing to 1263 s 1 m 1 for cwg which is roughly 1 order of magnitude higher than either cdpc3pt or cdpnpt table in contrast cdpc3pt and cdpnpt showed generally comparable low activities in the range of 125 583 s 1 m 1 and 143 833 s 1 m 1 respectively cdpc3pt displayed slightly higher activity toward cwl 583 s 1 m 1 whereas cdpnpt reached its maximum for cwp 833 s 1 m 1 1 comparison of catalytic efficiencies s 1 m 1 of vftpt with cdpc3pt and cdpnpt vftpt cdpc3pt cdpnpt 6 10 846 583 309 6a 9214 206 285 6b 8267 282 357 6c 6667 125 417 6d 6438 556 833 6e 5200 159 192 6f 4348 208 231 6g 1263 200 143 compared with other reported cyclodipeptide prenyltransferases listed in table s5 such as brept cdpc2pt and cdpc7pt which show high activity toward their natural substrates but very low activity toward other cyclodipeptides ftmpt1 exhibits high activity for five cyclodipeptides mentioned in this study but shows significant prefer toward its natural substrate 6e at least four fold higher than for other tested cyclodipeptides in comparison vftpt maintains high and more balanced activity across diverse cyclodipeptides emphasizing its potential for chemoenzymatic synthesis and synthetic biology of diverse cyclodipeptides in conclusion we identified and elucidated the biosynthetic pathway of verrucofortine in p polonicum through a combination of bioinformatic genetic and biochemical approaches a low metabolic background strain enabled precise identification of the nrps vftps for the backbone formation followed by functional characterization of the associated prenyltransferase vftpt and acetyltransferase vftat as two tailoring enzymes kinetic analysis demonstrated that both vftpt and vftat exhibit high affinity and turnover number for their natural substrates and vftpt shows a broad substrate promiscuity and higher conversion efficiency than its homologues like cdpc3pt and cdpnpt these findings provide a comprehensive understanding of verrucofortine biosynthesis highlight the modularity and efficiency of fungal cyclodipeptide tailoring enzymes and establish a basis for using these enzymes to generate structurally diverse and biologically active prenylated cyclodipeptides supplementary material we thank ars culture collection for providing the penicillium polonicum nrrl995 strain and stefan newel philipps universität marburg fachbereich pharmazie for nmr analysis the supporting information is available free of charge at https pubs acs org doi 10 1021 acs jafc 6c01966 primers plasmids and strains nmr tables and spectra uv and mass spectra pdf h l w and l d p contributed equally to this work this project was financially funded in part by the deutsche forschungsgemeinschaft inst 160 620 1 h l w 202206880003 l d p 202408360064 and x l c 202206170092 are scholarship recipients from the china scholarship council the authors declare no competing financial interest abbreviations used nrps nonribosomal peptide synthetase pt prenyltransferase at acetyltransferase dmapp dimethylallyl diphosphate 5 foa 5 fluoroorotic acid fpp farnesyl diphosphate gpp geranyl diphosphate de camargo b r takematsu h m ticona a r p da silva l a silva f l quirino b f hamann p r v noronha e f penicillium polonicum a new isolate obtained from cerrado soil as a source of carbohydrate active enzymes produced in response to sugarcane bagasse 3 biotech 2022 12 348 10 1007 s13205 022 03405 x pmc9652181 36386566 deligeorgakis c magro c skendi a gebrehiwot h h valdramidis v papageorgiou m fungal and toxin contaminants in cereal grains and flours systematic review and meta analysis foods 2023 12 4328 10 3390 foods12234328 38231837 pmc10706277 khalil a m a hashem a h abdelaziz a m occurrence of toxigenic penicillium polonicum in retail green table olives from the saudi arabia market biocatal agric biotechnol 2019 21 101314 10 1016 j bcab 2019 101314 visagie c m houbraken j frisvad j c hong s b klaassen c h w perrone g seifert k a varga j yaguchi t samson r a identification and nomenclature of the genus penicillium stud mycol 2014 78 343 371 10 1016 j simyco 2014 09 001 25505353 pmc4261876 mannaa m kim k d effect of temperature and relative humidity on growth of aspergillus and penicillium spp and biocontrol activity of pseudomonas protegens as15 against aflatoxigenic aspergillus flavus in stored rice grains mycobiology 2018 46 287 295 10 1080 12298093 2018 1505247 30294490 pmc6171444 frisvad j c smedsgaard j larsen t o samson r a mycotoxins drugs and other extrolites produced by species in penicillium subgenus penicillium stud mycol 2004 49 201 241 bräse s encinas a keck j nising c f chemistry and biology of mycotoxins and related fungal metabolites chem rev 2009 109 3903 3990 10 1021 cr050001f 19534495 arai k kimura k mushiroda t yamamoto y structures of fructigenines a and b new alkaloids isolated from penicillium fructigenum takeuchi chem pharm bull 1989 37 2937 2939 10 1248 cpb 37 2937 hodge r p harris c m harris t m verrucofortine a major metabolite of penicillium verrucosum var cyclopium the fungus that produces the mycotoxin verrucosidin j nat prod 1988 51 66 73 10 1021 np50055a008 3373229 widodo w s billerbeck s natural and engineered cyclodipeptides biosynthesis chemical diversity and engineering strategies for diversification and high yield bioproduction eng microbiol 2023 3 100067 10 1016 j engmic 2022 100067 39628525 pmc11610984 deletti g green s d weber c patterson k n joshi s s khopade t m coban m veek wilson j caulfield t r viswanathan r unveiling an indole alkaloid diketopiperazine biosynthetic pathway that features a unique stereoisomerase and multifunctional methyltransferase nat commun 2023 14 2558 10 1038 s41467 023 38168 3 37137876 pmc10156859 yin w b yu x xie x l li s m preparation of pyrrolo2 3 bindoles carrying a beta configured reverse c3 dimethylallyl moiety by using a recombinant prenyltransferase cdpc3pt org biomol chem 2010 8 2430 2438 10 1039 c000587h 20448903 wei g duan b zhou t p tian w sun c lin z deng z wang b zhang z qu x a nucleobase driven p450 peroxidase system enables regio and stereo specific formation of c c and c n bonds proc natl acad sci u s a 2024 121 e2412890121 10 1073 pnas 2412890121 39508763 pmc11573659 liu j xie x li s m increasing cytochrome p450 enzyme diversity by identification of two distinct cyclodipeptide dimerases chem commun 2020 56 11042 11045 10 1039 d0cc04772d 32808942 wu m janzen d j guan z ye y zhang y li s m the promiscuous flavin dependent monooxygenase pbod from aspergillus ustus increases the structural diversity of hydroxylated pyrroloindoline diketopiperazines j nat prod 2024 87 1171 1178 10 1021 acs jnatprod 4c00127 38557026 sun c tian w lin z qu x biosynthesis of pyrroloindoline containing natural products nat prod rep 2022 39 1721 1765 10 1039 d2np00030j 35762180 li s m prenylated indole derivatives from fungi structure diversity biological activities biosynthesis and chemoenzymatic synthesis nat prod rep 2010 27 57 78 10 1039 b909987p 20024094 woodside a b huang z poulter c d trisammonium geranyl diphosphate org synth 1988 66 211 215 jeedigunta s krenisky j m kerr r g diketopiperazines as advanced intermediates in the biosynthesis of ecteinascidins tetrahedron 2000 56 3303 3307 10 1016 s0040 4020 00 00249 0 wollinsky b ludwig l hamacher a yu x kassack m u li s m prenylation at the indole ring leads to a significant increase of cytotoxicity of tryptophan containing cyclic dipeptides bioorg med chem lett 2012 22 3866 3869 10 1016 j bmcl 2012 04 119 22617493 yu x zocher g xie x liebhold m schütz s stehle t li s m catalytic mechanism of stereospecific formation of cis configured prenylated pyrroloindoline diketopiperazines by indole prenyltransferases chem biol 2013 20 1492 1501 10 1016 j chembiol 2013 10 007 24239009 wei h l chen x l dai y yang l li s m a unique three enzyme cascade mediates efficient regioselective and stereospecific epoxytetrahydrofuran ring formation in deoxyverrucosidin biosynthesis chem sci 2025 16 15564 15570 10 1039 d5sc03423j 40756971 pmc12312803 xiang p kemmerich b yang l li s m biosynthesis of annullatin d in penicillium roqueforti implies oxidative lactonization between two hydroxyl groups catalyzed by a bbe like enzyme org lett 2022 24 6072 6077 10 1021 acs orglett 2c02438 35939524 jacobus a p gross j optimal cloning of pcr fragments by homologous recombination in escherichia coli plos one 2015 10 e0119221 10 1371 journal pone 0119221 25774528 pmc4361335 oldenburg k r vo k t michaelis s paddon c recombination mediated pcr directed plasmid construction in vivo in yeast nucleic acids res 1997 25 451 452 10 1093 nar 25 2 451 9016579 pmc146432 zhou j chen x li s m construction of an expression platform for fungal secondary metabolite biosynthesis in penicillium crustosum appl microbiol biotechnol 2024 108 427 10 1007 s00253 024 13259 3 39046587 pmc11269504 yin w b ruan h l westrich l grundmann a li s m cdpnpt an n prenyltransferase from aspergillus fumigatus overproduction purification and biochemical characterisation chembiochem 2007 8 1154 1161 10 1002 cbic 200700079 17525915 blin k shaw s augustijn h e reitz z l biermann f alanjary m fetter a terlouw b r metcalf w w helfrich e j n antismash 7 0 new and improved predictions for detection regulation chemical structures and visualisation nucleic acids res 2023 51 w46 w50 10 1093 nar gkad344 37140036 pmc10320115 janzen d j wang h li s m a flavin dependent oxygenase catalyzes hydroxylation and simultaneous pyrrolidine ring formation in protubonine biosynthesis in aspergillus ustus j nat prod 2023 86 1779 1785 10 1021 acs jnatprod 3c00274 37382166 ali h ries m i nijland j g lankhorst p p hankemeier t bovenberg r a l vreeken r j driessen a j m a branched biosynthetic pathway is involved in production of roquefortine and related compounds in penicillium chrysogenum plos one 2013 8 e65328 10 1371 journal pone 0065328 23776469 pmc3680398 guo j yang j wang p guo b li h zhangan d f gao s gao s anti vibriosis bioactive molecules from arctic penicillium sp z2230 bioresour bioprocess 2023 10 11 10 1186 s40643 023 00628 5 38647601 pmc10992105 shaaban m sohsah g e el metwally m m elfedawy m g abdel mogib m bioactive compounds produced by strain of penicillium sp int j sci eng 2016 5 342 347 10 7753 ijsea0506 1007 zhang z x li z h yin w b li s m biosynthesis of viridicatol in penicillium palitans implies a cytochrome p450 mediated meta hydroxylation at a monoalkylated benzene ring org lett 2022 24 262 267 10 1021 acs orglett 1c03932 34928155 yin w b grundmann a cheng j li s m acetylaszonalenin biosynthesis in neosartorya fischeri identification of the biosynthetic gene cluster by genomic mining and functional proof of the genes by biochemical investigation j biol chem 2009 284 100 109 10 1074 jbc m807606200 19001367 garcía estrada c ullán r v albillos s m fernández bodega m a durek p von döhren h martín j f a single cluster of coregulated genes encodes the biosynthesis of the mycotoxins roquefortine c and meleagrin in penicillium chrysogenum chem biol 2011 18 1499 1512 10 1016 j chembiol 2011 08 012 22118684 du l yang x zhu t wang f xiao x park h gu q diketopiperazine alkaloids from a deep ocean sediment derived fungus penicillium sp chem pharm bull 2009 57 873 876 10 1248 cpb 57 873 19652417 metzger u schall c zocher g unsöld i stec e li s m heide l stehle t the structure of dimethylallyl tryptophan synthase reveals a common architecture of aromatic prenyltransferases in fungi and bacteria proc natl acad sci u s a 2009 106 14309 14314 10 1073 pnas 0904897106 19706516 pmc2732893 jost m zocher g tarcz s matuschek m xie x li s m stehle t structure function analysis of an enzymatic prenyl transfer reaction identifies a reaction chamber with modifiable specificity j am chem soc 2010 132 17849 17858 10 1021 ja106817c 21105662 tanner m e mechanistic studies on the indole prenyltransferases nat prod rep 2015 32 88 101 10 1039 c4np00099d 25270661 schuller j m zocher g liebhold m xie x stahl m li s m stehle t structure and catalytic mechanism of a cyclic dipeptide prenyltransferase with broad substrate promiscuity j mol biol 2012 422 87 99 10 1016 j jmb 2012 05 033 22683356 fan a zocher g stec e stehle t li s m site directed mutagenesis switching a dimethylallyl tryptophan synthase to a specific tyrosine c3 prenylating enzyme j biol chem 2015 290 1364 1373 10 1074 jbc m114 623413 25477507 pmc4340383 zhou k zhao w liu x q li s m saturation mutagenesis on tyr205 of the cyclic dipeptide c2 prenyltransferase ftmpt1 results in mutants with strongly increased c3 prenylating activity appl microbiol biotechnol 2016 100 9943 9953 10 1007 s00253 016 7663 9 27311563"
+  },
+  "entity_admission_report": {
+    "schema_version": 1,
+    "removed": [],
+    "demoted": [],
+    "counts": {
+      "removed": 0,
+      "demoted": 0,
+      "admitted": 0
+    },
+    "review_required": false,
+    "review_reasons": [],
+    "source_index": {
+      "schema_version": 1,
+      "status": "written",
+      "length": 45817
+    }
+  },
+  "quarantined_locked_reactions": [
+    {
+      "locked_reaction_id": "rxn_lock_002",
+      "reaction_name": "VftPS condensation",
+      "reason": "protein_missing_external_identity",
+      "missing_entities": [
+        "VftPS"
+      ],
+      "original_reaction": {
+        "inputs": [
+          "L-Trp",
+          "L-Leu"
+        ],
+        "outputs": [
+          "cyclo-L-Trp-L-Leu"
+        ],
+        "locked_reaction_id": "rxn_lock_002",
+        "name": "VftPS condensation",
+        "enzymes": [
+          {
+            "entity": "VftPS",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "VftPS assembles the cyclodipeptide 6",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "evidence": "VftPS assembles the cyclodipeptide 6 by condensation of L-Trp and L-Leu",
+        "scope_membership": "core",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "quarantine",
+            "origin": "excluded",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "strict quarantine excluded this reaction from the frozen graph (quarantined_unmapped_entity: protein_missing_external_identity)",
+            "review_required": true,
+            "uncertainty": "an essential participant resolved to nothing strict PWML can represent, so the biology this process described is absent from the exported pathway",
+            "sources": []
+          }
+        ],
+        "biological_state": "Penicillium polonicum",
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "VftPS",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "VftPS assembles the cyclodipeptide 6",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ]
+      },
+      "quarantine_stage": "pre_export_strict_quarantine",
+      "admission_state": "quarantined_unmapped_entity"
+    }
+  ],
+  "locked_reaction_filter_report": {
+    "locked_reactions_found": 3,
+    "exported_locked_reactions": 2,
+    "quarantined_locked_reactions": 1,
+    "unaccounted_locked_reactions": 0
+  },
+  "protein_export_policy": {
+    "stage": "post_mapping",
+    "summary": {
+      "verified_real_proteins": 0,
+      "unknown_backed_functional_complexes": 2,
+      "ambiguous_real_candidates_rejected": 0,
+      "unused_proteins_quarantined": 0,
+      "false_protein_promotions_blocked": 0,
+      "bare_unresolved_proteins_remaining": 1,
+      "unused_proteins_flagged_for_review": 0
+    },
+    "minimum_score": 0.5,
+    "minimum_margin": 0.1
+  },
+  "prefreeze_db_resolution": {
+    "available": true
+  }
+}

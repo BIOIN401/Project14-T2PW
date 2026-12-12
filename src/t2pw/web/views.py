@@ -34,7 +34,7 @@ from t2pw.service.pathway import (
     STATUS_TIMEOUT,
 )
 from t2pw.service.driver_bridge import CODE_NO_INPUT, CODE_UNSUPPORTED
-from t2pw.vision.refusal import pwml_only_result
+from t2pw.vision.refusal import pwml_only_diagnostic, pwml_only_result
 from t2pw.web.retry import MAX_RETRIES
 
 MAX_ATTEMPTS = MAX_RETRIES + 1
@@ -140,6 +140,10 @@ _KIND_TEXT = {
 }
 
 
+#: F6: a run that failed gives neither file, and the page says so (the drawing and the SBML are the deliverables)
+NO_FILES = " No drawing and no SBML file were made for it."
+
+
 def _kind_text(kind: str) -> str:
     return _KIND_TEXT.get(kind, "an unexpected problem occurred")
 
@@ -155,6 +159,8 @@ def _badge_for(item: Dict[str, Any]) -> Tuple[str, Optional[str]]:
     rs = (res.get("release_status") or {}).get("status")
     if rs == "review_required":
         return "review_required", None
+    if pwml_only_diagnostic(res):  # F6: only database identifiers or species are missing; the drawing and the SBML are offered
+        return "done", "No PWML"
     if rs == "diagnostic_only":
         return "failed", "Diagnostic only"
     if res.get("status") == STATUS_PASS:
@@ -170,7 +176,8 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
     status, kind = res.get("status"), res.get("failure_kind") or ""
     if status == STATUS_SCOPE_CONFLICT:
         return ("The papers found appear to describe a different pathway or organism than the one "
-                "you asked for, so no PWML was produced.")
+                "you asked for. Check the name and the organism, or give the paper yourself "
+                "(pasted text, a PubMed ID or a file).")
     if CODE_UNSUPPORTED in (res.get("issue_codes") or []):  # BR: refused before any run
         return ("This pathway was not run because the request cannot be used as given: "
                 f"{scrub(res.get('message')).rstrip('.')}.")
@@ -178,15 +185,16 @@ def _failure_text(res: Dict[str, Any], attempts: int) -> str:
         return ("Nothing was run because an input could not be used: "
                 f"{scrub(res.get('message')).rstrip('.')}. Fix or remove that input and submit again.")
     if kind == KIND_NO_REACTIONS:
-        return "No reactions could be extracted from the sources, so no PWML was produced."
+        return ("No reactions could be extracted from the sources. Try another paper, or give the paper "
+                "yourself (pasted text, a PubMed ID or a file).")
     if kind in (KIND_CONTRACT, KIND_AMBIGUOUS):
-        return ("The extracted pathway did not pass the quality checks, so no PWML was produced. "
+        return ("The extracted pathway did not pass the quality checks. "
                 "A different or richer source may help.")
     if kind in _KIND_TEXT or status in (STATUS_TIMEOUT, STATUS_ERROR):
         return (f"This pathway could not be completed after {attempts} "
                 f"attempt{'s' if attempts != 1 else ''} because {_kind_text(kind)}. "
                 "This is usually temporary: you can submit it again.")
-    return "No PWML was produced for this pathway."
+    return "This pathway could not be built."
 
 
 def _title(item: Dict[str, Any]) -> str:
@@ -255,7 +263,7 @@ def review_why(res: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     return out if (out["counts"] or out["anchors"] or out["omitted"]) else None
 
 
-def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> Dict[str, Any]:
+def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str, drawing: bool = True) -> Dict[str, Any]:
     """Everything a template needs for one item. Links are server-built from ``sid`` and
     the item position; no stored path ever reaches the result."""
     state, res = item["state"], item.get("result") or {}
@@ -272,7 +280,7 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         "badge": badge, "badge_label": badge_label,
         "attempt": item["attempt"], "max_attempts": MAX_ATTEMPTS,
         "review_required": rs == "review_required",
-        "pwml_refused": pwml_only_result(res),  # VIS-37: the PWML exporter alone refused, so the vision panel still applies
+        "pwml_refused": pwml_only_result(res) and drawing,  # VIS-37: the PWML exporter alone refused, so the vision panel still applies
         "message": scrub(res.get("message")) if res else "",
         "warnings": [scrub(w) for w in res.get("warnings", [])] if res else [],
         "review_why": review_why(res) if rs == "review_required" and state == "finished" else None,
@@ -299,21 +307,24 @@ def item_view(item: Dict[str, Any], history: List[Dict[str, Any]], sid: str) -> 
         view["detail"] = ("A PWML was produced, but it is incomplete or uncertain in places and must "
                           "be checked by a person before use. "
                           + ("See why this needs review below." if view["review_why"] else "Read the warnings below."))
-    elif rs == "diagnostic_only":
+    elif rs == "diagnostic_only" and not view["pwml_refused"]:
         view["failed"] = True
         view["headline"] = "No usable PWML"
-        view["detail"] = ("The run finished but its result is for diagnosis only, not for use. "
-                          "The reports below may show why.")
+        view["detail"] = ("The run finished but what it found is not complete or consistent enough to draw, so it is not offered as a result. "
+                          "The reports below may show why." + NO_FILES)
     elif res.get("status") == STATUS_PASS:
         view["headline"] = "Done"
         view["detail"] = "The pathway was built and passed the strict checks."
     elif view["pwml_refused"]:  # VIS-37: only the PWML exporter refused; the drawing and the other formats are fine
-        view["headline"] = "Drawing and files ready"
-        view["detail"] = "No PWML file could be written for this run. The drawing and the other formats below are built from the same pathway data."
+        view["headline"] = "No PathWhiz file; drawing and SBML below, if they can be made"
+        view["detail"] = ("The PathWhiz (PWML) file could not be made for this run. The drawing and the SBML file below are built from the same pathway data. "
+                          "If a view cannot be made, the panel below says why."
+                          + (" Some proteins have no UniProt or DrugBank identifier, or no species, in the sources; they are drawn and marked as such."
+                             if pwml_only_diagnostic(res) else ""))
     else:
         view["failed"] = True
         view["headline"] = "Could not build this pathway"
-        view["detail"] = _failure_text(res, max(attempts_done, 1))
+        view["detail"] = _failure_text(res, max(attempts_done, 1)) + NO_FILES
 
     # lifecycle steps
     if state == "queued":
