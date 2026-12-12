@@ -1,0 +1,22 @@
+irino-h1.stage1: reactions 12 -> 6
+    CES-mediated conversion of irinotecan to SN-38 | ['SN-38'] | [None, None]
+    UGT1A1-mediated glucuronidation of SN-38 to SN-38G | ['SN-38G'] | [None, None]
+    CYP3A4/5-mediated oxidation of irinotecan to APC | ['APC'] | [None, None]
+    CYP3A4/5-mediated conversion of irinotecan to M4 | ['M4'] | [None, None]
+    CYP3A4/5-mediated conversion of irinotecan to NPC | ['NPC'] | [None, None]
+    β-glucuronidase-mediated hydrolysis of SN-38G to SN-38 | ['SN-38'] | [None]
+irino-h1.folded: reactions 8 -> 6
+    CES-mediated conversion of irinotecan to SN-38 | ['SN-38'] | [None, None]
+    UGT1A1-mediated glucuronidation of SN-38 to SN-38G | ['SN-38G'] | [None, None]
+    CYP3A4/5-mediated oxidation of irinotecan to APC | ['APC'] | [None, None]
+    CYP3A4/5-mediated conversion of irinotecan to M4 | ['M4'] | [None, None]
+    CYP3A4/5-mediated conversion of irinotecan to NPC | ['NPC'] | [None, None]
+    β-glucuronidase-mediated hydrolysis of SN-38G to SN-38 | ['SN-38'] | [None]
+biotin: reactions 9 -> 5
+   NAMES ["DAPA to DTB (BioD)", "DTB to biotin (BioB)", "KAPA to DAPA (BioA)", "pimelic acid to pimeloyl-CoA (BioW)", "pimeloyl-CoA to KAPA (BioF)"]
+irinotecan: reactions 8 -> 6
+   NAMES ["CES2-mediated conversion of irinotecan to SN-38", "CPT-11 oxidation to M4", "CPT-11 oxidation to NPC", "CYP3A4-mediated oxidation of irinotecan to APC", "SN-38 glucuronidation", "SN-38G deconjugation by GUS"]
+urea_cycle: reactions 25 -> 21
+   NAMES ["ARG1 reaction", "ARG1 reaction", "ASL reaction", "ASL reaction", "ASS1 and ASL reaction", "ASS1 reaction", "ASS1 reaction", "CPS1 reaction", "CPS1 reaction", "NAGS reaction", "ODC1 reaction", "OTC reaction", "OTC reaction", "eNOS reaction (hepatocyte cytosol)", "glutamate dehydrogenase 2 reaction", "glutamine synthetase reaction", "iNOS reaction", "iNOS reaction", "soluble guanylate cyclase reaction", "spermidine synthase reaction", "spermine synthase reaction"]
+artemisinin: reactions 12 -> 10
+   NAMES ["ADH1 reaction", "ADH1-catalyzed oxidation of AOH to AO", "ADS-catalyzed conversion of FPP to AD", "ALDH1-catalyzed oxidation of DHAO to DHAA", "AO oxidation to AA", "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA", "CYP71AV1-catalyzed oxidation of AD to AOH", "DBR2-catalyzed reduction of AO to DHAO", "FPP synthase reaction", "spontaneous oxidation of DHAA to ART"]

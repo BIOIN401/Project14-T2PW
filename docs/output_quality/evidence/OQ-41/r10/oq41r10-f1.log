@@ -1,0 +1,61 @@
+T2PW: C:\t\oq\OQ-41\src\t2pw\__init__.py
+........................................................................ [ 23%]
+........................................................................ [ 47%]
+........................................................................ [ 71%]
+........................................................................ [ 95%]
+..............                                                           [100%]
+302 passed in 2.50s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r10-f1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-41/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-41 --pin-verdict C:/t/vis-runs/logs/oq/oq41r10-f1.pin.json -q --basetemp=C:/t/bt/oq41r10-f1 tests/test_oq_41_alternatives.py tests/test_oq_41_consolidation.py tests/test_oq_41_fold_enzymeless.py tests/test_oq_18_chebi_crosscheck.py tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 79020 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 3.63 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  84824:python.exe
+descendants terminated  : 1  84824
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r10-f1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 14
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r10-f1
+command                 : env PYTHONPATH=C:/t/oq/OQ-41/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq41r10-f1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq41r10-f1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-41/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-41 --pin-verdict C:/t/vis-runs/logs/oq/oq41r10-f1.pin.json -q --basetemp=C:/t/bt/oq41r10-f1 tests/test_oq_41_alternatives.py tests/test_oq_41_consolidation.py tests/test_oq_41_fold_enzymeless.py tests/test_oq_18_chebi_crosscheck.py tests/test_oq_40_rhea_anchoring.py
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 74832 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 4.59 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  76744:python.exe, 79004:python.exe, 76996:git.exe, 79020:python.exe, 84824:python.exe
+descendants terminated  : 5  76744, 76996, 79004, 79020, 84824
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r10-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r10-f1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0
