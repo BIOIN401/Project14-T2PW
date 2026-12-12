@@ -499,19 +499,32 @@ def _transporter_errors(edit):
     return [f for f in OC.drawing_vs_sbml(dm, p, geo, sbml) if f["severity"] == "error" and "transporter" in f["detail"]]
 
 
-MARK = '<annotation><t2pw:transporter xmlns:t2pw="urn:t2pw:clean-model:1"/></annotation>'
-
-
 def test_e_the_encoding_the_exporter_writes_today_is_a_transporter():  # (guard)
     assert _transporter_errors(lambda r: r) == []  # SBO:0000013 on the transport's modifier reference
 
 
+TMARK = "<t2pw:transporter/>"  # what the OQ-70 exporter writes inside the reference's t2pw:info
+
+
+def _as(sbo, marked):
+    """An edit that gives the t_1 modifier reference exactly this sboTerm and this mark, whatever the exporter writes today (round 8: it writes
+    SBO:0000019 plus the mark, so a plain replace of SBO:0000013 changed nothing)."""
+    def block(m):
+        b = re.sub(r'sboTerm="[^"]*"', 'sboTerm="%s"' % sbo, m.group(0), count=1).replace(TMARK, "")
+        return b.replace("</t2pw:info>", TMARK + "</t2pw:info>", 1) if marked else b
+    return lambda r: re.sub(r"<modifierSpeciesReference.*?</modifierSpeciesReference>", block, r, flags=re.S)
+
+
 def test_e_oq70_sbo_0000019_with_a_transporter_element_is_a_transporter():
-    assert _transporter_errors(lambda r: re.sub(r'sboTerm="SBO:0000013"\s*/>', 'sboTerm="SBO:0000019">' + MARK + "</modifierSpeciesReference>", r)) == []
+    assert _transporter_errors(_as("SBO:0000019", True)) == []
+
+
+def test_e_the_older_sbo_0000013_without_a_mark_is_a_transporter():
+    assert _transporter_errors(_as("SBO:0000013", False)) == []
 
 
 def test_e_a_plain_modifier_is_still_not_a_transporter():  # (guard)
-    assert _transporter_errors(lambda r: r.replace('sboTerm="SBO:0000013"', 'sboTerm="SBO:0000019"'))  # SBO:0000019 alone is a regulator
+    assert _transporter_errors(_as("SBO:0000019", False))  # SBO:0000019 without the mark is a regulator
 
 
 # ------------------------------------------------------------------ review 2: a sibling's product added to the other branch of a branch point
@@ -837,6 +850,10 @@ def test_row5_model_vs_drawing_reports_no_step1_error_for_the_rewrite():
     ("activates", "activation"), ("activation", "activation"), ("activator", "activation"), ("allosteric activation", "activation"),
     ("reactivates", "activation"), ("stimulates", "activation"), ("induces", "activation"), ("upregulates", "activation"), ("up-regulates", "activation"),
     ("", "unspecified"), (None, "unspecified"),
+    # round 8 (review 6 S1): "in"/"de" count only at a word start; inside a compound the noun and the verb are separate words
+    ("calmodulin-activated", "activation"), ("protein-activated", "activation"), ("cyclin-activating", "activation"), ("peptide-activated", "activation"),
+    ("peptide-repressed", "inhibition"), ("nucleotide-repressed", "inhibition"), ("de-activates", "inhibition"), ("de-repressed", "activation"),
+    ("light-inactivated", "inhibition"), ("autoinactivation", "inhibition"),
 ])
 def test_round7_effect_reads_inactivation_as_inhibition(text, want):
     assert OC._effect(text) == want

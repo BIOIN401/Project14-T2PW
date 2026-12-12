@@ -1,0 +1,91 @@
+T2PW: C:\t\oq\OQ-19\src\t2pw\__init__.py
+F..................F..........                                           [100%]
+================================== FAILURES ===================================
+_____ test_full_name_row_keeps_note_ids_and_admission_through_map_payload _____
+
+tmp_path = WindowsPath('C:/t/bt/OQ-19-t1/test_full_name_row_keeps_note_0')
+
+    def test_full_name_row_keeps_note_ids_and_admission_through_map_payload(tmp_path) -> None:
+        assert map_ids._paper_full_name(FULL, PaperLexicon(TEXT)) == ""  # the row named by the full name has none
+        out = vis19._map([FULL], TEXT, tmp_path, {FULL: _row()})[FULL]
+        assert _kept(out) == RECORD
+        assert "full_name" not in out["mapping_meta"]["query"]  # the query is this pass's own
+>       assert out["mapped_ids"] == {} and vis19._pid(out) is None
+               ^^^^^^^^^^^^^^^^^
+E       KeyError: 'mapped_ids'
+
+tests\test_oq_19_stage6_refusal_notes.py:55: KeyError
+______ test_compound_gate_keeps_prior_refusals_and_adds_the_stripped_ids ______
+
+    def test_compound_gate_keeps_prior_refusals_and_adds_the_stripped_ids() -> None:
+        prior = {"kegg": "C99999", "chebi": "CHEBI:99999", "hmdb": "HMDB0099999"}
+        row, rep = _gate_compound({"rejected_mapped_ids": dict(prior)})
+        assert rep["rejected"] is True
+        got = row["mapping_meta"]["rejected_mapped_ids"]
+        assert got == {**prior, **rep["removed_ids"]} and rep["removed_ids"]
+>       assert got["hmdb"] == "HMDB0099999"  # a prior key the gate did not touch
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 'HMDB0000538' == 'HMDB0099999'
+E         
+E         - HMDB0099999
+E         + HMDB0000538
+
+tests\test_oq_19_stage6_refusal_notes.py:139: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_19_stage6_refusal_notes.py::test_full_name_row_keeps_note_ids_and_admission_through_map_payload
+FAILED tests/test_oq_19_stage6_refusal_notes.py::test_compound_gate_keeps_prior_refusals_and_adds_the_stripped_ids
+2 failed, 28 passed in 1.25s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-19-t1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-19/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-19 --pin-verdict C:/t/vis-runs/logs/oq/OQ-19-t1.pin.json -q --basetemp=C:/t/bt/OQ-19-t1 tests/test_oq_19_stage6_refusal_notes.py
+cwd                     : C:\t\oq\OQ-19
+root PID / process group: 69732 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1400 s
+duration                : 2.37 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  70340:python.exe
+descendants terminated  : 1  70340
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-19-t1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 10
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-19-t1
+command                 : env PYTHONPATH=C:/t/oq/OQ-19/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-19-t1-inner --timeout 1400 --json C:/t/vis-runs/logs/oq/OQ-19-t1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-19/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-19 --pin-verdict C:/t/vis-runs/logs/oq/OQ-19-t1.pin.json -q --basetemp=C:/t/bt/OQ-19-t1 tests/test_oq_19_stage6_refusal_notes.py
+cwd                     : C:\t\oq\OQ-19
+root PID / process group: 56268 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1500 s
+duration                : 2.96 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 6  68528:python.exe, 67592:python.exe, 69432:git.exe, 61496:git.exe, 69732:python.exe, 70340:python.exe
+descendants terminated  : 6  61496, 67592, 68528, 69432, 69732, 70340
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-19-t1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-19-t1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=1

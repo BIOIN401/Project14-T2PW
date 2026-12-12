@@ -1,0 +1,128 @@
+{
+ "slug": "artemisinin",
+ "run": "C:/t/vis-runs/new1203-out/legs/artemisinin-r2/2026-12-04_2040/papers/PMC12022088/strict",
+ "top_keys_extra": [],
+ "dm_entities": {
+  "protein": [
+   "ADH1",
+   "ADS",
+   "ALDH1",
+   "CYP71AV1",
+   "DBR2",
+   "FPS",
+   "Unknown"
+  ],
+  "complex": [
+   "ADH1 complex",
+   "ADS complex",
+   "ALDH1 complex",
+   "AaDHAADH",
+   "AaDHAADH(P26L)",
+   "CYP71AV1 complex",
+   "DBR2 complex",
+   "FPS complex"
+  ],
+  "nucleic_acid": []
+ },
+ "dm_no_database_id": [],
+ "dm_regulation": [],
+ "dm_regulators_on_steps": [],
+ "dm_enzymes": {
+  "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA": [
+   "AaDHAADH(P26L):protein_complex",
+   "AaDHAADH:protein_complex"
+  ],
+  "AaDHAADH-catalyzed conversion of DHAA to AA": [
+   "AaDHAADH:protein_complex"
+  ],
+  "ADS-catalyzed conversion of FPP to AD": [
+   "ADS complex:protein_complex"
+  ],
+  "CYP71AV1-catalyzed oxidation of AD to AOH": [
+   "CYP71AV1 complex:protein_complex"
+  ],
+  "AO oxidation to AA": [
+   "CYP71AV1 complex:protein_complex",
+   "ALDH1 complex:protein_complex"
+  ],
+  "DBR2-catalyzed reduction of AO to DHAO": [
+   "DBR2 complex:protein_complex"
+  ],
+  "ALDH1-catalyzed oxidation of DHAO to DHAA": [
+   "ALDH1 complex:protein_complex",
+   "AaDHAADH:protein_complex"
+  ],
+  "ADH1-catalyzed oxidation of AOH to AO": [
+   "ADH1 complex:protein_complex",
+   "CYP71AV1 complex:protein_complex"
+  ],
+  "spontaneous oxidation of DHAA to ART": [],
+  "FPP synthase reaction": [
+   "FPS complex:protein_complex"
+  ],
+  "CYP71AV1 reaction": [
+   "CYP71AV1 complex:protein_complex"
+  ],
+  "ADH1 reaction": [
+   "ADH1 complex:protein_complex"
+  ]
+ },
+ "dm_transporters": {},
+ "counts": {
+  "reactions": 12,
+  "transports": 0,
+  "interactions": 0,
+  "proteins": 7,
+  "complexes": 8,
+  "compounds": 11,
+  "nucleic_acids": 0
+ },
+ "mentioned_not_placed": [],
+ "interactions_skipped": [],
+ "svg_mentions": {
+  "Unknown": 0,
+  "complex": 70
+ },
+ "sbml": {
+  "species": [
+   "ADH1 complex",
+   "ADS complex",
+   "ALDH1 complex",
+   "AaDHAADH",
+   "AaDHAADH(P26L)",
+   "CYP71AV1 complex",
+   "DBR2 complex",
+   "FPS complex",
+   "amorpha-4,11-diene",
+   "artemisinic acid",
+   "artemisinic alcohol",
+   "artemisinic aldehyde",
+   "artemisinin",
+   "artemisinol",
+   "dihydroartemisinic acid",
+   "dihydroartemisinic aldehyde",
+   "dimethylallyl pyrophosphate",
+   "farnesyl diphosphate",
+   "isopentenyl pyrophosphate"
+  ],
+  "reactions": [
+   "ADH1 reaction",
+   "ADH1-catalyzed oxidation of AOH to AO",
+   "ADS-catalyzed conversion of FPP to AD",
+   "ALDH1-catalyzed oxidation of DHAO to DHAA",
+   "AO oxidation to AA",
+   "AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+   "AaDHAADH-catalyzed conversion of DHAA to AA",
+   "CYP71AV1 reaction",
+   "CYP71AV1-catalyzed oxidation of AD to AOH",
+   "DBR2-catalyzed reduction of AO to DHAO",
+   "FPP synthase reaction",
+   "spontaneous oxidation of DHAA to ART"
+  ],
+  "modifier_refs": 15,
+  "unknown_mentions": 2,
+  "sha": "dd9659c59b8b"
+ },
+ "pwml_sha": "83e4816f0484e9e8e43097fd5dc038b4b157027b6bf95e6470acb690809741fd",
+ "pwml_bytes": 105368
+}

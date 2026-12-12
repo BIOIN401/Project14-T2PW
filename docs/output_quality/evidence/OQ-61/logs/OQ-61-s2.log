@@ -1,0 +1,87 @@
+== tree C:/t/oq/OQ-61
+HEAD d169abd7c1bb63355b24ba0b4604ebcf9c38caea
+STATUS_BEGIN
+?? docs/output_quality/evidence/OQ-61/review-1.md
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 49.69s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.26s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 45.53s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.49s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 40.06s
+EXIT_g-quar=0
+== eq-run
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 61.32s (0:01:01)
+EXIT_eq-run=0
+== eq-app
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+..............                                                           [100%]
+14 passed in 58.13s
+EXIT_eq-app=0
+== eq-default
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+......                                                                   [100%]
+6 passed in 30.48s
+EXIT_eq-default=0
+== vision
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+.................s.......                                                [100%]
+456 passed, 1 skipped in 50.96s
+EXIT_vision=0
+== web
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 6.67s
+EXIT_web=0
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-61-s2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/suite2.sh C:/t/oq/OQ-61 OQ-61-s2
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 411652 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 362.83 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 80  410788:bash.exe, 410820:mkdir.exe, 412628:bash.exe, 412148:bash.exe, 412216:git.exe, 410872:python.exe, 411876:python.exe, 411956:bash.exe, 409680:python.exe, 411992:python.exe, 410904:python.exe, 411928:python.exe, 412388:python.exe, 401464:python.exe, 409500:python.exe, 412032:python.exe, 412076:git.exe, 408372:bash.exe, 411176:python.exe, 413448:python.exe, 414476:bash.exe, 414500:bash.exe, 414508:python.exe, 414520:python.exe, 414544:tail.exe, 411224:git.exe, 413768:git.exe, 413240:python.exe, 414240:python.exe, 411820:python.exe, 413112:python.exe, 414316:git.exe, 414736:python.exe, 414760:python.exe, 414728:python.exe, 414824:python.exe, 414992:python.exe, 415064:python.exe, 414952:python.exe, 415160:python.exe, 415108:python.exe, 415240:python.exe, 415264:python.exe, 415296:python.exe, 415192:bash.exe, 415300:python.exe, 415328:bash.exe, 415432:python.exe, 415292:bash.exe, 413704:python.exe, 414096:python.exe, 410720:bash.exe, 415824:python.exe, 415920:python.exe, 413304:python.exe, 417700:python.exe, 410908:bash.exe, 418348:tail.exe, 418384:bash.exe, 418420:python.exe, 418448:python.exe, 416456:bash.exe, 417200:python.exe, 420036:python.exe, 420252:bash.exe, 412840:bash.exe, 419300:python.exe, 419908:python.exe, 413976:python.exe, 423284:bash.exe, 423340:python.exe, 423348:python.exe, 423160:python.exe, 423232:python.exe, 422964:python.exe, 423072:python.exe, 422948:python.exe, 423088:python.exe, 418192:python.exe, 422888:python.exe
+descendants terminated  : 80  401464, 408372, 409500, 409680, 410720, 410788, 410820, 410872, 410904, 410908, 411176, 411224, 411820, 411876, 411928, 411956, 411992, 412032, 412076, 412148, 412216, 412388, 412628, 412840, 413112, 413240, 413304, 413448, 413704, 413768, 413976, 414096, 414240, 414316, 414476, 414500, 414508, 414520, 414544, 414728, 414736, 414760, 414824, 414952, 414992, 415064, 415108, 415160, 415192, 415240, 415264, 415292, 415296, 415300, 415328, 415432, 415824, 415920, 416456, 417200, 417700, 418192, 418348, 418384, 418420, 418448, 419300, 419908, 420036, 420252, 422888, 422948, 422964, 423072, 423088, 423160, 423232, 423284, 423340, 423348
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-61-s2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-61-s2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=0

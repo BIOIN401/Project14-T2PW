@@ -156,7 +156,7 @@ def _state_locations(model: CleanModel) -> Dict[str, str]:
 
 def _flag_unknown(model: CleanModel) -> None:
     sentinel_names = {_name(p.name) for p in (model.proteins or [])
-                      if p.flags or _is_sentinel({"name": _name(p.name)})}
+                      if "unknown_sentinel" in p.flags or _is_sentinel({"name": _name(p.name)})}  # not "any flag": no_database_id is a real protein
     for c in model.complexes or []:
         for m in c.members or []:
             if _is_sentinel(m.entity.value) or m.entity.value in sentinel_names or _is_sentinel(m.extras):
@@ -222,10 +222,85 @@ def _mapping_records(model: CleanModel) -> None:
 
 
 def _removed(model: CleanModel, payload: Dict[str, Any], run_dir: Optional[str]) -> None:
+    # OQ-20: the output path puts rows back that the PWML freeze took out. An omission that the model written here contradicts is not
+    # listed: an actor drop only when that entity is an actor of the named step in the payload; an entity removal only when an entity of
+    # the same kind (protein or complex / compound / nucleic acid) of that name is written; a place only when that entity is placed.
+    cf = lambda s: str(s).casefold().strip()  # noqa: E731
+    grp = {"proteins": "protein", "protein_complexes": "protein", "compounds": "compound", "nucleic_acids": "nucleic_acid"}
+    written: Dict[str, set] = {}
+    for attr, g in (("proteins", "protein"), ("complexes", "protein"), ("compounds", "compound"), ("nucleic_acids", "nucleic_acid")):
+        for e in getattr(model, attr) or []:
+            written.setdefault(cf(_name(e.name)), set()).add(g)
+    placed = {cf(_name(p.entity)) for lst in (model.placements or {}).values() for p in lst or []}
+    procs = payload.get("processes") if isinstance(payload.get("processes"), dict) else {}
+    def actor_name(a):
+        return a if isinstance(a, str) else next((a[k] for k in ("entity", "protein", "name") if isinstance(a, dict) and isinstance(a.get(k), str)), None)
+
+    def sides(r):  # a step's inputs and outputs as two sets of folded names
+        return tuple(frozenset(cf(actor_name(x)) for x in (r.get(f) or []) if actor_name(x)) for f in ("inputs", "outputs"))
+
+    acts = set()  # (step, actor) pairs the payload has
+    steps = {}  # folded step name -> (inputs, outputs)
+    for rows in procs.values():
+        for r in rows if isinstance(rows, list) else []:
+            if not isinstance(r, dict):
+                continue
+            steps[cf(r.get("name"))] = sides(r)
+            for f in ("enzymes", "modifiers", "transporters"):
+                for a in r.get(f) or []:
+                    if actor_name(a):
+                        acts.add((cf(r.get("name")), cf(actor_name(a))))
+    twins = {}  # a step that is gone -> the kept steps it was a duplicate of (the payload's own locked-reaction record says which)
+    for rec in payload.get("quarantined_locked_reactions") or []:
+        if not isinstance(rec, dict):
+            continue
+        gone = cf(rec.get("reaction_name") or (rec.get("original_reaction") or {}).get("name") or "")
+        if not gone or gone in steps:
+            continue
+        mi = rec.get("merged_into")
+        t = {cf(mi.get("reaction_name") if isinstance(mi, dict) else mi)} if mi else set()
+        orig = rec.get("original_reaction")
+        if isinstance(orig, dict) and any(sides(orig)):
+            t |= {n for n, io in steps.items() if io == sides(orig)}
+        twins.setdefault(gone, set()).update(t & set(steps))
+    claim_buckets = {m.group(1) for rec in payload.get("quarantined_locked_reactions") or [] if isinstance(rec, dict)
+                     for m in [re.match(r"/processes/(\w+)/\d+", str(rec.get("json_pointer") or ""))] if m}
+
+    def dropped_actors(kind, entry, name):  # [(step, actor)] an actor-drop record names, or None for any other record
+        if kind == "protein" and entry.get("action") == "dropped_from_reaction_actor_list":
+            return [(cf(entry.get("process")), cf(name))]
+        if kind == "process_claim":
+            m = re.match(r"/processes/(\w+)/(\d+)/", str(entry.get("json_pointer") or ""))
+            rows = procs.get(m.group(1)) if m else None
+            i = int(m.group(2)) if m else 0
+            # the pointer was written against the list before reaction dedup: when a row of that list was deduped the index is ambiguous
+            ok = m and m.group(1) not in claim_buckets and isinstance(rows, list) and i < len(rows) and isinstance(rows[i], dict)
+            step = rows[i].get("name") if ok else None
+            return [(cf(step), cf(actor_name(entry.get("actor")) or name))] if step else []
+        if kind == "reaction_actor":
+            return [(cf(entry.get("reaction")), cf(actor_name(entry.get("actor")) or name))]
+        det = entry.get("detail") if isinstance(entry.get("detail"), dict) else {}
+        if kind == "entity" and det.get("actor_removed_from"):
+            return [(cf(rm.get("process_name")), cf(name)) for rm in det["actor_removed_from"] if isinstance(rm, dict)]
+        return None
+
+    def hidden(kind, entry, name):
+        if not isinstance(name, str):
+            return False
+        pairs = dropped_actors(kind, entry, name)
+        if pairs is not None:
+            return bool(pairs) and all(p in acts or any((t, p[1]) in acts for t in twins.get(p[0], ())) for p in pairs)
+        if kind == "location":
+            return cf(name) in written and cf(name) in placed
+        g = "protein" if kind == "protein" else grp.get(str(entry.get("bucket"))) if kind == "entity" else None
+        return g is not None and g in written.get(cf(name), set())
+
     def add(kind, entry, source):
         if isinstance(entry, dict):
             name = next((entry[k] for k in ("name", "entity", "reaction_name", "actor") if isinstance(entry.get(k), str)), None)
             reason = next((entry[k] for k in ("reason", "rule") if isinstance(entry.get(k), str)), None)
+            if hidden(kind, entry, name):
+                return
             model.removed.append(Removed(kind, name, reason, source, copy.deepcopy(entry)))
 
     for key, kind in (("quarantined_proteins", "protein"), ("quarantined_locked_reactions", "reaction"),
@@ -282,6 +357,11 @@ def build_from_payload(payload: Dict[str, Any], meta: Optional[Dict[str, Any]] =
         if _is_sentinel({"name": _name(p.name), "pathbank_protein_id": p.extras.get("pathbank_protein_id"),
                          "pw_protein_id": p.extras.get("pw_protein_id")}):
             p.flags.append("unknown_sentinel")
+        if p.extras.get("no_database_id") is True:  # OQ-20: the payload row says it has no database id; nothing is annotated for it
+            p.flags.append("no_database_id")
+    for n in m.nucleic_acids or []:
+        if n.extras.get("no_database_id") is True:
+            n.flags.append("no_database_id")
     _flag_unknown(m)
     _resolve_locations(m, payload.get("reaction_order"))
     _classify_interactions(m)

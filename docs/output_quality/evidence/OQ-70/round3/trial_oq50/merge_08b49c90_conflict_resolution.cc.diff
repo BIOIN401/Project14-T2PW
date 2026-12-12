@@ -1,0 +1,713 @@
+commit 08b49c90206a06765a243d0ee3bd28f833378824
+Merge: d5d07225 9298d850
+Author: AngadSC <104170661+AngadSC@users.noreply.github.com>
+Date:   Fri Dec 11 14:40:32 2026 -0600
+
+    SCRATCH trial merge of oq/OQ-70-sbml into oq/OQ-50-one-model (d5d07225); not for integration
+    
+    Resolution record for the second merger: OQ-50 owns identity and place, OQ-70 owns stoichiometry,
+    modifiers, SBO terms, annotations and provenance. See docs/output_quality/results/OQ-70.md section 13.
+    
+    Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+diff --cc src/t2pw/clean_model/export/sbml.py
+index a5a7d5a6,ef99a40a..1585f703
+--- a/src/t2pw/clean_model/export/sbml.py
++++ b/src/t2pw/clean_model/export/sbml.py
+@@@ -19,11 -28,9 +28,11 @@@ from typing import Any, Dict, List, Opt
+  from t2pw.pipeline.entity_identity import IDENTITY_VERIFIED
+  
+  from ..builder import _is_sentinel
+- from ..model import CleanModel, Field
++ from ..model import CleanModel, Field, Prov, entity_label
+  from . import sbo as S
+  
+ +from t2pw.vision.locations import NOT_STATED_NAME  # noqa: E402  (the one name of "no place" in the drawing, the SBML and the checks)
+ +
+  SBML_NS = "http://www.sbml.org/sbml/level3/version2/core"
+  T2PW_NS = "urn:t2pw:clean-model:1"
+  XHTML_NS = "http://www.w3.org/1999/xhtml"
+@@@ -198,17 -219,8 +221,12 @@@ class _Ids
+  
+  # ---- exporter -----------------------------------------------------------------------------------------------------
+  
+- class _Plain:
+-     stoichiometry = Field()
+-     role = Field()
+- 
+- 
+ +def _plain(v: Any) -> Optional[str]:
+ +    return v.strip() if isinstance(v, str) and v.strip() else None
+ +
+ +
+  class _Ent:
+ -    def __init__(self, kind: str, obj: Any, name: str, idx: int) -> None:
+ +    def __init__(self, kind: str, obj: Any, name: str, idx: int, rec: Optional[dict] = None) -> None:
+          self.kind, self.obj, self.name, self.idx = kind, obj, name, idx
+          self.eid = ""
+          self.n = 0
+@@@ -238,63 -235,33 +256,67 @@@ class _Exporter
+          self._places()  # VIS-37: a state's place is tissue > cell type > subcellular location (vision.locations)
+          self.state_ctx = {_str(s.name): s for s in (model.states or []) if _str(s.name)}
+          self.layer = {k: list((model.db_layer or {}).get(k) or []) for k in ("items", "suggestions", "conflicts", "refused")}
+ -        self._compartments()  # before _entities: placement keys are canonical (merged) compartment keys
+          self._entities()
+ +        self._steps()         # what every step writes and where: decides which places hold something
+ +        self._compartments()  # only places something is in
+          self.species: Dict[Tuple[int, Optional[str]], Dict[str, Any]] = {}
+ -        self.ambig: Dict[Tuple[int, str], str] = {}  # VIS-41: (entity n, place key) -> the note on a species placed in several places
+          self.live: set = set()  # entity numbers that have a declared species (set by build())
+-         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0}  # VIS-31: counted as written
++         # VIS-31: counted as written. OQ-70: stoichiometryStated is the coefficients the paper stated, stoichiometryFromDatabase the ones a
++         # database record (Rhea) gave; every other reference is unstated and carries no coefficient.
++         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}
+          self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
++         self.ix_rx: Dict[int, List[str]] = {}  # OQ-70: interaction index -> ids of the reactions it was written on as a modifier
++         self.regulators = self._regulators()
+  
+      # entities -------------------------------------------------------------------------------------------------
+ +    def _row(self, pointer: str) -> Optional[Tuple[str, Any, int]]:
+ +        """(kind, model object, index) of the payload row a pointer of the resolved model names."""
+ +        lists = {"compounds": ("compound", self.m.compounds), "proteins": ("protein", self.m.proteins),
+ +                 "protein_complexes": ("complex", self.m.complexes), "nucleic_acids": ("nucleic_acid", self.m.nucleic_acids)}
+ +        m = re.fullmatch(r"/entities/(\w+)/(\d+)", pointer or "")
+ +        if not m or m.group(1) not in lists:
+ +            return None
+ +        kind, lst = lists[m.group(1)]
+ +        i = int(m.group(2))
+ +        return (kind, lst[i], i) if lst and i < len(lst) else None
+ +
+      def _entities(self) -> None:
+ -        raw: List[_Ent] = []
+          for kind, lst in (("compound", self.m.compounds), ("protein", self.m.proteins), ("complex", self.m.complexes),
+                            ("nucleic_acid", self.m.nucleic_acids)):
+ -            for i, o in enumerate(lst or []):
+ -                name = _str(o.name)
+ -                if name is None:
+ +            for o in lst or []:
+ +                if _str(o.name) is None:
+                      self.omissions.append({"kind": kind, "name": None, "reason": "entity without a name", "source": "sbml_export"})
+ -                elif "unknown_sentinel" in o.flags or (kind == "protein" and name.strip().casefold() == "unknown"):
+ -                    self.sentinel_names.add(_lkey(name))
+ -                    self.omissions.append({"kind": kind, "name": name, "reason": "PathBank Unknown placeholder, not an entity",
+ -                                           "source": "sbml_export"})
+ -                else:
+ -                    raw.append(_Ent(kind, o, name, i))
+ +        E = self.res.ents
+ +        raw: List[_Ent] = []
+ +        undeclared: List[dict] = []
+ +        for rec in E.by_key.values():
+ +            rows = [r for r in (self._row(p) for p in E.pointers.get(rec["key"]) or []) if r]
+ +            if not rows:
+ +                undeclared.append(rec)  # a name a step carries that no entity row declares (the drawing draws it as a compound too)
+ +                continue
+ +            kind, obj, idx = rows[0]
+ +            name = _str(obj.name) or rec["name"]
+ +            if "unknown_sentinel" in obj.flags or (kind == "protein" and name.strip().casefold() == "unknown"):
+ +                self.sentinel_names.add(_lkey(name))
+ +                self.sentinel_keys.add(rec["key"])
+ +                self.omissions.append({"kind": kind, "name": name, "reason": "PathBank Unknown placeholder, not an entity", "source": "sbml_export"})
+ +                continue
+ +            e = _Ent(kind, obj, rec["name"], idx, rec)
+ +            e.row_name = _str(obj.name) or rec["name"]
+ +            e.row_names = {_str(o.name) for _, o, _ in rows if _str(o.name)}
+ +            e.db_name = rec.get("db_name") or (e.row_name if _lkey(e.row_name) != _lkey(e.name) else None)
+ +            for k, (kk, o, _i) in enumerate(rows[1:], 1):  # the identity rule (VIS-37, VIS-44) made these rows one entity: written once, and named
+ +                ptr = (E.pointers.get(rec["key"]) or [])[k] if k < len(E.pointers.get(rec["key"]) or []) else ""
+ +                how = ("repeats the name of an earlier row of the same kind" if any(d["pointer"] == ptr for d in rec.get("dup_rows", []))
+ +                       else "carries a database id an earlier row of the same kind carries" if any(d["pointer"] == ptr for d in rec.get("id_merged", []))
+ +                       else "is named as a synonym by (or names) an earlier row of the same kind")
+ +                a, b = self._row_ids(rows[0][1]), self._row_ids(o)
+ +                diff = any(x in b and b[x] != v for x, v in a.items())
+ +                self.omissions.append({"kind": kind, "name": _str(o.name), "source": "sbml_export",
+ +                                       "reason": "row %s; the rows are one entity and the first is kept%s" % (
+ +                                           how, ". ids of the earlier row: %s; ids of this row: %s" % (json.dumps(a, sort_keys=True), json.dumps(b, sort_keys=True))
+ +                                           if diff or "repeats the name" in how else "")})
+ +            raw.append(e)
+          order = {"compound": 0, "protein": 1, "complex": 2, "nucleic_acid": 3}
+          raw.sort(key=lambda e: (order[e.kind], e.name.casefold(), e.idx))
+          self.ents: List[_Ent] = []
+@@@ -338,119 -322,93 +360,145 @@@
+              self._register(e)
+          return e
+  
+ -    def _lookup(self, name: Any) -> Optional[_Ent]:
+ -        """The declared entity of a name, counting nothing (``entity`` counts a reference to the Unknown placeholder as an omission)."""
+ -        if not isinstance(name, str) or not name.strip() or _is_sentinel(name) or _lkey(name) in self.sentinel_names:
+ -            return None
+ -        return self.by_name.get(name) or self.by_fold.get(_lkey(name))
+ -
++     def _regulators(self) -> Dict[int, List[Tuple[int, Any, _Ent, str]]]:
++         """OQ-70: target entity number -> [(interaction index, interaction, regulator entity, role word)] for every signed regulation
++         link (kind activation / inhibition, sign positive / negative) between two declared entities. A link with no sign is no
++         inhibitor and no stimulator and stays in the annotation only. Which reactions the target catalyses is decided per reaction."""
++         out: Dict[int, List[Tuple[int, Any, _Ent, str]]] = {}
++         for j, ix in enumerate(self.m.interactions or []):
+ -            es, et = self._lookup(_str(ix.source)), self._lookup(_str(ix.target))
+++            st = self.ix[j] if j < len(self.ix) else None  # OQ-50: the two entities the drawing draws the link between
+++            es, et = (st["a"], st["b"]) if st else (None, None)
++             sign = {"positive": "activator", "negative": "inhibitor"}.get(_str(ix.sign) or "")
++             if es is None or et is None or es is et or sign is None or _str(ix.kind) not in ("activation", "inhibition"):
++                 continue
++             out.setdefault(et.n, []).append((j, ix, es, sign))
++         return out
++ 
++     def _own_names(self, e: Optional[_Ent]) -> set:
++         """Every name a declared row answers to: its name, raw_name, synonyms, aliases (the resolver keeps the paper's spelling there)."""
++         if e is None or e.obj is None:
++             return {_lkey(e.name)} if e is not None else set()
++         o = e.obj
+ -        out = {_lkey(e.name)}
+++        out = {_lkey(e.name)} | {_lkey(n) for n in e.row_names} | ({_lkey(e.db_name)} if e.db_name else set())
++         for v in [o.extras.get("raw_name")] + [x for f in (_val(getattr(o, "synonyms", None)), o.extras.get("aliases")) for x in (f if isinstance(f, list) else [f])]:
++             if isinstance(v, str) and v.strip():
++                 out.add(_lkey(v))
++         return out
++ 
+      def _places(self) -> None:
+          """VIS-37 one location model. ``sloc``: state name -> the name of its place (a tissue, a cell type, an organelle of a cell
+          type, or a plain subcellular location), so two cell types never share one cytosol and a transport between two tissues
+ -        joins two compartments. ``self.place_of``: place name key -> Place. A payload with no tissue and no cell type gets the
+ -        subcellular locations it always had (spelling variants of one term merged)."""
+ -        from t2pw.vision import locations as L
+ -        ex = self.m.extras.get("entities") if isinstance(self.m.extras.get("entities"), dict) else {}
+ -        states = [{"name": _str(s.name), "tissue": _str(s.tissue), "cell_type": _str(s.cell_type), "subcellular_location": _str(s.location)}
+ -                  for s in (self.m.states or []) if _str(s.name)]
+ -        self.reg = L.Registry().scan({"biological_states": states, "entities": {
+ -            "tissues": ex.get("tissues"), "cell_types": ex.get("cell_types"),
+ -            "subcellular_locations": [{"name": _str(lo.name)} for lo in self.m.locations or []]}})
+ -        from t2pw.pwml.ir import _norm
+ -        self.sloc, self.place_of, self.parent_of, self.sloc_all, self.sloc_norm = {}, {}, {}, {}, {}
+ -        p0 = self.reg.place(states[0]) if states else None
+ -        self.default_place = p0.name if p0 else None  # the drawing's default state is the first one
+ -        self.state_by_loc: Dict[str, set] = {}  # _norm(location text) -> state keys, for a step that names its state by its location
+ -        for s in states:
+ -            pl = self.reg.place(s)
+ -            lt = L.sub_text({"subcellular_location": s["subcellular_location"]})
+ -            if lt and pl is not None:
+ -                self.state_by_loc.setdefault(_norm(lt), set()).add(_norm(s["name"]))
+ -            if pl is not None:
+ -                self.sloc[s["name"]] = pl.name
+ -                if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_all.setdefault(s["name"], [])]:
+ -                    self.sloc_all[s["name"]].append(pl.name)
+ -                if _lkey(pl.name) not in [_lkey(x) for x in self.sloc_norm.setdefault(_norm(s["name"]), [])]:
+ -                    self.sloc_norm[_norm(s["name"])].append(pl.name)  # VIS-41: a step names its state as the drawing reads it (case, spacing)
+ -                self.place_of.setdefault(_lkey(pl.name), pl)
+ -                while pl is not None:  # the chain of places the data names: organelle > cell type > tissue
+ -                    up = self.reg.parent(pl)
+ -                    if up is None or _lkey(pl.name) in self.parent_of:
+ -                        break
+ -                    self.parent_of[_lkey(pl.name)] = up.name
+ -                    self.place_of.setdefault(_lkey(up.name), up)
+ -                    pl = up
+ -
+ -    def _one(self, state: Any) -> Optional[str]:
+ -        """The place a step's state name stands for, read once the way the drawing reads it (``drawing_model.state``): the exact name,
+ -        else its ``_norm`` key (case, spacing), else the one state at a location of that name, else "<name> state"; None when it
+ -        resolves to nothing or to several places."""
+ -        from t2pw.pwml.ir import _norm
+ -        name = state if isinstance(state, str) else _str(state)
+ -        if not name:
+ -            return None
+ -        if name in self.sloc:
+ -            return self.sloc[name]
+ -        n = _norm(name)
+ -        keys = {n} if n in self.sloc_norm else {k for k in self.state_by_loc.get(n, ()) if k in self.sloc_norm}
+ -        if not keys and _norm("%s state" % name) in self.sloc_norm:
+ -            keys = {_norm("%s state" % name)}
+ -        places = {_lkey(p): p for k in keys for p in self.sloc_norm[k]}
+ -        return next(iter(places.values())) if len(places) == 1 else None
+ -
+ -    def _at(self, f: Any, state: Any) -> Optional[str]:
+ -        """A reaction side's or transport end's location: the place of the state it was derived from, else the field itself."""
+ -        return self._one(state) or _str(f)
+ +        joins two compartments. ``self.place_of``: place name key -> Place. The places are the resolved model's (OQ-50)."""
+ +        self.reg = self.res.reg
+ +        self.sloc: Dict[str, str] = {}
+ +        self.place_of: Dict[str, Any] = {}
+ +        self.parent_of: Dict[str, str] = {}
+ +        self.pname: Dict[str, str] = {}  # place name key -> place name (also for a place no compartment stands for)
+ +        for s, pl in zip(self.res.states, self.res.place):
+ +            nm = _plain(s.get("name"))
+ +            if nm and pl is not None:
+ +                self.sloc[nm] = pl.name
+ +
+ +    def _note_place(self, pl: Any) -> None:
+ +        """Remember a place and the chain of places above it (organelle > cell type > tissue)."""
+ +        while pl is not None:
+ +            k = _lkey(pl.name)
+ +            self.pname.setdefault(k, pl.name)
+ +            self.place_of.setdefault(k, pl)
+ +            up = self.reg.parent(pl)
+ +            if up is None or k in self.parent_of:
+ +                break
+ +            self.parent_of[k] = up.name
+ +            pl = up
+ +
+ +    @staticmethod
+ +    def _lk(sp: Any) -> Optional[str]:
+ +        """The compartment key of a resolved place (None: the place is not stated)."""
+ +        return _lkey(sp.place.name) if sp.place is not None else None
+ +
+ +    # steps ----------------------------------------------------------------------------------------------------
+ +    def _unknown(self, ref: Any) -> bool:
+ +        return ref.unknown or not isinstance(ref.entity.value, str)
+ +
+ +    def _sentinel_ref(self, name: str) -> bool:
+ +        """True (and counted) for a reference to the PathBank Unknown placeholder."""
+ +        if _is_sentinel(name) or _lkey(name) in self.sentinel_names:
+ +            self.sentinel_refs[name] = self.sentinel_refs.get(name, 0) + 1
+ +            return True
+ +        return False
+ +
+ +    def _steps(self) -> None:
+ +        """What every reaction, transport and interaction writes: its entities and the resolved place of each. No species yet."""
+ +        from t2pw.vision import drawing_model as D
+ +        res = self.res
+ +        none = lambda why: D.StepPlace(None, "not_stated", None, why)  # noqa: E731
+ +        self.rx: List[Dict[str, Any]] = []
+ +        for i, rx in enumerate(self.m.reactions or []):
+ +            sp = res.reactions[i] if i < len(res.reactions) and res.reactions[i] is not None else none("the step is not in the resolved model")
+-             st: Dict[str, Any] = {"place": sp, "reactants": [], "products": [], "mods": [], "notes": []}
+++            st: Dict[str, Any] = {"place": sp, "reactants": [], "products": [], "mods": [], "notes": [], "slots": {"reactants": [], "products": []}}
+ +            for key, lst in (("reactants", rx.reactants), ("products", rx.products)):
+-                 for ref in lst or []:
+++                for idx, ref in enumerate(lst or []):  # OQ-70: idx = the entry's position in the payload's inputs / outputs (a Rhea record's `slot`)
+ +                    e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
+ +                    if e is None or ("unknown_sentinel" in (e.obj.flags if e.obj is not None else [])):
+ +                        st["notes"].append("A participant was named only as Unknown or not at all; it is not written.")
+ +                        continue
+ +                    st[key].append((ref, e))
+++                    st["slots"][key].append(idx)
+ +            for ref, dflt in [(r, "catalyst") for r in rx.catalysts or []] + [(r, "modifier") for r in rx.modifiers or []]:
+ +                if self._unknown(ref) or self._sentinel_ref(ref.entity.value):
+ +                    st["notes"].append("A catalyst or modifier was named only as Unknown; it is not written.")
+ +                    continue
+ +                enz, reg = D.split_actors({"enzymes": [ref.to_raw()]} if dflt == "catalyst" else {"modifiers": [ref.to_raw()]})
+ +                rec = res.enzyme(enz[0][0], enz[0][1]) if enz else res.regulator(reg[0][0], reg[0][1]) if reg else None
+ +                e = self.by_rec.get(rec["key"]) if rec is not None else None
+ +                if rec is not None and e is None:  # a flagged Unknown row
+ +                    self.sentinel_refs[ref.entity.value] = self.sentinel_refs.get(ref.entity.value, 0) + 1
+ +                    st["notes"].append("A catalyst or modifier was named only as Unknown; it is not written.")
+ +                    continue
+ +                if e is None:  # what the drawing does not draw as an actor of the step (a compound as enzyme; a name no entity carries)
+ +                    self.omissions.append({"kind": "reference", "name": ref.entity.value, "source": "sbml_export",
+ +                                           "reason": "named as a %s of step %r but it is %s; the drawing does not draw it as one either" % (
+ +                                               "catalyst" if enz else "modifier", _str(rx.name),
+ +                                               "not a protein or complex" if enz else "no entity of the model")})
+ +                    continue
+ +                st["mods"].append((ref, e, dflt))
+ +            self.rx.append(st)
+ +        self.tr: List[Optional[Dict[str, Any]]] = []
+ +        for i, t in enumerate(self.m.transports or []):
+ +            plan = res.transports[i] if i < len(res.transports) else None
+ +            cargo = self.by_rec.get(plan["elements"][0]["rec"]["key"]) if plan and plan["elements"] and not plan["withheld"] else None
+ +            if plan is not None and plan["withheld"]:
+ +                self.omissions.append({"kind": "transport", "name": _str(t.name), "source": "sbml_export",
+ +                                       "reason": "a side names a biological state that is not in the list of states; the drawing withholds the transport too"})
+ +                self.tr.append(None)
+ +                continue
+ +            if cargo is None:
+ +                self.omissions.append({"kind": "transport", "name": _str(t.name), "reason": "no cargo stated", "source": "sbml_export"})
+ +                self.tr.append(None)
+ +                continue
+ +            el = plan["elements"][0]
+ +            for extra in plan["elements"][1:]:
+ +                self.omissions.append({"kind": "transport", "name": _str(t.name), "source": "sbml_export",
+ +                                       "reason": "a transport row carries one cargo here; the cargo %r of the same transport is not written" % extra["rec"]["name"]})
+ +            trs = [(x, self.by_rec.get(x["rec"]["key"])) for x in plan["transporters"]]
+ +            self.tr.append({"cargo": cargo, "from": el["from"], "to": el["to"], "transporters": [(x, e) for x, e in trs if e is not None], "notes": [
+ +                "A transporter was named only as Unknown; it is not written." for ref in t.transporters or []
+ +                if self._unknown(ref) or self._sentinel_ref(ref.entity.value)]})
+ +        self.ix: List[Optional[Dict[str, Any]]] = []
+ +        for j, ix in enumerate(self.m.interactions or []):
+ +            r = res.interactions[j] if j < len(res.interactions) else None
+ +            a = self.by_rec.get(r["left"]["key"]) if r else None
+ +            b = self.by_rec.get(r["right"]["key"]) if r else None
+ +            self.ix.append({"a": a, "b": b, "pa": r["left_place"], "pb": r["right_place"]} if a is not None and b is not None else None)
+ +        # every place something is in
+ +        for st in self.rx:
+ +            self._note_place(st["place"].place)
+ +        for st in self.tr:
+ +            for sp in ([st["from"], st["to"]] + [x["place"] for x, _ in st["transporters"]]) if st else []:
+ +                self._note_place(sp.place)
+ +        for st in self.ix:
+ +            for sp in ([st["pa"], st["pb"]]) if st else []:
+ +                self._note_place(sp.place)
+  
+      # compartments ---------------------------------------------------------------------------------------------
+      def _compartments(self) -> None:
+@@@ -699,14 -693,19 +752,21 @@@
+          paras = ["%s: %s (provenance of the name: %s)." % (e.kind.replace("_", " "), e.name, o.name.prov.label if o is not None else "paper")]
+          if e.kind == "undeclared":
+              paras.append("Named in a process but not declared in the model entities; its type is not stated.")
+ -        if s["lk"] is None and (e.n, None) not in self.ambig:
+ -            paras.append("Location not stated for this species; it sits in the unspecified-location compartment.")
+ -        if (e.n, s["lk"]) in self.ambig:
+ -            paras.append(self.ambig[(e.n, s["lk"])])
+ +        if e.db_name:  # OQ-50: the name shown is the paper's own; the database's name is kept here
+ +            paras.append("Database name: %s." % e.db_name)
+ +        if s["lk"] is None:
+ +            paras.append("Location not stated for this species; it sits in the location-not-stated compartment.")
+          parts: List[str] = []  # VIS-30 rule 2: confirmed ids of a complex's members (bqbiol:hasPart)
+          extra: List[El] = [El("t2pw:entity", {"entityId": e.eid, "kind": e.kind, "label": o.name.prov.label if o is not None else "paper"})]
+ +        if e.db_name:
+ +            extra.append(El("t2pw:databaseName", text=e.db_name))
++         da = o.extras.get("db_added") if o is not None else None
++         if isinstance(da, dict) and da.get("accession"):  # OQ-40 / D-OQ1: a molecule a database record added to a step; a consumer can filter on it
++             paras.append("Added from the database record %s (not stated by the paper): %s." % (da["accession"], da.get("chebi_name") or e.name))
++             extra.append(El("t2pw:dbAdded", {"label": "db", "source": da.get("source"), "accession": da["accession"], "chebiId": da.get("chebi_id"),
++                                              "chebiName": da.get("chebi_name")}))
++         if o is not None and "no_database_id" in o.flags:  # OQ-20: kept without an identifier; none is written for it
++             extra.append(El("t2pw:noDatabaseId", text="the paper names it and no database record identifies it"))
+          for fld in ("gene_name", "synonyms"):
+              v = _val(getattr(o, fld, None)) if o is not None else None
+              if v:
+@@@ -773,26 -844,80 +905,89 @@@
+                      return False, True
+          return False, False
+  
+ +    def _place_note(self, sp: Any, state: Optional[str], est: Optional[Tuple[str, str]], what: str = "reaction") -> str:
+ +        """The sentence that says where a step is and how that was decided (OQ-50 rule 3): the same basis the drawing carries."""
+ +        from t2pw.vision import locations as L
+ +        if sp.basis in (L.STATED, L.ESTIMATED):
+ +            if est:
+ +                return "Location (biological state %s, not stated in the paper record; %s): %s." % (state, est[0], sp.name)
+ +            return "Location (from the paper's biological state %s): %s." % (state, sp.name)
+ +        if sp.basis == L.SHARED:
+ +            return "Location of this %s not stated; every participant is otherwise known to be in %s, so the step is placed there." % (what, sp.name)
+ +        if sp.basis == L.PATHWAY:
+ +            return "Location of this %s not stated; it is placed in %s, the pathway's default place." % (what, sp.name)
+ +        if state:
+ +            return "The step names the biological state %s, which states no place the paper gives; its location is not stated." % state
+ +        return "Location of this %s not stated." % what
+ +
++     @staticmethod
++     def _row_prov(node: Any) -> Prov:
++         """paper / inferred / unknown of a payload row (a link, a transport) by the clean model's own reading of its provenance."""
++         return Prov(label=entity_label(node.to_raw()))
++ 
++     def _regulation_info(self, j: int, ix: Any, target: _Ent, link: str, role: str) -> List[El]:
++         return [El("t2pw:regulation", {"interaction": "i_%d" % (j + 1), "target": target.name, "kind": _str(ix.kind), "sign": _str(ix.sign),
++                                        "relationship": _str(ix.relationship), "linkLabel": link, "targetRoleLabel": role,
++                                        "note": "written on this reaction because the target catalyses it; the link itself stays in t2pw:interactions. "
++                                                "Its provenance is the weaker of the link and of the target's role in this step."})]
++ 
+ -    def _regulator_mods(self, targets: List[Tuple[_Ent, str]], step: str, seen: set, place: Any) -> Tuple[List[El], List[Tuple[Dict[str, Any], str]]]:
+++    def _regulator_mods(self, targets: List[Tuple[_Ent, str]], step: str, seen: set) -> Tuple[List[El], List[Tuple[Dict[str, Any], str]]]:
++         """The modifiers a step gets from signed links onto its catalysts: ``targets`` is [(entity, strongest label of that
++         entity's role in this step)]. A regulator on a step needs two premises, the link and the target's role in it, so its label is the
++         weaker of the two (paper only when both are paper). One regulator reached through several targets or links is one modifier with the
++         strongest label any of them gives. Returns the elements and the (species, role word) pairs for the layout."""
++         best: Dict[Tuple[str, str], list] = {}
++         for e, role_lbl in targets:
++             for j, ix, es, word in self.regulators.get(e.n, []):
+ -                s = self.sp(es, place(es))
+++                s = self.sp(es, self._lk(self.ix[j]["pa"]))  # OQ-50: where the drawing draws the link's source end
++                 link = self._row_prov(ix).label
++                 lbl = _weaker(link, role_lbl)
++                 self.ix_rx.setdefault(j, [])
++                 if step not in self.ix_rx[j]:
++                     self.ix_rx[j].append(step)
++                 key = (s["id"], S.role_sbo(word))
++                 if key not in best or _RANK.get(lbl, 0) > _RANK.get(best[key][2], 0):
++                     best[key] = [s, word, lbl, j, ix, e, link, role_lbl]
++         mods, rec = [], []
++         for s, word, lbl, j, ix, e, link, role_lbl in best.values():
++             m = self._modifier(s, None, seen, word, label=Prov(label=lbl), extra=self._regulation_info(j, ix, e, link, role_lbl))
++             if m is not None:
++                 mods.append(m)
++                 rec.append((s, word))
++         return mods, rec
++ 
+ -    def _place_basis(self, st: Optional[str], hint: Optional[str], est: Any) -> str:
+ -        """How the step's place was decided, for a reader: stated / default (the state is a default, not a statement) / estimated /
+ -        unresolved (a state that matches no state of the list) / not_stated. An annotation only; the place itself is decided elsewhere."""
+ -        if est:
+ -            return "estimated"
+ -        if not st:
+ -            return "not_stated"
+ -        if not hint:
+ -            return "unresolved"
+ -        s = self.state_ctx.get(st)
+ -        loc = (_str(s.location) or "").casefold() if s is not None else ""
+ -        stages = {x.get("stage") for x in (s.lineage.value if s is not None and isinstance(s.lineage.value, list) else []) if isinstance(x, dict)}
+ -        if st == "__auto_state__" or (s is not None and s.extras.get("subcellular_location_is_default") is True) or (loc == "cell" and "audit_repair" in stages):
+ -            return "default"
+ -        return "stated"
+ -
++     def _completion_els(self, rx: Any, co: Dict[str, Any]) -> List[El]:
++         """What the database says about this step (OQ-40): the Rhea record it was completed from, or that nothing completed it."""
++         out: List[El] = []
++         c = rx.extras.get("completion")
++         if isinstance(c, dict) and self._completion(rx):
++             out.append(El("t2pw:completion", {"source": c.get("source"), "label": "db", "accession": c.get("rhea_id"), "uri": c.get("rhea_uri"),
++                                               "ec": c.get("ec"), "orientation": c.get("orientation"), "via": c.get("via"), "chosenBy": c.get("chosen_by"),
++                                               "enzymeBasis": c.get("enzyme_basis"), "balance": c.get("balance"), "retrieved": c.get("retrieved")},
++                           [El("t2pw:equation", text=c.get("equation") or "")]))
++         elif isinstance(c, dict):
++             out.append(El("t2pw:completion", {"source": "none", "reason": c.get("reason"),
++                                               "note": "no database record completes this step: it has the participants the paper states and no coefficient from a record"},
++                           [El("t2pw:detail", text=str(c.get("detail")))] if c.get("detail") else []))
++         out += [El("t2pw:stoichiometryNote", text=x) for x in co["lost"]]
++         out += [El("t2pw:stoichiometryNote", text="the paper states a coefficient for %r, which is no participant of this step; not written" % k)
++                 for k in co["paper"] if k not in co["used"]]
++         return out
++ 
+++    def _ref_of(self, e: _Ent, refs: Any, role: str) -> Any:
+++        """The row of a step's list of actors (its transporters) that the resolved entity ``e`` is: it carries the actor's provenance label."""
+++        for r in refs or []:
+++            v = r.entity.value
+++            rc = self.res.ents.resolve(v, role, "", make=False) if isinstance(v, str) and v.strip() else None
+++            if rc is not None and self.by_rec.get(rc["key"]) is e:
+++                return r
+++        return None
+++
+      def reaction_el(self, i: int, rx: Any) -> El:
+          rid = "r_%d" % i
+ -        st = _str(rx.state)
+ -        hint = self._one(st) if st else None  # the same single reading for the hint, the sides (_at) and the placement rule
+ +        st = self.rx[i - 1]
+ +        sp = st["place"]  # OQ-50: one place for the whole step (rule 3); the same the drawing reads
+ +        lk = self._lk(sp)
+          paras: List[str] = []
+          if _str(rx.evidence):
+              paras.append('Evidence: "%s"' % _str(rx.evidence))
+@@@ -801,24 -933,48 +996,35 @@@
+          kids: List[El] = []
+          parts = {}
+          rec: Dict[str, list] = {"reactants": [], "products": [], "mods": []}
+ -        # a stated state that resolves to nothing never lets the siblings decide: it goes to rule 3/4 with its note
+ -        near = self._near(list(rx.reactants or []) + list(rx.products or []), rx) if not st or hint else set()
+ -        # the payload's first state (drawing_model's default) when the step states none
+ -        rplace = self.ck(self.default_place) if not st and self.default_place else None
++         co = self._coefficients(rx)  # OQ-70: where a coefficient can come from (the paper's stated_stoichiometry, the Rhea record)
+ -        for tag, lst in (("listOfReactants", rx.reactants), ("listOfProducts", rx.products)):
+ +        for tag, key in (("listOfReactants", "reactants"), ("listOfProducts", "products")):
+              els = []
+-             for ref, e in st[key]:
++             side = "input" if tag == "listOfReactants" else "output"
+ -            for idx, ref in enumerate(lst or []):  # idx = the entry's position in the payload's inputs / outputs: the record's `slot`
+ -                e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
+ -                if e is None or ("unknown_sentinel" in (e.obj.flags if e.obj is not None else [])):
+ -                    paras.append("A participant was named only as Unknown or not at all; it is not written.")
+ -                    continue
+ -                at = self._at(ref.location, rx.state)  # the place of the step's state (VIS-37), else the participant's own
+ -                lk = _lkey(at) if at else None
+ -                s = self.sp(e, lk if lk else self.pick(e, None, near, rplace))
+++            for (ref, e), idx in zip(st[key], st["slots"][key]):  # idx = the entry's position in the payload's inputs / outputs: the record's `slot`
+ +                s = self.sp(e, lk)
+-                 els.append(self._spref("speciesReference", s, ref))
++                 coef = self._coef(co, side, idx, ref, e)
++                 els.append(self._spref("speciesReference", s, coef, co["comp"], coef.get("label") or ref.entity.prov.label))
+ -                rec["reactants" if tag == "listOfReactants" else "products"].append(s)
+ +                rec[key].append(s)
+              parts[tag] = els
+ +        paras += st["notes"]
+          self.rxrec[rid] = rec
+-         mods, seen = [], set()
++         mods, seen, cats, cat_lbl = [], set(), [], {}
+ -        for ref, dflt in [(r, "catalyst") for r in rx.catalysts or []] + [(r, "modifier") for r in rx.modifiers or []]:
+ -            e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
+ -            if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
+ -                paras.append("A catalyst or modifier was named only as Unknown; it is not written.")
+ -                continue
+ +        for ref, e, dflt in st["mods"]:
+              if _str(ref.evidence) and ref.evidence.value != _str(rx.evidence):
+                  paras.append('Evidence for %s: "%s"' % (e.name, _str(ref.evidence)))
+ -            s = self.sp(e, self.pick(e, hint, near, rplace))
+ +            s = self.sp(e, lk)
+              m = self._modifier(s, ref, seen, dflt)
++             if S.role_sbo(_str(ref.role) or dflt) == "SBO:0000013":
++                 if e not in cats:
++                     cats.append(e)
++                 cat_lbl[e.n] = _stronger(cat_lbl.get(e.n), ref.entity.prov.label)
+              if m is not None:
+                  mods.append(m)
+                  rec["mods"].append((s, dflt))
++         # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
+ -        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen, lambda es: self._reg_place(es, hint, near, rplace))
+++        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen)
++         mods += rm
++         rec["mods"] += rr
+          rev, rev_stated = self._direction(rx)
+          self.cnt["reactions"] += 1
+          self.cnt["directionStated"] += rev_stated
+@@@ -826,12 -982,15 +1032,15 @@@
+          mid = "m_" + rid
+          ids = self.ids_for("reaction", _str(rx.name), rx)
+          extra = [El("t2pw:directionStated", text="true" if rev_stated else "false"), El("t2pw:spontaneous", text=spon),
+ -                 El("t2pw:provenance", {"label": rx.name.prov.label if not rx.name.absent else "unknown"})]
+ +                 El("t2pw:provenance", {"label": rx.name.prov.label if not rx.name.absent else "unknown"}),
+ +                 El("t2pw:placeBasis", {"basis": sp.basis}, text=sp.why)]
+          if not rev_stated:
+              extra.append(El("t2pw:reversibleNote", text="reversible=false is the required SBML placeholder; the paper did not state a direction"))
++         elif _str(rx.reversible_evidence):
++             extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
+          if est:
+              extra.append(El("t2pw:compartmentSource", {"source": est[0]}, text=est[1]))
+ -        extra.append(El("t2pw:placeBasis", {"basis": self._place_basis(st, hint, est)}))
++         extra += self._completion_els(rx, co)
+          if _val(rx.step_index) is not None:
+              extra.append(El("t2pw:stepIndex", _prov_attrs(rx.step_index.prov), text=str(rx.step_index.value)))
+          extra += self.layer_elems("reaction", _str(rx.name))
+@@@ -857,30 -1018,41 +1066,41 @@@
+          est = _estimate(t)
+          if est:
+              paras.append("Sides not stated in the paper record (%s): %s" % (est[0], est[1]))
+ -        ref_src, ref_dst = self.sp(cargo, _lkey(fr) if fr else None), self.sp(cargo, _lkey(to) if to else None)
+ +        paras += st["notes"]
+ +        ref_src, ref_dst = self.sp(cargo, self._lk(fr)), self.sp(cargo, self._lk(to))
+          mods, seen, tmods = [], set(), []
++         tid, mid = "t_%d" % i, "m_t_%d" % i
+ -        for ref in t.transporters or []:
+ -            e = self.entity(ref.entity.value) if isinstance(ref.entity.value, str) and not ref.unknown else None
+ -            if e is None or (e.obj is not None and "unknown_sentinel" in e.obj.flags):
+ -                paras.append("A transporter was named only as Unknown; it is not written.")
+ -                continue
+ -            s = self.sp(e, self.pick(e, None))
+ +        for x, e in st["transporters"]:
+ +            s = self.sp(e, self._lk(x["place"]))
+-             m = self._modifier(s, _Plain(), seen)
+++            ref = self._ref_of(e, t.transporters, "transporter")
++             # OQ-70: never the catalyst term. The role is SBO:0000019 plus `t2pw:transporter` (see sbo.MODIFIER for why not SBO:0000284)
+ -            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, extra=[El("t2pw:transporter")])
+++            m = self._modifier(s, ref, seen, "transporter", term=S.MODIFIER, label=None if ref is not None else Prov(label="unknown"),
+++                               extra=[El("t2pw:transporter")])
+              if m is not None:
+-                 m.attrs["sboTerm"] = "SBO:0000013"
+                  mods.append(m)
+                  tmods.append((s, "transporter"))
+-         tid, mid = "t_%d" % i, "m_t_%d" % i
++         # No regulator is written on a transport: the drawing draws a link to a transporter entity to entity and the SBGN export carries no
++         # regulatory arc on a transport, so one here would be SBML-only content (cross_format: sbgn_regulatory_arc_missing). The link stays
++         # in t2pw:interactions and says so (interaction_el).
+          self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
+          self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
+-         plain = _Plain()
++         label = t.name.prov.label if not t.name.absent else "unknown"
++         inferred = []
++         if label == "inferred":  # OQ-42 (not merged yet): a transport the pipeline added, not one the paper states
++             why = next((t.extras[k].strip() for k in ("inferred_basis", "basis") if isinstance(t.extras.get(k), str) and t.extras[k].strip()), None)
++             inferred = [El("t2pw:inferredTransport", {"label": "inferred"}, text=why or "inferred by the pipeline; the payload records no basis for it"),
++                         El("t2pw:note", text="not stated in the paper")]
+          return El("reaction", {"id": tid, "metaid": mid, "name": name, "reversible": False, "sboTerm": "SBO:0000655"},
+                    [notes(paras),
+                     self.annotation(mid, None, [El("t2pw:directionStated", text="false"), El("t2pw:spontaneous", text="unstated"),
+                                                 El("t2pw:reversibleNote", text="reversible=false is the required SBML placeholder; the paper did not state a direction"),
+-                                                El("t2pw:provenance", {"label": t.name.prov.label if not t.name.absent else "unknown"}),
++                                                El("t2pw:provenance", {"label": label}),
++                                                *inferred,
+ -                                               El("t2pw:placeBasis", {"basis": "estimated" if est else "stated" if fr and to else "not_stated"}),
+ +                                               El("t2pw:placeBasis", {"side": "from", "basis": fr.basis}, text=fr.why),
+ +                                               El("t2pw:placeBasis", {"side": "to", "basis": to.basis}, text=to.why),
+                                                 *([El("t2pw:compartmentSource", {"source": est[0]}, text=est[1])] if est else [])]),
+-                    El("listOfReactants", kids=[self._spref("speciesReference", ref_src, plain)]),
+-                    El("listOfProducts", kids=[self._spref("speciesReference", ref_dst, plain)]),
++                    El("listOfReactants", kids=[self._spref("speciesReference", ref_src, None, None, None)]),
++                    El("listOfProducts", kids=[self._spref("speciesReference", ref_dst, None, None, None)]),
+                     El("listOfModifiers", kids=mods) if mods else None])
+  
+      def interaction_el(self, j: int, ix: Any) -> El:
+@@@ -900,12 -1070,21 +1120,24 @@@
+          if note:
+              kids.append(El("t2pw:note", text=note))
+          live = lambda x: x is not None and x.n in self.live  # noqa: E731  an entity with no species is named only
+ +        sa = self.species.get((es.n, self.canon.get(self._lk(st["pa"]), self._lk(st["pa"])))) if st else None
+ +        sb = self.species.get((et.n, self.canon.get(self._lk(st["pb"]), self._lk(st["pb"])))) if st else None
+-         return El("t2pw:interaction", {"source": es.eid if live(es) else None, "target": et.eid if live(et) else None, "sourceName": s, "targetName": t,
++         rxs = self.ix_rx.get(j, [])
++         # OQ-70 item 4: a signed link whose target catalyses a written reaction is also a modifier on each such reaction (never on a transport);
++         # any other link (no sign, an operon or gene target that no reaction uses) is written here only, and no species is made for it
++         why = None if rxs else ("the link has no sign (neither activation nor inhibition)" if sign == "unsigned" or kind not in ("activation", "inhibition")
++                                 else "an end is not a declared entity" if es is None or et is None
++                                 else "the link joins an entity to itself: it regulates no other participant" if es is et
++                                 else "the target is the transporter of a transport and of no reaction: a regulator is written on reactions, not on transports "
+ -                                     "(the drawing and the SBGN export carry none there)" if any(self._lookup(r.entity.value) is et for t in (self.m.transports or []) for r in (t.transporters or []))
+++                                     "(the drawing and the SBGN export carry none there)" if any(x is et for tt in self.tr if tt for _, x in tt["transporters"])
++                                 else "the target is the catalyst of no written reaction")
++         return El("t2pw:interaction", {"id": "i_%d" % (j + 1), "source": es.eid if live(es) else None, "target": et.eid if live(et) else None,
++                                         "sourceName": s, "targetName": t,
+ +                                        "sourceSpecies": sa["id"] if sa else None, "targetSpecies": sb["id"] if sb else None,
+                                          "kind": kind, "sign": sign, "sbo": sbo, "relationship": _str(ix.relationship),
+                                          "label": ix.kind.prov.label if not ix.kind.absent else "inferred",
++                                         "provenance": self._row_prov(ix).label,
++                                         "modifierOn": " ".join(rxs) if rxs else None, "annotationOnlyBecause": why,
+                                          "undeclaredEndpoint": True if (es is None or et is None) else None}, kids)
+  
+      # document -------------------------------------------------------------------------------------------------
+diff --cc src/t2pw/vision/checks/output_checks.py
+index 4976b5ab,b285db15..653b81be
+--- a/src/t2pw/vision/checks/output_checks.py
++++ b/src/t2pw/vision/checks/output_checks.py
+@@@ -423,9 -412,10 +423,11 @@@ def sbml_facts(text: str) -> Dict[str, 
+          m = re.fullmatch(r"([rt])_(\d+)", r.get("id") or "")  # r_<n> / t_<n> is the n-th reaction / transport of the payload
+          reactions.append({"id": r.get("id"), "name": r.get("name") or "", "kind": "transport" if m and m.group(1) == "t" else "reaction",
+                            "idx": int(m.group(2)) - 1 if m else None, "reactants": refs("listOfReactants"), "products": refs("listOfProducts"),
+-                           "modifiers": [(x.get("species"), x.get("sboTerm") or "") for x in r.iter(core + "modifierSpeciesReference")]})
++                           # OQ-70: a transporter is SBO:0000019 plus a t2pw:transporter element; the role bucket below reads it as the catalyst term, not as a regulator
++                           "modifiers": [(x.get("species"), "SBO:0000013" if x.find(".//" + t2 + "transporter") is not None else x.get("sboTerm") or "")
++                                         for x in r.iter(core + "modifierSpeciesReference")]})
+ -    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or ""}
+ +    inter = [{"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "", "relationship": x.get("relationship") or "",
+ +              "source_species": x.get("sourceSpecies") or "", "target_species": x.get("targetSpecies") or ""}  # OQ-50: the species a link ends on (a name can be two entities)
+               for x in model.iter(t2 + "interaction")]
+      sc = model.find(core + "annotation/" + t2 + "info/" + t2 + "statedCounts")
+      glyph = {"species": {g.get(lay + "species") for g in model.iter(lay + "speciesGlyph")},
+diff --cc tests/test_vis30_sbml_export.py
+index 7f3727a9,605fe30b..92ffc2e9
+--- a/tests/test_vis30_sbml_export.py
++++ b/tests/test_vis30_sbml_export.py
+@@@ -111,9 -111,8 +111,9 @@@ def test_rule2_complex_has_part_confirm
+  
+  def test_rule3_unused_species_absent_and_listed_with_no_dangling_id():
+      root = doc()
+-     # OQ-50 (one node per entity per place, a link's end is drawn): IdleProt is an interaction endpoint, so it has a species; it is
+-     # no longer an unused entity (was: no species, listed with "Idle" and "Idle complex")
+ -    # OQ-70: IdleProt inhibits EnzV, which catalyses r1, so a reaction now uses it (an inhibitor modifier): it is a species, not an unused entity
+ -    assert species(root, "Idle") == [] and species(root, "Idle complex") == [] and len(species(root, "IdleProt")) == 1
+++    # OQ-50 (one node per entity per place, a link's end is drawn) + OQ-70: IdleProt is an interaction endpoint and the inhibitor of EnzV (which catalyses r1), so it has
+++    # a species and a reaction uses it: it is no unused entity (was: no species, listed with "Idle" and "Idle complex")
+ +    assert species(root, "Idle") == [] and len(species(root, "IdleProt")) == 1 and species(root, "Idle complex") == []
+      listing = root.find("s:model/s:annotation/t:info/t:unusedEntities", NS)
+      got = {e.get("name"): e for e in listing.findall("t:entity", NS)}
+      assert set(got) == {"Idle", "Idle complex"} and listing.get("count") == "2"
+@@@ -122,8 -120,8 +122,8 @@@
+      assert [m.get("name") for m in got["Idle complex"].findall("t:member", NS)] == ["EnzV", "IdleProt"]  # a dropped complex keeps its members
+      notes = "".join(root.find("s:model/s:notes", NS).itertext())
+      assert "2 entities are listed" in notes
+-     ix = [i for i in root.iter(TW + "interaction")][0]  # IdleProt has a species now: the link ends on it
+-     assert ix.get("source") and ix.get("sourceName") == "IdleProt" and ix.get("target") and ix.get("sourceSpecies")
+ -    ix = [i for i in root.iter(TW + "interaction")][0]  # OQ-70: IdleProt has a species now (the inhibitor of r1); the link says where it was written
+ -    assert ix.get("source") and ix.get("sourceName") == "IdleProt" and ix.get("target") and ix.get("modifierOn") == "r_1"
+++    ix = [i for i in root.iter(TW + "interaction")][0]  # IdleProt has a species now: the link ends on it (OQ-50) and says where it was written (OQ-70)
+++    assert ix.get("source") and ix.get("sourceName") == "IdleProt" and ix.get("target") and ix.get("sourceSpecies") and ix.get("modifierOn") == "r_1"
+      eids = {e.get("entityId") for sp in root.iter(SB + "species") for e in sp.iter(TW + "entity")}
+      assert all(m.get("entityId") in eids for m in root.iter(TW + "member") if m.get("entityId"))
+      # nothing is lost: every entity is a species or listed
+diff --cc tests/test_vision_checks.py
+index c2d1c259,437d1777..e43db1be
+--- a/tests/test_vision_checks.py
++++ b/tests/test_vision_checks.py
+@@@ -127,11 -173,15 +173,16 @@@ def test_payload_formats_that_disagree_
+  def test_missing_entity_in_one_format_is_flagged(run):
+      _, outs, ir = run
+      sbml = outs["sbml"].decode("utf-8")
+-     # heme, only in an interaction: OQ-50 gives an interaction's end its own species (it used to be listed under t2pw:unusedEntities
+-     # with no species), so the injected defect is now the removal of that species
+-     cut = re.sub(r'<species\b[^>]*name="heme".*?</species>', "", sbml, count=1, flags=re.S)
+-     assert cut != sbml and 'name="heme"' not in re.sub(r"<t2pw:interaction\b[^>]*>", "", cut.split("unusedEntities")[0].split("listOfSpecies")[1])
+-     assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # present
++     # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
++     # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
++     hid = re.search(r'<species id="([^"]+)"[^>]*? name="heme"', sbml).group(1)
++     cut = re.sub(r'<species id="%s"[^>]*?(?:/>|>.*?</species>)' % re.escape(hid), "", sbml, count=1, flags=re.S)
++     cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
++     cut = re.sub(r'<layout:speciesGlyph [^>]*layout:species="%s".*?</layout:speciesGlyph>' % re.escape(hid), "", cut, flags=re.S)
++     cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", cut, count=1, flags=re.S)
+++    cut = re.sub(r' (?:source|target)Species="%s"' % re.escape(hid), "", cut)  # OQ-50: a link names the species it ends on
++     assert cut != sbml and hid not in cut
++     assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # a declared species = present
+      rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
+      assert "entity_missing_in_sbml" in classes(rep)
+      # SBGN does not draw heme (only in an interaction): known class b, not a failure
