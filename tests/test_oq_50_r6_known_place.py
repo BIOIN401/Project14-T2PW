@@ -43,5 +43,7 @@ def test_an_enzyme_drawn_in_its_known_place_has_no_note():
 
 
 def test_a_stated_known_place_is_not_called_from_database():
-    p = _p(lineage=None)  # the paper's own location row: firm, nothing to add
-    assert "place_note" not in _enzyme(_drawing(p))
+    p = _p(lineage=None)  # the paper's own location row: firm, so the note names the place and nothing about a database (OQ-50 round 7, S1)
+    assert _enzyme(_drawing(p)).get("place_note") == "cytosol"
+    assert "known place: cytosol</title>" in diagram.render_svg(_drawing(p))
+    assert [e.text for e in _root(p).iter() if e.tag.endswith("}knownPlace")] == ["cytosol"]

@@ -579,12 +579,12 @@ class Resolved:
         self.drawn = {k: {nk(pk): sp for pk, sp in d.items()} for k, d in self.drawn.items()}
 
     def _place_notes(self) -> None:
-        """OQ-50 round 6: a place an entity is known in (a database-grounded or inferred row, not the paper's statement) that it is not drawn in is
-        not lost: ``rec["place_note"]`` ("cytosol (from database)"), the one string both the drawing's tooltip and the SBML annotation write."""
+        """OQ-50 rounds 6-7: a place an entity is known in that it is not drawn in is not lost: ``rec["place_note"]`` ("cytosol (from database)", or
+        just "liver" when the paper states it), the one string both the drawing's tooltip and the SBML annotation write."""
         for rec in self.ents.by_key.values():
             k = rec["key"]
-            notes = ["%s (%s)" % (self.known[k][pk].name, how) for (kk, pk), how in sorted(self.soft.items(), key=lambda x: str(x))
-                     if kk == k and pk in self.known.get(k, {}) and pk not in self.drawn.get(k, {}) and (k, pk) not in self.firm]
+            notes = sorted((pl.name if (k, pk) in self.firm else "%s (%s)" % (pl.name, self.soft.get((k, pk), "inferred")))
+                           for pk, pl in self.known.get(k, {}).items() if pk not in self.drawn.get(k, {}) and ((k, pk) in self.firm or (k, pk) in self.soft))
             if notes:
                 rec["place_note"] = "; ".join(notes)
 
