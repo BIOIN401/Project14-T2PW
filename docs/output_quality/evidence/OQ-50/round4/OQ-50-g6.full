@@ -1,0 +1,59 @@
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+.....................................................s.................. [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 47%]
+........................................................................ [ 54%]
+........................................................................ [ 61%]
+...........................................F.F.......................... [ 68%]
+........................................................................ [ 74%]
+........................................................................ [ 81%]
+........................................................................ [ 88%]
+........................................................................ [ 95%]
+.................................................                        [100%]
+================================== FAILURES ===================================
+_ test_one_node_per_entity_per_place_a_catalyst_that_is_also_an_interaction_endpoint_is_one_species _
+
+    def test_one_node_per_entity_per_place_a_catalyst_that_is_also_an_interaction_endpoint_is_one_species():
+        p = _payload(proteins=["ENZ", "P2"],
+                     reactions=[{"name": "r", "inputs": ["A"], "outputs": ["B"], "enzymes": [{"entity": "ENZ"}], "biological_state": "cytosol"}],
+                     interactions=[{"name": "ENZ binds P2", "left": "ENZ", "right": "P2", "type": "binds",
+                                    "left_biological_state": "cytosol", "right_biological_state": "cytosol"}])
+        root = _root(p)
+        enz = [(n, c) for n, c in _species(root) if n == "ENZ"]
+        assert enz == [("ENZ", "cytosol")]
+        modifiers = [m.get("species") for m in root.findall("s:model/s:listOfReactions/s:reaction/s:listOfModifiers/s:modifierSpeciesReference", NS)]
+        ids = {s.get("name"): s.get("id") for s in root.findall("s:model/s:listOfSpecies/s:species", NS)}
+        assert modifiers == [ids["ENZ"]]  # the modifier points at the one species
+        dm = _drawing(p)
+        assert [e["name"] for e in dm["entities"]["proteins"]].count("ENZ") == 1
+>       assert ("P2", "cytosol") in _species(root)  # the interaction's other end is drawn, so it has a species too
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('P2', 'cytosol') in [('A', 'cytosol'), ('B', 'cytosol'), ('ENZ', 'cytosol'), ('P2', 'location not stated')]
+E        +  where [('A', 'cytosol'), ('B', 'cytosol'), ('ENZ', 'cytosol'), ('P2', 'location not stated')] = _species(<Element '{http://www.sbml.org/sbml/level3/version2/core}sbml' at 0x000001EA96E56430>)
+
+tests\test_oq_50_one_model.py:292: AssertionError
+_ test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per_place_in_both_outputs _
+
+    def test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per_place_in_both_outputs():
+        p = _payload(proteins=["P1", "P2", "P3"], locations=("cytosol", "nucleus"),
+                     states=[{"name": "nuc", "species": "Homo sapiens", "subcellular_location": "nucleus"},
+                             {"name": "cytosol", "species": "Homo sapiens", "subcellular_location": "cytosol"}],
+                     interactions=[{"name": "P1 binds P2", "left": "P1", "right": "P2", "type": "binds", "biological_state": "nuc"},
+                                   {"name": "P1 binds P3", "left": "P1", "right": "P3", "type": "binds"}])
+        res = D.resolve_model(p)
+>       assert [i["right_place"].name for i in res.interactions] == ["nucleus", "nucleus"]  # P3 takes the place of the end it is linked to
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ['nucleus', '...n not stated'] == ['nucleus', 'nucleus']
+E         
+E         At index 1 diff: 'location not stated' != 'nucleus'
+E         Use -v to get more diff
+
+tests\test_oq_50_one_model.py:315: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_one_model.py::test_one_node_per_entity_per_place_a_catalyst_that_is_also_an_interaction_endpoint_is_one_species
+FAILED tests/test_oq_50_one_model.py::test_a_link_with_no_state_ends_on_the_node_an_earlier_link_drew_one_node_per_place_in_both_outputs
+2 failed, 1054 passed, 1 skipped in 103.90s (0:01:43)

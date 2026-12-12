@@ -1,0 +1,89 @@
+== tree C:/t/oq/OQ-50
+HEAD d5d0722561a916d77a76e1e2654e75bba1f66fc3
+STATUS_BEGIN
+STATUS_END
+== smoke
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.......                                                                  [100%]
+511 passed in 56.50s
+EXIT_smoke=0
+== g-batch
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.43s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 47.68s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.38s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 41.36s
+EXIT_g-quar=0
+== eq-run
+WARNING  t2pw.curation.audit_json_llm:audit_json_llm.py:1545 LLM audit failed: unrecorded llm request (ask #1, 0 recorded): {"max_tokens": 128000, "messages": [{"role": "system", "content": "You are a strict JSON auditor and repair planner for PWML-like pathway payloads.\nYour job is to produce a safe, minimal patch plan that improves SBML conversion readiness.\n\nPriorities (highest to lowest):\n1) Structural validity (required fields/object/list shapes)\n2) Process coherence (reaction/transport references, no impossible links)\n3) Location/compartment readiness\n4) ID-mapping readiness\n5) Cosmetic consistency\n\nHard constraints:\n- Output ONLY valid JSON, no markdown, no prose outside JSON.\n- Do not invent bio
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_run_pathway.py::test_strict_case_matches_the_app_payload_and_pwml_bytes
+1 failed, 7 passed in 58.14s
+EXIT_eq-run=1
+== eq-app
+FAILED tests/test_equivalence_app_vs_service.py::test_the_clock_freeze_is_effective_and_touches_only_retrieved_at
+FAILED tests/test_equivalence_app_vs_service.py::test_c_service_post_pipeline_equals_the_app
+FAILED tests/test_equivalence_app_vs_service.py::test_pwml_bytes_are_produced_and_equal_in_all_three_arms
+5 failed, 9 passed in 50.21s
+EXIT_eq-app=1
+== eq-default
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+2 failed, 4 passed in 27.53s
+EXIT_eq-default=1
+== vision
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+.................s.......                                                [100%]
+456 passed, 1 skipped in 67.81s (0:01:07)
+EXIT_vision=0
+== web
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 8.26s
+EXIT_web=0
+SUITE_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-50-s1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/suite2.sh C:/t/oq/OQ-50 OQ-50-s1
+cwd                     : c:\t\oq\int
+root PID / process group: 676168 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 5400 s
+duration                : 381.29 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 88  676300:bash.exe, 676460:bash.exe, 673576:bash.exe, 674960:git.exe, 675168:bash.exe, 675644:git.exe, 675284:python.exe, 676676:python.exe, 676816:bash.exe, 676104:python.exe, 676796:python.exe, 662312:python.exe, 677496:python.exe, 677028:python.exe, 677196:python.exe, 669520:python.exe, 673580:python.exe, 676532:git.exe, 530844:bash.exe, 668780:python.exe, 676880:bash.exe, 670136:python.exe, 657760:python.exe, 674272:bash.exe, 675604:bash.exe, 671904:python.exe, 678684:git.exe, 672444:git.exe, 680640:git.exe, 678708:python.exe, 680628:python.exe, 667016:python.exe, 680824:python.exe, 680128:git.exe, 670436:python.exe, 678424:python.exe, 680456:python.exe, 680940:python.exe, 680036:python.exe, 680096:python.exe, 675372:python.exe, 675764:python.exe, 677096:python.exe, 679196:python.exe, 678148:python.exe, 680432:python.exe, 676992:python.exe, 679724:tail.exe, 680444:bash.exe, 680588:python.exe, 680596:bash.exe, 657268:bash.exe, 675660:python.exe, 676364:python.exe, 679888:tail.exe, 680856:bash.exe, 681980:bash.exe, 678524:python.exe, 681388:python.exe, 675268:python.exe, 682768:python.exe, 678336:bash.exe, 671552:python.exe, 682172:python.exe, 654248:bash.exe, 679704:python.exe, 681660:bash.exe, 678308:python.exe, 577996:bash.exe, 681144:python.exe, 683664:bash.exe, 684104:tail.exe, 684148:python.exe, 684856:git.exe, 684324:python.exe, 686016:python.exe, 668484:python.exe, 685440:python.exe, 686968:bash.exe, 683960:python.exe, 686108:python.exe, 667832:python.exe, 679456:python.exe, 683624:python.exe, 684676:python.exe, 686112:python.exe, 684452:python.exe, 685256:python.exe
+descendants terminated  : 88  530844, 577996, 654248, 657268, 657760, 662312, 667016, 667832, 668484, 668780, 669520, 670136, 670436, 671552, 671904, 672444, 673576, 673580, 674272, 674960, 675168, 675268, 675284, 675372, 675604, 675644, 675660, 675764, 676104, 676300, 676364, 676460, 676532, 676676, 676796, 676816, 676880, 676992, 677028, 677096, 677196, 677496, 678148, 678308, 678336, 678424, 678524, 678684, 678708, 679196, 679456, 679704, 679724, 679888, 680036, 680096, 680128, 680432, 680444, 680456, 680588, 680596, 680628, 680640, 680824, 680856, 680940, 681144, 681388, 681660, 681980, 682172, 682768, 683624, 683664, 683960, 684104, 684148, 684324, 684452, 684676, 684856, 685256, 685440, 686016, 686108, 686112, 686968
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-50-s1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-50-s1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0

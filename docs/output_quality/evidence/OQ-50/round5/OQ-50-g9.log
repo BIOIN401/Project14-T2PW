@@ -1,0 +1,125 @@
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+.....................................................s.................. [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 53%]
+........................................................................ [ 60%]
+........................................................................ [ 66%]
+.................FFF.................................................... [ 73%]
+........................................................................ [ 80%]
+...............F........................................................ [ 86%]
+........................................................................ [ 93%]
+....................................................................     [100%]
+================================== FAILURES ===================================
+_________ test_stub_meeting_the_next_rows_node_moves_toward_its_step __________
+
+    def test_stub_meeting_the_next_rows_node_moves_toward_its_step():
+        step, stub, other = _case(525, 555)  # enterobactin: stub bottom 536, node top 534
+        assert _meet(stub, other)
+>       clear_stub_slots([step, stub, other])
+
+tests\test_oq_50_stub_clear.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\t2pw\vision\diagram\render.py:2143: in clear_stub_slots
+    caps = caption_boxes(nodes)
+           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+nodes = [<test_oq_50_stub_clear.N object at 0x000001E90D90EF90>, <test_oq_50_stub_clear.N object at 0x000001E90D809D10>, <test_oq_50_stub_clear.N object at 0x000001E90D80A0D0>]
+
+    def caption_boxes(nodes):
+        """The rectangles of the captions drawn under the step junctions (the "x2 in data" badge, notes, a spine transport's crossing caption)."""
+        out = []
+        for n in nodes:
+>           if n.kind != "junction":
+               ^^^^^^
+E           AttributeError: 'N' object has no attribute 'kind'
+
+src\t2pw\vision\diagram\render.py:1950: AttributeError
+_______________ test_stub_goes_away_when_toward_would_meet_more _______________
+
+    def test_stub_goes_away_when_toward_would_meet_more():
+        step = N(700, 1360, 30, 20)  # chlorophyll: the product node is level with the step, the stub hangs below
+        stub = N(775, 1396, 130, 22)
+        step.slots = {1: [stub]}
+        other = N(905, 1365, 150, 42)  # bottom 1386, stub top 1385
+        assert _meet(stub, other)
+>       clear_stub_slots([step, stub, other])
+
+tests\test_oq_50_stub_clear.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\t2pw\vision\diagram\render.py:2143: in clear_stub_slots
+    caps = caption_boxes(nodes)
+           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+nodes = [<test_oq_50_stub_clear.N object at 0x000001E90D8510F0>, <test_oq_50_stub_clear.N object at 0x000001E90D8516E0>, <test_oq_50_stub_clear.N object at 0x000001E90D850E90>]
+
+    def caption_boxes(nodes):
+        """The rectangles of the captions drawn under the step junctions (the "x2 in data" badge, notes, a spine transport's crossing caption)."""
+        out = []
+        for n in nodes:
+>           if n.kind != "junction":
+               ^^^^^^
+E           AttributeError: 'N' object has no attribute 'kind'
+
+src\t2pw\vision\diagram\render.py:1950: AttributeError
+________________________ test_clear_stub_does_not_move ________________________
+
+    def test_clear_stub_does_not_move():
+        step, stub, other = _case(525, 600)
+>       clear_stub_slots([step, stub, other])
+
+tests\test_oq_50_stub_clear.py:45: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\t2pw\vision\diagram\render.py:2143: in clear_stub_slots
+    caps = caption_boxes(nodes)
+           ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+nodes = [<test_oq_50_stub_clear.N object at 0x000001E90D851BA0>, <test_oq_50_stub_clear.N object at 0x000001E90D851A70>, <test_oq_50_stub_clear.N object at 0x000001E90D851F30>]
+
+    def caption_boxes(nodes):
+        """The rectangles of the captions drawn under the step junctions (the "x2 in data" badge, notes, a spine transport's crossing caption)."""
+        out = []
+        for n in nodes:
+>           if n.kind != "junction":
+               ^^^^^^
+E           AttributeError: 'N' object has no attribute 'kind'
+
+src\t2pw\vision\diagram\render.py:1950: AttributeError
+_______________ test_reaction_transport_fixture_counts_and_pin ________________
+
+    def test_reaction_transport_fixture_counts_and_pin():
+        ir = _ir(DATA / "ir_reaction_transport.json")
+        P = ir["processes"]
+        assert P["reactions"] and P["transports"] and any(r.get("enzymes") for r in P["reactions"])
+        svg = dg.render_svg(ir)
+        root = ET.fromstring(svg)
+        ns = "{http://www.w3.org/2000/svg}"
+        jn = [g for g in root.iter(ns + "g") if "jn" in (g.get("class") or "").split() and g.get("data-k")]
+        assert sum("reaction" in g.get("class") for g in jn) == len(P["reactions"])
+        assert sum("transport" in g.get("class") for g in jn) == len(P["transports"])
+        drawn = [g for g in root.iter(ns + "g") if g.get("data-ent")]
+        n_ent = sum(len(ir["entities"][k]) for k in ("compounds", "proteins", "protein_complexes"))
+        assert len(drawn) >= n_ent
+        assert {g.get("data-ent").split(":")[0] for g in drawn} >= {"compound", "protein_complex"}
+        assert dg.selfcheck(ir, svg)["failures"] == []
+        if "segoeui" in Path(str(getattr(dg._R._FONT, "path", ""))).name.lower():  # layout depends on the measuring font
+>           assert hashlib.sha256(svg.encode()).hexdigest() == "e481da181b95899e53ba966221c7a14c7b82eccf55c9118a27fddd4c9d6e8a57"
+E           AssertionError: assert '2853d80ae30a...dec58b1e8acd8' == 'e481da181b95...ddd4c9d6e8a57'
+E             
+E             - e481da181b95899e53ba966221c7a14c7b82eccf55c9118a27fddd4c9d6e8a57
+E             + 2853d80ae30a9f3cb87ba5b91e049391cb4e9162c6db436e422dec58b1e8acd8
+
+tests\test_vision_diagram.py:57: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_stub_clear.py::test_stub_meeting_the_next_rows_node_moves_toward_its_step
+FAILED tests/test_oq_50_stub_clear.py::test_stub_goes_away_when_toward_would_meet_more
+FAILED tests/test_oq_50_stub_clear.py::test_clear_stub_does_not_move - Attrib...
+FAILED tests/test_vision_diagram.py::test_reaction_transport_fixture_counts_and_pin
+4 failed, 1071 passed, 1 skipped in 116.87s (0:01:56)

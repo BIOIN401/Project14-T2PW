@@ -126,8 +126,10 @@ def test_identical_transports_are_one_step_with_every_transporter_and_the_note()
     assert {g.get("data-ent") for g in core.iter(NS + "g") if g.get("data-ent", "").startswith("protein:")} >= {"protein:prot_3", "protein:prot_4"}
     assert diagram.selfcheck(dm, svg) == {"ok": True, "failures": []}
     assert dm["processes"]["transports"] == before  # the data is untouched
-    assert [t["transporters"] for t in dm["processes"]["transports"][:3]] == [[dict(entity_type="protein", entity_key="prot_3", biological_state_key="bs_1")],
-                                                                              [dict(entity_type="protein", entity_key="prot_4", biological_state_key="bs_1")], []]
+    # OQ-50: each transporter also carries its place basis and why (place_basis / place_why); the old assertion compared whole dicts
+    assert [[{k: v for k, v in x.items() if not k.startswith("place_")} for x in t["transporters"]] for t in dm["processes"]["transports"][:3]] == [
+        [dict(entity_type="protein", entity_key="prot_3", biological_state_key="bs_1")],
+        [dict(entity_type="protein", entity_key="prot_4", biological_state_key="bs_1")], []]
 
 
 def test_selfcheck_names_a_merged_transport_without_its_note_or_transporter():

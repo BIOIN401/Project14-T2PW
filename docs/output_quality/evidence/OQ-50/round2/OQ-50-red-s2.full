@@ -1,0 +1,28 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.F                                                                      [100%]
+================================== FAILURES ===================================
+__ test_a_step_naming_a_marked_default_state_is_estimated_from_its_neighbour __
+
+    def test_a_step_naming_a_marked_default_state_is_estimated_from_its_neighbour():
+        p = _p(True)
+        estimate_compartments(p, {})
+>       assert _by_name(p)["B"]["biological_state"] == "ER state" and _by_name(p)["B"]["compartment_source"] == "neighbour_estimate"
+E       AssertionError: assert ('cell state' == 'ER state'
+E         
+E         - ER state
+E         + cell state)
+
+tests\test_oq_50_s2_marked_default_unstated.py:22: AssertionError
+________ test_unstated_reads_the_marker_only_when_the_states_are_given ________
+
+    def test_unstated_reads_the_marker_only_when_the_states_are_given():
+        sts = [{"name": "cell state", "subcellular_location_is_default": True}]
+>       assert _unstated("cell state", sts) and not _unstated("cell state") and not _unstated("other", sts)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: _unstated() takes 1 positional argument but 2 were given
+
+tests\test_oq_50_s2_marked_default_unstated.py:33: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s2_marked_default_unstated.py::test_a_step_naming_a_marked_default_state_is_estimated_from_its_neighbour
+FAILED tests/test_oq_50_s2_marked_default_unstated.py::test_unstated_reads_the_marker_only_when_the_states_are_given
+2 failed, 1 passed in 0.35s

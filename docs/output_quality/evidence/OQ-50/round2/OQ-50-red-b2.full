@@ -1,0 +1,16 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F..                                                                      [100%]
+================================== FAILURES ===================================
+________ test_the_wrapper_and_its_protein_are_one_node_and_one_species ________
+
+    def test_the_wrapper_and_its_protein_are_one_node_and_one_species():
+        p = _p()
+        dm = _drawing(p)
+>       assert _count(dm, "EntB") == 1 and _count(dm, "isochorismatase") == 0
+E       AssertionError: assert (2 == 1)
+E        +  where 2 = _count({'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'cytosol', 'place': 'cytosol', ...}, {'cell_type...exes': [{'class': '', 'db_name': 'isochorismatase', 'dup_rows': [], 'entity_type': 'protein_complex', ...}], ...}, ...}, 'EntB')
+
+tests\test_oq_50_b2_wrapper_fold.py:28: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_b2_wrapper_fold.py::test_the_wrapper_and_its_protein_are_one_node_and_one_species
+1 failed, 2 passed in 0.31s

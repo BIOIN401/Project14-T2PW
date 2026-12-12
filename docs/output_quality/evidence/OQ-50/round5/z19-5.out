@@ -1,0 +1,108 @@
+== artemisinin: 12 reactions int, 12 head; 0 interactions int, 0 head
+  r_1 AaDHAADH(P26L)-catalyzed conversion of AA to DHAA
+     modifiers int [('cell line', 'AaDHAADH'), ('unspecified location', 'AaDHAADH(P26L)')]
+     modifiers head [('location not stated', 'AaDHAADH'), ('location not stated', 'AaDHAADH(P26L)')]
+     participants int ['cell line', 'cell line'] head ['location not stated', 'location not stated']
+  r_3 ADS-catalyzed conversion of FPP to AD
+     modifiers int [('cell', 'ADS')]
+     modifiers head [('location not stated', 'ADS')]
+     participants int ['cell', 'cell', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated']
+  r_4 CYP71AV1-catalyzed oxidation of AD to AOH
+     modifiers int [('cell', 'CYP71AV1')]
+     modifiers head [('location not stated', 'CYP71AV1')]
+     participants int ['cell', 'cell'] head ['location not stated', 'location not stated']
+  r_5 AO oxidation to AA
+     modifiers int [('cell', 'ALDH1'), ('cell', 'CYP71AV1')]
+     modifiers head [('location not stated', 'ALDH1'), ('location not stated', 'CYP71AV1')]
+     participants int ['cell', 'cell line'] head ['location not stated', 'location not stated']
+  r_6 DBR2-catalyzed reduction of AO to DHAO
+     modifiers int [('cell', 'DBR2')]
+     modifiers head [('location not stated', 'DBR2')]
+     participants int ['cell', 'cell', 'unspecified location', 'unspecified location', 'unspecified location'] head ['location not stated', 'location not stated', 'location not stated', 'location not stated', 'location not stated']
+  r_7 ALDH1-catalyzed oxidation of DHAO to DHAA
+     modifiers int [('cell', 'ALDH1'), ('cell line', 'AaDHAADH')]
+     modifiers head [('location not stated', 'ALDH1'), ('location not stated', 'AaDHAADH')]
+     participants int ['cell', 'cell line'] head ['location not stated', 'location not stated']
+  r_8 ADH1-catalyzed oxidation of AOH to AO
+     modifiers int [('cell', 'CYP71AV1'), ('cytoplasm', 'ADH1')]
+     modifiers head [('location not stated', 'ADH1'), ('location not stated', 'CYP71AV1')]
+     participants int ['cell', 'cell'] head ['location not stated', 'location not stated']
+  r_9 spontaneous oxidation of DHAA to ART: participant places int ['cell line', 'glandular trichomes'] head ['cell line', 'cell line']
+  r_10 FPP synthase reaction
+     modifiers int [('cytoplasm', 'FPS')]
+     modifiers head [('location not stated', 'FPS')]
+     participants int ['cell', 'cell', 'cell'] head ['location not stated', 'location not stated', 'location not stated']
+  r_11 CYP71AV1 reaction
+     modifiers int [('cell', 'CYP71AV1')]
+     modifiers head [('location not stated', 'CYP71AV1')]
+     participants int ['cell', 'cell'] head ['location not stated', 'location not stated']
+  r_12 ADH1 reaction
+     modifiers int [('cytoplasm', 'ADH1')]
+     modifiers head [('location not stated', 'ADH1')]
+     participants int ['cell', 'cell'] head ['location not stated', 'location not stated']
+== biotin: 13 reactions int, 13 head; 0 interactions int, 0 head
+  t_3 BioY-mediated biotin uptake: participant places int ['cell', 'cytoplasm'] head ['cytoplasm', 'extracellular']
+  t_4 BioY-mediated biotin transport: participant places int ['cell', 'cytoplasm'] head ['cytoplasm', 'location not stated']
+== irinotecan: 14 reactions int, 14 head; 8 interactions int, 8 head
+  r_1 CPT-11 activation to SN-38
+     modifiers int [('unspecified location', 'Cocaine esterase'), ('unspecified location', 'Liver carboxylesterase 1')]
+     modifiers head [('liver', 'CES1'), ('liver', 'CES2')]
+     participants int ['unspecified location', 'unspecified location'] head ['liver', 'liver']
+  r_2 SN-38 glucuronidation
+     modifiers int [('unspecified location', 'UDP-glucuronosyltransferase 1-1'), ('unspecified location', 'UDP-glucuronosyltransferase 1-9')]
+     modifiers head [('liver', 'UGT1A1'), ('liver', 'UGT1A9')]
+     participants int ['unspecified location', 'unspecified location'] head ['liver', 'liver']
+  r_3 CYP3A4-mediated oxidation of irinotecan to APC
+     modifiers int [('unspecified location', 'Cytochrome P450 3A4')]
+     modifiers head [('location not stated', 'CYP3A4')]
+     participants int ['blood', 'blood'] head ['location not stated', 'location not stated']
+  r_4 CYP3A5-mediated oxidation of irinotecan to APC
+     modifiers int [('unspecified location', 'Cytochrome P450 3A4'), ('unspecified location', 'Cytochrome P450 3A5')]
+     modifiers head [('location not stated', 'CYP3A4'), ('location not stated', 'CYP3A5')]
+     participants int ['blood', 'blood'] head ['location not stated', 'location not stated']
+  r_6 CPT-11 oxidation to M4
+     modifiers int [('unspecified location', 'Cytochrome P450 3A4'), ('unspecified location', 'Cytochrome P450 3A5')]
+     modifiers head [('location not stated', 'CYP3A4'), ('location not stated', 'CYP3A5')]
+     participants int ['cell', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_7 CPT-11 oxidation to NPC
+     modifiers int [('unspecified location', 'Cytochrome P450 3A4'), ('unspecified location', 'Cytochrome P450 3A5')]
+     modifiers head [('location not stated', 'CYP3A4'), ('location not stated', 'CYP3A5')]
+     participants int ['cell', 'unspecified location'] head ['location not stated', 'location not stated']
+  r_8 CES2-mediated conversion of irinotecan to SN-38
+     modifiers int [('unspecified location', 'Cocaine esterase')]
+     modifiers head [('liver', 'CES2')]
+     participants int ['unspecified location', 'unspecified location'] head ['liver', 'liver']
+  interaction 0 ketoconazole>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 1 ketoconazole>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+  interaction 2 sorafenib>UDP-glucuronosyltransferase 1-1: int ?/? head location not stated/liver
+  interaction 3 sorafenib>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 4 sorafenib>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+  interaction 5 lopinavir>UDP-glucuronosyltransferase 1-1: int ?/? head location not stated/liver
+  interaction 6 ritonavir>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 7 ritonavir>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+== irinotecan_live: 6 reactions int, 6 head; 10 interactions int, 10 head
+  r_1 CES-mediated conversion of irinotecan to SN-38
+     modifiers int [('unspecified location', 'Cocaine esterase'), ('unspecified location', 'Liver carboxylesterase 1')]
+     modifiers head [('location not stated', 'CES1'), ('location not stated', 'CES2')]
+     participants int ['blood', 'blood'] head ['location not stated', 'location not stated']
+  r_2 UGT1A1-mediated glucuronidation of SN-38 to SN-38G
+     modifiers int [('unspecified location', 'UDP-glucuronosyltransferase 1-1'), ('unspecified location', 'UDP-glucuronosyltransferase 1-9')]
+     modifiers head [('location not stated', 'UGT1A1'), ('location not stated', 'UGT1A9')]
+     participants int ['blood', 'blood'] head ['location not stated', 'location not stated']
+  r_3 CYP3A4/5-mediated oxidation of irinotecan to APC
+     modifiers int [('unspecified location', 'Cytochrome P450 3A4'), ('unspecified location', 'Cytochrome P450 3A5')]
+     modifiers head [('location not stated', 'CYP3A4'), ('location not stated', 'CYP3A5')]
+     participants int ['blood', 'cell'] head ['location not stated', 'location not stated']
+  interaction 0 ketoconazole>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 1 ketoconazole>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+  interaction 2 sorafenib>UDP-glucuronosyltransferase 1-1: int ?/? head location not stated/location not stated
+  interaction 3 sorafenib>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 4 sorafenib>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+  interaction 5 lopinavir>UDP-glucuronosyltransferase 1-1: int ?/? head location not stated/location not stated
+  interaction 6 ritonavir>Cytochrome P450 3A4: int ?/? head location not stated/location not stated
+  interaction 7 ritonavir>Cytochrome P450 3A5: int ?/? head location not stated/location not stated
+  interaction 8 M4>irinotecan: int ?/? head liver/location not stated
+  interaction 9 NPC>irinotecan: int ?/? head liver/location not stated
+== urea_cycle: 27 reactions int, 27 head; 2 interactions int, 2 head
+  interaction 0 N-Acetyl-L-glutamic acid>Carbamoyl-phosphate synthase [ammonia], mitochondrial: int ?/? head mitochondrial matrix (hepatocyte)/mitochondrial matrix (hepatocyte)
+  interaction 1 N-Acetyl-L-glutamic acid>CPS1: int ?/? head mitochondrial matrix/mitochondrial matrix
