@@ -1,0 +1,12 @@
+>       assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["skipped"] == "chebi_canary_failed" and has_chebi(only(p))
+>       assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["canary"] == "failed" and has_chebi(only(p))
+>       assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["canary"] == "failed" and has_chebi(only(p))
+>       assert rep["dropped"] == 0 and rep["unchecked"] == 1 and rep["canary"] == "failed" and has_chebi(only(p))
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_a_404_for_everything_is_not_a_verdict_when_the_canary_fails
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_the_canary_must_answer_200_in_this_run_a_cached_water_record_does_not_count
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_a_canary_that_errors_or_answers_garbage_is_not_proof[canary0]
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_a_canary_that_errors_or_answers_garbage_is_not_proof[canary1]
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_a_canary_that_errors_or_answers_garbage_is_not_proof[canary2]
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_a_404_after_the_canary_answered_is_a_verdict_and_the_canary_is_asked_once_and_only_when_needed
+FAILED tests/test_oq_18_chebi_crosscheck.py::test_every_shipped_chebi_id_is_judged_by_one_of_the_two_passes_even_with_no_network
+7 failed, 45 passed in 0.45s

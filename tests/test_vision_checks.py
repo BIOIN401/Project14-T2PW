@@ -174,7 +174,7 @@ def test_missing_entity_in_one_format_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
     # heme, only in an interaction in PWML and SBGN. OQ-70 + OQ-20: ALAS2 (the single-protein wrapper "ALAS2 complex") now resolves in the SBML, so heme
-    # is the inhibitor modifier of both ALAS2 steps and a declared species: take that species, its modifier references and its glyph out
+    # is the inhibitor modifier of the ALAS2 step that states ALAS2 (OQ-70b: not the one where it is only inferred) and a declared species: take that species, its modifier references and its glyph out
     hid = re.search(r'<species id="([^"]+)"[^>]*? name="heme"', sbml).group(1)
     cut = re.sub(r'<species id="%s"[^>]*?(?:/>|>.*?</species>)' % re.escape(hid), "", sbml, count=1, flags=re.S)
     cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
@@ -191,14 +191,15 @@ def test_missing_entity_in_one_format_is_flagged(run):
 
 def test_an_arc_missing_in_sbgn_for_a_link_pwml_withheld_is_class_e_and_an_unexplained_one_is_still_a_failure(run):
     """OQ-70 + OQ-20: heme inhibits ALAS2. PWML withheld that link (no bare-protein end: ALAS2 is a single-protein wrapper there) and the SBGN is
-    built from the PWML path; the SBML, on the output path, resolves it and writes heme as the inhibitor of both ALAS2 steps. The two missing arcs
-    are the reason PWML already records (class e). An SBML modifier PWML withheld nothing for (test_sbgn_regulatory_arcs_are_compared_with_sbml)
+    built from the PWML path; the SBML, on the output path, resolves it and writes heme as the inhibitor of the ALAS2 step that states ALAS2. The missing arc
+    is the reason PWML already records (class e). An SBML modifier PWML withheld nothing for (test_sbgn_regulatory_arcs_are_compared_with_sbml)
     is a failure."""
     _, outs, ir = run
     rep = consistency.cross_format(outs, pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" not in classes(rep)
     k = rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]
-    assert k["n"] == 2 and all(x.startswith("heme -> ") for x in k["examples"])
+    # OQ-70b (old assertion n == 2): ALAS2 is only an inferred catalyst of the second step, so heme is written on the first step only
+    assert k["n"] == 1 and all(x.startswith("heme -> ") for x in k["examples"])
 
 
 def test_the_class_e_excuse_needs_the_withheld_target_to_be_a_catalyst_of_the_step_not_only_the_regulator(run):

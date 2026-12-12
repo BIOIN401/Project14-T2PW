@@ -251,14 +251,15 @@ def test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation
     assert len(ixs) == 4  # all four are still in the model annotation
 
 
-def test_a_regulator_the_data_places_once_keeps_its_place_and_is_never_a_second_species():
-    """The drawing draws a link entity to entity, so the regulator is one molecule in its own place (urea cycle: N-acetylglutamate was
-    two species, one in the step's place, one in its own)."""
+def test_a_link_regulator_sits_where_the_drawing_draws_the_link_end_and_is_never_a_second_species():
+    """The drawing draws a link entity to entity, so the regulator is one molecule in one place (urea cycle: N-acetylglutamate was
+    two species, one in the step's place, one in its own). OQ-70b: that place is the one the drawing draws the link's end in (the link's own
+    state, else the default state), not the one the data happens to hold for the molecule (old assertion: periplasm, the data placement)."""
     p = reg_payload()
     p["element_locations"] = {"protein_locations": [{"protein": "Act1", "biological_state": "peri"}]}
     root = doc(p)
     comps = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
-    assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "periplasm")]
+    assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "cytoplasm")]
 
 
 def test_a_regulator_that_already_has_a_species_reuses_it_in_every_step_it_regulates():
@@ -324,7 +325,8 @@ def test_a_regulator_is_only_as_strong_as_the_link_and_the_role_it_hangs_on():
         assert len(out) == 1  # one regulator is one modifier, however many targets it reaches
         return out[0]
 
-    assert reg("rInf")[1] == "inferred" and reg("rInf")[2].get("targetRoleLabel") == "inferred" and reg("rInf")[2].get("linkLabel") == "paper"
+    # OQ-70b (old assertion: a modifier labelled inferred on rInf): a step where the target is only an inferred catalyst gets no regulator at all
+    assert [m for m in rxs(root)["rInf"].iter(SB + "modifierSpeciesReference") if names[m.get("species")] == "Act1"] == []
     assert reg("rPap")[1] == "paper"
     assert reg("rBoth")[1] == "paper"  # reached through an inferred and a paper catalyst: the better route is kept
 
