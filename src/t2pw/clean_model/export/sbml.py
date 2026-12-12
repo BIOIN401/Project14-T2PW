@@ -774,6 +774,9 @@ class _Exporter:
             return e.obj is not None and "no_database_id" in e.obj.flags
         return True  # OQ-50: a name a declared row lists as a synonym resolves to that row's entity (identity), so it is not "undeclared" here
 
+    def no_id_el(self, e: _Ent) -> El:
+        return El("t2pw:noDatabaseId", text={"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data"}.get(e.kind, "no database id in the data"))
+
     def species_el(self, s: Dict[str, Any]) -> El:
         e: _Ent = s["ent"]
         o = e.obj
@@ -797,7 +800,7 @@ class _Exporter:
             extra.append(El("t2pw:dbAdded", {"label": "db", "source": da.get("source"), "accession": da["accession"], "chebiId": da.get("chebi_id"),
                                              "chebiName": da.get("chebi_name")}))
         if self._no_id(e):  # OQ-20: kept without an identifier; none is written for it. OQ-F5: says what is missing, nothing more
-            extra.append(El("t2pw:noDatabaseId", text={"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data"}.get(e.kind, "no database id in the data")))
+            extra.append(self.no_id_el(e))
         if pn:
             extra.append(El("t2pw:knownPlace", text=pn))
         for fld in ("gene_name", "synonyms"):
@@ -1287,6 +1290,7 @@ class _Exporter:
                                              "unusedIn": "; ".join((self.comps[lk]["name"] if lk in self.comps else self.pname.get(lk, lk)) if lk else NOT_STATED_NAME for lk in gone)},
                              [El("t2pw:id", dict(pv, qualifier=self.qualifier(ids, t, i), db=t, id=i)) for t, i, pv in ids.valid]
                              + [El("t2pw:id", dict(pv, db=t, id=i, valid="false", usage="not written as an identifier")) for t, i, pv in ids.invalid]
+                             + ([self.no_id_el(e)] if self._no_id(e) else [])  # OQ-12b review S3: an unused entity says it has no id too
                              + (self.member_els(e.obj)[0] if e.kind == "complex" else [])))  # membership of a dropped complex stays
         sps = sorted(self.species.values(), key=lambda s: (s["ent"].n, s["cid"]))
         used_unspec = any(s["lk"] is None for s in sps)
