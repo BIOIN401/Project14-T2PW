@@ -686,6 +686,23 @@ class _Exporter:
         role = (_str(ref.role) or default).casefold()
         return El("modifierSpeciesReference", {"species": sp["id"], "sboTerm": S.ROLE_SBO.get(role, "SBO:0000019")})
 
+    @staticmethod
+    def _mark_alternative(m: El, ref: Any, name: str, paras: List[str]) -> None:
+        """OQ-41: a catalyst the payload marks as an alternative enzyme of the step (``alternative_group`` of one enzyme class, or ``alternative``
+        for one no quote names, kept by the product owner's ruling) is written as the same modifier, named and annotated as an alternative, with
+        its basis and the provenance of the row. The drawing says "alternative" on the same line."""
+        x = ref.extras if isinstance(ref.extras, dict) else {}
+        if not (x.get("alternative") or x.get("alternative_group") is not None):
+            return
+        to = [str(t) for t in x.get("alternative_to") or []]
+        basis = str(x.get("alternative_basis") or "same enzyme class")
+        prov = ref.provenance.value if not ref.provenance.absent else None
+        m.attrs["name"] = "alternative enzyme: %s" % name
+        m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
+                                                                           "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
+        paras.append("%s is an alternative enzyme of this step (%s%s); it is stated for the step, not the only catalyst." % (
+            name, basis.replace("_", " "), "; alternative to " + ", ".join(to) if to else ""))
+
     def _direction(self, rx: Any) -> Tuple[bool, bool]:
         """(reversible value, stated). Only a paper-labelled value counts as stated."""
         for f in (rx.reversible, rx.direction):
@@ -745,6 +762,7 @@ class _Exporter:
             s = self.sp(e, self.pick(e, hint, near, rplace))
             m = self._modifier(s, ref, seen, dflt)
             if m is not None:
+                self._mark_alternative(m, ref, e.name, paras)
                 mods.append(m)
                 rec["mods"].append((s, dflt))
         rev, rev_stated = self._direction(rx)

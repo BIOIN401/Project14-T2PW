@@ -321,7 +321,11 @@ def build(ir):
                 z = inst(x["entity_type"], x["entity_key"], ck, J0.proc["key"])
                 if z and z not in J0.enz:
                     J0.enz.append(z)
-                    m.edges.append(Edge(z, J0, "cat"))
+                    ed = Edge(z, J0, "cat")
+                    if x.get("alternative"):  # OQ-41, as for a first copy below
+                        ed.badge, ed.onstep, ed.keys = "alternative", True, []
+                        ed.tip = f"{z.label}: alternative enzyme of this step; basis: {x['alternative']['basis']}"
+                    m.edges.append(ed)
             add_regulators(r, J0, ck)
             J0.merged.append(r)
             J0.mtags.append(tag)
@@ -347,16 +351,22 @@ def build(ir):
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
                 n.make_side(n.fam)
         # I2: one enzyme drawing per catalysed reaction (suffix = the reaction key), so it sits beside its reaction
-        enz = [inst(x["entity_type"], x["entity_key"], ck, r["key"]) for x in r.get("enzymes", [])]
+        enz0 = [(inst(x["entity_type"], x["entity_key"], ck, r["key"]), x.get("alternative")) for x in r.get("enzymes", [])]
         subs, prods = [n for n in subs if n], [n for n in prods if n]
-        enz = list(dict.fromkeys(n for n in enz if n))
+        enz = list(dict.fromkeys(n for n, _ in enz0 if n))
+        alts_of = {id(n): a for n, a in enz0 if n and a}  # OQ-41: enzymes the data marks as alternatives (drawn with "alternative" on their line)
         rev = "<" in (r.get("direction") or ">")
         for s in subs:
             m.edges.append(Edge(s, J, "sub", rev=rev))
         for p in prods:
             m.edges.append(Edge(J, p, "prod"))
         for k, z in enumerate(enz):
-            m.edges.append(Edge(z, J, "cat"))
+            ed = Edge(z, J, "cat")
+            if id(z) in alts_of:
+                al = alts_of[id(z)]
+                ed.badge, ed.onstep, ed.keys = "alternative", True, []
+                ed.tip = f"{z.label}: alternative enzyme of this step" + (f" (to {', '.join(al['to'])})" if al.get("to") else "") + f"; basis: {al['basis']}"
+            m.edges.append(ed)
         J.enz = enz
         J.regs = []
         add_regulators(r, J, ck)

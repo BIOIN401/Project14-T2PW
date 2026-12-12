@@ -218,8 +218,11 @@ def test_the_pending_state_merge_report_lists_transports_too():
 # ---- item 3: enzymes of a merged step ------------------------------------------------------------------------------------------
 
 def test_item3_an_enzyme_no_copys_quote_names_is_taken_out_and_recorded():
-    p = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], ev="ENZ1 turns A into B"), rxn("A to B (2)", ["MolA"], ["MolB"], ["ENZ1", "ENZ9"], ev="A becomes B")],
-                proteins=[prot("ENZ1"), prot("ENZ9")])
+    """After the product owner's ARG2 ruling (test_oq_41_alternatives.py) only an enzyme of ANOTHER known class that catalyses another step
+    is taken out; any other unnamed enzyme stays as a marked alternative. Old: ENZ9 (no EC, catalyses nothing else) was dropped."""
+    p = payload([rxn("A to B", ["MolA"], ["MolB"], ["ENZ1"], ev="ENZ1 turns A into B"), rxn("A to B (2)", ["MolA"], ["MolB"], ["ENZ1", "ENZ9"], ev="A becomes B"),
+                 rxn("C to D", ["MolC"], ["MolD"], ["ENZ9"], ev="ENZ9 turns C into D")],
+                proteins=[prot("ENZ1", "1.1.1.1"), prot("ENZ9", "4.2.1.9")])
     rep = R.consolidate_reactions(p, ctx())
     kept = p["processes"]["reactions"][0]
     assert [a["entity"] for a in kept["enzymes"]] == ["ENZ1"] and [a["entity"] for a in kept["modifiers"]] == ["ENZ1"]

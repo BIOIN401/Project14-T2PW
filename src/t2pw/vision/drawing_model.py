@@ -93,6 +93,14 @@ def _actor(it: Any) -> Tuple[str, str, str]:
     return "", "", role
 
 
+def _alternative(actor: Any) -> Optional[Dict[str, Any]]:
+    """What the data says about an enzyme being an alternative (OQ-41 consolidation): ``{"basis", "to"}`` or None. An enzyme with only
+    ``alternative_group`` is one of a group of the same class; one with ``alternative`` is one the step keeps although no quote names it."""
+    if not isinstance(actor, dict) or not (actor.get("alternative") or actor.get("alternative_group") is not None):
+        return None
+    return {"basis": _c(actor.get("alternative_basis")) or "same enzyme class", "to": [_c(x) for x in _list(actor.get("alternative_to"))]}
+
+
 def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """The drawing model of one payload, and the report of what had to be decided on the way. ``kept`` is not mutated."""
     entities = kept.get("entities") if isinstance(kept.get("entities"), dict) else {}
@@ -335,8 +343,14 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 continue
             e = resolve(name, "enzyme", hint) if name else None
             if e and e["entity_type"] in ("protein", "protein_complex"):
-                if ref(e) not in r["enzymes"]:
-                    r["enzymes"].append(ref(e))
+                # OQ-41: an enzyme the data marks as an alternative of the step's other enzyme(s) (``alternative`` / ``alternative_group``) carries
+                # the mark, so the renderer can say "alternative" on its line; the same enzyme in ``modifiers`` too is one enzyme
+                alt = _alternative(actor)
+                have = next((x for x in r["enzymes"] if x["entity_key"] == e["key"] and x["entity_type"] == e["entity_type"]), None)
+                if have is None:
+                    r["enzymes"].append(dict(ref(e), alternative=alt) if alt else ref(e))
+                elif alt and "alternative" not in have:
+                    have["alternative"] = alt
             elif e:
                 report["actors_not_proteins"].append({"role": "enzyme", "name": e["name"], "entity_type": e["entity_type"], "reaction_payload_index": ridx})
         dm["processes"]["reactions"].append(r)
