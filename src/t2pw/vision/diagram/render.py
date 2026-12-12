@@ -139,6 +139,8 @@ class Node:
         self.side, self.fam, self.pair_role, self.mate = False, None, None, None
         self.shift = False
         self.slot, self.slot_side = None, 0 # side stubs: the group drawn side by side beside one step, and above (-1) or below (+1) it
+        self.dbadd = None   # OQ-60: {accession ...} when every step this drawing takes part in added it from a database (not stated in the paper)
+        self.prov = ""      # OQ-60: "inferred" | "default" | "db" for an actor (enzyme, transporter) the paper does not state outright
         self.measure()
 
     def measure(self):
@@ -174,6 +176,12 @@ class Edge:
     def __init__(self, a, b, kind, tip="", badge="", withheld=False, rev=False):
         self.a, self.b, self.kind, self.tip, self.badge, self.withheld, self.rev = a, b, kind, tip, badge, withheld, rev
         self.pts = None
+        self.nofwd = False   # OQ-60: a step that runs backward has its arrowhead at the substrate end only
+        self.coef = self.coef_src = self.added = None  # OQ-60: coefficient (and who gave it) and database-added info of this participant
+        self.cpill = None    # OQ-60: (text, css class) of a small pill drawn on the line: a coefficient, or "or" between alternative enzymes
+        self.dbadd = False   # OQ-60: this line is added from a database while its molecule is also stated by the paper in another step
+        self.prov = ""       # OQ-60: a catalysis line of an actor the paper does not state outright
+        self.alt = None      # OQ-60: alternative group (OQ-41): the catalysis lines of one step with the same value are "either"
 
 
 class Model:
@@ -210,9 +218,12 @@ def build(ir):
         if ck not in comps:
             comps[ck] = dict(key=ck, name=lname, role=role, rank=rank, group=grp, nodes=[], states=[])
         comps[ck]["states"].append(s["key"])
+        comps[ck].setdefault("basis", []).append("default" if s.get("place_is_default") else "")
         state2comp[s["key"]] = ck
     if ("none",) not in comps:
         comps[("none",)] = dict(key=("none",), name=NOT_STATED, role="auto", rank=-1.0, group=None, nodes=[], states=[])
+    for c in comps.values():  # OQ-60: a box whose every state has a default place says so in its caption (display only)
+        c["note"] = "place not stated in the paper (default)" if set(c.get("basis") or [""]) == {"default"} else ""
     m.comps, m.state2comp = comps, state2comp
     m.nodes, m.edges, m.procs = {}, [], []
     m.skipped = 0
@@ -232,10 +243,20 @@ def build(ir):
         if name.strip().lower() == "unknown":
             name = "Unknown protein"
         cls = e.get("class") or e.get("type") or ""
-        n = Node(key, KIND[etype], name, ck, ekey, cls if etype == "compound" else "")
+        # OQ-60: a complex of exactly one protein is that protein: drawn as one (the legend says "complex" only for a real one)
+        n = Node(key, "protein" if etype == "protein_complex" and e.get("single_protein") else KIND[etype], name, ck, ekey, cls if etype == "compound" else "")
         n.et = etype
+        if n.kind == "protein" and etype == "protein_complex":
+            n.w += 16  # the room the hexagon's points took: the layout of a drawing keeps what it was, only the shape changes
         if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
             n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
+        info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
+        dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
+        more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
+                ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
+                ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else ""]
+        if any(more):
+            n.full = "\n".join([n.full] + [x for x in more if x])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
@@ -306,6 +327,29 @@ def build(ir):
                 e.badge = g["role"]
             J.regs.append(e)
             m.edges.append(e)
+    def mark_actor(z, e, x, again=False):
+        """OQ-60: an enzyme the paper does not state outright (provenance inferred / default / database) wears a mark. When another
+        copy of the same step states it, the paper's statement wins and the mark goes. ``alternative_group`` (OQ-41) joins the enzymes
+        of one step that are alternatives of each other."""
+        pv = x.get("provenance") or ""
+        if again:
+            if not pv:
+                z.prov = ""
+                if e is not None:
+                    e.prov = ""
+            return
+        z.prov = pv
+        if e is not None:
+            e.prov = pv
+            e.alt = x.get("alternative_group")
+
+    def merge_notes(e, x):
+        """A second copy of a step names the same participant: the paper's statement beats a database addition."""
+        if not x.get("added"):
+            e.added = None
+        if e.coef is None and x.get("coef"):
+            e.coef, e.coef_src = x["coef"], x.get("coef_src")
+
     # reactions
     msig, tsig = {}, {}
     for i, r in enumerate(P.get("reactions", [])):
@@ -321,8 +365,19 @@ def build(ir):
                 z = inst(x["entity_type"], x["entity_key"], ck, J0.proc["key"])
                 if z and z not in J0.enz:
                     J0.enz.append(z)
-                    m.edges.append(Edge(z, J0, "cat"))
+                    ce = Edge(z, J0, "cat")
+                    m.edges.append(ce)
+                    mark_actor(z, ce, x)
+                elif z:
+                    mark_actor(z, next((e for e in m.edges if e.kind == "cat" and e.a is z and e.b is J0), None), x, again=True)
+            for side, kind in (("left", "sub"), ("right", "prod")):  # a copy of the step: what it adds to the participants' notes
+                for x in r[side]:
+                    for e in J0.part_edges.get((kind, x["entity_type"], x["entity_key"]), []):
+                        merge_notes(e, x)
             add_regulators(r, J0, ck)
+            J0.csrcs.append((r.get("completion") or {}).get("source"))
+            J0.pbs.append(r.get("place_basis") or "")
+            J0.mism += [z for z in r.get("enzyme_mismatch") or [] if z not in J0.mism]
             J0.merged.append(r)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + r.get("name", "")
@@ -341,27 +396,54 @@ def build(ir):
         def cur(x, side):
             return (fam_of(x) is not None and (x["entity_type"], x["entity_key"], ck) not in cargo
                     and not sideall[side] and (x["entity_key"], ck, i) not in linked)
-        subs = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None) for x in r["left"]]
-        prods = [inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None) for x in r["right"]]
-        for n in subs + prods:
+        lx = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "left") else None)) for x in r["left"]]
+        px = [(x, inst(x["entity_type"], x["entity_key"], ck, ("cur", r["key"]) if cur(x, "right") else None)) for x in r["right"]]
+        for _, n in lx + px:
             if n is not None and len(n.id) == 4 and n.id[3][0] == "cur":
                 n.make_side(n.fam)
         # I2: one enzyme drawing per catalysed reaction (suffix = the reaction key), so it sits beside its reaction
-        enz = [inst(x["entity_type"], x["entity_key"], ck, r["key"]) for x in r.get("enzymes", [])]
-        subs, prods = [n for n in subs if n], [n for n in prods if n]
-        enz = list(dict.fromkeys(n for n in enz if n))
-        rev = "<" in (r.get("direction") or ">")
-        for s in subs:
-            m.edges.append(Edge(s, J, "sub", rev=rev))
-        for p in prods:
-            m.edges.append(Edge(J, p, "prod"))
-        for k, z in enumerate(enz):
-            m.edges.append(Edge(z, J, "cat"))
+        ex = [(x, inst(x["entity_type"], x["entity_key"], ck, r["key"])) for x in r.get("enzymes", [])]
+        subs, prods = [n for _, n in lx if n], [n for _, n in px if n]
+        # OQ-60: a step stated "<" is drawn with its arrowhead at the substrate end only; "<>" has one at each end
+        d = r.get("direction") or ">"
+        rev = "<" in d
+        J.part_edges = defaultdict(list)
+        for side_, kind_, pairs_ in (("left", "sub", lx), ("right", "prod", px)):
+            for x, n in pairs_:
+                if n is None:
+                    continue
+                e = Edge(n, J, "sub", rev=rev) if kind_ == "sub" else Edge(J, n, "prod")
+                e.nofwd = kind_ == "prod" and d == "<"
+                if x.get("coef"):
+                    e.coef, e.coef_src = x["coef"], x.get("coef_src")
+                if x.get("added"):
+                    e.added = x["added"]
+                m.edges.append(e)
+                J.part_edges[(kind_, x["entity_type"], x["entity_key"])].append(e)
+        enz = []
+        for x, z in ex:
+            if z is None:
+                continue
+            if z in enz:
+                mark_actor(z, next((e for e in m.edges if e.kind == "cat" and e.a is z and e.b is J), None), x, again=True)
+                continue
+            enz.append(z)
+            ce = Edge(z, J, "cat")
+            m.edges.append(ce)
+            mark_actor(z, ce, x)
         J.enz = enz
         J.regs = []
         add_regulators(r, J, ck)
         J.subs, J.prods = subs, prods
         J.tip = r.get("name", "")
+        J.dir = d
+        cm = r.get("completion") or {}
+        J.csrcs, J.pbs = [cm.get("source")], [r.get("place_basis") or ""]  # one entry per copy of the step (see decorate)
+        J.cinfo = cm
+        J.mism = list(r.get("enzyme_mismatch") or [])
+        if J.mism:
+            J.tip += " | enzyme not drawn (its EC differs from the anchored reaction): " + "; ".join(
+                z["name"] + (f" (EC {z['ec']}" + (f", the record's EC {z['anchor_ec']}" if z.get("anchor_ec") else "") + ")" if z.get("ec") else "") for z in J.mism)
         sigs[("rx", frozenset(norm_name(s.label) for s in subs), frozenset(norm_name(p.label) for p in prods), ck)].append(J)
         m.procs.append(dict(tag=tag, kind="reaction", name=r.get("name", ""), where=comps[ck]["name"], node=J,
                             spont=r.get("spontaneous"), det=" + ".join(s.label for s in subs) + " → " + " + ".join(p.label for p in prods),
@@ -385,7 +467,10 @@ def build(ir):
                 if te not in J0.trn_ents:
                     J0.trn_ents.append(te)
                     J0.trs.append(x)
+            if not t.get("provenance"):  # another copy of the move is stated by the paper: the mark goes
+                J0.prov = ""
             J0.merged.append(t)
+            J0.pbs.append(_tbasis(t))
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + t.get("name", "")
             J0.merge_note = f"×{len(J0.merged)} in data"
@@ -395,6 +480,7 @@ def build(ir):
             continue
         J = Node(("J", tag), "junction", tag, None)
         J.merged, J.mtags, J.merge_note = [t], [tag], ""
+        J.pbs = [_tbasis(t)]
         if tms:
             tsig[tms] = J
         J.jkind = "transport"
@@ -402,6 +488,9 @@ def build(ir):
         J.pairs = pairs
         J.trs = list(trs)  # a copy: a merged transport adds its transporters here, never to the data
         J.tip = t.get("name", "")
+        J.prov, J.basis = t.get("provenance") or "", t.get("basis") or ""  # OQ-60: "inferred" = no transport stated in the paper
+        if J.prov:
+            J.tip += " | " + (J.basis or {"inferred": "inferred: no transport stated in the paper"}.get(J.prov, J.prov))
         J.srcs, J.dsts = [], []
         m.nodes[J.id] = J
         # comps assigned in layout stage (membrane choice); keep ends here
@@ -464,10 +553,83 @@ def build(ir):
         for g in m.dups:
             if p["tag"] in g:
                 p["dup"] = [t for t in g if t != p["tag"]]
+    decorate(m, ir, ent)
     # sign unknown regulation count
     m.stats.update(t=len(P.get("transports", [])), r=len(P.get("reactions", [])), i=ni)
     # drop comps without content
     return m
+
+
+def _cf(c):
+    return f"{c:g}" if isinstance(c, float) else str(c)
+
+
+def _tbasis(t):
+    """OQ-60 / OQ-50: how the place of a transport's ends was decided (``left_place_basis`` / ``right_place_basis`` on its elements, written by
+    the drawing model of OQ-50): "not_stated" when an end is not stated, else "pathway" when an end is the pathway's default place, else ""
+    (stated, shared, or a model that carries no basis: nothing is marked)."""
+    b = {el.get(k) for el in t.get("transport_elements", []) for k in ("left_place_basis", "right_place_basis")}
+    return "not_stated" if "not_stated" in b else "pathway" if "pathway" in b else ""
+
+
+def decorate(m, ir, ent):
+    """OQ-60: what the drawing says about each step and participant besides its shape. Everything here reads fields the drawing model
+    carried through (coefficient, database addition, provenance, alternatives, completion, place basis); nothing is derived."""
+    part = defaultdict(list)  # molecule drawing -> its sub / prod lines
+    touch = defaultdict(list)  # molecule drawing -> every line that ends at it, of any kind
+    for e in m.edges:
+        if e.kind in ("sub", "prod"):
+            part[id(e.a if e.kind == "sub" else e.b)].append(e)
+        if e.kind in ("xin", "xout") and (e.b if e.kind == "xin" else e.a).prov:
+            continue  # a transport the paper does not state (inferred) says nothing about the molecule
+        touch[id(e.a)].append(e)
+        touch[id(e.b)].append(e)
+    for n in m.nodes.values():
+        es = part.get(id(n), [])
+        if not es or n.kind == "junction":
+            continue
+        # a database-added molecule: the whole drawing wears the mark when EVERY line that ends at it (a step, a stated transport, a
+        # regulation link) is a step line that added it; when the paper states it anywhere else, the lines of the added step carry the
+        # mark and the drawing stays as the paper has it
+        added = [e for e in es if e.added]
+        if added and len(added) == len(es) == len(touch[id(n)]):
+            n.dbadd = added[0].added
+            n.full += "\nadded from %s%s, not stated in the paper" % ((n.dbadd.get("source") or "a database").replace("rhea", "Rhea"),
+                                                                       " (%s)" % n.dbadd["accession"] if n.dbadd.get("accession") else "")
+        else:
+            for e in added:
+                e.dbadd = True
+        cs = {e.coef for e in es}
+        if cs != {None} and None not in cs and len(cs) == 1 and n.side:  # a stub of its own step: "2 ATP"
+            n.label = f"{_cf(next(iter(cs)))} {n.label}"
+            n.make_side(n.fam)
+        else:
+            for e in es:
+                if e.coef:
+                    e.cpill = (f"{_cf(e.coef)}×", "coef")  # "2×", never "×2": the duplicate-step badge reads "×2 in data"
+    # alternative enzymes of one step (OQ-41): "either"
+    groups = defaultdict(list)
+    for e in m.edges:
+        if e.kind == "cat" and e.alt is not None:
+            groups[(id(e.b), e.alt)].append(e)
+    for es in groups.values():
+        if len(es) > 1:
+            for k, e in enumerate(es):
+                e.altg = True
+                if k:
+                    e.cpill = ("or", "alt")
+    for j in m.nodes.values():
+        if j.kind == "junction" and j.jkind in ("reaction", "transport"):
+            if j.jkind == "reaction":
+                cs = getattr(j, "csrcs", [])
+                j.nocomp = bool(cs) and all(c == "none" for c in cs)
+            pb = [p for p in getattr(j, "pbs", [])]
+            j.pbnote = {"pathway": "place: from the pathway", "not_stated": "place: not stated"}.get(pb[0], "") if pb and all(p == pb[0] for p in pb) else ""
+    # what the paper names and gives no step (OQ-20): a note under the legend, never nodes. A name already drawn is not repeated.
+    keys = {(n.et, n.ent) for n in m.nodes.values() if n.kind != "junction"}
+    keys |= {(t[0], t[1]) for n in m.nodes.values() if n.kind == "junction" for t in getattr(n, "trn_ents", [])}  # transporters (drawn as pills)
+    drawn = {norm_name(ent[k].get("name") or "") for k in keys if k in ent}
+    m.mnp = [x for x in ir.get("mentioned_not_placed") or [] if x.get("name") and norm_name(x["name"]) not in drawn]
 
 
 def finalize_comps(m):
@@ -885,6 +1047,7 @@ def row_height(nodes):
 class Region:
     def __init__(self, key, label, role, sub="", kind="band"):
         self.key, self.label, self.role, self.sub, self.kind = key, label, role, sub, kind
+        self.note = ""  # OQ-60: "place not stated in the paper (default)" etc., shown after the label of a cell-style box
         self.nodes = []
         self.x = self.y = self.w = self.h = 0
         self.nrows = 1
@@ -965,6 +1128,7 @@ def make_pills(m, ent_lookup):
 
 def layout(m, style, tiers=1, order="flow"):
     """Returns canvas dict with regions, boxes, size. Mutates node x,y."""
+    ring, style = style == "ring", "cell" if style == "ring" else style  # OQ-61: the ring is a panel laid out after the cell style's preparation
     place_transports(m, style)
     # attach transporter pill nodes
     ent = m._ent
@@ -980,9 +1144,13 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.attached = n
                 pn.et = et
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
+                pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
+                pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 m.nodes[pn.id] = pn
                 n.pillnodes.append(pn)
-                m.edges.append(Edge(pn, n, "cat"))
+                ce = Edge(pn, n, "cat")
+                ce.prov = pn.prov
+                m.edges.append(ce)
     assign_layers(m, style)
     # transporter pills share the layer of their junction
     for n in m.nodes.values():
@@ -991,6 +1159,8 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.layer = n.layer
     # reaction junction compartments / enzymes stay with their reaction compartment
     # collect region membership
+    if ring:
+        return layout_ring(m, order)
     if style == "spine":
         return layout_spine(m, tiers)
     if style == "bands":
@@ -1365,6 +1535,8 @@ def layout_bands(m, tiers=1, order="flow"):
         else:
             c = m.comps[ck]
             sub = c["group"] or ""  # caption: only the cell type this state itself has (never one borrowed for placement)
+            if c.get("note"):  # OQ-60: the place of this box is a default / the pathway's: the caption says so
+                sub = f"{sub} · {c['note']}" if sub else c["note"]
             regs[ck] = Region(ck, c["name"], c["role"], sub)
         regs[ck].nodes = ns
     # order bands
@@ -1596,6 +1768,7 @@ def layout_cell(m):
         else:
             c = m.comps[ck]
             regs[ck] = Region(ck, c["name"], c["role"], c["group"] or "")
+            regs[ck].note = c.get("note", "")
             regs[ck].names = [c["name"]]
             regs[ck].owng = {c["group"]} - {None}
         regs[ck].nodes = ns
@@ -1927,6 +2100,457 @@ def main_chain(m):
     return chain
 
 
+# --------------------------------------------------------------------------- closed loops (OQ-61)
+RING_MIN = 4       # a loop has at least this many steps (a transport is a step)
+RING_MAXLEN = 30   # longest loop looked for
+RING_BUDGET = 20000  # extension attempts per model; past it the search stops with the loops found so far (``m.loops_truncated`` says so)
+
+
+def find_loops(m):
+    """Closed loops of the main-molecule graph, longest first: [{"steps": [junction ...], "mols": [node ...]}]. A loop is a ring of at
+    least RING_MIN distinct steps in which each step's main product is the next step's main substrate and the last returns to the
+    first. ``mols[i]`` is that shared molecule between ``steps[i]`` and ``steps[i + 1]`` (the first of them in id order; a loop that
+    would need one molecule at two places is not a ring and is skipped). A side stub (cofactor copy) never links two steps, and a
+    step whose own product is its substrate (a cargo drawn the same on both sides) is no link, and neither is a step stated "<" (it runs product to substrate). Data only: reads the model's edges,
+    changes nothing but ``m.loops_truncated``. Past RING_BUDGET attempts the search stops and returns the loops found so far (maybe none, maybe
+    shorter than the longest; a graph that dense has no readable ring) and ``m.loops_truncated`` is True."""
+    ins, outs, users, J = defaultdict(dict), defaultdict(dict), defaultdict(set), {}
+    for n in m.nodes.values():
+        if n.kind == "junction":
+            J[n.id] = n
+    for e in m.edges:
+        if e.kind in ("sub", "xin") and not e.a.side and e.b.id in J:
+            ins[e.b.id][e.a.id] = e.a
+            users[e.a.id].add(e.b.id)
+        elif e.kind in ("prod", "xout") and not e.b.side and e.a.id in J:
+            outs[e.a.id][e.b.id] = e.b
+    # a step stated "<" runs product -> substrate: it carries no flow the loop needs, so it is no link ("<>" still is)
+    link = {j: (set(outs[j]) & set(ins[j])) or ({None} if getattr(J[j], "dir", ">") == "<" else set()) for j in J}
+    ok = sorted((j for j in J if not link[j]), key=str)
+    nxt = {j: sorted({k for p in outs[j] for k in users[p] if k != j and not link[k]}, key=str) for j in ok}
+    idx = {j: i for i, j in enumerate(ok)}
+    found, budget = [], [RING_BUDGET]
+
+    def close(path):
+        used, mols = set(), []
+        for a, b in zip(path, path[1:] + path[:1]):
+            pick = [p for p in sorted(set(outs[a]) & set(ins[b]), key=str) if p not in used]
+            if not pick:
+                return
+            used.add(pick[0])
+            mols.append(outs[a][pick[0]])
+        found.append({"steps": [J[j] for j in path], "mols": mols})
+
+    def walk(s, path, seen):
+        for k in nxt[path[-1]]:
+            budget[0] -= 1
+            if budget[0] < 0:
+                return
+            if k == s:
+                if len(path) >= RING_MIN:
+                    close(path)
+            elif idx[k] > idx[s] and k not in seen and len(path) < RING_MAXLEN:
+                walk(s, path + [k], seen | {k})
+
+    for s in ok:
+        walk(s, [s], {s})
+        if budget[0] < 0:
+            break
+    m.loops_truncated = budget[0] < 0
+    found.sort(key=lambda L: (-len(L["steps"]), [str(j.id) for j in L["steps"]]))
+    return found
+
+
+def _cell_group(m, ck):
+    """The cell a compartment is drawn in (layout_cell's grouping): its cell type, else the pathway's one named cell type, else "cell"."""
+    c = m.comps[ck]
+    if c["role"] in ("extra", "auto"):
+        return "__" + c["role"]
+    named = {d["group"] for d in m.comps.values() if d["group"]}
+    return c["group"] or (next(iter(named)) if len(named) == 1 else "cell")
+
+
+def _place_key(m, ck):
+    """The box the cell style draws a compartment in: spellings of one place (cytoplasm / cytosol / intracellular) are one box."""
+    c = m.comps[ck]
+    f = display_family(c["name"], c["role"])
+    return (f, eff_group(m, c)) if f[0] in ("syn", "lane") else ck
+
+
+def ring_plan(m, loop):
+    """Can this loop be drawn as a ring? -> (plan, "") or (None, why). The ring has one place, or two: an organelle and the cell interior
+    of the same cell, side by side, the two transports that cross between them on the border (the loop leaves the organelle by one and
+    comes back by the other). Anything else (a third place, a loop that crosses more than twice, an outer membrane, an unplaced
+    molecule) is left to the ordinary layouts. plan: ``seq`` the ring's drawings in flow order (step, molecule, step ...); ``R`` / ``L``
+    the two arcs (right: the cell interior or the first half, flow runs down; left: the organelle, flow runs up) with ``tr`` the transport
+    on the top border and the one on the bottom border (None when the ring has one place), ``places`` the boxes' keys."""
+    steps, mols = loop["steps"], loop["mols"]
+    k = len(steps)
+    if any(x.comp not in m.comps for x in mols):
+        return None, "a molecule of the loop has no compartment"
+    reg = [_place_key(m, x.comp) for x in mols]
+    role = {rk: m.comps[x.comp]["role"] for rk, x in zip(reg, mols)}
+    if len(set(reg)) == 1:
+        if role[reg[0]] in ("extra", "auto", "membrane"):
+            return None, "the loop lies in a place the cell style draws as a strip or a membrane"
+        seq = [x for pair in zip(steps, mols) for x in pair]
+        return dict(seq=seq, R=seq[:k], L=seq[k:], tr=None, places=[reg[0]], loop=loop), ""
+    if len(set(reg)) != 2:
+        return None, "the loop crosses three or more places"
+    org = [rk for rk in role if role[rk] == "organelle"]
+    cyt = [rk for rk in role if role[rk] in ("cytosol", "cell")]
+    if len(org) != 1 or len(cyt) != 1:
+        return None, "the two places are not one organelle and one cell interior"
+    O, C = org[0], cyt[0]
+    ca = next(x.comp for x in mols if _place_key(m, x.comp) == O)
+    cb = next(x.comp for x in mols if _place_key(m, x.comp) == C)
+    if _cell_group(m, ca) != _cell_group(m, cb):
+        return None, "the two places belong to two cells"
+    changes = [i for i in range(k) if reg[i - 1] != reg[i]]  # step i lies between mols[i - 1] and mols[i]
+    if len(changes) != 2 or any(steps[i].jkind != "transport" for i in changes):
+        return None, "the loop does not cross between the places exactly twice, by a transport each"
+    a = next(i for i in changes if reg[i - 1] == O)  # leaves the organelle: the top border, flow runs clockwise
+    b = next(i for i in changes if i != a)
+    S, M = steps[a:] + steps[:a], mols[a:] + mols[:a]
+    j = (b - a) % k  # S[0] is the top transport, S[j] the bottom one
+    R, L = [], []
+    for i in range(k):
+        (R if i < j else L).append(M[i])
+        if 0 < i + 1 < k and i + 1 != j:
+            (R if i < j else L).append(S[i + 1])
+    return dict(seq=[x for pair in zip(S, M) for x in pair], R=R, L=L, tr=(S[0], S[j]), places=[O, C], loop=loop), ""
+
+
+def ring_pick(m):
+    """The ring a model can be drawn as: (plan, "") for its longest eligible loop, else (None, why)."""
+    why = "no closed loop of four steps or more"
+    for L in find_loops(m):
+        plan, w = ring_plan(m, L)
+        if plan:
+            return plan, ""
+        why = w
+    return None, ("the loop search ran out of its budget (RING_BUDGET); " + why) if getattr(m, "loops_truncated", False) else why
+
+
+RING_GAP, RING_HOP, RING_VP = 60, 56, 96  # px: between two drawings of a row / from the border to the first one / between rows of an arc's side
+RING_SHAPES = ("wide", "tall")  # wide: an arc has a top row, a side and a bottom row; tall: an arc is one column of its drawings
+
+
+def _ring_split(n, shape):
+    """(drawings on the first row, on the side, on the last row) of an arc of n drawings."""
+    if shape == "tall" or n <= 2:
+        return 0, n, 0
+    s = 1 if n % 2 else 2
+    return (n - s) // 2, s, (n - s) // 2
+
+
+def ring_family(m, plan, nb):
+    """Ids of the drawings that belong to the ring's panel: every molecule and step placed in one of its boxes, a transport whose cargo
+    lies only in them, and the transporter pills of such a step."""
+    places, F = set(plan["places"]), set()
+    for n in m.nodes.values():
+        if n.kind != "junction":
+            if n.comp in m.comps and _place_key(m, n.comp) in places:
+                F.add(n.id)
+        elif n.jkind == "reaction":
+            if n.comp in m.comps and _place_key(m, n.comp) in places:
+                F.add(n.id)
+        else:
+            cargo = [z for z, e in nb[n.id] if e.kind in ("xin", "xout")]
+            if cargo and all(z.comp in m.comps and _place_key(m, z.comp) in places for z in cargo):
+                F.add(n.id)
+    for n in m.nodes.values():
+        if getattr(n, "attached", None) is not None and n.attached.id in F:
+            F.add(n.id)
+    return F
+
+
+RING_BIAS = 150  # px of preference for the upstream / downstream side of a step along the ring's flow (60 left the urea's step 2 with one crossing)
+_RING_CANDS = sorted(((1.3 * 16 * k + 22 * abs(t), k, t) for k in range(40) for t in range(-8, 9)), key=lambda c: (c[0], c[1], c[2]))
+
+
+def layout_ring(m, shape="wide"):
+    """OQ-61: a closed loop drawn as a ring. The ring is a panel: the cell box of the loop's cell, with the loop's one or two places as
+    boxes side by side and the loop's steps around a rounded rectangle, flow clockwise; the transports that cross between the two places
+    sit on the border between the boxes (top and bottom). What hangs off the loop (enzymes, side molecules, the other molecules of a step,
+    branch steps) is placed outward from its step; what has no link to the loop but lies in the same boxes goes in rows under it.
+    Everything else (other cells, other places) is laid out by the cell style below the panel. Needs ``place_transports`` / ``assign_layers``
+    to have run with the cell style. ValueError when the model has no ring it can draw."""
+    plan, why = ring_pick(m)
+    if plan is None:
+        raise ValueError("no ring: " + why)
+    nodes = list(m.nodes.values())
+    nb = defaultdict(list)
+    for e in m.edges:
+        if e.a is not e.b:
+            nb[e.a.id].append((e.b, e))
+            nb[e.b.id].append((e.a, e))
+    F = ring_family(m, plan, nb)
+    fam = [n for n in nodes if n.id in F]
+    for n in fam:  # a cofactor pair is drawn as one curved arrow only where the row layout gave the step slots; here each stub has its own line
+        n.pair = None if n.kind == "junction" else getattr(n, "pair", None)
+        n.pair_role = n.mate = None
+    two = plan["tr"] is not None
+    TA, TB = plan["tr"] if two else (None, None)
+    O = plan["places"][0] if two else None
+
+    def side_of(z):  # -1: the organelle's side of the border, +1: the cell interior's, 0: free
+        if not two or z.kind == "junction" and z.jkind == "transport" or z.comp not in m.comps:
+            return 0
+        return -1 if _place_key(m, z.comp) == O else 1
+
+    # ---- the ring: left arc flows up, right arc flows down, the border at x = 0, the top row at y = 0
+    vp = max(RING_VP, max(z.h for z in plan["seq"]) + 44)
+    need = 2 * vp
+    for arc in (plan["R"], plan["L"]):
+        f, s, l = _ring_split(len(arc), shape)
+        need = max(need, (s + 1) * vp if f or l else (s - 1) * vp)
+    H = need
+    g_top = (TA.w / 2 if two else 0) + (RING_HOP if two else RING_HOP / 2)
+    g_bot = (TB.w / 2 if two else 0) + (RING_HOP if two else RING_HOP / 2)
+    slot = {}  # id -> (x, y, outward ux, uy)
+
+    def arc_slots(arc, sigma, y_first, g_first, g_last):
+        f, s, l = _ring_split(len(arc), shape)
+        row_f, side, row_l = arc[:f], arc[f:f + s], arc[f + s:]
+        y_last = H - y_first
+        down = y_first < y_last
+        xs, x = [], g_first
+        for z in row_f:
+            xs.append(x + z.w / 2)
+            x += z.w + RING_GAP
+        ef = x - RING_GAP if row_f else 0
+        xl, x = [], g_last
+        for z in row_l[::-1]:
+            xl.append(x + z.w / 2)
+            x += z.w + RING_GAP
+        el = x - RING_GAP if row_l else 0
+        wmax = max((z.w for z in side), default=0)
+        xside = (max(ef, el) + RING_GAP + wmax / 2) if (row_f or row_l) else (max(g_first, g_last) + wmax / 2)
+        for z, x in zip(row_f, xs):
+            slot[z.id] = (sigma * x, y_first, 0, -1 if down else 1)
+        for z, x in zip(row_l[::-1], xl):
+            slot[z.id] = (sigma * x, y_last, 0, 1 if down else -1)
+        lo, hi = 0, H
+        if f or l:
+            ya = [lo + (i + 1) * (hi - lo) / (s + 1) for i in range(s)]
+        else:
+            ya = [lo + i * (hi - lo) / (s - 1) for i in range(s)] if s > 1 else [(lo + hi) / 2]
+        for z, y in zip(side, ya if down else ya[::-1]):
+            slot[z.id] = (sigma * xside, y, sigma, 0)
+
+    arc_slots(plan["R"], 1, 0, g_top, g_bot)
+    arc_slots(plan["L"], -1, H, g_bot, g_top)
+    if two:
+        slot[TA.id] = (0, 0, 0, -1)
+        slot[TB.id] = (0, H, 0, 1)
+    for z in plan["seq"] + ([TA, TB] if two else []):
+        z.x, z.y = slot[z.id][0], slot[z.id][1]
+    ring_ids = set(slot)
+    rects = [z.rect(0) for z in nodes if z.id in ring_ids]
+    # the inside of the ring is kept free
+    lefts = [z.x + z.w / 2 for z in plan["L"] if slot[z.id][2] == -1]
+    rights = [z.x - z.w / 2 for z in plan["R"] if slot[z.id][2] == 1]
+    xi0 = max(lefts) + 8 if lefts else -RING_HOP
+    xi1 = min(rights) - 8 if rights else RING_HOP
+    holes = [(xi0, 34, xi1, H - 34)] if xi0 < xi1 and H > 68 else []
+
+    # ---- what hangs off the ring, outward, nearest free spot (enzymes first, then side molecules, steps, molecules)
+    udir = {i: (slot[i][2], slot[i][3]) for i in slot}
+    rank = lambda z: 0 if z.kind in ("protein", "complex") else 1 if z.side else 2 if z.kind == "junction" else 3  # noqa: E731
+    gapz = {0: 30, 1: 22, 2: 56, 3: 56}
+    placed = set(ring_ids)
+
+    def box(z, x, y, pad=9):
+        return (x - z.w / 2 - pad, y - z.h / 2 - pad, x + z.w / 2 + pad, y + z.h / 2 + pad)
+
+    def free(z, x, y):
+        r = box(z, x, y)
+        if two:
+            sd = side_of(z)
+            if sd < 0 and x + z.w / 2 > -22 or sd > 0 and x - z.w / 2 < 22:
+                return False
+        return not any(r[0] < b[2] and b[0] < r[2] and r[1] < b[3] and b[1] < r[3] for b in rects + holes)
+
+    def spot(a, z, u, bias=0):  # bias -1: z feeds a, so it sits upstream along the flow; +1: a feeds z, downstream; 0: straight out
+        ext = lambda q: abs(u[0]) * q.w / 2 + abs(u[1]) * q.h / 2  # noqa: E731
+        d0 = ext(a) + gapz[rank(z)] + ext(z)
+        for _, kk, t in sorted(_RING_CANDS, key=lambda c: c[0] + (RING_BIAS if bias * c[2] < 0 else 0)):
+            d, tt = d0 + kk * 16, t * 22
+            x, y = a.x + u[0] * d - u[1] * tt, a.y + u[1] * d + u[0] * tt
+            if free(z, x, y):
+                return x, y
+        return None
+
+    queue = [z for z in plan["seq"]] + ([TA, TB] if two else [])
+    qi = 0
+    while qi < len(queue):
+        a = queue[qi]
+        qi += 1
+        bias = {}
+        for z, e in nb[a.id]:
+            bias.setdefault(z.id, 0 if e.kind in ("cat", "act", "inh", "assoc", "enz") else -1 if e.a is z else 1)
+        for z in sorted((z for z, e in nb[a.id] if z.id in F and z.id not in placed), key=lambda z: ((0, 2, 1, 1)[rank(z)], str(z.id))):
+            if z.id in placed:
+                continue
+            p = spot(a, z, udir[a.id], bias[z.id])
+            if p is None:
+                raise ValueError("no room next to " + str(a.label))
+            z.x, z.y = p
+            rects.append(z.rect(0))
+            placed.add(z.id)
+            udir[z.id] = udir[a.id]
+            queue.append(z)
+    # ---- what lies in the boxes but is joined to the loop by nothing in them: rows under the rest. An island that reaches over the border
+    # (a transport between the two places) is laid out one half per box; its transports (and their transporter pills) go on the border.
+    def on_border(q):
+        return two and (q.kind == "junction" and q.jkind == "transport" or getattr(q, "attached", None) is not None and q.attached.jkind == "transport")
+
+    def pack(cur):  # a small column layout of its own: the steps' columns left to right, one above another in a column -> (width, height)
+        cols = defaultdict(list)
+        for q in cur:
+            cols[q.layer].append(q)
+        x, hei = 0.0, 0.0
+        for ly in sorted(cols):
+            col = sorted(cols[ly], key=lambda q: (rank(q), str(q.id)))
+            cw, y = max(q.w for q in col), 0.0
+            for q in col:
+                q.x, q.y = x + cw / 2, y + q.h / 2
+                y += q.h + 30
+            hei, x = max(hei, y - 30), x + cw + RING_GAP
+        return x - RING_GAP, hei
+
+    islands, seen, edge = [], set(), []
+    for z in sorted((z for z in fam if z.id not in placed), key=lambda z: (z.layer, str(z.id))):
+        if z.id in seen:
+            continue
+        cur, todo = [], [z]
+        seen.add(z.id)
+        while todo:
+            q = todo.pop()
+            cur.append(q)
+            for r_, e in nb[q.id]:
+                if r_.id in F and r_.id not in placed and r_.id not in seen:
+                    seen.add(r_.id)
+                    todo.append(r_)
+        edge += [q for q in cur if on_border(q)]
+        for sd in ((-1, 1) if two else (1,)):
+            part = [q for q in cur if not on_border(q) and (not two or side_of(q) == sd or sd == 1 and side_of(q) == 0)]
+            if part:
+                wid, hei = pack(part)
+                islands.append((part, wid, hei, sd))
+    xmin = min([q.x - q.w / 2 for q in nodes if q.id in placed] or [0])
+    xmax = max([q.x + q.w / 2 for q in nodes if q.id in placed] or [0])
+    ytop = max([q.y + q.h / 2 for q in nodes if q.id in placed] or [H]) + 70
+    start = {-1: -30.0, 1: 30.0 if two else xmin}
+    cx, cy, ch = dict(start), {-1: ytop, 1: ytop}, {-1: 0.0, 1: 0.0}
+    for cur, wid, hei, sd in islands:
+        if sd < 0:  # the organelle's islands grow leftwards from the border
+            x0 = cx[sd] - wid
+            if x0 < xmin - 200 and cx[sd] != start[sd]:
+                cy[sd], ch[sd], cx[sd] = cy[sd] + ch[sd] + 50, 0.0, start[sd]
+                x0 = start[sd] - wid
+            cx[sd] = x0 - 50
+        else:
+            x0 = cx[sd]
+            if x0 + wid > xmax + 200 and x0 != start[sd]:
+                cy[sd], ch[sd], cx[sd] = cy[sd] + ch[sd] + 50, 0.0, start[sd]
+                x0 = start[sd]
+            cx[sd] = x0 + wid + 50
+        ch[sd] = max(ch[sd], hei)
+        for q in cur:
+            q.x, q.y = x0 + q.x, cy[sd] + q.y
+            placed.add(q.id)
+    mid_y = {}  # the transports of the islands, on the border, level with what they carry (one above another when that is the same level)
+    for z in (q for q in edge if q.kind == "junction"):
+        ys = [q.y for q, e in nb[z.id] if q.id in placed and q.kind != "junction"]
+        mid_y[z.id] = sum(ys) / len(ys) if ys else ytop
+    last = None
+    for z in sorted((q for q in edge if q.kind == "junction"), key=lambda q: (mid_y[q.id], str(q.id))):
+        z.x, z.y = 0.0, mid_y[z.id] if last is None else max(mid_y[z.id], last + 110)  # 110: the node, its pill above it and a gap
+        last = z.y
+        placed.add(z.id)
+        for q in fam:
+            if getattr(q, "attached", None) is z and q.id not in placed:
+                q.x, q.y = 0.0, z.y - z.h / 2 - q.h / 2 - 18
+                placed.add(q.id)
+    for z in edge:  # a pill whose transport is not in the family
+        if z.id not in placed:
+            z.x, z.y = 0.0, ytop
+            placed.add(z.id)
+    # ---- the boxes, then the panel in the canvas
+    for z in fam:
+        z.x, z.y = math.floor(z.x / CELL) * CELL + CELL / 2, math.floor(z.y / CELL) * CELL + CELL / 2
+    x0, x1 = min(z.x - z.w / 2 for z in fam), max(z.x + z.w / 2 for z in fam)
+    y0, y1 = min(z.y - z.h / 2 for z in fam), max(z.y + z.h / 2 for z in fam)
+    top, bot = y0 - 40, y1 + 24  # room for a box's name above its drawings
+    regs = []
+    for pk in plan["places"]:
+        cks = [ck for ck in m.comps if m.comps[ck]["role"] not in ("extra", "auto", "membrane") and _place_key(m, ck) == pk
+               and any(n.comp == ck and n.id in F for n in nodes)]
+        c = m.comps[cks[0]]
+        r = Region(pk, c["name"], c["role"], c["group"] or "")
+        r.names = list(dict.fromkeys(m.comps[ck]["name"] for ck in cks))
+        r.owng = {m.comps[ck]["group"] for ck in cks} - {None}
+        r.note = c.get("note", "")
+        if len(r.names) > 1:
+            r.label = r.names[0] + " = " + ", ".join(r.names[1:])
+        r.nodes = [n for n in fam if n.comp in m.comps and _place_key(m, n.comp) == pk and not (n.kind == "junction" and n.jkind == "transport")]
+        r.y, r.h = top, bot - top
+        regs.append(r)
+    plan_regs = list(regs)
+    xl, xr = x0 - 28, x1 + 28
+    if two:  # the organelle left of the border (x = 0), the cell interior right of it: its band is drawn 10 px in from its x
+        xl, xr = min(xl, -28.0), max(xr, 28.0)
+        regs[0].x, regs[0].w = xl, -xl
+        regs[1].x, regs[1].w = -10.0, xr + 20.0
+        regs = [regs[1], regs[0]]  # the cell interior first: the organelle is drawn over it
+    elif regs[0].role == "organelle":
+        regs[0].x, regs[0].w = xl, xr - xl
+    else:
+        regs[0].x, regs[0].w = xl - 10, xr - xl + 20
+    cell = dict(x=xl - 24, y=top - 46, w=xr - xl + 48, h=(bot + 20) - (top - 46))
+    named = {g for rr in regs for g in rr.owng}
+    cell["name"] = next(iter(named)) if len(named) == 1 else "cell"
+    dx, dy = 30 - cell["x"], 24 - cell["y"]
+    for z in fam:
+        z.x += dx
+        z.y += dy
+    for r in regs:
+        r.x += dx
+        r.y += dy
+    cell["x"] += dx
+    cell["y"] += dy
+    Wp, Hp = cell["x"] + cell["w"] + 30, cell["y"] + cell["h"]
+    # ---- everything else: the cell style, below
+    rest = [n for n in nodes if n.id not in F]
+    m.regions, m.cell_boxes = list(regs), [cell]
+    W, H_ = Wp, Hp + 10
+    if rest:
+        sh = Model()
+        sh.comps, sh.nodes = m.comps, {n.id: n for n in rest}
+        sh.edges = [e for e in m.edges if e.a.id not in F and e.b.id not in F]
+        sh._ent = getattr(m, "_ent", {})
+        lay = layout_cell(sh)
+        off = Hp + 20 - 24
+        for n in rest:
+            n.y += off
+        for r in sh.regions:
+            r.y += off
+        for cb in sh.cell_boxes:
+            cb["y"] += off
+        W = max(Wp, lay["W"])
+        for r in sh.regions:
+            if r.role in ("extra", "auto"):
+                r.x, r.w = 0, W
+        m.regions += sh.regions
+        m.cell_boxes += sh.cell_boxes
+        H_ = lay["H"] + off
+    m.ring = dict(steps=[z.label for z in plan["seq"] if z.kind == "junction"], places=[r.label for r in plan_regs],
+                  shape=shape, family=len(F), rest=len(rest))
+    return dict(W=max(W, 400), H=H_, kind="ring", tiers=1, order=shape)
+
+
 # --------------------------------------------------------------------------- obstacles and ports
 def text_boxes(m, lay, style, nodes):
     """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
@@ -1936,7 +2560,7 @@ def text_boxes(m, lay, style, nodes):
         if n.kind != "junction":
             continue
         py = n.y + n.h / 2 + 1
-        for bt in (n.merge_note, n.note):
+        for bt in (n.merge_note, n.note, getattr(n, "pbnote", "")):
             if bt:
                 out.append((n.x - n.w / 2, py, n.x - n.w / 2 + tw(bt, True) + 10, py + 14))
                 py += 15
@@ -1951,7 +2575,7 @@ def text_boxes(m, lay, style, nodes):
                 ty = y0 + h / 2 - (len(L.text) - 1) * 8 + 4
                 for i, (t, _) in enumerate(L.text):
                     out.append((18, ty + i * 16 - 12, 18 + tw(t, True) + 4, ty + i * 16 + 4))
-    elif style == "cell":
+    elif style in ("cell", "ring"):
         for r in getattr(m, "regions", []):
             if r.kind == "iface":
                 if not r.label:
@@ -1959,7 +2583,7 @@ def text_boxes(m, lay, style, nodes):
                 y = r.y + r.h / 2 - 5
                 out.append((r.x + 22, y - 10, r.x + 22 + tw(r.label, True) + 4, y + 3))
             else:
-                out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label, True) + 16, r.y + (36 if r.role == "membrane" else 26)))
+                out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label + (" · " + r.note if r.note else ""), True) + 16, r.y + (36 if r.role == "membrane" else 26)))
         for cb in m.cell_boxes:
             t = "cell \u00b7 " + cb["name"] if cb["name"] != "cell" else "cell"
             out.append((cb["x"] + 34, cb["y"] + 16, cb["x"] + 34 + tw(t, True) * 1.15 + 8, cb["y"] + 34))
@@ -2077,9 +2701,10 @@ def plan_ports(order):
     ports = {}
     for (_, side), lst in groups.items():
         k, n = len(lst), lst[0][2]
-        if k < 2 or (side in "LR" and n.kind in ("complex", "nucleic")):
+        pointed = n.kind in ("complex", "nucleic") or n.et == "protein_complex"  # a one-protein complex keeps the ports it had as a hexagon
+        if k < 2 or (side in "LR" and pointed):
             continue
-        lim = (n.h if side in "LR" else n.w - (26 if n.kind in ("complex", "nucleic") else 0)) / 2 - 3
+        lim = (n.h if side in "LR" else n.w - (26 if pointed else 0)) / 2 - 3
         for step in (20, 10):
             offs = [(i - (k - 1) / 2) * step if step == 20 or k % 2 else (i - k // 2) * step for i in range(k)]
             if max(abs(o) for o in offs) <= lim:
@@ -2115,6 +2740,54 @@ def badge_pos(e):
     return (mx, my - 13, tw(e.badge, True) + 10) if p0[1] == p1[1] else (mx + 22, my, tw(e.badge, True) + 10)
 
 
+def _hit(a, b):
+    ra, rb = a.rect(), b.rect()
+    return ra[0] < rb[2] and rb[0] < ra[2] and ra[1] < rb[3] and rb[1] < ra[3]
+
+
+def unoverlap(nodes):
+    """OQ-60: snapping the centres to the routing grid moves two neighbours by up to one cell each, which can push a side stub (its row is
+    only half a row high) a few px into the main drawing beside it. A stub group that overlaps one is moved by one grid cell, away from
+    it (a cell, else half a cell), when that leaves fewer overlaps; a drawing with no overlap is not touched."""
+    movable = list(nodes)  # every drawing counts (a step too); only stubs are moved
+    for _ in range(4):
+        pairs = [(a, b) for i, a in enumerate(movable) for b in movable[i + 1:] if _hit(a, b)]
+        if not pairs:
+            return
+        done = False
+        for a, b in pairs:
+            s, o = (a, b) if a.side and not b.side else (b, a) if b.side and not a.side else (None, None)
+            if s is None or not _hit(s, o):
+                continue
+            grp = list(s.slot) if getattr(s, "slot", None) else [s]
+            before = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
+            away = 1 if s.y >= o.y else -1
+            for dy in (away * CELL, -away * CELL, away * CELL / 2, -away * CELL / 2):  # a cell, else half a cell (two rows can be 30 px apart)
+                for g in grp:
+                    g.y += dy
+                after = sum(1 for i, x in enumerate(movable) for y in movable[i + 1:] if _hit(x, y))
+                if after < before:
+                    done = True
+                    break
+                for g in grp:
+                    g.y -= dy
+        if not done:
+            return
+
+
+def pill_at(e, dist=26):
+    """Where a small pill sits on a line: `dist` px along it from the molecule's end (a line shorter than 2 x dist: its middle)."""
+    pts = e.pts if e.kind in ("sub", "cat") else list(reversed(e.pts))  # sub / cat lines start at the molecule, a prod line ends at it
+    L = sum(math.dist(a, b) for a, b in zip(pts[:-1], pts[1:]))
+    d = min(dist, L / 2)
+    for a, b in zip(pts[:-1], pts[1:]):
+        s = math.dist(a, b)
+        if s >= d and s > 0:
+            return (a[0] + (b[0] - a[0]) * d / s, a[1] + (b[1] - a[1]) * d / s)
+        d -= s
+    return pts[-1]
+
+
 def draw_view(m, lay, vcls):
     """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
     W, H = lay["W"], lay["H"]
@@ -2135,6 +2808,7 @@ def draw_view(m, lay, vcls):
     for n in nodes:  # snap centres to the routing grid so edges meet nodes orthogonally
         n.x = math.floor(n.x / CELL) * CELL + CELL / 2
         n.y = math.floor(n.y / CELL) * CELL + CELL / 2
+    unoverlap(nodes)
     for n in nodes:
         if style == "spine" and n.kind == "junction" and n.jkind == "transport":
             n.cross = cross_caption(m, n)
@@ -2255,7 +2929,7 @@ def draw_view(m, lay, vcls):
                                + (f'<line class="lanesep" x1="{gut}" x2="{W:.1f}" y1="{L.y:.1f}" y2="{L.y:.1f}"/>' if k else "")
                                + labels(L, L.y, L.h) + "</g>")
         out.append(f'<line class="gutline" x1="{gut}" x2="{gut}" y1="0" y2="{lay.get("Hc", H):.0f}"/>')
-    elif style == "cell":
+    elif style in ("cell", "ring"):
         for r in [x for x in m.regions if x.role in ("extra", "auto")]:
             out.append(f'<g class="band {r.role}"><rect class="bg" x="0" y="{r.y:.1f}" width="{r.w:.1f}" height="{r.h:.1f}" rx="0"/></g>')
         for cb in m.cell_boxes:
@@ -2283,8 +2957,10 @@ def draw_view(m, lay, vcls):
             if r.kind == "iface":
                 continue
             lab = r.label
-            if r.role not in ("organelle", "membrane") and lab == "cell" and m.cell_boxes and all(cb["name"] == "cell" for cb in m.cell_boxes):
+            if r.role not in ("organelle", "membrane") and lab == "cell" and m.cell_boxes and all(cb["name"] == "cell" for cb in m.cell_boxes) and not r.note:
                 continue  # the cell outline already says "cell": no second, identical heading inside it
+            if r.note:
+                lab = f"{lab} · {r.note}"  # OQ-60: this box's place is a default / the pathway's
             out.append(f'<text class="rlabel {r.role}" x="{r.x + 16:.1f}" y="{r.y + (17 if r.role not in ("organelle", "membrane") else 21 if r.role == "organelle" else 31):.1f}">{escape(lab)}</text>')
             if r.sub and r.role in ("extra",):
                 pass
@@ -2298,15 +2974,19 @@ def draw_view(m, lay, vcls):
             if k == 0:
                 out.append(f'<text class="spinelbl" x="10" y="{sy - lay["rowh"] / 2 + 14:.1f}">main chain</text>')
         if lay.get("main_comp"):  # named once here instead of under every molecule
-            out.append(f'<text class="spinecomp" x="10" y="20">all in {escape(lay["main_comp"])} unless labelled</text>')
+            mn = m.comps[m.main_comp].get("note", "") if m.main_comp in m.comps else ""
+            out.append(f'<text class="spinecomp" x="10" y="20">all in {escape(lay["main_comp"])}{escape(" (" + mn + ")" if mn else "")} unless labelled</text>')
     # edges
     out.append('<g class="edges">')
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
-        cls = f"e {e.kind}" + (" wh" if e.withheld else "") + (" pair" if getattr(e, "pairleg", False) else "")
+        cls = (f"e {e.kind}" + (" wh" if e.withheld else "") + (" pair" if getattr(e, "pairleg", False) else "")
+               + (" dbadd" if e.dbadd else "") + (f" prov-{e.prov}" if e.prov else "") + (" alt" if getattr(e, "altg", False) else ""))
         mk = ""
-        if e.kind in ("prod", "xout"):
+        if e.kind == "prod" and e.nofwd:
+            mk = ""  # a step stated backward ("<") has its arrowhead at the substrate end only
+        elif e.kind in ("prod", "xout"):
             mk = ' marker-end="url(#arr)"'
         elif e.kind == "sub" and e.rev:
             mk = ' marker-start="url(#arrs)"'
@@ -2325,6 +3005,14 @@ def draw_view(m, lay, vcls):
         if e.kind in PROC_KINDS:
             jn, mol = (e.b, e.a) if e.b.kind == "junction" else (e.a, e.b)
             da = f' data-p="{escape(jn.label)}" data-ek="{e.kind}" data-e="{mol.et}:{mol.ent}"'
+            if e.coef:
+                da += f' data-coef="{_cf(e.coef)}"' + (f' data-coef-src="{e.coef_src}"' if e.coef_src else "")
+            if e.added or e.dbadd:
+                da += f' data-add="{escape((e.added or {}).get("source") or "db")}"'
+            if e.prov:
+                da += f' data-prov="{e.prov}"'
+            if getattr(e, "altg", False):
+                da += ' data-alt="1"'
         elif getattr(e, "onstep", False):  # OQ-13: a regulator stated on a step (rxn_N.mK); data-eb names the step it acts on
             da = f' data-ik="{escape(" ".join(e.keys))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="step:{escape(e.b.label)}"'
         else:
@@ -2334,6 +3022,13 @@ def draw_view(m, lay, vcls):
             bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
             mid = (bx, by_)
             out.append(f'<g class="badge"><rect x="{mid[0] - bw / 2:.1f}" y="{mid[1] - 8:.1f}" width="{bw:.1f}" height="16" rx="8"/><text x="{mid[0]:.1f}" y="{mid[1] + 3.5:.1f}" text-anchor="middle">{escape(e.badge)}</text></g>')
+        if e.cpill:  # OQ-60: a coefficient ("×2") or "or" (alternative enzymes), drawn on the line next to the molecule
+            ptxt, pcls = e.cpill
+            px_, py_ = pill_at(e)
+            pw_ = tw(ptxt, True) + 8
+            out.append(f'<g class="cpill {pcls}" data-pc="{pcls}" data-p="{escape(e.b.label if e.a.kind != "junction" else e.a.label)}" data-e="{(e.a if e.a.kind != "junction" else e.b).et}:{(e.a if e.a.kind != "junction" else e.b).ent}">'
+                       f'<rect x="{px_ - pw_ / 2:.1f}" y="{py_ - 7:.1f}" width="{pw_:.1f}" height="14" rx="7"/>'
+                       f'<text x="{px_:.1f}" y="{py_ + 3.5:.1f}" text-anchor="middle">{escape(ptxt)}</text></g>')
     out.append("</g>")
     out.append(hops_svg(m, lay))
     # nodes
@@ -2380,7 +3075,7 @@ def hops_svg(m, lay):
                 V.append((min(y0, y1), max(y0, y1), x0, e))
     def tips(e):  # where the arrowheads of a line are
         pts = e.pts
-        return ([pts[-1]] if e.kind in ARROW_END or e.kind == "cat" else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
+        return ([pts[-1]] if (e.kind in ARROW_END or e.kind == "cat") and not getattr(e, "nofwd", False) else []) + ([pts[0]] if e.kind == "sub" and e.rev else [])
 
     heads = [t for e in m.edges if e.pts for t in tips(e)]
     out = []
@@ -2435,7 +3130,7 @@ def node_svg(n, style, m=None):
     body_h = h - (14 if chip else 0)
     by = y - h / 2
     if n.kind == "junction":
-        cls = "jn " + n.jkind
+        cls = "jn " + n.jkind + (f" prov-{n.prov}" if n.prov else "")
         merged = getattr(n, "merged", None) or [n.proc]
         keys = " ".join(r["key"] for r in merged)
         tipt = getattr(n, "tip", "")
@@ -2446,8 +3141,25 @@ def node_svg(n, style, m=None):
             ents = getattr(m, "_ent", {})
             names = list(dict.fromkeys(ents[(e[0], e[1])]["name"] for e in n.trn_ents if (e[0], e[1]) in ents))
             tipt += f"  |  {len(merged)} identical transports in the data ({', '.join(n.mtags)}); transporters: " + (", ".join(names) or "none stated")
+        cinfo = getattr(n, "cinfo", None) or {}
+        if getattr(n, "nocomp", False):
+            tipt += "  |  not completed: " + (cinfo.get("reason") or "no database reaction found; the paper's participants are all that is drawn")
+        pbn = getattr(n, "pbnote", "")
         tip = f"<title>{escape(tipt)}</title>"
         da = f' data-p="{escape(n.label)}" data-k="{escape(keys)}"'
+        if n.jkind == "reaction":
+            if getattr(n, "dir", ">") != ">":  # absent = forward: a drawing of data that states nothing is byte for byte what it was
+                da += f' data-dir="{escape(n.dir)}"'
+            if getattr(n, "nocomp", False):
+                da += ' data-nc="1"'
+            if getattr(n, "mism", None):
+                da += f' data-mism="{len(n.mism)}"'
+        if pbn:  # a step, or a transport with an end, whose place is the pathway's or not stated
+            da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
+            tipt += "  |  place: " + ("not stated by the paper" if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
+            tip = f"<title>{escape(tipt)}</title>"
+        if n.prov:
+            da += f' data-prov="{n.prov}"'
         if n.jkind == "transport" and m is not None and n.comp in m.comps and m.comps[n.comp]["role"] == "membrane":
             da += f' data-mem="{escape(m.comps[n.comp]["name"])}"'  # the membrane it is drawn in (selfcheck: named for an end)
         if n.jkind == "transport":
@@ -2457,7 +3169,10 @@ def node_svg(n, style, m=None):
             s = f'<g class="{cls}"{da}>{tip}<rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10"/>'
         s += f'<text x="{x:.1f}" y="{y + 3.6:.1f}" text-anchor="middle">{escape(n.label)}</text>'
         py = y + h / 2 + 1
-        for bt, bc in ((n.merge_note, " merged"), (n.note, "")):
+        if getattr(n, "nocomp", False):  # OQ-60: honest gap: no database reaction completed this step
+            s += (f'<g class="nocomp"><circle cx="{x + w / 2:.1f}" cy="{y - h / 2:.1f}" r="5"/>'
+                  f'<path d="M{x + w / 2 - 3:.1f},{y - h / 2:.1f} L{x + w / 2 + 3:.1f},{y - h / 2:.1f}"/></g>')
+        for bt, bc in ((n.merge_note, " merged"), (n.note, ""), (pbn, " pbnote")):
             if bt:
                 s += f'<g class="badge{bc}"><rect x="{x - w / 2:.1f}" y="{py:.1f}" width="{tw(bt, True) + 10:.1f}" height="14" rx="7"/>' \
                      f'<text x="{x - w / 2 + 5:.1f}" y="{py + 10.5:.1f}">{escape(bt)}</text></g>'
@@ -2466,7 +3181,9 @@ def node_svg(n, style, m=None):
         if cross:
             s += f'<text class="xcap" x="{x:.1f}" y="{py + 9:.1f}" text-anchor="middle">{escape(cross)}</text>'
         return s + "</g>"
-    tip = f"<title>{escape(n.full)}{(' [' + n.cls + ']') if n.cls else ''}</title>"
+    pvt = {"inferred": "inferred: the paper does not state it", "default": "default: the paper does not state it",
+           "db": "from a database: the paper does not state it"}.get(n.prov, "") if n.prov else ""
+    tip = f"<title>{escape(n.full)}{(' [' + n.cls + ']') if n.cls else ''}{chr(10) + pvt if pvt else ''}</title>"
     cx0 = y - h / 2 + body_h / 2
     shape = ""
     if n.kind == "compound":
@@ -2489,11 +3206,20 @@ def node_svg(n, style, m=None):
         pts = f"{x0 + k:.1f},{y0:.1f} {x1:.1f},{y0:.1f} {x1 - k:.1f},{y1:.1f} {x0:.1f},{y1:.1f}"
         shape = f'<polygon points="{pts}"/>'
     cname = getattr(n, "stated", None) or (m.comps[n.comp]["name"] if (m is not None and n.comp in m.comps) else "")
-    s = f'<g class="{cl}" data-ent="{n.et}:{n.ent}" data-comp="{escape(cname)}" data-p="{n.pids}">{tip}{shape}'
+    # OQ-60: the marks (one family): a database-added molecule wears a rose outline and a "+", an actor the paper does not state a "?"
+    marks = [("+", "dbadd")] if n.dbadd else []
+    if n.prov:
+        marks.append(("?", "inf"))
+    mk = "".join(f" {c}" for _, c in marks) + (f" prov-{n.prov}" if n.prov else "")
+    da = (f' data-add="{escape(n.dbadd.get("source") or "db")}"' if n.dbadd else "") + (f' data-prov="{n.prov}"' if n.prov else "")
+    s = f'<g class="{cl}{mk}" data-ent="{n.et}:{n.ent}" data-comp="{escape(cname)}" data-p="{n.pids}"{da}>{tip}{shape}'
     lh = 12 if n.side else 14
     ly = cx0 - (len(n.lines) - 1) * lh / 2 + 4
     for i, l in enumerate(n.lines):
         s += f'<text x="{x:.1f}" y="{ly + i * lh:.1f}" text-anchor="middle">{escape(l)}</text>'
+    for k, (ch, c) in enumerate(marks):  # small discs on the top-right corner, after the shape and the text
+        s += (f'<g class="mark {c}"><circle cx="{x + w / 2 - 2 - 11 * k:.1f}" cy="{by + 1:.1f}" r="5"/>'
+              f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
     return s + "</g>"
@@ -2661,12 +3387,59 @@ def _sym(kind, x, y):
         return f'<g class="badge"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">same</text></g>'
     if kind == "xcap":
         return f'<text class="xcap" x="{x + 14}" y="{y + 3.5}" text-anchor="middle">a → b</text>'
+    if kind == "dbadd":
+        return (f'<g class="n compound dbadd"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
+                f'<g class="mark dbadd"><circle cx="{x + 24}" cy="{y - 6}" r="5"/><text x="{x + 24}" y="{y - 2.8}" text-anchor="middle">+</text></g>')
+    if kind == "inf":
+        return (f'<g class="n protein inf"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="3"/></g>'
+                f'<g class="mark inf"><circle cx="{x + 24}" cy="{y - 6}" r="5"/><text x="{x + 24}" y="{y - 2.8}" text-anchor="middle">?</text></g>')
+    if kind == "xinf":
+        return (f'<g class="jn transport prov-inferred"><rect x="{x}" y="{y - 8}" width="28" height="16" rx="8"/><rect class="inner" x="{x + 3}" y="{y - 5}" '
+                f'width="22" height="10" rx="5"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">T#</text></g>')
+    if kind == "nocomp":
+        return (f'<g class="jn reaction"><rect x="{x}" y="{y - 8}" width="28" height="16" rx="8"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">R#</text></g>'
+                f'<g class="nocomp"><circle cx="{x + 28}" cy="{y - 8}" r="5"/><path d="M{x + 25},{y - 8} L{x + 31},{y - 8}"/></g>')
+    if kind in ("rev", "back"):
+        return (f'<path class="e prod" d="M{x},{y} h{SYM_W - 4}" marker-start="url(#arrs)"' + (' marker-end="url(#arr)"' if kind == "rev" else "") + "/>")
+    if kind in ("coef", "alt"):
+        t = "2×" if kind == "coef" else "or"
+        return f'<g class="cpill {kind}"><rect x="{x + 3}" y="{y - 7}" width="26" height="14" rx="7"/><text x="{x + 16}" y="{y + 3.5}" text-anchor="middle">{t}</text></g>'
+    if kind == "pb":
+        return f'<g class="badge pbnote"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">place</text></g>'
     cls, mk, extra = {
         "flow": ("e prod", "arr", ""), "cat": ("e cat", "cat", ""), "act": ("e act", "act", ""), "inh": ("e inh", "inh", ""),
         "assoc": ("e assoc", "dot", ""), "dir": ("e assoc dir", "arrd", ""), "wh": ("e assoc wh", "", ""),
     }[kind]
     mm = f' marker-end="url(#{mk})"' + (' marker-start="url(#dot)"' if mk == "dot" else "") if mk else ""
     return f'<path class="{cls}" d="M{x},{y} h{SYM_W - 4}"{mm}/>'
+
+
+def mnp_lines(items, width, cap=3):
+    """OQ-60: the note under the legend for what the paper names and gives no step (`mentioned_not_placed`): (lines, full text), or None.
+    A transporter the paper implicates has its own wording. These are never drawn as nodes."""
+    groups = {"other": [], "transporter": []}
+    for x in items:
+        g = groups["transporter" if (x.get("role") or "") == "transporter" else "other"]
+        if x["name"] not in g:
+            g.append(x["name"])
+    paras = [p for p in (("named by the paper, not assigned to a step: " + ", ".join(groups["other"])) if groups["other"] else "",
+                         ("implicated transporters: " + ", ".join(groups["transporter"])) if groups["transporter"] else "") if p]
+    if not paras:
+        return None
+    lines = []
+    for p in paras:
+        cur = ""
+        for w in p.split(" "):
+            if cur and tw(cur + " " + w, True) > width:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w) if cur else w
+        lines.append(cur)
+    if len(lines) > cap:
+        lines = lines[:cap]
+        lines[-1] = lines[-1].rstrip(", ") + " … (the full list is in the hover text)"
+    return lines, "\n".join(paras)
 
 
 def legend_plan(m, lay):
@@ -2714,6 +3487,27 @@ def legend_plan(m, lay):
         items.append(("pair", "curved arrow = cofactor pair: in at its start, out at its end"))
     if lay["kind"] == "spine" and "transport" in jk:
         items.append(("xcap", "compartments a transport joins"))
+    # OQ-60: what the drawing says about where each part comes from; a line is in the legend only when the drawing uses it
+    mol = [n for n in m.nodes.values() if n.kind != "junction"]
+    if any(n.dbadd for n in mol) or any(e.dbadd for e in m.edges):
+        items.append(("dbadd", "added from Rhea, not stated in the paper"))
+    if any(n.prov for n in mol):
+        items.append(("inf", "actor the paper does not state (inferred, default or from a database)"))
+    if any(n.jkind == "transport" and n.prov for n in m.nodes.values() if n.kind == "junction"):
+        items.append(("xinf", "inferred: no transport stated in the paper"))
+    if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
+        items.append(("nocomp", "not completed: no database reaction found, only the paper's molecules"))
+    rev_ = [e for e in m.edges if e.kind == "sub" and e.rev]
+    if any(not any(p.nofwd for p in m.edges if p.kind == "prod" and p.a is e.b) for e in rev_):
+        items.append(("rev", "reversible step (stated by the paper)"))
+    if any(e.nofwd for e in m.edges if e.kind == "prod"):
+        items.append(("back", "backward step: the arrow points at the substrate"))
+    if any(e.cpill and e.cpill[1] == "coef" for e in m.edges):
+        items.append(("coef", "N× = number of molecules in the step"))
+    if any(e.cpill and e.cpill[1] == "alt" for e in m.edges):
+        items.append(("alt", "or = alternative enzymes, either one"))
+    if any(getattr(n, "pbnote", "") for n in m.nodes.values() if n.kind == "junction"):
+        items.append(("pb", "place: the paper does not say where the step happens"))
     rows, x, y, row_h = [], 16, 0, LEG_ROW
     pos = []
     for k, label in items:
@@ -2723,11 +3517,15 @@ def legend_plan(m, lay):
         pos.append((k, label, x, y))
         x += wd
     h = (y + row_h if items else 0) + 12
+    mnp = mnp_lines(getattr(m, "mnp", []), W - 32)
+    mnp_y = h - 12 + 6  # the note lines start under the legend rows
+    if mnp:
+        h += 16 * len(mnp[0]) + 6
     reg = getattr(m, "reg", None)
     if reg and reg["edges"]:
         h += 2 * 20 + 4
     lay["Hc"] = lay["H"]
-    lay["leg"] = dict(pos=pos, h=h)
+    lay["leg"] = dict(pos=pos, h=h, mnp=mnp, mnp_y=mnp_y)
     lay["H"] = lay["H"] + h
 
 
@@ -2740,6 +3538,12 @@ def legend_svg(m, lay):
         cy = y0 + 18 + y
         out.append(_sym(k, x, cy))
         out.append(f'<text x="{x + SYM_W + 6}" y="{cy + 4}">{escape(label)}</text>')
+    if leg.get("mnp"):  # OQ-60: named by the paper, not assigned to a step (never nodes); the hover text holds the whole list
+        lines, full = leg["mnp"]
+        out.append(f'<g class="mnp" data-n="{len(full.splitlines())}"><title>{escape(full)}</title>')
+        for i, t in enumerate(lines):
+            out.append(f'<text class="mnptext" x="16" y="{y0 + leg["mnp_y"] + 12 + 16 * i:.1f}">{escape(t)}</text>')
+        out.append("</g>")
     reg = getattr(m, "reg", None)
     if reg and reg["edges"]:
         n = reg["edges"]

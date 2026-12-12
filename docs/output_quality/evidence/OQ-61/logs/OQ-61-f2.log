@@ -1,0 +1,67 @@
+T2PW: C:\t\oq\OQ-61\src\t2pw\__init__.py
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 59%]
+........................................................................ [ 69%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+.................................s...................................... [ 98%]
+..........                                                               [100%]
+729 passed, 1 skipped in 80.93s (0:01:20)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-61-f2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/OQ-61-f2.pin.json -q --basetemp=C:/t/bt/OQ-61-f2 tests/test_oq_61_cycle_ring.py tests/test_oq_60_drawing_completeness.py tests/test_oq_00a_output_checks.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis37_sbml_repeated_rows.py tests/test_clean_model_sbml.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 409004 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 83.21 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  409072:python.exe, 403720:git.exe, 404552:python.exe, 406168:python.exe
+descendants terminated  : 4  403720, 404552, 406168, 409072
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-61-f2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-61-f2
+command                 : env PYTHONPATH=C:/t/oq/OQ-61/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-61-f2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-61-f2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-61/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-61 --pin-verdict C:/t/vis-runs/logs/oq/OQ-61-f2.pin.json -q --basetemp=C:/t/bt/OQ-61-f2 tests/test_oq_61_cycle_ring.py tests/test_oq_60_drawing_completeness.py tests/test_oq_00a_output_checks.py tests/test_oq_13_drawing.py tests/test_oq_40_rhea_anchoring.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis30_sbml_export.py tests/test_vis37_sbml_repeated_rows.py tests/test_clean_model_sbml.py
+cwd                     : C:\t\oq\OQ-61
+root PID / process group: 409408 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 84.17 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 9  409432:python.exe, 409448:python.exe, 408784:git.exe, 408624:git.exe, 409004:python.exe, 409072:python.exe, 403720:git.exe, 404552:python.exe, 406168:python.exe
+descendants terminated  : 9  403720, 404552, 406168, 408624, 408784, 409004, 409072, 409432, 409448
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-61-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-61-f2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

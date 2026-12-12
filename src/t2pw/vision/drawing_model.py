@@ -70,13 +70,71 @@ def _direction(v: Any) -> str:
 
 
 def _participants(v: Any) -> List[str]:
+    return [n for _, n in _slotted(v)]
+
+
+def _slotted(v: Any) -> List[Tuple[int, str]]:
+    """(position in the payload list, name) of every participant that has a name. The position is what ``completion`` calls a ``slot``."""
     out = []
-    for it in _list(v):
+    for i, it in enumerate(_list(v)):
         n = _c(it if isinstance(it, str) else next((it.get(k) for k in (
             "name", "compound", "protein", "protein_complex", "element", "entity") if isinstance(it, dict) and it.get(k)), ""))
         if n:
-            out.append(n)
+            out.append((i, n))
     return out
+
+
+# OQ-60. A label a reader must be able to tell from "the paper states it": the RULES provenance labels. A row with any other value
+# (the Stage-1 word "extracted", "paper", or nothing) is a stated one. Read from the actor row (an enzyme, a transporter) and a transport row.
+_MARKED = {"inferred": "inferred", "default": "default", "db": "db", "database": "db", "database_grounded": "db"}
+
+
+def _prov(it: Any) -> str:
+    return _MARKED.get(_c(it.get("provenance")).casefold(), "") if isinstance(it, dict) else ""
+
+
+def _number(v: Any) -> Optional[float]:
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if x > 0 and x == x and x != float("inf") else None
+
+
+def _coef(x: float) -> Any:
+    return int(x) if x == int(x) else x
+
+
+def _hover(row: dict, etype: str) -> Dict[str, Any]:
+    """What the hover text of an enzyme says besides its label: the EC numbers, the gene symbol and the database's own name when
+    they differ from the label, and for a complex of one protein, that protein (``single``)."""
+    if etype not in ("protein", "protein_complex"):
+        return {}
+    out: Dict[str, Any] = {}
+    ec = [_c(x) for x in (_list(row.get("ec_numbers")) or [row.get("ec_number")]) if _c(x)]
+    if ec:
+        out["ec"] = list(dict.fromkeys(ec))
+    name = _c(row.get("name"))
+    gene = _c(row.get("gene_name"))
+    if gene and gene.casefold() != name.casefold():
+        out["gene"] = gene
+    enr = row.get("enrichment") if isinstance(row.get("enrichment"), dict) else {}
+    uni = (enr.get("protein") or {}).get("uniprot") if isinstance(enr.get("protein"), dict) else None
+    dbn = _c(uni.get("recommended_name")) if isinstance(uni, dict) else ""
+    if dbn and dbn.casefold() != name.casefold():
+        out["db_name"] = dbn
+    comps = _list(row.get("components")) if etype == "protein_complex" else []
+    if len(comps) == 1 and isinstance(comps[0], dict) and _number(comps[0].get("stoichiometry", 1)) in (None, 1):
+        out["single"] = _c(comps[0].get("name")) or True
+    return out
+
+
+def _mismatch(r: dict, report: dict, ridx: int, flag: dict, name: str, ref: dict) -> None:
+    """OQ-41: an enzyme whose EC does not fit the step's database record (flag ``enzyme_mismatch``: ``enzyme``, ``enzyme_ec``, ``anchor_ec``)
+    is not a catalyst of the step. It is not drawn as one; the step says so in its hover text, and the report names it. ``ref`` is the
+    enzyme's entity reference when its name resolves to a protein, else empty."""
+    r.setdefault("enzyme_mismatch", []).append(dict(ref, name=name, ec=_c(flag.get("enzyme_ec")),anchor_ec=_c(flag.get("anchor_ec"))))
+    report["enzymes_not_drawn"].append({"reaction": r["name"], "reaction_payload_index": ridx, "name": name, "reason": "enzyme_mismatch"})
 
 
 def _actor(it: Any) -> Tuple[str, str, str]:
@@ -93,13 +151,59 @@ def _actor(it: Any) -> Tuple[str, str, str]:
     return "", "", role
 
 
+def _participant_notes(raw: dict, kept: dict, resolve: Any, report: dict, rname: str, ridx: int) -> Dict[Tuple[str, int], Dict[str, Any]]:
+    """OQ-60. {(side, slot): {coef, coef_src, added}} for the participants of one reaction row, by position in ``inputs`` / ``outputs``.
+
+    * ``completion.participants`` (OQ-40): the coefficient the database record has, and ``added`` (accession, ChEBI id) for a molecule the paper
+      did not state. A participant is joined through its slot, and only while ``current_name`` still finds that molecule at the slot (a stage
+      that reordered the list leaves it out, never another molecule's number). A class placeholder is never a participant.
+    * ``stated_stoichiometry`` (OQ-30): name -> number the paper stated; it wins over the record's coefficient. A name that is no participant
+      of the step is listed in ``report["stoichiometry_not_drawn"]``.
+    A coefficient of 1 is not a note."""
+    notes: Dict[Tuple[str, int], Dict[str, Any]] = {}
+    comp = raw.get("completion") if isinstance(raw.get("completion"), dict) else None
+    if comp and comp.get("source") in ("rhea", "rhea_generic"):
+        from t2pw.service.final_payload_reactions import current_name
+        for p in _list(comp.get("participants")):
+            if not isinstance(p, dict) or p.get("side") not in ("input", "output") or not isinstance(p.get("slot"), int) or p.get("placeholder"):
+                continue
+            if current_name(kept, raw, p) is None:
+                continue
+            d: Dict[str, Any] = {}
+            c = _number(p.get("coefficient"))
+            if c is not None and c != 1:
+                d["coef"], d["coef_src"] = _coef(c), "rhea"
+            if p.get("added"):
+                d["added"] = {"source": "rhea", "accession": _c(comp.get("rhea_id")), "chebi_id": _c(p.get("chebi_id")), "name": _c(p.get("name"))}
+            if d:
+                notes[(p["side"], p["slot"])] = d
+    ss = raw.get("stated_stoichiometry")
+    if isinstance(ss, dict) and ss:
+        slots = [(side, slot, resolve(n, "reaction_member", make=False)) for side, f in (("input", "inputs"), ("output", "outputs"))
+                 for slot, n in _slotted(raw.get(f))]
+        for name, v in ss.items():
+            e, c = resolve(name, "reaction_member", make=False), _number(v)
+            hit = [(s, i) for s, i, x in slots if e is not None and x is e]
+            if c is None or not hit:
+                report["stoichiometry_not_drawn"].append({"reaction": rname, "reaction_payload_index": ridx, "name": _c(name), "value": v,
+                                                          "reason": "not a number above zero" if c is None else "no participant of the step has this name"})
+                continue
+            for s, i in hit:
+                d = {k: x for k, x in notes.get((s, i), {}).items() if k not in ("coef", "coef_src")}
+                if c != 1:
+                    d["coef"], d["coef_src"] = _coef(c), "paper"
+                notes[(s, i)] = d
+    return notes
+
+
 def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """The drawing model of one payload, and the report of what had to be decided on the way. ``kept`` is not mutated."""
     entities = kept.get("entities") if isinstance(kept.get("entities"), dict) else {}
     processes = kept.get("processes") if isinstance(kept.get("processes"), dict) else {}
     report: Dict[str, Any] = {"merged_named_rows": [], "unresolved_names": [], "states_defaulted": [], "withheld_transports": [],
                               "withheld_transporters": [], "modifiers_not_drawn": [], "interactions_skipped": [],
-                              "actors_not_proteins": [], "merged_by_id": [], "merged_by_synonym": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
+                              "actors_not_proteins": [], "merged_by_id": [], "merged_by_synonym": [], "enzymes_not_drawn": [],
+                              "stoichiometry_not_drawn": []}  # an enzyme / transporter name that resolved to a compound: not drawn as one
     dm: Dict[str, Any] = {"pathway": {"name": pathway_name}, "entities": {b: [] for b, _, _ in KINDS}, "cell_types": [],
                           "subcellular_locations": [], "biological_states": [],
                           "processes": {"reactions": [], "transports": [], "interactions": []}, "drawing_source": "payload"}
@@ -135,6 +239,11 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             for k in ("mapped_ids", "chebi_id", "kegg_id", "no_database_id"):  # no_database_id (OQ-20): the output model says this protein has none
                 if row.get(k):
                     rec[k] = row[k]
+            info = _hover(row, etype)
+            if info:
+                rec["info"] = info
+            if info.get("single"):
+                rec["single_protein"] = True  # a complex of exactly one protein is drawn as that protein (OQ-60)
             rec["_syn"] = {_norm(s) for s in _list(row.get("synonyms"))} - {""}  # the row's OWN synonym list (not raw_name or short_name)
             seen[n] = rec
             dm["entities"][bucket].append(rec)
@@ -275,6 +384,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             lk = comp["subcellular_locations"][L.fold(name)]["key"]
         st = {"key": "bs_%d" % (i + 1), "name": name, "subcellular_location_key": lk,
               "cell_type_key": component("cell_types", pl.group if pl else "", "ct"), "place": pl.name if pl else ""}
+        if raw.get("subcellular_location_is_default") is True:  # OQ-12: the place is a default, not stated by the paper (carried, not worked out)
+            st["place_is_default"] = True
         dm["biological_states"].append(st)
         earlier = state_by_name.get(_norm(name))
         if not (earlier and all(earlier[c] == st[c] for c in ("subcellular_location_key", "cell_type_key"))):
@@ -315,8 +426,25 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
              "name": _c(raw.get("name")) or "Reaction %d" % (len(dm["processes"]["reactions"]) + 1),
              "direction": _direction(raw.get("direction")), "biological_state_key": state(raw.get("biological_state")),
              "left": [], "right": [], "enzymes": [], "regulators": [], "spontaneous": False}
+        # OQ-60. Reversible is drawn when the paper stated it: ``reversible: true`` (OQ-30), or a direction the payload itself says is
+        # both ways. ``reversible: false`` is a statement too and wins over a "both" direction. Never taken from a database record.
+        if raw.get("reversible") is True:
+            r["direction"] = "<>"
+        elif raw.get("reversible") is False and r["direction"] == "<>":
+            r["direction"] = ">"
+        notes = _participant_notes(raw, kept, resolve, report, r["name"], ridx)
         for side, f in (("left", "inputs"), ("right", "outputs")):
-            r[side] = [ref(e) for e in (resolve(n, "reaction_member") for n in _participants(raw.get(f))) if e]
+            r[side] = []
+            for slot, n in _slotted(raw.get(f)):
+                e = resolve(n, "reaction_member")
+                if e:
+                    r[side].append(dict(ref(e), **notes.get(("input" if side == "left" else "output", slot), {})))
+        comp = raw.get("completion") if isinstance(raw.get("completion"), dict) else None
+        if comp and comp.get("source") in ("rhea", "rhea_generic", "none"):  # OQ-40: what the database did for this step
+            r["completion"] = {k: comp[k] for k in ("source", "rhea_id", "ec", "enzyme", "reason") if comp.get(k)}
+        mismatched = {_norm(f.get("enzyme")): f for f in _list(raw.get("flags")) if isinstance(f, dict)
+                      and _c(f.get("flag") or f.get("type") or f.get("kind")) == "enzyme_mismatch" and _norm(f.get("enzyme"))}
+        done_mm: set = set()
         # OQ-13: a modifier that is not a catalyst is a regulator of the step (the renderer draws an activator / inhibitor as a
         # regulation link onto it, any other role as a labelled modifier). A modifier with no role is a plain "modifier".
         # One that names nothing in the entity list is listed in report["modifiers_not_drawn"], never invented.
@@ -335,10 +463,25 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
                 continue
             e = resolve(name, "enzyme", hint) if name else None
             if e and e["entity_type"] in ("protein", "protein_complex"):
-                if ref(e) not in r["enzymes"]:
-                    r["enzymes"].append(ref(e))
+                mm = mismatched.get(_norm(e["name"])) or mismatched.get(_norm(name))
+                if mm:
+                    done_mm.add(id(mm))
+                    # OQ-41: an enzyme whose EC does not fit the step's database record is not a catalyst of it. It is not drawn as one; the
+                    # step says so in its hover text, and the report names it.
+                    _mismatch(r, report, ridx, mm, e["name"], ref(e))
+                elif not any((x["entity_type"], x["entity_key"]) == (e["entity_type"], e["key"]) for x in r["enzymes"]):
+                    x = ref(e)
+                    if _prov(actor):  # OQ-20: an actor put back, or one the extraction only inferred, keeps its label
+                        x["provenance"] = _prov(actor)
+                    if isinstance(actor, dict) and actor.get("alternative_group") not in (None, ""):  # OQ-41: enzymes of one group are either / or
+                        x["alternative_group"] = str(actor["alternative_group"])
+                    r["enzymes"].append(x)
             elif e:
                 report["actors_not_proteins"].append({"role": "enzyme", "name": e["name"], "entity_type": e["entity_type"], "reaction_payload_index": ridx})
+        for mm in mismatched.values():  # OQ-41 moves such an enzyme out of the step's enzyme list: only its flag is left, and it is still noted
+            if id(mm) not in done_mm:
+                e = resolve(_c(mm.get("enzyme")), "enzyme", make=False)
+                _mismatch(r, report, ridx, mm, _c(mm.get("enzyme")), ref(e) if e and e["entity_type"] in ("protein", "protein_complex") else {})
         dm["processes"]["reactions"].append(r)
 
     for tidx, raw in enumerate(_list(processes.get("transports"))):
@@ -347,7 +490,12 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         t = {"key": "tr_%d" % (len(dm["processes"]["transports"]) + 1), "type": "transport", "payload_index": tidx,
              "name": _c(raw.get("name")) or "Transport %d" % (len(dm["processes"]["transports"]) + 1),
              "transport_elements": [], "transporters": []}
-        items = _list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
+        if _prov(raw):  # OQ-42: a transport the pipeline inferred (nothing stated in the paper); ``basis`` is its stated reason
+            t["provenance"] = _prov(raw)
+            inf = raw.get("inferred_transport") if isinstance(raw.get("inferred_transport"), dict) else {}  # OQ-42: the stage's own record
+            if _c(inf.get("basis")):
+                t["basis"] = _c(inf.get("basis"))
+        items =_list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
                                                           if _c(raw.get("cargo") or raw.get("cargo_complex")) else [])
         failed = []
         for it in items:
@@ -377,7 +525,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
             elif e and e["entity_type"] not in ("protein", "protein_complex"):
                 report["actors_not_proteins"].append({"role": "transporter", "name": e["name"], "entity_type": e["entity_type"], "transport_payload_index": tidx})
             elif e and not any((x["entity_key"], x["biological_state_key"]) == (e["key"], bs) for x in t["transporters"]):
-                t["transporters"].append(dict(ref(e), biological_state_key=bs))
+                t["transporters"].append(dict(ref(e), biological_state_key=bs, **({"provenance": _prov(actor)} if _prov(actor) else {})))
         dm["processes"]["transports"].append(t)
 
     for iidx, raw in enumerate(_list(processes.get("interactions"))):
@@ -398,6 +546,16 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         rec.pop("_diff", None)
         rec.pop("_prim", None)
         rec.pop("_syn", None)
+    # OQ-20: what the paper names but assigns to no step. Listed under the legend, never a node (the renderer drops a name it does draw).
+    seen_mnp: set = set()
+    mnp = []
+    for it in _list(kept.get("mentioned_not_placed")):
+        nm = _c(it.get("name")) if isinstance(it, dict) else ""
+        if nm and _norm(nm) not in seen_mnp:
+            seen_mnp.add(_norm(nm))
+            mnp.append({"name": nm, "role": _c(it.get("role")).lower(), "entity_type": _c(it.get("entity_type"))})
+    if mnp:
+        dm["mentioned_not_placed"] = mnp
     dm["folded_rows"] = report["merged_named_rows"]
     dm["location_merges"] = report["location_merges"] = reg.merges()
     return dm, report
