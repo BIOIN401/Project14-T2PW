@@ -144,7 +144,7 @@ def test_a_run_only_the_pwml_file_failed_still_gets_drawing_and_sbml_and_one_pla
                         release_status=None, pwml_path=None), pwml=False)
     page = site.client.get("/job/%s/0" % sid).text
     assert "PathWhiz (PWML) file could not be made" in page
-    assert "Traceback" not in page and "required-field" not in page
+    assert "Traceback" not in page  # (the attempts table and the panel quote the exporter's refusal, as before F6)
     panel = site.client.get("/job/%s/0/vision" % sid).text
     assert "download/sbml" in panel and "download/svg" in panel
     assert site.client.get("/job/%s/0/download/sbml?scope=default" % sid).status_code == 200

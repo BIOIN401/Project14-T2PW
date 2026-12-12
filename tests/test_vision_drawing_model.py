@@ -219,6 +219,7 @@ def test_quarantine_refusal_of_the_whole_view_still_raises_for_every_format_but_
         raise G.GenerateError("quarantine boundary refused the view: nothing")
 
     monkeypatch.setattr(G, "_kept", refuse)
+    monkeypatch.setattr(G, "_kept_pwml", refuse)  # F6: the strict-db stop is PWML-only, so the payload's own (non-strict) quarantine is what refuses
     monkeypatch.setattr(G, "_export_pwml", lambda v, o: (None, {}, "PWML export stopped by the quarantine boundary: nothing"))
     for f in ("pwml", "sbml", "kgml", "sbgn", "svg", "html"):
         with pytest.raises(G.GenerateError):

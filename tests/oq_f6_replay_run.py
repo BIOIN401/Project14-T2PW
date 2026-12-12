@@ -35,14 +35,11 @@ CRASH_TEXT = "boom at C:/secret_server_dir/pipeline/stage1.py line 12"
 
 
 def split3(text: str) -> List[str]:
-    """The paper as three parts that the app's own joiner (``"\\n\\n"`` between stripped parts) puts back together
-    exactly: cut at the blank lines nearest to a third and two thirds."""
+    """The paper as three parts, cut at the spaces nearest to a third and two thirds. The app joins parts with a blank line, so the
+    text the pipeline reads differs from the paper in whitespace only; the child puts the exact recorded text back (``mix`` mode)
+    after checking that the words are the same, so the recorded answers still apply."""
     text = text.strip()
-    breaks = [i for i in range(1, len(text) - 2) if text.startswith("\n\n", i)
-              and not text[i - 1].isspace() and not text[i + 2].isspace()]  # exactly a blank line, text on both sides
-    assert len(breaks) >= 2, "the recorded paper has no blank lines to split at"
-    cuts = [min(breaks, key=lambda b: abs(b - len(text) * k // 3)) for k in (1, 2)]
-    assert cuts[0] < cuts[1]
+    cuts = [text.index(" ", len(text) * k // 3) for k in (1, 2)]
     return [text[:cuts[0]].strip(), text[cuts[0]:cuts[1]].strip(), text[cuts[1]:].strip()]
 
 
@@ -100,6 +97,17 @@ def run(request):
         raise RuntimeError(CRASH_TEXT)
     elif mode == "fail_exit":
         os._exit(3)
+
+    if mode == "mix":
+        from t2pw.service import extraction
+        real_assemble = extraction.assemble_inputs
+
+        def assemble(*args, **kw):
+            got = real_assemble(*args, **kw)
+            assert got.failure is None and " ".join(got.text.split()) == " ".join(case["full_text"].split()), \
+                "the three inputs did not add up to the recorded paper"
+            return type(got)(text=case["full_text"])
+        mp.setattr(extraction, "assemble_inputs", assemble)
 
     try:
         result = run_pathway(request)
