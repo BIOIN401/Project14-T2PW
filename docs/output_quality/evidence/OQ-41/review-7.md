@@ -63,3 +63,24 @@ Merge 0c4e0cf0: identical to git's automatic merge. One source file was changed 
 
 Not checked: the focused runs oq41r9-f1 and oq41r10-f1 were still waiting for the lock, so I have read no pytest result for this round; a green oq41r10-f1 is needed before the merge. Also not: SMOKE, golden, vision and web suites, the kit,
   a rendered picture, live runs. OQ-50, OQ-12b and F2 have their own reviews; I read only where they meet this stage.
+
+---
+
+# Delta on OQ-41b (18a9f415, branch oq/OQ-41b-enzyme-words), 2026-12-12
+
+VERDICT: APPROVE. No wrong or lost biology, no false statement in an output, no crash. Two should-fix, both only leave a flagged duplicate. Scripts and output: C:/t/vis-runs/scratch/oq/OQ-41/rv41b/.
+
+Claim checked: "other dehydrogenases", "another esterase", "a different aldo-keto reductase", "other isoenzymes" and five more of my sentences keep the row apart.
+Saved payloads, 1,185: the same 16 folds in 8 payloads, lists identical to round 11 with anchoring off, on, and with `resolve_states` first. Nothing lost, second run changes nothing, switch off changes nothing.
+Real text, old against new expressions: no quote or sentence that was caught before is missed now. 6 of 1,289 different saved quotes and 65 of 39,365 paper sentences are caught in addition. Many are right ("other hydroxysteroid dehydrogenase
+  enzymes", "other cyp isoforms"), many say nothing about a second enzyme ("second step of the pathway", "other genes of the pathway"). None of them touches a fold today.
+The flag text appears in neither the drawing nor the SBML, and the two agree on the number of steps.
+
+  [should-fix] 1. The texts are joined with a space and the gap may now be three words, so a hit can run from the end of one text into the start of the next. "This oxidative route yields M4 and other metabolites", quoted by both rows, reads as
+    "other metabolites this oxidative route" and stays apart; round 11 folded it. It is close to the irinotecan sentence this rule was made for. Join with " | " (both expressions).
+  [should-fix] 2. "further" as an adverb: "irinotecan is further converted by CYP3A4 monooxygenase to M4" stays apart, round 11 folded it. Real wording, saved quote of PMC12421875: "isochorismate, which is further converted by six enzymes".
+    Take "further" only after "a" or "more", or not before a word in -ed.
+  [note] 3. "lyase" is not matched (two letters before -ase), nor are DNase and RNase. Lyase is a real class and stands 35 times in the saved papers; "another lyase" still folds. Add lyase to the list. Round 11 missed it too.
+
+Tests: no pytest result for 18a9f415 yet (oq41b-f1 still waits). oq41r10-f1 is green, 302 passed, but finished before this commit. A green oq41b-f1 is needed before the merge.
+Not checked: SMOKE, golden, vision and web suites, the kit, a rendered picture, live runs.
