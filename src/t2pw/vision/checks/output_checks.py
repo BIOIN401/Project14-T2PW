@@ -599,7 +599,10 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 continue
             refs = link_mods.get(s["id"], [])
             enz_ok = {_ref(x) for x in dm_enz.get(i, ()) if x.get("provenance") != "inferred"}  # the drawing model holds the label
-            want = {(a, e_, pk) for a, b, e_, pk in dlinks if b in d_cat and b in enz_ok} if st["kind"] == "reaction" else set()
+            want: Dict[tuple, set] = defaultdict(set)  # (source, effect, place) -> the target catalysts it is drawn onto in this step
+            for a, b, e_, pk in (dlinks if st["kind"] == "reaction" else ()):
+                if b in d_cat and b in enz_ok:
+                    want[(a, e_, pk)].add(b)
             got = set()
             for ref in refs:
                 sx = sf["species"].get(ref["species"])
@@ -620,9 +623,12 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 else:
                     out.append(_f(C, "error", label, "regulator %r is written in the SBML (%s) as %s in %r from the link %s, but the drawing has no such link of that effect "
                                   "from that place onto a catalyst of this step" % (sx["name"], s["id"], e_, sx["comp"], " / ".join("%s -> %s (%s)" % (r["source"], r["target"], r["kind"]) for r in rows) or "?")))
-            for a, e_, pk in sorted(want - got):
-                if any(r["why"] for r in link_rows.values() if _species_entity(r["source"], "", drawn) == a and eff(r["kind"], r["sign"], r["relationship"]) == e_):
-                    continue  # the link's own annotation says why it is not written as a modifier
+            for (a, e_, pk), targets in sorted(want.items()):
+                if (a, e_, pk) in got:
+                    continue
+                if all(any(r["why"] and _species_entity(r["source"], "", drawn) == a and _species_entity(r["target"], "", drawn) == b and eff(r["kind"], r["sign"], r["relationship"]) == e_
+                           for r in link_rows.values()) for b in targets):
+                    continue  # the annotation of each such link says why it is not written as a modifier
                 nm = (drawn.get(a) or {}).get("name", a)
                 out.append(_f(C, "error", label, "regulation link %r (%s) is drawn onto a catalyst of this step in %r; the SBML (%s) has no such modifier" % (nm, e_, pk, s["id"])))
         sbml_parts["regulator"] -= link_keys - ord_keys  # a molecule that is also a stated step regulator keeps that reference
