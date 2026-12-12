@@ -34,6 +34,7 @@ from t2pw.pipeline.preprocessor import (
     preprocess_was_recovered,
 )
 from t2pw.service.reporter import Reporter
+from t2pw.service import final_payload as _fpl
 
 logger = logging.getLogger(__name__)
 
@@ -1067,6 +1068,7 @@ def run_stage_two(
     state["final_payload"] = final_payload
     state["final_payload_snapshot"] = final_payload
     state["pipeline_source_text"] = text
+    _fpl.record_run_text(state, text)  # OQ-12b: the final payload gets the run text on every path
     state["reaction_preservation_after_stage2"] = stage2_preservation_report
     state.pop("post_pipeline_artifacts", None)
 
