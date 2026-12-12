@@ -1,0 +1,41 @@
+[
+ {
+  "mutant": "rv2_via_list_not_rewritten",
+  "status": "KILLED",
+  "expected_test": "test_a_via_list",
+  "expected_test_failed": true,
+  "failed": [
+   "tests/test_oq_41_consolidation.py::test_a_via_list_of_an_evidence_check_follows_the_renames_too"
+  ],
+  "summary": "1 failed, 126 passed",
+  "surviving_procs": []
+ },
+ {
+  "mutant": "rv2_transport_name_ignores_states",
+  "status": "KILLED",
+  "expected_test": "test_item7",
+  "expected_test_failed": true,
+  "failed": [
+   "tests/test_oq_41_consolidation.py::test_item7_transports_with_the_same_cargo_and_places_are_one_with_the_union_of_transporters"
+  ],
+  "summary": "1 failed, 126 passed",
+  "surviving_procs": []
+ },
+ {
+  "mutant": "rv2_anchoring_rounds_not_reported",
+  "status": "KILLED",
+  "expected_test": "test_the_anchoring_that_runs_again",
+  "expected_test_failed": true,
+  "failed": [
+   "tests/test_oq_41_consolidation.py::test_the_anchoring_that_runs_again_after_a_change_is_in_the_report"
+  ],
+  "summary": "1 failed, 126 passed",
+  "surviving_procs": []
+ },
+ {
+  "mutant": "head (unmutated)",
+  "failed": [],
+  "summary": "127 passed",
+  "surviving_procs": []
+ }
+]

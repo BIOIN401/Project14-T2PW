@@ -1,0 +1,54 @@
+        (r,) = p["processes"]["reactions"]
+        cyp76 = next(a for a in r["enzymes"] if a["entity"] == "CYP76")
+        cpr = next(a for a in r["enzymes"] if a["entity"] == "CPR")
+>       assert cyp76["alternative_to"] == ["CYP71AV1"] and not any(k.startswith("alternative") for k in cpr)
+E       AssertionError: assert (['CYP71AV1', 'CPR'] == ['CYP71AV1']
+E         
+E         Left contains one more item: 'CPR'
+E         Use -v to get more diff)
+
+tests\test_oq_41_alternatives.py:310: AssertionError
+_ test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_papers_sentence _
+
+    def test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_papers_sentence():
+        p = both("E makes A from B", kw_a={"reversible": True})
+        R.consolidate_reactions(p, ctx(paper_text="The conversion of MolA to MolB is reversible."))
+        (r,) = p["processes"]["reactions"]
+>       assert r["reversible"] is True and r["reversible_evidence"] == "The conversion of MolA to MolB is reversible."
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'reversible_evidence'
+
+tests\test_oq_41_alternatives.py:324: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_41_alternatives.py::test_an_unnamed_enzyme_is_the_alternative_only_of_the_named_enzymes_of_its_own_class_not_of_a_required_co_catalyst
+FAILED tests/test_oq_41_alternatives.py::test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_papers_sentence
+2 failed, 17 passed in 1.24s
+EXIT=1
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r6-f4
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r6/oldonly.sh
+cwd                     : c:\t\oq\train
+root PID / process group: 9640 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.01 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 4  56772:bash.exe, 52636:python.exe, 60352:python.exe, 61732:bash.exe
+descendants terminated  : 4  52636, 56772, 60352, 61732
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r6-f4.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 10
+================================================
+BW_EXIT=0

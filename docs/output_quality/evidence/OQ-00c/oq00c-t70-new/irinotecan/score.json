@@ -1,0 +1,211 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 3,
+   "incomplete": 4,
+   "missing": 0,
+   "not_anchored": 1,
+   "partial": 0,
+   "reference_problem": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:21164 (generic)",
+    "id": "I1",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 CPT-11 activation to SN-38",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#7 CES2-mediated conversion of irinotecan to SN-38",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:63696",
+    "id": "I2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#1 SN-38 glucuronidation",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17149 (generic)",
+    "id": "I3",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 CYP3A4-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#3 CYP3A5-mediated oxidation of irinotecan to APC",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 CPT-11 oxidation to M4",
+      "status": "not_anchored"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#6 CPT-11 oxidation to NPC",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 Biliary excretion of CPT-11",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 Biliary excretion of SN-38",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "I8",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 Biliary excretion of SN-38G",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:17633 (generic)",
+    "id": "I9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 SN-38G deconjugation by GUS",
+      "status": "incomplete"
+     }
+    ],
+    "status": "incomplete",
+    "tier": null
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "stoichiometry (8)"
+ ],
+ "reference_problems": [],
+ "reference_source": {
+  "folder": "C:/t/oq/OQ-00c",
+  "git_head": "b38ab64f65ee5a965d7af28cfdd1acfb0b5c7b90",
+  "sha256": "08e3212b2923c1f286984402a6d87318386ef91f274e62f7cc242be70c45bcf8",
+  "sha256_of": "the file with LF line ends"
+ },
+ "slug": "irinotecan",
+ "stated": {
+  "enzymes": {
+   "found": 7,
+   "missing": [
+    "butyrylcholinesterase"
+   ],
+   "recall_pct": 87.5,
+   "total": 8,
+   "wrong": []
+  },
+  "participants": {
+   "found": 6,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 6,
+   "wrong": []
+  },
+  "places": {
+   "found": 2,
+   "missing": [
+    "intestine",
+    "whole body"
+   ],
+   "recall_pct": 50.0,
+   "total": 4,
+   "wrong": [
+    "bile"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 5,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 5,
+   "wrong": []
+  },
+  "step_fit": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 4,
+  "completion_steps": 8,
+  "must_not_hits": 0,
+  "reference_problems": 0,
+  "stated_recall_pct": 87.0,
+  "stated_wrong": 1,
+  "wrongly_added": 0
+ }
+}

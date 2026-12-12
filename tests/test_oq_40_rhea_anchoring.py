@@ -860,13 +860,16 @@ def test_enzymes_past_the_query_caps_are_judged_too():
 # three lines are not redundant: each test below builds a gap that reaches the second reaction through ONE of them only, and fails when
 # only that line is removed (checked on three single-line mutants of the module).
 
-def _twice(p, label=None):
-    """A second reaction, the same step again; ``label`` replaces the stated substrate by another name of the same row."""
-    second = copy.deepcopy(p["processes"]["reactions"][0])
-    second["name"] = "the same step again"
+def _again(p, label=None, product=None):
+    """One more copy of reaction 0, the same step again. ``label`` / ``product`` replace the stated substrate / product by another
+    name of the same compound row."""
+    rx = copy.deepcopy(p["processes"]["reactions"][0])
+    rx["name"] = f"the same step again {len(p['processes']['reactions'])}"
     if label:
-        second["inputs"] = [label if n == "pimelic acid" else n for n in second["inputs"]]
-    p["processes"]["reactions"].append(second)
+        rx["inputs"] = [label if n == "pimelic acid" else n for n in rx["inputs"]]
+    if product:
+        rx["outputs"] = [product if n == "pimeloyl-CoA" else n for n in rx["outputs"]]
+    p["processes"]["reactions"].append(rx)
     return p
 
 
@@ -888,13 +891,14 @@ def test_a_name_lookup_that_goes_unanswered_is_a_gap_for_every_reaction_that_reu
     # "pimelic acid" has no ChEBI id on its row, so ChEBI is asked for it by name; OLS4 does not answer. Reaction 1 meets the gap in
     # _Run.mol. Reaction 2 gets the molecule from the Mol memo: no ChEBI request is made again, so the remembered count (Mol.gap, added
     # back in mol()) is the only way it learns that the molecule is unidentified. Without it reaction 2 reads "no_fitting_record", a
-    # settled answer about records that were never judged against a molecule nobody could identify.
-    p = _twice(biow())
+    # settled answer about records that were never judged against a molecule nobody could identify. A THIRD identical reaction is there
+    # because a "count the gap on the first reuse only" fault would still tell reaction 2 and then go silent for reaction 3 (review 5).
+    p = _again(_again(biow()))
     row = p["entities"]["compounds"][0]
     row.pop("chebi_id"), row.pop("mapped_ids")
     rep = R.anchor_reactions(p, ctx(NoOls()))
-    assert _reasons(p) == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
-    assert rep["not_anchored"] == {"candidates_incomplete": 2} and rep["participants_added"] == 0
+    assert _reasons(p) == ["candidates_incomplete"] * 3, rep["details"]
+    assert rep["not_anchored"] == {"candidates_incomplete": 3} and rep["participants_added"] == 0
 
 
 def _rival_joined_to_the_substrate_through_one_entry():
@@ -930,26 +934,35 @@ def test_a_gap_met_inside_a_remembered_match_is_a_gap_for_the_reaction_that_reus
     # _Chebi.family nor any ChEBI request is made again, so the count stored with the memoised match is the only way it learns of the gap.
     # Without it reaction 2 anchors RHEA:14781 as "the only fitting record" on the twin's missing judgement, and adds ATP, CoA, AMP and
     # diphosphate; with every answer present neither reaction is anchored (two records fit).
+    # Three identical reactions: the memoised count must be added on EVERY reuse, not only the first.
     k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
-    full = _twice(biow())
+    full = _again(_again(biow()))
     _rep, why = _ran(full, {k: answer, **docs})
-    assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
-    gap = _twice(biow())
+    assert why == ["several_fitting_records"] * 3  # control: the full answers
+    gap = _again(_again(biow()))
     rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
-    assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert why == ["candidates_incomplete"] * 3, rep["details"]
     assert rep["anchored_specific"] == 0 and rep["participants_added"] == 0 and len(gap["entities"]["compounds"]) == 2
 
 
 def test_a_gap_met_inside_a_remembered_family_is_a_gap_for_the_reaction_that_reuses_it():
-    # Reaction 2 states the same row under another name ("Pimelate"): its match is not in the match memo, so it is judged again, and
-    # that judgement asks for the family of 999002, which _Chebi remembers from reaction 1 together with the one look-up (999777) that
-    # did not answer. Only the count kept with the remembered family (_Chebi.family) tells reaction 2 about it. Without it reaction 2
-    # anchors RHEA:14781 on the twin's missing judgement; with the gap counted it is not anchored.
+    # Reactions 2 and 3 state the same two rows under other names, on BOTH sides: no match of theirs is in the match memo, so each is
+    # judged again, and that judgement asks for the family of 999002, which _Chebi remembers from reaction 1 together with the one
+    # look-up (999777) that did not answer. Only the count kept with the remembered family (_Chebi.family) tells them about it, on every
+    # reuse. Both sides are renamed because the twin's substrate is also matched against the stated PRODUCT: a reaction that kept
+    # "pimeloyl-CoA" would get the gap through the match memo and hide a family count that is lost after its first reuse (review 5 left
+    # that "first reuse only" fault alive with a three-reaction variant that renamed the substrate alone; traced in OQ-41's RESULT).
     k, answer, docs, link = _rival_joined_to_the_substrate_through_one_entry()
-    full = _twice(biow(), "Pimelate")
+
+    def three():
+        p = biow()
+        p["entities"]["compounds"][1]["synonyms"].append("Pimeloyl coenzyme A")
+        return _again(_again(p, "Pimelate", "6-Carboxyhexanoyl-CoA"), "Heptanedioic acid", "Pimeloyl coenzyme A")
+
+    full = three()
     _rep, why = _ran(full, {k: answer, **docs})
-    assert why == ["several_fitting_records", "several_fitting_records"]  # control: the full answers
-    gap = _twice(biow(), "Pimelate")
+    assert why == ["several_fitting_records"] * 3  # control: the full answers
+    gap = three()
     rep, why = _ran(gap, {k: answer, **{a: b for a, b in docs.items() if a != link}})
-    assert why == ["candidates_incomplete", "candidates_incomplete"], rep["details"]
+    assert why == ["candidates_incomplete"] * 3, rep["details"]
     assert rep["anchored_specific"] == 0 and rep["participants_added"] == 0 and len(gap["entities"]["compounds"]) == 2

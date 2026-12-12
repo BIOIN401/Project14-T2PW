@@ -1,0 +1,68 @@
+fixture: C:\t\vis-runs\scratch\oq\OQ-41\mut\tree\tests\fixtures\equivalence\sour_taste_v2_strict.json.gz
+error=None skipped=None rounds=1
+reactions 0 -> 0; transports 6 -> 4
+reactions before: []
+reactions after : []
+transports before: ['H+ influx via OTOP1', 'serotonin release from Type III cells', 'H+ influx via OTOP1', 'serotonin release from Type III cells', 'H+ influx via OTOP1', 'serotonin release from Type III cell']
+transports after : ['H+ influx via OTOP1', 'serotonin release from Type III cells', 'H+ influx via OTOP1', 'serotonin release from Type III cells']
+[transports_merged] {"transport": "H+ influx via OTOP1", "into": "H+ influx via OTOP1", "reason": "same cargo, from-place and to-place", "cargo": "Hydrogen Ion", "from": "extracellular space (taste bud lumen)", "to": "Type III taste cell"}
+[transports_merged] {"transport": "serotonin release from Type III cell", "into": "serotonin release from Type III cells", "reason": "same cargo, from-place and to-place", "cargo": "serotonin", "from": "Type III taste cell synaptic vesicle", "to": "extracellular space (taste bud lumen)"}
+leaves: only in recorded 44, only in stage-ON 107, value changed 6
+only in stage-ON under /final_payload_consolidation/: 63 ; other: ['/processes/transports/0/consolidated_from/0', '/processes/transports/0/elements_with_states/2/biological_state', '/processes/transports/0/elements_with_states/2/element', '/processes/transports/0/elements_with_states/2/evidence', '/processes/transports/0/elements_with_states/2/side', '/processes/transports/0/evidence_quotes/0/quote', '/processes/transports/0/evidence_quotes/0/transport', '/processes/transports/0/evidence_quotes/1/quote', '/processes/transports/0/evidence_quotes/1/transport', '/processes/transports/0/provenance_lineage/1/sources/0/locator', '/processes/transports/0/provenance_lineage/1/sources/0/source_id', '/processes/transports/0/provenance_lineage/1/sources/0/source_type', '/processes/transports/0/provenance_lineage/1/sources/0/uri', '/processes/transports/0/provenance_lineage/3/origin', '/processes/transports/0/provenance_lineage/3/paper_explicit']
+only in recorded (rows merged away, by prefix): ['/processes/transports/4', '/processes/transports/5']
+changed leaves (first 20): ['/processes/transports/0/provenance_lineage/1/origin', '/processes/transports/0/provenance_lineage/1/paper_explicit', '/processes/transports/0/provenance_lineage/1/reason', '/processes/transports/0/provenance_lineage/1/stage', '/processes/transports/0/provenance_lineage/1/support', '/processes/transports/0/provenance_lineage/1/uncertainty']
+
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-fix1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -X utf8 C:/t/vis-runs/scratch/oq/OQ-41/fixture_on.py C:/t/vis-runs/scratch/oq/OQ-41/mut/tree C:/t/vis-runs/scratch/oq/OQ-41/fixture_on.txt
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 685920 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 0.89 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  687020:python.exe
+descendants terminated  : 1  687020
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-fix1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-fix1
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-41/mut/tree/src C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq41-fix1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/oq41-fix1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -X utf8 C:/t/vis-runs/scratch/oq/OQ-41/fixture_on.py C:/t/vis-runs/scratch/oq/OQ-41/mut/tree C:/t/vis-runs/scratch/oq/OQ-41/fixture_on.txt
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 686852 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 1.90 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 5  686728:python.exe, 686788:python.exe, 684184:git.exe, 685920:python.exe, 687020:python.exe
+descendants terminated  : 5  684184, 685920, 686728, 686788, 687020
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-fix1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41-fix1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=0

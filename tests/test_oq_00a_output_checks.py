@@ -899,5 +899,5 @@ def test_score_a_step_equal_to_the_records_own_sides_is_a_candidate_and_equals()
     assert st["status"] == "equals" and st["matches"][0]["payload_step"].startswith("#1 ")
 
 
-def test_score_carries_the_provisional_label():
-    assert OC.score(base(), REF)["provisional"] == "scored against an unreviewed reference (OQ-00b)"
+def test_score_carries_no_provisional_label():  # OQ-00c: the OQ-00b reference is merged, the label is gone
+    assert "provisional" not in OC.score(base(), REF)

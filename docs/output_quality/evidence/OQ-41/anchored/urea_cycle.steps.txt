@@ -1,0 +1,103 @@
+### urea_cycle (anchored): reactions 25 -> 20, transports 2 -> 1; error=None
+-- REFERENCE steps (docs/output_quality/reference)
+  U1    reaction  in=['glutamate', 'acetyl-CoA'] out=['N-acetylglutamate'] enz=['NAGS'] tr=[] place=mitochondrial matrix rev=None tier=None
+  U2    reaction  in=['ammonia', 'bicarbonate', 'ATP'] out=['carbamoyl phosphate'] enz=['CPS1'] tr=[] place=mitochondrial matrix rev=None tier=None
+  U3    reaction  in=['carbamoyl phosphate', 'ornithine'] out=['citrulline'] enz=['OTC'] tr=[] place=mitochondria rev=None tier=None
+  U4    transport in=['citrulline'] out=['citrulline'] enz=[] tr=[] place=mitochondrion -> cytosol rev=None tier=None
+  U5    reaction  in=['citrulline'] out=['arginine'] enz=['ASS1'] tr=[] place=cytosol rev=None tier=None
+  U6    reaction  in=[] out=['arginine', 'fumarate'] enz=['ASL'] tr=[] place=cytosol rev=None tier=None
+  U7    reaction  in=['arginine'] out=['ornithine', 'urea'] enz=['ARG1'] tr=[] place=cytosol rev=None tier=None
+  A1    reaction  in=['arginine'] out=['Nω-hydroxyarginine'] enz=['NOS'] tr=[] place=['nervous system', 'vascular endothelium', 'hepatocytes', 'Kupffer cells', 'hepatic stellate cells'] rev=None tier=arginine branch
+  A2    reaction  in=['Nω-hydroxyarginine'] out=['NO', 'citrulline'] enz=['NOS'] tr=[] place=['nervous system', 'vascular endothelium', 'hepatocytes', 'Kupffer cells', 'hepatic stellate cells'] rev=None tier=arginine branch
+  A3    reaction  in=['ornithine'] out=['putrescine'] enz=['ODC1'] tr=[] place=activated hepatic stellate cells rev=None tier=polyamine branch
+  A4    reaction  in=['putrescine'] out=['spermidine'] enz=['spermidine synthase'] tr=[] place=activated hepatic stellate cells rev=None tier=polyamine branch
+  A5    reaction  in=[] out=['spermine'] enz=['spermine synthase'] tr=[] place=activated hepatic stellate cells rev=None tier=polyamine branch
+  A6    reaction  in=['arginine'] out=['ornithine', 'urea'] enz=['ARG2'] tr=[] place=mitochondria rev=None tier=arginine branch
+  A7    reaction  in=['ammonia'] out=['glutamine'] enz=['glutamine synthetase'] tr=[] place=pericentral region rev=None tier=ammonia scavenging
+  A8    reaction  in=['GTP'] out=['cGMP'] enz=['soluble guanylate cyclase'] tr=[] place=hepatocytes rev=None tier=NO signalling
+  A9    reaction  in=['alpha-ketoglutarate', 'ammonia'] out=['glutamate'] enz=['glutamate dehydrogenase 2'] tr=[] place=None rev=True tier=ammonia handling
+  A10   reaction  in=['NO', 'superoxide'] out=['peroxynitrite'] enz=[] tr=[] place=hepatocytes rev=None tier=NO signalling
+  A11   reaction  in=[] out=['creatine'] enz=['arginine:glycine amidinotransferase'] tr=[] place=None rev=None tier=arginine branch
+-- BEFORE (25)
+  'NAGS reaction'                                              st='mitochondrial matrix state'       in=['glutamate', 'Acetyl-CoA'] out=['N-Acetyl-L-glutamic acid', 'CoA'] enz=['NAGS complex'] dir=None rev=None anchor=None flags=[]
+  'CPS1 reaction'                                              st='mitochondrial matrix state'       in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'AMP'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'OTC reaction'                                               st='mitochondrial matrix state'       in=['carbamoyl phosphate', 'ornithine'] out=['citrulline'] enz=['Ornithine carbamoyltransferase, mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'ASS1 reaction'                                              st='cytosolic state'                  in=['citrulline'] out=['arginine'] enz=['Argininosuccinate synthase'] dir=None rev=None anchor=None flags=[]
+  'ASL reaction'                                               st='cytosolic state'                  in=['arginine'] out=['Fumaric acid'] enz=['Argininosuccinate lyase'] dir=None rev=None anchor=None flags=[]
+  'ARG1 reaction'                                              st='cytosolic state'                  in=['arginine'] out=['ornithine', 'urea'] enz=['Arginase-1'] dir=None rev=None anchor=None flags=[]
+  'NAGS reaction'                                              st='hepatocyte mitochondrial matrix state' in=['glutamate', 'Acetyl-CoA'] out=['N-Acetyl-L-glutamic acid'] enz=['NAGS complex'] dir=None rev=None anchor=None flags=[]
+  'CPS1 reaction'                                              st='hepatocyte mitochondrial matrix state' in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'OTC reaction'                                               st='hepatocyte mitochondrial matrix state' in=['carbamoyl phosphate', 'ornithine'] out=['citrulline'] enz=['Ornithine carbamoyltransferase, mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'ASS1 and ASL reaction'                                      st='hepatocyte cytosol state'         in=['citrulline'] out=['arginine', 'Fumaric acid'] enz=['Argininosuccinate synthase', 'Argininosuccinate lyase'] dir=None rev=None anchor=None flags=[]
+  'ARG1 reaction'                                              st='hepatocyte cytosol state'         in=['arginine'] out=['ornithine', 'urea'] enz=['Arginase-1', 'ARG2 complex'] dir=None rev=None anchor=None flags=[]
+  'CPS1 reaction'                                              st='hepatocyte mitochondrial matrix'  in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'OTC reaction'                                               st='hepatocyte mitochondrial matrix'  in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi'] enz=['Ornithine carbamoyltransferase, mitochondrial', 'Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'ASS1 reaction'                                              st='hepatocyte cytosol'               in=['citrulline', 'aspartate', 'Adenosine triphosphate'] out=['Argininosuccinic acid', 'AMP', 'Pyrophosphate'] enz=['Argininosuccinate synthase'] dir=None rev=None anchor=None flags=[]
+  'ASL reaction'                                               st='hepatocyte cytosol'               in=['Argininosuccinic acid'] out=['arginine', 'Fumaric acid'] enz=['Argininosuccinate lyase'] dir=None rev=None anchor=None flags=[]
+  'ARG1 reaction'                                              st='hepatocyte cytosol'               in=['arginine', 'Water'] out=['ornithine', 'urea'] enz=['Arginase-1'] dir=None rev=None anchor=None flags=[]
+  'iNOS reaction'                                              st='hepatic macrophage'               in=['arginine'] out=['nitric oxide'] enz=['iNOS complex'] dir=None rev=None anchor=None flags=[]
+  'ODC1 reaction'                                              st='HSC cytosol state'                in=['ornithine'] out=['putrescine'] enz=['Ornithine decarboxylase'] dir=None rev=None anchor=None flags=[]
+  'spermidine synthase reaction'                               st='HSC cytosol state'                in=['putrescine'] out=['spermidine'] enz=[] dir=None rev=None anchor=None flags=[]
+  'spermine synthase reaction'                                 st='HSC cytosol state'                in=['spermidine'] out=['spermine'] enz=[] dir=None rev=None anchor=None flags=[]
+  'glutamine synthetase reaction'                              st='hepatocyte cytosol state'         in=['ammonia', 'glutamate'] out=['glutamine'] enz=['glutamine synthetase'] dir=None rev=None anchor=None flags=[]
+  'iNOS reaction'                                              st='macrophage cytosol state'         in=['arginine'] out=['nitric oxide', 'citrulline'] enz=['iNOS complex'] dir=None rev=None anchor=None flags=[]
+  'soluble guanylate cyclase reaction'                         st='hepatocyte cytosol state'         in=['GTP'] out=['cyclic GMP'] enz=['soluble guanylate cyclase'] dir=None rev=None anchor=None flags=[]
+  'glutamate dehydrogenase 2 reaction'                         st='hepatocyte mitochondrial matrix state' in=['Oxoglutaric acid', 'ammonia'] out=['glutamate'] enz=['glutamate dehydrogenase 2 complex'] dir=None rev=None anchor=None flags=[]
+  'eNOS reaction (hepatocyte cytosol)'                         st='hepatocyte cytosol state'         in=['arginine', 'NADPH', 'tetrahydrobiopterin'] out=['citrulline', 'nitric oxide'] enz=['eNOS complex'] dir=None rev=None anchor=None flags=[]
+-- AFTER (20)
+  'NAGS reaction'                                              st='mitochondrial matrix state'       in=['glutamate', 'Acetyl-CoA'] out=['N-Acetyl-L-glutamic acid', 'CoA', 'H+'] enz=['NAGS complex'] dir=None rev=None anchor=RHEA:24292 flags=[]
+  'OTC reaction'                                               st='mitochondrial matrix state'       in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi', 'H+'] enz=['Ornithine carbamoyltransferase, mitochondrial'] dir=None rev=None anchor=RHEA:19513 flags=[]
+  'ASS1 reaction'                                              st='cytosolic state'                  in=['citrulline'] out=['arginine'] enz=['Argininosuccinate synthase'] dir=None rev=None anchor=None flags=['lumped_step_parts_in_other_state']
+  'CPS1 reaction'                                              st='hepatocyte mitochondrial matrix state' in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi', 'H+'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=RHEA:18029 flags=['participant_not_in_anchor']
+  'ASS1 and ASL reaction'                                      st='hepatocyte cytosol state'         in=['citrulline'] out=['arginine', 'Fumaric acid'] enz=['Argininosuccinate synthase', 'Argininosuccinate lyase'] dir=None rev=None anchor=None flags=['lumped_step_parts_in_other_state']
+  'ARG1 reaction'                                              st='hepatocyte cytosol state'         in=['arginine', 'Water'] out=['ornithine', 'urea'] enz=['Arginase-1'] dir=None rev=None anchor=RHEA:20569 flags=['enzyme_not_named_in_evidence']
+  'CPS1 reaction'                                              st='hepatocyte mitochondrial matrix'  in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'OTC reaction'                                               st='hepatocyte mitochondrial matrix'  in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi'] enz=['Ornithine carbamoyltransferase, mitochondrial', 'Carbamoyl-phosphate synthase [ammonia], mitochondrial'] dir=None rev=None anchor=None flags=[]
+  'ASS1 reaction'                                              st='hepatocyte cytosol'               in=['citrulline', 'aspartate', 'Adenosine triphosphate'] out=['Argininosuccinic acid', 'AMP', 'Pyrophosphate'] enz=['Argininosuccinate synthase'] dir=None rev=None anchor=None flags=[]
+  'ASL reaction'                                               st='hepatocyte cytosol'               in=['Argininosuccinic acid'] out=['arginine', 'Fumaric acid'] enz=['Argininosuccinate lyase'] dir=None rev=None anchor=None flags=[]
+  'ARG1 reaction'                                              st='hepatocyte cytosol'               in=['arginine', 'Water'] out=['ornithine', 'urea'] enz=['Arginase-1'] dir=None rev=None anchor=RHEA:20569 flags=[]
+  'iNOS reaction'                                              st='hepatic macrophage'               in=['arginine', 'NADPH', 'O2', 'H+'] out=['nitric oxide', 'citrulline', 'NADP+', 'Water'] enz=['iNOS complex'] dir=None rev=None anchor=RHEA:19897 flags=[]
+  'ODC1 reaction'                                              st='HSC cytosol state'                in=['ornithine', 'H+'] out=['putrescine', 'CO2'] enz=['Ornithine decarboxylase'] dir=None rev=None anchor=RHEA:22964 flags=[]
+  'spermidine synthase reaction'                               st='HSC cytosol state'                in=['putrescine', 'S-adenosyl 3-(methylsulfanyl)propylamine'] out=['spermidine', "S-methyl-5'-thioadenosine", 'H+'] enz=[] dir=None rev=None anchor=RHEA:12721 flags=[]
+  'spermine synthase reaction'                                 st='HSC cytosol state'                in=['spermidine', 'S-adenosyl 3-(methylsulfanyl)propylamine'] out=['spermine', "S-methyl-5'-thioadenosine", 'H+'] enz=[] dir=None rev=None anchor=RHEA:19973 flags=[]
+  'glutamine synthetase reaction'                              st='hepatocyte cytosol state'         in=['ammonia', 'glutamate', 'Adenosine triphosphate'] out=['glutamine', 'Adenosine diphosphate', 'Pi', 'H+'] enz=['glutamine synthetase'] dir=None rev=None anchor=RHEA:16169 flags=[]
+  'iNOS reaction'                                              st='macrophage cytosol state'         in=['arginine', 'NADPH', 'O2', 'H+'] out=['nitric oxide', 'citrulline', 'NADP+', 'Water'] enz=['iNOS complex'] dir=None rev=None anchor=RHEA:19897 flags=[]
+  'soluble guanylate cyclase reaction'                         st='hepatocyte cytosol state'         in=['GTP'] out=['cyclic GMP'] enz=['soluble guanylate cyclase'] dir=None rev=None anchor=None flags=[]
+  'glutamate dehydrogenase 2 reaction'                         st='hepatocyte mitochondrial matrix state' in=['Oxoglutaric acid', 'ammonia'] out=['glutamate'] enz=['glutamate dehydrogenase 2 complex'] dir=None rev=None anchor=None flags=[]
+  'eNOS reaction (hepatocyte cytosol)'                         st='hepatocyte cytosol state'         in=['arginine', 'NADPH', 'tetrahydrobiopterin'] out=['citrulline', 'nitric oxide'] enz=['eNOS complex'] dir=None rev=None anchor=None flags=[]
+-- TRANSPORTS before
+  citrulline transport from mitochondrial matrix state to cytosolic state | citrulline | mitochondrial matrix state -> cytosolic state | []
+  citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state | citrulline | hepatocyte mitochondrial matrix state -> hepatocyte cytosol state | []
+-- TRANSPORTS after
+  citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state | citrulline | mitochondrial matrix state -> cytosolic state | []
+-- EVERY MERGED AND REMOVED ROW (row = index in the list before; the original row as it was)
+  [MERGED] item 1 R6 'NAGS reaction' (state 'hepatocyte mitochondrial matrix state') -> 'NAGS reaction'
+      reason=duplicate_locked_reaction | why: same anchor and same place as 'NAGS reaction'
+      original: in=['glutamate', 'Acetyl-CoA'] out=['N-Acetyl-L-glutamic acid', 'CoA', 'H+'] enz=['NAGS complex'] lock=rxn_lock_013
+      quote: 'NAGS catalyzes the formation of N-acetylglutamate from glutamate and acetyl-CoA'
+  [MERGED] item 2 R1 'CPS1 reaction' (state 'mitochondrial matrix state') -> 'CPS1 reaction'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'CPS1 reaction'
+      original: in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'AMP'] enz=['Carbamoyl-phosphate synthase [ammonia], mitochondrial'] lock=rxn_lock_010
+      quote: 'CPS1, driving the formation of carbamoyl phosphate from ammonia and bicarbonate in the presence of two ATP molecules'
+  [MERGED] item 1 R8 'OTC reaction' (state 'hepatocyte mitochondrial matrix state') -> 'OTC reaction'
+      reason=duplicate_locked_reaction | why: same anchor and same place as 'OTC reaction'
+      original: in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi', 'H+'] enz=['Ornithine carbamoyltransferase, mitochondrial'] lock=rxn_lock_015
+      quote: 'OTC then combines carbamoyl phosphate and ornithine to produce citrulline'
+  [MERGED] item 1 R5 'ARG1 reaction' (state 'cytosolic state') -> 'ARG1 reaction'
+      reason=duplicate_locked_reaction | why: same mains and same place as 'ARG1 reaction'
+      original: in=['arginine', 'Water'] out=['ornithine', 'urea'] enz=['Arginase-1'] lock=rxn_lock_001
+      quote: 'ARG1 hydrolyzes arginine into ornithine and urea'
+  [REMOVED] item 5 R4 'ASL reaction' (state 'cytosolic state') -> None
+      reason=contradicts_enzyme_anchor | why: its enzyme's reaction is 'ASS1 and ASL reaction' (RHEA:24020, enzyme_record): this step's substrate and product are on the same side of that equation
+      original: in=['arginine'] out=['Fumaric acid'] enz=['Argininosuccinate lyase'] lock=rxn_lock_004
+      quote: 'ASS1 and ASL sequentially convert it into arginine and fumarate'
+  [FLAGGED, kept] {"item": 4, "reaction": "ASS1 reaction", "parts": ["ASS1 reaction", "ASL reaction"], "flag": "lumped_step_parts_in_other_state"}
+  [FLAGGED, kept] {"item": 4, "reaction": "ASS1 and ASL reaction", "parts": ["ASS1 reaction", "ASL reaction"], "flag": "lumped_step_parts_in_other_state"}
+  [PARTICIPANT -> flags] {"reaction": "CPS1 reaction", "side": "output", "name": "AMP", "from_copy": "CPS1 reaction", "rhea_id": "RHEA:18029"}
+  [ENZYMES dropped] {"reaction": "ARG1 reaction", "enzyme": "ARG2 complex", "why": "no merged copy's quote names it"}
+  [TRANSPORT merged] 'citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state' -> 'citrulline transport from hepatocyte mitochondrial matrix state to hepatocyte cytosol state' | citrulline hepatocyte mitochondrial matrix state -> hepatocyte cytosol state | quote 'After citrulline is transported to the cytosol'
+  [PENDING, survives only until the state merge (OQ-50)] 'OTC reaction' | 'OTC reaction' | mitochondrial matrix state / hepatocyte mitochondrial matrix
+  [PENDING, survives only until the state merge (OQ-50)] 'CPS1 reaction' | 'CPS1 reaction' | hepatocyte mitochondrial matrix state / hepatocyte mitochondrial matrix
+  [PENDING, survives only until the state merge (OQ-50)] 'ARG1 reaction' | 'ARG1 reaction' | hepatocyte cytosol state / hepatocyte cytosol
+  [PENDING, survives only until the state merge (OQ-50)] 'iNOS reaction' | 'iNOS reaction' | hepatic macrophage / macrophage cytosol state
+-- idempotent: True; second run merged/removed: 0/0; non_idempotent_stages(list, on the anchored payload): []

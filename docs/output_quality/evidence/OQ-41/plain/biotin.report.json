@@ -1,0 +1,194 @@
+{
+ "reactions_before": 9,
+ "transports_before": 4,
+ "merged": [
+  {
+   "reaction": "BioF reaction",
+   "row": 5,
+   "lock": "rxn_lock_005",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'pimeloyl-CoA to KAPA (BioF)'",
+   "into": "pimeloyl-CoA to KAPA (BioF)",
+   "biological_state": "cytoplasmic state",
+   "quote": "BioF (KAPA synthase)",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "BioA reaction",
+   "row": 6,
+   "lock": "rxn_lock_001",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'KAPA to DAPA (BioA)'",
+   "into": "KAPA to DAPA (BioA)",
+   "biological_state": "cytoplasmic state",
+   "quote": "BioA (DAPA aminotransferase)",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "BioD reaction",
+   "row": 7,
+   "lock": "rxn_lock_004",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'DAPA to DTB (BioD)'",
+   "into": "DAPA to DTB (BioD)",
+   "biological_state": "cytoplasmic state",
+   "quote": "BioD (dethiobiotin synthase)",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  },
+  {
+   "reaction": "BioB reaction",
+   "row": 8,
+   "lock": "rxn_lock_003",
+   "item": 2,
+   "reason": "duplicate_locked_reaction",
+   "why": "same mains and same place as 'DTB to biotin (BioB)'",
+   "into": "DTB to biotin (BioB)",
+   "biological_state": "cytoplasmic state",
+   "quote": "BioB (biotin synthase)",
+   "anchor": null,
+   "equal_by": "mains",
+   "enzymes_added": []
+  }
+ ],
+ "removed": [],
+ "flagged": [],
+ "participants_flagged": [],
+ "transports_merged": [
+  {
+   "transport": "biotin import via BioY",
+   "row": 1,
+   "into": "BioY-mediated biotin import",
+   "cargo": "glycogen",
+   "from": "S. aureus extracellular",
+   "to": "S. aureus intracellular",
+   "reason": "same cargo, from-place and to-place",
+   "quote": "biotin can be transported by the ECF-type transporter BioY",
+   "original": {
+    "name": "biotin import via BioY",
+    "cargo": "glycogen",
+    "from_biological_state": "S. aureus extracellular",
+    "to_biological_state": "S. aureus intracellular",
+    "transporters": [],
+    "elements_with_states": [
+     {
+      "element": "biotin",
+      "side": "left",
+      "biological_state": "S. aureus extracellular",
+      "evidence": "import biotin from the environment"
+     },
+     {
+      "element": "biotin",
+      "side": "right",
+      "biological_state": "S. aureus intracellular",
+      "evidence": "biotin can be transported by the ECF-type transporter BioY"
+     }
+    ],
+    "evidence": "biotin can be transported by the ECF-type transporter BioY",
+    "provenance_lineage": [
+     {
+      "stage": "paper_extraction",
+      "origin": "paper_stated",
+      "support": "unsupported",
+      "paper_explicit": "explicit",
+      "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+      "review_required": false,
+      "uncertainty": "",
+      "sources": []
+     }
+    ]
+   }
+  },
+  {
+   "transport": "BioY-mediated biotin transport",
+   "row": 3,
+   "into": "BioY-mediated biotin transport",
+   "cargo": "glycogen",
+   "from": "__auto_state__",
+   "to": "cytoplasmic state",
+   "reason": "same cargo, from-place and to-place",
+   "quote": "BioY (biotin transporter)",
+   "original": {
+    "name": "BioY-mediated biotin transport",
+    "cargo": "glycogen",
+    "to_biological_state": "cytoplasmic state",
+    "transporters": [],
+    "elements_with_states": [
+     {
+      "element": "biotin",
+      "side": "left",
+      "evidence": "BioY (biotin transporter)"
+     },
+     {
+      "element": "biotin",
+      "side": "right",
+      "biological_state": "cytoplasmic state",
+      "evidence": "BioY (biotin transporter)"
+     }
+    ],
+    "evidence": "BioY (biotin transporter)",
+    "provenance_lineage": [
+     {
+      "stage": "paper_extraction",
+      "origin": "paper_stated",
+      "support": "unsupported",
+      "paper_explicit": "explicit",
+      "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+      "review_required": false,
+      "uncertainty": "",
+      "sources": []
+     }
+    ],
+    "from_biological_state": "__auto_state__",
+    "review_required": true,
+    "review_reasons": [
+     "compartment_not_stated: side(s) from not stated and not estimated (no other reaction of the cargo has a stated compartment; model step deferred); a side is not placed in the general cell state, never written when both sides would be the same state, and no direction is invented; left as they were (D-W24 2, L7)"
+    ],
+    "compartment_source": "unresolved",
+    "compartment_estimate": [
+     {
+      "step": "L7",
+      "field": "from_biological_state",
+      "from_state": null,
+      "to_state": null,
+      "source": "unresolved",
+      "reason": "side(s) from not stated and not estimated (no other reaction of the cargo has a stated compartment; model step deferred); a side is not placed in the general cell state, never written when both sides would be the same state, and no direction is invented; left as they were (D-W24 2, L7)"
+     }
+    ]
+   }
+  }
+ ],
+ "enzymes": {
+  "dropped": [],
+  "mismatch": [],
+  "alternatives": [],
+  "all_unnamed": []
+ },
+ "rounds": 1,
+ "pending_state_merge": [
+  {
+   "a": "BioY-mediated biotin import",
+   "b": "BioY-mediated biotin transport",
+   "state_a": "S. aureus extracellular -> S. aureus intracellular",
+   "state_b": "extracellular -> S. aureus intracellular",
+   "kind": "transport",
+   "why": "same cargo and places; the states are one place only once the state merge (OQ-50) has run"
+  }
+ ],
+ "net": {
+  "requests": 0,
+  "cache_hits": 16,
+  "unanswered": 0,
+  "rhea_answers": 0
+ },
+ "reactions_after": 5,
+ "transports_after": 2
+}

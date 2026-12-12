@@ -1,0 +1,225 @@
+{
+ "available": true,
+ "completion": {
+  "counts": {
+   "equals": 4,
+   "incomplete": 0,
+   "missing": 1,
+   "not_anchored": 5,
+   "partial": 0,
+   "reference_problem": 0,
+   "wrong": 0
+  },
+  "steps": [
+   {
+    "complete_source": "RHEA:23284",
+    "id": "T1",
+    "matches": [],
+    "status": "missing",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:22408 + RHEA:19361",
+    "id": "T2",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#9 FPP synthase reaction",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:18325",
+    "id": "T4",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#2 ADS-catalyzed conversion of FPP to AD",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:33003",
+    "id": "T5",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#3 CYP71AV1-catalyzed oxidation of AD to AOH",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60712",
+    "id": "T6",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#7 ADH1-catalyzed oxidation of AOH to AO",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60680",
+    "id": "T7",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#4 AO oxidation to AA",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:32883",
+    "id": "T8",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#5 DBR2-catalyzed reduction of AO to DHAO",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "RHEA:60684",
+    "id": "T9",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#6 ALDH1-catalyzed oxidation of DHAO to DHAA",
+      "status": "not_anchored"
+     }
+    ],
+    "status": "not_anchored",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "T10",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#0 AaDHAADH(P26L)-catalyzed conversion of AA to DHAA",
+      "status": "equals"
+     },
+     {
+      "added_wrong": [],
+      "payload_step": "#1 AaDHAADH-catalyzed conversion of DHAA to AA",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   },
+   {
+    "complete_source": "unverified",
+    "id": "T11",
+    "matches": [
+     {
+      "added_wrong": [],
+      "payload_step": "#8 spontaneous oxidation of DHAA to ART",
+      "status": "equals"
+     }
+    ],
+    "status": "equals",
+    "tier": null
+   }
+  ],
+  "wrongly_added": []
+ },
+ "must_not_appear": {
+  "hits": []
+ },
+ "reference_not_scored": [
+  "complete_alt (3)",
+  "stoichiometry (10)"
+ ],
+ "reference_problems": [],
+ "reference_source": {
+  "folder": "C:/t/oq/OQ-00c",
+  "git_head": "97ce31250ebce7afcb53daaddb64f5a12282dc9a",
+  "sha256": "c4bf165cb9c42b24bf5b38ba49af92a8e430acfdb06981d93fe2882bd07d9e21",
+  "sha256_of": "the file with LF line ends"
+ },
+ "slug": "artemisinin",
+ "stated": {
+  "enzymes": {
+   "found": 7,
+   "missing": [
+    "CPR",
+    "CYB5",
+    "IDI1"
+   ],
+   "recall_pct": 70.0,
+   "total": 10,
+   "wrong": []
+  },
+  "participants": {
+   "found": 10,
+   "missing": [],
+   "recall_pct": 100.0,
+   "total": 10,
+   "wrong": []
+  },
+  "places": {
+   "found": 0,
+   "missing": [
+    "cytoplasm",
+    "glandular secretory trichomes",
+    "nucleus"
+   ],
+   "recall_pct": 0.0,
+   "total": 3,
+   "wrong": [
+    "glandular trichomes"
+   ]
+  },
+  "regulation": {
+   "effect_wrong": [],
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "step_fit": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  },
+  "transporters": {
+   "found": 0,
+   "missing": [],
+   "recall_pct": null,
+   "total": 0,
+   "wrong": []
+  }
+ },
+ "totals": {
+  "completion_ok": 9,
+  "completion_steps": 10,
+  "must_not_hits": 0,
+  "reference_problems": 0,
+  "stated_recall_pct": 73.9,
+  "stated_wrong": 1,
+  "wrongly_added": 0
+ }
+}

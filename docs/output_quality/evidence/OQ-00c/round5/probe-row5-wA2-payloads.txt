@@ -1,0 +1,59 @@
+
+#### biotin: 6 lost rows (step 1 of model_vs_drawing)
+  protein 'Unknown'                                            | 
+  protein complex 'BioA complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['BioA'] protein in kept: ['bioa']
+  protein complex 'BioB complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['BioB'] protein in kept: ['biob']
+  protein complex 'BioD'                                       | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+  protein complex 'BioF'                                       | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+  protein complex 'BioW complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['BioW'] protein in kept: ['biow']
+
+#### irinotecan: 0 lost rows (step 1 of model_vs_drawing)
+
+#### urea_cycle: 10 lost rows (step 1 of model_vs_drawing)
+  protein 'Unknown'                                            | 
+  protein complex 'ARG2 complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['ARG2'] protein in kept: ['arg2']
+  protein complex 'eNOS complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['eNOS'] protein in kept: ['enos']
+  protein complex 'galectin-12 complex'                        | generation_reason=single_protein_pathwhiz_wrapper components=['galectin-12'] protein in kept: ['galectin12']
+  protein complex 'glutamate dehydrogenase 2 complex'          | generation_reason=single_protein_pathwhiz_wrapper components=['glutamate dehydrogenase 2'] protein in kept: ['glutamatedehydrogenase2']
+  protein complex 'glutamine synthetase'                       | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+  protein complex 'iNOS complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['iNOS'] protein in kept: ['inos']
+  protein complex 'NAGS complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['NAGS'] protein in kept: ['nags']
+  protein complex 'SIRT5 complex'                              | generation_reason=single_protein_pathwhiz_wrapper components=['SIRT5'] protein in kept: ['sirt5']
+  protein complex 'soluble guanylate cyclase'                  | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+
+#### artemisinin: 9 lost rows (step 1 of model_vs_drawing)
+  protein 'Unknown'                                            | 
+  protein complex 'AaDHAADH'                                   | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+  protein complex 'AaDHAADH(P26L)'                             | generation_reason=single_protein_pathwhiz_wrapper components=['Unknown'] protein in kept: []
+  protein complex 'ADH1 complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['ADH1'] protein in kept: ['adh1']
+  protein complex 'ADS complex'                                | generation_reason=single_protein_pathwhiz_wrapper components=['ADS'] protein in kept: ['ads']
+  protein complex 'ALDH1 complex'                              | generation_reason=single_protein_pathwhiz_wrapper components=['ALDH1'] protein in kept: ['aldh1']
+  protein complex 'CYP71AV1 complex'                           | generation_reason=single_protein_pathwhiz_wrapper components=['CYP71AV1'] protein in kept: ['cyp71av1']
+  protein complex 'DBR2 complex'                               | generation_reason=single_protein_pathwhiz_wrapper components=['DBR2'] protein in kept: ['dbr2']
+  protein complex 'FPS complex'                                | generation_reason=single_protein_pathwhiz_wrapper components=['FPS'] protein in kept: ['fps']
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : probe5
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/OQ-00c-r5/probe_row5.py oq-wA2 C:/t/oq/int
+cwd                     : C:\t\oq\train
+root PID / process group: 2108 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 280 s
+duration                : 3.00 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  51212:python.exe
+descendants terminated  : 1  51212
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-r5-probe.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

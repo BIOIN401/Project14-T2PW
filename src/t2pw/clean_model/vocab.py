@@ -2,8 +2,9 @@
 
 The payload's ``relationship`` is free text (48 spellings over the 152 canonical runs). ``classify`` maps it
 to ``(kind, sign)``. A sign is given only when the word states it: Activation/Inhibition are read from
-``t2pw.pwml.interaction_types`` (read-only reuse), plus a few more words that state a sign outright
-(``inactivates``, ``allosteric inhibitor of``). Never a guessed sign for regulates / modulates /
+``t2pw.pwml.interaction_types`` (read-only reuse), plus the short whitelist of whole active wordings in ``_drawn_sign``
+(``inhibitor``, ``activator of``, ``allosteric activation``, ``inactivates`` ...). Fail closed: any other wording (passive,
+negated, a loss or reversal, unlisted) is unsigned. Never a guessed sign for regulates / modulates /
 competition / binding (D-104 Amendment 1). Unknown words become ``other_unsigned``; the raw text is kept
 by the caller.
 """
@@ -31,7 +32,12 @@ def _add(kind: str, sign: str, *words: str) -> None:
         _TABLE[w] = (kind, sign)
 
 
-_add("inhibition", "negative", "inactivates", "inactivation", "allosteric inhibitor of", "inhibitor of")
+# OQ-71: the allosteric spellings carry their sign in the word, as the drawing reads them (vision/diagram/render.py `icls`, a substring
+# match on "activat" / "inhibit"); tests/test_oq_71_* pins that the two agree on every spelling listed here.
+_add("inhibition", "negative", "inactivates", "inactivation", "allosteric inhibitor of", "inhibitor of", "allosteric inhibition",
+     "allosteric inhibitor", "allosteric inhibits", "allosterically inhibits")
+_add("activation", "positive", "allosteric activation", "allosteric activator of", "allosteric activator", "allosteric activates",
+     "allosterically activates")
 _add("binding", "unsigned", "binding", "binds", "bind", "binds to", "bound to", "noncovalently bound to")
 _add("association", "unsigned", "interacts with", "interacts", "interaction", "may interact with",
      "associates with", "co localizes with", "colocalizes with")
@@ -58,8 +64,32 @@ def normalise(raw: Any) -> str:
     return re.sub(r"[\s_\-]+", " ", str(raw or "")).casefold().strip(" \"'`.")
 
 
+# A sign comes only from a short explicit list of WHOLE active wordings: [modifiers] sign-word [of]. Anything else (passive, negated,
+# a loss or reversal, "inhibits inactivation of", a wording nobody listed) gets no sign here and falls through to the exact tables below.
+# Fail closed: do not grow a list of bad words, add a good one. ``render.icls`` is a substring match and signs far more than this
+# (inhibited_by, derepresses, ...); the drawing is not changed here, the SBML is the safe side.
+_MODIFIERS = ("allosteric", "allosterically", "competitive", "competitively", "non competitive", "noncompetitive", "uncompetitive",
+              "feedback", "product", "strongly", "weakly", "partially")
+_NEGATIVE = ("inhibitor", "inhibitors", "inhibits", "inhibition", "inactivates", "inactivation", "represses", "repression", "repressor",
+             "suppresses", "suppression", "downregulates", "downregulation")
+_POSITIVE = ("activator", "activators", "activates", "activation", "stimulates", "stimulation", "stimulator", "induces", "induction",
+             "inducer", "upregulates", "upregulation")
+_WHOLE = re.compile(r"^(?:(?:%s) )*(%s|%s)(?: of)?$" % ("|".join(_MODIFIERS), "|".join(_NEGATIVE), "|".join(_POSITIVE)))
+
+
+def _drawn_sign(raw: Any) -> Tuple[str, str] | None:
+    """``(kind, sign)`` for a whole active wording on the list above, else ``None``. Needs no drawing code (no import cycle)."""
+    m = _WHOLE.match(normalise(raw).replace("up regulat", "upregulat").replace("down regulat", "downregulat"))
+    if not m:
+        return None
+    return ("inhibition", "negative") if m.group(1) in _NEGATIVE else ("activation", "positive")
+
+
 def classify(raw: Any) -> Tuple[str, str]:
     """``(kind, sign)`` for a relationship word; unmapped words are ``("other_unsigned", "unsigned")``."""
+    drawn = _drawn_sign(raw)
+    if drawn:  # OQ-71b: active words the drawing signs are signed here too (passive / negated ones are not: see _drawn_sign)
+        return drawn
     typed = pwml_interaction_type(raw)  # Activation / Inhibition only when the sign is in the word
     if typed == "Activation":
         return "activation", "positive"
@@ -73,4 +103,4 @@ def classify(raw: Any) -> Tuple[str, str]:
 
 
 def is_mapped(raw: Any) -> bool:
-    return bool(pwml_interaction_type(raw)) or bool(pwml_interaction_type(normalise(raw))) or normalise(raw) in _TABLE
+    return bool(_drawn_sign(raw)) or bool(pwml_interaction_type(raw)) or bool(pwml_interaction_type(normalise(raw))) or normalise(raw) in _TABLE

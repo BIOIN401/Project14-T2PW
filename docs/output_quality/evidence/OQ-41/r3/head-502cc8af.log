@@ -1,0 +1,37 @@
+HEAD 502cc8afcf60dd73bcd1e048de0d516ccc25d7b6
+STATUS_BEGIN
+?? docs/output_quality/evidence/OQ-41/replay_alt.py
+STATUS_END
+T2PW: C:\t\oq\OQ-41\src\t2pw\__init__.py
+........................................................................ [ 87%]
+..........                                                               [100%]
+82 passed in 0.94s
+EXIT=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r3-f2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r3/focus.sh C:/t/oq/OQ-41 oq41r3-f2 tests/test_oq_41_alternatives.py tests/test_oq_41_consolidation.py
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 39596 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 2.03 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  53916:bash.exe, 33528:bash.exe, 53192:git.exe, 40760:python.exe, 51324:bash.exe, 54996:python.exe
+descendants terminated  : 6  33528, 40760, 51324, 53192, 53916, 54996
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r3-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r3  acquired=True  released=True
+pre-existing (reported, NEVER killed): 12
+================================================
+BW_EXIT=0

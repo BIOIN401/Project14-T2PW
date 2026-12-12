@@ -1,0 +1,39 @@
+#### artemisinin (reactions 0..1000000)
+{
+ "2 enzymes: SILENT": 2,
+ "2 enzymes: reported": 152,
+ "no enzyme: SILENT": 1,
+ "no enzyme: reported": 43,
+ "one enzyme: reported": 196,
+ "own or present": 44,
+ "steps no reference step accepts": 2
+}
+  #6 ALDH1-catalyzed oxidation of DHAO to DHAA inputs   + artemisinic acid               enzymes=2 accepted by ['T9']
+  #6 ALDH1-catalyzed oxidation of DHAO to DHAA outputs  + artemisinic acid               enzymes=2 accepted by ['T9']
+  #8 spontaneous oxidation of DHAA to ART outputs  + artemisinic acid               enzymes=0 accepted by ['T11']
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : enum5-artemisinin-0
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/OQ-00c-r5/enum_real.py C:/t/oq/OQ-00c oq00c-f artemisinin 0 1000000
+cwd                     : C:\t\oq\train
+root PID / process group: 29048 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 580 s
+duration                : 17.51 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  44264:python.exe
+descendants terminated  : 1  44264
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-00c-r5-enum-artemisinin-0.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================

@@ -1,0 +1,177 @@
+#5 ARG1 reaction in=['arginine', 'Water'] out=['ornithine', 'urea']
+#10 ARG1 reaction in=['arginine', 'Water'] out=['ornithine', 'urea']
+#15 ARG1 reaction in=['arginine', 'Water'] out=['ornithine', 'urea']
+#2 OTC reaction in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi', 'H+']
+#8 OTC reaction in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi', 'H+']
+#12 OTC reaction in=['carbamoyl phosphate', 'ornithine'] out=['citrulline', 'Pi']
+#1 CPS1 reaction in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'AMP']
+#7 CPS1 reaction in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi', 'H+']
+#11 CPS1 reaction in=['ammonia', 'Hydrogen carbonate', 'Adenosine triphosphate'] out=['carbamoyl phosphate', 'Adenosine diphosphate', 'Pi']
+#18 spermidine synthase reaction in=['putrescine', 'S-adenosyl 3-(methylsulfanyl)propylamine'] out=['spermidine', "S-methyl-5'-thioadenosine", 'H+']
+== as run | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    U3 ('equals', [('#2 OTC reaction', 'equals', []), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    U7 ('equals', [('#5 ARG1 reaction', 'equals', []), ('#10 ARG1 reaction', 'equals', []), ('#15 ARG1 reaction', 'equals', [])], [])
+    A1 ('missing', [], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+    A4 ('equals', [('#18 spermidine synthase reaction', 'equals', []), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'partial', []), ('#19 spermine synthase reaction', 'equals', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+    A9 ('not_anchored', [('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], [])
+== as run | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    U3 ('equals', [('#2 OTC reaction', 'equals', []), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    U7 ('equals', [('#5 ARG1 reaction', 'equals', []), ('#10 ARG1 reaction', 'equals', []), ('#15 ARG1 reaction', 'equals', [])], [])
+    A1 ('missing', [], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+    A4 ('equals', [('#18 spermidine synthase reaction', 'equals', []), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'partial', []), ('#19 spermine synthase reaction', 'equals', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+    A9 ('not_anchored', [('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], [])
+== as run | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    U3 ('equals', [('#2 OTC reaction', 'equals', []), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    U7 ('equals', [('#5 ARG1 reaction', 'equals', []), ('#10 ARG1 reaction', 'equals', []), ('#15 ARG1 reaction', 'equals', [])], [])
+    A1 ('missing', [], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+    A4 ('equals', [('#18 spermidine synthase reaction', 'equals', []), ('#19 spermine synthase reaction', 'wrong', ['spermine'])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'wrong', ['putrescine']), ('#19 spermine synthase reaction', 'equals', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+    A9 ('not_anchored', [('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], [])
+== A4/A5 shape: spermine on #spermidine synthase (#18 + 'spermine') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('A4', '#18 spermidine synthase reaction', 'spermine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    A4 ('partial', [('#18 spermidine synthase reaction', 'wrong', ['spermine']), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'partial', []), ('#19 spermine synthase reaction', 'equals', [])], [])
+== A4/A5 shape: spermine on #spermidine synthase (#18 + 'spermine') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    A4 ('partial', [('#18 spermidine synthase reaction', 'partial', []), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'partial', []), ('#19 spermine synthase reaction', 'equals', [])], [])
+== A4/A5 shape: spermine on #spermidine synthase (#18 + 'spermine') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#18 spermidine synthase reaction', 'spermine'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    A4 ('wrong', [('#18 spermidine synthase reaction', 'wrong', ['spermine']), ('#19 spermine synthase reaction', 'wrong', ['spermine'])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'wrong', ['putrescine']), ('#19 spermine synthase reaction', 'equals', [])], [])
+== control: urea on #spermidine synthase (#18 + 'urea') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('A4', '#18 spermidine synthase reaction', 'urea'), ('A5', '#18 spermidine synthase reaction', 'urea')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    A4 ('partial', [('#18 spermidine synthase reaction', 'wrong', ['urea']), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'wrong', ['urea']), ('#19 spermine synthase reaction', 'equals', [])], [])
+== control: urea on #spermidine synthase (#18 + 'urea') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('A4', '#18 spermidine synthase reaction', 'urea'), ('A5', '#18 spermidine synthase reaction', 'urea')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    A4 ('partial', [('#18 spermidine synthase reaction', 'wrong', ['urea']), ('#19 spermine synthase reaction', 'partial', [])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'wrong', ['urea']), ('#19 spermine synthase reaction', 'equals', [])], [])
+== control: urea on #spermidine synthase (#18 + 'urea') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#18 spermidine synthase reaction', 'urea'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine'), ('A5', '#18 spermidine synthase reaction', 'urea')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    A4 ('wrong', [('#18 spermidine synthase reaction', 'wrong', ['urea']), ('#19 spermine synthase reaction', 'wrong', ['spermine'])], [])
+    A5 ('equals', [('#18 spermidine synthase reaction', 'wrong', ['putrescine', 'urea']), ('#19 spermine synthase reaction', 'equals', [])], [])
+== branch ornithine: putrescine (A3 product) on #OTC (#2 + 'putrescine') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U3', '#2 OTC reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U3 ('equals', [('#2 OTC reaction', 'wrong', ['putrescine']), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], ['#2 OTC reaction'])
+== branch ornithine: putrescine (A3 product) on #OTC (#2 + 'putrescine') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U3 ('equals', [('#2 OTC reaction', 'partial', []), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], ['#2 OTC reaction'])
+== branch ornithine: putrescine (A3 product) on #OTC (#2 + 'putrescine') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U3', '#2 OTC reaction', 'putrescine'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A3', '#2 OTC reaction', 'L-citrulline'), ('A3', '#2 OTC reaction', 'carbamoyl phosphate'), ('A3', '#2 OTC reaction', 'phosphate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U3 ('equals', [('#2 OTC reaction', 'wrong', ['putrescine']), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#2 OTC reaction', 'wrong', ['L-citrulline', 'carbamoyl phosphate', 'phosphate']), ('#17 ODC1 reaction', 'equals', [])], [])
+== branch ammonia: glutamine (A7 product) on #CPS1 (#1 + 'glutamine') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'L-glutamine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'L-glutamine']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], ['#1 CPS1 reaction'])
+== branch ammonia: glutamine (A7 product) on #CPS1 (#1 + 'glutamine') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], ['#1 CPS1 reaction'])
+== branch ammonia: glutamine (A7 product) on #CPS1 (#1 + 'glutamine') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'L-glutamine'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine'), ('A7', '#1 CPS1 reaction', 'AMP'), ('A7', '#1 CPS1 reaction', 'bicarbonate'), ('A7', '#1 CPS1 reaction', 'carbamoyl phosphate')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'L-glutamine']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'bicarbonate', 'carbamoyl phosphate']), ('#20 glutamine synthetase reaction', 'equals', [])], [])
+== branch ammonia: glutamate (A9 product) on #CPS1 (#1 + 'glutamate') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'L-glutamate')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'L-glutamate']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A9 ('not_anchored', [('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], ['#1 CPS1 reaction'])
+== branch ammonia: glutamate (A9 product) on #CPS1 (#1 + 'glutamate') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A9 ('not_anchored', [('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], ['#1 CPS1 reaction'])
+== branch ammonia: glutamate (A9 product) on #CPS1 (#1 + 'glutamate') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'L-glutamate'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine'), ('A9', '#1 CPS1 reaction', 'ADP'), ('A9', '#1 CPS1 reaction', 'AMP'), ('A9', '#1 CPS1 reaction', 'ATP'), ('A9', '#1 CPS1 reaction', 'bicarbonate'), ('A9', '#1 CPS1 reaction', 'carbamoyl phosphate')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'L-glutamate']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A9 ('not_anchored', [('#1 CPS1 reaction', 'wrong', ['ADP', 'AMP', 'ATP', 'bicarbonate', 'carbamoyl phosphate']), ('#23 glutamate dehydrogenase 2 reaction', 'not_anchored', [])], [])
+== control: spermine on #OTC (no sibling from ornithine makes it) (#2 + 'spermine') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U3', '#2 OTC reaction', 'spermine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U3 ('equals', [('#2 OTC reaction', 'wrong', ['spermine']), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+== control: spermine on #OTC (no sibling from ornithine makes it) (#2 + 'spermine') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U3', '#2 OTC reaction', 'spermine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U3 ('equals', [('#2 OTC reaction', 'wrong', ['spermine']), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+== control: spermine on #OTC (no sibling from ornithine makes it) (#2 + 'spermine') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U3', '#2 OTC reaction', 'spermine'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U3 ('equals', [('#2 OTC reaction', 'wrong', ['spermine']), ('#8 OTC reaction', 'equals', []), ('#12 OTC reaction', 'partial', [])], [])
+    A3 ('equals', [('#17 ODC1 reaction', 'equals', [])], [])
+== control: spermine on #CPS1 (no sibling from ammonia makes it) (#1 + 'spermine') | head 1b85239a
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'spermine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'spermine']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+== control: spermine on #CPS1 (no sibling from ammonia makes it) (#1 + 'spermine') | pre-fix 164386c3
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'spermine')]
+   tier1 participants wrong: [] | step_fit wrong: []
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'spermine']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+== control: spermine on #CPS1 (no sibling from ammonia makes it) (#1 + 'spermine') | integration 15316a65
+   wrongly_added: [('U2', '#1 CPS1 reaction', 'AMP'), ('U2', '#1 CPS1 reaction', 'spermine'), ('U5', '#9 ASS1 and ASL reaction', 'fumarate'), ('A4', '#19 spermine synthase reaction', 'spermine'), ('A5', '#18 spermidine synthase reaction', 'putrescine')]
+   tier1 participants wrong: [] | step_fit wrong: None
+    U2 ('equals', [('#1 CPS1 reaction', 'wrong', ['AMP', 'spermine']), ('#7 CPS1 reaction', 'equals', []), ('#11 CPS1 reaction', 'partial', [])], [])
+    A7 ('equals', [('#20 glutamine synthetase reaction', 'equals', [])], [])
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-00c\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ ca5b795cd573abbebc4b85b0f86e4976ba3eec4e  [git, worktree dirty=True]
+label                   : oq00c-r3-probe
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -I C:/t/vis-runs/scratch/oq/review2-OQ-00c/probe_branch.py
+cwd                     : C:\t\oq\OQ-00c
+root PID / process group: 52864 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 7.10 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  55220:python.exe
+descendants terminated  : 1  55220
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/scratch/oq/OQ-00c-r3/probe.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================
