@@ -250,16 +250,9 @@ def build(ir):
         if n.kind == "protein" and etype == "protein_complex":
             n.w += 16  # the room the hexagon's points took: the layout of a drawing keeps what it was, only the shape changes
         if e.get("fold_note"):  # drawing_model: data rows folded into this one; shown in the node's tooltip (an IR has no such key)
-            n.note, n.full = e["fold_note"], "%s (%s)" % (name, e["fold_note"])
-        info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
-        dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
-        more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
-                ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
-                ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else "",
-                ("known place: %s" % e["place_note"]) if e.get("place_note") else ""]  # OQ-50 round 6: the string the SBML annotation carries
+            n.note = e["fold_note"]
+        n.full = entity_hover(e, etype, name)
         n.noid = bool(e.get("no_database_id"))  # the mark carries its own hover text (node_svg); the node's title keeps its name on line 1 only
-        if any(more):
-            n.full = "\n".join([n.full] + [x for x in more if x])
         if etype == "compound":
             n.fam = ent_family(e, pw_name)  # side-molecule family (small drawing) even when shared, e.g. transport cargo
         m.nodes[key] = n
@@ -574,6 +567,19 @@ def build(ir):
     m.stats.update(t=len(P.get("transports", [])), r=len(P.get("reactions", [])), i=ni)
     # drop comps without content
     return m
+
+
+def entity_hover(e, etype, name):
+    """The hover text of an entity drawing (a node, or a transporter pill): its name, the rows folded into it, then database name, gene, EC numbers,
+    the protein of a one-protein complex and the known-place note (OQ-76: a transporter pill gets the same text as every other drawing of the entity)."""
+    full = "%s (%s)" % (name, e["fold_note"]) if e.get("fold_note") else name  # drawing_model: data rows folded into this one (an IR has no such key)
+    info = e.get("info") or {}  # OQ-60: the hover text of an enzyme: database name, gene symbol, EC numbers, the protein of a one-protein complex
+    dbn = e.get("db_name") or info.get("db_name")  # OQ-50 puts the database's name on the entity record, OQ-60 the UniProt name in ``info``: ONE line
+    more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
+            ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
+            ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else "",
+            ("known place: %s" % e["place_note"]) if e.get("place_note") else ""]  # OQ-50 round 6: the string the SBML annotation carries
+    return "\n".join([full] + [x for x in more if x])
 
 
 def _cf(c):
@@ -1159,6 +1165,7 @@ def layout(m, style, tiers=1, order="flow"):
                 pn = Node(("pill", n.id, et, ek), KIND[et], e.get("name") or ek, pck if style == "spine" else n.comp, ek)
                 pn.attached = n
                 pn.et = et
+                pn.full = entity_hover(e, et, pn.label)
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
