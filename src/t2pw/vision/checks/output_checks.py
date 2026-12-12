@@ -1260,7 +1260,8 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     got_rg, eff_wrong, hit = [], [], set()
     for r in regs:
         ka = _name_variants(r.get("regulator"))
-        kb = _name_variants(r.get("target")) | step_enz.get(r.get("target_step"), set())  # the target is the text, or the enzymes of the step it names
+        ts = r.get("target_step")  # one step id, or a list of them (the urea-cycle reference writes a list: it crashed the score, OQ-72)
+        kb = _name_variants(r.get("target")).union(*[step_enz.get(s, set()) for s in (ts if isinstance(ts, list) else [ts])])  # the target is the text, or the enzymes of the steps it names
         found_link = False
         for i, p in enumerate(pregs):  # every drawn link that matches counts (CYP3A is CYP3A4 and CYP3A5)
             if ka & p["a"] and kb & p["b"]:
