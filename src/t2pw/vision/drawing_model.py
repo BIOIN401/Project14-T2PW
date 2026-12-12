@@ -47,6 +47,9 @@ _ORDER = {"reaction_member": ["compound", "nucleic_acid", "element_collection", 
 CATALYSTS = ("protein", "protein_complex", "nucleic_acid")  # what a step's catalyst can be (a ribozyme is one; a compound is not drawn as one)
 _ID_KEYS = ("db_id", "pathwhiz_id", "pathbank_compound_id", "pathbank_protein_id", "pathbank_complex_id", "chebi_id", "kegg_id")
 DIFFERENT_IDS = "rows with different ids drawn as one node"
+# Ruling 15 (PO): a step with no stated place MAY take the place of its enzyme, shown as "inferred". Wired only for the steps the biology
+# review allows (normalised step names); every other step stays "location not stated".
+ENZYME_PLACE_STEPS: frozenset = frozenset()
 _ESTIMATE_SOURCES = frozenset({"neighbour_estimate", "llm_estimate", "estimated", "organism_default"})  # final_payload_compartments / merge: filled in, not stated
 
 
@@ -683,7 +686,8 @@ class Resolved:
         return e if e is not None and e["entity_type"] in DRAWN_TYPES else None
 
     # -- the chain ---------------------------------------------------------------------------------------------------
-    def _chain(self, value: Any, source: Any, members: List[dict], what: str, holder: Any = None) -> StepPlace:
+    def _chain(self, value: Any, source: Any, members: List[dict], what: str, holder: Any = None,
+               enzymes: Optional[List[dict]] = None, step: Any = "") -> StepPlace:
         """stated (or inferred) > shared > pathway > not stated, for a step that names ``value`` as its state."""
         sp, st = self.state_place(value)
         if sp is not None:
@@ -706,6 +710,11 @@ class Resolved:
                     "" if firm else " (some of that evidence is a pipeline estimate or an inferred merge, not stated)", "; " + skipped if skipped else ""))
         if self.pathway_place is not None:
             return StepPlace(self.pathway_place.place, L.PATHWAY, self.pathway_place.state, self.pathway_place.why + ("; the step " + skipped if skipped else ""))
+        if enzymes and _norm(step) in ENZYME_PLACE_STEPS:
+            eps = {pk: pl for e in enzymes for pk, pl in self.known.get(e["key"], {}).items()}
+            if len(eps) == 1:
+                pk, pl = next(iter(eps.items()))
+                return StepPlace(pl, L.INFERRED, self.key_of_place(pk), "the place of its enzyme %s; the paper states none for the step" % ", ".join(e["name"] for e in enzymes))
         return _not_stated("%s names no place the paper states and no place is shared by its participants%s" % (what, "; it " + skipped if skipped else ""))
 
     # -- reactions ---------------------------------------------------------------------------------------------------
@@ -736,7 +745,7 @@ class Resolved:
                                                                else "entity type %s is not drawn" % e["entity_type"]})
                 else:
                     regs.append(e)
-            sp = self._chain(raw.get("biological_state"), raw.get("compartment_source"), members + enzymes, "the step", raw)
+            sp = self._chain(raw.get("biological_state"), raw.get("compartment_source"), members + enzymes, "the step", raw, enzymes, raw.get("name"))
             self.reactions.append(sp)
             for e in members + enzymes + regs:
                 self._draw(e, sp)
