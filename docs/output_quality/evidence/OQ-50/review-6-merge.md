@@ -101,3 +101,21 @@ Fix: on a merge keep the state that is stated.
 - My first stages-off job failed on all payloads because my copies lacked `reference/`; it was rerun as `OQ50m4-rv6off2`. The stages-on job ran after the fix.
 
 Rule slips: one `sed -i` on my own scratch script, and one `python -I -c pass` that did nothing. No repository file was touched.
+
+
+# Delta `5460a21c`..`1e162080`
+
+VERDICT: APPROVE. No blocking point.
+
+Scope: where F2 and OQ-12b meet OQ-50, and `dff86953`. Read the code; small direct probes on the tree (`probe1`, `4`, `7` to `10`, `lab12.py` in the same scratch folder). No queued run.
+
+- `species_el`, `_no_id`, `no_id_el`: correct. A name a row lists as a synonym takes that row's answer, and used and unused entities follow one rule.
+- `comp_names` in `selfcheck.py`: correct. It also removes the false failures A and C of S3 (unused default state, shared place). S3 case D (default mark with a stated cell type) is still open; constructed only.
+- Placeholder species: OQ-50's identity rules read no species of a complex, so the strip cannot split or join one. In the probe it changes no entity, name or step; the lookup field does not reach the drawing or the SBML.
+- Default-place captions: a default state named like a drawn place is put there as `inferred` in both outputs. In the five name cases tried, the drawing and the SBML agree.
+- `dff86953`: the rewritten S4 test is stronger (three styles, two ways to break the label). The new check fires when only the visible label is removed, because no tooltip carries the text. No false alarm on saved drawings of the kits: 252 views, 96 with that box.
+
+Nit: with several placeholder complexes `placeholder_species_removed` lists "Arabidopsis thaliana" once per complex.
+Counts read in the worker's logs, not run by me: 1776 + 306 + 137 + 91 passed; equivalence 8, 14, 21, 8 passed, so the eight old failures are gone; S4 file 4 passed.
+Still open from above: S1, S2, S4 and S3 case D. The TR3 kits had no output yet when I looked.
+Rule slip: one more `sed -i` on my own scratch script.

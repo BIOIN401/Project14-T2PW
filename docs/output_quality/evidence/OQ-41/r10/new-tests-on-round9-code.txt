@@ -1,0 +1,55 @@
+FAIL test_a_copy_merged_into_the_enzymeless_step_that_is_only_named_spontaneous_keeps_it_out {} AssertionError
+FAIL test_a_long_paragraph_that_holds_the_shared_sentence_and_says_non_enzymatic_elsewhere_keeps_it_out {} AssertionError
+FAIL test_a_quote_that_is_no_sentence_is_not_the_same_sentence {'a': 'M4', 'b': 'M4 is formed from irinotecan'} AssertionError
+FAIL test_a_quote_that_is_no_sentence_is_not_the_same_sentence {'a': 'irinotecan', 'b': 'Patients given irinotecan had M4 in plasma'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_list', 'q': 'M4 also forms spontaneously from irinotecan'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_list', 'q': 'M4 is also formed by an unknown enzyme'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_list', 'q': 'CES1 converts irinotecan to M4'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_list', 'q': 'M4 arises from irinotecan by auto-oxidation'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_list', 'q': 'DHAA can spontaneously oxidize to form ART'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_quotes_field', 'q': 'M4 also forms spontaneously from irinotecan'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_quotes_field', 'q': 'M4 is also formed by an unknown enzyme'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_quotes_field', 'q': 'CES1 converts irinotecan to M4'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_quotes_field', 'q': 'M4 arises from irinotecan by auto-oxidation'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'evidence_quotes_field', 'q': 'DHAA can spontaneously oxidize to form ART'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'second_copy', 'q': 'M4 also forms spontaneously from irinotecan'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'second_copy', 'q': 'M4 is also formed by an unknown enzyme'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'second_copy', 'q': 'CES1 converts irinotecan to M4'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'second_copy', 'q': 'M4 arises from irinotecan by auto-oxidation'} AssertionError
+FAIL test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out {'how': 'second_copy', 'q': 'DHAA can spontaneously oxidize to form ART'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 and, by a further oxidase i'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'irinotecan is converted to M4 by CYP3A4 or chemica'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 and by photolysis'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed enzymatically by CYP3A4 and abiotical'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 and by acid hydrolysis'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 or by heat'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 or by other enzymes'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'M4 is formed by CYP3A4 and another P450'} AssertionError
+FAIL test_one_sentence_that_states_two_routes_does_not_fold {'q': 'a further kinase in addition to CYP3A4 is able to '} AssertionError
+total 73 fails 28
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\t\oq\OQ-41\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 08a11908914d1cafb6c8b5d5d92faa78e80b4cba  [git, worktree dirty=True]
+label                   : red
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -X utf8 -u C:/t/vis-runs/scratch/oq/OQ-41/r10/quick2.py C:/t/oq/OQ-41
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41\r10
+root PID / process group: 60204 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 300 s
+duration                : 1.32 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  76380:python.exe
+descendants terminated  : 1  76380
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/scratch/oq/OQ-41/r10/red.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================
