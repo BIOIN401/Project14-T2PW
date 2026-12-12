@@ -1289,10 +1289,12 @@ class _Places:
 # Words that make a step another route than the enzyme step beside it (read on the normalised tokens, so every hyphen and dash is a space): uncatalysed
 # or uncatalyzed, non-enzymatic, spontaneous, auto-oxidation, chemical oxidation or hydrolysis, no / without / independent of an enzyme, an unknown or
 # unidentified enzyme, another or a second enzyme, "not ... by".
-_SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|reaction|conversion)"
+_SEPARATE_ROUTE = re.compile(r"spontaneous|(?:un|non)\s?catalys|(?:un|non)\s?catalyz|non\s?enzym|aut(?:o\s?)?oxid|photo\s?oxid|chemical(?:ly)?\s(?:oxid|hydrolys|conversion)|\bchemically\b|abiotic|photoly|\bby\sheat\b|acid\shydrolys"
                              r"|enzyme\s?independen|independen\w*\s(?:of|from)|\bindependent\b|(?:without|absence\sof|no|not\srequire\w*)\s(?:any\s|an\s)?enzym"
-                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative)\s\w*\s?(?:enzyme|oxidase|kinase|reductase|transferase|hydrolase)"
+                             r"|unknown|unidentified|uncharacteri[sz]ed|unspecified|not\s(?:yet\s)?known|(?:another|a\ssecond|a\sdifferent|an\salternative|further|additional)\s\w*\s?(?:enzyme|p450|oxidase|kinase|reductase|transferase|hydrolase)"
                              r"|bacterial\s(?:\w+\s)?enzym|\bnot\b(?:\s\w+){0,10}\sby\b", re.I)
+# Read only on the sentence both steps share, not on a whole caption (a figure caption of PMC12444477 says "other enzymes in the pathway" and its fold is right).
+_OTHER_ENZYMES = re.compile(r"\bother\s(?:\w+\s)?(?:enzymes?|p450s?|oxidases?|kinases?|reductases?|transferases?|hydrolases?)\b")
 
 
 class _V:
@@ -1522,6 +1524,8 @@ class _Consol:
             for y in tb:
                 if x in y or y in x:
                     short, long_ = (x, y) if len(x) <= len(y) else (y, x)
+                    if len(short.split()) < 4:  # a word or a span is no sentence: it does not make two steps rest on the same one
+                        continue
                     out += [short.strip()] + ([long_.strip()] if len(long_) <= 600 else [])  # a long one is a caption or paragraph: not read as one sentence
         return out
 
@@ -1538,8 +1542,16 @@ class _Consol:
                 return True
         return False
 
+    def own_texts(self, v: _V) -> List[str]:
+        """Everything the enzyme-less step says about itself, as normalised words: its name, the names of the copies merged into it, and EVERY quote it carries
+        (a long one sentence by sentence)."""
+        out = [_toks(v.name)] + [_toks(str(n)) for n in v.rx.get("consolidated_from") or []]
+        for q in v.quotes:
+            out += [_toks(x) for x in re.split(r"(?<=[.!?;])\s+", q)]
+        return [t for t in out if t]
+
     def cofactors_differ(self, v: _V, e: _V) -> bool:
-        """Both steps state cofactors on a side and they are not the same ones (NADH on one, NADPH on the other); a side one of them leaves out is no difference."""
+        """Both steps state cofactors on a side and they are not the same ones (NADH on one, NADPH on the other); a side one of them leaves out is no difference. Read per side: a partial list (NADPH beside NADPH and O2) counts as different and stays apart, which is the safe side; cofactors on opposite sides only (NADPH in, NAD+ out) are not compared."""
         for side in ("ins", "outs"):
             cv, ce = [n for n in getattr(v, side) if self.cur(n)], [n for n in getattr(e, side) if self.cur(n)]
             if cv and ce and not self.same_set(cv, ce):
@@ -1568,7 +1580,8 @@ class _Consol:
             sent = self.shared_sentences(v, e)
             if not sent:
                 keep(v, cands, "enzymeless_step_other_sentence", "the two steps do not rest on the same sentence of the paper")
-            elif _SEPARATE_ROUTE.search(" ".join([_toks(v.name)] + sent)) or self.other_enzyme_named(sent, e):
+            elif (_SEPARATE_ROUTE.search(" ".join(sent + self.own_texts(v))) or _OTHER_ENZYMES.search(" ".join(sent))
+                  or self.other_enzyme_named(sent + [t for t in (_toks(q) for q in v.quotes) if len(t) <= 600], e)):
                 keep(v, cands, "enzymeless_step_may_be_another_route", "its words say it is not the enzyme's route (uncatalysed, spontaneous, unknown or another enzyme, ...)")
             elif self.cofactors_differ(v, e):
                 keep(v, cands, "enzymeless_step_other_cofactors", "the two steps state different cofactors")

@@ -192,3 +192,61 @@ def test_the_real_lpx_folds_stay_a_list_of_enzymes_that_names_the_kept_one_and_a
         p["entities"]["proteins"] += [{"name": n, "class": "protein"} for n in ("LpxH", "LpxI", "LpxG", "LpxC", "LpxK", "WaaA")]
         R.consolidate_reactions(p, ctx())
         assert len(names(p)) == 1, v_q[:40]
+
+
+# -- round 10 (review 7): the guard reads EVERY quote of the enzyme-less step and the names of the copies merged into it --------------------------------
+def _e():
+    return rx("CYP3A4-mediated conversion of irinotecan to M4", ["M4"], SENT, [enz("CYP3A4", SENT)])
+
+
+def _v(quote, name="formation of M4 from irinotecan", **kw):
+    return rx(name, ["M4"], quote, **kw)
+
+
+OTHER_ROUTE_SECOND_QUOTE = ["M4 also forms spontaneously from irinotecan", "M4 is also formed by an unknown enzyme", "CES1 converts irinotecan to M4",
+                            "M4 arises from irinotecan by auto-oxidation", "DHAA can spontaneously oxidize to form ART"]
+
+
+@pytest.mark.parametrize("q", OTHER_ROUTE_SECOND_QUOTE)
+@pytest.mark.parametrize("how", ["evidence_list", "evidence_quotes_field", "second_copy"])
+def test_a_second_quote_of_the_enzymeless_step_that_says_another_route_keeps_it_out(q, how):
+    if how == "evidence_list":
+        rows = [_e(), _v([SENT, q])]
+    elif how == "evidence_quotes_field":
+        rows = [_e(), _v(SENT, evidence_quotes=[{"reaction": "x", "quote": q}])]
+    else:
+        rows = [_e(), _v(SENT), _v(q, "M4 from irinotecan")]
+    p = payload(rows)
+    rep = R.consolidate_reactions(p, ctx())
+    assert [r for r in p["processes"]["reactions"] if not r.get("enzymes")], names(p)
+    assert rep["flagged"]
+
+
+def test_a_copy_merged_into_the_enzymeless_step_that_is_only_named_spontaneous_keeps_it_out():
+    p = payload([_e(), _v(SENT, "formation of the minor metabolite M4 from irinotecan"), _v(SENT, "M4 spontaneous")])
+    R.consolidate_reactions(p, ctx())
+    assert [r for r in p["processes"]["reactions"] if not r.get("enzymes")], names(p)
+
+
+def test_a_long_paragraph_that_holds_the_shared_sentence_and_says_non_enzymatic_elsewhere_keeps_it_out():
+    long_ = "Irinotecan is a camptothecin prodrug. " * 18 + "M4 forms from irinotecan by non-enzymatic oxidation in plasma. " + SENT + "."
+    p = payload([_e(), _v(long_)])
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2
+
+
+@pytest.mark.parametrize("a,b", [("M4", "M4 is formed from irinotecan"), ("irinotecan", "Patients given irinotecan had M4 in plasma"), ("", SENT), ("", "")])
+def test_a_quote_that_is_no_sentence_is_not_the_same_sentence(a, b):
+    p = payload([rx("CYP3A4-mediated conversion of irinotecan to M4", ["M4"], a, [enz("CYP3A4", a)]), _v(b)])
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2
+
+
+@pytest.mark.parametrize("q", ["M4 is formed by CYP3A4 and, by a further oxidase in addition to it, from irinotecan", "irinotecan is converted to M4 by CYP3A4 or chemically",
+                               "M4 is formed by CYP3A4 and by photolysis", "M4 is formed enzymatically by CYP3A4 and abiotically", "M4 is formed by CYP3A4 and by acid hydrolysis",
+                               "M4 is formed by CYP3A4 or by heat", "M4 is formed by CYP3A4 or by other enzymes", "M4 is formed by CYP3A4 and another P450",
+                               "besides CYP3A4, an unspecified oxidase forms M4", "a further kinase in addition to CYP3A4 is able to convert irinotecan to M4"])
+def test_one_sentence_that_states_two_routes_does_not_fold(q):
+    p = pair(q, q)
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2, q
