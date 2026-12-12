@@ -297,6 +297,15 @@ def fill_meta(pathway_context: Any = None, state: Any = None) -> Dict[str, Any]:
     return meta
 
 
+def record_run_text(state: Any, text: str) -> None:
+    """OQ-12b: hand the run's text to the final payload (``final_payload_paper_text``) from the one place both the app and
+    ``run_pathway`` pass through (``run_extraction``). It was set only by ``run_pathway``, so the app arm ran every paper-text step
+    (evidence checks, locations, compartments, nucleic types, ontology fill) without the paper. Always overwritten (the app's session state outlives a run); flag off: nothing is written."""
+    if final_payload_enabled() and hasattr(state, "__setitem__") and isinstance(text, str) and text.strip():
+        state["final_payload_paper_text"] = text
+        state["final_payload_paper_text_source"] = "run input text"
+
+
 def _paper_kw(state: Any) -> Dict[str, Any]:
     """P5: the paper text of the run (``state["final_payload_paper_text"]``, set by ``run_pathway`` with the flag on), for the ontology fill."""
     st = state if hasattr(state, "get") else {}

@@ -335,8 +335,10 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
             issues.append(f"{label}: the legend " + ("has no line for" if used else "has a line for") + f" {text!r}, which the drawing " + ("uses" if used else "does not use"))
     # a box whose every state has a default place says so in its caption
     boxes = {}
+    cn_, drawn_ = comp_names(ir), {n.get("data-comp") for n in nodes}  # OQ-12b review S4: only a box this view draws a node in
     for s in ir.get("biological_states", []):
-        boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
+        if cn_.get(s["key"]) in drawn_:
+            boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
     vtxt = " ".join(view.itertext())
     text = "place not stated in the paper (default)"
     want_ = any(all(b) for b in boxes.values())
