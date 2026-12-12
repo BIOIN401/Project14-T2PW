@@ -131,3 +131,17 @@ def test_an_undeclared_name_takes_the_answer_of_the_row_that_lists_it_as_a_synon
     sb = _sbml_flags(G._sbml(kept, {}))
     assert sb["Aa"] is False  # the SBML declares the alias as its own species; it is the molecule A, which has its id
     assert sb["C"] is True and sb["A"] is False
+
+
+def test_the_groups_are_the_drawings_own_not_a_second_copy() -> None:
+    def marked(bucket, rows):
+        p = {"entities": {bucket: rows}}
+        G._mark_no_database_id(p)
+        return [r.get("no_database_id") for r in p["entities"][bucket]]
+    # proteins are never merged by synonym: MenG lists menH, they are two enzymes; the one without an id IS flagged
+    assert marked("proteins", [{"name": "MenG", "synonyms": ["menH"]}, {"name": "MenH", "uniprot": "Q9CHK1"}]) == [True, None]
+    assert marked("proteins", [{"name": "MenG", "synonyms": ["menH"], "uniprot": "P49016"}, {"name": "MenH"}]) == [None, True]
+    # two compounds written with the same KEGG id are one node (merged_by_id): the first row has no ChEBI, the second has: no mark
+    assert marked("compounds", [{"name": "C", "kegg_id": "C00022"}, {"name": "Cc", "kegg_id": "C00022", "chebi_id": "15361"}]) == [None, None]
+    # a synonym pair whose KEGG ids differ is refused by the drawing: two nodes, the one without ChEBI is flagged
+    assert marked("compounds", [{"name": "C", "kegg_id": "C00022", "synonyms": ["Cc"]}, {"name": "Cc", "kegg_id": "C00033", "chebi_id": "15361"}]) == [True, None]

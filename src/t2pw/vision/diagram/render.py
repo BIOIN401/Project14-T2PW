@@ -141,7 +141,7 @@ class Node:
         self.slot, self.slot_side = None, 0 # side stubs: the group drawn side by side beside one step, and above (-1) or below (+1) it
         self.dbadd = None   # OQ-60: {accession ...} when every step this drawing takes part in added it from a database (not stated in the paper)
         self.prov = ""      # OQ-60: "inferred" | "default" | "db" for an actor (enzyme, transporter) the paper does not state outright
-        self.noid = False   # OQ-F5: the entity's row says no database record identifies it (no UniProt for a protein, no ChEBI for a molecule)
+        self.noid = False   # OQ-F5: the entity's row has no UniProt id (protein) / no ChEBI id (molecule)
         self.measure()
 
     def measure(self):

@@ -263,32 +263,31 @@ def _has_id(kind: str, r: Dict[str, Any]) -> bool:
 def _mark_no_database_id(p: Dict[str, Any]) -> None:
     """In place: ``no_database_id`` on every protein with no UniProt id, every compound with no ChEBI id (``_has_id``) and every
     nucleic acid that carries no identifier field, so the drawing (a mark) and the SBML (``t2pw:noDatabaseId``) can say so. One field,
-    decided here once: rows written twice (the same name, or one row listing the other's name as a synonym: the drawing draws them as
-    one node) are one molecule, flagged only when NO row of the group has the id. Output-only, like the rest of ``_kept``: the PWML
+    decided here once, per drawn molecule: the rows the drawing folds into one node (``drawing_model.from_payload``'s own report:
+    ``merged_named_rows``, ``merged_by_id``, ``merged_by_synonym``; so a protein is never grouped by synonym, a compound pair whose ids
+    conflict stays two) are flagged only when NO row of the group has the id. Output-only, like the rest of ``_kept``: the PWML
     export never sees it."""
-    from t2pw.vision.payload import norm
+    from t2pw.vision.drawing_model import from_payload
     ents = p.get("entities") or {}
-    for bucket, kind in (("compounds", "compound"), ("proteins", "protein")):
-        rows = [r for r in ents.get(bucket) or [] if isinstance(r, dict)]
-        grp = list(range(len(rows)))
+    rep = from_payload(p, "")[1]
+    up: Dict[str, str] = {}
 
-        def find(i: int) -> int:
-            while grp[i] != i:
-                grp[i] = grp[grp[i]]
-                i = grp[i]
-            return i
-        names: Dict[str, int] = {}
+    def find(x: str) -> str:
+        while up.get(x, x) != x:
+            up[x] = up.get(up[x], up[x])
+            x = up[x]
+        return x
+    for g in rep["merged_named_rows"]:
+        for f in g["folded"]:
+            up[find(f)] = find(g["kept"])
+    for g in rep["merged_by_id"] + rep["merged_by_synonym"]:
+        up[find(g["merged_pointer"])] = find(g["kept_pointer"])
+    for bucket, kind in (("compounds", "compound"), ("proteins", "protein")):
+        rows = ents.get(bucket) or []
+        ptr = lambda i: "/entities/%s/%d" % (bucket, i)  # noqa: E731
+        has = {find(ptr(i)) for i, r in enumerate(rows) if isinstance(r, dict) and _has_id(kind, r)}
         for i, r in enumerate(rows):
-            names.setdefault(norm(r.get("name")), i)
-            grp[find(i)] = find(names[norm(r.get("name"))])
-        for i, r in enumerate(rows):
-            for syn in r.get("synonyms") or []:
-                j = names.get(norm(syn)) if isinstance(syn, str) else None
-                if j is not None:
-                    grp[find(i)] = find(j)
-        has = {find(i) for i, r in enumerate(rows) if _has_id(kind, r)}
-        for i, r in enumerate(rows):
-            if find(i) not in has:
+            if isinstance(r, dict) and find(ptr(i)) not in has:
                 r["no_database_id"] = True
     for r in ents.get("nucleic_acids") or []:
         if isinstance(r, dict) and not any(v for k, v in r.items() if k == "mapped_ids" or (k.endswith("_id") and "species" not in k and "taxonomy" not in k)):
