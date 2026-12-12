@@ -3,7 +3,7 @@
 The payload's ``relationship`` is free text (48 spellings over the 152 canonical runs). ``classify`` maps it
 to ``(kind, sign)``. A sign is given only when the word states it: Activation/Inhibition are read from
 ``t2pw.pwml.interaction_types`` (read-only reuse), plus a few more words that state a sign outright
-(``inactivates``, ``allosteric inhibitor of``). Never a guessed sign for regulates / modulates /
+(``inactivates``, ``allosteric inhibitor of``, ``allosteric activation``). Never a guessed sign for regulates / modulates /
 competition / binding (D-104 Amendment 1). Unknown words become ``other_unsigned``; the raw text is kept
 by the caller.
 """
@@ -31,7 +31,12 @@ def _add(kind: str, sign: str, *words: str) -> None:
         _TABLE[w] = (kind, sign)
 
 
-_add("inhibition", "negative", "inactivates", "inactivation", "allosteric inhibitor of", "inhibitor of")
+# OQ-71: the allosteric spellings carry their sign in the word, as the drawing reads them (vision/diagram/render.py `icls`, a substring
+# match on "activat" / "inhibit"); tests/test_oq_71_* pins that the two agree on every spelling listed here.
+_add("inhibition", "negative", "inactivates", "inactivation", "allosteric inhibitor of", "inhibitor of", "allosteric inhibition",
+     "allosteric inhibitor", "allosteric inhibits", "allosterically inhibits")
+_add("activation", "positive", "allosteric activation", "allosteric activator of", "allosteric activator", "allosteric activates",
+     "allosterically activates")
 _add("binding", "unsigned", "binding", "binds", "bind", "binds to", "bound to", "noncovalently bound to")
 _add("association", "unsigned", "interacts with", "interacts", "interaction", "may interact with",
      "associates with", "co localizes with", "colocalizes with")
