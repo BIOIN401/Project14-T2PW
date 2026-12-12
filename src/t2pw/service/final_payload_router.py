@@ -157,15 +157,15 @@ def protein_id(row: Dict[str, Any]) -> str:
 
 # ---- the gap record -------------------------------------------------------------------------------------------------------------
 
-def gap_id(kind: str, element: Any, step: Any = "") -> str:
-    """Stable across passes: the kind, the element and the step by name (no index)."""
-    return f"{kind}|{_key(element)}|{_key(step)}"
+def gap_id(kind: str, element: Any, step: Any = "", variant: str = "") -> str:
+    """Stable across passes: the kind, the element and the step by name (no index); ``variant`` only where one element has two gaps of one kind."""
+    return f"{kind}|{_key(element)}|{_key(step)}" + (f"|{variant}" if variant else "")
 
 
-def make_gap(kind: str, element: Any, why: str, step: Any = "", **extra: Any) -> Dict[str, Any]:
+def make_gap(kind: str, element: Any, why: str, step: Any = "", variant: str = "", **extra: Any) -> Dict[str, Any]:
     if kind not in KINDS:
         raise ValueError(f"unknown gap kind {kind!r}")
-    g: Dict[str, Any] = {"id": gap_id(kind, element, step), "kind": kind, "element": _s(element), "step": _s(step), "why": why, "state": "open", "tries": []}
+    g: Dict[str, Any] = {"id": gap_id(kind, element, step, variant), "kind": kind, "element": _s(element), "step": _s(step), "why": why, "state": "open", "tries": []}
     g.update(extra)
     return g
 
@@ -395,10 +395,10 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         raise WriteRefused("this write needs the row it is about")
     if op == "id":
         f, v = target["field"], _s(target["value"])
+        if any(e.get("field") == f and _s(e.get("value")) == v for e in _l(row.get("router_ids"))):
+            return False  # the same write again
         if not v or _real(row.get(f)):
             raise WriteRefused(f"{f} is already filled or the value is empty: an id never overwrites")
-        if any(e.get("field") == f and _s(e.get("value")) == v for e in _l(row.get("router_ids"))):
-            return False
         row[f] = v
         row.setdefault("router_ids", []).append({"field": f, "value": v, "tier": tier, "checks": route["checks"], "retrieved": when, **_public(route)})
         _add_lineage(row, route, why)
@@ -497,7 +497,7 @@ def find_missing_ids(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         if not ids:
             gaps.append(make_gap("missing_id", name, "no_compound_id", kind_of="compound"))
         elif "chebi_id" not in ids:
-            gaps.append(make_gap("missing_id", name, "no_chebi_has_other_id", kind_of="compound_no_chebi", listed_only=True, has=sorted(ids)))
+            gaps.append(make_gap("missing_id", name, "no_chebi_has_other_id", variant="no_chebi", kind_of="compound_no_chebi", listed_only=True, has=sorted(ids)))
     for p in _rows(payload, "proteins"):
         if _s(p.get("name")) and not p.get("no_database_id") and not protein_id(p) and not EI.is_pathbank_unknown_protein(p):  # the sentinel row is not an element: its wrapper is the gap
             gaps.append(make_gap("missing_id", p["name"], "no_uniprot_id", kind_of="protein"))
