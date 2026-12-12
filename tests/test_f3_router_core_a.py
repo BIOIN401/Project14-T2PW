@@ -111,7 +111,8 @@ BAD = [dict(tier=3, source="", accession="R1"), dict(tier=3, source="rhea", acce
        dict(tier=3, source="kegg", accession="unmapped"), dict(tier=3, source="rhea", accession="not an id"), dict(tier=3, source="kegg", accession="X1234"),
        dict(tier=3, source="uniprot", accession="OTC"), dict(tier=3, source="reactome", accession="R-1"), dict(tier=3, source="go", accession="GO:12"),
        dict(tier=1, source="rhea", accession="RHEA:1"), dict(tier=3, source="pathbank", accession="P1"), dict(tier=2, source="pathbank", accession="Unknown"),
-       dict(tier=3, source="user", accession="u1")]
+       dict(tier=3, source="user", accession="u1"), dict(tier=2, source="pathbank_gpt-4o-mini", accession="1"),
+       dict(tier=2, source="pathbank (model's guess)", accession="1"), dict(tier=True, source="user", accession="x"), dict(tier=3.0, source="rhea", accession="RHEA:1")]
 
 
 @pytest.mark.parametrize("kw", BAD)
@@ -351,7 +352,8 @@ def test_one_dead_host_closes_only_that_host_and_the_time_budget_is_global():
     assert g.ask("gap", "uniprot", "rest.uniprot.org") == "circuit_open" and g.ask("gap", "chebi", "www.ebi.ac.uk") is None
     Real.deadline = time.monotonic() - 1
     assert RT.Gate(ctx(fetcher=Real())).closed_reason == "budget_spent"
-    assert RT.Gate(ctx(fetcher=Real())).v4_seconds(None, "reactome") == 0.0
+    assert RT.Gate(ctx(fetcher=Real())).v4_seconds(None, "reactome") == 120.0  # V4 has its own limit: the shared 300 s do not close it (review 4, 7)
+    assert RT.Gate(ctx(fetcher=None)).v4_seconds(None, "pathbank") == 0.0
     Real.deadline = time.monotonic() + 1000
     assert RT.Gate(ctx(fetcher=Real())).v4_seconds(None, "pathbank") == 150.0 and RT.Gate(ctx(fetcher=Real())).v4_seconds(None, "reactome") == 120.0
 
@@ -948,7 +950,7 @@ def test_b4_a_new_row_may_not_bring_its_own_source_carriers():
             RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": "ATP", carrier: 1}}, mode="added", tier=3, source="chebi", accession="15422")
         assert blob(p) == before
     p = payload()
-    assert RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": "ATP"}}, mode="added", tier=2, source="pathbank_curated", accession="PW1:ATP")
+    assert RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": "ATP"}}, mode="added", tier=2, source="pathbank", accession="PW1:ATP")
     assert RT.write(p, {"op": "new_row", "list": "compounds", "row": {"name": "ADP"}}, mode="added", tier=3, source="rhea", accession="RHEA:12345")
 
 
@@ -1080,3 +1082,190 @@ def test_d1_the_ledger_takes_a_gap_id_as_the_brief_names_it(stages):
     g.record(gid, RT.make_try(3, "chebi", RT.NOT_CHECKED, "offline"))  # never overwrites a real outcome
     g.close(gid, "chebi")
     assert g.ledger[gid]["state"] == "closed" and g.ledger[gid]["tries"][0]["status"] == "searched_nothing"
+
+
+
+# ======================================================================================================================================
+# core-A review 2 (N1-N6) and brief review 4
+# ======================================================================================================================================
+
+def _id_plugin(monkeypatch, fill_ids):
+    mod = types.ModuleType("t2pw.service.final_payload_router_lookups")
+    mod.fill_ids = fill_ids
+    monkeypatch.setitem(sys.modules, "t2pw.service.final_payload_router_lookups", mod)
+
+
+def _fill_orn(pl, cx, gate):
+    gaps = {g["element"]: g for g in RT.find_missing_ids(pl)}
+    row = next(c for c in pl["entities"]["compounds"] if c["name"] == "ornithine")
+    RT.write(pl, {"op": "id", "row": row, "field": "chebi_id", "value": "15729"}, mode="added", tier=3, source="chebi", accession="15729", gap=gaps["ornithine"]["id"])
+    gate.record(gaps["ornithine"], RT.make_try(3, "chebi", RT.FOUND, "", "ornithine"))
+    gate.close(gaps["ornithine"], "chebi")
+    return {"written": 1}
+
+
+def test_n1_a_later_stage_that_drops_the_id_reopens_the_gap_the_finder_wins(stages, monkeypatch):
+    _id_plugin(monkeypatch, _fill_orn)
+
+    def cross_check(pl, cx):  # what OQ-18's drop does: the id is gone again
+        row = next(c for c in pl["entities"]["compounds"] if c["name"] == "ornithine")
+        row.pop("chebi_id", None)
+        row.pop("router_ids", None)
+        return {}
+
+    stages.insert(1, ("chebi_crosscheck", cross_check))
+    p = payload()
+    ST.apply_output_stages(p, ctx())
+    g = next(x for x in gaps_of(p, "missing_id") if x["element"] == "ornithine")
+    assert g["state"] == "open" and RT.gap_status(g) == "open_found_not_written" and any(t["status"] == "found" for t in g["tries"])
+    ST.apply_output_stages(p, ctx())
+    assert [x for x in gaps_of(p, "missing_id") if x["element"] == "ornithine"][0]["state"] == "open"
+
+
+def test_n1_two_rows_that_share_a_name_keep_the_gap_open_while_one_has_nothing(stages, monkeypatch):
+    def fill(pl, cx, gate):
+        gaps = {g["element"]: g for g in RT.find_missing_ids(pl)}
+        row = [c for c in pl["entities"]["compounds"] if c["name"] == "dup"][0]
+        RT.write(pl, {"op": "id", "row": row, "field": "chebi_id", "value": "15729"}, mode="added", tier=3, source="chebi", accession="15729")
+        gate.close(gaps["dup"], "chebi")
+        return {"written": 1}
+
+    _id_plugin(monkeypatch, fill)
+    p = payload()
+    p["entities"]["compounds"] += [cmp_("dup"), cmp_("dup")]
+    ST.apply_output_stages(p, ctx())
+    g = next(x for x in gaps_of(p, "missing_id") if x["element"] == "dup")
+    assert g["state"] == "open" and g["count"] == 1  # one row filled, the other has nothing: the finder sees one gap and it is open
+    assert ST.non_idempotent_stages(p, ctx()) == []
+
+
+def test_n1_dedupe_one_open_record_keeps_the_shared_gap_open_in_either_order():
+    a, b = RT.make_gap("missing_participant", "S", "w", "S"), RT.make_gap("missing_participant", "S", "w", "S")
+    a["state"] = "closed"
+    for order in ([a, b], [b, a]):
+        (g,) = RT._dedupe(order)
+        assert g["state"] == "open" and g["count"] == 2
+
+
+def test_n1_a_plugin_that_returns_a_bad_written_value_is_not_an_error_and_a_failed_stage_cannot_close_a_gap(stages, monkeypatch):
+    def fill(pl, cx, gate):
+        _fill_orn(pl, cx, gate)
+        return {"written": ["x"]}
+
+    _id_plugin(monkeypatch, fill)
+    p = payload()
+    reps = ST.apply_output_stages(p, ctx())
+    assert reps[RT.STAGE_IDS]["written"] == 0 and "error" not in reps[RT.STAGE_IDS]
+    # the seam restored the payload after a failing stage but the ledger stayed: the finder still wins
+    c = ctx()
+    p2 = payload()
+    c[RT.CTX_KEY] = gate = RT.Gate(c)
+    gid = RT.gap_id("missing_id", "ornithine")
+    gate.record(gid, RT.make_try(3, "chebi", RT.FOUND))
+    gate.close(gid, "chebi")
+    RT.source_router_report(p2, c)
+    assert next(x for x in gaps_of(p2, "missing_id") if x["element"] == "ornithine")["state"] == "open"
+
+
+def test_n2_a_replay_without_rhea_answers_does_not_close_the_open_participant_gaps(stages):
+    p = payload()
+    ST.apply_output_stages(p, ctx())
+    assert {g["element"] for g in gaps_of(p, "missing_participant")} == {"GS reaction", "ASL reaction"}
+    for rx in p["processes"]["reactions"]:  # the rollback put the gap list back without the completions
+        rx.pop("completion", None)
+    ST.apply_output_stages(p, ctx())
+    gs = [g for g in gaps_of(p, "missing_participant")]
+    assert {g["element"] for g in gs} == {"GS reaction", "ASL reaction"} and {g["state"] for g in gs} == {"open"}
+    assert p[RT.SECTION_KEY]["not_checked"]["missing_participant"]["count"] == 4
+
+
+def test_n2_a_ledger_entry_of_a_kind_whose_finder_did_not_run_is_not_closed(stages, monkeypatch):
+    monkeypatch.setitem(sys.modules, "t2pw.vision.checks.source_count", None)  # F2 absent: unsourced_element did not run
+    c = ctx()
+    c[RT.CTX_KEY] = gate = RT.Gate(c)
+    gid = RT.gap_id("unsourced_element", "OTC reaction", "OTC reaction")
+    gate.record(gid, RT.make_try(3, "reactome", RT.NOT_CHECKED, "source_not_built"))
+    p = payload()
+    RT.source_router_report(p, c)
+    g = next(x for x in gaps_of(p) if x["id"] == gid)
+    assert g["state"] == "open"
+
+
+def test_n3_a_sign_in_the_middle_or_at_the_end_is_not_part_of_the_name():
+    for a, b in (("NAD(+)", "NAD+"), ("H(+)", "H+"), ("NADP(+)", "NADP+"), ("NH4(+)", "NH4+"), ("Na(+)", "Na+"), ("Cl(-)", "Cl-"), ("Cl(\u2212)", "Cl-")):
+        assert RT._key(a) == RT._key(b), (a, b)
+    assert RT._key("(+)-catechin") != RT._key("(-)-catechin") and RT._key("(+)-catechin") != RT._key("(\u2212)-catechin")
+    assert RT._key("(+)-catechin") == RT._key("(+)catechin")
+    p = payload()
+    p["processes"]["reactions"][0]["inputs"].append("NAD+")
+    with pytest.raises(RT.WriteRefused):  # reused, never added twice
+        RT.write(p, {"op": "participant", "reaction": p["processes"]["reactions"][0], "side": "input", "name": "NAD(+)"}, mode="added", tier=3, source="reactome",
+                 accession="R-HSA-1")
+
+
+def test_n4_write_takes_only_known_id_fields_real_values_and_the_label_of_an_added_row():
+    p = payload()
+    orn = next(c for c in p["entities"]["compounds"] if c["name"] == "ornithine")
+    bad = [dict(field="provenance", value="literature"), dict(field="KEGG_ID", value="C00001"), dict(field="chebi_id", value="banana"),
+           dict(field="chebi_id", value="999", acc="CHEBI:15422"), dict(field="kegg_id", value="C00002", acc="C00001"), dict(field="uniprot_id", value="Uniprot")]
+    for b in bad:
+        src = {"kegg_id": "kegg", "uniprot_id": "uniprot"}.get(b["field"], "chebi")
+        with pytest.raises((RT.WriteRefused, RT.SourceError)):  # a wrong field or value is refused whichever check sees it first
+            RT.write(p, {"op": "id", "row": orn, "field": b["field"], "value": b["value"]}, mode="added", tier=3, source=src, accession=b.get("acc", b["value"]))
+    for field, value in (("provenance", "literature"), ("KEGG_ID", "C00001")):  # a valid source and accession, the field itself is wrong
+        with pytest.raises(RT.WriteRefused):
+            RT.write(p, {"op": "id", "row": orn, "field": field, "value": value}, mode="added", tier=3, source="kegg", accession="C00001")
+    mk = next(c for c in p["entities"]["compounds"] if c["name"] == "MK-x")
+    mk["mapped_ids"] = {"KEGG": "C00077"}  # an upper-case key still fills the slot
+    mk_before = blob(mk)
+    with pytest.raises(RT.WriteRefused):
+        RT.write(p, {"op": "id", "row": mk, "field": "kegg_id", "value": "C00099"}, mode="added", tier=3, source="kegg", accession="C00099")
+    assert blob(mk) == mk_before
+    paper_row = next(c for c in p["entities"]["compounds"] if c["name"] == "glutamate")
+    with pytest.raises(RT.WriteRefused):  # a paper row never gets a source_route (its PWML action would drop the row)
+        RT.write(p, {"op": "label", "row": paper_row}, mode="added", tier=3, source="chebi", accession="29985")
+    assert "source_route" not in paper_row and orn.get("chebi_id") is None
+    assert RT.write(p, {"op": "id", "row": orn, "field": "chebi_id", "value": "CHEBI:15729"}, mode="added", tier=3, source="chebi", accession="15729")
+
+
+def test_n5_after_a_rollback_the_section_lists_the_steps_whose_rhea_results_are_gone(stages):
+    p = payload()
+    ST.apply_output_stages(p, ctx())
+    report = {"output_stages": {RT.STAGE_REPORT: copy.deepcopy(p[RT.SECTION_KEY])}}
+    for rx in p["processes"]["reactions"]:
+        rx.pop("completion", None)
+    sec = RT.rolled_back_section(report, p)
+    assert sec["not_checked"]["missing_participant"]["count"] == 4 and "rolled back" in sec["rolled_back_note"]
+    assert RT.rolled_back_section(report)["not_checked"] == report["output_stages"][RT.STAGE_REPORT]["not_checked"]  # without a payload: as it was
+
+
+def test_n5_the_real_seam_puts_the_not_checked_list_back_after_a_refusing_resolver(stages, monkeypatch):
+    p = payload()
+    report = {"output_stages": {RT.STAGE_REPORT: dict(RT.build_section(p, RT.Gate(ctx()), TODAY))}}
+    for rx in p["processes"]["reactions"]:
+        rx.pop("completion", None)
+    p.pop(RT.SECTION_KEY, None)
+    fp._restore_router_report(p, report)
+    assert p[RT.SECTION_KEY]["rolled_back"] is True and p[RT.SECTION_KEY]["not_checked"]["missing_participant"]["count"] == 4
+
+
+def test_n6_candidates_seen_and_refused_have_their_own_status_word():
+    g = RT.make_gap("missing_id", "x", "w")
+    g["tries"] = [RT.make_try(3, "uniprot", RT.SEARCHED_NOTHING, "organism_mismatch", "x", candidates=[{"accession": "P1"}])]
+    assert RT.gap_status(g) == "open_candidates_refused"
+    g["tries"].append(RT.make_try(3, "kegg", RT.NOT_CHECKED, "offline"))
+    assert RT.gap_status(g) == "open_partly_not_checked"  # an unchecked source still wins the word
+
+
+def test_r4_oq42_gaps_of_one_molecule_and_step_stay_separate_and_say_who_searched(stages, monkeypatch):
+    mod = types.ModuleType("t2pw.service.final_payload_compartment_gaps")
+    mod.find_gaps = lambda p, lookup: ([{"molecule": "ornithine", "used_in": "matrix", "used_by": ["OTC reaction"], "made_in": ["cytosol"], "reason": "states_unmerged"},
+                                        {"molecule": "ornithine", "used_in": "cytosol", "used_by": ["OTC reaction"], "made_in": ["matrix"],
+                                         "reason": "no_database_transport_record"}], {})
+    mod.enabled = lambda: True
+    monkeypatch.setitem(sys.modules, "t2pw.service.final_payload_compartment_gaps", mod)
+    p = payload()
+    ST.apply_output_stages(p, ctx())
+    gs = gaps_of(p, "missing_place_or_transport")
+    assert len(gs) == 2 and {g["why"] for g in gs} == {"states_unmerged", "no_database_transport_record"}
+    assert all(g["searched_by"] == "compartment_gaps" and g["tries"] == [] for g in gs)  # no pathbank / reactome row that reads "not checked"

@@ -396,7 +396,7 @@ def _restore_router_report(payload: Dict[str, Any], report: Dict[str, Any]) -> N
     report (switch off, module absent) changes nothing and nothing here may raise."""
     try:
         from t2pw.service.final_payload_router import SECTION_KEY, rolled_back_section
-        section = rolled_back_section(report)
+        section = rolled_back_section(report, payload)
         if section:
             payload[SECTION_KEY] = section
     except Exception:  # noqa: BLE001

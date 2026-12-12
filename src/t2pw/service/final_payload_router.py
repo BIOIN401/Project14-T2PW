@@ -83,10 +83,15 @@ MARKER_ACTION = {"source_route": "drop_row", "db_added": "drop_row", "inferred_t
 _REASONS_SEARCHED = {"no_fitting_record", "no_candidate_record", "several_fitting_records", "enzymes_disagree", "no_main_participant_on_a_side"}
 _UNSEARCHED_RHEA = {"direction_not_evidenced", "spontaneous_reaction"}   # a step whose direction nothing backs gets no chemistry from any source
 _PLACEHOLDER_IDS = {"", "unknown", "none", "null", "n/a", "na", "unmapped", "unresolved", "nan", "-", "0", "tbd", "?"}
+_LEAD_SIGN = re.compile(r"\(([+-])\)")
 _GREEK = {"\u03b1": "alpha", "\u03b2": "beta", "\u03b3": "gamma", "\u03b4": "delta", "\u03c9": "omega", "\u03b5": "epsilon", "\u03bb": "lambda", "\u03ba": "kappa"}
 _COMPOUND_ID_FIELDS = ("chebi_id", "kegg_id", "hmdb_id", "pubchem_cid", "cas", "drugbank_id")
 _MAPPED_ALIASES = {"chebi": "chebi_id", "kegg": "kegg_id", "hmdb": "hmdb_id", "pubchem": "pubchem_cid", "pubchem_id": "pubchem_cid", "cas": "cas",
                    "drugbank": "drugbank_id", "drugbank_id": "drugbank_id"}
+# the id fields ``write`` may fill: field -> (database whose accession it holds, or None; pattern)
+ID_FIELDS = {"chebi_id": ("chebi", ACCESSION["chebi"]), "kegg_id": ("kegg", ACCESSION["kegg"]), "hmdb_id": ("hmdb", ACCESSION["hmdb"]),
+             "pubchem_cid": ("pubchem", ACCESSION["pubchem"]), "uniprot_id": ("uniprot", ACCESSION["uniprot"]), "cas": (None, r"\d{2,7}-\d{2}-\d"),
+             "drugbank_id": (None, r"DB\d{5}")}
 _RULE_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
@@ -130,11 +135,12 @@ def _s(v: Any) -> str:
 
 def _key(v: Any) -> str:
     """A name key: case, spaces and punctuation folded; Greek letters and the (+) / (-) of a stereo name kept as words (alpha- and beta-D-glucose are two)."""
-    t = unicodedata.normalize("NFKC", _s(v)).casefold().replace("\u2212", "-")
+    t = unicodedata.normalize("NFKC", _s(v)).casefold().replace("\u2212", "-").strip()
     for g, w in _GREEK.items():
         t = t.replace(g, w)
-    t = t.replace("(+)", "plus").replace("(-)", "minus")
-    return re.sub(r"[^a-z0-9]+", "", t)
+    lead = _LEAD_SIGN.match(t)  # "(+)-catechin" is not "(-)-catechin"; "NAD(+)" is "NAD+" is "NAD" (Rhea writes the first, papers the second)
+    sign = ("plus" if lead.group(1) == "+" else "minus") if lead else ""
+    return sign + re.sub(r"[^a-z0-9]+", "", t[lead.end():] if lead else t)
 
 
 def _real(v: Any) -> bool:
@@ -209,6 +215,8 @@ def gap_status(gap: Dict[str, Any]) -> str:
         return "open_found_not_written"
     if any(t.get("status") == NOT_CHECKED for t in tries):
         return "open_partly_not_checked"
+    if any(t.get("status") == SEARCHED_NOTHING and t.get("candidates") for t in tries):
+        return "open_candidates_refused"  # seen and not accepted: not the same as "nothing found"
     return "open_nothing_found" if tries else "open_not_looked"
 
 
@@ -289,7 +297,7 @@ class Gate:
 
     def v4_seconds(self, state: Any = None, source: str = "reactome") -> float:
         """Deadline of one V4 source: ``min(120 s (PathBank 150 s), job deadline - margin)``; 0 (already spent: cache only) when the gate is closed."""
-        if self.closed_reason:
+        if self.budget0 or self.fetcher is None:  # V4 does not use the shared fetcher: its 300 s and its circuits do not close it (review 4, 7)
             return 0.0
         left = V4_SECONDS_PATHBANK if source == "pathbank" else V4_SECONDS
         dl = _d(state).get(FP.DEADLINE_STATE_KEY) if hasattr(state, "get") else None
@@ -337,8 +345,8 @@ def _quote_span(quote: str, text: str) -> Optional[str]:
 def _route(tier: int, source: str, accession: str, gap: Optional[str], checks: Optional[Dict[str, Any]], retrieved: str, rule: str, quote: str,
            pmid: str, file: str, text: Optional[str]) -> Dict[str, Any]:
     """Validate the source and build ``source_route``. Raises ``SourceError``."""
-    if tier not in TIER_NAMES:
-        raise SourceError(f"tier must be 1 to 5, got {tier!r}")
+    if isinstance(tier, bool) or not isinstance(tier, int) or tier not in TIER_NAMES:
+        raise SourceError(f"tier must be the integer 1 to 5, got {tier!r}")
     source, accession, rule, quote = _s(source), _s(accession), _s(rule), _s(quote)
     pmid, file = _s(pmid), _s(file)
     route: Dict[str, Any] = {"tier": tier, "tier_name": TIER_NAMES[tier], "gap": gap, "retrieved": retrieved,
@@ -363,7 +371,7 @@ def _route(tier: int, source: str, accession: str, gap: Optional[str], checks: O
         if tier not in (1, 2, 3):
             raise SourceError("tier 4 needs a verified quote with its PMID or file name")
         name = source.casefold()
-        base = "pathbank" if name.startswith("pathbank") else name  # "pathbank_curated" and the like are local PathBank data
+        base = name  # exact names only: "pathbank_gpt-4o-mini" is not PathBank
         if base not in SOURCE_TIER:  # a whitelist: any other word ("gpt-4o-mini", "pubmed search") is not a source
             raise SourceError(f"{source!r} is not a database the router may write from: {sorted(SOURCE_TIER)}")
         if SOURCE_TIER[base] != tier:
@@ -464,11 +472,16 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
     if not isinstance(row, dict):
         raise WriteRefused("this write needs the row it is about")
     if op == "id":
-        f, v = target["field"], _s(target["value"])
+        f, v = target.get("field"), _s(target.get("value"))
+        if f not in ID_FIELDS:
+            raise WriteRefused(f"{f!r} is not an id field the router fills: {sorted(ID_FIELDS)}")
+        db, pat = ID_FIELDS[f]
         if any(e.get("field") == f and _s(e.get("value")) == v for e in _l(row.get("router_ids"))):
             return False  # the same write again
-        if not _real(v):
-            raise WriteRefused(f"{v!r} is not an id")
+        if not _real(v) or not re.fullmatch(pat, v, re.I):
+            raise WriteRefused(f"{v!r} is not a {f}")
+        if db == route["source"] and _idnorm(v) != _idnorm(route["accession"]):
+            raise WriteRefused(f"the id {v!r} is not the accession {route['accession']!r} of its own source")
         if _slot_filled(row, f):
             raise WriteRefused(f"{f} is already filled (own field or mapped_ids): an id never overwrites")
         row[f] = v
@@ -492,17 +505,23 @@ def write(payload: Dict[str, Any], target: Dict[str, Any], *, mode: str, tier: i
         row["source_conflict"] = True
         return True
     # label
+    if not (isinstance(row.get("db_added"), dict) or row.get("added")):
+        raise WriteRefused("only a row another stage added (db_added) or a participant it added may be labelled, never a row of the paper")
     if "source_route" in row:
         return False
     row["tier"], row["source_route"] = tier, route
     return True
 
 
+def _idnorm(v: Any) -> str:
+    return re.sub(r"^(?:chebi|rhea):", "", _s(v).casefold())
+
+
 def _slot_filled(row: Dict[str, Any], field: str) -> bool:
     """The id slot is taken: the own field, or the matching key of ``mapped_ids`` (what ``_plan`` calls mapped_ids_filled), or a real UniProt/DrugBank id."""
     if _real(row.get(field)):
         return True
-    mapped = _d(row.get("mapped_ids"))
+    mapped = {str(k).casefold(): v for k, v in _d(row.get("mapped_ids")).items()}
     keys = {field, field.removesuffix("_id")} | {k for k, v in _MAPPED_ALIASES.items() if v == field}
     if any(_real(mapped.get(k)) for k in keys):
         return True
@@ -564,10 +583,13 @@ def _dedupe(gaps: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """One gap per id; steps or rows that share a name share the gap, and ``count`` says how many there were (review S6)."""
     seen: Dict[str, Dict[str, Any]] = {}
     for g in gaps:
-        if g["id"] in seen:
-            seen[g["id"]]["count"] += 1
-        else:
+        old = seen.get(g["id"])
+        if old is None:
             seen[g["id"]] = dict(g, count=1)
+        elif g.get("state") == "open" and old.get("state") != "open":  # one open record keeps the shared gap open
+            seen[g["id"]] = dict(g, count=old["count"] + 1)
+        else:
+            old["count"] += 1
     return list(seen.values())
 
 
@@ -741,8 +763,10 @@ def find_place_gaps(payload: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Opti
     for g in found:
         if isinstance(g, dict) and _s(g.get("molecule")):
             used = g.get("used_by")
+            made = g.get("made_in")
+            place = "_".join(x for x in (_key(g.get("used_in")), _key("+".join(map(str, made)) if isinstance(made, list) else made)) if x)  # the place is in the id
             gaps.append(make_gap("missing_place_or_transport", g["molecule"], str(g.get("reason") or "no_transport_stated"),
-                                 " + ".join(used) if isinstance(used, list) else _s(used), made_in=g.get("made_in"), used_in=g.get("used_in")))
+                                 " + ".join(used) if isinstance(used, list) else _s(used), variant=place, made_in=made, used_in=g.get("used_in")))
     return _dedupe(gaps), None
 
 
@@ -756,7 +780,7 @@ _PLANNED = {
     "missing_id:protein_complex": [(3, "uniprot", "source_not_built")],
     "missing_participant": [(3, "reactome", "source_not_built"), (2, "pathbank", "source_not_built"), (4, "europe_pmc", "source_not_built"),
                             (5, "named_rule", "source_not_built")],
-    "missing_place_or_transport": [(3, "reactome", "source_not_built"), (2, "pathbank", "source_not_built")],
+    "missing_place_or_transport": [],  # OQ-42's stage does its own PathBank search (brief 4.4 is cut); the router plans nothing and says who searched
     "missing_direction": [],
 }
 
@@ -788,11 +812,13 @@ def _merge_tries(old: List[Dict[str, Any]], new: List[Dict[str, Any]]) -> List[D
     return sorted(out.values(), key=lambda t: (t["tier"], t["source"]))
 
 
-def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]], ran: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
+def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]], ran: Optional[Iterable[str]] = None,
+               keep: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
     """Keep every earlier record by id: a gap found again is refreshed (its found tries kept); a gap no longer found that was open becomes closed
     ("no_longer_a_gap"); one already closed or rolled back stays. ``ran``: the kinds whose finder ran this time; an earlier gap of any other kind is
     kept as it was (review B2: a pass without paper text must not close the unsourced_element gaps). None: all kinds. Idempotent."""
     ran_kinds = set(KINDS if ran is None else ran)
+    keep_ids = set(keep or ())  # gaps of steps nothing judged (review N2): never closed for not being found
     prev = {g["id"]: g for g in previous if isinstance(g, dict) and g.get("id")}
     out: Dict[str, Dict[str, Any]] = {}
     for g in now:
@@ -800,14 +826,13 @@ def merge_gaps(previous: List[Dict[str, Any]], now: List[Dict[str, Any]], ran: O
         out[g["id"]] = dict(g, tries=_merge_tries(_l(old.get("tries")) if old else [], g["tries"]))
     for gid, old in prev.items():
         if gid not in out:
-            keep = old.get("state") != "open" or old.get("kind") not in ran_kinds
-            out[gid] = old if keep else dict(old, state="closed", closed_by="no_longer_a_gap")
+            kept = old.get("state") != "open" or old.get("kind") not in ran_kinds or gid in keep_ids
+            out[gid] = old if kept else dict(old, state="closed", closed_by="no_longer_a_gap")
     return [out[k] for k in sorted(out)]
 
 
 def _tier_of_source(source: Any) -> int:
-    s = str(source or "").casefold()
-    return 2 if s.startswith("pathbank") else SOURCE_TIER.get(s, 0)
+    return SOURCE_TIER.get(str(source or "").casefold(), 0)
 
 
 def label_external_additions(payload: Dict[str, Any], today: str) -> Dict[str, Any]:
@@ -941,7 +966,11 @@ def _run_plugins(fn_name: str, payload: Dict[str, Any], ctx: Optional[Dict[str, 
 
 
 def _written(plug: Dict[str, Any]) -> int:
-    return sum(int(_d(v.get("report")).get("written") or 0) for v in plug.values() if isinstance(v, dict))
+    n = 0
+    for v in plug.values():
+        w = _d(_d(v).get("report")).get("written")
+        n += w if isinstance(w, int) and not isinstance(w, bool) else 0  # a bad value from a plug-in is not a count and not an error
+    return n
 
 
 def _counts(gaps: List[Dict[str, Any]]) -> Tuple[Dict[str, int], Dict[str, int], Dict[str, int]]:
@@ -960,11 +989,15 @@ def _counts(gaps: List[Dict[str, Any]]) -> Tuple[Dict[str, int], Dict[str, int],
     return dict(sorted(by_kind.items())), dict(sorted(by_state.items())), dict(sorted(listed.items()))
 
 
+def _unjudged_steps(payload: Dict[str, Any]) -> List[str]:
+    return [_s(rx.get("name")) for rx in _reactions(payload)
+            if _s(rx.get("name")) and not rx.get("completion") and not rx.get("router_added") and not rx.get("source_route")]
+
+
 def _not_checked(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Kinds whose finder had nothing to read (review B1): steps with no ``completion`` and nothing the router added. Anchoring off: ``source_off``;
     on but no answer for the step: ``no_answer``. Without this a zero ``missing_participant`` count would read as "checked, none"."""
-    steps = [_s(rx.get("name")) for rx in _reactions(payload)
-             if _s(rx.get("name")) and not rx.get("completion") and not rx.get("router_added") and not rx.get("source_route")]
+    steps = _unjudged_steps(payload)
     if not steps:
         return {}
     return {"missing_participant": {"count": len(steps), "reason": "no_answer" if _anchoring_on() else "source_off", "steps": steps[:50]}}
@@ -980,23 +1013,26 @@ def build_section(payload: Dict[str, Any], gate: Gate, today: str, paper_text: O
     found = ids + find_missing_participants(payload) + steps + find_missing_directions(payload) + place + unsourced
     ran = set(KINDS) - ({"missing_place_or_transport"} if place_why else set()) - ({"unsourced_element"} if unsourced_why else set())
     by_id = {g["id"]: g for g in found}
+    keep = {gap_id("missing_participant", n, n) for n in _unjudged_steps(payload)}
     for gid, e in gate.ledger.items():  # what the plug-ins did comes first; planned not_checked rows only fill sources with no outcome
         e = copy.deepcopy(e)
         g = by_id.get(gid)
         if g is None:
-            if e.get("state") != "closed":
+            if e.get("state") != "closed" and e.get("kind") in ran and gid not in keep:
                 e["state"], e["closed_by"] = "closed", "no_longer_a_gap"
             found.append(e)
             by_id[gid] = e
             continue
+        # the finder wins (review N1): a ledger "closed" counts only when the final payload no longer has the gap; the tries are kept either way
         g["tries"] = _merge_tries(g["tries"], _l(e.get("tries")))
-        if e.get("state") == "closed" and g.get("state") != "closed":
-            g["state"], g["closed_by"] = "closed", e.get("closed_by", "")
+    if place and _compartment_on():
+        for g in place:
+            g["searched_by"] = "compartment_gaps"  # a source that was searched must not read as not searched
     for g in found:
         if g.get("state") == "open":
             g["tries"] = plan_tries(g, gate)
     prev = _d(payload.get(SECTION_KEY))
-    gaps = merge_gaps(_l(prev.get("gaps")), found, ran)
+    gaps = merge_gaps(_l(prev.get("gaps")), found, ran, keep)
     not_built = ([f"missing_place_or_transport: {place_why}"] if place_why else []) + ([f"unsourced_element: {unsourced_why}"] if unsourced_why else [])
     by_kind, by_state, listed = _counts(gaps)
     plug_status = {**_d(prev.get("plugin_status")), **gate.plugin_log}
@@ -1006,7 +1042,7 @@ def build_section(payload: Dict[str, Any], gate: Gate, today: str, paper_text: O
             "tiers": _labelled_counts(payload), "unsourced_added": labelled["unsourced_added"], "open_ends": open_ends}
 
 
-def rolled_back_section(report: Any) -> Optional[Dict[str, Any]]:
+def rolled_back_section(report: Any, payload: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
     """What ``payload["source_router"]`` becomes after the pre-freeze resolver refused and the stages were rolled back: the report the report stage kept in
     ``report["output_stages"]``, every closed gap set to ``rolled_back``. The counts that described the rolled-back writes are recomputed or dropped
     (review S5). None when there is no router report."""
@@ -1019,6 +1055,9 @@ def rolled_back_section(report: Any) -> Optional[Dict[str, Any]]:
     out["open_gaps"] = [g for g in out["gaps"] if g.get("state") == "open"]
     out["open_by_kind"], out["by_status"], out["listed_by_kind"] = _counts(out["gaps"])
     out["tiers"], out["unsourced_added"] = {}, []
+    if isinstance(payload, dict):  # the restored payload has no Rhea completion and no router write: say which steps nothing judged now (review N5)
+        out["not_checked"] = _not_checked(payload)
+        out["rolled_back_note"] = "the stages were rolled back: Rhea completions and router writes are gone from this payload"
     return out
 
 
