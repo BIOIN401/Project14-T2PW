@@ -85,3 +85,66 @@ branch merges. Scripts and outputs: `C:/t/vis-runs/scratch/oq/OQ-12b/rv1/`; repl
 - No live run; no real multi-paper, PDF or name-only run (check 4 is read from the code apart from the two replays).
 - oq/OQ-50-merged2 together with this branch.
 - My rule slips: one empty `python -c "print()"`, and one in-place sed on my own scratch script. Neither touched the tree.
+
+---
+
+# Delta review: ab45c3f2..dd132744 (2026-12-12)
+
+VERDICT: APPROVE. No blocking finding. One should-fix (S6). The merge f2d69698 equals my merge preview (tree 58aec497) plus this file, nothing else.
+Not judged here: 874f2dde (harness back-off) and 7de3f34f (docs), which came while I was working. Run: `C:/t/vis-runs/logs/oq/oq12b-rv4.log` (0 survivors)
+and `C:/t/vis-runs/scratch/oq/OQ-12b/rv1/rv4-scan.log`, scripts `d1.py` to `d3.py` there.
+
+## Earlier findings
+
+- S1 closed. Every named path now has its expected value; the wrong values of my `leaves.py` are among the 13 negative cases (worker's log: 21 of 21).
+- S2 closed (comment and RESULT). The COMPARE line on recorded timeouts is there and has my numbers.
+- S3, SBML half, closed: rendered the sour default payload, the unused "5-HT3 receptor" now carries `t2pw:noDatabaseId`. The drawing half (transporter pill of
+  the Ca++ channel) is still open here and comes with oq/F2; until then sour's self-check reports that one true error in both views.
+- S4 closed: both fixtures, with and without the marker: no false caption error any more. The worker's test shows that a drawn default box without its caption is still an error.
+- S5 closed for complexes without a `species_ref`: there is no placeholder species left to copy to the drawn protein.
+
+## Question 1: can a complex with a real Arabidopsis origin lose its species?
+
+**In the payload row, yes. In the drawing, the SBML and the PWML, no.** The worker's answer ("those complexes carry a `species_ref`, so they are real") is not right.
+- Of 326 different saved payloads I counted 237 stripped complexes. 24 of them are in the chlorophyll paper (Arabidopsis), for example GSAT. In the saved
+  chlorophyll run 7 complexes are stripped and 1 (Mg-chelatase) is kept. They have no `species_ref` because `map_ids` builds them after the species step.
+- The fact itself is not lost: `mapping_meta.target_organism` still says Arabidopsis thaliana, and `generate._single_proteins` takes the protein's species from
+  there. Chlorophyll's SBML and drawing say the same before and after. The "16 to 16" hits in the SBML are state context lines and paper quotes, not complexes.
+- **[should-fix S6]** The row then says "no species is asserted for it", beside a `target_organism` that names one. Smallest fix in
+  `final_payload_evidence._strip_complex_placeholder_species`: skip the row when `meta["target_organism"]` is the placeholder's own name; one test; correct the
+  RESULT sentence. Not blocking: the organism stays in the row and no output changes.
+- [nit] The other way round, 9 saved complexes keep "Arabidopsis thaliana" although their own `species_ref` says Escherichia coli (7) or Homo sapiens (2), for example
+  "enterobactin synthase complex" and "ALAS2 homodimer". Older than this row; the outputs use `target_organism`, which is right there. The strip could also take those.
+
+## Question 2: `protein_species_context`
+
+Agree: no gate decides differently.
+- Callers: `map_ids` 8096 (wrapper reuse), 9386 (interaction endpoints, proteins); `process_normalizer` 4947, 4989, 5048, 5344-5345; `stage_contracts` 309; `strict_quarantine`
+  764, 773, 3248; `pwml/ir.py` 116, 3160, 3182, 3264; `pwml/writer.py` 1685. All but the writer only ask "is there a species?". A stripped complex had one before,
+  so the answer stays yes. The new branch needs the flag AND the lookup key, and only the strip writes that key on a complex. A complex that never had a species is
+  still refused. The writer takes the lookup key, as for the Unknown protein, so the same species id comes out.
+- Measured on 13 saved pathways, before and after the strip: strict and non-strict quarantine give the same report (hashes aside) and keep the same rows, and the six
+  stage contracts give the same errors, on 13 of 13. PWML bytes: the worker's log, 12 of 13.
+- Furochromone: agree, the new line is the right one. The paper's plant is Saposhnikovia divaricata. Seven placeholder complexes had outvoted it. The SBML had the same wrong
+  statement and is now right too.
+
+## Question 3: the default-species vote
+
+**Yes, it reaches the SBML, not only the PWML. It does not reach the drawing as text.**
+- Vote: `process_normalizer._select_default_species_name`, used by `ensure_autostates`. The quarantine calls that again (`restore_autostates_if_required`, `strict_quarantine`
+  3451 and 4321) when no state survived, so also in `generate._kept`, which feeds both outputs. The SBML prints the state's species in `clean_model/export/sbml.py:649-653`:
+  "Context stated for this location: Arabidopsis thaliana." Seen on saved furochromone before the strip; gone after it. SBML organism and taxon were right both times
+  (first species row). No SVG of the 13 has the word.
+- Condition: no state left (or states without a species), the paper's species row has confidence 0, and more placeholder rows than real ones. One of the 13 runs.
+- This branch closes the usual way: the strip runs before the freeze, so the freeze and the two outputs vote without those complexes. What stays open:
+  1. payloads saved before this branch, and runs with the final payload off;
+  2. `final_payload_compartments._organism` (line 143) runs before the strip and falls back to the same vote when there is no organism hint and no state species. A wrong winner
+     there could choose the organism that new states and bacterial default places are based on, and that would show in the drawing. Read from the code, not seen;
+  3. the 9 rows of the nit above still vote Arabidopsis.
+  Root fix for a later row: do not count rows with `cross_species_placeholder` in `_select_default_species_name`.
+
+## Not checked in the delta
+
+- No pytest by me. From the worker's logs: f5 875 passed, 1 skipped; eq5 the four other equivalence files 39 of 39; spy 21 of 21. SMOKE and golden seams were last run on 311ebd16;
+  `entity_identity.py` changed since, so run both on the merge result.
+- My slips: two queued runs with bugs in my own scripts (rerun), and one command with `python -` that the guard blocked. Nothing in the tree was touched.
