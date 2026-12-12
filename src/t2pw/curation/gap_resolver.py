@@ -1300,7 +1300,10 @@ def _collect_stage3_issues(payload: Dict[str, Any], *, max_items: int) -> List[D
         missing_fields: List[str] = []
         reasons: List[str] = []
         needs_species = not _has_species_ref(state)
-        needs_subcellular_location = not _canonical(str(state.get("subcellular_location") or ""))
+        # OQ-12: a state that has a tissue or a cell type already says where it is.
+        needs_subcellular_location = not any(
+            _canonical(str(state.get(key) or "")) for key in ("subcellular_location", "tissue", "cell_type")
+        )
         if needs_species:
             missing_fields.append("species")
             reasons.append("biological_state_missing_species")
@@ -3184,6 +3187,10 @@ def resolve_gaps(
                     ),
                     None,
                 )
+                if created_state is not None and loc_lineage["origin"] == "inferred":
+                    # OQ-12 marker (same literal as audit_json_llm.DEFAULT_LOCATION_FIELD): the
+                    # compartment is this stage's default, not stated and not from a database.
+                    created_state["subcellular_location_is_default"] = True
                 _record_gap_lineage(
                     created_state,
                     origin="inferred",

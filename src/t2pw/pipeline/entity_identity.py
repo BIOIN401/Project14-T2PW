@@ -315,9 +315,17 @@ def protein_species_context(row: Any) -> Any:
         or mapping_meta.get("species")
         or mapping_meta.get("species_id")
     )
-    if not value and is_pathbank_unknown_protein(row):
+    if not value and (is_pathbank_unknown_protein(row) or _is_placeholder_complex_without_species(row)):
         return PATHBANK_UNKNOWN_SPECIES_CONTEXT
     return value
+
+
+def _is_placeholder_complex_without_species(row: Any) -> bool:
+    """OQ-12b: a complex the final payload took PathBank's placeholder species off (it keeps the lookup key under
+    ``SENTINEL_LOOKUP_SPECIES_FIELD``, as the Unknown protein does): the PWML gates accept it without a species, as before."""
+
+    lookup = _mapping(row.get(SENTINEL_LOOKUP_SPECIES_FIELD))
+    return bool(lookup.get("name")) and _mapping(row.get("mapping_meta")).get("cross_species_placeholder") is True
 
 
 #: D-W24 7c (L8): PathBank's Unknown protein (9659) carries no species in the payload, the text record, our SBML or the
