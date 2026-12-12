@@ -508,6 +508,35 @@ def _sbml_steps(sf: dict, drawn: Dict[str, dict]) -> Dict[Tuple[str, int], dict]
     return out
 
 
+def _link_effect(kind: Any, sign: Any = "", relationship: Any = "") -> str:
+    """activation / inhibition / other, read from the kind, then the relationship text (the exporter writes 'other_unsigned' for 'allosteric activation'), then the sign."""
+    for v in (kind, relationship):
+        if _effect(v) in ("activation", "inhibition"):
+            return _effect(v)
+    s = _c(sign).casefold()
+    return "inhibition" if s.startswith("neg") or s == "-" else "activation" if s.startswith("pos") or s == "+" else "other"
+
+
+def _link_modifiers(text: str) -> Tuple[Dict[str, Dict[str, List[str]]], Dict[str, dict]]:
+    """OQ-70: the exporter also writes a signed regulation link as a modifier on each reaction its target enzyme catalyses, and marks that
+    reference with ``t2pw:regulation interaction="i_N"``. The drawing draws such a link entity to entity (regulator to enzyme), never onto the
+    step, so these references are read as the link they come from and not as a step regulator the drawing lacks.
+    Returns ({reaction id: {species id: [interaction ids]}}, {interaction id: the link as t2pw:interaction states it})."""
+    root = ET.fromstring(text.encode("utf-8") if isinstance(text, str) else text)
+    core = root.tag[:root.tag.index("}") + 1]
+    t2 = "{urn:t2pw:clean-model:1}"
+    model = root.find(core + "model")
+    mods: Dict[str, Dict[str, List[str]]] = {}
+    for r in model.iter(core + "reaction"):
+        for x in r.iter(core + "modifierSpeciesReference"):
+            ids = [g.get("interaction") for g in x.iter(t2 + "regulation") if g.get("interaction")]
+            if ids:
+                mods.setdefault(r.get("id"), {}).setdefault(x.get("species"), []).extend(ids)
+    rows = {x.get("id"): {"source": x.get("sourceName") or "", "target": x.get("targetName") or "", "kind": x.get("kind") or "", "sign": x.get("sign") or "",
+                          "relationship": x.get("relationship") or ""} for x in model.iter(t2 + "interaction")}
+    return mods, rows
+
+
 def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -> List[Dict[str, str]]:
     """The drawing (``geometry``) and the SBML say the same: the same steps, the same participants with the same role in the same place,
     one SBML species for each drawn molecule in one place, the same regulation links."""
@@ -516,6 +545,9 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
     sf = sbml_facts(sbml)
     drawn = _drawn_entities(dm, kept)
     dsteps, ssteps = _drawing_steps(geometry), _sbml_steps(sf, drawn)
+    eff = _link_effect
+    drawn_int = Counter((_ref(it["left"]), _ref(it["right"]), eff(it.get("interaction_type"), "", it.get("relationship"))) for it in dm["processes"]["interactions"])
+    link_mods, link_rows = _link_modifiers(sbml)
     covered = set()
     for st in dsteps:
         label = "%s (payload %s)" % (st["label"], ",".join(str(i) for i in st["idx"]))
@@ -534,6 +566,22 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                     sbml_parts[role] |= p
                 sbml_names.update(s["names"])
         sid = "/".join(s["id"] for s in sm if s)
+        # OQ-70: a modifier written from a regulation link is that link (the drawing draws it regulator -> enzyme, never onto the step). It
+        # is checked as a link: the drawing must draw the same link (same ends, same effect), and its target must be a drawn catalyst of this step.
+        d_cat = {e for e, _ in st["parts"].get("catalyst", ())}
+        for s in (x for x in sm if x):
+            for spid, ids in link_mods.get(s["id"], {}).items():
+                sx = sf["species"].get(spid)
+                if sx is None:
+                    continue
+                src = _species_entity(sx["name"], sx["kind"], drawn) or "?:" + _k(sx["name"])
+                rows = [link_rows[i] for i in ids if i in link_rows]
+                ends = [(_species_entity(r["source"], "", drawn) or "?:" + _k(r["source"]), _species_entity(r["target"], "", drawn) or "?:" + _k(r["target"]), r) for r in rows]
+                ok = any(a == src and (a, b, eff(r["kind"], r["sign"], r["relationship"])) in drawn_int and b in d_cat for a, b, r in ends)
+                sbml_parts["regulator"].discard((src, _place_key(sx["comp"])))
+                if not ok:
+                    out.append(_f(C, "error", label, "regulator %r is written in the SBML (%s) from the link %s, but the drawing has no such link onto a catalyst of this step" % (
+                        sx["name"], s["id"], " / ".join("%s -> %s (%s)" % (r["source"], r["target"], r["kind"]) for r in rows) or "?")))
         for role in ("substrate", "product", "catalyst", "transporter", "regulator"):
             d, s = st["parts"].get(role, set()), sbml_parts.get(role, set())
             d_by, s_by = defaultdict(set), defaultdict(set)
@@ -604,14 +652,6 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 out.append(_f(C, "error", "molecule " + nm, "the drawing shows it in %s; the SBML has %d species of it, in %s" % (
                     shown, len(sp), " and ".join(map(repr, sorted({s["comp"] for s in sp}))))))
     # regulation links: the same source, target and effect (activation / inhibition / other) on both sides
-    def eff(kind: Any, sign: Any = "", relationship: Any = "") -> str:
-        """activation / inhibition / other, read from the kind, then the relationship text (the exporter writes 'other_unsigned' for 'allosteric activation'), then the sign."""
-        for v in (kind, relationship):
-            if _effect(v) in ("activation", "inhibition"):
-                return _effect(v)
-        s = _c(sign).casefold()
-        return "inhibition" if s.startswith("neg") or s == "-" else "activation" if s.startswith("pos") or s == "+" else "other"
-    drawn_int = Counter((_ref(it["left"]), _ref(it["right"]), eff(it.get("interaction_type"), "", it.get("relationship"))) for it in dm["processes"]["interactions"])
     sbml_int = Counter((_species_entity(x["source"], "", drawn) or "?:" + _k(x["source"]), _species_entity(x["target"], "", drawn) or "?:" + _k(x["target"]),
                         eff(x["kind"], x["sign"], x["relationship"])) for x in sf["interactions"])
     if drawn_int != sbml_int:

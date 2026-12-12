@@ -13,7 +13,8 @@ Modifiers (OQ-70): one reference per (species, SBO term), each with `t2pw:proven
 SBO:0000019 plus a `t2pw:transporter` element in the reference's annotation (never the catalyst term; SBO:0000284 draws libsbml
 warnings 10708 / 10713), an inhibitor 0000020, a stimulator 0000459, other roles read as the drawing reads them (`sbo.role_sbo`). A signed
 interaction is also written as an inhibitor / stimulator modifier on every reaction its target enzyme catalyses, labelled with the weaker
-of the link's and the target's own label in that step; the
+of the link's and the target's own label in that step, never on a step where the target is only an inferred catalyst (OQ-70b), and the
+regulator sits where the drawing draws the link's end (the link's own state, else the default state); the
 `t2pw:interaction` annotation stays and says where it was realised (`modifierOn`) or why it was not (`annotationOnlyBecause`).
 Identity and place logic is not changed here (OQ-50 owns it).
 """
@@ -245,6 +246,7 @@ class _Exporter:
         self.cnt = {"reactions": 0, "directionStated": 0, "speciesReferences": 0, "stoichiometryStated": 0, "stoichiometryFromDatabase": 0}
         self.rxrec: Dict[str, Dict[str, list]] = {}  # reaction id -> the species dicts it wrote: reactants, products, mods [(species, role)] (VIS-37 layout ids)
         self.ix_rx: Dict[int, List[str]] = {}  # OQ-70: interaction index -> ids of the reactions it was written on as a modifier
+        self.ix_inferred: set = set()  # OQ-70b: interaction indexes not written on a step because the target is only an inferred catalyst there
         self.regulators = self._regulators()
 
     # entities -------------------------------------------------------------------------------------------------
@@ -497,10 +499,15 @@ class _Exporter:
                                    "it sits in the unspecified-location compartment." % names)
         return pick
 
-    def _reg_place(self, e: _Ent, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
-        """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, so the regulator is the one
-        molecule in one place, not one more molecule in each step it regulates: the species the molecule already has (the first one written) is
-        reused; else a molecule the data places in exactly one place keeps it; any other regulator is placed as every other participant of the step."""
+    def _reg_place(self, e: _Ent, ix: Any, hint: Optional[str], near: Any = (), rplace: Optional[str] = None) -> Optional[str]:
+        """Where the species of a regulator written from a link sits. The drawing draws such a link entity to entity, in the place of the link's own
+        state, or in its default state when the link states none (drawing_model.state), whatever the data places the molecule in elsewhere. So
+        the regulator is the one molecule in that place, not one more molecule in each step it regulates. A link whose state names nothing the
+        drawing can read is drawn in the default state too. No default state at all: the species the molecule already has (the first one
+        written) is reused; else a molecule the data places in exactly one place keeps it; any other regulator is placed as every other participant."""
+        at = self._one(_str(ix.state)) or self.default_place
+        if at:
+            return self.ck(at)
         have = [lk for (n, lk) in self.species if n == e.n]
         if have:
             return have[0]
@@ -863,7 +870,10 @@ class _Exporter:
         best: Dict[Tuple[str, str], list] = {}
         for e, role_lbl in targets:
             for j, ix, es, word in self.regulators.get(e.n, []):
-                s = self.sp(es, place(es))
+                if role_lbl == "inferred":  # OQ-70b: the paper does not put this enzyme on this step, so it does not put the regulator there either
+                    self.ix_inferred.add(j)
+                    continue
+                s = self.sp(es, place(es, ix))
                 link = self._row_prov(ix).label
                 lbl = _weaker(link, role_lbl)
                 self.ix_rx.setdefault(j, [])
@@ -972,7 +982,7 @@ class _Exporter:
                 mods.append(m)
                 rec["mods"].append((s, dflt))
         # OQ-70 item 4: a regulator of an enzyme is a modifier on every reaction the enzyme catalyses
-        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen, lambda es: self._reg_place(es, hint, near, rplace))
+        rm, rr = self._regulator_mods([(e, cat_lbl[e.n]) for e in cats], rid, seen, lambda es, ix: self._reg_place(es, ix, hint, near, rplace))
         mods += rm
         rec["mods"] += rr
         rev, rev_stated = self._direction(rx)
@@ -1078,6 +1088,7 @@ class _Exporter:
                                 else "the link joins an entity to itself: it regulates no other participant" if es is et
                                 else "the target is the transporter of a transport and of no reaction: a regulator is written on reactions, not on transports "
                                      "(the drawing and the SBGN export carry none there)" if any(self._lookup(r.entity.value) is et for t in (self.m.transports or []) for r in (t.transporters or []))
+                                else "the target is only an inferred catalyst of the reactions it catalyses: the paper does not put this regulator on those steps" if j in self.ix_inferred
                                 else "the target is the catalyst of no written reaction")
         return El("t2pw:interaction", {"id": "i_%d" % (j + 1), "source": es.eid if live(es) else None, "target": et.eid if live(et) else None,
                                         "sourceName": s, "targetName": t,
