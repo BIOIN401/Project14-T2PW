@@ -115,13 +115,13 @@ def test_sbml_direction_follows_the_drawing_for_every_case():
     rx = reactions(p)
     dm, _ = from_payload(p, "t")
     drawn = [r["direction"] for r in dm["processes"]["reactions"]]
-    assert drawn == [">", "<>", "<", ">", "<>", "<>", ">"]
+    assert drawn == [">", "<>", "<", ">", ">", "<>", ">"]  # an unquoted `reversible: true` stays one-way (never invent)
     got = [facts(rx["step %d" % i]) for i in range(1, 8)]
     assert got == [("false", ">", "false"),   # stated forward in the payload, no paper quote
                    ("true", "<>", "false"),   # direction both: drawn two-way, so reversible=true, not paper-quoted
                    ("false", "<", "false"),   # backward: roles keep the written order, the direction element says so
                    ("false", None, "false"),  # unstated: the placeholder, as before
-                   ("true", "<>", "false"),   # reversible without a quote: drawn two-way, so the file says so
+                   ("false", ">", "false"),   # reversible without a quote: not stated, drawn and written one-way
                    ("true", "<>", "true"),    # reversible with the paper's quote
                    ("false", ">", "true")]    # reversible:false (quoted) beats a both direction in the drawing and the file
     back = rx["step 3"]
@@ -151,6 +151,21 @@ def test_drawing_vs_sbml_passes_for_each_direction_and_fails_when_they_differ():
     assert "('<>'" not in details and "arrowheads say '<>' (two-way), the SBML reaction r_2 has reversible=false" in details
     assert "arrowheads say '<' (backward), the SBML reaction r_3 says t2pw:direction None" in details
     assert "r_1" not in details  # forward is what a silent SBML says
+
+
+def test_the_sbml_render_section_draws_each_direction_with_its_heads():
+    w = World(THREE)
+    heads_ = OC.sbml_facts(w.sbml)["heads"]
+    # (role, head at the line's start, head at its end): a substrate line runs species -> step, a product line step -> species
+    assert heads_["r_1"] == [("substrate", False, False), ("product", False, True)]                   # >  one head, at the product
+    assert heads_["r_2"] == [("substrate", True, False), ("product", False, True)]                    # <> a head at each end
+    assert heads_["r_3"] == [("substrate", True, False), ("product", False, False)]                   # <  a head at the substrate only
+    assert w.errs() == []
+    flat = copy.deepcopy(THREE)
+    for r in flat["processes"]["reactions"]:
+        r.pop("direction")
+    found = " | ".join(f["detail"] for f in w.errs(sbml_text(build_from_payload(flat, {}), layout=w.geometry)))  # heads on the product, as before
+    assert "Render section draws" in found and "r_2" in found and "r_3" in found and "(r_1" not in found
 
 
 # ---- Rhea ids -----------------------------------------------------------------------------------------------------------------------

@@ -989,9 +989,10 @@ class _Exporter:
         # extra, so it was never read here: a step drawn "<>" (inferred `reversible`, or `direction: both`) said reversible="false" in the SBML.
         from t2pw.vision.drawing_model import drawn_direction
         dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
-        dd = drawn_direction(dir_raw, None if rx.reversible.absent else rx.reversible.value)
+        dd = drawn_direction(dir_raw, None if rx.reversible.absent else rx.reversible.value, _str(rx.reversible_evidence))
         if rev != (dd == "<>"):
             rev, rev_stated = dd == "<>", False
+        rec["dir"] = dd  # the layout's Render section reads it: the heads of the step's lines follow it
         self.cnt["reactions"] += 1
         self.cnt["directionStated"] += rev_stated
         spon = "true" if self._stated(rx.spontaneous) and rx.spontaneous.value is True else "false" if self._stated(rx.spontaneous) and rx.spontaneous.value is False else "unstated"
@@ -1009,8 +1010,9 @@ class _Exporter:
         elif _str(rx.reversible_evidence):
             extra.append(El("t2pw:directionEvidence", {"label": "paper"}, text=_str(rx.reversible_evidence)))
         if dd != ">" or rev_stated or dir_raw is not None or not rx.reversible.absent:  # the direction the drawing's arrowheads show (OQ-72)
-            extra.append(El("t2pw:direction", {"value": dd, "label": "paper" if rev_stated else "unknown", "drawn": DIRECTION_DRAWN[dd]},
-                            text=DIRECTION_TEXT[dd]))
+            own = rx.direction if not rx.direction.absent else None  # a "<" is the direction field's own value, never the quote of `reversible`
+            lbl = "paper" if rev_stated and dd != "<" else own.prov.label if own is not None else "inferred"
+            extra.append(El("t2pw:direction", {"value": dd, "label": lbl, "drawn": DIRECTION_DRAWN[dd]}, text=DIRECTION_TEXT[dd]))
         if est:
             extra.append(El("t2pw:compartmentSource", {"source": est[0]}, text=est[1]))
         extra.append(El("t2pw:placeBasis", {"basis": self._place_basis(st, hint, est)}))
@@ -1190,7 +1192,7 @@ class _Exporter:
             "No initial amount or concentration is given: the paper states none.",
             "Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.",
             ("%d entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments)." % len(unused)) if unused else "",
-            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true.",
+            "Reaction direction: reversible=\"false\" is the SBML-required placeholder unless t2pw:directionStated is true, or the payload gives an unquoted two-way direction the drawing shows (then reversible=\"true\", directionStated=false and a reversibleNote says so).",
             "Direction stated for %d of %d reactions and transports; stoichiometry stated for %d of %d participant references, taken from a database record for %d more. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible=\"false\" and flagged t2pw:directionStated=false." % (
                 self.cnt["directionStated"], self.cnt["reactions"], self.cnt["stoichiometryStated"], self.cnt["speciesReferences"],
                 self.cnt["stoichiometryFromDatabase"]),

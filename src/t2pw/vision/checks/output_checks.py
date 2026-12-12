@@ -426,7 +426,19 @@ def sbml_facts(text: str) -> Dict[str, Any]:
     glyph = {"species": {g.get(lay + "species") for g in model.iter(lay + "speciesGlyph")},
              "reaction": {g.get(lay + "reaction") for g in model.iter(lay + "reactionGlyph")},
              "compartment": {g.get(lay + "compartment") for g in model.iter(lay + "compartmentGlyph")}}
-    return {"compartments": comps, "species": species, "reactions": reactions, "interactions": inter,
+    # OQ-72: the arrowheads the Render section gives each reference glyph: reaction id -> [(role, head at the start, head at the end)]
+    ren = "{http://www.sbml.org/sbml/level3/version1/render/version1}"
+    head_of: Dict[str, Tuple[bool, bool]] = {}
+    for st in model.iter(ren + "style"):
+        g = st.find(ren + "g")
+        for i in (st.get(ren + "idList") or "").split():
+            if g is not None:
+                head_of[i] = (bool(g.get(ren + "startHead")), bool(g.get(ren + "endHead")))
+    heads: Dict[str, list] = defaultdict(list)
+    for rg in model.iter(lay + "reactionGlyph"):
+        for x in rg.iter(lay + "speciesReferenceGlyph"):
+            heads[rg.get(lay + "reaction")].append((x.get(lay + "role"), *head_of.get(x.get(lay + "id"), (False, False))))
+    return {"compartments": comps, "species": species, "reactions": reactions, "interactions": inter, "heads": heads,
             "counts": dict(sc.attrib) if sc is not None else {}, "glyphs": glyph, "has_layout": model.find(lay + "listOfLayouts") is not None}
 
 
@@ -555,6 +567,11 @@ def drawing_vs_sbml(dm: dict, kept: Optional[dict], geometry: dict, sbml: str) -
                 if d != ">" and s["direction"] != d or s["direction"] not in (None, d):
                     out.append(_f(C, "error", label, "the drawing's arrowheads say %r (%s), the SBML reaction %s says t2pw:direction %r" % (
                         d, DIRECTION_WORDS[d], s["id"], s["direction"])))
+                bad = [(r, a, b) for r, a, b in sf["heads"].get(s["id"], [])
+                       if (r in ("substrate", "sidesubstrate") and (a, b) != ("<" in d, False)) or (r in ("product", "sideproduct") and (a, b) != (False, d != "<"))]
+                if bad:
+                    out.append(_f(C, "error", label, "the drawing's arrowheads say %r (%s), the SBML layout's Render section draws %d line(s) of %s otherwise (e.g. %s: head at start %s, at end %s)" % (
+                        d, DIRECTION_WORDS[d], len(bad), s["id"], bad[0][0], bad[0][1], bad[0][2])))
                 comp = rec.get("completion") or {}
                 rid = re.sub(r"\D", "", str(comp.get("rhea_id") or ""))
                 if comp.get("source") in ("rhea", "rhea_generic") and rid and rid not in s["rhea"]:

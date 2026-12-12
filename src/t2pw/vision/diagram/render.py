@@ -2622,7 +2622,7 @@ def route_edges(order, W, H, rects, ports):
             k, i, sy = len(s.slot), s.slot.index(s), s.slot_side
             off = 6 + i * 8 if j.shift else (i - (k - 1) / 2) * 8
             jy, yb = j.y + sy * j.h / 2, j.y + sy * (j.h / 2 + 4)
-            se = s.y - sy * (s.h / 2 + (1 if e.kind == "sub" else 3))
+            se = s.y - sy * (s.h / 2 + (3 if e.kind != "sub" or _head_at_start(e) else 1))
             pts = simplify([(j.x + off, jy), (j.x + off, yb), (s.x, yb), (s.x, se)] if k > 1 or j.shift else [(j.x, jy), (j.x, se)])
             e.pts = pts[::-1] if e.kind == "sub" else pts
             e.pairleg = bool(s.pair_role)
