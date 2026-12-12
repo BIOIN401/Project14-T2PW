@@ -1254,9 +1254,10 @@ class _Places:
 
     def __init__(self, payload: Dict[str, Any]) -> None:
         from t2pw.service import final_payload_merge as M
-        from t2pw.vision.locations import Registry
+        from t2pw.vision.locations import Registry, is_default_place
 
         self.M = M
+        self.is_default = is_default_place
         self.states = [s for s in payload.get("biological_states") or [] if isinstance(s, dict)]
         self.row = M._resolver(self.states)[0]
         self.reg = Registry().scan(payload)
@@ -1268,8 +1269,10 @@ class _Places:
         i = self.row(state)
         if i not in self._memo:
             s = self.states[i]
-            pl = self.reg.place(s)  # a placeholder state ("__auto_state__", location "cell") is the generic place, as the registry reads it
-            self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("state", i))
+            pl = self.reg.place(s)  # a placeholder state ("__auto_state__", location "cell") is the generic place, as the registry read it before OQ-50
+            # OQ-50 merge: the registry now says "no place" for a default location (it is not a statement of the paper); for this stage a state whose
+            # only place is such a default still is the generic whole-cell place (OQ-41 item 7), so it keeps that key and not a key of its own
+            self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("c", "", "") if self.is_default(s) else ("state", i))
         return self._memo[i]
 
     @staticmethod
