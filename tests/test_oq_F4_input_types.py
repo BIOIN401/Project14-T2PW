@@ -421,3 +421,11 @@ def test_lost_files_stay_reported_until_files_come_back_or_the_visitor_says_to_r
     assert len(req.pdf_paths) == 1
     (req,) = site.requests(site.post(site.form(lost_files="a.pdf", no_files_ok="1")))
     assert req.pdf_paths == ()
+
+
+def test_a_tick_on_run_without_the_files_does_not_survive_attaching_files(site):
+    pdf = ("pdfs_1", ("new.pdf", _pdf(), "application/pdf"))
+    r = site.post(site.form(organism_1="Homo sapienx", lost_files="old.pdf", no_files_ok="1"), files=[pdf])
+    assert r.status_code == 400 and "new.pdf" in r.text
+    box = re.search(r'<input[^>]*name="no_files_ok"[^>]*>', r.text).group(0)
+    assert "checked" not in box

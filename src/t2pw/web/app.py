@@ -343,7 +343,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     # A browser empties every file box when the form comes back. The names ride along in a hidden field until
     # files are chosen again or the visitor ticks "run without the files", so a second refusal cannot lose them.
     lost = ", ".join(limits.sanitize_display_name(f.filename) for f in all_files) or lost_prev
-    no_files_ok = bool(form.get("no_files_ok"))
+    no_files_ok = bool(form.get("no_files_ok")) and not all_files
 
     def again(status: int, headers: Optional[Dict[str, str]] = None):
         if lost:
