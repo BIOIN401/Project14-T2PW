@@ -359,7 +359,7 @@ def build_from_payload(payload: Dict[str, Any], meta: Optional[Dict[str, Any]] =
             p.flags.append("unknown_sentinel")
         if p.extras.get("no_database_id") is True:  # OQ-20: the payload row says it has no database id; nothing is annotated for it
             p.flags.append("no_database_id")
-    for n in m.nucleic_acids or []:
+    for n in (m.nucleic_acids or []) + (m.compounds or []):  # OQ-F5: a molecule with no ChEBI id is flagged the same way
         if n.extras.get("no_database_id") is True:
             n.flags.append("no_database_id")
     _flag_unknown(m)
