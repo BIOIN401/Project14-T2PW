@@ -421,6 +421,17 @@ class StepPlace:
         return self.place.key if self.place else ("ns",)
 
 
+def _gap_made(row: Any) -> str:
+    """"default" for a row the gap resolver wrote with no evidence (stage gap_resolution, origin inferred, and its own uncertainty text says the
+    compartment is that stage's default); "db" for another row or state of that stage (database grounded or a state it synthesised); else ""."""
+    for ln in _list(row.get("provenance_lineage") if isinstance(row, dict) else None):
+        if isinstance(ln, dict) and ln.get("stage") == "gap_resolution":
+            if "default" in _c(ln.get("uncertainty")).lower():
+                return "default"
+            return "db"
+    return ""
+
+
 def _not_stated(why: str) -> StepPlace:
     return StepPlace(None, L.NOT_STATED, None, why)
 
@@ -596,6 +607,8 @@ class Resolved:
             return None, "no_place"
         if self.from_other[i]:
             return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which states no place; the place of the state its name points to" % _c(self.states[i].get("name"))), "ok"
+        if _gap_made(self.states[i]):
+            return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which the gap resolver made from a database; the paper does not state it" % _c(self.states[i].get("name"))), "ok"
         return StepPlace(self.place[i], L.STATED, i, "biological state %s" % _c(self.states[i].get("name"))), "ok"
 
     def label(self, sp: StepPlace, source: Any, holder: Any, field: str) -> StepPlace:
@@ -626,10 +639,15 @@ class Resolved:
                 key = next((k for k in ("compound", "protein", "protein_complex", "nucleic_acid", "element_collection", "entity") if _c(row.get(k))), None)
                 if key is None:
                     continue
+                gap = _gap_made(row)
+                if gap == "default":
+                    continue  # the gap resolver's own default: no location evidence was retrieved, so it is no evidence (brief, part C)
                 sp, _ = self.state_place(row.get("biological_state"))
                 rec = self.ents.resolve(row[key], "interaction", key if key != "entity" else "", make=False)
                 if sp is not None and rec is not None:
                     sp = self.label(sp, row.get("compartment_source"), row, "biological_state")
+                    if gap and sp.basis == L.STATED:  # taken from a database: known there, not stated by the paper
+                        sp = StepPlace(sp.place, L.INFERRED, sp.state, "%s; the gap resolver took it from a database" % sp.why)
                     self.known.setdefault(rec["key"], {}).setdefault(sp.place.key, sp.place)
                     if sp.basis == L.STATED:
                         self.firm.add((rec["key"], sp.place.key))
