@@ -1,0 +1,705 @@
+"""Source and id counter (task F2, criteria A2 and A3). READ-ONLY over a finished run folder.
+
+    python -m t2pw.vision.checks.source_count <run_folder> [--out DIR] [--runs-file TSV] [--paper-text slug=path ...]
+                                                  [--texts DIR] [--styles auto,bands,cell,spine] [--label NAME]
+
+``<run_folder>`` holds one sub folder per pathway (the OQ kit layout): ``final_payload.json``, ``served.sbml``, ``<style>.svg``.
+Writes ``<label>.json`` and ``<label>.md`` to ``--out`` (default: ``source_count/`` beside the run folder; never inside it).
+Exit code 0 whenever it ran.
+
+What is counted. An ELEMENT is a species (one per molecule name), a reaction (a reaction or a transport) or a compartment that the
+SBML or the drawing shows. It is SOURCED only when something real stands behind it on the payload row:
+  (a) a database record: a known database name plus a well-formed id (CHEBI, UniProt, Rhea, PathBank ...), tier 2 (local PathBank
+      data) or 3 (online curated: UniProt API, Rhea);
+  (b) a paper quote that is found in its source text (tier 1: the user's text, V8's matcher; tier 4: another paper, needs its text
+      in ``--texts``). A quote under 20 characters is NOT accepted (it is found in any text); the number of elements that only a
+      short quote would save is reported apart. A quote that belongs to a step counts for a molecule only if it names the molecule;
+  (c) a named rule (lineage source type ``rule``/``named_rule`` with a name), tier 5. The written rule list does not exist yet.
+A provenance label (paper / db / inferred / default) alone is never a source. An element the SBML or drawing shows that has no
+payload row is UNSOURCED (a molecule named only inside a process is "undeclared"; the count says whether a step quote names it).
+
+Small molecule = payload ``compounds`` row (needs ChEBI); protein = ``proteins`` row (needs UniProt); a protein complex needs a
+UniProt id for every component. "Visibly flagged": see ``_svg_flagged`` and ``_sbml_flagged`` (the renderer emits no such marker
+today; the finding is in ``findings``)."""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from t2pw.pipeline.name_keys import reference_key as _rk
+from t2pw.vision.checks import faithfulness as FA
+from t2pw.vision.checks import output_checks as OC
+from t2pw.vision.extend import literature as LIT
+
+SC = OC.SC
+MIN_QUOTE = LIT.MIN_QUOTE
+STYLES = ("auto", "bands", "cell", "spine")
+MOLECULE_SECTIONS = {"compounds": "compound", "proteins": "protein", "protein_complexes": "protein_complex", "nucleic_acids": "nucleic_acid"}
+COMPARTMENT_SECTIONS = ("subcellular_locations", "tissues", "cell_types")
+PLACEHOLDER = {"", "unknown", "none", "null", "n/a", "na", "0", "unresolved"}
+
+_UNIPROT = r"(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})(?:-\d+)?"
+DB_ID = {  # database name -> well-formed id (upper-cased). A db name not in this table is not a source.
+    "chebi": r"(?:CHEBI:)?\d+", "kegg": r"[CDGKMR]\d{5}", "hmdb": r"HMDB\d{5,10}", "pubchem": r"\d+", "drugbank": r"DB\d{5}",
+    "cas": r"\d{2,7}-\d{2}-\d", "chemspider": r"\d+", "biocyc": r"[A-Z0-9][A-Z0-9_+\-.,'*]*", "uniprot": _UNIPROT, "rhea": r"(?:RHEA:)?\d+",
+    "pathbank_compound": r"\d+", "pathbank_protein": r"\d+", "pathbank_complex": r"\d+", "pathbank_protein_complex": r"\d+",
+    "go": r"GO:\d{7}", "reactome": r"R-[A-Z]{3}-\d+",
+}
+DB_ALIAS = {"pathbank_compound_id": "pathbank_compound", "pathbank_protein_id": "pathbank_protein", "pathbank_complex_id": "pathbank_complex",
+            "pathbank_protein_complex_id": "pathbank_protein_complex", "kegg.compound": "kegg", "pubchem.compound": "pubchem",
+            "chebi_id": "chebi", "kegg_id": "kegg", "hmdb_id": "hmdb", "pubchem_cid": "pubchem", "drugbank_id": "drugbank", "uniprot_id": "uniprot"}
+ONLINE_DB = ("rhea",)  # tier 3 whatever the locator; uniprot is tier 3 only when it came through the API (see _db_tier)
+NO_ID_FLAG = re.compile(r"\b(no|without|missing|lacks?|unmapped|unresolved|not (?:found|mapped|resolved))\b.{0,40}"
+                        r"\b(ids?|identifiers?|chebi|uniprot|database (?:record|id))\b|\b(?:unmapped|no[- ]?id|ungrounded)\b", re.I)
+SVG_FLAG_CLASS = {"noid", "no-id", "no_id", "unmapped", "unsourced", "ungrounded", "unverified", "flagged", "noident"}
+SVG_FLAG_ATTR = {"data-noid", "data-no-id", "data-unmapped", "data-unsourced", "data-flag", "data-flagged"}
+
+
+# ------------------------------------------------------------------------------------------------------------ helpers
+def _l(v: Any) -> list:
+    return v if isinstance(v, list) else []
+
+
+def _d(v: Any) -> dict:
+    return v if isinstance(v, dict) else {}
+
+
+def _c(v: Any) -> str:
+    return re.sub(r"\s+", " ", str(v or "").strip())
+
+
+def _short(s: Any, n: int = 160) -> str:
+    s = _c(s)
+    return s if len(s) <= n else s[: n - 1] + "…"
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def _norm_id(db: str, value: Any) -> str:
+    return str(value).strip().upper() if value is not None else ""
+
+
+def _valid(db: str, value: Any) -> Optional[str]:
+    """The upper-cased id when ``db`` is a known database and the id is well formed, else None."""
+    db = DB_ALIAS.get(str(db).lower(), str(db).lower())
+    v = _norm_id(db, value)
+    if v.lower() in PLACEHOLDER or db not in DB_ID:
+        return None
+    return v if re.fullmatch(DB_ID[db], v) else None
+
+
+# ------------------------------------------------------------------------------------------------------- paper text, quotes
+class PaperText:
+    """The run's source text: the file when found, else the payload's own ``source_text_index`` (tokens only, no punctuation)."""
+
+    def __init__(self, raw: Optional[str], label: str, index: Optional[str] = None):
+        self.raw, self.label, self.index = raw, label, index
+        self.fold = FA.fold_text(raw) if raw else ""
+
+
+def _tokens(s: Any) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", FA.fold_text(s)))
+
+
+def quote_status(quote: Any, text: Optional[PaperText]) -> str:
+    """ADAPTER over the existing matchers (V8 ``literature.quote_in``, ``faithfulness.quote_in``); F1's shared matcher replaces this body.
+    Returns verbatim | fragments | short (found, but under MIN_QUOTE characters) | no | none (no quote / no text)."""
+    if not isinstance(quote, str) or not quote.strip() or text is None:
+        return "none"
+    long_enough = len(LIT.normalise(quote)) >= MIN_QUOTE
+    if text.raw:
+        if long_enough and LIT.quote_in(quote, text.raw):
+            return "verbatim"
+        r = FA.quote_in(quote, text.fold, fn=FA.fold_text)
+        if r == "verbatim":
+            return "verbatim" if long_enough else "short"
+        return r if r == "fragments" and long_enough else "no"
+    if text.index:
+        q = _tokens(quote)
+        if q and (" " + q + " ") in (" " + text.index + " "):
+            return "verbatim" if len(q) >= MIN_QUOTE else "short"
+    return "no"
+
+
+def _mentions(quote: str, names: List[str]) -> bool:
+    qn = FA.fold_text(quote)
+    return any(FA._has(FA.fold_text(n), qn) for n in names if _c(n))
+
+
+# ------------------------------------------------------------------------------------------------------------- payload index
+class PayloadIndex:
+    def __init__(self, payload: dict):
+        ents = _d(payload.get("entities"))
+        self.molecules: List[dict] = []   # {kind, section, idx, row, keys}
+        self.compartments: List[dict] = []
+        for sec, kind in MOLECULE_SECTIONS.items():
+            for i, r in enumerate(_l(ents.get(sec))):
+                if isinstance(r, dict) and _c(r.get("name")):
+                    self.molecules.append({"kind": kind, "section": sec, "idx": i, "row": r, "keys": self._keys(r)})
+        for sec in COMPARTMENT_SECTIONS:
+            for i, r in enumerate(_l(ents.get(sec))):
+                if isinstance(r, dict) and _c(r.get("name")):
+                    self.compartments.append({"kind": "compartment", "section": sec, "idx": i, "row": r, "keys": self._keys(r)})
+        self.reactions = [r for r in _l(_d(payload.get("processes")).get("reactions")) if isinstance(r, dict)]
+        self.transports = [r for r in _l(_d(payload.get("processes")).get("transports")) if isinstance(r, dict)]
+        self.states = [r for r in _l(payload.get("biological_states")) if isinstance(r, dict)]
+        self.element_locations = _d(payload.get("element_locations"))
+        self.step_quotes = self._step_quotes(payload)
+
+    @staticmethod
+    def _keys(row: dict) -> set:
+        return {k for k in (_rk(n) for n in OC._alias_names(row)) if k}
+
+    def carried_keys(self, row: dict) -> set:
+        return {k for k in (_rk(n) for n in OC._carried_names(row)) if k}
+
+    def find(self, pool: List[dict], name: str, prefer: Optional[str] = None) -> List[dict]:
+        k = _rk(name)
+        hit = [m for m in pool if k and k in m["keys"]]
+        if not hit:
+            hit = [m for m in pool if k and k in self.carried_keys(m["row"])]
+        if prefer and any(m["kind"] == prefer for m in hit):
+            hit = [m for m in hit if m["kind"] == prefer]
+        return hit
+
+    def _step_quotes(self, payload: dict) -> List[Tuple[str, str, List[str]]]:
+        """(via, quote, names the step mentions): every step quote with the names of its participants."""
+        out = []
+        for plist, tag in (("reactions", "reaction"), ("transports", "transport"), ("interactions", "interaction")):
+            for i, p in enumerate(_l(_d(payload.get("processes")).get(plist))):
+                if not isinstance(p, dict):
+                    continue
+                names = [x for f in ("inputs", "outputs") for x in _l(p.get(f)) if isinstance(x, str)] + [p.get("cargo")]
+                names += [e.get("element") for e in _l(p.get("elements_with_states")) if isinstance(e, dict)]
+                via = "%s %d (%s)" % (tag, i + 1, _short(p.get("name"), 40))
+                if isinstance(p.get("evidence"), str) and p["evidence"].strip():
+                    out.append((via, _c(p.get("evidence")), [n for n in names if isinstance(n, str)]))
+                for f in ("enzymes", "modifiers", "transporters"):
+                    for a in _l(p.get(f)):
+                        if isinstance(a, dict) and isinstance(a.get("evidence"), str) and a["evidence"].strip():
+                            nm = a.get("entity") or a.get("protein") or a.get("name")
+                            out.append((via + " " + f[:-1], _c(a["evidence"]), [nm] if isinstance(nm, str) else []))
+        return out
+
+
+# --------------------------------------------------------------------------------------------------------------- sourcing
+def _lineage(row: dict) -> List[dict]:
+    return [e for e in _l(row.get("provenance_lineage")) if isinstance(e, dict)]
+
+
+def _db_tier(db: str, row: dict, locator: str = "") -> int:
+    if db in ONLINE_DB:
+        return 3
+    mm = _d(row.get("mapping_meta"))
+    if db == "uniprot" and ("api" in str(locator).lower() or str(mm.get("source")) == "api" or str(mm.get("provider")).lower() == "uniprot"):
+        return 3
+    return 2
+
+
+def db_sources(row: dict, kind: str) -> List[dict]:
+    """Well-formed database ids on the row (row fields, ``mapped_ids``, lineage sources, Rhea completion; complex: its components)."""
+    found: Dict[Tuple[str, str], dict] = {}
+
+    def add(db, value, tier, verified, via):
+        v = _valid(db, value)
+        if v:
+            d = DB_ALIAS.get(str(db).lower(), str(db).lower())
+            found.setdefault((d, v), {"type": "db", "db": d, "id": v, "tier": tier, "verified": verified, "via": via})
+
+    unverified = str(row.get("db_status") or "").endswith("unverified")
+    mi = _d(row.get("mapped_ids"))
+    for k, v in list(row.items()) + list(mi.items()):
+        if k in DB_ID or k in DB_ALIAS:
+            add(k, v, _db_tier(DB_ALIAS.get(k, k), row), not unverified, "row field " + k)
+    for e in _lineage(row):
+        if e.get("origin") not in ("database_grounded", "rule", "named_rule"):
+            continue
+        for s in _l(e.get("sources")):
+            if isinstance(s, dict):
+                t = str(s.get("source_type") or "").lower()
+                if t in ("rule", "named_rule") and _c(s.get("source_id")):
+                    found[("rule", _c(s["source_id"]))] = {"type": "rule", "rule": _c(s["source_id"]), "tier": 5, "verified": True, "via": "lineage"}
+                else:
+                    add(t, s.get("source_id"), _db_tier(DB_ALIAS.get(t, t), row, s.get("locator")), e.get("support") == "direct", "lineage " + str(e.get("stage")))
+    comp = _d(row.get("completion"))
+    if comp.get("rhea_id"):
+        add("rhea", comp["rhea_id"], 3, True, "completion")
+    if kind == "protein_complex" and not found:  # a complex is grounded when every component is
+        comps = [c for c in _l(row.get("components")) if isinstance(c, dict)]
+        ups = [_valid("uniprot", _d(c.get("mapped_ids")).get("uniprot") or c.get("uniprot")) for c in comps]
+        if comps and all(ups):
+            for u in ups:
+                found.setdefault(("uniprot", u), {"type": "db", "db": "uniprot", "id": u, "tier": 2, "verified": True, "via": "every component"})
+    return list(found.values())
+
+
+def has_id(rows: List[dict], kind: str) -> Dict[str, Any]:
+    """{"chebi": bool, "uniprot": bool, "any": bool} over the (merged) rows of one molecule."""
+    chebi = uni = anyid = False
+    ver = {"chebi": False, "uniprot": False, "any": False}
+    for r in rows:
+        srcs = db_sources(r, kind)
+        anyid = anyid or any(s["type"] == "db" for s in srcs)
+        chebi = chebi or any(s.get("db") == "chebi" for s in srcs)
+        ver["any"] = ver["any"] or any(s["type"] == "db" and s["verified"] for s in srcs)
+        ver["chebi"] = ver["chebi"] or any(s.get("db") == "chebi" and s["verified"] for s in srcs)
+        ver["uniprot"] = ver["uniprot"] or any(s.get("db") == "uniprot" and s["verified"] for s in srcs)
+        if kind == "protein_complex":
+            comps = [c for c in _l(r.get("components")) if isinstance(c, dict)]
+            uni = uni or bool(comps and all(_valid("uniprot", _d(c.get("mapped_ids")).get("uniprot") or c.get("uniprot")) for c in comps))
+        else:
+            uni = uni or any(s.get("db") == "uniprot" for s in srcs)
+    return {"chebi": chebi, "uniprot": uni, "any": anyid, "verified": ver}
+
+
+def _paper_label(text: Optional[PaperText], pathway: dict) -> str:
+    pm = _d(pathway.get("pmid")).get("value")
+    return ("%s%s" % (text.label if text else "no source text", "; PMID " + str(pm) if pm else "")).strip()
+
+
+def quote_sources(quotes: List[Tuple[str, str, Optional[List[str]]]], text: Optional[PaperText], label: str, other: Dict[str, str],
+                  rows: List[dict]) -> Tuple[List[dict], bool, int]:
+    """(sources from verified quotes, a short quote would have counted, quotes tried). ``quotes`` = (via, quote, names-or-None):
+    names given -> the quote must name the element."""
+    out, short = [], False
+    for via, q, names in quotes:
+        if names is not None and not _mentions(q, names):
+            continue
+        st = quote_status(q, text)
+        if st in ("verbatim", "fragments"):
+            out.append({"type": "quote", "via": via, "quote": _short(q), "match": st, "source": label, "tier": 1, "verified": True})
+        elif st == "short":
+            short = True
+    for r in rows:  # tier 4: a quote from another paper, checked in that paper's own text
+        for e in _lineage(r):
+            if e.get("origin") != "rag_literature":
+                continue
+            for s in _l(e.get("sources")):
+                sid = str(_d(s).get("source_id") or "").strip()
+                body = other.get(sid) or other.get(re.sub(r"\D", "", sid))
+                quote = _c(r.get("evidence")) if isinstance(r.get("evidence"), str) else ""
+                if body and quote and LIT.quote_in(quote, body):
+                    out.append({"type": "quote", "via": "other paper " + sid, "quote": _short(quote), "match": "verbatim", "source": sid, "tier": 4, "verified": True})
+    return out, short, len(quotes)
+
+
+# -------------------------------------------------------------------------------------------------------- SBML and SVG reading
+def read_sbml(text: str) -> Dict[str, Any]:
+    """OC.sbml_facts plus, per species id, the t2pw ids, the notes text and the t2pw tags (for the flag test)."""
+    facts = OC.sbml_facts(text)
+    root = ET.fromstring(text.encode("utf-8"))
+    extra: Dict[str, dict] = {}
+    for el in root.iter():
+        if _local(el.tag) in ("species", "reaction", "compartment") and el.get("id"):
+            ids, tags, notes = [], [], ""
+            for sub in el.iter():
+                ln = _local(sub.tag)
+                if ln == "id" and sub.get("db"):
+                    ids.append((sub.get("db"), sub.get("id")))
+                elif ln == "notes":
+                    notes = " ".join(t.strip() for t in sub.itertext() if t.strip())
+                elif sub.tag.startswith("{urn:t2pw") and ln not in ("info", "id", "entity", "synonym", "geneName", "stoichiometry"):
+                    tags.append(ln + " " + " ".join(sub.attrib.values()) + " " + (sub.text or ""))
+            extra[el.get("id")] = {"ids": ids, "notes": notes, "tags": tags, "xml": ET.tostring(el, encoding="unicode")}
+    facts["extra"] = extra
+    return facts
+
+
+def _sbml_flagged(ex: dict) -> bool:
+    """A species is flagged in the SBML when its notes or t2pw tags say it has no identifier (see NO_ID_FLAG), or a t2pw:id says unmapped."""
+    return bool(NO_ID_FLAG.search(ex.get("notes", "")) or any(NO_ID_FLAG.search(t) for t in ex.get("tags", [])))
+
+
+def _title(g) -> str:
+    return "".join(t.text or "" for t in g if t.tag == SC.NS + "title")
+
+
+def _node_name(title: str) -> Tuple[str, str]:
+    m = re.fullmatch(r"(.*?)\s*\[([^\]]*)\]\s*", title.strip(), re.S)
+    name, kind = (m.group(1), m.group(2)) if m else (title, "")
+    name = re.sub(r"\s*\(\d+ rows? in data share this name\)\s*$", "", name)
+    return name.strip(), kind.strip()
+
+
+def _svg_flagged(g) -> bool:
+    """A drawn node is flagged when the renderer gives it a flag class or attribute, a badge/title/text naming a missing id."""
+    classes = set((g.get("class") or "").split())
+    for el in g.iter():
+        classes |= set((el.get("class") or "").split()) if el is not g else set()
+    if classes & SVG_FLAG_CLASS or any(a in g.attrib for a in SVG_FLAG_ATTR):
+        return True
+    badge = " ".join(t for el in g.iter() if "badge" in (el.get("class") or "") for t in el.itertext())
+    return bool(NO_ID_FLAG.search(badge) or NO_ID_FLAG.search(re.sub(r"\[[^\]]*\]", "", _title(g))))
+
+
+def read_svg(svg: str) -> Optional[dict]:
+    root, view = OC._svg_views(svg)
+    if view is None:
+        return None
+    jn, _edges, nodes = SC.scan(view)
+    drawn_nodes = []
+    for n in nodes:
+        name, kind = _node_name(_title(n))
+        classes = (n.get("class") or "").split()
+        drawn_nodes.append({"name": name, "kind": kind, "class": classes, "flagged": _svg_flagged(n), "comp": n.get("data-comp") or ""})
+    steps = []
+    for els in jn.values():
+        g = els[0]
+        steps.append({"name": _title(g).split(" | ")[0].strip(), "keys": (g.get("data-k") or "").split()})
+    comps = {n["comp"] for n in drawn_nodes if n["comp"]}
+    for g in view.iter():
+        if g.tag == SC.NS + "g" and "band" in (g.get("class") or "").split() and g.get("data-role") != "iface" and g.get("data-comp"):
+            comps.add(g.get("data-comp"))
+    return {"nodes": drawn_nodes, "steps": steps, "compartments": sorted(comps)}
+
+
+# --------------------------------------------------------------------------------------------------------------- the count
+SBML_KIND = {"compound": "compound", "protein": "protein", "complex": "protein_complex", "protein_complex": "protein_complex",
+             "nucleic_acid": "nucleic_acid", "undeclared": "undeclared"}
+
+
+def count_pathway(slug: str, payload: dict, sbml_text: Optional[str], svgs: Dict[str, str], text: Optional[PaperText],
+                  other_texts: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    pi = PayloadIndex(payload)
+    other = other_texts or {}
+    label = _paper_label(text, _d(payload.get("final_payload_pathway")))
+    els: Dict[Tuple[str, str], dict] = {}
+    findings: List[str] = []
+
+    def element(kind: str, ident: str, name: str, **kw) -> dict:
+        e = els.setdefault((kind, ident), {"kind": kind, "ident": ident, "name": name, "seen_in": [], "rows": [], "flags": {}, **kw})
+        return e
+
+    def see(e, where, flagged=None):
+        if where not in e["seen_in"]:
+            e["seen_in"].append(where)
+        if flagged is not None:
+            e["flags"][where] = flagged
+
+    def species_for(name: str, kind_hint: Optional[str]):
+        hit = pi.find(pi.molecules, name, SBML_KIND.get(kind_hint or ""))
+        if hit:
+            h = hit[0]
+            e = element("species", "%s/%d" % (h["section"], h["idx"]), h["row"].get("name") or name, subkind=h["kind"])
+            e["rows"] = [m["row"] for m in hit if m["kind"] == h["kind"]]
+            return e
+        return element("species", "undeclared:" + _rk(name), name, subkind="undeclared")
+
+    def compartment_for(name: str):
+        hit = pi.find(pi.compartments, name)
+        if hit:
+            h = hit[0]
+            e = element("compartment", "%s/%d" % (h["section"], h["idx"]), h["row"].get("name") or name, subkind=h["section"])
+            e["rows"] = [h["row"]]
+            return e
+        # a compartment that is only a biological state's place or tissue (state rows carry quote and aliases)
+        return element("compartment", "undeclared:" + _rk(name), name, subkind="undeclared")
+
+    def step_for(kind: str, idx: Optional[int], name: str):
+        pool = pi.reactions if kind == "reaction" else pi.transports
+        tag = kind
+        if idx is not None and 0 <= idx < len(pool) and (not name or _rk(pool[idx].get("name")) == _rk(name)):
+            use = idx
+        else:
+            cands = [i for i, p in enumerate(pool) if _rk(p.get("name")) == _rk(name)]
+            use = cands[0] if cands else None
+            if idx is not None and use is not None and use != idx:
+                findings.append("%s %s: index %s names a different step than %r; matched by name to #%d" % (tag, slug, idx + 1, name, use + 1))
+        if use is None:
+            return element("reaction", "undeclared:%s:%s" % (tag, _rk(name)), name, subkind=tag + " (not in payload)")
+        e = element("reaction", "%s/%d" % (tag, use), pool[use].get("name") or name, subkind=tag)
+        e["rows"] = [pool[use]]
+        return e
+
+    # ---- SBML
+    facts = read_sbml(sbml_text) if sbml_text else None
+    if facts:
+        sp_seen = set()
+        for sid, s in sorted(facts["species"].items()):
+            e = species_for(s["name"], s["kind"])
+            ex = facts["extra"].get(sid, {})
+            see(e, "sbml:" + sid, _sbml_flagged(ex))
+            e.setdefault("sbml_ids", []).extend(ex.get("ids", []))
+            sp_seen.add(sid)
+        for r in facts["reactions"]:
+            e = step_for(r["kind"], r["idx"], r["name"])
+            see(e, "sbml:" + r["id"])
+            e.setdefault("sbml_xml", []).append(facts["extra"].get(r["id"], {}).get("xml", ""))
+        for cid, cname in facts["compartments"].items():
+            e = compartment_for(cname)
+            see(e, "sbml:" + cid)
+    # ---- drawing (every style that exists)
+    for style, svg in svgs.items():
+        d = read_svg(svg)
+        if d is None:
+            findings.append("%s: %s.svg has no readable view" % (slug, style))
+            continue
+        for n in d["nodes"]:
+            kind_hint = {"complex": "complex", "protein complex": "complex"}.get(n["kind"], n["kind"])
+            see(species_for(n["name"], kind_hint), "svg:" + style, n["flagged"])
+        for st in d["steps"]:
+            for k in st["keys"]:
+                m = re.fullmatch(r"(rxn|tr)_(\d+)", k)
+                if m:
+                    see(step_for("reaction" if m.group(1) == "rxn" else "transport", int(m.group(2)) - 1, st["name"] if len(st["keys"]) == 1 else ""), "svg:" + style)
+        for cname in d["compartments"]:
+            see(compartment_for(cname), "svg:" + style)
+
+    # ---- sources per element
+    out_elements = []
+    for (kind, ident), e in sorted(els.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+        rows = e["rows"]
+        sources: List[dict] = []
+        quotes: List[Tuple[str, str, Optional[List[str]]]] = []
+        names = [e["name"]] + [n for r in rows for n in OC._alias_names(r)]
+        in_payload = bool(rows)
+        step_only = False
+        if kind == "species":
+            for r in rows:
+                sources += db_sources(r, e["subkind"])
+                if isinstance(r.get("evidence"), str):
+                    quotes.append(("own evidence", r["evidence"], None))
+            keys = {_rk(n) for n in names}
+            for loc_rows in _l(_d(pi.element_locations).get("compound_locations")) + _l(_d(pi.element_locations).get("protein_locations")):
+                if isinstance(loc_rows, dict) and _rk(loc_rows.get("compound") or loc_rows.get("protein") or loc_rows.get("name")) in keys and isinstance(loc_rows.get("evidence"), str):
+                    quotes.append(("location evidence", loc_rows["evidence"], names))
+            step_q = [(via, q, names) for via, q, who in pi.step_quotes if any(_rk(w) in keys for w in who)]
+            if in_payload:
+                quotes += step_q
+            else:
+                step_only = bool(quote_sources(step_q, text, label, other, [])[0])
+        elif kind == "reaction":
+            r = rows[0] if rows else {}
+            sources += db_sources(r, "reaction") if r else []
+            if isinstance(r.get("evidence"), str):
+                quotes.append(("own evidence", r["evidence"], None))
+        else:  # compartment
+            keys = {_rk(n) for n in names}
+            for r in rows:
+                sources += db_sources(r, "compartment")
+                if isinstance(r.get("evidence"), str):
+                    quotes.append(("own evidence", r["evidence"], None))
+            for s in pi.states:
+                if keys & {_rk(s.get(f)) for f in ("subcellular_location", "tissue", "cell_type", "name")} and isinstance(s.get("evidence"), str):
+                    quotes.append(("state evidence: " + _c(s.get("name")), s["evidence"], names))
+        if in_payload:
+            qs, short, n_q = quote_sources(quotes, text, label, other, rows)
+            sources += qs
+        else:
+            short = False
+        sourced = bool(sources) and in_payload
+        tier = min((s["tier"] for s in sources), default=6) if sourced else 6
+        if not in_payload:
+            reason = "not in payload (seen in %s)" % ", ".join(e["seen_in"])
+        elif not sourced:
+            reason = "no database id, no verified quote" + (" (only a quote under %d characters)" % MIN_QUOTE if short else "")
+        else:
+            reason = ""
+        rec = {"kind": kind, "subkind": e.get("subkind"), "name": e["name"], "payload_row": ident if in_payload else None, "seen_in": sorted(e["seen_in"]),
+               "sourced": sourced, "tier": tier, "sources": sources[:6], "n_sources": len(sources), "reason": reason}
+        if not sourced and short:
+            rec["only_short_quote"] = True
+        if not in_payload and step_only:
+            rec["named_in_step_quote"] = True
+        if sourced and all(s["type"] == "db" and not s.get("verified", True) for s in sources):
+            rec["only_unverified_db"] = True
+        if kind == "species":  # id test
+            ids = has_id(rows, e["subkind"]) if rows else {"chebi": False, "uniprot": False, "any": False, "verified": {}}
+            need = {"compound": "chebi", "protein": "uniprot", "protein_complex": "uniprot", "nucleic_acid": "any", "undeclared": "any"}[e["subkind"]]
+            rec["id_needed"] = {"chebi": "ChEBI", "uniprot": "UniProt", "any": "any database id"}[need]
+            rec["has_needed_id"] = bool(ids[need])
+            rec["needed_id_only_unverified"] = bool(ids[need]) and not ids["verified"].get(need) and e["subkind"] != "protein_complex"
+            carried = {(db, i.upper()) for db, i in e.get("sbml_ids", [])}
+            ids_db = [x for x in sources if x["type"] == "db" and x["db"] in ("chebi", "uniprot")]
+            if ids_db and facts is not None and any(w.startswith("sbml:") for w in e["seen_in"]):
+                rec["id_in_sbml"] = any((x["db"], x["id"]) in carried or (x["db"], "CHEBI:" + x["id"]) in carried for x in ids_db)
+            sf = {w: v for w, v in e["flags"].items()}
+            drawn = [v for w, v in sf.items() if w.startswith("svg:")]
+            rec["flagged_drawing"] = (all(drawn) if drawn else None)
+            rec["flagged_sbml"] = (all(v for w, v in sf.items() if w.startswith("sbml:")) if any(w.startswith("sbml:") for w in sf) else None)
+        if kind == "reaction":
+            rhea = [s for s in sources if s.get("db") == "rhea"]
+            if rhea and facts is not None:
+                rec["rhea_in_sbml"] = any(rhea[0]["id"].replace("RHEA:", "") in x for x in e.get("sbml_xml", []))
+        out_elements.append(rec)
+
+    # ---- totals for this pathway
+    by_kind: Dict[str, Dict[str, int]] = {}
+    for k in ("species", "reaction", "compartment"):
+        es = [x for x in out_elements if x["kind"] == k]
+        by_kind[k] = {"total": len(es), "sourced": sum(x["sourced"] for x in es), "unsourced": sum(not x["sourced"] for x in es)}
+    by_tier = Counter(str(x["tier"]) for x in out_elements)
+    tier_by_kind = {k: dict(Counter(str(x["tier"]) for x in out_elements if x["kind"] == k)) for k in by_kind}
+    noid = [x for x in out_elements if x["kind"] == "species" and not x["has_needed_id"]]
+    no_uniprot = [x["name"] for x in noid if x["subkind"] in ("protein", "protein_complex")]
+    no_chebi = [x["name"] for x in noid if x["subkind"] == "compound"]
+    other_noid = [x["name"] for x in noid if x["subkind"] in ("nucleic_acid", "undeclared")]
+    fd = Counter("flagged" if x["flagged_drawing"] else "not_drawn" if x["flagged_drawing"] is None else "unflagged" for x in noid)
+    fs = Counter("flagged" if x["flagged_sbml"] else "not_in_sbml" if x["flagged_sbml"] is None else "unflagged" for x in noid)
+    return {
+        "paper_text": label, "elements_by_kind": by_kind, "elements_by_tier": dict(sorted(by_tier.items())), "tier_by_kind": tier_by_kind,
+        "unsourced": [{"kind": x["kind"], "name": x["name"], "seen_in": x["seen_in"], "reason": x["reason"]} for x in out_elements if not x["sourced"]],
+        "unsourced_count": sum(not x["sourced"] for x in out_elements),
+        "unsourced_not_in_payload": sum((not x["sourced"]) and x["payload_row"] is None for x in out_elements),
+        "unsourced_if_short_quotes_counted": sum((not x["sourced"]) and not x.get("only_short_quote") for x in out_elements),
+        "undeclared_named_in_step_quote": sum(bool(x.get("named_in_step_quote")) for x in out_elements),
+        "sourced_only_by_unverified_db": sum(bool(x.get("only_unverified_db")) for x in out_elements),
+        "needed_id_only_unverified": sum(bool(x.get("needed_id_only_unverified")) for x in out_elements),
+        "chebi_uniprot_species_in_sbml": sum("id_in_sbml" in x for x in out_elements), "chebi_uniprot_id_written_in_sbml": sum(bool(x.get("id_in_sbml")) for x in out_elements),
+        "proteins_no_uniprot": no_uniprot, "molecules_no_chebi": no_chebi, "other_no_id": other_noid,
+        "no_id_items": len(noid), "no_id_flagged_drawing": dict(fd), "no_id_flagged_sbml": dict(fs),
+        "no_id_detail": [{"name": x["name"], "kind": x["subkind"], "needs": x["id_needed"], "flagged_drawing": x["flagged_drawing"], "flagged_sbml": x["flagged_sbml"]} for x in noid],
+        "rhea_sourced_reactions": sum(1 for x in out_elements if "rhea_in_sbml" in x), "rhea_in_sbml": sum(bool(x.get("rhea_in_sbml")) for x in out_elements),
+        "findings": sorted(set(findings)), "elements": out_elements,
+    }
+
+
+# ------------------------------------------------------------------------------------------------------------- run folder
+def _read_runs_file(p: Optional[str]) -> Dict[str, str]:
+    out = {}
+    if p and Path(p).is_file():
+        for line in Path(p).read_text(encoding="utf-8").splitlines():
+            if "\t" in line:
+                a, b = line.split("\t", 1)
+                out[a.strip()] = b.strip()
+    return out
+
+
+def _paper(slug: str, payload: dict, explicit: Dict[str, str], runs: Dict[str, str]) -> Optional[PaperText]:
+    p = explicit.get(slug)
+    if p and Path(p).is_file():
+        return PaperText(Path(p).read_text(encoding="utf-8", errors="replace"), "user's text " + Path(p).name)
+    if slug in runs:
+        raw, path = FA.find_paper_text(runs[slug])
+        if raw:
+            return PaperText(raw, "user's text " + Path(path).name)
+    idx = _d(payload.get("source_text_index")).get("normalized")
+    return PaperText(None, "user's text (payload source_text_index, tokens only)", " ".join(re.findall(r"[a-z0-9]+", str(idx).casefold()))) if idx else None
+
+
+def run_folder(folder: Path, explicit: Dict[str, str], runs: Dict[str, str], texts_dir: Optional[Path], styles: Tuple[str, ...]) -> Dict[str, Any]:
+    other = {}
+    if texts_dir and texts_dir.is_dir():
+        other = {p.stem: p.read_text(encoding="utf-8", errors="replace") for p in texts_dir.glob("*.txt")}
+    out: Dict[str, Any] = {}
+    for d in sorted(p for p in folder.iterdir() if p.is_dir() and (p / "final_payload.json").is_file()):
+        payload = json.loads((d / "final_payload.json").read_text(encoding="utf-8"))
+        sb = d / "served.sbml"
+        svgs = {s: (d / (s + ".svg")).read_text(encoding="utf-8") for s in styles if (d / (s + ".svg")).is_file()}
+        out[d.name] = count_pathway(d.name, payload, sb.read_text(encoding="utf-8") if sb.is_file() else None, svgs,
+                                    _paper(d.name, payload, explicit, runs), other)
+    return out
+
+
+def summarise(pathways: Dict[str, Any], run_label: str) -> Dict[str, Any]:
+    tot = Counter()
+    tiers = Counter()
+    for p in pathways.values():
+        tot["elements"] += sum(v["total"] for v in p["elements_by_kind"].values())
+        tot["unsourced"] += p["unsourced_count"]
+        tot["unsourced_not_in_payload"] += p["unsourced_not_in_payload"]
+        tot["unsourced_if_short_quotes_counted"] += p["unsourced_if_short_quotes_counted"]
+        tot["sourced_only_by_unverified_db"] += p["sourced_only_by_unverified_db"]
+        tot["needed_id_only_unverified"] += p["needed_id_only_unverified"]
+        tot["rhea_sourced_reactions"] += p["rhea_sourced_reactions"]
+        tot["rhea_in_sbml"] += p["rhea_in_sbml"]
+        tot["chebi_uniprot_species_in_sbml"] += p["chebi_uniprot_species_in_sbml"]
+        tot["chebi_uniprot_id_written_in_sbml"] += p["chebi_uniprot_id_written_in_sbml"]
+        tot["proteins_no_uniprot"] += len(p["proteins_no_uniprot"])
+        tot["molecules_no_chebi"] += len(p["molecules_no_chebi"])
+        tot["other_no_id"] += len(p["other_no_id"])
+        tot["no_id_items"] += p["no_id_items"]
+        for k, v in p["no_id_flagged_drawing"].items():
+            tot["drawing_" + k] += v
+        for k, v in p["no_id_flagged_sbml"].items():
+            tot["sbml_" + k] += v
+        tiers.update(p["elements_by_tier"])
+    drawing_ok = tot["drawing_unflagged"] == 0
+    sbml_ok = tot["sbml_unflagged"] == 0
+    return {"run": run_label, "totals": {**dict(tot), "elements_by_tier": dict(sorted(tiers.items()))},
+            "criteria": {"A2": {"rule": "unsourced elements == 0", "unsourced": tot["unsourced"], "pass": tot["unsourced"] == 0},
+                         "A3": {"rule": "every no-id item flagged in the drawing and in the SBML (where it is shown)", "no_id_items": tot["no_id_items"],
+                                "unflagged_in_drawing": tot["drawing_unflagged"], "unflagged_in_sbml": tot["sbml_unflagged"],
+                                "pass_drawing": drawing_ok, "pass_sbml": sbml_ok, "pass": drawing_ok and sbml_ok}}}
+
+
+def markdown(report: Dict[str, Any]) -> str:
+    P, T = report["pathways"], report["totals"]
+    L = ["# Source and id count: %s" % report["run"], "", "Read-only count over the finished outputs (payload, SBML, drawing). A2 pass: %s. A3 pass: %s (drawing %s, SBML %s)." % (
+        report["criteria"]["A2"]["pass"], report["criteria"]["A3"]["pass"], report["criteria"]["A3"]["pass_drawing"], report["criteria"]["A3"]["pass_sbml"]), "",
+        "| pathway | elements | unsourced | (if short quotes counted) | not in payload | no UniProt | no ChEBI | other no id | no-id flagged in drawing | no-id flagged in SBML | tier mix |",
+        "|---|---|---|---|---|---|---|---|---|---|---|"]
+
+    def mix(m): return ", ".join("t%s %d" % (k, v) for k, v in sorted(m.items()))
+    for n, p in P.items():
+        L.append("| %s | %d | %d | %d | %d | %d | %d | %d | %s | %s | %s |" % (
+            n, sum(v["total"] for v in p["elements_by_kind"].values()), p["unsourced_count"], p["unsourced_if_short_quotes_counted"], p["unsourced_not_in_payload"],
+            len(p["proteins_no_uniprot"]), len(p["molecules_no_chebi"]), len(p["other_no_id"]),
+            ", ".join("%s %d" % kv for kv in sorted(p["no_id_flagged_drawing"].items())) or "-", ", ".join("%s %d" % kv for kv in sorted(p["no_id_flagged_sbml"].items())) or "-",
+            mix(p["elements_by_tier"])))
+    L.append("| **total** | %d | %d | %d | %d | %d | %d | %d | %s | %s | %s |" % (
+        T["elements"], T["unsourced"], T["unsourced_if_short_quotes_counted"], T["unsourced_not_in_payload"], T["proteins_no_uniprot"], T["molecules_no_chebi"], T["other_no_id"],
+        "flagged %d, unflagged %d, not drawn %d" % (T.get("drawing_flagged", 0), T.get("drawing_unflagged", 0), T.get("drawing_not_drawn", 0)),
+        "flagged %d, unflagged %d, not in SBML %d" % (T.get("sbml_flagged", 0), T.get("sbml_unflagged", 0), T.get("sbml_not_in_sbml", 0)), mix(T["elements_by_tier"])))
+    L += ["", "Info: elements sourced only by an id the pipeline marks unverified: %d; molecules whose ChEBI/UniProt id is unverified: %d; "
+          "Rhea records in the payload: %d, written in the SBML: %d; ChEBI/UniProt ids of species in the SBML: %d, written there: %d." % (
+              T["sourced_only_by_unverified_db"], T["needed_id_only_unverified"], T["rhea_sourced_reactions"], T["rhea_in_sbml"],
+              T["chebi_uniprot_species_in_sbml"], T["chebi_uniprot_id_written_in_sbml"]),
+          "", "Tier 6 = nothing found (unsourced). Tier 1 = quote of the user's text, 2 = local PathBank data, 3 = online curated (UniProt API, Rhea), 4 = other paper, 5 = named rule.", ""]
+    for n, p in P.items():
+        L += ["## %s" % n, "", "paper text: %s" % p["paper_text"], "",
+              "| kind | total | sourced | unsourced | by tier |", "|---|---|---|---|---|"]
+        for k, v in p["elements_by_kind"].items():
+            L.append("| %s | %d | %d | %d | %s |" % (k, v["total"], v["sourced"], v["unsourced"], mix(p["tier_by_kind"][k])))
+        L += ["", "Unsourced (%d):" % p["unsourced_count"], ""] + ["- %s `%s`: %s" % (u["kind"], u["name"], u["reason"]) for u in p["unsourced"]]
+        L += ["", "No UniProt: %s" % (", ".join(p["proteins_no_uniprot"]) or "none"), "", "No ChEBI: %s" % (", ".join(p["molecules_no_chebi"]) or "none"), "",
+              "Other no-id (undeclared / nucleic acid): %s" % (", ".join(p["other_no_id"]) or "none"), "",
+              "No-id items flagged: drawing %s; SBML %s. Reactions with a Rhea record: %d, Rhea id written in the SBML: %d." % (
+                  p["no_id_flagged_drawing"] or "-", p["no_id_flagged_sbml"] or "-", p["rhea_sourced_reactions"], p["rhea_in_sbml"]), ""]
+        if p["findings"]:
+            L += ["Notes:"] + ["- " + f for f in p["findings"]] + [""]
+    return "\n".join(L) + "\n"
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("run_folder")
+    ap.add_argument("--out", help="output folder (default: source_count/ beside the run folder)")
+    ap.add_argument("--runs-file", help="TSV slug<TAB>run_dir; the paper text is the run's 01_source_text.txt")
+    ap.add_argument("--paper-text", action="append", default=[], help="slug=path of a paper text")
+    ap.add_argument("--texts", help="folder of <pmid>.txt: other papers' texts (tier 4 quotes)")
+    ap.add_argument("--styles", default=",".join(STYLES))
+    ap.add_argument("--label", help="name of the output files (default: the run folder name)")
+    a = ap.parse_args(argv)
+    folder = Path(a.run_folder).resolve()
+    out_dir = Path(a.out).resolve() if a.out else folder.parent / "source_count"
+    if folder == out_dir or folder in out_dir.parents:
+        print("refusing to write inside the input folder; using %s" % (folder.parent / "source_count"), file=sys.stderr)
+        out_dir = folder.parent / "source_count"
+    explicit = dict(x.split("=", 1) for x in a.paper_text if "=" in x)
+    pathways = run_folder(folder, explicit, _read_runs_file(a.runs_file), Path(a.texts) if a.texts else None, tuple(s for s in a.styles.split(",") if s))
+    report = {**summarise(pathways, a.label or folder.name), "pathways": pathways}
+    t = report["totals"]
+    report["findings"] = []
+    if t.get("no_id_items") and not t.get("drawing_flagged"):
+        report["findings"].append("No no-id item is flagged in any drawing: the renderer (vision/diagram/render.py) emits no marker (flag class, attribute or badge) for an item without a database id. F-work.")
+    if t.get("no_id_items") and not t.get("sbml_flagged"):
+        report["findings"].append("No no-id item is flagged in the SBML: a species notes line says only 'provenance of the name', and no t2pw tag marks a missing id. F-work.")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / ((a.label or folder.name) + ".json")).write_text(json.dumps(report, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / ((a.label or folder.name) + ".md")).write_text(markdown(report), encoding="utf-8")
+    print("wrote %s and .md" % (out_dir / ((a.label or folder.name) + ".json")))
+    print(json.dumps({"criteria": report["criteria"], "totals": report["totals"]}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
