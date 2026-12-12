@@ -1,0 +1,234 @@
+{
+ "stages_real": [
+  "source_router_ids",
+  "reaction_anchoring",
+  "source_router_fill",
+  "source_router_report"
+ ],
+ "pathways": {
+  "biotin": {
+   "payload_sha256": "b941fd4bb52239644338b43431216c44fe373b5520962eb96ffc9764a14c554b",
+   "off_byte_identical_to_before": true,
+   "off_stage_reports": {
+    "source_router_ids": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_fill": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_report": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    }
+   },
+   "on_added_top_level_keys": [
+    "source_router"
+   ],
+   "on_everything_else_unchanged": true,
+   "second_pass_identical": true,
+   "gaps_total": 12,
+   "gaps_by_kind_and_status": {
+    "missing_direction": {
+     "open_not_looked": 9
+    },
+    "missing_id": {
+     "open_partly_not_checked": 3
+    }
+   },
+   "lookups": "no_fetcher",
+   "kinds_not_built": [
+    "missing_place_or_transport: ModuleNotFoundError: No module named 't2pw.service.final_payload_compartment_gaps'",
+    "unsourced_element: source_not_built (ImportError)"
+   ],
+   "no_chebi_has_other_id": [],
+   "open_ends": [
+    "pimelic acid"
+   ],
+   "tiers": {},
+   "unsourced_added": [],
+   "missing_id_elements": [
+    "7-keto-8-aminopelargonic acid",
+    "BioD",
+    "BioF"
+   ],
+   "ok": true
+  },
+  "irinotecan": {
+   "payload_sha256": "7a05ce4124836a3d472ce3897a656c475b7a51ef23b9773225e7126edc854a1d",
+   "off_byte_identical_to_before": true,
+   "off_stage_reports": {
+    "source_router_ids": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_fill": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_report": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    }
+   },
+   "on_added_top_level_keys": [
+    "source_router"
+   ],
+   "on_everything_else_unchanged": true,
+   "second_pass_identical": true,
+   "gaps_total": 9,
+   "gaps_by_kind_and_status": {
+    "missing_direction": {
+     "open_not_looked": 8
+    },
+    "missing_id": {
+     "open_not_looked": 1
+    }
+   },
+   "lookups": "no_fetcher",
+   "kinds_not_built": [
+    "missing_place_or_transport: ModuleNotFoundError: No module named 't2pw.service.final_payload_compartment_gaps'",
+    "unsourced_element: source_not_built (ImportError)"
+   ],
+   "no_chebi_has_other_id": [
+    "M4"
+   ],
+   "open_ends": [],
+   "tiers": {},
+   "unsourced_added": [],
+   "missing_id_elements": [
+    "M4"
+   ],
+   "ok": true
+  },
+  "urea_cycle": {
+   "payload_sha256": "c0ab4c2eda9af8885a9388033f22a4e34b2230a0485a201d3f75281e8fa3945d",
+   "off_byte_identical_to_before": true,
+   "off_stage_reports": {
+    "source_router_ids": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_fill": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_report": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    }
+   },
+   "on_added_top_level_keys": [
+    "source_router"
+   ],
+   "on_everything_else_unchanged": true,
+   "second_pass_identical": true,
+   "gaps_total": 31,
+   "gaps_by_kind_and_status": {
+    "missing_direction": {
+     "open_not_looked": 15
+    },
+    "missing_id": {
+     "open_partly_not_checked": 12,
+     "open_not_looked": 1
+    },
+    "missing_step": {
+     "open_partly_not_checked": 3
+    }
+   },
+   "lookups": "no_fetcher",
+   "kinds_not_built": [
+    "missing_place_or_transport: ModuleNotFoundError: No module named 't2pw.service.final_payload_compartment_gaps'",
+    "unsourced_element: source_not_built (ImportError)"
+   ],
+   "no_chebi_has_other_id": [
+    "Hydrogen carbonate"
+   ],
+   "open_ends": [
+    "Acetyl-CoA",
+    "Hydrogen carbonate",
+    "Oxoglutaric acid",
+    "aspartate",
+    "tetrahydrobiopterin"
+   ],
+   "tiers": {},
+   "unsourced_added": [],
+   "missing_id_elements": [
+    "AMP",
+    "CoA",
+    "Hydrogen carbonate",
+    "Pi",
+    "arginine",
+    "aspartate",
+    "glutamate",
+    "glutamine synthetase",
+    "ornithine",
+    "putrescine",
+    "soluble guanylate cyclase",
+    "spermidine",
+    "spermine"
+   ],
+   "ok": true
+  },
+  "artemisinin": {
+   "payload_sha256": "d309b306e28b6b02bbc7400c6c361e1a4e03907bce1b05ce62f070f1d8b32785",
+   "off_byte_identical_to_before": true,
+   "off_stage_reports": {
+    "source_router_ids": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_fill": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    },
+    "source_router_report": {
+     "skipped": "switch_off",
+     "switch": "T2PW_SOURCE_ROUTER"
+    }
+   },
+   "on_added_top_level_keys": [
+    "source_router"
+   ],
+   "on_everything_else_unchanged": true,
+   "second_pass_identical": true,
+   "gaps_total": 18,
+   "gaps_by_kind_and_status": {
+    "missing_direction": {
+     "open_not_looked": 12
+    },
+    "missing_id": {
+     "open_partly_not_checked": 3,
+     "open_not_looked": 3
+    }
+   },
+   "lookups": "no_fetcher",
+   "kinds_not_built": [
+    "missing_place_or_transport: ModuleNotFoundError: No module named 't2pw.service.final_payload_compartment_gaps'",
+    "unsourced_element: source_not_built (ImportError)"
+   ],
+   "no_chebi_has_other_id": [
+    "artemisinic acid",
+    "artemisinic aldehyde",
+    "dihydroartemisinic aldehyde"
+   ],
+   "open_ends": [
+    "dimethylallyl pyrophosphate",
+    "isopentenyl pyrophosphate"
+   ],
+   "tiers": {},
+   "unsourced_added": [],
+   "missing_id_elements": [
+    "AaDHAADH",
+    "AaDHAADH(P26L)",
+    "artemisinic acid",
+    "artemisinic aldehyde",
+    "dihydroartemisinic aldehyde",
+    "dimethylallyl pyrophosphate"
+   ],
+   "ok": true
+  }
+ },
+ "all_ok": true
+}
