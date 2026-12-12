@@ -1112,8 +1112,9 @@ _QUALIFIER = re.compile(r"(?:mitochondri\w*|cytoplasm\w*|cytosol\w*|nuclear|nucl
 
 def _split_names(t: str) -> List[str]:
     """The names a text lists ("CYP3A4 and CYP3A5", "UGT1A1 / UGT1A9"): split on '/', 'or', 'and' and ','; a fragment that only qualifies a name
-    ("..., mitochondrial") is no name of its own and is dropped (it would identify any other 'X, mitochondrial' with this one)."""
-    return [x for x in re.split(r"\s*(?:/|\bor\b|\band\b|,)\s*", t) if x and not _QUALIFIER.fullmatch(x.casefold())]
+    ("..., mitochondrial") is no name of its own and is dropped (it would identify any other 'X, mitochondrial' with this one). A comma between two digits
+    is a locant of a chemical name ("Amorpha-4,11-diene synthase"), not a list separator."""
+    return [x for x in re.split(r"\s*(?:/|\bor\b|\band\b|(?<!\d),|,(?!\d))\s*", t) if x and not _QUALIFIER.fullmatch(x.casefold())]
 
 
 def _name_variants(s: Any) -> set:
@@ -1433,6 +1434,12 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     def non_currency(side: set) -> set:
         return {m for m in side if isinstance(m, int) and not any(is_currency(mols.m[m]["name"], c) for c in mols.m[m]["chebi"] or [None])}
 
+    def flows_of(p: dict, rev: bool, drop: frozenset = frozenset()) -> list:
+        """The (substrates, products) readings of a payload reaction, with the molecules of ``drop`` left out."""
+        lf, rt = p["left"] - drop, p["right"] - drop
+        fl = [(lf, rt)] if p["dirn"] == ">" else [(rt, lf)] if p["dirn"] == "<" else [(lf, rt), (rt, lf)]
+        return fl + [fl[0][::-1]] if rev and len(fl) == 1 else fl
+
     def plan(s: dict, ix: dict) -> dict:
         """What identifies a reference step in the payload: its candidate payload steps (substrates on the stated ``in``, products on the stated ``out``)."""
         stt, imp = _dict(s.get("stated")), _dict(s.get("implied"))
@@ -1456,16 +1463,14 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
                     cands.append((p, p["left"], p["right"]))
                     said.add((p["kind"], p["idx"]))
                 continue
-            flows = [(p["left"], p["right"])] if p["dirn"] == ">" else [(p["right"], p["left"])] if p["dirn"] == "<" else [(p["left"], p["right"]), (p["right"], p["left"])]
-            if rev and len(flows) == 1:
-                flows.append(flows[0][::-1])  # the paper states the step as reversible
+            flows = flows_of(p, rev)  # (a stated-reversible step is read both ways)
             for a, b in flows:  # substrates on the stated `in`, products on the stated `out`: the reverse of a step is another step
                 if (a & s_in and b & s_out) or (a & cin_nc and b & cout_nc):  # the stated sides, or the record's own sides on a non-currency molecule
                     cands.append((p, a, b))
                     break
             if any(a & s_in and b & s_out for a, b in flows):
                 said.add((p["kind"], p["idx"]))  # found through the stated sides: only these may count as answering the step (not the loose record match)
-        return {"cands": cands, "want": want, "is_tr": is_tr, "s_in": s_in, "s_out": s_out, "said": said}
+        return {"cands": cands, "want": want, "is_tr": is_tr, "s_in": s_in, "s_out": s_out, "said": said, "rev": rev}
 
     plans = {sid: plan(s, ix) for sid, s, ix in zip(sids, rsteps, stated_ix)}
     pby = {(q["kind"], q["idx"]): q for q in psteps}
@@ -1487,7 +1492,11 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
     # contradiction tests as the loop below): a step that refuses it must not excuse its products there, or a sibling's product added to the wrong
     # branch of a branch point is reported nowhere (accepted and excused by its own step, refused by the sibling).
     # ponytail: a payload step that names no enzyme and sits in no contradicting place still answers both siblings (genuinely ambiguous).
+    # A molecule never excuses itself: on a step that names an enzyme, a sibling excuses molecule m only through evidence that is not m (the step still
+    # reads as that sibling's with m left out; or, by the enzyme, another molecule of the sibling on the step), else a wrong addition would be its own
+    # link to the sibling that makes it and be reported nowhere.
     answers: Dict[Tuple[str, Any], set] = defaultdict(set)
+    by_enzyme: Dict[Tuple[str, Any], set] = defaultdict(set)
     for sid, s, ix in zip(sids, rsteps, stated_ix):
         for k in plans[sid]["said"]:  # not the loose record-cofactor match: two steps sharing a cofactor pair would excuse each other's products
             if not contradiction(sid, s, pby[k]):
@@ -1495,12 +1504,24 @@ def score(payload: dict, reference: Optional[dict], displayed_names: Optional[It
         for p in psteps:  # ... or that names the reference step's enzyme and one of its molecules ('ASS1 and ASL' for the step of ASL)
             if p["kind"] == "reaction" and plans[sid]["want"] & enz_keys(p["who"]) and (p["left"] | p["right"]) & (ix["in"] | ix["out"] | ix["iin"] | ix["iout"]) \
                     and not contradiction(sid, s, p):
-                answers[(p["kind"], p["idx"])].add(sid)
+                by_enzyme[(p["kind"], p["idx"])].add(sid)
     ix_of = dict(zip(sids, stated_ix))
 
     def lumped_with(p: dict, sid: str) -> set:
-        others = answers[(p["kind"], p["idx"])] - {sid}
-        return set().union(*[v for o in others for v in ix_of[o].values() if isinstance(v, set)]) if others else set()
+        """The molecules of ``p`` that a sibling reference step of ``sid`` expects there (never through the molecule itself)."""
+        k, pm, out_ = (p["kind"], p["idx"]), p["left"] | p["right"], set()
+        for o in answers[k] - {sid}:
+            io = ix_of[o]
+            theirs = set().union(*[v for v in io.values() if isinstance(v, set)]) & pm
+            if p["kind"] != "reaction" or not enz_keys(p["who"]):  # ponytail: a step naming no enzyme stays ambiguous (the residual below)
+                out_ |= theirs
+            else:
+                out_ |= {m for m in theirs if any(x & plans[o]["s_in"] and y & plans[o]["s_out"] for x, y in flows_of(p, plans[o]["rev"], frozenset({m})))}
+        for o in by_enzyme[k] - {sid}:
+            io = ix_of[o]
+            ev = pm & (io["in"] | io["out"] | io["iin"] | io["iout"])
+            out_ |= {m for m in set().union(*[v for v in io.values() if isinstance(v, set)]) & pm if ev - {m}}
+        return out_
 
     accepted: set = set()  # (kind, payload index) of every payload step some reference step accepted
     rejected: Dict[Tuple[str, Any], List[str]] = defaultdict(list)  # ... and of those that had a reference step's chemistry but not its enzyme or place

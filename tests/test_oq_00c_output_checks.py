@@ -606,3 +606,65 @@ def test_duplicate_names_counts_a_drawn_duplicate_but_not_a_coefficient_stub_of_
     assert m(_dup_svg("NADPH", "NADPH"))["duplicate_names"] == 0  # currency: local copies on purpose
     assert m(_dup_svg("3 NADPH", "3 NADPH"))["duplicate_names"] == 0  # the same copies drawn as a stub with a coefficient (urea iNOS step; 24 -> 20)
     assert m(_dup_svg("2 L-arginine", "2 L-arginine"))["duplicate_names"] == 1  # a non-currency stub stays a duplicate
+
+
+# ------------------------------------------------------------------ review 3: a molecule is no link to the sibling that makes it; a locant comma is no list separator
+
+def _wa(s):
+    return [(x["reference_step"], x["payload_step"].split()[0], x["participant"]) for x in s["completion"]["wrongly_added"]]
+
+
+def test_review3_a_branch_product_added_to_a_step_of_a_multi_reaction_enzyme_is_reported():  # the artemisinin shape: ALDH1 does two reactions
+    mols = {"AO": "CHEBI:1", "AA": "CHEBI:2", "DHAO": "CHEBI:3", "DHAA": "CHEBI:4"}
+    steps = [("T7", ["AO"], ["AA"], "ALDH1"), ("T8", ["AO"], ["DHAO"], "DBR2"), ("T9", ["DHAO"], ["DHAA"], "ALDH1")]
+    rxs = [("AO oxidation", ["AO"], ["AA"], "ALDH1", None), ("AO reduction", ["AO"], ["DHAO"], "DBR2", None), ("DHAO oxidation", ["DHAO"], ["DHAA"], "ALDH1", None)]
+    p, r = mini(mols, steps, rxs)
+    assert _wa(OC.score(p, r)) == []  # as built
+    p["processes"]["reactions"][0]["outputs"].append("DHAO")  # T8's product, on the ALDH1 step: T8 refuses the step, T9 (ALDH1) must not excuse it
+    s = OC.score(p, r)
+    assert _wa(s) == [("T7", "#0", "DHAO")] and status_of(s, "T7") == "wrong"
+    assert "#0" in [x["payload_step"].split()[0] for x in step_of(s, "T8")["rejected"]]
+    p, r = mini(mols, steps, rxs)
+    p["processes"]["reactions"][0]["outputs"].append("DHAA")  # the other branch's product: also reported
+    assert _wa(OC.score(p, r)) == [("T7", "#0", "DHAA")]
+    p, r = mini(mols, steps, rxs)
+    p["processes"]["reactions"][2]["outputs"].append("AO")  # a substrate of T7 and T8 produced by the third step
+    assert _wa(OC.score(p, r)) == [("T9", "#2", "AO")]
+
+
+def test_review3_the_same_enzyme_on_two_steps_does_not_excuse_a_molecule_through_that_molecule():
+    mols = {"a": "CHEBI:1", "b": "CHEBI:2", "c": "CHEBI:3", "d": "CHEBI:4"}
+    steps = [("s1", ["a"], ["b"], "E1"), ("s2", ["a"], ["c"], "E2"), ("s3", ["c"], ["d"], "E1")]
+    p, r = mini(mols, steps, [("one", ["a"], ["b"], "E1", None), ("two", ["a"], ["c"], "E2", None), ("three", ["c"], ["d"], "E1", None)])
+    p["processes"]["reactions"][0]["outputs"].append("c")
+    s = OC.score(p, r)
+    assert _wa(s) == [("s1", "#0", "c")] and "#0" in [x["payload_step"].split()[0] for x in step_of(s, "s2")["rejected"]]
+    p, r = mini(mols, [("s1", ["a"], ["b"], "E1"), ("s2", ["c"], ["d"], "E1")], [("one", ["a"], ["b"], "E1", None), ("two", ["c"], ["d"], "E1", None)])
+    p["processes"]["reactions"][0]["outputs"].append("d")
+    assert _wa(OC.score(p, r)) == [("s1", "#0", "d")]
+
+
+def test_review3_a_lump_through_the_enzyme_and_a_second_shared_molecule_still_excuses_the_siblings_product():  # control: 'ASS1 and ASL'
+    mols = {"a": "CHEBI:1", "b": "CHEBI:2", "c": "CHEBI:3"}
+    steps = [("s1", ["a"], ["b"], "E1"), ("s2", ["b"], ["c"], "E2")]
+    p, r = mini(mols, steps, [("lump", ["a"], ["b", "c"], "E2", None)])
+    p["processes"]["reactions"][0]["enzymes"] = ["E1", "E2"]
+    assert _wa(OC.score(p, r)) == []
+
+
+def test_review3_a_locant_comma_inside_a_chemical_name_is_no_list_separator():
+    ads, cyp = "Amorpha-4,11-diene synthase", "Amorpha-4,11-diene 12-monooxygenase"
+    assert not OC._name_variants(ads) & OC._name_variants(cyp) and OC._k(ads) in OC._name_variants(ads)
+    assert {"cyp3a4", "cyp3a5"} <= OC._name_variants("CYP3A4, CYP3A5") and "mitochondrial" not in OC._name_variants("X, mitochondrial")  # lists still split
+    p = base()
+    p["entities"]["proteins"][0]["name"] = cyp
+    p["processes"]["reactions"][0]["enzymes"] = [cyp]
+    r = ref()
+    r["steps"][0]["stated"]["enzymes"] = [ads]
+    s = OC.score(p, r)
+    assert s["stated"]["enzymes"]["found"] == 1 and s["stated"]["enzymes"]["missing"] == [ads] and s["stated"]["enzymes"]["wrong"] == [cyp]
+    assert any("s1: enzyme" in x for x in s["stated"]["step_fit"]["wrong"])
+    p["entities"]["proteins"][0]["name"] = ads
+    p["processes"]["reactions"][0]["enzymes"] = [ads]
+    s = OC.score(p, r)
+    assert s["stated"]["enzymes"]["found"] == 2 and status_of(s, "s1") == "equals"  # the right enzyme is still found
