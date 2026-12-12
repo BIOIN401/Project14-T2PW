@@ -2586,6 +2586,17 @@ def caption_boxes(nodes):
     return out
 
 
+def iface_label_x(r, nodes):
+    """Where the "cell boundary" label of an interface band starts: after any node box on its line, so no pill covers it (OQ-50 round 7, B3)."""
+    w, y, x = tw(r.label, True) + 4, r.y + r.h / 2 - 5, r.x + 22
+    for _ in range(len(nodes) + 1):
+        hit = [b for b in (n.rect(3) for n in nodes) if b[0] < x + w and x < b[2] and b[1] < y + 3 and y - 10 < b[3]]
+        if not hit:
+            return x
+        x = max(b[2] for b in hit) + 4
+    return r.x + 22
+
+
 def text_boxes(m, lay, style, nodes):
     """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
     labels, cell titles, spine captions. Node labels and chips are inside the node rectangles already."""
@@ -2602,8 +2613,8 @@ def text_boxes(m, lay, style, nodes):
             if r.kind == "iface":
                 if not r.label:
                     continue
-                y = r.y + r.h / 2 - 5
-                out.append((r.x + 22, y - 10, r.x + 22 + tw(r.label, True) + 4, y + 3))
+                y, x = r.y + r.h / 2 - 5, iface_label_x(r, nodes)
+                out.append((x, y - 10, x + tw(r.label, True) + 4, y + 3))
             else:
                 out.append((r.x + 14, r.y + 4, r.x + 14 + tw(r.label + (" · " + r.note if r.note else ""), True) + 16, r.y + (36 if r.role == "membrane" else 26)))
         for cb in m.cell_boxes:
@@ -3012,7 +3023,7 @@ def draw_view(m, lay, vcls):
                 pass
         for r in m.regions:
             if r.kind == "iface" and r.label:
-                out.append(f'<text class="rlabel ifacelbl" x="{r.x + 22:.1f}" y="{r.y + r.h / 2 - 5:.1f}">{escape(r.label)}</text>')
+                out.append(f'<text class="rlabel ifacelbl" x="{iface_label_x(r, nodes):.1f}" y="{r.y + r.h / 2 - 5:.1f}">{escape(r.label)}</text>')
     else:
         ch = getattr(m, "chain", [])
         for k, sy in enumerate(lay["spine_rows"] if ch else []):

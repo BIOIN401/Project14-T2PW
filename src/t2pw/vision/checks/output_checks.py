@@ -418,7 +418,8 @@ def sbml_facts(text: str) -> Dict[str, Any]:
     for s in model.iter(core + "species"):
         e = s.find(core + "annotation/" + t2 + "info/" + t2 + "entity")
         species[s.get("id")] = {"id": s.get("id"), "name": s.get("name") or "", "comp_id": s.get("compartment"),
-                                "comp": comps.get(s.get("compartment"), s.get("compartment")), "kind": e.get("kind") if e is not None else ""}
+                                "comp": comps.get(s.get("compartment"), s.get("compartment")), "kind": e.get("kind") if e is not None else "",
+                                "known_place": " ".join(x.text or "" for x in s.iter(t2 + "knownPlace"))}  # OQ-50 round 7: the place note
     reactions = []
     for r in model.iter(core + "reaction"):
         def refs(lst: str) -> List[Tuple[str, bool]]:  # (species id, stoichiometry stated)
@@ -1500,27 +1501,63 @@ def load_reference(tree: Any, slug: str) -> Optional[dict]:
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
-def transporter_places(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
-    """OQ-50 round 5 (S1): a transporter the payload locates in exactly one place is written in that compartment. Read from the payload
-    (element_locations rows and the transport's own state for the transporter) and the SBML (the SBO:0000013 modifier of t_<n>), not from the
-    drawing model, so a model that places a transporter on its cargo's side instead is caught (drawing_vs_sbml maps transporters to "*")."""
-    if not sbml:
-        return []
-    sf = sbml_facts(sbml)
-    states: Dict[str, str] = {}
+def _state_places(kept: dict) -> Dict[str, Tuple[str, str]]:
+    """folded state name or alias -> (the subcellular location the state states, its cell type)."""
+    out: Dict[str, Tuple[str, str]] = {}
     for s in _list(kept.get("biological_states")):
         if isinstance(s, dict) and _c(s.get("subcellular_location")):
             for n in [s.get("name"), *_list(s.get("aliases"))]:
-                states.setdefault(_k(n), _c(s["subcellular_location"]))
-    where: Dict[str, set] = defaultdict(set)  # folded protein / complex name -> {place name}
+                out.setdefault(_k(n), (_c(s["subcellular_location"]), _c(s.get("cell_type"))))
+    return out
+
+
+def _paper_stated(row: dict) -> bool:
+    """A location row the paper states: no gap-resolver stage, no pipeline estimate, no inferred state merge."""
+    return not (any(isinstance(ln, dict) and ln.get("stage") == "gap_resolution" for ln in _list(row.get("provenance_lineage")))
+                or _c(row.get("compartment_source")) in ("neighbour_estimate", "llm_estimate", "estimated", "organism_default") or row.get("state_merges"))
+
+
+def _located(kept: dict, states: Dict[str, Tuple[str, str]], firm_only: bool) -> Dict[str, set]:
+    """folded protein / complex / entity name -> {(place, cell type)} of its element_locations rows (the gap resolver's default is no evidence;
+    ``firm_only`` also drops every gap-made, estimated or merged row)."""
+    where: Dict[str, set] = defaultdict(set)
     for rows in _dict(kept.get("element_locations")).values():
         for row in _list(rows):
-            if not isinstance(row, dict) or any(ln.get("stage") == "gap_resolution" and ln.get("support") == "unsupported" for ln in _list(row.get("provenance_lineage")) if isinstance(ln, dict)):
+            if not isinstance(row, dict):
+                continue
+            if firm_only and not _paper_stated(row):
+                continue
+            if any(ln.get("stage") == "gap_resolution" and ln.get("support") == "unsupported" for ln in _list(row.get("provenance_lineage")) if isinstance(ln, dict)):
                 continue  # the gap resolver's default is no evidence
-            nm_ = next((row[k] for k in ("protein", "protein_complex", "entity") if _c(row.get(k))), None)
-            place = states.get(_k(row.get("biological_state")))
-            if nm_ is not None and place:
-                where[_k(nm_)].add(place)
+            nm_ = next((row[k] for k in ("protein", "protein_complex", "entity", "compound", "nucleic_acid", "element_collection") if _c(row.get(k))), None)
+            pl = states.get(_k(row.get("biological_state")))
+            if nm_ is not None and pl:
+                where[_k(nm_)].add(pl)
+    return where
+
+
+def _members(kept: dict, name: Any) -> List[str]:
+    """The component names of the protein complex called ``name``."""
+    return [_c(c.get("name")) for r in _list(_dict(kept.get("entities")).get("protein_complexes")) if isinstance(r, dict) and _k(r.get("name")) == _k(name)
+            for c in _list(r.get("components")) if isinstance(c, dict) and _c(c.get("name"))]
+
+
+def _in_place(want: Any, got: Any) -> bool:
+    """The SBML place ``got`` is the place the payload names (``want``): the same key, or every word of the payload's place is in the SBML's (the
+    SBML adds a cell type or an organism); not the other way round."""
+    return _place_key(want) == _place_key(got) or (bool(_place_tokens(want)) and _place_tokens(want) <= _place_tokens(got))
+
+
+def transporter_places(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
+    """OQ-50 rounds 5 and 7: where the SBML writes a transporter, read from the payload and the SBML (the SBO:0000013 modifier of t_<n>), not from the
+    drawing model (drawing_vs_sbml maps transporters to "*"). The places the payload locates it in are its own rows, the transport's own state for it,
+    else, for a complex, the rows of its members. One such place: the SBML writes that place. Several places in one cell type: the SBML does not
+    write "location not stated"."""
+    if not sbml:
+        return []
+    sf = sbml_facts(sbml)
+    states = _state_places(kept)
+    where = _located(kept, states, False)
     out: List[Dict[str, str]] = []
     by_idx = {r["idx"]: r for r in sf["reactions"] if r["kind"] == "transport"}
     for i, t in enumerate(_procs(kept, "transports")):
@@ -1529,21 +1566,56 @@ def transporter_places(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
             continue
         for actor in _list(t.get("transporters")):
             name = _actor(actor)[0]
-            places = set(where.get(_k(name), set()))
+            if not name:
+                continue
+            cand = set(where.get(_k(name), set()))
             own = states.get(_k(actor.get("biological_state"))) if isinstance(actor, dict) else None
             if own:
-                places.add(own)
-            if not name or len({_place_key(p) for p in places}) != 1:
-                continue
-            want = _place_key(next(iter(places)))
+                cand.add(own)
+            if not cand:  # a complex nowhere located itself: its located members
+                for m in _members(kept, name):
+                    cand |= where.get(_k(m), set())
+            places = {_place_key(pl): pl for pl, _ in cand}
+            cts = {ct.casefold() for _, ct in cand}
             for sid, sbo in r["modifiers"]:
                 sp = sf["species"].get(sid)
                 if sbo != "SBO:0000013" or sp is None or _k(sp["name"]) != _k(name):
                     continue
-                got = _place_key(sp["comp"])
-                if got != want and want not in got and got not in want:
-                    out.append(_f("invariants:transporter_place", "error", "transport %d (%s)" % (i, _c(t.get("name"))),
-                                  "the payload locates transporter %r in %r only, the SBML writes it in %r" % (_c(name), next(iter(places)), sp["comp"])))
+                where_ = "transport %d (%s)" % (i, _c(t.get("name")))
+                if len(places) == 1:
+                    want = next(iter(places.values()))
+                    if not _in_place(want, sp["comp"]):
+                        out.append(_f("invariants:transporter_place", "error", where_,
+                                      "the payload locates transporter %r in %r only, the SBML writes it in %r" % (_c(name), want, sp["comp"])))
+                elif len(places) > 1 and len(cts) == 1 and "" not in cts and _place_key(sp["comp"]) == UNKNOWN:
+                    out.append(_f("invariants:transporter_place", "error", where_,
+                                  "the payload locates transporter %r in %s, all in one cell type (%s), the SBML writes it in %r" % (
+                                      _c(name), ", ".join(sorted(repr(p) for p in places.values())), next(iter(cand))[1], sp["comp"])))
+    return out
+
+
+def stated_place_kept(kept: dict, sbml: Optional[str]) -> List[Dict[str, str]]:
+    """OQ-50 round 7: a place the paper states for an entity (an element_locations row of its own, not gap-made, estimated or merged) is not lost:
+    some species of the entity is written in a compartment of that place, or says it in its known-place note (the entity is drawn elsewhere). An
+    entity with no species of that name is not judged here (a name the model shows differently)."""
+    if not sbml:
+        return []
+    sf = sbml_facts(sbml)
+    states = _state_places(kept)
+    out: List[Dict[str, str]] = []
+    for bucket, rows in _dict(kept.get("element_locations")).items():
+        for n, row in enumerate(_list(rows)):
+            if not isinstance(row, dict) or not _paper_stated(row):
+                continue
+            nm_ = next((row[k] for k in ("protein", "protein_complex", "entity", "compound", "nucleic_acid", "element_collection") if _c(row.get(k))), None)
+            pl = states.get(_k(row.get("biological_state")))
+            if nm_ is None or not pl or _place_tokens(pl[0]) in _GENERIC_PLACES:
+                continue
+            sps = [x for x in sf["species"].values() if _k(x["name"]) == _k(nm_)]
+            if sps and not any(_in_place(pl[0], x["comp"]) or _place_tokens(pl[0]) <= _place_tokens(x["known_place"]) for x in sps):
+                out.append(_f("invariants:stated_place_kept", "error", "%s row %d (%s)" % (bucket, n, _c(nm_)),
+                              "the paper states %r for %r; its species are written in %s and none names that place" % (
+                                  pl[0], _c(nm_), ", ".join(sorted({repr(x["comp"]) for x in sps})))))
     return out
 
 
@@ -1560,6 +1632,7 @@ def run_all(payload: dict, kept: Optional[dict], dm: dict, rep: dict, svgs: Dict
         f += drawing_vs_sbml(dm, kept, geometry, sbml)
     f += names(kept, sbml)
     f += transporter_places(kept, sbml)
+    f += stated_place_kept(kept, sbml)
     f += invariants(kept, dm, sbml, paper_text)
     f = finalize(f)
     sf = sbml_facts(sbml) if sbml else None

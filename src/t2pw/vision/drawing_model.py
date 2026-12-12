@@ -687,12 +687,12 @@ class Resolved:
         self.drawn = {k: {nk(pk): sp for pk, sp in d.items()} for k, d in self.drawn.items()}
 
     def _place_notes(self) -> None:
-        """OQ-50 round 6: a place an entity is known in (a database-grounded or inferred row, not the paper's statement) that it is not drawn in is
-        not lost: ``rec["place_note"]`` ("cytosol (from database)"), the one string both the drawing's tooltip and the SBML annotation write."""
+        """OQ-50 rounds 6-7: a place an entity is known in that it is not drawn in is not lost: ``rec["place_note"]`` ("cytosol (from database)", or
+        just "liver" when the paper states it), the one string both the drawing's tooltip and the SBML annotation write."""
         for rec in self.ents.by_key.values():
             k = rec["key"]
-            notes = ["%s (%s)" % (self.known[k][pk].name, how) for (kk, pk), how in sorted(self.soft.items(), key=lambda x: str(x))
-                     if kk == k and pk in self.known.get(k, {}) and pk not in self.drawn.get(k, {}) and (k, pk) not in self.firm]
+            notes = sorted((pl.name if (k, pk) in self.firm else "%s (%s)" % (pl.name, self.soft.get((k, pk), "inferred")))
+                           for pk, pl in self.known.get(k, {}).items() if pk not in self.drawn.get(k, {}) and ((k, pk) in self.firm or (k, pk) in self.soft))
             if notes:
                 rec["place_note"] = "; ".join(notes)
 
@@ -964,8 +964,16 @@ class Resolved:
                         pk, pl = next(iter(kn.items()))
                         sp = StepPlace(pl, L.STATED if (e["key"], pk) in self.firm else L.INFERRED, self.key_of_place(pk),
                                        "the one place the payload locates the transporter in" + ("" if (e["key"], pk) in self.firm else " (not stated by the paper)"))
+                    elif len(kn) > 1 and self._enclosing(kn.values()) is not None:  # several places in one cell type: that cell type (OQ-50 round 7, B3)
+                        pl = self._enclosing(kn.values())
+                        sp = StepPlace(pl, L.INFERRED, self.key_of_place(pl.key), "the payload locates the transporter in several places (%s), all within %s; the transport names none" % (
+                            ", ".join(sorted(p.name for p in kn.values())), pl.name))
                     elif len(kn) > 1:
                         sp = _not_stated("the payload locates the transporter in several places (%s) and the transport names none" % ", ".join(sorted(p.name for p in kn.values())))
+                    elif self._member_place(e) is not None:  # a complex nowhere located itself: where its located members are (OQ-50 round 7, B2)
+                        pl, names = self._member_place(e)
+                        sp = StepPlace(pl, L.INFERRED, self.key_of_place(pl.key),
+                                       "the complex has no place of its own; its located members (%s) are all in this one place" % ", ".join(names))
                     else:  # nowhere known: a transporter sits on the boundary, the from-side place of its cargo
                         first = elements[0]["from"] if elements else _not_stated("the transport has no cargo")
                         sp = StepPlace(first.place, L.INFERRED if first.place else L.NOT_STATED, first.state,
@@ -1008,10 +1016,34 @@ class Resolved:
             self.report["step_places"].append({"kind": "interaction", "index": iidx, "left": ends[0].name, "right": ends[1].name,
                                                "left_basis": ends[0].basis, "right_basis": ends[1].basis})
 
+    def _enclosing(self, places) -> Optional[L.Place]:
+        """The place of a state that holds every one of ``places``: the cell-type place when they all name one cell type, else the tissue place
+        when they all name one tissue; None when no state states that place (nothing is invented)."""
+        places = list(places)
+        for level, attr in (("cell_type", "cell_type"), ("tissue", "tissue")):
+            vals = {getattr(p, attr).casefold() for p in places}
+            if len(vals) == 1 and "" not in vals:
+                return next((q for q in self.place if q is not None and q.level == level and getattr(q, attr).casefold() in vals), None)
+        return None
+
+    def _member_place(self, cx: dict) -> Optional[Tuple[L.Place, List[str]]]:
+        """(the one place every located member of a complex is known in, those members' names), or None: not a complex, no member located,
+        or the located members are in different places (the caller then falls back to the cargo's from-side)."""
+        if cx["entity_type"] != "protein_complex":
+            return None
+        names = [_c(c.get("name")) for r in self.ents.members.get(cx["key"], []) for c in _list(r.get("components")) if isinstance(c, dict)]
+        found: Dict[str, Dict[tuple, L.Place]] = {}
+        for n in names:
+            m = self.ents.resolve(n, "interaction", "protein", make=False) if n else None
+            if m is not None and m["entity_type"] == "protein" and self.known.get(m["key"]):
+                found[m["name"]] = self.known[m["key"]]
+        places = {pk: pl for d in found.values() for pk, pl in d.items()}
+        return (next(iter(places.values())), sorted(found)) if len(places) == 1 else None
+
     def _ends(self, a: dict, b: dict) -> Tuple[StepPlace, StepPlace]:
         """Where the two ends of a link with no state of its own are drawn: where an end is drawn already (the link ends on that node:
         one node per entity per place, whatever its roles), the place both are drawn in when they share one; an end drawn nowhere keeps
-        the one place the paper locates it in, else the pathway's, else is not stated (never its partner's); neither is drawn: the one place both are known to be in, the pathway's, or not stated."""
+        the one place the paper locates it in, else the pathway's, else is not stated (never its partner's); neither is drawn: the one place both are known to be in, else each end as an end drawn nowhere (its own stated place, the pathway's, or not stated)."""
         da, db = self.drawn.get(a["key"], {}), self.drawn.get(b["key"], {})
         common = [k for k in da if k in db]
 
@@ -1046,10 +1078,7 @@ class Resolved:
             sp = StepPlace(ka[pk], L.SHARED if firm else L.INFERRED, self.key_of_place(pk), "the one place both ends of the link are otherwise known to be in%s" % (
                 "" if firm else " (some of that evidence is a pipeline estimate or an inferred merge, not stated)"))
             return sp, sp
-        if self.pathway_place is not None:
-            return self.pathway_place, self.pathway_place
-        sp = _not_stated("the link names no state and its ends share no known place")
-        return sp, sp
+        return alone(a), alone(b)  # neither end is drawn and they share no one place: each keeps what the paper states for it (OQ-50 round 7, B1)
 
 
 def resolve_model(kept: Dict[str, Any]) -> Resolved:
