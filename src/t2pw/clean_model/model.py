@@ -296,6 +296,9 @@ class Compound(Node):
             meta = raw.get("mapping_meta") if isinstance(raw.get("mapping_meta"), dict) else {}
             n.drugbank_mapped = frozen(v, "db", source=meta.get("provider") or meta.get("source"), accession=v,
                                        match_type=raw.get("chosen_rule") or meta.get("chosen_rule"))
+        da = n.extras.get("db_added")  # OQ-40: a row a database record added to a step; its name came from that record (D-OQ1)
+        if isinstance(da, dict) and da.get("accession") and isinstance(n.name.value, str):
+            n.name.prov = Prov("db", source=da.get("source"), accession=str(da["accession"]), frozen=True)
         return n
 
 
@@ -382,14 +385,32 @@ class Reaction(Node):
     kegg_reaction_id: Field = F()
     go_mf: Field = F()
     step_index: Field = F()
+    stated_stoichiometry: Field = F()  # OQ-30: {participant name: number}, with its quote in stoichiometry_evidence
+    reversible_evidence: Field = F()
+    stoichiometry_evidence: Field = F()
     KEYS = {"name": "name", "evidence": "evidence", "biological_state": "state", "spontaneous": "spontaneous",
             "locked_reaction_id": "locked_reaction_id", "scope_membership": "scope_membership",
-            "provenance_lineage": "lineage"}
+            "provenance_lineage": "lineage", "reversible": "reversible", "stated_stoichiometry": "stated_stoichiometry",
+            "reversible_evidence": "reversible_evidence", "stoichiometry_evidence": "stoichiometry_evidence"}
     LISTS = {"inputs": ("reactants", Ref), "outputs": ("products", Ref), "enzymes": ("catalysts", Ref),
              "modifiers": ("modifiers", Ref)}
     META = frozenset({"locked_reaction_id", "scope_membership", "provenance_lineage"})
-    EVID = frozenset({"evidence"})
+    EVID = frozenset({"evidence", "reversible_evidence", "stoichiometry_evidence"})
     DEFAULTS = frozenset({"spontaneous"})
+
+    @classmethod
+    def from_raw(cls, raw: Dict[str, Any]):
+        n = super().from_raw(raw)
+        # OQ-70: a direction or a coefficient is the paper's only beside the quote that states it (the Stage-1 cleaner keeps no
+        # value without one). A RAG row's bare ``reversible`` has no quote: it stays a pipeline value, never `paper`.
+        for key, attr, ev in (("reversible", "reversible", "reversible_evidence"), ("stated_stoichiometry", "stated_stoichiometry",
+                                                                                      "stoichiometry_evidence")):
+            f = getattr(n, attr)
+            quote = raw.get(ev)
+            if not f.absent:
+                f.prov.label = "paper" if isinstance(quote, str) and quote.strip() else "inferred"
+                f.prov.quote = quote if f.prov.label == "paper" else None
+        return n
 
 
 @dataclass
