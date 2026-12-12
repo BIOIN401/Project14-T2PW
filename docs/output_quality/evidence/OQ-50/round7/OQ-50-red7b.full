@@ -1,0 +1,29 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+________ test_a_transporter_complex_sits_where_its_located_members_are ________
+
+    def test_a_transporter_complex_sits_where_its_located_members_are():
+        p = _cx([("M1", "mito"), ("M2", "mito")])
+        sp = _tp(p)
+>       assert sp.name == "mitochondrion" and sp.basis == L.INFERRED and "M1" in sp.why and "M2" in sp.why
+E       AssertionError: assert ('cytosol' == 'mitochondrion'
+E         
+E         - mitochondrion
+E         + cytosol)
+
+tests\test_oq_50_r7_b2_complex_transporter.py:26: AssertionError
+______________________ test_one_located_member_is_enough ______________________
+
+    def test_one_located_member_is_enough():
+>       assert _tp(_cx([("M1", "mito")])).name == "mitochondrion"
+E       AssertionError: assert 'cytosol' == 'mitochondrion'
+E         
+E         - mitochondrion
+E         + cytosol
+
+tests\test_oq_50_r7_b2_complex_transporter.py:31: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r7_b2_complex_transporter.py::test_a_transporter_complex_sits_where_its_located_members_are
+FAILED tests/test_oq_50_r7_b2_complex_transporter.py::test_one_located_member_is_enough
+2 failed, 1 passed in 0.68s

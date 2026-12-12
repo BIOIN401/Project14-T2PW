@@ -1,0 +1,78 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FFFFFF                                                                   [100%]
+================================== FAILURES ===================================
+____ test_a_complex_transporter_written_off_its_members_place_is_an_error _____
+
+    def test_a_complex_transporter_written_off_its_members_place_is_an_error():
+        p = _cx([("M1", "mito"), ("M2", "mito")])
+        assert O.transporter_places(p, _text(p)) == []
+        f = O.transporter_places(p, _move(_text(p), "CX", "cytosol"))
+>       assert [x["check"] for x in f] == ["invariants:transporter_place"] and "'CX'" in f[0]["detail"]
+E       AssertionError: assert ([] == ['invariants:...porter_place']
+E         
+E         Right contains one more item: 'invariants:transporter_place'
+E         Use -v to get more diff)
+
+tests\test_oq_50_r7_place_checks.py:35: AssertionError
+__ test_the_sbml_place_must_hold_the_payloads_words_not_the_other_way_round ___
+
+    def test_the_sbml_place_must_hold_the_payloads_words_not_the_other_way_round():
+>       assert O._in_place("plasma membrane", "Bacillus subtilis plasma membrane")  # the SBML adds an organism
+               ^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute '_in_place'. Did you mean: '_unplaced'?
+
+tests\test_oq_50_r7_place_checks.py:39: AttributeError
+_____ test_several_places_of_one_cell_type_written_not_stated_is_an_error _____
+
+    def test_several_places_of_one_cell_type_written_not_stated_is_an_error():
+        ok = _cell()
+        assert O.transporter_places(ok, _text(ok)) == []
+        f = O.transporter_places(ok, _text(_cell(other_ct="Type II cells")))  # an SBML that wrote the transporter "location not stated"
+>       assert [x["check"] for x in f] == ["invariants:transporter_place"] and "one cell type" in f[0]["detail"]
+E       AssertionError: assert ([] == ['invariants:...porter_place']
+E         
+E         Right contains one more item: 'invariants:transporter_place'
+E         Use -v to get more diff)
+
+tests\test_oq_50_r7_place_checks.py:47: AssertionError
+____________ test_a_stated_place_the_sbml_writes_or_notes_is_kept _____________
+
+    def test_a_stated_place_the_sbml_writes_or_notes_is_kept():
+        p = _row()  # E is stated in the mitochondrion, its step is in the cytosol: the SBML says it in the species note
+>       assert O.stated_place_kept(p, _text(p)) == []
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'stated_place_kept'
+
+tests\test_oq_50_r7_place_checks.py:58: AttributeError
+______ test_a_stated_place_the_sbml_neither_writes_nor_notes_is_an_error ______
+
+    def test_a_stated_place_the_sbml_neither_writes_nor_notes_is_an_error():
+        p = _row()
+        t = _text(p)
+        root = ET.fromstring(t.encode("utf-8"))
+        for e in list(root.iter()):  # drop the note, as the round-6 head did for a stated place
+            for c in list(e):
+                if c.tag.endswith("}knownPlace"):
+                    e.remove(c)
+>       f = O.stated_place_kept(p, ET.tostring(root, encoding="unicode"))
+            ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'stated_place_kept'
+
+tests\test_oq_50_r7_place_checks.py:69: AttributeError
+__________________ test_a_gap_made_place_is_not_judged_here ___________________
+
+    def test_a_gap_made_place_is_not_judged_here():
+        p = _row(extra={"provenance_lineage": [{"stage": "gap_resolution", "origin": "database_grounded", "support": "indirect"}]})
+>       assert O.stated_place_kept(p, _text(p)) == []
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 't2pw.vision.checks.output_checks' has no attribute 'stated_place_kept'
+
+tests\test_oq_50_r7_place_checks.py:75: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_complex_transporter_written_off_its_members_place_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_the_sbml_place_must_hold_the_payloads_words_not_the_other_way_round
+FAILED tests/test_oq_50_r7_place_checks.py::test_several_places_of_one_cell_type_written_not_stated_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_stated_place_the_sbml_writes_or_notes_is_kept
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_stated_place_the_sbml_neither_writes_nor_notes_is_an_error
+FAILED tests/test_oq_50_r7_place_checks.py::test_a_gap_made_place_is_not_judged_here
+6 failed in 0.48s
