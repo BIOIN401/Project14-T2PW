@@ -26,3 +26,5 @@ can be overturned. One row per choice. "By" says who decided: PO (stated in the 
 | 19 | A7 names SBMLNetwork, which is not installed | Installed in its own scratch environment, never in the project's | orchestrator | check with libSBML only |
 | 20 | OQ-30: the FPP step and the BioY source are lost in every run | Known losses; the source router may recover them | PO (accepted 2026-12-11) | another extraction round |
 | 21 | Caption of a place the paper does not state | "location not stated" replaces "default place" | orchestrator | keep the old caption |
+| 22 | A regulator acts on an enzyme that is only inferred on a step | The SBML does not write that regulator on that step, and records why; the drawing still shows the regulator acting on the enzyme | orchestrator | write it, labelled inferred |
+| 23 | Place of the irinotecan liver oxidation and artemisinin steps 9 and 11 (choice 15 needs a biology check first; it could not be run) | They stay "location not stated" until a person checks them | orchestrator, open for the PO | a person confirms the enzyme's place, then it is shown as inferred |
