@@ -1164,6 +1164,7 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
+                pn.noid = bool(e.get("no_database_id"))  # F2: a transporter without an id wears the "!" mark as a pill too
                 m.nodes[pn.id] = pn
                 n.pillnodes.append(pn)
                 ce = Edge(pn, n, "cat")
