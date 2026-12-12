@@ -126,3 +126,9 @@ def non_idempotent_stages(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]]
 from t2pw.service.final_payload_reactions import anchor_reactions  # noqa: E402
 
 STAGES.append(("reaction_anchoring", anchor_reactions))
+
+# F3 core-A: the source router's three stages (T2PW_SOURCE_ROUTER, default OFF), placed by the names of the stages present.
+# This call stays the LAST statement of the module: a stage appended after it would run after the router's report.
+from t2pw.service.final_payload_router import install_stages  # noqa: E402
+
+install_stages(STAGES)

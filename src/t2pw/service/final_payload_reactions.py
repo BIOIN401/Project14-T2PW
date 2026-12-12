@@ -959,6 +959,8 @@ def _process(run: _Run, ctx: Dict[str, Any], rx: Dict[str, Any], cache: Any, tod
     prev = rx.get("completion")
     if isinstance(prev, dict) and prev.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC):
         return {"outcome": "already", "rhea_id": prev.get("rhea_id")}
+    if rx.get("source_route") or rx.get("router_added"):  # F3: a step the source router added or completed has its own source; a second pass must not overwrite it
+        return {"outcome": "already", "rhea_id": None}
     unevidenced = _unevidenced_direction(rx)
     if unevidenced:
         return {"outcome": "none", "reason": "direction_not_evidenced",
