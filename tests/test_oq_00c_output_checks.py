@@ -11,6 +11,8 @@ from __future__ import annotations
 import copy
 import re
 
+import pytest
+
 from t2pw.vision.checks import output_checks as OC
 
 
@@ -824,3 +826,17 @@ def test_row5_model_vs_drawing_reports_no_step1_error_for_the_rewrite():
     p, k = _w5(kept_proteins=())
     dm, rep = from_payload(k, "t")
     assert [x for x in OC.model_vs_drawing(p, k, dm, rep, {}) if x["where"] == "payload->drawing input"]
+
+
+# ---- round 7: _effect must not read "inactivates" / "deactivates" as an activation ("activat" is a substring of both) ----
+
+@pytest.mark.parametrize("text, want", [
+    ("inactivates", "inhibition"), ("piperonylic acid inactivates cinnamate 4-hydroxylase", "inhibition"), ("deactivates", "inhibition"),
+    ("inactivation", "inhibition"), ("deactivation", "inhibition"), ("is inactivated by", "inhibition"), ("Inactivated", "inhibition"),
+    ("inhibits", "inhibition"), ("represses", "inhibition"), ("downregulates", "inhibition"), ("disinhibits", "activation"), ("derepresses", "activation"),
+    ("activates", "activation"), ("activation", "activation"), ("activator", "activation"), ("allosteric activation", "activation"),
+    ("reactivates", "activation"), ("stimulates", "activation"), ("induces", "activation"), ("upregulates", "activation"), ("up-regulates", "activation"),
+    ("", "unspecified"), (None, "unspecified"),
+])
+def test_round7_effect_reads_inactivation_as_inhibition(text, want):
+    assert OC._effect(text) == want

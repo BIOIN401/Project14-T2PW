@@ -1151,7 +1151,9 @@ def _place_texts(v: Any) -> List[str]:
 
 def _effect(v: Any) -> str:
     t = _c(v).casefold()
-    if re.search(r"inhibit|repress|suppress|block|antagon|down", t):
+    if re.search(r"dis-?inhibit|de-?repress", t):  # releasing an inhibition is an activation; "inhibit"/"repress" are substrings of these
+        return "activation"
+    if re.search(r"inhibit|repress|suppress|block|antagon|down|(?:in|de)-?activat", t):  # "inactivates"/"deactivates" contain "activat"; "reactivat" stays activation
         return "inhibition"
     if re.search(r"activat|stimul|induc|promot|enhanc|up-?reg", t):
         return "activation"
