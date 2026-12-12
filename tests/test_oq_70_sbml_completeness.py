@@ -200,8 +200,10 @@ def test_reversible_true_only_when_the_paper_stated_it_with_its_quote():
     r = rxs(root)
     assert r["stated"].get("reversible") == "true" and r["stated"].find("s:annotation/t:info/t:directionStated", NS).text == "true"
     assert r["stated"].find("s:annotation/t:info/t:directionEvidence", NS).text == "A and B interconvert"
-    for n in ("no quote", "silent"):
-        assert r[n].get("reversible") == "false" and r[n].find("s:annotation/t:info/t:directionStated", NS).text == "false"
+    # OQ-72: a `reversible: true` without a quote is still drawn two-way (drawing_model), so the file says reversible=true too, but it stays
+    # not stated by the paper (directionStated false). Before: reversible "false" for both "no quote" and "silent".
+    for n, rev in (("no quote", "true"), ("silent", "false")):
+        assert r[n].get("reversible") == rev and r[n].find("s:annotation/t:info/t:directionStated", NS).text == "false"
     assert r["irreversible"].get("reversible") == "false" and r["irreversible"].find("s:annotation/t:info/t:directionStated", NS).text == "true"
     c = root.find("s:model/s:annotation/t:info/t:statedCounts", NS)
     assert c.get("directionStated") == "2"
