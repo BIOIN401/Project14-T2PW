@@ -1,4 +1,4 @@
-VERDICT: CHANGES
+VERDICT: APPROVE after round 10 (delta at the end of this file); round 9 was: CHANGES
 Reviewed: oq/OQ-41-consolidation b38c2d5c..0b730f88 (round 9 code 0b730f88; merge 448eab6a of oq/train-1 is the plain automatic merge, no hand resolution).
 Reviewer: independent delta review 7 (Opus), 2026-12-12. R = src/t2pw/service/final_payload_reactions.py. Scripts and output: C:/t/vis-runs/scratch/oq/OQ-41/rv7/ (scan7, syn7, real7, fix7).
 
@@ -34,3 +34,32 @@ Real data, my own scan of the same 1,185 payloads, anchoring off and on: 16 fold
   switch off changes 0 payloads. New flag on real rows: 3 payloads of one run (PMC9544450), "Spontaneous elimination of SEPHCHC to SHCHC" beside "MenH-catalyzed conversion". Both stay, which is right.
 
 Not checked: the focused run oq41r9-f1 (still waiting for the lock, no result read), SMOKE, golden, vision and web suites, the kit, a rendered picture, live runs. OQ-72, which came in with the merge, has its own reviews; I read only its two lines in this stage.
+
+---
+
+# Delta on round 10 (c2aae981) and the merge of oq/train-1 (0c4e0cf0), 2026-12-12
+
+VERDICT: APPROVE. The blocking finding above is closed. One should-fix to take before `T2PW_CONSOLIDATION` is set ON; it does not hold the merge, the switch is off and no saved row has the case.
+Scripts and output: C:/t/vis-runs/scratch/oq/OQ-41/rv10/.
+
+Closed
+  Finding 1 (blocking): the art-h1 case keeps two rows, in the payload, the drawing and the SBML. The 13 second-quote and merged-name cases and the long paragraph all stay apart, flagged.
+  Finding 2: a shared quote under 4 words no longer counts. "M4", "irinotecan" and empty quotes stay apart.
+  Finding 3: 9 of my 10 "one sentence, two routes" cases stay apart, and so does the MNK sentence of PMC10055903. Left: "by a non-CYP route" (nit, do not chase).
+  Nit 4: the docstring now says what the code does.
+
+New
+  [should-fix] 1. `_OTHER_ENZYMES` is read only on the shared sentence. A row with the shared sentence and a second quote "M4 is also formed by other enzymes" or "Other oxidases also convert irinotecan to M4" still folds into CYP3A4.
+    I do not block on it: the CYP3A4 step itself is true, the quote names no enzyme and stays on the step, and none of the 1,185 payloads has it. But the ruling says a second enzyme is never folded.
+    Fix: read it also on the row's own quotes up to 600 characters, as the "other enzyme" test already does. The long lipid A caption, the reason for the limit, stays out that way.
+  [nit] 2. Four words are enough to be "a sentence": a list of names ("irinotecan APC M4 NPC") still counts.
+
+Real data, 1,185 payloads, on the merged tree: the same 16 folds (12 different, all judged right in review 6), with anchoring off, with anchoring on, and with the new OQ-50 stage `resolve_states` run first as in the pipeline.
+  No participant, quote or enzyme lost, 0 errors, the second run changes nothing, switch off changes 0 payloads. The only flagged pair is still MenH beside the spontaneous elimination (3 payloads), right.
+
+Merge 0c4e0cf0: identical to git's automatic merge. One source file was changed on both sides, `final_payload_reactions.py`: OQ-50 in `_Places` (a default place keeps the generic key), round 10 in the fold. Both are there.
+  The stage's full result is byte-identical before and after the merge on all 1,185 payloads. The stage order is right: `resolve_states`, ChEBI check, anchoring, consolidation.
+  The 8 payloads with folds, on the merged tree: every step is in the drawing and the SBML, an enzyme is on both or on neither, no `duplicate_step` finding.
+
+Not checked: the focused runs oq41r9-f1 and oq41r10-f1 were still waiting for the lock, so I have read no pytest result for this round; a green oq41r10-f1 is needed before the merge. Also not: SMOKE, golden, vision and web suites, the kit,
+  a rendered picture, live runs. OQ-50, OQ-12b and F2 have their own reviews; I read only where they meet this stage.
