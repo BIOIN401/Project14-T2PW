@@ -695,6 +695,17 @@ class _Exporter:
                 parts += self.confirmed_is(me) if me is not None else []
         return els, parts
 
+    def _no_id(self, e: _Ent) -> bool:
+        """OQ-F5: the row says it has no database id. An undeclared name that a declared row lists as a synonym is that row's molecule
+        (the drawing draws it as that node): it takes that row's answer; any other undeclared name has no row, so no id."""
+        if e.kind != "undeclared":
+            return e.obj is not None and "no_database_id" in e.obj.flags
+        k = _lkey(e.name)
+        for x in self.by_name.values():
+            if x.obj is not None and any(isinstance(y, str) and _lkey(y) == k for y in (_val(getattr(x.obj, "synonyms", None)) or [])):
+                return "no_database_id" in x.obj.flags
+        return True
+
     def species_el(self, s: Dict[str, Any]) -> El:
         e: _Ent = s["ent"]
         o = e.obj
@@ -712,8 +723,8 @@ class _Exporter:
             paras.append("Added from the database record %s (not stated by the paper): %s." % (da["accession"], da.get("chebi_name") or e.name))
             extra.append(El("t2pw:dbAdded", {"label": "db", "source": da.get("source"), "accession": da["accession"], "chebiId": da.get("chebi_id"),
                                              "chebiName": da.get("chebi_name")}))
-        if o is not None and "no_database_id" in o.flags:  # OQ-20: kept without an identifier; none is written for it
-            extra.append(El("t2pw:noDatabaseId", text="the paper names it and no database record identifies it"))
+        if self._no_id(e):  # OQ-20: kept without an identifier; none is written for it. OQ-F5: says what is missing, nothing more
+            extra.append(El("t2pw:noDatabaseId", text={"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data"}.get(e.kind, "no database id in the data")))
         for fld in ("gene_name", "synonyms"):
             v = _val(getattr(o, fld, None)) if o is not None else None
             if v:

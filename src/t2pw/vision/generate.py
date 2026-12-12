@@ -237,14 +237,58 @@ def _single_proteins(p: Dict[str, Any]) -> None:
             c["components"] = [x for x in c["components"] if not _is_sentinel(x if isinstance(x, dict) else {"name": x})]
 
 
+def _has_id(kind: str, r: Dict[str, Any]) -> bool:
+    """The one definition of "has a ChEBI id" (molecule) / "has a UniProt id" (protein): a well-formed id (the SBML's own normaliser) in
+    the row's ``chebi_id`` / ``uniprot`` field or in its ``mapped_ids``, and for a molecule not refused by the PWML writer's compound
+    guard (VIS-17: that ChEBI is another compound's, the SBML writes no identifier for it). A DrugBank id, "n/a", "Unknown" is no id.
+    Known gap, none in the 13 study payloads (every real row carries the row field too): the SBML reads only the row field, so a row with
+    the id in ``mapped_ids`` alone is not flagged and the SBML writes no identifier for it."""
+    from t2pw.clean_model.export.sbml import IDTYPES
+    key = "chebi" if kind == "compound" else "uniprot"
+    mi = r.get("mapped_ids") if isinstance(r.get("mapped_ids"), dict) else {}
+    for v in (r.get("chebi_id" if kind == "compound" else "uniprot"), mi.get(key)):
+        if v in (None, "", 0, "0"):
+            continue
+        norm = IDTYPES[key][1](str(v))
+        if not norm or norm == "CHEBI:0":
+            continue
+        if kind == "compound":
+            from t2pw.pwml.compound_id_guards import compound_id_guard
+            if compound_id_guard(r).drops("chebi", v):
+                continue
+        return True
+    return False
+
+
 def _mark_no_database_id(p: Dict[str, Any]) -> None:
-    """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier and every nucleic acid that carries no
-    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it."""
-    from t2pw.pipeline.entity_identity import has_protein_external_identity
+    """In place: ``no_database_id`` on every protein with no UniProt id, every compound with no ChEBI id (``_has_id``) and every
+    nucleic acid that carries no identifier field, so the drawing (a mark) and the SBML (``t2pw:noDatabaseId``) can say so. One field,
+    decided here once, per drawn molecule: the rows the drawing folds into one node (``drawing_model.from_payload``'s own report:
+    ``merged_named_rows``, ``merged_by_id``, ``merged_by_synonym``; so a protein is never grouped by synonym, a compound pair whose ids
+    conflict stays two) are flagged only when NO row of the group has the id. Output-only, like the rest of ``_kept``: the PWML
+    export never sees it."""
+    from t2pw.vision.drawing_model import from_payload
     ents = p.get("entities") or {}
-    for r in ents.get("proteins") or []:
-        if isinstance(r, dict) and not has_protein_external_identity(r):
-            r["no_database_id"] = True
+    rep = from_payload(p, "")[1]
+    up: Dict[str, str] = {}
+
+    def find(x: str) -> str:
+        while up.get(x, x) != x:
+            up[x] = up.get(up[x], up[x])
+            x = up[x]
+        return x
+    for g in rep["merged_named_rows"]:
+        for f in g["folded"]:
+            up[find(f)] = find(g["kept"])
+    for g in rep["merged_by_id"] + rep["merged_by_synonym"]:
+        up[find(g["merged_pointer"])] = find(g["kept_pointer"])
+    for bucket, kind in (("compounds", "compound"), ("proteins", "protein")):
+        rows = ents.get(bucket) or []
+        ptr = lambda i: "/entities/%s/%d" % (bucket, i)  # noqa: E731
+        has = {find(ptr(i)) for i, r in enumerate(rows) if isinstance(r, dict) and _has_id(kind, r)}
+        for i, r in enumerate(rows):
+            if isinstance(r, dict) and find(ptr(i)) not in has:
+                r["no_database_id"] = True
     for r in ents.get("nucleic_acids") or []:
         if isinstance(r, dict) and not any(v for k, v in r.items() if k == "mapped_ids" or (k.endswith("_id") and "species" not in k and "taxonomy" not in k)):
             r["no_database_id"] = True

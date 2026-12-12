@@ -54,7 +54,7 @@ def test_reaction_transport_fixture_counts_and_pin():
     assert {g.get("data-ent").split(":")[0] for g in drawn} >= {"compound", "protein_complex"}
     assert dg.selfcheck(ir, svg)["failures"] == []
     if "segoeui" in Path(str(getattr(dg._R._FONT, "path", ""))).name.lower():  # layout depends on the measuring font
-        assert hashlib.sha256(svg.encode()).hexdigest() == "0bfd3752faa9e935b1722371e1ef715128dd5facdabb5cfed3dffc13733062c9"  # OQ-60: unoverlap nudged one stub, pin was e481da18...8a57
+        assert hashlib.sha256(svg.encode()).hexdigest() == "352cb46b110077cf5a166626fb5088a11b8b6b5afd33a4b457383ecd98c53b51"  # OQ-F5: the two new .mark.noid CSS lines every drawing embeds (the drawing itself did not move); was 0bfd3752...062c9 (OQ-60: unoverlap nudged one stub, pin was e481da18...8a57)
 
 
 def test_bad_font_env_falls_through(tmp_path):

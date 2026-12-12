@@ -272,6 +272,11 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
     for n in nodes:
         if n.get("data-ent") in single and ("complex" in _cls(n) or "protein" not in _cls(n)):
             issues.append(f"{label}: {n.get('data-ent')} is one protein but is drawn as a complex")
+    # OQ-F5: a molecule or protein the data says has no database id wears the mark, and no other one does
+    noid = {f'{t}:{e["key"]}' for t, k in ENT_KEYS.items() for e in ir["entities"].get(k, []) if e.get("no_database_id")}
+    for n in nodes:
+        if n.get("data-ent") and (n.get("data-ent") in noid) != (n.get("data-noid") == "1"):
+            issues.append(f"{label}: {n.get('data-ent')} " + ("has no database id in the data but wears no mark" if n.get("data-ent") in noid else "is marked 'no database id' but the data gives it one"))
     # legend: a line for each thing the drawing uses, and no line for one it does not
     leg = " ".join(t for g in view.iter(NS + "g") if "legend" in _cls(g) for t in g.itertext())
     legs = next((g for g in view.iter(NS + "g") if "legend" in _cls(g)), None)
@@ -283,6 +288,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
     anyatt = lambda a: any(g.get(a) is not None for g in view.iter() if "legend" not in _cls(g))  # noqa: E731  (the legend symbols carry no data-*)
     for text, used in (("added from Rhea", anyatt("data-add")),
                        ("actor the paper does not state", any(n.get("data-prov") for n in nodes)),
+                       ("no database id", any(n.get("data-noid") for n in nodes)),
                        ("inferred: no transport stated", any("transport" in _cls(g) and g.get("data-prov") for g in jns)),
                        ("not completed", any(g.get("data-nc") for g in jns)),
                        ("reversible step", any(g.get("data-dir") == "<>" for g in jns)),

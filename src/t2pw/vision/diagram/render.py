@@ -141,6 +141,7 @@ class Node:
         self.slot, self.slot_side = None, 0 # side stubs: the group drawn side by side beside one step, and above (-1) or below (+1) it
         self.dbadd = None   # OQ-60: {accession ...} when every step this drawing takes part in added it from a database (not stated in the paper)
         self.prov = ""      # OQ-60: "inferred" | "default" | "db" for an actor (enzyme, transporter) the paper does not state outright
+        self.noid = False   # OQ-F5: the entity's row has no UniProt id (protein) / no ChEBI id (molecule)
         self.measure()
 
     def measure(self):
@@ -255,6 +256,7 @@ def build(ir):
         more = [("database name: %s" % dbn) if dbn else "", ("gene: %s" % info["gene"]) if info.get("gene") else "",
                 ("EC %s" % ", ".join(info["ec"])) if info.get("ec") else "",
                 ("one protein: %s" % info["single"]) if etype == "protein_complex" and isinstance(info.get("single"), str) else ""]
+        n.noid = bool(e.get("no_database_id"))  # the mark carries its own hover text (node_svg); the node's title keeps its name on line 1 only
         if any(more):
             n.full = "\n".join([n.full] + [x for x in more if x])
         if etype == "compound":
@@ -3124,6 +3126,9 @@ def cross_caption(m, j):
 ROLE_LABEL = {}
 
 
+NOID_WHAT = {"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data", "protein_complex": "no UniProt id in the data"}
+
+
 def node_svg(n, style, m=None):
     x, y, w, h = n.x, n.y, n.w, n.h
     chip = getattr(n, "chip", None)
@@ -3210,15 +3215,18 @@ def node_svg(n, style, m=None):
     marks = [("+", "dbadd")] if n.dbadd else []
     if n.prov:
         marks.append(("?", "inf"))
+    if n.noid:  # OQ-F5: a molecule or protein with no database id (grey disc "!", not the rose family: it is not about where the part came from)
+        marks.append(("!", "noid"))
     mk = "".join(f" {c}" for _, c in marks) + (f" prov-{n.prov}" if n.prov else "")
-    da = (f' data-add="{escape(n.dbadd.get("source") or "db")}"' if n.dbadd else "") + (f' data-prov="{n.prov}"' if n.prov else "")
+    da = (f' data-add="{escape(n.dbadd.get("source") or "db")}"' if n.dbadd else "") + (f' data-prov="{n.prov}"' if n.prov else "") + (' data-noid="1"' if n.noid else "")
     s = f'<g class="{cl}{mk}" data-ent="{n.et}:{n.ent}" data-comp="{escape(cname)}" data-p="{n.pids}"{da}>{tip}{shape}'
     lh = 12 if n.side else 14
     ly = cx0 - (len(n.lines) - 1) * lh / 2 + 4
     for i, l in enumerate(n.lines):
         s += f'<text x="{x:.1f}" y="{ly + i * lh:.1f}" text-anchor="middle">{escape(l)}</text>'
     for k, (ch, c) in enumerate(marks):  # small discs on the top-right corner, after the shape and the text
-        s += (f'<g class="mark {c}"><circle cx="{x + w / 2 - 2 - 11 * k:.1f}" cy="{by + 1:.1f}" r="5"/>'
+        hov = "<title>no database id: %s</title>" % NOID_WHAT.get(n.et, "no database id in the data") if c == "noid" else ""
+        s += (f'<g class="mark {c}">{hov}<circle cx="{x + w / 2 - 2 - 11 * k:.1f}" cy="{by + 1:.1f}" r="5"/>'
               f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
@@ -3393,6 +3401,9 @@ def _sym(kind, x, y):
     if kind == "inf":
         return (f'<g class="n protein inf"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="3"/></g>'
                 f'<g class="mark inf"><circle cx="{x + 24}" cy="{y - 6}" r="5"/><text x="{x + 24}" y="{y - 2.8}" text-anchor="middle">?</text></g>')
+    if kind == "noid":
+        return (f'<g class="n compound noidsym"><rect x="{x}" y="{y - 7}" width="26" height="14" rx="7"/></g>'
+                f'<g class="mark noid"><circle cx="{x + 24}" cy="{y - 6}" r="5"/><text x="{x + 24}" y="{y - 2.8}" text-anchor="middle">!</text></g>')
     if kind == "xinf":
         return (f'<g class="jn transport prov-inferred"><rect x="{x}" y="{y - 8}" width="28" height="16" rx="8"/><rect class="inner" x="{x + 3}" y="{y - 5}" '
                 f'width="22" height="10" rx="5"/><text x="{x + 14}" y="{y + 3.6}" text-anchor="middle">T#</text></g>')
@@ -3493,6 +3504,8 @@ def legend_plan(m, lay):
         items.append(("dbadd", "added from Rhea, not stated in the paper"))
     if any(n.prov for n in mol):
         items.append(("inf", "actor the paper does not state (inferred, default or from a database)"))
+    if any(n.noid for n in mol):
+        items.append(("noid", "no database id: no ChEBI id (molecule) or UniProt id (protein) in the data"))
     if any(n.jkind == "transport" and n.prov for n in m.nodes.values() if n.kind == "junction"):
         items.append(("xinf", "inferred: no transport stated in the paper"))
     if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
