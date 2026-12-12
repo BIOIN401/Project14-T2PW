@@ -1,0 +1,24 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_deferred_state_is_listed_once_even_when_another_merge_restarts_the_search _
+
+    def test_a_deferred_state_is_listed_once_even_when_another_merge_restarts_the_search():
+        p = _payload(
+            states=[{"name": "mito hepatocyte", "species": "Homo sapiens", "cell_type": "hepatocyte", "subcellular_location": "mitochondrion"},
+                    {"name": "mito stellate", "species": "Homo sapiens", "cell_type": "stellate cell", "subcellular_location": "mitochondrion"},
+                    {"name": "mito", "species": "Homo sapiens", "subcellular_location": "mitochondrion"},
+                    {"name": "nuc hepatocyte", "species": "Homo sapiens", "cell_type": "hepatocyte", "subcellular_location": "nucleus"},
+                    {"name": "nuc", "species": "Homo sapiens", "subcellular_location": "nucleus"}],
+            extra_entities={"cell_types": [{"name": "hepatocyte"}, {"name": "stellate cell"}]},
+            reactions=[{"name": "r", "inputs": ["A"], "outputs": ["B"], "biological_state": "mito"}])
+        rep = resolve_states(copy.deepcopy(p), {})
+>       assert len(rep["merged"]) == 1 and len([d for d in rep["deferred"] if d["state"] == "mito"]) == 1
+E       AssertionError: assert (1 == 1 and 2 == 1)
+E        +  where 1 = len([{'inferred': True, 'into': 'nuc hepatocyte', 'original': {'name': 'nuc', 'species': 'Homo sapiens', 'subcellular_loca...ion as the kept state, which has a cell type; it was the only such state; the cell type is inferred, not stated', ...}])
+E        +  and   2 = len([{'candidates': ['mito hepatocyte', 'mito stellate'], 'reason': 'more_than_one_state_it_could_be', 'row': 2, 'rule': '...['mito hepatocyte', 'mito stellate'], 'reason': 'more_than_one_state_it_could_be', 'row': 2, 'rule': 'cell_type', ...}])
+
+tests\test_oq_50_nit_deferred_once.py:21: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_nit_deferred_once.py::test_a_deferred_state_is_listed_once_even_when_another_merge_restarts_the_search
+1 failed in 0.30s

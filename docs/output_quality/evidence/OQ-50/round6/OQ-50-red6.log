@@ -1,0 +1,18 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F..                                                                      [100%]
+================================== FAILURES ===================================
+___________ test_the_drawing_and_the_sbml_both_say_the_known_place ____________
+
+    def test_the_drawing_and_the_sbml_both_say_the_known_place():
+        p = _p()
+>       assert _enzyme(_drawing(p)).get("place_note") == NOTE
+E       AssertionError: assert None == 'cytosol (from database)'
+E        +  where None = <built-in method get of dict object at 0x0000017140442C80>('place_note')
+E        +    where <built-in method get of dict object at 0x0000017140442C80> = {'class': '', 'dup_rows': [], 'entity_type': 'protein', 'key': 'prot_1', ...}.get
+E        +      where {'class': '', 'dup_rows': [], 'entity_type': 'protein', 'key': 'prot_1', ...} = _enzyme({'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'cyt', 'place': 'cytosol', ...}, {'cell_type_key... 'compound', 'key': 'cmp_2', ...}], 'element_collections': [], 'nucleic_acids': [], 'protein_complexes': [], ...}, ...})
+E        +        where {'biological_states': [{'cell_type_key': None, 'key': 'bs_1', 'name': 'cyt', 'place': 'cytosol', ...}, {'cell_type_key... 'compound', 'key': 'cmp_2', ...}], 'element_collections': [], 'nucleic_acids': [], 'protein_complexes': [], ...}, ...} = _drawing({'biological_states': [{'name': 'cyt', 'species': 'Homo sapiens', 'subcellular_location': 'cytosol'}], 'element_locati...omplexes': [], 'proteins': [{'name': 'E', 'species': 'Homo sapiens'}], ...}, 'metadata': {'pathway_name': 'Demo'}, ...})
+
+tests\test_oq_50_r6_known_place.py:30: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_r6_known_place.py::test_the_drawing_and_the_sbml_both_say_the_known_place
+1 failed, 2 passed in 0.48s

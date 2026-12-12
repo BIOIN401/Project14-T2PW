@@ -636,8 +636,9 @@ def run_post_pipeline_sbml_artifacts(
         stoich_audit_log_path = tmp / "stoich_audit_log.json"
 
         pre_mapping_input = deepcopy(final_payload)
-        # VIS-19: the run's paper text (set by run_pathway with T2PW_FINAL_PAYLOAD on), so an abbreviation the paper
-        # defines ("glucose (Glu)") is matched on its full name. None (the app, a direct caller) maps as before.
+        # VIS-19: the run's paper text (set by run_stage_two for the app AND run_pathway since OQ-12b, with T2PW_FINAL_PAYLOAD
+        # on), so an abbreviation the paper defines ("glucose (Glu)") is matched on its full name. None (flag off, a direct
+        # caller that never ran stage two) maps as before.
         mapping_paper_text = state.get("final_payload_paper_text") if state is not None else None
         post_extraction_contract_report = _contract(validate_post_extraction, pre_mapping_input)
         stage2_result = map_payload(

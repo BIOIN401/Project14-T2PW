@@ -168,7 +168,7 @@ def test_a_stated_coefficient_finds_its_molecule_by_the_papers_spelling_and_name
     p["processes"]["reactions"] = [rx("r", ["A"], ["B"], stated_stoichiometry={"compound alpha": 2, "ghost": 3}, stoichiometry_evidence="q")]
     root = doc(p)
     r = rxs(root)["r"]
-    assert by_name(root, r, "in")["A"][0] == "2.0"
+    assert by_name(root, r, "in")["compound alpha"][0] == "2.0"  # OQ-50: the species is shown under the paper's own spelling
     assert any("ghost" in (n.text or "") for n in r.iter(TW + "stoichiometryNote"))
 
 
@@ -245,9 +245,10 @@ def test_a_link_with_no_sign_or_with_a_target_in_no_reaction_stays_an_annotation
     ixs = {i.get("id"): i for i in root.iter(TW + "interaction")}
     assert ixs["i_3"].get("modifierOn") is None and "no sign" in ixs["i_3"].get("annotationOnlyBecause")
     assert ixs["i_4"].get("modifierOn") is None and "no written reaction" in ixs["i_4"].get("annotationOnlyBecause")
-    names = set(sp_name(root).values())
-    assert "BirA" not in names and "operon" not in names  # no species with no reaction
-    assert {e.get("name") for e in root.iter(TW + "entity") if e.get("hasSpecies") == "false"} >= {"BirA", "operon"}
+    ids = {v: k for k, v in sp_name(root).items()}
+    written = {m.get("species") for m in root.iter(SB + "modifierSpeciesReference")}
+    # OQ-50: the end of a link is drawn, so BirA and the operon are species (old: no species); neither is a modifier of any reaction (the point of the test)
+    assert ids["BirA"] not in written and ids["operon"] not in written
     assert len(ixs) == 4  # all four are still in the model annotation
 
 
@@ -259,7 +260,12 @@ def test_a_link_regulator_sits_where_the_drawing_draws_the_link_end_and_is_never
     p["element_locations"] = {"protein_locations": [{"protein": "Act1", "biological_state": "peri"}]}
     root = doc(p)
     comps = {c.get("id"): c.get("name") for c in root.iter(SB + "compartment")}
-    assert [(s.get("name"), comps[s.get("compartment")]) for s in root.iter(SB + "species") if s.get("name") == "Act1"] == [("Act1", "cytoplasm")]
+    acts = [s for s in root.iter(SB + "species") if s.get("name") == "Act1"]
+    # OQ-50 owns the place (old assertion, OQ-70b: cytoplasm, the default state): a link that states no place draws its end where the data places the
+    # molecule, here the periplasm; the SBML reads the same resolved place, so there is still ONE species, and it is the modifier the link names
+    assert [(s.get("name"), comps[s.get("compartment")]) for s in acts] == [("Act1", "periplasm")]
+    ix = next(i for i in root.iter(TW + "interaction") if i.get("sourceName") == "Act1")
+    assert ix.get("sourceSpecies") == acts[0].get("id") and acts[0].get("id") in {m.get("species") for m in root.iter(SB + "modifierSpeciesReference")}
 
 
 def test_a_regulator_that_already_has_a_species_reuses_it_in_every_step_it_regulates():
@@ -431,7 +437,7 @@ def test_a_place_that_is_a_default_or_not_stated_says_so():
                                    {"name": "silent", "inputs": ["C"], "outputs": ["A"]}]
     root = doc(p)
     basis = {n: r.find("s:annotation/t:info/t:placeBasis", NS).get("basis") for n, r in rxs(root).items()}
-    assert basis == {"stated": "stated", "default": "default", "silent": "not_stated"}
+    assert basis == {"stated": "stated", "default": "not_stated", "silent": "not_stated"}  # OQ-50 owns the vocabulary: a default state names no place
 
 
 # ---- 8. same content as the drawing -----------------------------------------------------------------------------------------

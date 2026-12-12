@@ -2926,6 +2926,10 @@ def apply_patch_with_policy(
             # including _locked_id_for_reaction below, which reads a value the
             # payload may alias -- can observe them.
             lineage_rows = _rows_written_by_op(working, next_working, live_op)
+            if op.get("lineage_companion") is True:
+                # OQ-12: a label/marker op that rides with the op just before it on the same row; that op
+                # already stamped the row, so a second identical stamp is not wanted.
+                lineage_rows = []
             _record_index_shift(shifts, working, op, live_op)
             working = next_working
             accepted.append(record)

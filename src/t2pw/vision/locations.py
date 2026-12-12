@@ -11,6 +11,11 @@ A state's place is a path tissue > cell type > subcellular location, read from t
 
 The tissue enters a place's identity only when it is the deepest thing known (a generic subcellular location and no cell
 type). Under a cell type or a named organelle it is context: the same cell type stated with and without a tissue is one place.
+
+OQ-50: a subcellular location the pipeline wrote as a default is not a statement of the paper (``is_default_place``): it neither
+names a place nor hides the tissue or cell type above it. The place of a STEP (its participants, enzymes and transport sides) is
+decided once for both outputs by ``vision.drawing_model.resolve_model``; this module holds the vocabulary it and the two outputs
+share: the basis labels, the one name of "no place", and the default-place test.
 """
 
 from __future__ import annotations
@@ -20,6 +25,17 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set
 
 GENERIC = frozenset({"", "cell", "whole cell"})  # a subcellular location that names no place of its own
+
+# OQ-50: how a step's place was decided (the output model carries it, so the drawing and the SBML can mark a place that is not stated)
+STATED = "stated"            # the step names a state that carries a place
+INFERRED = "inferred"        # the place was derived, not stated: filled in by the pipeline (compartment_source: neighbour_estimate, llm_estimate,
+#                              estimated, organism_default), taken through an inferred state merge, or taken from the step's enzyme
+ESTIMATED = INFERRED         # (the older name of the same label)
+SHARED = "shared"            # no state; the one place all its participants are otherwise known to be in
+PATHWAY = "pathway"          # no state, no shared place; pathway_context.default_biological_state
+NOT_STATED = "not_stated"    # none of the above: the place is not stated
+NOT_STATED_NAME = "location not stated"  # the one name of the place of a step whose place is not stated, in the drawing and in the SBML
+BASES = (STATED, INFERRED, SHARED, PATHWAY, NOT_STATED)
 _SUB_KEYS = ("subcellular_location", "subcellular-location", "compartment", "compartment_canonical")
 KINDS = ("tissue", "cell type", "location")
 
@@ -39,6 +55,25 @@ def fold(v: Any) -> str:
 
 def sub_text(state: dict) -> str:
     return next((clean(state.get(k)) for k in _SUB_KEYS if clean(state.get(k))), "")
+
+
+def is_default_place(state: dict) -> bool:
+    """True when the state's subcellular location is not stated by the paper (OQ-12 rulings): the row field
+    ``subcellular_location_is_default`` is true, OR the state is named exactly ``__auto_state__``, OR (older saved runs) the
+    location is "cell" and the row's lineage includes the ``audit_repair`` stage. Never decided by an ``AutoState_`` name: the gap
+    resolver gives database-grounded states such names. The marker means "not stated", not "the value is cell"."""
+    if not isinstance(state, dict):
+        return False
+    if state.get("subcellular_location_is_default") is True or clean(state.get("name")) == "__auto_state__":
+        return True
+    lineage = state.get("provenance_lineage")
+    return (clean(state.get("subcellular_location")).casefold() == "cell" and isinstance(lineage, list)
+            and any(isinstance(x, dict) and x.get("stage") == "audit_repair" for x in lineage))
+
+
+def stated_sub_text(state: dict) -> str:
+    """The subcellular location text of a state, "" when it is only a default (``is_default_place``)."""
+    return "" if is_default_place(state) else sub_text(state)
 
 
 @dataclass(frozen=True)
@@ -78,7 +113,7 @@ class Registry:
             if isinstance(s, dict):
                 self.see("tissue", s.get("tissue"))
                 self.see("cell type", s.get("cell_type"))
-                self.see("location", sub_text(s))
+                self.see("location", stated_sub_text(s))
                 if clean(s.get("tissue")) and clean(s.get("cell_type")):
                     self._ct_tissue.setdefault(fold(s["cell_type"]), set()).add(fold(s["tissue"]))
         return self
@@ -94,7 +129,7 @@ class Registry:
     def place(self, state: dict) -> Optional[Place]:
         """The place of one biological state (a dict as the payload has it); None when it states nothing."""
         t, ct = self.name("tissue", state.get("tissue")), self.name("cell type", state.get("cell_type"))
-        raw = sub_text(state)
+        raw = stated_sub_text(state)  # OQ-50: a default location is not a statement; it does not override the tissue or the cell type
         sub = "" if fold(raw) in GENERIC else self.name("location", raw)
         if sub:
             return Place(("c", fold(ct), fold(sub)), "%s (%s)" % (sub, ct) if ct else sub, "sub", t, ct, sub, sub, ct)

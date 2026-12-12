@@ -147,7 +147,8 @@ def test_injected_missing_reaction_is_flagged(run):
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
     assert not rep["ok"] and "process_missing_in_sbml" in classes(rep)
     kgml = outs["kgml"].decode("utf-8")
-    cut = re.sub(r'<reaction id="8".*?</reaction>', "", kgml, count=1, flags=re.S)
+    last = re.findall(r'<reaction id="(\d+)"', kgml)[-1]  # OQ-50 B2: a one-protein wrapper complex folds into its protein, so the entry numbers shift by one
+    cut = re.sub(r'<reaction id="%s".*?</reaction>' % last, "", kgml, count=1, flags=re.S)
     assert cut != kgml and "process_missing_in_kgml" in classes(consistency.cross_format(dict(outs, kgml=cut.encode("utf-8")), pwml_ir=ir))
 
 
@@ -180,6 +181,7 @@ def test_missing_entity_in_one_format_is_flagged(run):
     cut = re.sub(r'<modifierSpeciesReference species="%s"[^>]*?(?:/>|>.*?</modifierSpeciesReference>)' % re.escape(hid), "", cut, flags=re.S)
     cut = re.sub(r'<layout:speciesGlyph [^>]*layout:species="%s".*?</layout:speciesGlyph>' % re.escape(hid), "", cut, flags=re.S)
     cut = re.sub(r'<t2pw:entity name="heme"[^>]*?(?:/>|>.*?</t2pw:entity>)', "", cut, count=1, flags=re.S)
+    cut = re.sub(r' (?:source|target)Species="%s"' % re.escape(hid), "", cut)  # OQ-50: a link names the species it ends on
     assert cut != sbml and hid not in cut
     assert "entity_missing_in_sbml" not in classes(consistency.cross_format(outs, pwml_ir=ir))  # a declared species = present
     rep = consistency.cross_format(dict(outs, sbml=cut.encode("utf-8")), pwml_ir=ir)
@@ -220,7 +222,7 @@ def test_the_class_e_excuse_needs_the_withheld_target_to_be_a_catalyst_of_the_st
 def test_injected_compartment_grouping_mismatch_is_flagged(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    moved = sbml.replace('name="Glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
+    moved = sbml.replace('name="glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
     assert moved != sbml
     rep = consistency.cross_format(dict(outs, sbml=moved.encode("utf-8")), pwml_ir=ir)
     assert "compartment_placement_differs:sbml_vs_sbgn" in classes(rep)  # one placement each, and they differ
@@ -235,8 +237,8 @@ def test_nonanchored_entity_with_no_placement_overlap_is_counted(run):
     base = consistency.cross_format(outs, pwml_ir=ir)
     assert base["known"]["m_nonanchored_no_placement_overlap"]["n"] == 0
     sbml = outs["sbml"].decode("utf-8")
-    moved = sbml.replace('name="Glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
-    two = moved.replace("</listOfSpecies>", '<species id="s_99_x" name="Glycine" compartment="c_elsewhere"/></listOfSpecies>', 1)
+    moved = sbml.replace('name="glycine" compartment="c_mitochondrial_matrix"', 'name="Glycine" compartment="c_cell"', 1)
+    two = moved.replace("</listOfSpecies>", '<species id="s_99_x" name="glycine" compartment="c_elsewhere"/></listOfSpecies>', 1)
     assert two != moved != sbml  # SBML now has Glycine in two compartments, neither PWML's
     m = consistency.cross_format(dict(outs, sbml=two.encode("utf-8")), pwml_ir=ir)["known"]["m_nonanchored_no_placement_overlap"]
     assert m["n"] == 1 and m["examples"][0].startswith("Glycine:")
@@ -296,7 +298,7 @@ def test_sbgn_regulatory_arcs_are_compared_with_sbml(run):
 def test_unknown_sentinel_is_only_a_protein_in_pwml_and_never_in_the_clean_model(run):
     _, outs, ir = run
     sbml = outs["sbml"].decode("utf-8")
-    renamed = sbml.replace('name="Glycine"', 'name="Unknown"', 1)
+    renamed = sbml.replace('name="glycine"', 'name="Unknown"', 1)  # OQ-50: the species shows the paper's spelling, "glycine" (was "Glycine")
     assert renamed != sbml
     rep = consistency.cross_format(dict(outs, sbml=renamed.encode("utf-8")), pwml_ir=ir)
     assert "unknown_sentinel_in_sbml" in classes(rep) and rep["known"]["f_unknown_sentinel"]["per_format"]["sbml"] == 1

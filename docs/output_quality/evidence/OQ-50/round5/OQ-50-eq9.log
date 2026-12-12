@@ -1,0 +1,49 @@
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+..F..F                                                                   [100%]
+================================== FAILURES ===================================
+___________ test_the_final_payload_ran_on_both_arms_and_failed_open ___________
+
+default_path = {'all_requests': 14, 'app': {'canonical_payload': {'biological_states': [{'cell_type': 'Type III taste cell', 'evidenc...te_errors': [], ...}, ...}, 'app_requests': 7, 'defaults': {'final_payload': True, 'layout': 'v2', 'unset': True}, ...}
+
+    def test_the_final_payload_ran_on_both_arms_and_failed_open(default_path):
+        # each arm reached the (faked, dead) network, so the default hook ran; neither run failed because of it
+        assert default_path["app_requests"] > 0 and default_path["all_requests"] > default_path["app_requests"]
+        for arm in (default_path["app"], default_path["pathway"]):
+>           assert arm["misses"] == [] and arm["refused"] == [], (arm["misses"][:3], arm["refused"][:5])  # nothing left the machine
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: ([{'asked': 1, 'key': '942bee5046479ab2cbd86b5e50019a94d0e7781cbbb349b80cb9ca62ea49e93c', 'kind': 'llm', 'recorded': 0... 1, 'key': 'fbcdcff481467d037d7c17dc3fd4ff72bf2832e6d3bf261d7f7e8d8cbba1d654', 'kind': 'llm', 'recorded': 0, ...}], [])
+E           assert ([{'asked': 1,...ded': 0, ...}] == []
+E             
+E             Left contains 3 more items, first extra item: {'asked': 1, 'key': '942bee5046479ab2cbd86b5e50019a94d0e7781cbbb349b80cb9ca62ea49e93c', 'kind': 'llm', 'recorded': 0, ...}
+E             Use -v to get more diff)
+
+tests\test_equivalence_default_path.py:86: AssertionError
+_ test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title _
+
+default_path = {'all_requests': 14, 'app': {'canonical_payload': {'biological_states': [{'cell_type': 'Type III taste cell', 'evidenc...te_errors': [], ...}, ...}, 'app_requests': 7, 'defaults': {'final_payload': True, 'layout': 'v2', 'unset': True}, ...}
+
+    def test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title(default_path):
+        """Against the recorded live run (made with the final payload off): the same leaves, except the ``retrieved_at`` stamps (live
+        wall-clock times; the replay freezes the clock) and the ``final_payload_pathway`` record the default-ON title step adds
+        (a dead network falls back to the paper's own title). Nothing else may differ."""
+    
+        live = harness.load_fixture()["recorded"]["canonical_payload"]
+        a, b = harness.leaves(live), harness.leaves(default_path["app"]["canonical_payload"])
+>       assert set(a) <= set(b) and all(k.startswith("/final_payload_pathway/") for k in set(b) - set(a)), sorted(set(b) ^ set(a))[:10]
+E       AssertionError: ['/biological_states/0/provenance_lineage/0/origin', '/biological_states/0/provenance_lineage/0/paper_explicit', '/bio...required', '/biological_states/0/provenance_lineage/0/stage', '/biological_states/0/provenance_lineage/0/support', ...]
+E       assert ({'/biological.../reason', ...} <= {'/biological.../1/name', ...}
+E         
+E         Extra items in the left set:
+E         '/biological_states/0/provenance_lineage/1/support'
+E         '/processes/transports/0/provenance_lineage/1/support'
+E         '/biological_states/0/provenance_lineage/1/paper_explicit'
+E         '/biological_states/0/provenance_lineage/1/uncertainty'
+E         '/biological_states/9/provenance_lineage/0/reason'...
+E         
+E         ...Full output truncated (68 lines hidden), use '-vv' to show)
+
+tests\test_equivalence_default_path.py:117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_equivalence_default_path.py::test_the_final_payload_ran_on_both_arms_and_failed_open
+FAILED tests/test_equivalence_default_path.py::test_the_app_payload_is_the_recorded_live_payload_plus_the_final_payload_title
+2 failed, 4 passed in 28.72s

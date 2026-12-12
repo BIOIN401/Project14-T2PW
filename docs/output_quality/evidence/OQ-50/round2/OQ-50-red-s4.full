@@ -1,0 +1,17 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+F.                                                                       [100%]
+================================== FAILURES ===================================
+___ test_a_ribozyme_is_a_catalyst_in_the_drawing_and_a_modifier_in_the_sbml ___
+
+    def test_a_ribozyme_is_a_catalyst_in_the_drawing_and_a_modifier_in_the_sbml():
+        p = _p("nucleic")
+>       assert [x["entity_type"] for x in _drawing(p)["processes"]["reactions"][0]["enzymes"]] == ["nucleic_acid"]
+E       AssertionError: assert [] == ['nucleic_acid']
+E         
+E         Right contains one more item: 'nucleic_acid'
+E         Use -v to get more diff
+
+tests\test_oq_50_s4_nucleic_catalyst.py:20: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_s4_nucleic_catalyst.py::test_a_ribozyme_is_a_catalyst_in_the_drawing_and_a_modifier_in_the_sbml
+1 failed, 1 passed in 0.35s

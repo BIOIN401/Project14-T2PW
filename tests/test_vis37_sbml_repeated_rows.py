@@ -41,10 +41,12 @@ def test_the_merge_is_visible_as_an_omission_and_unique_rows_are_unchanged():
     assert "repeats the name" not in plain
 
 
-def test_a_repeated_name_with_different_ids_stays_a_visible_entity_and_the_note_names_both_id_sets():
+def test_a_repeated_name_with_different_ids_is_one_entity_as_in_the_drawing_and_the_note_names_both_id_sets():
+    # OQ-50 (one identity rule for both outputs): the drawing draws one node for one name, so the SBML writes one species.
+    # Was: "stays a visible entity" (a second unused entity with its own id, note "different ids").
     root = _root([{"name": "KAPA", "kegg_id": "C01092"}, {"name": "DTB"}, {"name": "KAPA", "kegg_id": "C00999"}])
     note = [o.get("reason") for o in root.findall("s:model/s:annotation/t:info/t:omissions/*", NS) if o.get("name") == "KAPA"]
-    assert len(note) == 1 and "different ids" in note[0] and "C01092" in note[0] and "C00999" in note[0]
-    assert "KAPA" in _unused(root)  # the second row is still listed, with its own id
+    assert len(note) == 1 and "the rows are one entity" in note[0] and "C01092" in note[0] and "C00999" in note[0]
+    assert "KAPA" not in _unused(root)  # was: listed, as its own entity
     same = _root([{"name": "KAPA", "kegg_id": "C01092"}, {"name": "DTB"}, {"name": "KAPA", "kegg_id": "C01092"}])
     assert "KAPA" not in _unused(same)  # the same id twice (or no id on one side) is one entity

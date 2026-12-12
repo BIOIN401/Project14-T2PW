@@ -1,0 +1,31 @@
+T2PW: C:\t\oq\OQ-50-red\src\t2pw\__init__.py
+FF.                                                                      [100%]
+================================== FAILURES ===================================
+__ test_a_transporter_with_one_known_place_sits_there_not_on_the_cargo_side ___
+
+    def test_a_transporter_with_one_known_place_sits_there_not_on_the_cargo_side():
+        p = _p(["mito"])
+        sp = _tp(p)
+>       assert sp.name == "mitochondrion" and sp.basis == L.STATED
+E       AssertionError: assert ('cytosol' == 'mitochondrion'
+E         
+E         - mitochondrion
+E         + cytosol)
+
+tests\test_oq_50_b1_transporter_place.py:29: AssertionError
+____________ test_a_transporter_known_in_two_places_is_not_stated _____________
+
+    def test_a_transporter_known_in_two_places_is_not_stated():
+        p = _p(["mito", "cytosol"])
+        sp = _tp(p)
+>       assert sp.basis == L.NOT_STATED and sp.place is None and "cytosol" in sp.why and "mitochondrion" in sp.why
+E       AssertionError: assert ('inferred' == 'not_stated'
+E         
+E         - not_stated
+E         + inferred)
+
+tests\test_oq_50_b1_transporter_place.py:36: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_50_b1_transporter_place.py::test_a_transporter_with_one_known_place_sits_there_not_on_the_cargo_side
+FAILED tests/test_oq_50_b1_transporter_place.py::test_a_transporter_known_in_two_places_is_not_stated
+2 failed, 1 passed in 0.42s
