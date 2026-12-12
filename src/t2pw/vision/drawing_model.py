@@ -46,7 +46,7 @@ _ORDER = {"reaction_member": ["compound", "nucleic_acid", "element_collection", 
           "interaction": ["protein", "protein_complex", "compound", "nucleic_acid", "element_collection"]}
 _ID_KEYS = ("db_id", "pathwhiz_id", "pathbank_compound_id", "pathbank_protein_id", "pathbank_complex_id", "chebi_id", "kegg_id")
 DIFFERENT_IDS = "rows with different ids drawn as one node"
-_ESTIMATE_SOURCES = frozenset({"neighbour_estimate", "llm_estimate", "estimated"})  # final_payload_compartments / merge: filled in, not stated
+_ESTIMATE_SOURCES = frozenset({"neighbour_estimate", "llm_estimate", "estimated", "organism_default"})  # final_payload_compartments / merge: filled in, not stated
 
 
 def _c(v: Any) -> str:
@@ -433,17 +433,19 @@ class Resolved:
         for bucket, f in (("subcellular_locations", "subcellular_location"), ("tissues", "tissue")):
             for row in _list(ents.get(bucket)):
                 nm = _c(row.get("name")) if isinstance(row, dict) else ""
-                pl = reg.place({f: nm}) if nm else None
+                pl = reg.place({f: nm}) if nm and L.fold(nm) not in L.GENERIC else None  # "cell" names no place of its own
                 if pl is not None:
                     listed.setdefault(L.fold(nm), pl)
         first = list(self.place)
+        self.from_other: List[bool] = [False] * len(self.states)  # the place was copied from another state: inferred, not stated
         for i, s in enumerate(self.states):
             if first[i] is not None:
                 continue
             n = L.fold(re.sub(r"(?i)[\s_]*state$", "", _c(s.get("name"))))
-            if not n or _c(s.get("name")).startswith("__auto"):
+            if not n or L.fold(n) in L.GENERIC or _c(s.get("name")).startswith("__auto"):
                 continue
             cands: Dict[tuple, L.Place] = {}
+            others: set = set()
             if n in listed:
                 cands[listed[n].key] = listed[n]
             for j, o in enumerate(self.states):
@@ -452,8 +454,10 @@ class Resolved:
                 if n in {L.fold(re.sub(r"(?i)[\s_]*state$", "", _c(o.get("name")))), L.fold(o.get("tissue")), L.fold(o.get("cell_type")),
                          L.fold(L.stated_sub_text(o))} - {""}:
                     cands[first[j].key] = first[j]
+                    others.add(first[j].key)
             if len(cands) == 1:
                 self.place[i], self.from_name[i] = next(iter(cands.values())), True
+                self.from_other[i] = bool(others)
             elif not cands and not L.is_default_place(s) and not any(_c(s.get(k)) for k in ("tissue", "cell_type")):
                 pl = reg.place({"subcellular_location": re.sub(r"(?i)[\s_]*state$", "", _c(s.get("name")))})  # the name is the only statement
                 if pl is not None:
@@ -504,7 +508,22 @@ class Resolved:
             return None, st
         if self.place[i] is None:
             return None, "no_place"
+        if self.from_other[i]:
+            return StepPlace(self.place[i], L.INFERRED, i, "biological state %s, which states no place; the place of the state its name points to" % _c(self.states[i].get("name"))), "ok"
         return StepPlace(self.place[i], L.STATED, i, "biological state %s" % _c(self.states[i].get("name"))), "ok"
+
+    def label(self, sp: StepPlace, source: Any, holder: Any, field: str) -> StepPlace:
+        """A stated place that the pipeline filled in (``compartment_source``) or that came through an inferred state merge
+        (``state_merges`` on the row, written by ``resolve_states``) is inferred, never stated (OQ-50 B4)."""
+        if sp.basis != L.STATED:
+            return sp
+        if _c(source) in _ESTIMATE_SOURCES:
+            return StepPlace(sp.place, L.INFERRED, sp.state, "%s; the pipeline filled it in (%s)" % (sp.why, _c(source)))
+        mg = next((m for m in _list(holder.get("state_merges") if isinstance(holder, dict) else None) if isinstance(m, dict) and m.get("field") == field), None)
+        if mg is not None:
+            return StepPlace(sp.place, L.INFERRED, sp.state, "%s; the row named %r and resolve_states merged that state into this one (%s merge, inferred)" % (
+                sp.why, _c(mg.get("from")), _c(mg.get("rule"))))
+        return sp
 
     def key_of_place(self, pk: tuple) -> Optional[int]:
         """Index of the first state that carries the place with key ``pk``."""
@@ -513,6 +532,7 @@ class Resolved:
     # -- where entities are known to be -----------------------------------------------------------------------------
     def _known_places(self) -> None:
         self.known: Dict[str, Dict[tuple, L.Place]] = {}
+        self.firm: set = set()  # (entity key, place key) the paper states, as against one a pipeline estimate or an inferred merge gave
         for bucket, rows in (self.kept.get("element_locations") if isinstance(self.kept.get("element_locations"), dict) else {}).items():
             for row in _list(rows):
                 if not isinstance(row, dict):
@@ -523,7 +543,10 @@ class Resolved:
                 sp, _ = self.state_place(row.get("biological_state"))
                 rec = self.ents.resolve(row[key], "interaction", key if key != "entity" else "", make=False)
                 if sp is not None and rec is not None:
+                    sp = self.label(sp, row.get("compartment_source"), row, "biological_state")
                     self.known.setdefault(rec["key"], {}).setdefault(sp.place.key, sp.place)
+                    if sp.basis == L.STATED:
+                        self.firm.add((rec["key"], sp.place.key))
                     for j in self.same_name.get(_norm(row.get("biological_state")), []):
                         if self.place[j] is not None:
                             self.known[rec["key"]].setdefault(self.place[j].key, self.place[j])
@@ -536,10 +559,14 @@ class Resolved:
             if pr is not None and pr["entity_type"] == "protein":
                 for pk, pl in self.known.get(pr["key"], {}).items():
                     self.known.setdefault(cx["key"], {}).setdefault(pk, pl)
+                    if (pr["key"], pk) in self.firm:
+                        self.firm.add((cx["key"], pk))
 
     def _know(self, rec: dict, sp: StepPlace) -> None:
         if sp.place is not None:
             self.known.setdefault(rec["key"], {}).setdefault(sp.place.key, sp.place)
+            if sp.basis == L.STATED:
+                self.firm.add((rec["key"], sp.place.key))
 
     def _draw(self, rec: dict, sp: StepPlace) -> None:
         self.drawn.setdefault(rec["key"], {}).setdefault(sp.key, sp)
@@ -573,13 +600,11 @@ class Resolved:
         return e if e is not None and e["entity_type"] in DRAWN_TYPES else None
 
     # -- the chain ---------------------------------------------------------------------------------------------------
-    def _chain(self, value: Any, source: Any, members: List[dict], what: str) -> StepPlace:
-        """stated (or estimated) > shared > pathway > not stated, for a step that names ``value`` as its state."""
+    def _chain(self, value: Any, source: Any, members: List[dict], what: str, holder: Any = None) -> StepPlace:
+        """stated (or inferred) > shared > pathway > not stated, for a step that names ``value`` as its state."""
         sp, st = self.state_place(value)
         if sp is not None:
-            if _c(source) in _ESTIMATE_SOURCES:
-                return StepPlace(sp.place, L.ESTIMATED, sp.state, "%s; the pipeline filled it in (%s)" % (sp.why, _c(source)))
-            return sp
+            return self.label(sp, source, holder, "biological_state")
         skipped = {"none": "names the state %r, which is not in the list of states" % _c(value),
                    "no_place": "names the state %r, which carries no place the paper states" % _c(value)}.get(st, "")
         if st == "none":
@@ -591,8 +616,9 @@ class Resolved:
             if len(common) == 1:
                 pk = next(iter(common))
                 pl = next(p for r in parts for k, p in self.known[r["key"]].items() if k == pk)
-                return StepPlace(pl, L.SHARED, self.key_of_place(pk), "the one place all its participants are otherwise known to be in%s" % (
-                    "; " + skipped if skipped else ""))
+                firm = all((r["key"], pk) in self.firm for r in parts)
+                return StepPlace(pl, L.SHARED if firm else L.INFERRED, self.key_of_place(pk), "the one place all its participants are otherwise known to be in%s%s" % (
+                    "" if firm else " (some of that evidence is a pipeline estimate or an inferred merge, not stated)", "; " + skipped if skipped else ""))
         if self.pathway_place is not None:
             return StepPlace(self.pathway_place.place, L.PATHWAY, self.pathway_place.state, self.pathway_place.why + ("; the step " + skipped if skipped else ""))
         return _not_stated("%s names no place the paper states and no place is shared by its participants%s" % (what, "; it " + skipped if skipped else ""))
@@ -625,22 +651,29 @@ class Resolved:
                                                                else "entity type %s is not drawn" % e["entity_type"]})
                 else:
                     regs.append(e)
-            sp = self._chain(raw.get("biological_state"), raw.get("compartment_source"), members + enzymes, "the step")
+            sp = self._chain(raw.get("biological_state"), raw.get("compartment_source"), members + enzymes, "the step", raw)
             self.reactions.append(sp)
             for e in members + enzymes + regs:
                 self._draw(e, sp)
             self.report["step_places"].append({"kind": "reaction", "index": ridx, "place": sp.name, "basis": sp.basis, "why": sp.why})
 
     # -- transports --------------------------------------------------------------------------------------------------
-    def _side(self, value: Any, source: Any) -> Optional[StepPlace]:
+    def _side(self, value: Any, source: Any, holder: Any = None, field: str = "biological_state") -> Optional[StepPlace]:
         """One side of a transport: the place its state names; nothing stated is "not stated" (never a default state); a name that
         resolves to no state at all is None (the transport is withheld, as before: it would be drawn in the wrong place)."""
         sp, st = self.state_place(value)
         if sp is not None:
-            return StepPlace(sp.place, L.ESTIMATED, sp.state, sp.why + "; the pipeline filled it in (%s)" % _c(source)) if _c(source) in _ESTIMATE_SOURCES else sp
+            return self.label(sp, source, holder, field)
         if st == "none":
             return None
         return _not_stated("the side names %s" % ("a state with no place the paper states" if st == "no_place" else "no state"))
+
+    @staticmethod
+    def _src(raw: dict, fields: tuple) -> Any:
+        """The ``compartment_source`` of a transport that applies to the side(s) named by ``fields``: when the row lists its estimates per
+        field (``compartment_estimate``), only a side an estimate names is estimated; a row that lists none keeps the one source for all."""
+        ests = [e for e in _list(raw.get("compartment_estimate")) if isinstance(e, dict) and e.get("to_state")]
+        return raw.get("compartment_source") if not ests or any(e.get("field") in fields for e in ests) else None
 
     def _transports(self) -> None:
         E = self.ents
@@ -651,7 +684,6 @@ class Resolved:
             name = _c(raw.get("name")) or "Transport %d" % (len(self.transports) + 1)
             items = _list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
                                                               if _c(raw.get("cargo") or raw.get("cargo_complex")) else [])
-            src = raw.get("compartment_source")
             elements, failed = [], []
             for it in items:
                 it = {"element": it} if isinstance(it, str) else it
@@ -663,8 +695,10 @@ class Resolved:
                 sides = {}
                 for side, keys, f in (("from", ("left_biological_state", "from_biological_state"), "from_biological_state"),
                                       ("to", ("right_biological_state", "to_biological_state"), "to_biological_state")):
-                    v = next((it.get(k) for k in keys if it.get(k)), None) or raw.get(f)
-                    sides[side] = self._side(v, src)
+                    k = next((k for k in keys if it.get(k)), None)
+                    holder, fld = (it, k) if k else (raw, f)
+                    v = holder.get(fld)
+                    sides[side] = self._side(v, self._src(raw, keys + (f,)), holder, fld)
                     if sides[side] is None:
                         failed.append({"element": e["name"], "side": "left" if side == "from" else "right", "biological_state": _c(v)})
                 elements.append({"rec": e, **sides})
@@ -683,7 +717,7 @@ class Resolved:
                 if e is None:
                     continue
                 own = _c(actor.get("biological_state")) if isinstance(actor, dict) else ""
-                sp = self._side(own, src) if own else None
+                sp = self._side(own, self._src(raw, ()), actor, "biological_state") if own else None
                 if own and sp is None:
                     self.report["withheld_transporters"].append({"transport": name, "transporter": e["name"], "payload_index": tidx})
                     continue
@@ -715,6 +749,7 @@ class Resolved:
                 self.interactions.append(None)
                 continue
             stated, st = self.state_place(raw.get("biological_state"))
+            stated = self.label(stated, raw.get("compartment_source"), raw, "biological_state") if stated is not None else None
             if st == "none":
                 self.report["states_defaulted"].append(_c(raw.get("biological_state")))
             if stated is not None:

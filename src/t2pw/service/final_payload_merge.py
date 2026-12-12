@@ -771,6 +771,8 @@ def _apply_state_merge(payload: Dict[str, Any], i: int, j: int, rule: str, repor
     n = 0
     for holder, key in list(_iter_state_refs(payload)):
         if _norm(holder.get(key)) == old:
+            # the row now names the kept state through an inferred merge: say so on the row, so the outputs do not call its place stated
+            holder.setdefault("state_merges", []).append({"field": key, "from": holder[key], "into": new, "rule": rule})
             holder[key] = new
             n += 1
     pc = payload.get("pathway_context")

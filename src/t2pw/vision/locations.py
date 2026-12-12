@@ -28,12 +28,14 @@ GENERIC = frozenset({"", "cell", "whole cell"})  # a subcellular location that n
 
 # OQ-50: how a step's place was decided (the output model carries it, so the drawing and the SBML can mark a place that is not stated)
 STATED = "stated"            # the step names a state that carries a place
-ESTIMATED = "estimated"      # the step's state was filled in by the pipeline (compartment_source: neighbour_estimate, llm_estimate, estimated)
+INFERRED = "inferred"        # the place was derived, not stated: filled in by the pipeline (compartment_source: neighbour_estimate, llm_estimate,
+#                              estimated, organism_default), taken through an inferred state merge, or taken from the step's enzyme
+ESTIMATED = INFERRED         # (the older name of the same label)
 SHARED = "shared"            # no state; the one place all its participants are otherwise known to be in
 PATHWAY = "pathway"          # no state, no shared place; pathway_context.default_biological_state
 NOT_STATED = "not_stated"    # none of the above: the place is not stated
 NOT_STATED_NAME = "location not stated"  # the one name of the place of a step whose place is not stated, in the drawing and in the SBML
-BASES = (STATED, ESTIMATED, SHARED, PATHWAY, NOT_STATED)
+BASES = (STATED, INFERRED, SHARED, PATHWAY, NOT_STATED)
 _SUB_KEYS = ("subcellular_location", "subcellular-location", "compartment", "compartment_canonical")
 KINDS = ("tissue", "cell type", "location")
 

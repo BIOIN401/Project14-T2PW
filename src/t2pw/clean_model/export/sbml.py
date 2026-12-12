@@ -795,7 +795,9 @@ class _Exporter:
     def _place_note(self, sp: Any, state: Optional[str], est: Optional[Tuple[str, str]], what: str = "reaction") -> str:
         """The sentence that says where a step is and how that was decided (OQ-50 rule 3): the same basis the drawing carries."""
         from t2pw.vision import locations as L
-        if sp.basis in (L.STATED, L.ESTIMATED):
+        if sp.basis in (L.STATED, L.INFERRED):
+            if sp.basis == L.INFERRED and not est:
+                return "Location of this %s is inferred, not stated by the paper (%s): %s." % (what, sp.why, sp.name)
             if est:
                 return "Location (biological state %s, not stated in the paper record; %s): %s." % (state, est[0], sp.name)
             return "Location (from the paper's biological state %s): %s." % (state, sp.name)
