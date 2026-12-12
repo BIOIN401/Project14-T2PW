@@ -120,7 +120,7 @@
 .dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
 .dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
 .dg.hl .edges .e.wh.on{opacity:.85}
-.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent)}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
 
 /* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
 .dg .lane .bg{fill:none}

@@ -1943,9 +1943,8 @@ def main_chain(m):
 
 
 # --------------------------------------------------------------------------- obstacles and ports
-def text_boxes(m, lay, style, nodes):
-    """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
-    labels, cell titles, spine captions. Node labels and chips are inside the node rectangles already."""
+def caption_boxes(nodes):
+    """The rectangles of the captions drawn under the step junctions (the "x2 in data" badge, notes, a spine transport's crossing caption)."""
     out = []
     for n in nodes:
         if n.kind != "junction":
@@ -1959,6 +1958,13 @@ def text_boxes(m, lay, style, nodes):
         if cross:
             cw = tw(cross, True) / 2 + 3
             out.append((n.x - cw, py - 1, n.x + cw, py + 11))
+    return out
+
+
+def text_boxes(m, lay, style, nodes):
+    """Text the lines must keep off (router obstacles): step captions under junctions, band / lane titles, region
+    labels, cell titles, spine captions. Node labels and chips are inside the node rectangles already."""
+    out = caption_boxes(nodes)
     if style == "bands":
         for b in m.bands:
             ls = b["lanes"]
@@ -2132,20 +2138,21 @@ def badge_pos(e):
 
 def clear_stub_slots(nodes):
     """OQ-50: a side stub hangs half a row off its step, a few px clear of the next row's node, and snapping each to the
-    grid can close that gap. Slide the whole slot one cell toward, else away from, its step until it meets nothing
-    (nothing moves when it is already clear)."""
+    grid can close that gap; it can also sit over a step's caption (the "x2 in data" badge under the step). Slide the whole slot
+    one cell toward, else away from, its step (else two cells away) until it meets nothing (nothing moves when it is already clear)."""
+    caps = caption_boxes(nodes)
+
     def meets(mem, rest, dy):
         for s in mem:
             a = s.rect()
-            for n in rest:
-                b = n.rect()
+            for b in [n.rect() for n in rest] + caps:
                 if a[0] < b[2] and b[0] < a[2] and a[1] + dy < b[3] and b[1] < a[3] + dy:
                     return True
         return False
     for j in nodes:
         for side, mem in (getattr(j, "slots", None) or {}).items():
             rest = [n for n in nodes if n not in mem]
-            dy = next((d for d in (0, -side * CELL, side * CELL) if not meets(mem, rest, d)), 0)
+            dy = next((d for d in (0, -side * CELL, side * CELL, 2 * side * CELL) if not meets(mem, rest, d)), 0)
             for s in mem:
                 s.y += dy
 
