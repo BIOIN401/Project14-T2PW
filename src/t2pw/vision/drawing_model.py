@@ -664,7 +664,9 @@ class Resolved:
                    "no_place": "names the state %r, which carries no place the paper states" % _c(value)}.get(st, "")
         if st == "none":
             self.report["states_defaulted"].append(_c(value))
-        parts = [r for r in members if not (r["entity_type"] == "compound" and is_currency(
+        added = lambda r: any(isinstance(m, dict) and m.get("db_added") for m in self.ents.members.get(r["key"], []))  # noqa: E731
+        # a participant a database added (D-OQ1) has no place of its own to find: it takes its step's place and never vetoes the others'
+        parts = [r for r in members if not added(r) and not (r["entity_type"] == "compound" and is_currency(
             r.get("name"), r.get("chebi_id") or (r.get("mapped_ids") or {}).get("chebi"), r.get("kegg_id") or (r.get("mapped_ids") or {}).get("kegg")))]
         if parts and all(self.known.get(r["key"]) for r in parts):
             common = set.intersection(*[set(self.known[r["key"]]) for r in parts])
