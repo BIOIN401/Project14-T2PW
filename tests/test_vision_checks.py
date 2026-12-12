@@ -198,7 +198,8 @@ def test_an_arc_missing_in_sbgn_for_a_link_pwml_withheld_is_class_e_and_an_unexp
     rep = consistency.cross_format(outs, pwml_ir=ir)
     assert "sbgn_regulatory_arc_missing" not in classes(rep)
     k = rep["known"]["e_sbgn_regulatory_arcs_of_withheld_interactions"]
-    assert k["n"] == 2 and all(x.startswith("heme -> ") for x in k["examples"])
+    # OQ-70b (old assertion n == 2): ALAS2 is only an inferred catalyst of the second step, so heme is written on the first step only
+    assert k["n"] == 1 and all(x.startswith("heme -> ") for x in k["examples"])
 
 
 def test_the_class_e_excuse_needs_the_withheld_target_to_be_a_catalyst_of_the_step_not_only_the_regulator(run):
