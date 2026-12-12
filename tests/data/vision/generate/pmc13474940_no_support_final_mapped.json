@@ -1,0 +1,1050 @@
+{
+  "entities": {
+    "species": [
+      {
+        "name": "Fusarium proliferatum",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via explicit_entity_species",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "1435",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "explicit_entity_species"
+              },
+              {
+                "source_id": "948311",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "explicit_entity_species"
+              }
+            ]
+          }
+        ],
+        "pathbank_species_id": 1435,
+        "species_id": 1435,
+        "taxonomy_id": "948311",
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Fusarium proliferatum",
+            "pathbank_species_id": 1435,
+            "species_id": 1435,
+            "taxonomy_id": "948311",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "taxonomy_backfill": {
+            "source": "ncbi",
+            "taxonomy_id": "948311",
+            "classification": "Eukaryote"
+          },
+          "resolution": {
+            "status": "matched",
+            "order_step": "explicit_entity_species"
+          }
+        },
+        "classification": "Eukaryote",
+        "species_canonicalization": {
+          "status": "deterministic"
+        }
+      },
+      {
+        "name": "Arabidopsis thaliana",
+        "taxonomy_id": "3702",
+        "pathbank_species_id": 4,
+        "species_id": 4,
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Arabidopsis thaliana",
+            "taxonomy_id": "3702",
+            "pathbank_species_id": 4
+          },
+          "resolution": {
+            "status": "unresolved",
+            "order_step": "species_hydration"
+          }
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended unresolved",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          }
+        ],
+        "species_canonicalization": {
+          "status": "deterministic"
+        }
+      }
+    ],
+    "compounds": [
+      {
+        "name": "fumonisin B1",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "116355-83-0",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "15730",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "3313",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "3431",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "CHEBI:38221",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "HMDB0034702",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "116355-83-0",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "15730",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "3313",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "3431",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "CHEBI:38221",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "HMDB0034702",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          },
+          {
+            "stage": "audit_repair",
+            "origin": "audit_modified",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "an accepted audit patch 'add' operation produced this row's content; it matched no row in this container immediately before the operation",
+            "review_required": false,
+            "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "fumonisin B1"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 15730,
+              "name": "Fumonisin B1",
+              "short_name": "Macrofu",
+              "score": 1.0,
+              "mapped_ids": {
+                "hmdb": "HMDB0034702",
+                "chebi": "CHEBI:38221",
+                "pubchem": "3431",
+                "cas": "116355-83-0",
+                "chemspider": "3313",
+                "pathbank_compound_id": "15730"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 15730,
+          "resolved_name": "Fumonisin B1"
+        },
+        "mapped_ids": {
+          "hmdb": "HMDB0034702",
+          "chebi": "38221",
+          "pubchem": "3431",
+          "cas": "116355-83-0",
+          "chemspider": "3313",
+          "pathbank_compound_id": "15730"
+        },
+        "pathbank_compound_id": 15730,
+        "synonyms": [
+          "fumonisin B1"
+        ],
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "error",
+            "primary_name": "",
+            "synonyms": [],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "",
+            "charge": 0,
+            "mass_monoisotopic": 0.0,
+            "mass_average": 0.0,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [],
+            "pathways": [],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "hmdb_id": "HMDB0034702",
+              "chebi_id": "CHEBI:38221",
+              "pubchem_id": "3431",
+              "cas": "116355-83-0",
+              "chemspider": "3313",
+              "pathbank_compound_id": "15730"
+            },
+            "kegg": {},
+            "chebi": {
+              "status": "error",
+              "error_message": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500",
+              "provenance": {
+                "source": "ChEBI",
+                "id": "CHEBI:38221",
+                "source_url": "https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity",
+                "retrieved_at": "2026-09-11T00:24:23Z"
+              }
+            },
+            "hmdb": {
+              "status": "not_found",
+              "error_message": "HTTP 403",
+              "provenance": {
+                "source": "HMDB",
+                "id": "HMDB0034702",
+                "source_url": "https://hmdb.ca/metabolites/HMDB0034702",
+                "retrieved_at": "2026-09-11T00:24:19Z"
+              }
+            },
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "ChEBI",
+                "id": "CHEBI:38221",
+                "retrieved_at": "2026-09-11T00:24:23Z",
+                "status": "error",
+                "error_if_any": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500"
+              },
+              {
+                "source": "HMDB",
+                "id": "HMDB0034702",
+                "retrieved_at": "2026-09-11T00:24:19Z",
+                "status": "not_found",
+                "error_if_any": "HTTP 403"
+              }
+            ]
+          }
+        },
+        "hmdb_id": "HMDB0034702",
+        "chebi_id": "38221",
+        "pubchem_cid": "3431",
+        "cas": "116355-83-0",
+        "chemspider_id": "3313",
+        "short_name": "Macrofu",
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Fusarium proliferatum state"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 15730,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 15730
+      },
+      {
+        "name": "alanine",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended ambiguous (ambiguous_exact_name)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended ambiguous (ambiguous_synonym)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          },
+          {
+            "stage": "audit_repair",
+            "origin": "audit_modified",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "an accepted audit patch 'add' operation produced this row's content; it matched no row in this container immediately before the operation",
+            "review_required": false,
+            "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "alanine"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 40,
+              "name": "β-Alanine",
+              "short_name": "b-Ala",
+              "score": 0.95,
+              "mapped_ids": {
+                "hmdb": "HMDB0000056",
+                "kegg": "C00099",
+                "chebi": "CHEBI:16958",
+                "pubchem": "239",
+                "cas": "107-95-9",
+                "biocyc": "B-ALANINE",
+                "chemspider": "234",
+                "drugbank": "DB03107",
+                "pathbank_compound_id": "40"
+              }
+            },
+            {
+              "pathbank_compound_id": 105,
+              "name": "L-Alanine",
+              "short_name": "Ala",
+              "score": 0.95,
+              "mapped_ids": {
+                "hmdb": "HMDB0000161",
+                "kegg": "C00041",
+                "chebi": "CHEBI:16977",
+                "pubchem": "5950",
+                "cas": "56-41-7",
+                "biocyc": "L-ALPHA-ALANINE",
+                "chemspider": "5735",
+                "drugbank": "DB00160",
+                "pathbank_compound_id": "105"
+              }
+            },
+            {
+              "pathbank_compound_id": 1009,
+              "name": "D-Alanine",
+              "short_name": "D-Ala",
+              "score": 0.95,
+              "mapped_ids": {
+                "hmdb": "HMDB0001310",
+                "kegg": "C00133",
+                "chebi": "CHEBI:15570",
+                "pubchem": "71080",
+                "cas": "338-69-2",
+                "biocyc": "D-ALANINE",
+                "chemspider": "64234",
+                "pathbank_compound_id": "1009"
+              }
+            }
+          ],
+          "chosen_rule": "synonym",
+          "confidence": 0.95,
+          "resolution": {
+            "status": "ambiguous",
+            "issue": "ambiguous_synonym",
+            "order_step": "synonym"
+          }
+        },
+        "synonyms": [
+          "Alanine"
+        ],
+        "short_name": "b-Ala",
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "Fusarium proliferatum state"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 40,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 40,
+        "pathbank_compound_id": 40
+      }
+    ],
+    "proteins": [
+      {
+        "name": "Unknown",
+        "species": "Arabidopsis thaliana",
+        "organism": "Arabidopsis thaliana",
+        "species_id": 4,
+        "pathbank_species_id": 4,
+        "taxonomy_id": "3702",
+        "pathbank_protein_id": 9659,
+        "pw_protein_id": 9659,
+        "uniprot_id": "Unknown",
+        "mapped_ids": {
+          "uniprot": "Unknown",
+          "pathbank_protein_id": 9659
+        },
+        "identity_status": "placeholder",
+        "mapping_meta": {
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_unknown_protein_fallback",
+          "confidence": 0.0,
+          "identity_status": "placeholder",
+          "pathbank_protein_id": 9659,
+          "fallback_used": true,
+          "fallback_reason": "all_normal_protein_identity_strategies_failed",
+          "cross_species_placeholder": true,
+          "resolution": {
+            "status": "fallback",
+            "issue": "pathbank_unknown_sentinel",
+            "order_step": "pathbank_unknown_protein_fallback"
+          },
+          "placeholder_target_organisms": [
+            "Fusarium proliferatum"
+          ]
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the actor ships on the PathBank Unknown-backed placeholder",
+            "review_required": true,
+            "uncertainty": "the biology is preserved but the identity is not established: the record named is a placeholder, not this entity",
+            "sources": []
+          }
+        ],
+        "uniprot": "UNKNOWN",
+        "synonyms": []
+      }
+    ],
+    "protein_complexes": [
+      {
+        "name": "Fum8",
+        "species": "Arabidopsis thaliana",
+        "organism": "Arabidopsis thaliana",
+        "species_id": 4,
+        "pathbank_species_id": 4,
+        "generated": true,
+        "generation_reason": "single_protein_pathwhiz_wrapper",
+        "components": [
+          {
+            "name": "Unknown",
+            "stoichiometry": 1,
+            "pathbank_protein_id": 9659,
+            "mapped_ids": {
+              "uniprot": "Unknown",
+              "pathbank_protein_id": 9659
+            }
+          }
+        ],
+        "identity_status": "placeholder",
+        "mapping_meta": {
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_unknown_protein_fallback",
+          "confidence": 0.0,
+          "identity_status": "placeholder",
+          "fallback_used": true,
+          "fallback_reason": "all_normal_protein_identity_strategies_failed",
+          "real_mapping_failure_reason": "species_mismatch",
+          "role_evidence": {
+            "declared_role": "catalyst",
+            "allowed_role": "enzyme",
+            "role_basis": "canonical_actor_membership",
+            "reason": "canonical_actor_membership",
+            "ok": true,
+            "provenance": "inferred",
+            "evidence_digest": {
+              "chars": 112,
+              "sha256": "f2963d94370c14d02b476c9ad842ca0f8e2f1333c3aa0d9137c61f44ffd8b552",
+              "excerpt": "alanine, a foundational precursor utilized by the fum8-encoded aminotransferase for polyketide backbone assembly",
+              "truncated": false
+            },
+            "direct_evidence_present": true
+          },
+          "cross_species_placeholder": true,
+          "target_organism": "Fusarium proliferatum",
+          "functional_enzyme_name": "Fum8",
+          "sentinel_pathbank_protein_id": 9659,
+          "resolution": {
+            "status": "fallback",
+            "issue": "pathbank_unknown_sentinel_component",
+            "order_step": "pathbank_unknown_protein_fallback"
+          },
+          "provenance": "inferred",
+          "evidence_digest": {
+            "chars": 112,
+            "sha256": "f2963d94370c14d02b476c9ad842ca0f8e2f1333c3aa0d9137c61f44ffd8b552",
+            "excerpt": "alanine, a foundational precursor utilized by the fum8-encoded aminotransferase for polyketide backbone assembly",
+            "truncated": false
+          }
+        },
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "the actor ships on the PathBank Unknown-backed placeholder",
+            "review_required": true,
+            "uncertainty": "the biology is preserved but the identity is not established: the record named is a placeholder, not this entity",
+            "sources": []
+          }
+        ]
+      }
+    ],
+    "subcellular_locations": [
+      {
+        "name": "cell",
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      }
+    ]
+  },
+  "biological_states": [
+    {
+      "name": "Fusarium proliferatum state",
+      "species": "Fusarium proliferatum",
+      "evidence": "F. proliferatum strain Fp9 was used as the wild-type",
+      "subcellular_location": "cell",
+      "provenance_lineage": [
+        {
+          "stage": "audit_repair",
+          "origin": "audit_modified",
+          "support": "unsupported",
+          "paper_explicit": "not_evaluated",
+          "reason": "an accepted audit patch 'add' operation produced this row's content; it matched no row in this container immediately before the operation",
+          "review_required": false,
+          "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "processes": {
+    "interactions": [],
+    "reactions": [
+      {
+        "inputs": [
+          "alanine"
+        ],
+        "outputs": [
+          "fumonisin B1"
+        ],
+        "name": "FB1 biosynthesis (Fum8-catalyzed)",
+        "enzymes": [
+          {
+            "entity": "Fum8",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "alanine, a foundational precursor utilized by the fum8-encoded aminotransferase for polyketide backbone assembly",
+            "confidence": 0.7,
+            "provenance": "inferred"
+          }
+        ],
+        "biological_state": "Fusarium proliferatum state",
+        "evidence": "alanine, a foundational precursor utilized by the fum8-encoded aminotransferase for polyketide backbone assembly",
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "Fum8",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "alanine, a foundational precursor utilized by the fum8-encoded aminotransferase for polyketide backbone assembly",
+            "confidence": 0.7,
+            "provenance": "inferred"
+          }
+        ]
+      }
+    ],
+    "transports": []
+  },
+  "element_locations": {
+    "compound_locations": [
+      {
+        "compound": "alanine",
+        "biological_state": "Fusarium proliferatum state",
+        "evidence": "intracellular alanine content"
+      },
+      {
+        "compound": "fumonisin B1",
+        "biological_state": "Fusarium proliferatum state",
+        "evidence": "FB1 production"
+      }
+    ],
+    "protein_locations": []
+  },
+  "source_text_index": {
+    "schema_version": 1,
+    "length": 63859,
+    "normalized": "pmc j agric food chem j agric food chem 822 acssd 0374755 jf journal of agricultural and food chemistry 0021 8561 1520 5118 pubs acs org jafc pmc is collection domain yes pmc collection title acs authorchoice pmc13474940 pmc13474940 1 13474940 13474940 42584137 10 1021 acs jafc 6c07185 1 article food safety and toxicology fplaea coordinates fusarium proliferatum pathogenesis by orchestrating mycotoxin biosynthesis and host immune subversion 8269370 wang ling 4286447 https orcid org 0000 0003 1209 8175 tang shaoqing 8282647 liao weiyang 7786603 sheng zhonghua 8282648 hu shikai 8282649 jiao gui ai 6968000 shao gaoneng 3791048 xie lihong 2315738 hu peisong state key laboratory of rice biology and breeding 98439 china national rice research institute hangzhou 311401 china email wangling03 caas cn email hupeisong caas cn 01 8 2026 12 8 2026 74 31 519665 24640 24652 15 5 2026 22 7 2026 12 7 2026 01 8 2026 01 08 2026 15 08 2026 25 08 2026 2026 the authors published by american chemical society 2026 the authors https creativecommons org licenses by nc nd 4 0 this article is licensed under cc by nc nd 4 0 fusarium proliferatum causes rice spikelet rot and contaminates grains with fumonisins here we report that the methyltransferase fplaea is a global regulator essential for its pathogenicity deletion of fplaea impaired conidiation and led to conspicuous accumulation of β 1 3 glucan the δ fplaea mutant failed to produce fumonisin b1 fb1 accompanied by the downregulation of the biosynthetic gene cluster depletion of the precursor alanine and disruption of sphingolipid homeostasis it also showed defective invasive hyphal growth and attenuated secretion of pectate lyase pl and polygalacturonase pg crucially infection by δ fplaea triggered an activation of jasmonic acid ja mediated defenses evidenced by elevated ja levels and upregulated expression of ja biosynthetic genes our findings position fplaea as a key coordinator of fungal pathogenesis and immune evasion highlighting its potential as a target for integrated control of f proliferatum and its associated mycotoxin risk fusarium proliferatum fplaea fumonisin b1 pathogenicity jasmonic acid national natural science foundation of china 10 13039 501100001809 31800133 national natural science foundation of china 10 13039 501100001809 32188102 major science and technology projects in yunnan province 10 13039 501100018531 202402ae090036 major science and technology projects in yunnan province 10 13039 501100018531 202405af140064 aboratory of advanced agricultural sciences heilongjiang province na zy04jd05 005 pmc status qastatus 0 pmc status live yes pmc status embargo no pmc status released yes pmc prop open access yes pmc prop olf no pmc prop manuscript no pmc prop legally suppressed no pmc prop has pdf yes pmc prop has supplement yes pmc prop pdf only no pmc prop suppress copyright no pmc prop is real version no pmc prop is scanned article no pmc prop preprint no pmc prop in epmc yes pmc license ref cc by nc nd document id old 9 jf6c07185 document id new 14 jf6c07185 production flag mathml config version 3 production flag journal citation display style acs titles production flag journal date display style dates used rcd rvd acc production flag si avail yes document id alt 64 69668a0a61b03c6417041d4a2ba062749c1c15a4766e6731eb72eb0654c481b2 1 introduction mycotoxins a chemically diverse group of fungal secondary metabolites frequently contaminate crop derived products posing severe threats to global food security and public health among them fumonisins predominantly synthesized by fusarium verticillioides and fusarium proliferatum are of particular concern of the 28 identified analogues fumonisin b1 fb1 is the most prevalent and potent classified as a group 2b possible carcinogen fb1 has been linked to animal pathologies such as pulmonary edema and hepatotoxicity as well as human esophageal cancer and neural tube defects despite established legislative limits for fb1 in food and feed the practical implementation of mitigation strategies encompassing physical chemical and genetic engineering approaches remains hampered by inconsistent efficacy and potential impacts on food quality consequently developing sustainable eco friendly strategies for fumonisin control remains an urgent priority secondary metabolism in filamentous fungi is governed by a hierarchical regulatory network integrating cluster specific regulators global transcription factors signaling pathways and epigenetic modifications within this framework the methyltransferase laea has emerged as a central global regulator that modulates mycotoxin biosynthesis including the production of aflatoxin ochratoxin a and patulin beyond its role in metabolism laea participates in fungal morphogenesis although its influence on asexual development varies significantly across species for instance while laea is essential for conidiation in alternaria alternata penicillium digitatum and chaetomium globosum it acts as a negative regulator of sporulation in aspergillus niger furthermore laea is required for full virulence as its deficiency leads to impaired colonization and reduced lesion development on various hosts despite these insights the specific regulatory mechanisms of laea remains to be fully elucidated in many economically important fungi particularly regarding how it coordinates mycotoxin production with fungal fitness rice oryza sativa l is one of the most important staple crops providing the primary energy source for more than half of the global population however rice production in china is increasingly challenged by rice spikelet rot rsr a disease primarily caused by the ascomycete fungus f proliferatum this disease not only results in significant yield losses and grain quality deterioration but also leads to the contamination of kernels with fumonisins posing a severe risk to food safety currently the management of rsr relies heavily on chemical fungicides due to the scarcity of resistant cultivars however conventional fungicidal treatments often show limited efficacy in reducing mycotoxin levels therefore elucidating the molecular mechanisms underlying fungal pathogenicity and fumonisin biosynthesis is essential for developing integrated management strategies in this study we identified and characterized a laea homologue in f proliferatum designated fplaea our results demonstrate that fplaea serves as a master regulator that coordinates asexual reproduction secondary metabolism and host pathogen interactions notably our findings reveal that fplaea is indispensable for both toxin synthesis and the suppression of host immune responses highlighting it as a promising molecular target for mitigating fungal infection and mycotoxin contamination in rice 2 materials and methods 2 1 fungal strains and culture conditions f proliferatum strain fp9 was used as the wild type wt progenitor in this study all strains were routinely maintained at 28 c on potato dextrose agar pda complete medium cm or minimal medium mm to assess vegetative growth surface hydrophobicity was evaluated by placing a 20 μl droplet of sterile distilled water onto the center of 5 day old colonies to test chemical stress tolerance strains were inoculated onto pda plates supplemented with either 200 μg ml congo red cr sangon biotech shanghai china or 250 ng ml aureobasidin a aba medchemexpress south brunswick township nj usa the growth inhibition rate was calculated using the formula control diameter treated diameter control diameter 100 for conidia production strains were cultured in yeast extract peptone dextrose yepd or mung bean mb broth at 28 c with constant agitation 180 rpm conidia were harvested filtered through miracloth and quantified using a hemocytometer under a fluorescent microscope bx60 olympus hamburg germany to induce bikaverin production strains were grown in defined minimal dextrose dmd medium at 28 c with shaking at 180 rpm for pectinase activity induction 2 day old cultures pregrown in potato dextrose broth pdb were collected and transferred to pectolytic enzyme inducing medium peim according to previously described methods 2 2 sequence identification and phylogenetic analysis the putative laea ortholog in f proliferatum was identified by blastp searches against the ncbi database using the aspergillus nidulans laea protein sequence genbank accession xp 658411 as a template conserved domains were characterized using the pfam database http pfam xfam org multiple sequence alignments were performed using the clustalw algorithm a phylogenetic tree was subsequently constructed using the neighbor joining nj method with 1000 bootstrap replicates in mega software version 12 the tree was visualized and refined to illustrate the evolutionary relationship between the f proliferatum laea and its orthologs in other fungal species 2 3 construction of gene deletion and complementation strains the fplaea deletion mutant δ fplaea was generated by homologous recombination briefly the upstream and downstream flanking regions of fplaea were amplified and fused with a hygromycin b phosphotransferase hyg resistance cassette using double joint pcr the resulting constructs were introduced into the protoplasts of the wt strain fp9 via polyethylene glycol peg mediated transformation putative transformants were selected on pda supplemented with 250 μg ml hygromycin b solarbio beijing china and further validated by diagnostic pcr and southern blot analysis for genetic complementation a genomic fragment encompassing the full length fplaea gene and its native promoter was amplified and ligated into a geneticin resistance gen cassette this complementation construct was transformed into δ fplaea protoplasts transformants were screened on pda containing 200 μg ml g418 sulfate solarbio beijing china and subsequently confirmed by pcr and reverse transcription pcr rt pcr to verify the restoration of fplaea expression schematic strategies for gene disruption and complementation are illustrated in figures s1 and s2 and all oligonucleotide primers used in this study are listed in table s1 2 4 rna extraction and quantitative real time pcr qrt pcr analysis total rna was extracted from fungal mycelia or infected plant tissues using trizol reagent invitrogen carlsbad ca usa residual genomic dna was removed and first strand cdna was synthesized using the fastking rt kit with gdnase tiangen beijing china quantitative real time pcr qrt pcr was performed with sybr premix ex taq takara otsu shiga japan on a cfx96 real time pcr detection system bio rad hercules ca usa the f proliferatum β tubulin gene fptub and the rice ubiquitin gene osubq were used as internal controls to normalize the expression levels of fungal and plant genes respectively relative gene expression was calculated using the 2 δδct method all assays were conducted with three independent biological replicates each comprising three technical replicates specific primers used for qrt pcr are summarized in table s2 2 5 quantification of conidial trehalose trehalose content in conidia was enzymatically determined by measuring the glucose released upon trehalase hydrolysis conidia harvested from yepd cultures were mechanically disrupted using a microhomogenizer the resulting lysates were incubated at 95 c for 20 min to inactivate endogenous enzymes followed by centrifugation at 12 000 rpm for 10 min the supernatant was divided into two equal aliquots one for determining background glucose levels and the other for incubation with 3 mu of trehalase in 0 2 m sodium acetate buffer ph 5 5 at 37 c for 8 h glucose concentrations were subsequently quantified using a glucose assay kit sigma aldrich st louis mo usa the trehalose content was calculated based on the net increase in glucose concentration between treated and untreated samples and expressed as μg per 10 7 conidia 2 6 measurement of conidial β 1 3 glucan β 1 3 glucan content in conidia was determined using a glucatell kit associates of cape cod east falmouth ma usa following the manufacturer s protocol to solubilize cell wall glucans conidia were treated with 2 m potassium hydroxide koh on ice for 30 min the resulting extracts were then neutralized and incubated with glucatell reagents reconstituted in 0 2 m sodium acetate buffer ph 3 8 at 37 c for 16 h after the reaction was terminated with diazo reagents the absorbance was measured at 540 nm using a spectramax plus 384 microplate reader molecular devices sunnyvale ca usa the β 1 3 glucan content was expressed as pg per 10 3 conidia 2 7 determination of fumonisin b1 fb1 production fb1 was quantified using high performance liquid chromatography tandem mass spectrometry hplc ms ms as previously described briefly culture supernatants were extracted with an acetonitrile water acetic acid mixture 74 25 1 v v v the resulting extract was concentrated to dryness under a nitrogen stream then redissolved in 30 acetonitrile containing 0 1 acetic acid and passed through a 0 22 μm nylon membrane an agilent zorbax extend c18 column 100 mm 2 1 mm 3 5 μm was employed for chromatographic separation at 40 c the mobile phase consisting of 0 1 formic acid in water a and 0 1 formic acid in methanol b was pumped at 0 2 ml min using a gradient profile detection was performed on a tsq quantum access max triple quadrupole mass spectrometer thermo scientific waltham ma usa with an electrospray ionization esi source in positive mode using selected reaction monitoring srm the optimized mass spectrometric parameters and method validation data are provided in tables s3 and s4 respectively 2 8 quantification of intracellular alanine intracellular alanine levels were determined using ultrahigh performance liquid chromatography triple quadrupole tandem mass spectrometry uhplc ms ms with minor modifications mycelia were extracted with methanol acetonitrile 1 1 v v and the supernatant was subsequently nitrogen dried and reconstituted in 60 acetonitrile v v chromatographic separation was achieved on a waters acquity uplc beh amide column 2 1 mm 100 mm 1 7 μm kept at 30 c a gradient elution program was applied using 0 1 formic acid a and 100 acetonitrile b as the mobile phase with a constant flow rate of 0 3 ml min an ab sciex qtrap 5500 system framingham ma usa was operated in positive esi mode with multiple reaction monitoring mrm the specific transition monitored was m z 90 0 44 0 detailed mrm parameters are presented in table s3 with method validation data shown in table s4 2 9 assessment of bikaverin production bikaverin production was analyzed via high performance liquid chromatography with diode array detection hplc dad following established methods bikaverin was partitioned from the culture filtrate using ethyl acetate dichloromethane methanol 3 2 1 v v v with 1 formic acid after removing the solvent under a nitrogen atmosphere the residue was dissolved in 50 acetonitrile containing 1 formic acid chromatographic separation was performed on a phenomenex gemini c6 phenyl column 250 mm 4 6 mm 5 μm maintained at 30 c a gradient elution was employed using 1 formic acid a and 100 acetonitrile b as the mobile phase at a flow rate of 1 0 ml min detection was carried out at 510 nm using a hitachi l 2455 diode array detector hitachi tokyo japan 2 10 virulence and infection assays conidial suspensions were adjusted to a final concentration of 1 10 6 conidia ml pathogenicity on rice was evaluated using the susceptible cultivar jiahe 218 at the booting stage 2 ml of conidial suspension was injected into the spikelets inoculated plants were maintained in a greenhouse at 25 c and 85 relative humidity under a 14 h light 10 h dark photoperiod disease severity was assessed at 21 days postinoculation dpi based on a previously described scale for infection assays 10 μl of conidial suspension was injected into a floret at anthesis and plants were incubated in a growth chamber at 25 c under a 12 h photoperiod to observe mycelial expansion pathogenicity on maize was assessed using the susceptible cultivar suyunuo 2 for the kernel assays kernels at the milk stage were wounded with a sterile needle inoculated with 10 μl of conidial suspension and incubated at 28 c for 7 days for the stalk assays the second internodes of 8 week old maize plants were wounded and inoculated with 20 μl of conidial suspension the inoculated stalks were wrapped with parafilm to maintain humidity and evaluated at 15 dpi all virulence assays were conducted using 10 plants or kernels per strain with three independent biological replicates 2 11 enzyme activity assays fungal strains were precultured in pdb and subsequently transferred to peim culture supernatants were harvested by centrifugation and used for enzyme activity assays pectate lyase pl activity was determined by monitoring the formation of unsaturated uronide product at 235 nm using polygalacturonic acid pga as substrate in glycine naoh buffer ph 10 0 at 60 c one unit u of pl activity was defined as the amount of enzyme required to generate 1 μmol of unsaturated products per minute based on a molar extinction coefficient of 4600 m 1 cm 1 polygalacturonase pg activity was determined using the 3 5 dinitrosalicylic acid dns method by quantifying reducing sugars released from pga in sodium acetate buffer ph 5 0 at 37 c one unit u of pg activity was defined as the amount of enzyme required to release 1 μmol of galacturonic acid equivalent per minute 2 12 scanning electron microscopy sem samples were fixed overnight in 2 5 glutaraldehyde at 4 c and postfixed with 1 osmium tetroxide oso 4 for 1 h at room temperature following dehydration through a graded ethanol series 30 50 70 80 90 95 and 100 specimens were immersed in an ethanol isoamyl acetate mixture 1 1 v v for 30 min and subsequently transferred to pure isoamyl acetate for 12 h after critical point drying specimens were mounted on aluminum stubs and sputter coated with gold palladium images were acquired using a hitachi su 8010 scanning electron microscope hitachi ltd tokyo japan operating at 2 kv 2 13 transmission electron microscopy tem samples were fixed and postfixed as described for sem after dehydration specimens were embedded in spurr s resin polysciences niles il usa and polymerized at 60 c for 48 h ultrathin sections 80 nm were stained with 2 uranyl acetate for 30 min followed by 0 4 reynolds lead citrate for 1 min observations were performed using a hitachi h 7650 transmission electron microscope hitachi ltd tokyo japan with an accelerating voltage set to 120 kv 2 14 measurement of endogenous jasmonic acid ja endogenous ja in plant tissues were measured by ultraperformance liquid chromatography tandem mass spectrometry uplc ms ms following extraction with methanol water formic acid 15 4 1 v v v the extracts were analyzed on a waters acquity uplc hss t3 c18 column 2 1 mm 100 mm 1 8 μm at 40 c the binary mobile phase consisting of 0 04 acetic acid in water a and 0 04 acetic acid in acetonitrile b was delivered at 0 35 ml min using a gradient elution program mass spectrometric data were collected in negative esi mode using an mrm strategy table s3 lists the optimized mrm parameters and table s4 summarizes the method validation data 2 15 statistical analysis all experiments were conducted with at least three independent biological replicates data are presented as the mean standard deviation sd statistical analyses were performed using graphpad prism software version 8 4 graphpad software san diego ca usa significant differences were determined by one way analysis of variance anova followed by tukey s post hoc test a value of p 0 05 was considered statistically significant 3 results 3 1 identification and targeted deletion of fplaea in f proliferatum a putative laea ortholog designated fplaea was identified in the f proliferatum genome sequence alignment revealed that the predicted protein possesses a conserved methyltransferase domain containing four characteristic s adenosylmethionine sam binding motifs figure a fplaea shares high sequence homology with orthologs from other fusarium species as shown in the phylogenetic tree figure b 1 structural features and phylogenetic analysis of fplaea a domain architecture of the fplaea protein highlighting the conserved methyltransferase domain and sam binding sites b phylogenetic relationships of laea homologues among representative filamentous fungi the neighbor joining tree was constructed with 1000 bootstrap replicates values indicated at the nodes the scale bar represents 0 05 amino acid substitutions per site genbank accession numbers are provided following the species names to investigate its biological functions the deletion mutant δ fplaea was generated via homologous recombination in the wt strain the successful replacement of the fplaea locus was verified by diagnostic pcr and southern blot analysis figure s1 to ensure the observed phenotypes were specifically associated with fplaea loss the complemented strain δ fplaea c was constructed by reintroducing the wild type fplaea gene into the δ fplaea background figure s2 3 2 fplaea regulates hyphal growth and surface hydrophobicity to elucidate the role of fplaea in vegetative growth the wt δ fplaea and δ fplaea c strains were cultured on pda cm and mm media the δ fplaea mutant exhibited colony morphology similar to that of the wt on pda and cm but showed a slight reduction in radial growth on mm figure a b consistently the mycelial biomass of δ fplaea was significantly lower than that of the wt in liquid media figure c microscopic examination revealed that the δ fplaea mutant produced thinner hyphae with decreased branching frequency at the tips compared to the wt figure d 2 fplaea regulates hyphal growth and surface hydrophobicity a colony morphology of the wt δ fplaea and δ fplaea c strains grown on pda cm and mm for 5 days b c quantitative analysis of b colony diameters and c mycelial dry weight under the indicated conditions d microscopic observation of hyphal tips grown on coverslips for 24 h scale bar 200 μm e surface hydrophobicity assay based on the retention of water droplets on 5 day old colonies f relative expression of hydrophobin encoding genes fphyd1 fphyd2 and fphyd3 normalized to fptub error bars represent sd n 3 asterisks indicate significant differences p 0 01 furthermore we assessed the cell surface hydrophobicity a trait often associated with fungal attachment and environmental fitness upon applying water droplets to the colony surfaces the droplets quickly penetrated the δ fplaea mycelia whereas they remained intact and spherical on the wt strain figure e in line with these phenotypic changes the transcript levels of three hydrophobin encoding genes fphyd1 fphyd2 and fphyd3 were significantly downregulated in the δ fplaea mutant figure f reintroduction of the fplaea allele fully rescued these phenotypes to wt like levels collectively these results demonstrate that fplaea is essential for optimal vegetative growth and the maintenance of surface hydrophobicity in f proliferatum 3 3 fplaea governs conidiation and cell wall integrity to clarify the function of fplaea in asexual reproduction conidial production was quantified in yepd and mbl media the δ fplaea mutant produced significantly fewer microconidia and macroconidia than the wt figures a b morphologically the macroconidia of δ fplaea exhibited an atypical slender morphology toward the midsection or base figure c consistent with these developmental defects the transcript levels of key regulators including the central conidiation pathway fpbrla fpabaa and fpweta and the fluffy genes fpflbb fpflbc fpflbd and fpflbe were significantly downregulated in the δ fplaea mutant figure d 3 role of fplaea in conidiation and conidial cell wall architecture a b quantification of a microconidia and b macroconidia produced in yepd and mb media at the indicated time points c microscopic examination of macroconidia stained with calcofluor white cfw under differential interference contrast dic and fluorescence microscopy scale bar 10 μm d expression profiles of sporulation related genes in 3 day old conidia e f determination of e trehalose and f β 1 3 glucan contents in conidia harvested from yepd cultures g transcript levels of β 1 3 glucan biosynthetic genes h i colony growth h and corresponding inhibition rate i on pda supplemented with cr 200 μg ml error bars denote sd n 3 p 0 01 beyond conidiogenesis we examined the chemical composition and structural integrity of the conidial cell wall the trehalose content was markedly decreased in the δ fplaea conidia figure e whereas β 1 3 glucan levels were significantly elevated figure f this accumulation of β 1 3 glucan was further supported by the upregulation of genes associated with its synthesis and remodeling such as fpfksa fpbtga fpsuna fpgela fpgelb and fpgelc figure g since congo red cr interferes with cell wall assembly by specifically binding to β 1 3 glucan we further evaluated the mutant s sensitivity to cell wall stress intriguingly the δ fplaea mutant exhibited enhanced tolerance to cr with a growth inhibition rate significantly lower than that of the wt figure h i all conidiation and cell wall related defects were fully restored in the complemented strain taken together these results indicate that fplaea is indispensable for proper conidiation and the maintenance of cell wall integrity in f proliferatum 3 4 fplaea regulates polyketide metabolism and sphingolipid homeostasis to ascertain the impact of fplaea on fumonisin biosynthesis fb1 levels were quantified in pdb culture supernatants notably the δ fplaea mutant exhibited a drastic reduction in fb1 production compared to the wt figure a consistent with this chemotype the transcript abundances of the fumonisin biosynthetic gene cluster fpfums were significantly downregulated in δ fplaea figure b furthermore the concentration of intracellular alanine a critical precursor for fb1 assembly was dramatically reduced in the mutant figure c 4 effects of fplaea on fumonisin b1 fb1 and bikaverin biosynthesis a fb1 production in wt δ fplaea and δ fplaea c strains cultured in pdb for 10 days b relative expression of fumonisin biosynthetic genes fpfums c intracellular alanine content after 10 days of incubation in pdb d e colony morphology d and growth inhibition e of the indicated strains to the sphingolipid inhibitor aba 250 ng ml f transcript levels of genes involved in sphingolipid metabolism g h visual pigmentation g and bikaverin quantification h in dmd medium for 10 days i expression analysis of bikaverin biosynthetic genes fpbiks error bars represent sd n 3 p 0 05 p 0 01 given that fb1 acts as a structural analogue and competitive inhibitor of ceramide synthase we investigated whether the regulatory role of fplaea extends to sphingolipid metabolism the δ fplaea mutant displayed heightened sensitivity to aureobasidin a aba figure d e an inhibitor of inositol phosphorylceramide ipc synthase molecular analysis revealed that the ceramide synthase gene fpcers was upregulated whereas genes crucial for complex sphingolipid catabolism and signaling fpacer fpsphk and fpsgpl1 were significantly repressed in δ fplaea figure f in addition to fumonisins the δ fplaea mutant exhibited attenuated pigmentation in dmd media figure g with bikaverin levels substantially lower than those in the wt figure h except for fpbik6 the mrna levels of the bikaverin biosynthetic gene cluster fpbiks were severely repressed in δ fplaea notably the fpbik1 transcript was nearly undetectable figure i both fb1 and bikaverin production were fully restored in the complemented strain collectively these results demonstrate that fplaea is a pivotal regulator of fb1 and bikaverin biosynthesis and plays an essential role in maintaining sphingolipid homeostasis in f proliferatum 3 5 fplaea is essential for host colonization and pathogenicity to investigate the role of fplaea in fungal pathogenicity infection assays were performed on two major hosts rice and maize rice glumes inoculated with the wt strain exhibited severe necrosis and coalesced lesions at 21 dpi whereas the δ fplaea mutant caused only mild symptoms figure a consequently the disease index for the δ fplaea mutant was significantly lower than that of the wt strain figure b furthermore fb1 accumulation in rice glumes infected with δ fplaea was markedly diminished figure c microscopic observation revealed that the wt strain produced abundant invasive hyphae by 48 h postinoculation hpi and established an extensive mycelial network on epidermal cells by 72 hpi in contrast the δ fplaea mutant formed only sparse invasive hyphae and failed to achieve extensive colonization figure d consistent results were obtained on maize where the δ fplaea mutant showed restricted mycelial expansion on kernels and smaller lesions on stalks compared to the wt figure e f the virulence of the complemented strain was fully restored to wt levels 5 fplaea is essential for full virulence a b disease symptoms a and disease index b on rice spikelets at 21 dpi c fb1 accumulation in infected rice spikelets at 21 dpi d sem images showing invasive hyphae red arrows on the inner glume epidermis at 24 48 and 72 hpi scale bar 100 μm e f pathogenicity assays on e maize kernels at 7 dpi and f stalks at 15 dpi g h extracellular pl and pg activities in peim cultures i transcript levels of genes encoding pl fppela fppelb fppelc and fppeld and pg fppga and fppgb in infected rice glumes at 72 hpi error bars represent sd n 3 p 0 01 to further elucidate whether the attenuated virulence was linked to the secretion of cell wall degrading enzymes cwdes we assessed pectinase activities in vitro both pectate lyase pl and polygalacturonase pg activities were significantly reduced in the δ fplaea mutant compared to the wt figure g h moreover the transcript levels of genes encoding pl fppela fppelb fppelc and fppeld and pg fppga and fppgb was significantly downregulated in the mutant infected rice glumes figure i collectively these results suggest that fplaea acts as a critical positive regulator of pectinase activity and gene expression which is essential for successful host infection and colonization 3 6 fplaea is required to suppress host immune responses as previously noted the deletion of fplaea led to the overaccumulation of β 1 3 glucan a well characterized microbe associated molecular pattern mamp capable of triggering plant immunity we therefore investigated whether fplaea facilitates the evasion of host immune responses in rice upon infection with the wt strain the ultrastructure of chloroplasts in rice glumes was severely impaired characterized by the excessive accumulation of starch granules sg and osmiophilic granules og in contrast chloroplasts in tissues infected with the δ fplaea mutant maintained relatively normal structures figure a consistent with these cytological observations the expression of genes involved in chlorophyll biosynthesis oschlh oscao1 osdvr and ospora was significantly higher in δ fplaea infected tissues while genes associated with chlorophyll degradation osnyc1 ospao osrccr1 and ossgr were downregulated figure b 6 fplaea is essential for subverting host immunity and maintaining chloroplast integrity during infection a ultrastructural analysis of rice chloroplasts tem images of rice glumes at 3 dpi illustrate the impact of wt δ fplaea and δ fplaea c strains on host organelles og osmiophilic globule above sg starch granule below scale bar 500 nm b relative expression of chlorophyll biosynthetic genes oschlh oscao1 osdvr and ospora and catabolic genes osnyc1 ospao osrccr1 and ossgr in rice glumes at 24 hpi c dynamics of endogenous ja levels ja concentrations in rice glumes were quantified at 6 12 24 36 48 hpi d expression of ja biosynthetic pathway genes oslox3 osaos2 and osaoc in rice glumes at 24 hpi error bars represent sd n 3 p 0 01 furthermore infection with the δ fplaea mutant triggered a rapid and robust accumulation of jasmonic acid ja compared to the wt figure c this burst in ja levels was accompanied by the marked upregulation of ja biosynthetic genes oslox3 osaos2 and osaoc which encode enzymes localized within the chloroplasts figure d altogether these findings indicate that fplaea is closely associated with evasion of host immunity correlating with compromised chloroplast integrity and suppressed ja mediated defense signaling during the infection process 4 discussion the substantial economic losses and serious food safety risks attributed to f proliferatum and its associated mycotoxins pose a formidable challenge to global cereal production and the food industry deciphering the complex molecular networks that govern fungal pathogenicity is therefore imperative for developing sustainable and innovative management strategies in this study we identified and characterized fplaea as a master global regulator that orchestrates asexual development fumonisin biosynthesis and host pathogen interactions in f proliferatum our findings provide novel mechanistic insights into how a single epigenetic factor coordinates fungal fitness with the suppression of host immunity thereby identifying fplaea as a promising molecular target for mitigating f proliferatum infection and mycotoxin contamination in agricultural systems asexual spores conidia are the primary vehicles for fungal dissemination and long term survival in the field in our study the deletion of fplaea markedly impaired the production of both microconidia and macroconidia this developmental defect coincided with the significant downregulation of a hierarchical regulatory network including the central conidiation cascade fpbrla fpabaa fpweta and their upstream activators fpflbb e such regulatory roles of laea in conidiogenesis have been documented in several filamentous fungi such as a alternata p digitatum and c globosum notably the physical interaction between laea and flbc in a nidulans suggests that laea may function as a conserved coactivator within the conidiation signaling pathway across diverse fungal genera beyond spore quantity the loss of fplaea compromised conidial fitness by the depletion of trehalose a vital compatible solute that confers environmental resilience and structural integrity to spores taken together these data demonstrate that fplaea acts as an indispensable architect coordinating both the efficiency of conidial morphogenesis and the physiological robustness required for fungal epidemics fumonisin biosynthesis is orchestrated by a contiguous gene cluster whose expression is tightly coupled to fungal developmental programs in this study the disruption of fplaea resulted in a dramatic collapse of fb1 production underpinned by the coordinated downregulation of the fpfum genes this regulatory pattern aligns with the paradigm established in fusarium fujikuroi yet our data add a new dimension to this model we found that the δ fplaea mutant exhibited a significant depletion of intracellular alanine a foundational precursor utilized by the fum8 encoded aminotransferase for polyketide backbone assembly this suggests that fplaea governs fb1 biosynthesis not only through transcriptional activation of the biosynthetic cluster but also by modulating the metabolic flux of primary amino acid precursors an intriguing discovery in our study is the link between fplaea and sphingolipid homeostasis given that fb1 is a structural analogue of sphingoid bases that potently inhibits ceramide synthase the observed upregulation of fpcers in the δ fplaea mutant may represent a compensatory feedback response to the altered sphingolipid landscape the concurrent downregulation of genes involved in complex sphingolipid synthesis fpacer fpsphk and fpsgpl1 coupled with the mutant s hypersensitivity to the ipc synthase inhibitor aureobasidin a underscores the critical role of fplaea in maintaining the delicate balance of the sphingolipid metabolism furthermore the substantial decline in bikaverin correlated with the near total repression of the polyketide synthase fpbik1 reinforces the status of fplaea as a global master of polyketide metabolism collectively these data establish fplaea as a metabolic linchpin coordinating the biosynthesis of diverse secondary metabolites with essential lipid signaling pathways in f proliferatum the successful colonization of f proliferatum necessitates the rapid establishment of invasive hyphae within host tissues a process that facilitates the critical transition from an early biotrophic stage to a late necrotrophic lifestyle notably the deletion of fplaea severely impaired the expansion of invasive hyphae signifying a compromised capacity for breaching host barriers fungal pathogens typically achieve this breach by secreting a sophisticated arsenal of cwdes among which pectinases such as pg and pl are pivotal for macerating plant tissues and liberating host derived nutrients consistent with this mechanism our study revealed that the δ fplaea mutant exhibited significantly reduced pg and pl activities coupled with the transcriptional repression of their encoding genes suggests that fplaea is important for the enzymatic assault required for fungal penetration and subsequent colonization beyond enzymatic degradation the attenuated virulence of the δ fplaea mutant is likely exacerbated by the deficiency in fb1 production a well recognized determinant for disease progression in f proliferatum this observation reinforces the paradigm that laea dependent regulation of mycotoxin biosynthesis is tightly coupled to fungal infectivity across diverse pathogens in essence these observations position fplaea as a central orchestrator of fungal virulence synergistically coordinating invasive hyphal development the secretion of pectinolytic enzymes and the production of specialized metabolites to ensure successful host infection comparing our findings with published laea studies reveals three categories conserved findings include positive regulation of conidiation mycotoxin biosynthesis and virulence divergent findings include β 1 3 glucan accumulation upon fplaea deletion contrasting with a nidulans prominent hydrophobin regulation not reported in other laea studies and a novel link between laea and sphingolipid homeostasis entirely novel findings include the dual layer immune evasion strategy the chloroplast ja signaling axis and the concentration dependent double edged sword model for fb1 beyond individual phenotypes the pleiotropic defects of δ fplaea impaired sporulation cell wall integrity mycotoxin production pectinase secretion and immune evasion suggest fplaea functions as a gatekeeper allocating resources toward pathogenic specialization without compromising basal viability stage specifically fplaea may ensure conidiation during saprophytic survival hydrophobicity for host adhesion pectinase and fb1 production during invasion and fb1 driven competitive exclusion during grain contamination compared with fpvea and fpvelb fplaea exerts broader control spanning both primary physiology and pathogenesis mechanistically we speculate that fplaea serves as an epigenetic integrator translating environmental cues into transcriptional reprogramming a hypothesis warranting future chip seq investigation the fungal cell wall serves as a reservoir of mamps most notably β 1 3 glucan which are specifically perceived by plant pattern recognition receptors prrs to mobilize innate immune responses in this study the inactivation of fplaea led to the aberrant accumulation of β 1 3 glucan potentially heightening fungal immunogenicity by facilitating host recognition this phenomenon stands in sharp contrast to the stealth strategies employed by many successful pathogens which typically evade immunosurveillance by modifying or masking their cell wall components processes such as chitin deacetylation glucan degradation or chitin sequestration parallel to these cell wall alterations the loss of fplaea resulted in a significant reduction in surface hydrophobicity likely due to the impairment of hydrophobin production hydrophobins typically self assemble into a structural rodlet layer that functions as a protective cloak effectively masking immunogenic polysaccharides from host detection consequently the diminished hydrophobicity and compromised rodlet integrity in the δ fplaea mutant may lead to the premature exposure of cell wall epitopes rendering them more accessible to host prrs these findings collectively indicate that fplaea is critical for maintaining fungal surface camouflage orchestrating both the molecular composition and the physical properties of the cell wall to prevent the elicitation of host immunity during colonization notably our study reveals a previously unrecognized dimension of laea function the coordinated regulation of two interconnected immune evasion mechanisms while laea mediated regulation of cell wall components has been reported in a nidulans the simultaneous control of both β 1 3 glucan exposure and surface hydrophobicity via hydrophobins represents a combinatorial immune camouflage strategy that has not been described for any laea homologue this dual layer mechanism likely amplifies the immune evasion capacity beyond what either individual mechanism could achieve alone ja is a pivotal phytohormone that orchestrates plant defense responses against necrotrophic pathogens in the present study rice plants challenged with the δ fplaea mutant exhibited a rapid accumulation of endogenous ja which was strictly coupled with the transcriptional upregulation of chloroplast localized biosynthetic genes oslox3 osaos2 and osaoc these results suggest that fplaea functions as a negative regulator of ja mediated signaling during the infection process a virulence mechanism that appears conserved among diverse fungal pathogens such as botrytis cinerea magnaporthe oryzae and verticillium dahliae we acknowledge that direct genetic validation using ja biosynthesis deficient or ja signaling impaired rice mutants would further solidify the causal link between fplaea mediated infection and ja pathway suppression such experiments while beyond the scope of the current study represent an important avenue for future investigation to genetically dissect the requirement of ja suppression in fplaea dependent immune evasion this suppression of ja signaling is intrinsically linked to the maintenance of chloroplast homeostasis as essential metabolic hubs chloroplasts coordinate plant immunity through the biosynthesis of signaling molecules and photosynthetic precursors while the wt strain induced extensive ultrastructural degradation of chloroplasts the δ fplaea mutant preserved organelle integrity and promoted a gene expression profile conducive to chlorophyll biosynthesis our findings indicate that fplaea enhances fungal virulence by compromising chloroplast associated immune functions crucially the altered fb1 production in the δ fplaea mutant likely modulates host responses through a concentration dependent double edged sword mechanism given that fb1 functions as a potent cytotoxin at high concentrations but acts as a defense elicitor at lower levels the dramatic reduction of fb1 in the mutant falling into the subtoxic elicitation range potentially facilitates the robust activation of basal rice defenses rather than suppressing them this shift from toxic suppression to immune elicitation explains why the mutant is more readily recognized and countered by the plant immune system this concentration dependent double edged sword model provides a mechanistic explanation for the enhanced host defense activation observed in δ fplaea infected tissues and to our knowledge has not been proposed in any previous study of laea regulated mycotoxins overall the interplay between these mechanisms reveals that fplaea orchestrates a sophisticated multilayered strategy integrating chloroplast interference and secondary metabolite mediated modulation to subvert host immunity and ensure successful colonization this connection between fplaea and the subversion of chloroplast dependent host immunity is to our knowledge the first report linking a fungal laea homologue to organellar immune suppression in plants previous laea studies in plant pathogenic fungi have focused predominantly on fungal side phenotypes such as toxin production and appressorium formation without examining the impact on host organellar integrity our observation that δ fplaea infected rice maintains intact chloroplast ultrastructure and mounts a robust ja response establishes a mechanistic bridge from fungal epigenetic regulation to host organellar defense this finding positions fplaea as a factor that actively disarms a key layer of plant innate immunity at the organelle level the identification of fplaea as a master regulator of virulence and mycotoxin biosynthesis opens several translational avenues its conserved sam binding methyltransferase domain makes it a promising target for small molecule fungicides that could simultaneously impair sporulation mycotoxin production and immune evasion laea based screening platforms could identify compounds to reduce preharvest fumonisin contamination the robust ja mediated defense in δ fplaea infected rice suggests that combining laea inhibitors with ja enhancers could boost host resistance stage specific functions of fplaea indicate that early intervention targeting adhesion and initial immune suppression may be most effective species specific differences highlight the need for pathogen specific laea inhibitors to minimize off target effects collectively these perspectives position fplaea as a cornerstone for integrated management against f proliferatum infection and fumonisin contamination in summary our findings establish fplaea as a master regulatory hub that orchestrates a dual strategy of virulence reinforcement and immune subversion figure by governing critical virulence determinants including invasive hyphal growth secretion of cwdes e g pl and pg and biosynthesis of the mycotoxin fb1 fplaea facilitates efficient host colonization and nutrient acquisition simultaneously fplaea promotes immune evasion through multiple converging mechanisms masking immunogenic β 1 3 glucan via hydrophobin mediated surface hydrophobicity suppressing host ja mediated defense signaling through chloroplast integrity disruption and modulating fb1 levels to avoid elicitation of basal immunity the convergence of these multiple lines of evidence spanning cell wall immunogenicity surface hydrophobicity mycotoxin dosage chloroplast integrity and ja signaling collectively positions fplaea as a central hub that coordinates fungal virulence with active host immune subversion through three interconnected mechanisms dual layer cell wall immune camouflage chloroplast dependent ja signaling suppression and concentration dependent fb1 mediated immune modulation these findings advance our understanding of how a single epigenetic regulator integrates metabolic programming with immune evasion in a devastating phytopathogen 7 a multifaceted regulatory model of fplaea mediated virulence and immune evasion in f proliferatum fplaea acts as a central master regulator orchestrating a dual track strategy for successful infection it enhances fungal offensive capabilities by promoting invasive hyphal growth secretion of pectinolytic enzymes pl and pg and biosynthesis of the mycotoxin fb1 concurrently it facilitates immune evasion by maintaining surface hydrophobicity to mask immunogenic β 1 3 glucan and by suppressing host ja mediated defense signaling supplementary material the supporting information is available free of charge at https pubs acs org doi 10 1021 acs jafc 6c07185 schematic drawing of the generation of δ fplaea and δ fplaea c primers used in this study and mass spectrometric parameters and method validation data pdf l w and s t contributed equally to this work ling wang methodology software investigation validation data curation writing original draft p h conceptualization resources supervision funding acquisition s t methodology validation software formal analysis writing reviewing w l methodology investigation z s validation data curation s h validation data curation g j formal analysis methodology g s software data curation l x methodology data curation this work was funded by the national natural science foundation of china 32188102 31800133 the project of laboratory of advanced agricultural sciences heilongjiang province zy04jd05 005 and the science and technology project of yunnan province 202402ae090036 202405af140064 the authors declare no competing financial interest xu h wang l sun j wang l guo h ye y sun x microbial detoxification of mycotoxins in food and feed crit rev food sci nutr 2022 62 18 4951 4969 10 1080 10408398 2021 1879730 33663294 anumudu c k ekwueme c t uhegwu c c ejileugha c augustine j okolo c a onyeaka h a review of the mycotoxin family of fumonisins their biosynthesis metabolism methods of detection and effects on humans and animals int j mol sci 2025 26 1 184 10 3390 ijms26010184 pmc11719890 39796041 braun m s wink m exposure occurrence and chemistry of fumonisins and their cryptic derivatives compr rev food sci food saf 2018 17 3 769 791 10 1111 1541 4337 12334 33350123 chen j wen j tang y shi j mu g yan r cai j long m research progress on fumonisin b1 contamination and toxicity a review molecules 2021 26 17 5238 10 3390 molecules26175238 34500671 pmc8434385 li t li j wang j xue k s su x qu h duan x jiang y the occurrence and management of fumonisin contamination across the food production and supply chains j adv res 2024 60 13 26 10 1016 j jare 2023 08 001 37544477 pmc11156612 yang d ye y sun j wang j s huang c sun x occurrence transformation and toxicity of fumonisins and their covert products during food processing crit rev food sci nutr 2024 64 12 3660 3673 10 1080 10408398 2022 2134290 36239314 keller n p fungal secondary metabolism regulation function and drug discovery nat rev microbiol 2019 17 3 167 180 10 1038 s41579 018 0121 1 30531948 pmc6381595 hou x liu l xu d lai d zhou l involvement of laea and velvet proteins in regulating the production of mycotoxins and other fungal secondary metabolites j fungi 2024 10 8 561 10 3390 jof10080561 pmc11355368 39194887 yao g yue y fu y fang z xu z ma g wang s exploration of the regulatory mechanism of secondary metabolism by comparative transcriptomics in aspergillus flavus front microbiol 2018 9 1568 10 3389 fmicb 2018 01568 30131770 pmc6090018 iliadi m k varveri m kapetanakou a e skandamis p n tsitsigiannis d i the global secondary metabolite regulator aclaea modulates aspergillus carbonarius virulence ochratoxin biosynthesis and the mode of action of biopesticides and essential oils toxins 2025 17 1 2 10 3390 toxins17010002 pmc11768970 39852955 kumar d barad s chen y luo x tannous j dubey a glam matana n tian s li b keller n prusky d laea regulation of secondary metabolism modulates virulence in penicillium expansum and is mediated by sucrose mol plant pathol 2017 18 8 1150 1163 10 1111 mpp 12469 27528575 pmc6638289 estiarte n lawrence c b sanchis v ramos a j crespo sempere a laea and vea are involved in growth morphology asexual development and mycotoxin production in alternaria alternata int j food microbiol 2016 238 153 164 10 1016 j ijfoodmicro 2016 09 003 27642688 zhu c wang y hu x lei m wang m zeng j li h liu z zhou t yu d involvement of laea in the regulation of conidia production and stress responses in penicillium digitatum j basic microbiol 2020 60 1 82 88 10 1002 jobm 201900367 31650621 cheng m zhao s lin c song j yang q requirement of laea for sporulation pigmentation and secondary metabolism in chaetomium globosum fungal biol 2021 125 4 305 315 10 1016 j funbio 2020 11 008 33766309 zhang m yang y li l liu s xue x gao q wang d zhang y zhang j laea regulates morphological development and ochratoxin a biosynthesis in aspergillus niger mycotoxin res 2022 38 4 221 229 10 1007 s12550 022 00463 1 35879501 wang g zhang h wang y liu f li e ma j yang b zhang c li l liu y requirement of laea vea and velb on asexual development ochratoxin a biosynthesis and fungal virulence in aspergillus ochraceus front microbiol 2019 10 2759 10 3389 fmicb 2019 02759 31849898 pmc6892948 schumacher j simon a cohrs k c traeger s porquier a dalmais b viaud m tudzynski b the velvet complex in the gray mold fungus botrytis cinerea impact of bclae1 on differentiation secondary metabolism and virulence mol plant microbe interact 2015 28 6 659 674 10 1094 mpmi 12 14 0411 r 25625818 feng y yin z wu y xu l du h wang n huang l laea controls virulence and secondary metabolism in apple canker pathogen valsa mali front microbiol 2020 11 581203 10 3389 fmicb 2020 581203 33250871 pmc7674932 wang l ge s liang w liao w li w jiao g wei x shao g xie l sheng z genome wide characterization reveals variation potentially involved in pathogenicity and mycotoxins biosynthesis of fusarium proliferatum causing spikelet rot disease in rice toxins 2022 14 8 568 10 3390 toxins14080568 36006230 pmc9414198 wang l liu q ge s liang w liao w li w jiao g wei x shao g xie l genomic footprints related with adaptation and fumonisins production in fusarium proliferatum front microbiol 2022 13 1004454 10 3389 fmicb 2022 1004454 36212817 pmc9532532 wang l li w ge s sheng z hu s jiao g shao g xie l tang s hu p the role of fpfetc from fusarium proliferatum in iron acquisition fumonisin b1 production and virulence int j mol sci 2025 26 7 2883 10 3390 ijms26072883 40243524 pmc11988320 lebeau j venkatachalam m fouillaud m petit t vinale f dufossé l caro y production and new extraction method of polyketide red pigments produced by ascomycetous fungi from terrestrial and marine habitats j fungi 2017 3 3 34 10 3390 jof3030034 pmc5715940 29371552 liu c q hu k d li t t yang y yang f li y h liu h p chen x y zhang h polygalacturonase gene pgxb in aspergillus niger is a virulence factor in apple fruit plos one 2017 12 3 e0173277 10 1371 journal pone 0173277 28257463 pmc5336277 kumar s stecher g suleski m sanderford m sharma s tamura k mega12 molecular evolutionary genetic analysis version 12 for adaptive and green computing mol biol evol 2024 41 12 msae263 10 1093 molbev msae263 39708372 pmc11683415 livak k j schmittgen t d analysis of relative gene expression data using real time quantitative pcr and the 2 δδct method methods 2001 25 4 402 408 10 1006 meth 2001 1262 11846609 wang l tang s liao w sheng z hu s jiao g shao g xie l hu p members of velvet complex fpvea and fpvelb regulate asexual development fumonisin biosynthesis and virulence in fusarium proliferatum foods 2025 14 21 3666 10 3390 foods14213666 41227638 pmc12610273 wang m guo j lin h zou d zhu j yang z huang y he f uhplc qqq ms ms method for the simultaneous quantification of 18 amino acids in various meats front nutr 2024 11 1467149 10 3389 fnut 2024 1467149 39539371 pmc11559428 wiemann p willmann a straeten m kleigrewe k beyer m humpf h u tudzynski b biosynthesis of the red pigment bikaverin in fusarium fujikuroi genes their function and regulation mol microbiol 2009 72 4 931 946 10 1111 j 1365 2958 2009 06695 x 19400779 shi a hu h zheng f long l ding s biochemical characteristics of an alkaline pectate lyase pela from volvariella volvacea roles of the highly conserved n glycosylation site in its secretion and activity appl microbiol biotechnol 2015 99 8 3447 3458 10 1007 s00253 014 6146 0 25341402 dal magro l kornecki j f klein m p rodrigues r c fernandez lafuente r optimized immobilization of polygalacturonase from aspergillus niger following different protocols improved stability and activity under drastic conditions int j biol macromol 2019 138 234 243 10 1016 j ijbiomac 2019 07 092 31315021 zhang h ou x chen w zeng q yan y he m yan h comparative physicochemical hormonal transcriptomic and proteomic analyses provide new insights into the formation mechanism of two chemotypes of pogostemon cablin plos one 2023 18 9 e0290402 10 1371 journal pone 0290402 37738267 pmc10516424 kamle m mahato d k devi s lee k e kang s g kumar p fumonisins impact on agriculture food and human health and their management strategies toxins 2019 11 6 328 10 3390 toxins11060328 31181628 pmc6628439 wu x gong x xie t mechanisms of aureobasidin a inhibition and drug resistance in a fungal ipc synthase complex nat commun 2025 16 1 5010 10 1038 s41467 025 60423 y 40442105 pmc12122681 riseh r s vazvani m g kennedy j f β glucan induced disease resistance in plants a review int j biol macromol 2023 253 pt 4 127043 10 1016 j ijbiomac 2023 127043 37742892 moon h lee m k bok i bok j w keller n p yu j h unraveling the gene regulatory networks of the global regulators vea and laea in aspergillus nidulans microbiol spectr 2023 11 2 e0016623 10 1128 spectrum 00166 23 36920196 pmc10101098 li t su x qu h duan x jiang y biosynthesis regulation and biological significance of fumonisins in fungi current status and prospects crit rev microbiol 2022 48 4 450 462 10 1080 1040841x 2021 1979465 34550845 niehaus e m rindermann l janevska s münsterkötter m güldener u tudzynski b analysis of the global regulator lae1 uncovers a connection between lae1 and the histone acetyltransferase hat1 in fusarium fujikuroi appl microbiol biotechnol 2018 102 1 279 295 10 1007 s00253 017 8590 0 29080998 riley r t merrill a h jr ceramide synthase inhibition by fumonisins a perfect storm of perturbed sphingolipid metabolism signaling and disease j lipid res 2019 60 7 1183 1189 10 1194 jlr s093815 31048407 pmc6602133 lei s wang l liu l m hou y x xu y y liang m q gao j li q q huang s w infection and colonization of pathogenic fungus fusarium proliferatum in rice spikelet rot disease rice sci 2019 26 1 60 68 10 1016 j rsci 2018 08 005 herron s r benen j a scavetta r d visser j jurnak f structure and function of pectic enzymes virulence factors of plant pathogens proc natl acad sci u s a 2000 97 16 8762 8769 10 1073 pnas 97 16 8762 10922032 pmc34009 dong z luo m wang z an exo polygalacturonase pgc4 regulates aerial hyphal growth and virulence in fusarium oxysporum f sp cubense race 4 int j mol sci 2020 21 16 5886 10 3390 ijms21165886 32824317 pmc7461583 cai l xu x dong y jin y rashad y m ma d gu a roles of three fgpel genes in the development and pathogenicity regulation of fusarium graminearum j fungi 2024 10 10 666 10 3390 jof10100666 pmc11508199 39452618 sun l chen x gao j zhao y liu l m hou y x wang l huang s w effects of disruption of five fum genes on fumonisin biosynthesis and pathogenicity in fusarium proliferatum toxins 2019 11 6 327 10 3390 toxins11060327 31181598 pmc6628412 hu s jin m xu y wu q jiang q ma j zhang y qi p chen g jiang y deacetylation of chitin oligomers by fusarium graminearum polysaccharide deacetylase suppresses plant immunity mol plant pathol 2023 24 12 1495 1509 10 1111 mpp 13387 37746915 pmc10632789 liu h lu x li m lun z yan x yin c yuan g wang x liu n liu d plant immunity suppression by an exo β 1 3 glucanase and an elongation factor 1α of the rice blast fungus nat commun 2023 14 1 5491 10 1038 s41467 023 41175 z 37679340 pmc10484928 takahara h hacquard s kombrink a hughes h b halder v robin g p hiruma k neumann u shinya t kombrink e colletotrichum higginsianum extracellular lysm proteins play dual roles in appressorial function and suppression of chitin triggered plant immunity new phytol 2016 211 4 1323 1337 10 1111 nph 13994 27174033 hernández chávez m pérez garcía l a niño vega g a mora montes h m fungal strategies to evade the host immune recognition j fungi 2017 3 4 51 10 3390 jof3040051 pmc5753153 29371567 shigenaga a m berens m l tsuda k argueso c t towards engineering of hormonal crosstalk in plant immunity curr opin plant biol 2017 38 164 172 10 1016 j pbi 2017 04 021 28624670 chen j zhao y luo x hong h yang t huang s wang c chen h qian x feng m nlr surveillance of pathogen interference with hormone receptors induces immunity nature 2023 613 7942 145 152 10 1038 s41586 022 05529 9 36517600 shen n lu c wen y deng b dong y gong x liu y liu c liu z deng x the magnaporthe oryzae effector mocht1 targets and stabilizes rice osllb to suppress jasmonic acid synthesis and enhance infection j genet genomics 2025 52 11 1387 1400 10 1016 j jgg 2025 05 004 40381821 ma j jiang f yu y zhou h zhan j li j chen y wang y duan h ge x verticillium dahliae effector vd06254 disrupts cotton defence response by interfering with ghmyc3 ghccd8 mediated hormonal crosstalk between jasmonic acid and strigolactones plant biotechnol j 2025 23 7 2755 2768 10 1111 pbi 70098 40263919 pmc12205861 littlejohn g r breen s smirnoff n grant m chloroplast immunity illuminated new phytol 2021 229 6 3088 3107 10 1111 nph 17076 33206379 irieda h takano y epidermal chloroplasts are defense related motile organelles equipped with plant immune components nat commun 2021 12 1 2739 10 1038 s41467 021 22977 5 34016974 pmc8137707 li m yu g cao c liu p metabolism signaling and transport of jasmonates plant commun 2021 2 5 100231 10 1016 j xplc 2021 100231 34746762 pmc8555440 iqbal n czékus z poór p ördög a plant defence mechanisms against mycotoxin fumonisin b1 chem biol interact 2021 343 109494 10 1016 j cbi 2021 109494 33915161 lanubile a de michele r loi m fakhari s marocco a paciolla c cell death induced by mycotoxin fumonisin b 1 is accompanied by oxidative stress and transcriptional modulation in arabidopsis cell culture plant cell rep 2022 41 8 1733 1750 10 1007 s00299 022 02888 5 35751667 pmc9304057"
+  },
+  "entity_admission_report": {
+    "schema_version": 1,
+    "removed": [],
+    "demoted": [],
+    "counts": {
+      "removed": 0,
+      "demoted": 0,
+      "admitted": 0
+    },
+    "review_required": false,
+    "review_reasons": [],
+    "source_index": {
+      "schema_version": 1,
+      "status": "written",
+      "length": 63859
+    }
+  },
+  "protein_export_policy": {
+    "stage": "post_mapping",
+    "summary": {
+      "verified_real_proteins": 0,
+      "unknown_backed_functional_complexes": 1,
+      "ambiguous_real_candidates_rejected": 0,
+      "unused_proteins_quarantined": 1,
+      "false_protein_promotions_blocked": 0,
+      "bare_unresolved_proteins_remaining": 1,
+      "unused_proteins_flagged_for_review": 0
+    },
+    "minimum_score": 0.5,
+    "minimum_margin": 0.1
+  },
+  "quarantined_proteins": [
+    {
+      "name": "FpLaeA",
+      "reason": "not_referenced_by_any_surviving_process",
+      "pass": "drop_process_orphan_proteins",
+      "action": "quarantined_from_entities_proteins",
+      "had_external_identity": false,
+      "external_identity": "",
+      "identity_status": "unresolved",
+      "original_row": {
+        "name": "FpLaeA",
+        "class": "protein",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "unresolved",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "identifier resolution ended novel (implausible_name_match)",
+            "review_required": true,
+            "uncertainty": "no database record was established for this entity",
+            "sources": []
+          }
+        ],
+        "organism": "Fusarium proliferatum",
+        "species": "Fusarium proliferatum",
+        "species_name": "Fusarium proliferatum",
+        "pathbank_species_id": 1435,
+        "species_id": 1435,
+        "taxonomy_id": "948311",
+        "species_ref": {
+          "name": "Fusarium proliferatum",
+          "pathbank_species_id": 1435,
+          "species_id": 1435,
+          "taxonomy_id": "948311",
+          "source": "explicit_entity_species",
+          "status": "matched",
+          "confidence": 1.0
+        },
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Fusarium proliferatum",
+            "pathbank_species_id": 1435,
+            "species_id": 1435,
+            "taxonomy_id": "948311",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "query": {
+            "name": "FpLaeA",
+            "organism": "Fusarium proliferatum"
+          },
+          "provider": "UniProt",
+          "source": "api",
+          "candidates": [],
+          "chosen_rule": "novel_protein",
+          "confidence": 0.0,
+          "reviewed": false,
+          "resolution": {
+            "status": "novel",
+            "issue": "implausible_name_match",
+            "order_step": "name_plausibility_gate",
+            "failed_check": "species_mismatch"
+          },
+          "queries_tried": [
+            "(protein_name:\"FpLaeA\" OR gene:\"FpLaeA\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"FpLaeA\" OR gene:\"FpLaeA\")",
+            "(protein_name:\"critical positive regulator of pectinase\" OR gene:\"critical positive regulator of pectinase\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"critical positive regulator of pectinase\" OR gene:\"critical positive regulator of pectinase\")",
+            "\"critical positive regulator of pectinase\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"critical positive regulator of pectinase\"",
+            "(protein_name:\"LaeA\" OR gene:\"LaeA\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"LaeA\" OR gene:\"LaeA\")",
+            "\"LaeA\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"LaeA\"",
+            "(protein_name:\"LAE1\" OR gene:\"LAE1\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"LAE1\" OR gene:\"LAE1\")",
+            "\"LAE1\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"LAE1\"",
+            "(protein_name:\"FpLaeA\" OR gene:\"FpLaeA\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"FpLaeA\" OR gene:\"FpLaeA\")",
+            "\"FpLaeA\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"FpLaeA\"",
+            "(protein_name:\"velvet complex protein LaeA\" OR gene:\"velvet complex protein LaeA\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"velvet complex protein LaeA\" OR gene:\"velvet complex protein LaeA\")",
+            "\"velvet complex protein LaeA\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"velvet complex protein LaeA\"",
+            "(protein_name:\"velvet LaeA\" OR gene:\"velvet LaeA\") AND organism_name:\"Fusarium proliferatum\"",
+            "(protein_name:\"velvet LaeA\" OR gene:\"velvet LaeA\")",
+            "\"velvet LaeA\" AND organism_name:\"Fusarium proliferatum\"",
+            "\"velvet LaeA\""
+          ],
+          "literature_aliases": [
+            {
+              "alias": "critical positive regulator of pectinase",
+              "source": "literature_function"
+            },
+            {
+              "alias": "LaeA",
+              "source": "gene_name"
+            },
+            {
+              "alias": "LAE1",
+              "source": "alternate_abbreviation"
+            },
+            {
+              "alias": "FpLaeA",
+              "source": "alternate_abbreviation"
+            },
+            {
+              "alias": "velvet complex protein LaeA",
+              "source": "synonym"
+            }
+          ],
+          "identity_verdict": {
+            "verified": false,
+            "reason": "species_mismatch",
+            "entity_name": "FpLaeA",
+            "organism": "Fusarium proliferatum",
+            "checks": {
+              "identifier_resolution": "ok",
+              "candidate_evidence": "ok",
+              "entity_type": "ok",
+              "species": "mismatch"
+            },
+            "score": -1.0,
+            "margin": -1.0,
+            "verification_status": "rejected",
+            "identity": "uniprot:G0RNN3",
+            "judged_candidate": {
+              "accession": "G0RNN3",
+              "protein_name": "Secondary metabolism regulator LAE1",
+              "gene_names": [
+                "LAE1"
+              ],
+              "organism": "Trichoderma reesei (strain QM6a)",
+              "reviewed": true,
+              "score": 0.73,
+              "taxonomy_id": "431241",
+              "primary_gene_names": [
+                "LAE1"
+              ],
+              "matched_query": "LAE1",
+              "alias_source": "alternate_abbreviation",
+              "matched_alias": "LAE1"
+            },
+            "judged_candidates": [
+              {
+                "accession": "G0RNN3",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Trichoderma reesei (strain QM6a)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "431241",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "S0DQI7",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Gibberella fujikuroi (strain CBS 195.34 / IMI 58289 / NRRL A-6831)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "1279085",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "T1T504",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Trichoderma atroviride",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "63577",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "A0A0B5L7R4",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Botrytis cinerea (strain B05.10)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "332648",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "G4MXJ9",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Pyricularia oryzae (strain 70-15 / ATCC MYA-4617 / FGSC 8958)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "242507",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "G9P9X3",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Trichoderma atroviride (strain ATCC 20476 / IMI 206040)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "452589",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "W7LAD1",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Gibberella moniliformis (strain M3125 / FGSC 7600)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "334819",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              },
+              {
+                "accession": "M2SNN6",
+                "protein_name": "Secondary metabolism regulator LAE1",
+                "gene_names": [
+                  "LAE1"
+                ],
+                "organism": "Cochliobolus heterostrophus (strain C5 / ATCC 48332 / race O)",
+                "reviewed": true,
+                "score": 0.73,
+                "taxonomy_id": "701091",
+                "primary_gene_names": [
+                  "LAE1"
+                ],
+                "matched_query": "LAE1",
+                "alias_source": "alternate_abbreviation",
+                "matched_alias": "LAE1"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "prefreeze_db_resolution": {
+    "available": true
+  }
+}

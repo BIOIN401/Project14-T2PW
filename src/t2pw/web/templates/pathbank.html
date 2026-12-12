@@ -6,6 +6,7 @@
 <p><a href="/">&larr; New search</a></p>
 <h1>{{ hit.name }}</h1>
 <p class="lead">A curated pathway from PathBank{% if query %}, found for &ldquo;{{ query }}&rdquo;{% endif %}.</p>
+<p>This is an existing PathBank pathway, not a T2PW run, so no T2PW drawing or SBML file was made for it. To have T2PW build this pathway from the literature, with a drawing and an SBML file, use the &ldquo;Generate from literature instead&rdquo; button below.</p>
 <dl class="defs">
   <dt>Organism</dt><dd>{{ hit.organism or "not recorded" }}</dd>
   {% if hit.subject %}<dt>Category</dt><dd>{{ hit.subject }}</dd>{% endif %}

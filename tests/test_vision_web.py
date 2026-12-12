@@ -82,7 +82,7 @@ def test_result_page_carries_the_panel_loader_and_the_panel_lists_every_format(s
     for fmt, (label, _, _) in web_routes.FORMATS.items():
         assert "/job/%s/0/download/%s?scope=default" % (sid, fmt) in panel.text and "Download " + label in panel.text
     assert 'name="message"' in panel.text and 'action="/job/%s/0/rescope"' % sid in panel.text
-    assert site.calls == [], "the panel itself must not run a generation"
+    assert site.calls == [(site.out.resolve(), "default", "svg")], "F6: the panel makes the default view first, so the page's drawing is the SBML's drawing"
 
 
 def test_no_panel_without_a_stored_payload_or_release(site):
@@ -171,7 +171,7 @@ def test_refused_export_gives_a_message_and_no_file(site, monkeypatch):
     monkeypatch.setattr(serve, "run_generate", refuse)
     sid = site.job()
     v = site.client.get("/job/%s/0/view" % sid)
-    assert v.status_code == 200 and "refused this view" in v.text and "no reaction survives" in v.text
+    assert v.status_code == 200 and "No file was made for this view" in v.text and "no reaction survives" in v.text
     assert "/download/" not in v.text and "figure__img" not in v.text, "no file and no diagram offered"
     assert "[server path]" in v.text and "secret" not in v.text, "server paths are scrubbed"
     d = site.client.get("/job/%s/0/download/pwml" % sid)
@@ -356,6 +356,7 @@ def test_run_generate_failure_modes(tmp_path, monkeypatch):
 
 def test_concurrent_requests_run_one_child_at_a_time(tmp_path, monkeypatch):
     tracker, calls = {"now": 0, "max": 0}, []
+    monkeypatch.setattr(serve, "MAX_WAITERS", 10)  # F6 (S1): the bound on waiting requests is a separate test; this one is about the child
     monkeypatch.setattr(serve.subprocess, "run", _fake_child(calls, delay=0.05, tracker=tracker))
     errs = []
 
@@ -505,7 +506,7 @@ def test_a_run_that_failed_at_pwml_export_gets_the_panel_with_pwml_marked_refuse
     # the page itself: a PWML-only refusal is not shown as a failed run
     for bad in ("Failed", "Could not build", "did not pass", "No PWML was produced", 'role="alert"'):
         assert bad not in page.text, bad
-    assert "Drawing and files ready" in page.text
+    assert "drawing and SBML below" in page.text  # F6 (review S6): not "Drawing and files ready", the panel may still refuse the view
     # the attempt row says the same as the panel (VIS-37 phase 2: it used to say "Finished without PWML (... failed the quality checks)")
     assert "PWML: not available for this run (" in page.text and "Finished without PWML" not in page.text and "quality checks" not in page.text
     panel = site.client.get("/job/%s/0/vision" % sid)
@@ -529,7 +530,7 @@ def test_a_run_that_failed_earlier_than_the_pwml_export_gets_no_panel(site):
     "PWML export failed: stopped by validation-only pre-export Stage 3 revalidation: gate failed",
     "PWML export failed: quarantine decision controls changed since the run",
     "PWML export failed: quarantine boundary refused the view",
-    "PWML export failed: PWML required-field gate failed: x",
+    "PWML export failed: Pre-freeze canonicalization failed: x",
     "the review step that unlocks PWML export was not reached",
 ])
 def test_a_pwml_export_stage_failure_that_is_not_the_exporter_alone_gets_no_panel(site, message):
