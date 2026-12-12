@@ -71,8 +71,8 @@ for r in dm["processes"]["reactions"]:
         out.append(f"  DRAWING INPUT {r['name']!r}: " + json.dumps(al, ensure_ascii=False))
 st, svg, m, lay = diagram._draw(dm, "spine")
 for e in m.edges:
-    if e.kind == "cat" and e.badge:
-        out.append(f"  DRAWN cat edge {e.a.label!r} -> {e.b.label!r} badge={e.badge!r} tip={e.tip!r}")
+    if e.kind == "cat" and (e.badge or getattr(e, "alt", None) is not None):
+        out.append(f"  DRAWN cat edge {e.a.label!r} -> {e.b.label!r} badge={e.badge!r} alt={getattr(e, "alt", None)!r} tip={e.tip!r}")
 out.append(f"  svg 'alternative' badges: {svg.count('>alternative<')}; selfcheck: {diagram.selfcheck(dm, svg)}")
 p0 = copy.deepcopy(p)  # the same payload with every alternative mark taken off: is a selfcheck failure the mark's?
 for r in p0["processes"]["reactions"]:
