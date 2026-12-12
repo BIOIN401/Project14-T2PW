@@ -432,11 +432,16 @@ class _Exporter:
                 self.tr.append(None)
                 continue
             el = plan["elements"][0]
+            more = []  # S9: every further cargo of the row is one more SBML reaction (the drawing draws them all)
             for extra in plan["elements"][1:]:
-                self.omissions.append({"kind": "transport", "name": _str(t.name), "source": "sbml_export",
-                                       "reason": "a transport row carries one cargo here; the cargo %r of the same transport is not written" % extra["rec"]["name"]})
+                ce = self.by_rec.get(extra["rec"]["key"])
+                if ce is None:
+                    self.omissions.append({"kind": "transport", "name": _str(t.name), "source": "sbml_export",
+                                           "reason": "the cargo %r of the same transport is a flagged Unknown row, not written" % extra["rec"]["name"]})
+                else:
+                    more.append({"cargo": ce, "from": extra["from"], "to": extra["to"]})
             trs = [(x, self.by_rec.get(x["rec"]["key"])) for x in plan["transporters"]]
-            self.tr.append({"cargo": cargo, "from": el["from"], "to": el["to"], "transporters": [(x, e) for x, e in trs if e is not None], "notes": [
+            self.tr.append({"cargo": cargo, "from": el["from"], "to": el["to"], "more": more, "transporters": [(x, e) for x, e in trs if e is not None], "notes": [
                 "A transporter was named only as Unknown; it is not written." for ref in t.transporters or []
                 if self._unknown(ref) or self._sentinel_ref(ref.entity.value)]})
         self.ix: List[Optional[Dict[str, Any]]] = []
@@ -849,11 +854,17 @@ class _Exporter:
                    El("listOfProducts", kids=parts["listOfProducts"]) if parts["listOfProducts"] else None,
                    El("listOfModifiers", kids=mods) if mods else None])
 
-    def transport_el(self, i: int, t: Any) -> Optional[El]:
+    def transport_els(self, i: int, t: Any) -> List[El]:
+        """One reaction per cargo of the transport row (the first keeps the id ``t_<i>``)."""
         st = self.tr[i - 1]
         if st is None:  # no cargo, or a side the drawing withholds: listed in the omissions
-            return None
-        name, cargo, fr, to = _str(t.name), st["cargo"], st["from"], st["to"]
+            return []
+        cargos = [(st["cargo"], st["from"], st["to"])] + [(c["cargo"], c["from"], c["to"]) for c in st["more"]]
+        return [self.transport_el(i, t, k, *c) for k, c in enumerate(cargos)]
+
+    def transport_el(self, i: int, t: Any, k: int, cargo: Any, fr: Any, to: Any) -> El:
+        st = self.tr[i - 1]
+        name = _str(t.name)
         paras = []
         if _str(t.evidence):
             paras.append('Evidence: "%s"' % _str(t.evidence))
@@ -875,7 +886,8 @@ class _Exporter:
                 m.attrs["sboTerm"] = "SBO:0000013"
                 mods.append(m)
                 tmods.append((s, "transporter"))
-        tid, mid = "t_%d" % i, "m_t_%d" % i
+        tid = "t_%d" % i if k == 0 else "t_%d_%d" % (i, k + 1)
+        mid = "m_" + tid
         self.rxrec[tid] = {"reactants": [ref_src], "products": [ref_dst], "mods": tmods}
         self.cnt["reactions"] += 1  # a transport's direction is never stated (placeholder), so directionStated is not raised
         plain = _Plain()
@@ -920,7 +932,7 @@ class _Exporter:
     def build(self, layout: Optional[Dict[str, Any]] = None) -> El:
         m, pw = self.m, self.m.pathway
         reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1)]
-        transports = [x for x in (self.transport_el(i, t) for i, t in enumerate(m.transports or [], 1)) if x is not None]
+        transports = [x for i, t in enumerate(m.transports or [], 1) for x in self.transport_els(i, t)]
         for st in self.ix:  # OQ-50: an entity a regulation link ends on is drawn in its place, so it is a species there
             if st:
                 self.sp(st["a"], self._lk(st["pa"]))
