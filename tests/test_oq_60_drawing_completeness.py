@@ -122,7 +122,8 @@ def test_2_db_added_molecules_look_different_and_say_where_from():
 def test_3_reversible_step_has_its_own_arrow_and_backward_is_not_it():
     p = payload()
     p["processes"]["reactions"] += [
-        {"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state", "reversible": True},
+        {"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state", "reversible": True,
+         "reversible_evidence": "the step is reversible"},
         {"name": "gamma to delta", "inputs": ["gamma"], "outputs": ["delta"], "biological_state": "cyto state", "direction": "<"},
         {"name": "delta to alpha", "inputs": ["delta"], "outputs": ["alpha"], "biological_state": "cyto state", "reversible": False, "direction": "<>"}]
     dm, rep, svg, root = draw(p)

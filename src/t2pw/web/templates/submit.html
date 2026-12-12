@@ -2,38 +2,36 @@
 {% import "macros/components.html" as c %}
 {% block title %}Submit{% endblock %}
 
-{#- One pathway row. Fields for the other input modes are hidden by CSS (:has) and
-    simply ignored by the server, so the form also works where :has is unsupported. -#}
+{#- One pathway row. Every field is optional except the pathway name; fill in any mix. -#}
 {% macro row_fields(r) %}
   {{ c.text_field("name_" ~ r.n, "Pathway name", value=r.name, required=(r.n == 1),
-        hint="Required for every option. With PubMed IDs or PDFs it names the pathway the papers describe.",
+        hint="Required for every option. On its own, T2PW searches open-access papers for this pathway. With the text, PubMed IDs or files below, T2PW reads only what you give it and does not search for more; the name tells it which pathway to extract.",
         error=r.errors.get("name"), placeholder="e.g. glycolysis", attrs={"maxlength": 200}) }}
-  {{ c.text_field("organism_" ~ r.n, "Organism", value=r.organism, required=(r.n == 1),
-        hint="Start typing a species name and pick one from the suggestions.",
+  {{ c.text_field("organism_" ~ r.n, "Organism (optional)", value=r.organism,
+        hint="Leave empty if you do not know it or the papers cover several. To set it, start typing a species name and pick one from the suggestions.",
         error=r.errors.get("organism"), autocomplete="off",
         attrs={"maxlength": 200, "list": "organism-options", "hx-get": "/organisms", "hx-trigger": "input changed delay:250ms",
                "hx-target": "#organism-options", "hx-swap": "innerHTML"}) }}
-  <div class="only-pmids">
-    {{ c.textarea_field("pmids_" ~ r.n, "PubMed IDs", value=r.pmids, rows=3,
-          hint="Digits only, separated by commas, spaces or new lines. Only open-access full text can be read; if a paper has none, upload its PDF instead.",
-          error=r.errors.get("pmids")) }}
-  </div>
-  <div class="only-pdfs">
-    {{ c.file_field("pdfs_" ~ r.n, "PDF files", accept="application/pdf,.pdf", multiple=True,
-          hint="Up to " ~ max_pdf_mb ~ " MB and " ~ max_pdf_pages ~ " pages each. Re-select your files if the form is shown again.",
-          error=r.errors.get("pdfs")) }}
-  </div>
+  {{ c.textarea_field("text_" ~ r.n, "Pasted text (optional)", value=r.text, rows=6,
+        hint="A paper or its relevant sections, up to " ~ "{:,}".format(max_text_chars) ~ " characters. Longer text is refused, never cut.",
+        error=r.errors.get("text")) }}
+  {{ c.textarea_field("pmids_" ~ r.n, "PubMed IDs (optional)", value=r.pmids, rows=3,
+        hint="Digits only, separated by commas, spaces or new lines. Only open-access full text can be read; if a paper has none, upload its PDF instead.",
+        error=r.errors.get("pmids")) }}
+  {{ c.file_field("pdfs_" ~ r.n, "Paper files (optional)", accept="application/pdf,.pdf,text/plain,.txt,.md", multiple=True,
+        hint="PDF, or plain text (.txt or .md, UTF-8). Up to " ~ max_pdf_mb ~ " MB each; PDFs up to " ~ max_pdf_pages ~ " pages; all text files of a submission together up to " ~ "{:,}".format(max_text_file_chars) ~ " characters. Re-select your files if the form is shown again.",
+        error=r.errors.get("pdfs")) }}
 {% endmacro %}
 
 {% block content %}
 <h1>Build a pathway from the literature</h1>
-<p class="lead">Give a pathway name, PubMed IDs or PDF files. T2PW reads the papers and returns a
+<p class="lead">Give a pathway name, and if you have them, pasted text, PubMed IDs or paper files in any mix. T2PW reads the papers and returns a
 PathWhiz pathway file (PWML) for you to review. A run takes <strong>20 to 60 minutes</strong> for most pathways and is stopped after 90; you
 get a private link to come back to, and can leave an email address to be told when it is done.</p>
 
 {% call c.card("Search", heading_level=2, raised=True) %}
 <form method="post" action="/search" role="search">
-  {{ c.textarea_field("q", "What do you need?", rows=2, attrs={"maxlength": 200000},
+  {{ c.textarea_field("q", "What do you need?", rows=2, attrs={},
         hint="A pathway (\"TCA cycle\", \"glycolysis in yeast\"), a PubMed ID, PMCID or DOI, or a passage pasted from a paper. Known pathways are shown straight from PathBank.") }}
   <div class="btn-row">{{ c.button("Search", type="submit") }}</div>
 </form>
@@ -47,9 +45,6 @@ get a private link to come back to, and can leave an email address to be told wh
 {% endif %}
 
 <form class="submit" method="post" action="/submit" enctype="multipart/form-data">
-  {{ c.radio_group("mode", "What are you starting from?", modes, selected=mode,
-        hint="One choice for the whole submission.") }}
-
   <datalist id="organism-options"></datalist>
 
   <div class="rows">
@@ -69,13 +64,18 @@ get a private link to come back to, and can leave an email address to be told wh
   </div>
   <p class="muted">Up to {{ max_items }} pathways per submission. Rows left empty are ignored.</p>
 
+  {% if lost_files %}
+  <input type="hidden" name="lost_files" value="{{ lost_files }}">
+  {{ c.checkbox_field("no_files_ok", "Run without the files listed above", checked=no_files_ok,
+        hint="Tick this only if you mean to submit without " ~ lost_files ~ ". Otherwise choose the files again.") }}
+  {% endif %}
   {{ c.checkbox_field("consent", "OK to add this pathway to PathBank", checked=consent,
         hint="If ticked, a finished and release-ready result may be passed to PathBank curators for review. Nothing is added to PathBank automatically.") }}
   {{ c.text_field("email", "Email (optional)", type="email", value=email, error=email_error or None,
         hint="Used once, to tell you when the job has finished.", autocomplete="email") }}
 
   <div class="btn-row">{{ c.button("Submit", type="submit") }}</div>
-  <p class="muted">Limits: {{ rate_per_day }} submissions per day per visitor, up to {{ max_pdf_files }} PDFs
+  <p class="muted">Limits: {{ rate_per_day }} submissions per day per visitor, up to {{ max_pdf_files }} files
   ({{ max_total_mb }} MB in total) and {{ max_pmids }} PubMed IDs per submission.</p>
 </form>
 {% endblock %}
