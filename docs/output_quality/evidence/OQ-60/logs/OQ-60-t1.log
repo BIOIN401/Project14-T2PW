@@ -1,0 +1,73 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-60\trial\src\t2pw\__init__.py
+
+=================================== ERRORS ====================================
+_____________ ERROR collecting tests/test_oq_12_state_defaults.py _____________
+ImportError while importing test module 'C:\t\vis-runs\scratch\oq\OQ-60\trial\tests\test_oq_12_state_defaults.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+C:\Python313\Lib\importlib\__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_oq_12_state_defaults.py:6: in <module>
+    from t2pw.curation import audit_json_llm, gap_resolver
+src\t2pw\curation\audit_json_llm.py:14: in <module>
+    from t2pw.llm.client import PROVIDER, chat, configured_max_tokens
+E   ImportError: cannot import name 'PROVIDER' from 't2pw.llm.client' (unknown location)
+=========================== short test summary info ===========================
+ERROR tests/test_oq_12_state_defaults.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 10.07s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-t1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/trial/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/trial --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-t1.pin.json -q --basetemp=C:/t/bt/OQ-60-t1 tests/test_clean_model_sbml.py tests/test_gap_resolver_lineage.py tests/test_oq_00a_output_checks.py tests/test_oq_12_state_defaults.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_50_one_model.py tests/test_oq_60_drawing_completeness.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis20_review_view_ids.py tests/test_vis23_no_failed_fulltext_cache.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vis44_synonym_merge.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 541340 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 11.26 s
+exit reason             : nonzero
+exit code (real)        : 2
+returned code           : 2
+descendants observed    : 1  537824:python.exe
+descendants terminated  : 1  537824
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-t1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 8
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-t1
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-60/trial/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-60-t1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-60-t1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/trial/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/trial --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-t1.pin.json -q --basetemp=C:/t/bt/OQ-60-t1 tests/test_clean_model_sbml.py tests/test_gap_resolver_lineage.py tests/test_oq_00a_output_checks.py tests/test_oq_12_state_defaults.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_50_one_model.py tests/test_oq_60_drawing_completeness.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis20_review_view_ids.py tests/test_vis23_no_failed_fulltext_cache.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vis44_synonym_merge.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 531972 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 12.15 s
+exit reason             : nonzero
+exit code (real)        : 2
+returned code           : 2
+descendants observed    : 6  507148:python.exe, 531992:python.exe, 498252:git.exe, 541088:git.exe, 537824:python.exe, 541340:python.exe
+descendants terminated  : 6  498252, 507148, 531992, 537824, 541088, 541340
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-t1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-60-t1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=2

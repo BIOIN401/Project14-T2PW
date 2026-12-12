@@ -4,7 +4,7 @@ Moved from the v2 prototype; the batch CLI was dropped."""
 import re
 import xml.etree.ElementTree as ET
 
-from .render import REG_DEFAULT_MAX, icls
+from .render import ENT_KEYS, REG_DEFAULT_MAX, icls
 
 NS = "{http://www.w3.org/2000/svg}"
 DRAWABLE = ("compound", "protein", "protein_complex", "nucleic_acid")
@@ -93,7 +93,7 @@ def check_geometry(view, spine, label, issues):
             x0, y0, x1, y1 = b[0] + 3, b[1] + 3, b[2] - 3, b[3] - 3  # touching a rim is not a crossing
             for (ax, ay), (bx, by) in zip(p, p[1:]):
                 if min(ax, bx) < x1 and x0 < max(ax, bx) and min(ay, by) < y1 and y0 < max(ay, by):
-                    nm = next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node"
+                    nm = _name(g)
                     key = (e.get("data-p"), e.get("data-ek"), e.get("data-e"), nm)
                     if key not in seen:
                         seen.add(key)
@@ -123,8 +123,199 @@ def check_geometry(view, spine, label, issues):
             if best and "jn" in _cls(best[1]):
                 adj.append(best[1].get("data-p"))
         if adj and not own & set(adj):
-            nm = next((t.text for t in g if t.tag == NS + "title"), "") or "an enzyme"
+            nm = _name(g)
             issues.append(f"{label}: enzyme {nm[:40]!r} stands next to step {adj[0]}, which it does not catalyse")
+
+
+def _cs(c):
+    return f"{c:g}"
+
+
+def _name(g):
+    """The first line of the hover text: its name (the lines below it are marks and database names, OQ-60)."""
+    return (next((t.text for t in g if t.tag == NS + "title"), "") or g.get("data-p") or "a node").split("\n")[0]
+
+
+def check_overlaps(view, label, issues):
+    """OQ-60: no two node drawings (molecules, steps, transporters) overlap, in either view."""
+    boxes = [(g, _box(g)) for g in view.iter(NS + "g")
+             if (("jn" in _cls(g) and g.get("data-k")) or ("n" in _cls(g) and g.get("data-ent"))) and _box(g)]
+    hits = []
+    for i, (g, a) in enumerate(boxes):
+        for h, b in boxes[i + 1:]:
+            if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
+                hits.append(f"{_name(g).splitlines()[0][:30]!r} / {_name(h).splitlines()[0][:30]!r}")
+    if hits:
+        issues.append(f"{label}: {len(hits)} pair(s) of drawings overlap: " + "; ".join(hits[:4]))
+
+
+def check_marks(ir, view, label, issues, merged, tmerged, jn):
+    """OQ-60: what the drawing says about each part, read back from its data-* attributes against the IR's own fields. Every mark is
+    conditional on a field the IR carries, so an IR without them (a hand-made one, an old run) is checked for none of it, and a mark the
+    IR does not call for is a failure too."""
+    _, edges, nodes = scan(view)
+    E, N = {}, {}
+    for e in edges:
+        if e.get("data-p"):
+            E.setdefault((e.get("data-p"), e.get("data-ek"), e.get("data-e")), []).append(e)
+    for n in nodes:
+        for tok in (n.get("data-p") or "").split():
+            N.setdefault((n.get("data-ent"), tok), []).append(n)
+    pills = [g for g in view.iter(NS + "g") if "cpill" in _cls(g)]
+    ftxt = lambda n: next((t.text or "" for t in n if t.tag == NS + "text"), "")  # noqa: E731
+    for tag, rs in merged.items():
+        el = jn[tag][0]
+        d = rs[0].get("direction") or ">"
+        if (el.get("data-dir") or ">") != d:  # an absent attribute is a forward step
+            issues.append(f"{label}: {tag} is stated {d!r}, drawn {el.get('data-dir') or '>'!r}")
+        want, adds = {}, {}
+        for r in rs:
+            for side, kind in (("left", "sub"), ("right", "prod")):
+                for x in r[side]:
+                    k = (kind, _ref(x))
+                    want.setdefault(k, set())
+                    if x.get("coef"):
+                        want[k].add(_cs(x["coef"]))
+                    adds.setdefault(k, []).append(bool(x.get("added")))
+        for (kind, ref), cs in want.items():
+            es = E.get((tag, kind, ref), [])
+            for ed in es:
+                mk_s, mk_e = ed.get("marker-start"), ed.get("marker-end")
+                if kind == "sub" and bool(mk_s) != ("<" in d):
+                    issues.append(f"{label}: {tag} substrate line of {ref}: arrowhead at the substrate end is {'missing' if '<' in d else 'drawn'} for a step stated {d!r}")
+                if kind == "prod" and bool(mk_e) != (d != "<"):
+                    issues.append(f"{label}: {tag} product line of {ref}: arrowhead at the product end is {'missing' if d != '<' else 'drawn'} for a step stated {d!r}")
+                c = ed.get("data-coef")
+                if c is not None and c not in cs:
+                    issues.append(f"{label}: {tag} {kind} {ref}: draws coefficient {c}, the data states {sorted(cs) or 'none'}")
+                if c is not None and not (any(p.get("data-pc") == "coef" and p.get("data-p") == tag and p.get("data-e") == ref
+                                              and "".join(p.itertext()) == c + "×" for p in pills)
+                                          or any(ftxt(n).startswith(c + " ") for n in N.get((ref, tag), []))):
+                    issues.append(f"{label}: {tag} {kind} {ref}: coefficient {c} is not shown")
+                has = ed.get("data-add") is not None
+                if has != all(adds[(kind, ref)]):
+                    issues.append(f"{label}: {tag} {kind} {ref}: " + ("marked as added from a database, but a copy of the step states it" if has
+                                                                     else "added from a database but not marked"))
+                elif has and "dbadd" not in _cls(ed) and not any(n.get("data-add") is not None for n in N.get((ref, tag), [])):
+                    issues.append(f"{label}: {tag} {kind} {ref}: added from a database, the molecule wears no mark")
+            if cs and es and not any(ed.get("data-coef") in cs for ed in es):
+                issues.append(f"{label}: {tag} {kind} {ref}: coefficient {sorted(cs)} stated, none drawn")
+        prov, alt, act = {}, {}, set()
+        for r in rs:
+            for x in r.get("enzymes", []):
+                prov.setdefault(_ref(x), []).append(x.get("provenance") or "")
+                act.add(_ref(x))
+                if x.get("alternative_group") is not None:
+                    alt.setdefault(str(x["alternative_group"]), set()).add(_ref(x))
+        for ref, pv in prov.items():
+            expect = "" if "" in pv else pv[0]
+            for ed in E.get((tag, "cat", ref), []):
+                if (ed.get("data-prov") or "") != expect:
+                    issues.append(f"{label}: {tag} enzyme {ref}: provenance {expect or 'stated'!r} in the data, drawn {ed.get('data-prov') or 'stated'!r}")
+            if expect and not any(n.get("data-prov") == expect for n in N.get((ref, tag), [])):
+                issues.append(f"{label}: {tag} enzyme {ref}: provenance {expect!r} but the drawing wears no mark")
+        alts = set()
+        for g, refs in alt.items():
+            if len(refs) > 1:
+                alts |= refs
+        for ref in act:
+            for ed in E.get((tag, "cat", ref), []):
+                if (ed.get("data-alt") == "1") != (ref in alts):
+                    issues.append(f"{label}: {tag} enzyme {ref}: " + ("alternative enzymes not drawn as alternatives" if ref in alts else "drawn as an alternative, the data states none"))
+        if alts and sum(1 for p in pills if p.get("data-pc") == "alt" and p.get("data-p") == tag) < len(alts) - sum(1 for g, refs in alt.items() if len(refs) > 1):
+            issues.append(f"{label}: {tag}: alternative enzymes are not joined by 'or'")
+        mm = []
+        for r in rs:
+            for z in r.get("enzyme_mismatch") or []:
+                if z not in mm:
+                    mm.append(z)
+        for z in mm:
+            if "entity_key" in z and _ref(z) not in act and E.get((tag, "cat", _ref(z))):
+                issues.append(f"{label}: {tag}: enzyme {_ref(z)} (EC does not match the anchored reaction) is drawn as a catalyst")
+        if int(el.get("data-mism") or 0) != len(mm):
+            issues.append(f"{label}: {tag}: {len(mm)} enzyme(s) flagged as a mismatch, the drawing notes {el.get('data-mism') or 0}")
+        nc = all((r.get("completion") or {}).get("source") == "none" for r in rs)
+        if (el.get("data-nc") == "1") != nc:
+            issues.append(f"{label}: {tag}: " + ("completion found nothing, no 'not completed' mark" if nc else "marked 'not completed' but a database reaction completed it"))
+        pbs = [r.get("place_basis") or "" for r in rs]
+        pb = pbs[0] if len(set(pbs)) == 1 and pbs[0] in ("pathway", "not_stated") else ""
+        if (el.get("data-pb") or "") != pb:
+            issues.append(f"{label}: {tag}: place basis {pb or 'stated / shared'!r} in the data, drawn {el.get('data-pb') or 'unmarked'!r}")
+    for n in nodes:  # a molecule drawing that wears the whole-node "added" mark is touched by no stated transport
+        for tok in (n.get("data-p") or "").split():
+            if n.get("data-add") is not None and tok in tmerged and not jn[tok][0].get("data-prov"):
+                issues.append(f"{label}: {n.get('data-ent')} is marked as added from a database, but transport {tok} states it")
+    for tag, ts in tmerged.items():
+        el = jn[tag][0]
+        tb = []
+        for t in ts:
+            b = {x.get(k) for x in t.get("transport_elements", []) for k in ("left_place_basis", "right_place_basis")}
+            tb.append("not_stated" if "not_stated" in b else "pathway" if "pathway" in b else "")
+        tpb = tb[0] if len(set(tb)) == 1 else ""
+        if (el.get("data-pb") or "") != tpb:
+            issues.append(f"{label}: {tag} transport: place basis {tpb or 'stated / shared'!r} in the data, drawn {el.get('data-pb') or 'unmarked'!r}")
+        pv = [t.get("provenance") or "" for t in ts]
+        expect = "" if "" in pv else pv[0]
+        if (el.get("data-prov") or "") != expect:
+            issues.append(f"{label}: {tag} transport: provenance {expect or 'stated'!r} in the data, drawn {el.get('data-prov') or 'stated'!r}")
+        tp = {}
+        for t in ts:
+            for x in t.get("transporters", []):
+                tp.setdefault(_ref(x), []).append(x.get("provenance") or "")
+        for ref, p in tp.items():
+            expect = "" if "" in p else p[0]
+            for ed in E.get((tag, "cat", ref), []):
+                if (ed.get("data-prov") or "") != expect:
+                    issues.append(f"{label}: {tag} transporter {ref}: provenance {expect or 'stated'!r} in the data, drawn {ed.get('data-prov') or 'stated'!r}")
+    # a complex of one protein is drawn as a protein, never as a hexagon
+    single = {f'protein_complex:{e["key"]}' for e in ir["entities"].get(ENT_KEYS["protein_complex"], []) if e.get("single_protein")}
+    for n in nodes:
+        if n.get("data-ent") in single and ("complex" in _cls(n) or "protein" not in _cls(n)):
+            issues.append(f"{label}: {n.get('data-ent')} is one protein but is drawn as a complex")
+    # legend: a line for each thing the drawing uses, and no line for one it does not
+    leg = " ".join(t for g in view.iter(NS + "g") if "legend" in _cls(g) for t in g.itertext())
+    legs = next((g for g in view.iter(NS + "g") if "legend" in _cls(g)), None)
+    has_cx = any("complex" in _cls(n) for n in nodes)
+    leg_cx = legs is not None and any("complex" in _cls(g) for g in legs.iter(NS + "g"))
+    if has_cx != leg_cx:
+        issues.append(f"{label}: the legend " + ("lacks" if has_cx else "has") + " a line for complexes, which the drawing " + ("has" if has_cx else "has none of"))
+    jns = [g for g in view.iter(NS + "g") if "jn" in _cls(g) and g.get("data-k")]
+    anyatt = lambda a: any(g.get(a) is not None for g in view.iter() if "legend" not in _cls(g))  # noqa: E731  (the legend symbols carry no data-*)
+    for text, used in (("added from Rhea", anyatt("data-add")),
+                       ("actor the paper does not state", any(n.get("data-prov") for n in nodes)),
+                       ("inferred: no transport stated", any("transport" in _cls(g) and g.get("data-prov") for g in jns)),
+                       ("not completed", any(g.get("data-nc") for g in jns)),
+                       ("reversible step", any(g.get("data-dir") == "<>" for g in jns)),
+                       ("backward step", any(g.get("data-dir") == "<" for g in jns)),
+                       ("number of molecules", any(p.get("data-pc") == "coef" for p in pills)),
+                       ("alternative enzymes", any(p.get("data-pc") == "alt" for p in pills)),
+                       ("the paper does not say where", any(g.get("data-pb") for g in jns))):
+        if (text in leg) != used:
+            issues.append(f"{label}: the legend " + ("has no line for" if used else "has a line for") + f" {text!r}, which the drawing " + ("uses" if used else "does not use"))
+    # a box whose every state has a default place says so in its caption
+    boxes = {}
+    for s in ir.get("biological_states", []):
+        boxes.setdefault((s.get("subcellular_location_key"), s.get("cell_type_key")), []).append(bool(s.get("place_is_default")))
+    vtxt = " ".join(view.itertext())
+    text = "place not stated in the paper (default)"
+    want_ = any(all(b) for b in boxes.values())
+    if want_ and text not in vtxt:
+        issues.append(f"{label}: a box whose place is a default does not say so in its caption")
+    if not want_ and text in vtxt:
+        issues.append(f"{label}: a caption says {text!r} but no box has that basis")
+    # what the paper names and gives no step: one note under the legend, never nodes
+    ents = {e["key"]: e for lst in ir["entities"].values() for e in lst}
+    drawn = {re.sub(r"\W+", "", (ents.get(n.get("data-ent", ":").split(":", 1)[1]) or {}).get("name", "").casefold()) for n in nodes}
+    mg = next((g for g in view.iter(NS + "g") if "mnp" in _cls(g)), None)
+    title = next((t.text or "" for t in mg if t.tag == NS + "title"), "") if mg is not None else ""
+    named = [x for x in ir.get("mentioned_not_placed") or [] if x.get("name") and re.sub(r"\W+", "", x["name"].casefold()) not in drawn]
+    for x in named:
+        if x["name"] not in title:
+            issues.append(f"{label}: {x['name']!r} is named by the paper and given no step, but the note under the legend does not say so")
+    if mg is not None and not named:
+        issues.append(f"{label}: a note under the legend lists names the paper gives no step, but the data has none")
+    if any((x.get("role") or "") == "transporter" for x in named) and "implicated transporters" not in title:
+        issues.append(f"{label}: a transporter the paper implicates is not named as one")
 
 
 def check_view(ir, root, view, label, hidden_keys, issues):
@@ -217,6 +408,7 @@ def check_view(ir, root, view, label, hidden_keys, issues):
     for tag, ts in tmerged.items():
         if len(ts) > 1 and not re.search(rf"×{len(ts)} in data", " ".join(t for g in view.iter(NS + "g") if g.get("data-p") == tag for t in g.itertext())):
             issues.append(f"{label}: {tag} stands for {len(ts)} identical transports but has no x{len(ts)} badge")
+    check_marks(ir, view, label, issues, merged, tmerged, jn)
     # interactions
     for it in P.get("interactions", []):
         k = it["key"]
@@ -271,6 +463,7 @@ def check_svg(ir, svg):
     if full is None:
         check_view(ir, root, core, "plain", set(), issues)
         check_geometry(core, sp, "plain", issues)
+        check_overlaps(core, "plain", issues)
     else:
         # D-OQ3: view-core is the view shown first. Up to REG_DEFAULT_MAX regulation links it draws them (data-reg-default "shown") and
         # view-full is the view that hides them; above that it is the other way round. ``hidden`` lists the links the hiding view omits.
@@ -283,6 +476,8 @@ def check_svg(ir, svg):
         check_view(ir, root, hiding, "full" if shown_first else "core", set(hidden), issues)
         check_geometry(full, sp, "full", issues)
         check_geometry(core, sp, "core", issues)
+        check_overlaps(full, "full", issues)  # OQ-60: both views, not only the one shown first
+        check_overlaps(core, "core", issues)
         keys = {i["key"] for i in P.get("interactions", [])} | {g["key"] for r in P.get("reactions", []) for g in r.get("regulators", [])}
         for k in hidden:
             if k not in keys:

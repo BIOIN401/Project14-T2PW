@@ -331,10 +331,19 @@ def _drawing(kept_payload: Dict[str, Any], fmt: str, opts: Dict[str, Any]) -> st
     from t2pw.vision import diagram
     dm, rep = _dm(kept_payload, opts)
     text = diagram.render_svg(dm) if fmt == "svg" else diagram.render_html(dm)
-    meta = {"drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
+    # OQ-60: every drawing is checked against the model it was drawn from, and the answer travels with it (the page's svg for html)
+    svg = re.search(r"<svg .*</svg>", text, re.S)
+    try:
+        sc = diagram.selfcheck(dm, svg.group(0) if svg else text)
+    except Exception as exc:  # a checker that cannot read the drawing must not cost the user the drawing: the metadata says so instead of "ok"
+        sc = {"ok": None, "failures": ["selfcheck could not run: %s: %s" % (type(exc).__name__, exc)]}
+    meta = {"selfcheck": {"ok": sc["ok"], "failures": sc["failures"]}, "drawing_source": "payload", "unresolved_names": rep["unresolved_names"], "location_merges": rep["location_merges"], "merged_by_id": rep["merged_by_id"], "merged_by_synonym": rep["merged_by_synonym"],
             "actors_not_proteins": rep["actors_not_proteins"], "modifiers_not_drawn": rep["modifiers_not_drawn"], "merged_named_rows": [{k: f[k] for k in ("name", "entity_type", "kept", "folded", "different_ids", "note")}
                                   for f in rep["merged_named_rows"]]}
-    tag = '<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
+    for k in ("stoichiometry_not_drawn", "enzymes_not_drawn"):  # OQ-60: what the model held and the drawing could not show, said when there is any
+        if rep.get(k):
+            meta[k] = rep[k]
+    tag ='<metadata id="t2pw-drawing">%s</metadata>' % html.escape(json.dumps(meta, ensure_ascii=False, sort_keys=True), quote=False)
     return re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + tag, text, count=1)
 
 

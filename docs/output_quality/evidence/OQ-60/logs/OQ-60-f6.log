@@ -1,0 +1,93 @@
+T2PW: C:\t\oq\OQ-60\src\t2pw\__init__.py
+........F............................................................... [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 92%]
+...............................................s.......                  [100%]
+================================== FAILURES ===================================
+_ test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database _
+
+    def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database():
+        # citrulline-like case: ``delta`` is a Rhea-added product of R1 and also stated by the paper as a transport cargo. The node must not
+        # carry the whole-node "added" label; only R1's own product line does.
+        p = payload()
+        _added_delta(p)
+        p["processes"]["transports"] = [{"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+        dm, rep, svg, root = draw(p)
+        delta = [g for g in groups(root, "n") if g.get("data-ent") and "delta" in "".join(g.itertext())]
+        assert delta and not any(g.get("data-add") for g in delta)
+        assert any(e.get("data-add") for e in edges(root, "R1", "prod")) or any(e.get("data-add") for e in edges(root, "R1"))
+        ok(dm, svg)
+        # the same molecule with no other statement does get the label (the rule is "every line that ends here is an addition")
+        p2 = payload()
+        _added_delta(p2)
+        dm2, rep2, svg2, root2 = draw(p2)
+        assert any(g.get("data-add") for g in groups(root2, "n") if g.get("data-ent") and "delta" in "".join(g.itertext()))
+        # a drawing that marks the node while a stated transport ends there is a selfcheck failure
+        bad = re.sub(r'(<g class="n[^"]*"[^>]*data-ent="[^"]*"[^>]*)>', lambda m: m.group(1) + ' data-add="1">' if "delta" in svg[m.end():m.end() + 400] else m.group(0), svg, count=1)
+>       assert bad != svg and any("states it" in f for f in diagram.selfcheck(dm, bad)["failures"])
+E       assert ('<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 529 482" width="529" height="482" role="img" aria-lab...ext-anchor="middle">+</text></g><text x="54" y="468">added from Rhea, not stated in the paper</text></g>\n</g>\n</svg>' != '<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 529 482" width="529" height="482" role="img" aria-lab...ext-anchor="middle">+</text></g><text x="54" y="468">added from Rhea, not stated in the paper</text></g>\n</g>\n</svg>')
+
+tests\test_oq_60_drawing_completeness.py:286: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_60_drawing_completeness.py::test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database
+1 failed, 701 passed, 1 skipped in 72.74s (0:01:12)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-f6-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-60/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-60 --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-f6.pin.json -q --basetemp=C:/t/bt/OQ-60-f6 tests/test_oq_60_drawing_completeness.py tests/test_oq_00a_output_checks.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_vis44_synonym_merge.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis30_sbml_export.py tests/test_sbml_layout.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 509892 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 74.77 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 5  509240:python.exe, 510068:python.exe, 510108:python.exe, 509368:python.exe, 509576:python.exe
+descendants terminated  : 5  509240, 509368, 509576, 510068, 510108
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-f6-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-f6
+command                 : env PYTHONPATH=C:/t/oq/OQ-60/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-60-f6-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-60-f6-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-60/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-60 --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-f6.pin.json -q --basetemp=C:/t/bt/OQ-60-f6 tests/test_oq_60_drawing_completeness.py tests/test_oq_00a_output_checks.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_vis44_synonym_merge.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis30_sbml_export.py tests/test_sbml_layout.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 508940 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 75.77 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 10  483712:python.exe, 510496:python.exe, 416820:git.exe, 502408:git.exe, 509240:python.exe, 509892:python.exe, 510068:python.exe, 510108:python.exe, 509368:python.exe, 509576:python.exe
+descendants terminated  : 10  416820, 483712, 502408, 509240, 509368, 509576, 509892, 510068, 510108, 510496
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-f6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-60-f6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
