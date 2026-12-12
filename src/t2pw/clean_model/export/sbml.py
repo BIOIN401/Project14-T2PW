@@ -989,7 +989,7 @@ class _Exporter:
         # extra, so it was never read here: a step drawn "<>" (inferred `reversible`, or `direction: both`) said reversible="false" in the SBML.
         from t2pw.vision.drawing_model import drawn_direction
         dir_raw = _val(rx.direction) if not rx.direction.absent else rx.extras.get("direction")
-        dd = drawn_direction(dir_raw, None if rx.reversible.absent else rx.reversible.value, _str(rx.reversible_evidence))
+        dd = drawn_direction(dir_raw, None if rx.reversible.absent else rx.reversible.value, self._stated(rx.reversible))  # paper-labelled = it has its quote
         if rev != (dd == "<>"):
             rev, rev_stated = dd == "<>", False
         rec["dir"] = dd  # the layout's Render section reads it: the heads of the step's lines follow it
