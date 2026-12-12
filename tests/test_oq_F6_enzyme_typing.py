@@ -14,7 +14,12 @@ from t2pw.vision.payload import build_big_payload
 from t2pw.vision.view import DEFAULT, FULL, PAPER_ONLY
 
 D = Path(__file__).parent / "data" / "vision" / "generate"
-TYPING = ["pmc12983300_enzyme_typing_final_mapped.json", "pmc13438895_enzyme_typing_final_mapped.json"]
+# the export controls the two runs were taken under (their quarantine_report.json, which is not committed)
+TYPING = [("pmc12983300_enzyme_typing_final_mapped.json", {"strict_db": True, "export_mode": "pathwhiz", "pathway_context": {"key_compounds": [
+              "cdpc3pt", "cdpnpt", "cwl", "cwp", "cyclodipeptides", "ftmpt1", "verrucofortine", "vftpt"]}}),
+          ("pmc13438895_enzyme_typing_big.json", {"strict_db": True, "export_mode": "pathwhiz", "pathway_context": {"key_compounds": [
+              "510methylenetetrahydrofolate", "5methyltetrahydrofolate 5methyl thf", "homocysteine", "mete", "metf", "meth", "methionine",
+              "sadenosylmethionine", "vitamin b12"]}})]
 
 
 @pytest.fixture(autouse=True)
@@ -23,19 +28,22 @@ def _offline(monkeypatch):
 
 
 def _big(name):
-    return build_big_payload(json.loads((D / name).read_text(encoding="utf-8")))
+    d = json.loads((D / name).read_text(encoding="utf-8"))
+    return d if name.endswith("_big.json") else build_big_payload(d)  # _big.json: the run's whole payload as big_from_run built it (lineage included)
 
 
-@pytest.mark.parametrize("name", TYPING)
+@pytest.mark.parametrize("name,opts", TYPING)
 @pytest.mark.parametrize("scope", [DEFAULT, PAPER_ONLY, FULL])
 @pytest.mark.parametrize("fmt", ["svg", "sbml"])
-def test_a_typing_mismatch_still_draws_and_gives_sbml(name, scope, fmt):
-    assert G.generate(_big(name), scope, fmt, offline=True)
+def test_a_typing_mismatch_still_draws_and_gives_sbml(name, opts, scope, fmt):
+    assert G.generate(_big(name), scope, fmt, export=opts, offline=True)
 
 
 def test_a_dangling_enzyme_is_still_refused():
     p = {"entities": {"proteins": [{"name": "A"}], "protein_complexes": []},
-         "processes": {"reactions": [{"name": "r", "enzymes": [{"entity": "Ghost", "entity_type": "protein"}]}]}}
+         "processes": {"reactions": [{"name": "r", "inputs": ["x"], "outputs": ["y"],
+                                 "enzymes": [{"entity": "Ghost", "entity_type": "protein"}]}]}}
+    p["entities"]["compounds"] = [{"name": "x"}, {"name": "y"}]
     with pytest.raises(G.GenerateError, match="enzyme_reference_not_found"):
         G._refuse_content(p, support=False)
     p["entities"]["proteins"].append({"name": "Ghost"})

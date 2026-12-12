@@ -47,7 +47,7 @@ def test_both_routes_refuse_an_unsupported_view(name, route):
     try:
         p = getattr(G, route)(v, {})
     except G.GenerateError as e:
-        assert "No step of this pathway has support" in str(e) or "quarantine boundary refused" in str(e)
+        assert "No step of this pathway has support" in str(e) or "steps this file would keep have no support" in str(e) or "quarantine boundary refused" in str(e)
     else:
         pytest.fail("%s returned a payload whose steps have no support (%d steps)" % (route, len(p["processes"]["reactions"])))
 
