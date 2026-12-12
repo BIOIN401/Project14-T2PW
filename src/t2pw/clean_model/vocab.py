@@ -63,17 +63,30 @@ def normalise(raw: Any) -> str:
     return re.sub(r"[\s_\-]+", " ", str(raw or "")).casefold().strip(" \"'`.")
 
 
+_PASSIVE_OR_NEGATED = re.compile(
+    r"\bby\b|\b(not|no|never|cannot|without)\b|n't\b|^(prevents?|blocks?|relieves?|reverses?|counteracts?|abolish\w*) \S")
+
+
 def _drawn_sign(raw: Any) -> Tuple[str, str] | None:
-    """``(kind, sign)`` when the diagram draws the word as an inhibition / activation (``render.icls``), else ``None``."""
+    """``(kind, sign)`` when the diagram draws the word as an inhibition / activation (``render.icls``), else ``None``.
+
+    Only for active, unnegated words. ``icls`` is a substring match, so a passive ("inhibited by", "activated_by": the ends
+    are the other way round) or a negated / reversing wording ("does not inhibit", "prevents activation of") would be signed
+    the wrong way; those return ``None`` and fall through to the old table (unsigned unless the word itself is listed). The
+    drawing still signs them (finding for the drawing owner, RESULT section 7); the SBML is the safe side.
+    """
     from t2pw.vision.diagram.render import icls  # lazy: render pulls in PIL; sbo.py does the same
 
+    k = normalise(raw)
+    if _PASSIVE_OR_NEGATED.search(k):
+        return None
     return {"inh": ("inhibition", "negative"), "act": ("activation", "positive")}.get(icls(str(raw or "")))
 
 
 def classify(raw: Any) -> Tuple[str, str]:
     """``(kind, sign)`` for a relationship word; unmapped words are ``("other_unsigned", "unsigned")``."""
     drawn = _drawn_sign(raw)
-    if drawn:  # OQ-71b: the drawing's word list is the one list; the SBML never reads a different sign than it draws
+    if drawn:  # OQ-71b: active words the drawing signs are signed here too (passive / negated ones are not: see _drawn_sign)
         return drawn
     typed = pwml_interaction_type(raw)  # Activation / Inhibition only when the sign is in the word
     if typed == "Activation":

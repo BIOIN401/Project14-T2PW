@@ -41,3 +41,38 @@ def test_plain_role_words_are_signed(word, kind, sign):
 @pytest.mark.parametrize("word", ["regulates", "modulates", "affects", "binds", "competes with", "catalyzes", "requires"])
 def test_no_sign_is_read_into_unsigned_words(word):
     assert classify(word)[1] == "unsigned"
+
+
+# ---- review-2: passive and negated wordings stay unsigned in the SBML (the drawing still signs them: a finding for its owner) ----
+PASSIVE_OR_NEGATED = ["inhibited_by", "inhibited by", "activated by", "activated_by", "induced by", "repressed by", "stimulated by",
+                      "regulated by", "does not inhibit", "does not activate", "relieves inhibition of", "prevents activation of",
+                      "blocks activation of", "not an inhibitor of"]
+
+
+@pytest.mark.parametrize("word", PASSIVE_OR_NEGATED)
+def test_passive_and_negated_words_are_unsigned_in_the_sbml(word):
+    assert classify(word) == ("other_unsigned", "unsigned"), word
+
+
+def test_the_drawing_still_signs_the_passive_words_so_the_two_differ_on_purpose():
+    assert icls("inhibited_by") == "inh" and icls("activated by") == "act"  # delete this when the drawing reads passives with ends swapped
+
+
+@pytest.mark.parametrize("a,b", [("Enz1", "Inh1"), ("Inh1", "Enz1")])
+def test_a_passive_link_writes_no_regulator_modifier(a, b):
+    from t2pw.clean_model import build_from_payload
+    from t2pw.clean_model.export import sbml as X
+    import xml.etree.ElementTree as ET
+    sb, tw = "{%s}" % X.SBML_NS, "{%s}" % X.T2PW_NS
+    enz = lambda n: {"entity": n, "entity_type": "protein", "role": "catalyst", "provenance": "extracted", "evidence": "e"}  # noqa: E731
+    p = {"biological_states": [{"name": "cyto", "species": "Escherichia coli", "subcellular_location": "cytoplasm"}],
+         "entities": {"species": [{"name": "Escherichia coli", "taxonomy_id": "562"}], "subcellular_locations": [{"name": "cytoplasm"}],
+                      "compounds": [{"name": n} for n in ("A", "B")], "proteins": [{"name": n, "provenance": "extracted"} for n in ("Enz1", "Inh1")],
+                      "protein_complexes": [], "nucleic_acids": []},
+         "processes": {"reactions": [{"name": "r1", "inputs": ["A"], "outputs": ["B"], "biological_state": "cyto", "evidence": "q",
+                                      "enzymes": [enz("Enz1"), enz("Inh1")]}], "transports": [],
+                       "interactions": [{"entity_1": a, "entity_2": b, "relationship": "inhibited_by", "evidence": "x inhibited_by y", "provenance": "extracted"}]}}
+    root = ET.fromstring(X.sbml_text(build_from_payload(p, {})).encode("utf-8"))
+    assert not [m for m in root.iter(sb + "modifierSpeciesReference") if m.get("sboTerm") in ("SBO:0000020", "SBO:0000459")]
+    ix = next(root.iter(tw + "interaction"))
+    assert (ix.get("kind"), ix.get("sign")) == ("other_unsigned", "unsigned")
