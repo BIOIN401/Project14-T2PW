@@ -605,7 +605,8 @@ def test_idempotent_and_the_list_is_idempotent_with_the_stage_registered(monkeyp
 
 
 def test_it_is_registered_after_the_anchoring():
-    assert [n for n, _ in ST.STAGES][-2:] == ["reaction_anchoring", "reaction_consolidation"]
+    names = [n for n, _ in ST.STAGES if not n.startswith("source_router_")]  # F3: the router's stages sit in the same list (ids before anchoring, fill and report after)
+    assert names[-2:] == ["reaction_anchoring", "reaction_consolidation"]
     p = chain()
     rep = ST.apply_output_stages(p, ctx())
     assert rep["reaction_consolidation"]["removed"][0]["reason"] == "consolidated_lumped_step" and names(p) == ["A to B", "B to C"]

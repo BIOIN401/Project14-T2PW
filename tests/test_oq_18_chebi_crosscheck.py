@@ -372,7 +372,8 @@ def test_replay_of_a_resolved_payload_gives_the_live_verdicts():
 def test_registered_before_reaction_anchoring_and_idempotent_in_the_real_list(monkeypatch):
     monkeypatch.undo()  # the module's own list, not the test's
     # OQ-41 adds reaction_consolidation after anchoring; the ChEBI check stays first
-    assert [n for n, _ in fps.STAGES] == ["chebi_crosscheck", "reaction_anchoring", "reaction_consolidation"]
+    # F3: the source router's three stages are registered in the same list (relative to these, by name); the pin is on the other stages' own order
+    assert [n for n, _ in fps.STAGES if not n.startswith("source_router_")] == ["chebi_crosscheck", "reaction_anchoring", "reaction_consolidation"]
 
 
 def seam_payload(*rows):
