@@ -216,15 +216,12 @@ def test_a_merged_step_the_paper_states_reversible_carries_the_verbatim_quote_as
     assert build_from_payload(p, {}).reactions[0].to_raw()["reversible_evidence"] == quote  # survives into the clean model (extras, or KEYS after OQ-70)
 
 
-def test_reversible_evidence_from_the_paper_text_is_the_sentence_and_a_bare_direction_field_has_none():
+def test_reversible_evidence_from_the_paper_text_is_the_sentence():
     p = both("E makes A from B")
     R.consolidate_reactions(p, ctx(paper_text="The reaction is reversible. MolA and MolB interconvert freely. E converts MolA to MolB, and the reverse, in the cell."))
     (r,) = p["processes"]["reactions"]
     assert r["reversible_evidence"] == "MolA and MolB interconvert freely." and r["reversible_basis"].startswith("paper sentence")
-    q = both("E makes A from B", direction="<>")
-    R.consolidate_reactions(q, ctx())
-    (r,) = q["processes"]["reactions"]
-    assert r["reversible"] is True and "reversible_evidence" not in r  # no quote states it anywhere: nothing is made up, OQ-70 labels it inferred
+    # a bare direction field with no quote anywhere: see the next test (both stated directions stay)
 
 
 def test_item8_the_quote_a_copy_has_is_carried_whichever_copy_has_the_flag_and_whichever_has_the_quote():
@@ -323,3 +320,14 @@ def test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_pap
     (r,) = p["processes"]["reactions"]
     assert r["reversible"] is True and r["reversible_evidence"] == "The conversion of MolA to MolB is reversible."
     assert r["reversible_basis"].startswith("paper sentence")
+
+
+def test_a_bare_reversible_flag_with_no_quote_anywhere_keeps_both_stated_directions_flagged():
+    """Review 4: A->B and B->A, one copy has only ``reversible: true``/"<>". No quote or paper sentence states it, so no direction is lost: two rows, flagged."""
+    for kw in ({"direction": "<>"}, {"reversible": True}):
+        p = both("E makes A from B", kw_a=kw)
+        R.consolidate_reactions(p, ctx())
+        rs = p["processes"]["reactions"]
+        assert len(rs) == 2 and not any("reversible_evidence" in r for r in rs)
+        assert all(any(f.get("flag") == "stated_in_both_directions" for f in r["flags"]) for r in rs)
+        assert not any(m.get("item") == 8 for m in p.get(R.CONSOLIDATION_FIELD, {}).get("merged", []))

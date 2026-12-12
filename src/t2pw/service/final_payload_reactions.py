@@ -1753,9 +1753,9 @@ class _Consol:
 
     def resolve_pair(self, a: _V, b: _V) -> None:
         found = self.states_reversible(a, b)
-        if found:
-            proof, quote = found
-            quote = quote or self.reversible_quote([a, b])  # a direction field alone has no quote of its own: a copy's evidence field or quote may
+        proof, quote = found if found else (None, None)
+        quote = quote or (self.reversible_quote([a, b]) if found else None)  # a direction field alone has no quote of its own: a copy's evidence field or quote may
+        if found and quote:  # a bare flag with no quote anywhere is no statement of the paper: both stated directions stay (item 8), flagged below
             kept = self.merge_group([a, b], {a.i: "opposite", b.i: "opposite"}, 8, opposite=True)
             kept.rx["direction"], kept.rx["reversible"] = "<>", True
             kept.rx["reversible_basis"] = proof  # kept for the report readers; ``reversible_evidence`` is what OQ-70 reads (the verbatim quote)
