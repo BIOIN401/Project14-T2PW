@@ -237,24 +237,53 @@ def _single_proteins(p: Dict[str, Any]) -> None:
             c["components"] = [x for x in c["components"] if not _is_sentinel(x if isinstance(x, dict) else {"name": x})]
 
 
-def _mark_no_database_id(p: Dict[str, Any]) -> None:
-    """In place: ``no_database_id`` on every protein with no UniProt / DrugBank identifier and every nucleic acid that carries no
-    identifier field, so the drawing and the SBML can say so and the SBML writes no identity annotation for it. OQ-F5: also every
-    compound with no well-formed ChEBI id (``chebi_id`` or ``mapped_ids.chebi``, read the way the SBML reads it). One field, one
-    place: the drawing (a mark and a legend line) and the SBML (``t2pw:noDatabaseId``) both read it. Output-only, like the rest of
-    ``_kept``: the PWML export never sees it."""
+def _has_id(kind: str, r: Dict[str, Any]) -> bool:
+    """The one definition of "has a ChEBI id" (molecule) / "has a UniProt id" (protein): the row's own ``chebi_id`` / ``uniprot`` field,
+    well formed by the SBML's own normaliser, and for a molecule not refused by the PWML writer's compound guard (VIS-17). That is
+    what the SBML writes as ``bqbiol:is`` / ``isRelatedTo`` identity. A DrugBank id, "n/a", a bare ``mapped_ids`` entry is no id."""
     from t2pw.clean_model.export.sbml import IDTYPES
-    from t2pw.pipeline.entity_identity import has_protein_external_identity
+    v = r.get("chebi_id" if kind == "compound" else "uniprot")
+    if v in (None, "", 0, "0"):
+        return False
+    norm = IDTYPES["chebi" if kind == "compound" else "uniprot"][1](str(v))
+    if not norm or norm == "CHEBI:0":
+        return False
+    if kind == "compound":
+        from t2pw.pwml.compound_id_guards import compound_id_guard
+        return not compound_id_guard(r).drops("chebi", v)
+    return True
+
+
+def _mark_no_database_id(p: Dict[str, Any]) -> None:
+    """In place: ``no_database_id`` on every protein with no UniProt id, every compound with no ChEBI id (``_has_id``) and every
+    nucleic acid that carries no identifier field, so the drawing (a mark) and the SBML (``t2pw:noDatabaseId``) can say so. One field,
+    decided here once: rows written twice (the same name, or one row listing the other's name as a synonym: the drawing draws them as
+    one node) are one molecule, flagged only when NO row of the group has the id. Output-only, like the rest of ``_kept``: the PWML
+    export never sees it."""
+    from t2pw.vision.payload import norm
     ents = p.get("entities") or {}
-    for r in ents.get("compounds") or []:
-        if isinstance(r, dict):
-            mi = r.get("mapped_ids") if isinstance(r.get("mapped_ids"), dict) else {}
-            ok = (IDTYPES["chebi"][1](str(v)) for v in (r.get("chebi_id"), mi.get("chebi")) if v not in (None, "", 0, "0"))
-            if not any(c and c != "CHEBI:0" for c in ok):
+    for bucket, kind in (("compounds", "compound"), ("proteins", "protein")):
+        rows = [r for r in ents.get(bucket) or [] if isinstance(r, dict)]
+        grp = list(range(len(rows)))
+
+        def find(i: int) -> int:
+            while grp[i] != i:
+                grp[i] = grp[grp[i]]
+                i = grp[i]
+            return i
+        names: Dict[str, int] = {}
+        for i, r in enumerate(rows):
+            names.setdefault(norm(r.get("name")), i)
+            grp[find(i)] = find(names[norm(r.get("name"))])
+        for i, r in enumerate(rows):
+            for syn in r.get("synonyms") or []:
+                j = names.get(norm(syn)) if isinstance(syn, str) else None
+                if j is not None:
+                    grp[find(i)] = find(j)
+        has = {find(i) for i, r in enumerate(rows) if _has_id(kind, r)}
+        for i, r in enumerate(rows):
+            if find(i) not in has:
                 r["no_database_id"] = True
-    for r in ents.get("proteins") or []:
-        if isinstance(r, dict) and not has_protein_external_identity(r):
-            r["no_database_id"] = True
     for r in ents.get("nucleic_acids") or []:
         if isinstance(r, dict) and not any(v for k, v in r.items() if k == "mapped_ids" or (k.endswith("_id") and "species" not in k and "taxonomy" not in k)):
             r["no_database_id"] = True

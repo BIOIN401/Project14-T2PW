@@ -278,7 +278,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn):
         if n.get("data-ent") and (n.get("data-ent") in noid) != (n.get("data-noid") == "1"):
             issues.append(f"{label}: {n.get('data-ent')} " + ("has no database id in the data but wears no mark" if n.get("data-ent") in noid else "is marked 'no database id' but the data gives it one"))
     # legend: a line for each thing the drawing uses, and no line for one it does not
-    leg =" ".join(t for g in view.iter(NS + "g") if "legend" in _cls(g) for t in g.itertext())
+    leg = " ".join(t for g in view.iter(NS + "g") if "legend" in _cls(g) for t in g.itertext())
     legs = next((g for g in view.iter(NS + "g") if "legend" in _cls(g)), None)
     has_cx = any("complex" in _cls(n) for n in nodes)
     leg_cx = legs is not None and any("complex" in _cls(g) for g in legs.iter(NS + "g"))

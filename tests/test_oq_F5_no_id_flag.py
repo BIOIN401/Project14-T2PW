@@ -26,8 +26,8 @@ def _payload(compounds=None, proteins=None) -> dict:
         "entities": {
             "species": [{"name": "Homo sapiens", "taxonomy_id": "9606"}],
             "subcellular_locations": [{"name": "cytosol"}],
-            "compounds": compounds or [{"name": "A", "chebi_id": "CHEBI:15377"}, {"name": "B", "mapped_ids": {"chebi": "16526"}}, {"name": "C"}],
-            "proteins": proteins or [{"name": "BioF", "species": "Homo sapiens", "mapped_ids": {"uniprot": "P48506"}},
+            "compounds": compounds or [{"name": "A", "chebi_id": "CHEBI:15377"}, {"name": "B", "chebi_id": "16526"}, {"name": "C"}],
+            "proteins": proteins or [{"name": "BioF", "species": "Homo sapiens", "uniprot": "P48506"},
                                      {"name": "BioX", "species": "Homo sapiens"}],
             "protein_complexes": [], "nucleic_acids": [],
         },
@@ -74,13 +74,13 @@ def test_molecule_without_chebi_and_protein_without_uniprot_are_flagged_in_drawi
     want = {"A": False, "B": False, "C": True, "BioF": False, "BioX": True}
     assert _drawn_flags(svg) == want
     assert _sbml_flags(sbml) == want
-    assert "no database id: the paper names it and no database record identifies it" in "".join(ET.fromstring(svg).itertext())  # the legend line
+    assert "no database id: no ChEBI id (molecule) or UniProt id (protein) in the data" in "".join(ET.fromstring(svg).itertext())  # the legend line
     assert json.loads(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', svg, re.S).group(1).replace("&quot;", '"'))["selfcheck"]["ok"] is True
 
 
 def test_nothing_is_flagged_when_every_item_has_its_id() -> None:
     p = _payload(compounds=[{"name": n, "chebi_id": "CHEBI:%d" % i} for i, n in enumerate("ABC", 15000)],
-                 proteins=[{"name": n, "species": "Homo sapiens", "mapped_ids": {"uniprot": u}} for n, u in (("BioF", "P48506"), ("BioX", "P12345"))])
+                 proteins=[{"name": n, "species": "Homo sapiens", "uniprot": u} for n, u in (("BioF", "P48506"), ("BioX", "P12345"))])
     kept, svg, sbml = _outputs(p)
     assert not any(r.get("no_database_id") for k in ("compounds", "proteins") for r in kept["entities"][k])
     assert not any(_drawn_flags(svg).values()) and not any(_sbml_flags(sbml).values())
@@ -89,7 +89,7 @@ def test_nothing_is_flagged_when_every_item_has_its_id() -> None:
 
 def test_an_empty_or_malformed_chebi_value_is_no_id() -> None:
     p = {"entities": {"compounds": [{"name": "zero", "chebi_id": "0"}, {"name": "blank", "chebi_id": ""}, {"name": "junk", "chebi_id": "n/a"},
-                                    {"name": "bare", "chebi_id": "15377"}, {"name": "prefixed", "mapped_ids": {"chebi": "CHEBI:15377"}}]}}
+                                    {"name": "bare", "chebi_id": "15377"}, {"name": "prefixed", "chebi_id": "CHEBI:15377"}]}}
     G._mark_no_database_id(p)
     assert {r["name"]: r.get("no_database_id") for r in p["entities"]["compounds"]} == {"zero": True, "blank": True, "junk": True, "bare": None, "prefixed": None}
 
@@ -98,3 +98,36 @@ def test_the_pwml_payload_never_carries_the_field() -> None:
     p = _payload()
     G._kept(p, CTX)
     assert not any("no_database_id" in r for k in ("compounds", "proteins") for r in p["entities"][k])  # the input (what PWML reads) is not changed
+
+
+def test_rows_written_twice_are_one_molecule_flagged_only_when_no_row_has_the_id() -> None:
+    def marked(bucket, rows):
+        p = {"entities": {bucket: rows}}
+        G._mark_no_database_id(p)
+        return [r.get("no_database_id") for r in p["entities"][bucket]]
+    for first_has in (True, False):  # either order: the drawing and the SBML keep the first row
+        a, b = ({"name": "C", "chebi_id": "15378"}, {"name": "C"})
+        assert marked("compounds", [a, b] if first_has else [b, a]) == [None, None]
+        pa, pb = ({"name": "P", "uniprot": "P48506"}, {"name": "P"})
+        assert marked("proteins", [pa, pb] if first_has else [pb, pa]) == [None, None]
+    # a synonym pair (one row lists the other's name): DMK / demethylmenaquinone
+    assert marked("compounds", [{"name": "DMK", "synonyms": ["demethylmenaquinone"]}, {"name": "demethylmenaquinone", "chebi_id": "48455"}]) == [None, None]
+    assert marked("compounds", [{"name": "x"}, {"name": "y", "chebi_id": "48455"}]) == [True, None]  # unrelated rows stay apart
+
+
+def test_one_definition_of_has_an_id() -> None:
+    p = {"entities": {"proteins": [{"name": "na", "uniprot": "n/a"}, {"name": "unk", "uniprot": "Unknown"}, {"name": "db", "drugbank_id": "DB00001"},
+                                   {"name": "ok", "uniprot": "P48506"}],
+                      "compounds": [{"name": "mapped only", "mapped_ids": {"chebi": "15377"}}, {"name": "ok", "chebi_id": "15377"}]}}
+    G._mark_no_database_id(p)
+    assert [r.get("no_database_id") for r in p["entities"]["proteins"]] == [True, True, True, None]
+    assert [r.get("no_database_id") for r in p["entities"]["compounds"]] == [True, None]
+
+
+def test_an_undeclared_name_takes_the_answer_of_the_row_that_lists_it_as_a_synonym() -> None:
+    p = _payload(compounds=[{"name": "A", "chebi_id": "CHEBI:15377", "synonyms": ["Aa"]}, {"name": "B", "chebi_id": "16526"}, {"name": "C"}])
+    p["processes"]["reactions"].append({"name": "Aa to C", "inputs": ["Aa"], "outputs": ["C"], "enzymes": [{"entity": "BioF"}], "biological_state": "cytosol"})
+    kept = G._kept(p, CTX)
+    sb = _sbml_flags(G._sbml(kept, {}))
+    assert sb["Aa"] is False  # the SBML declares the alias as its own species; it is the molecule A, which has its id
+    assert sb["C"] is True and sb["A"] is False

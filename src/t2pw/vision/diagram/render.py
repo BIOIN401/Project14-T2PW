@@ -3126,6 +3126,9 @@ def cross_caption(m, j):
 ROLE_LABEL = {}
 
 
+NOID_WHAT = {"compound": "no ChEBI id in the data", "protein": "no UniProt id in the data", "protein_complex": "no UniProt id in the data"}
+
+
 def node_svg(n, style, m=None):
     x, y, w, h = n.x, n.y, n.w, n.h
     chip = getattr(n, "chip", None)
@@ -3222,7 +3225,7 @@ def node_svg(n, style, m=None):
     for i, l in enumerate(n.lines):
         s += f'<text x="{x:.1f}" y="{ly + i * lh:.1f}" text-anchor="middle">{escape(l)}</text>'
     for k, (ch, c) in enumerate(marks):  # small discs on the top-right corner, after the shape and the text
-        hov = "<title>no database id: the paper names it and no database record identifies it</title>" if c == "noid" else ""
+        hov = "<title>no database id: %s</title>" % NOID_WHAT.get(n.et, "no database id in the data") if c == "noid" else ""
         s += (f'<g class="mark {c}">{hov}<circle cx="{x + w / 2 - 2 - 11 * k:.1f}" cy="{by + 1:.1f}" r="5"/>'
               f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
@@ -3502,7 +3505,7 @@ def legend_plan(m, lay):
     if any(n.prov for n in mol):
         items.append(("inf", "actor the paper does not state (inferred, default or from a database)"))
     if any(n.noid for n in mol):
-        items.append(("noid", "no database id: the paper names it and no database record identifies it"))
+        items.append(("noid", "no database id: no ChEBI id (molecule) or UniProt id (protein) in the data"))
     if any(n.jkind == "transport" and n.prov for n in m.nodes.values() if n.kind == "junction"):
         items.append(("xinf", "inferred: no transport stated in the paper"))
     if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
