@@ -1168,9 +1168,10 @@ def layout(m, style, tiers=1, order="flow"):
                 pn.full = entity_hover(e, et, pn.label)
                 pn.stated = m.comps[pck]['name'] if pck in m.comps else ''
                 if style != "spine" and pn.stated and pn.stated != NOT_STATED and m.comps.get(n.comp, {}).get("name") == NOT_STATED:
-                    pn.chip = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated  # OQ-76: a transporter drawn in the "location not stated" band says the place the paper states for it (as the spine does)
-                    pn.h += 14
-                    pn.w = max(pn.w, tw(pn.chip, True) + 10)
+                    # OQ-76: a transporter drawn in the "location not stated" band says the place the paper states for it, beside its box (the spine prints
+                    # it below, inside the node; here it takes no room, so no layout moves: the same pathway's crossings went 1 -> 3 with a 14 px chip,
+                    # and above the box it ran into the band's name)
+                    pn.chip_up = (m.comps[pck].get("group") if pn.stated.lower() in ("cell", "whole cell") else "") or pn.stated
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 m.nodes[pn.id] = pn
@@ -3320,6 +3321,8 @@ def node_svg(n, style, m=None):
               f'<text x="{x + w / 2 - 2 - 11 * k:.1f}" y="{by + 4.2:.1f}" text-anchor="middle">{ch}</text></g>')
     if chip:
         s += f'<text class="chip" x="{x:.1f}" y="{y + h / 2 - 2:.1f}" text-anchor="middle">{escape(chip if tw(chip, True) < w + 20 else chip[:int(w / 5)] + chr(8230))}</text>'
+    if getattr(n, "chip_up", None):  # OQ-76: beside the box (right, vertically centred), outside the layout
+        s += f'<text class="chip" x="{x + w / 2 + 5:.1f}" y="{y + 3.5:.1f}">{escape(n.chip_up)}</text>'
     return s + "</g>"
 
 
