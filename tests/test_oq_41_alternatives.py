@@ -293,3 +293,30 @@ def test_a_merged_transport_keeps_the_name_of_the_copy_whose_states_the_kept_row
     (t,) = p["processes"]["transports"]
     assert t["name"] == "BioY-mediated biotin uptake" and (t["from_biological_state"], t["to_biological_state"]) == ("extracellular", "S. aureus intracellular")
     assert [m["transport"] for m in rep["transports_merged"]] == ["BioY-mediated biotin transport"] and len(t["evidence_quotes"]) == 2  # no row, no quote lost
+
+
+# ---- round 6 (review 3) -----------------------------------------------------------------------------------------------------------------------
+
+def test_an_unnamed_enzyme_is_the_alternative_only_of_the_named_enzymes_of_its_own_class_not_of_a_required_co_catalyst():
+    """CYP71AV1 and CPR are named, CPR is the redox partner of both. CYP76 (the class of CYP71AV1) is the "or" of CYP71AV1 only."""
+    ev = "CYP71AV1 and CPR oxidise arginine"
+    first = step("A", [actor("CYP71AV1", ev), actor("CPR", ev)], ev)
+    second = step("A 2", [actor("CYP71AV1", ev), actor("CYP76", "CYP76 oxidises arginine", prov="inferred", conf=0.9)], "arginine is oxidised", st="cytosolic state")
+    p = payload([first, second], {"CYP71AV1": "1.14.14.114", "CPR": "1.6.2.4", "CYP76": "1.14.14.115"})
+    rep = R.consolidate_reactions(p, ctx())
+    (r,) = p["processes"]["reactions"]
+    cyp76 = next(a for a in r["enzymes"] if a["entity"] == "CYP76")
+    cpr = next(a for a in r["enzymes"] if a["entity"] == "CPR")
+    assert cyp76["alternative_to"] == ["CYP71AV1"] and not any(k.startswith("alternative") for k in cpr)
+    assert rep["enzymes"]["kept_as_alternative"][0]["alternative_to"] == ["CYP71AV1"]
+    xml = sbml_text(build_from_payload(p, {}))
+    note = next(e for e in ET.fromstring(xml).iter() if e.tag.endswith("alternativeEnzyme") and "CYP76" in "".join(e.itertext()) + str(e.attrib))
+    assert note.get("to") == "CYP71AV1" and "CPR" not in note.get("to") and "alternative enzyme: CPR" not in xml
+
+
+def test_a_bare_reversible_flag_on_one_copy_does_not_stop_the_search_for_the_papers_sentence():
+    p = both("E makes A from B", kw_a={"reversible": True})
+    R.consolidate_reactions(p, ctx(paper_text="The conversion of MolA to MolB is reversible."))
+    (r,) = p["processes"]["reactions"]
+    assert r["reversible"] is True and r["reversible_evidence"] == "The conversion of MolA to MolB is reversible."
+    assert r["reversible_basis"].startswith("paper sentence")

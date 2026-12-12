@@ -1651,12 +1651,13 @@ class _Consol:
         # a required co-catalyst (CPR beside CYP71AV1) is not "or" of anything, and neither is an enzyme of unknown or another class.
         klass = lambda e: ".".join(e[0].split(".")[:3]) if e else ""  # noqa: E731
         kept_cls = {klass(self.actor_ec(a)) for a in named_ok} - {""}
-        alt_names = [self.M._actor_name(a) for a in named_ok]
         for a in acts:
             if a in named or a in wrong:
                 continue
             ecs = self.actor_ec(a)
             same = bool(ecs) and klass(ecs) in kept_cls and isinstance(a, dict)
+            # "or" only of the named enzymes of ITS OWN class: a required co-catalyst of another class (CPR beside CYP71AV1) is no partner of the "or"
+            alt_names = [self.M._actor_name(n) for n in named_ok if ecs and klass(self.actor_ec(n)) == klass(ecs)]
             _flag(rx, {"flag": "enzyme_not_named_in_evidence", "enzyme": self.M._actor_name(a), "kept_as": "alternative" if same else "enzyme",
                        "basis": "same_ec_class" if same else "ec_not_the_same_class_or_not_known"}, self.changes)
             if same:
@@ -1707,10 +1708,13 @@ class _Consol:
     def states_reversible(self, a: _V, b: _V) -> Optional[Tuple[str, Optional[str]]]:
         """(basis, the verbatim quote that states it or None) when the paper says the step is reversible. A direction field alone is a basis
         with no quote of its own: it carries a ``reversible_evidence`` the copy already has, else None (OQ-70 then labels it inferred)."""
+        field = None  # a direction field alone: used only when no quote and no paper sentence says it (the search must not stop at a bare flag)
         for v in (a, b):
             if str(v.rx.get("direction") or "").strip() in ("<>", "<=>", "both", "reversible") or v.rx.get("reversible") is True:
                 ev = v.rx.get("reversible_evidence")
-                return "the step's own direction field", ev if isinstance(ev, str) and ev.strip() else None
+                if isinstance(ev, str) and ev.strip():
+                    return "the step's own direction field", ev
+                field = field or ("the step's own direction field", None)
             for q in v.quotes:
                 if _says_reversible(q):
                     return "evidence quote: " + q[:160], q
@@ -1722,7 +1726,7 @@ class _Consol:
                     outa = any(" " + _toks(m) + " " in t for m in a.mo)
                     if ina and outa:
                         return "paper sentence: " + sent.strip()[:160], sent.strip()
-        return None
+        return field
 
     @staticmethod
     def reversible_quote(vs: List[_V]) -> Optional[str]:
@@ -1752,7 +1756,7 @@ class _Consol:
         if found:
             proof, quote = found
             quote = quote or self.reversible_quote([a, b])  # a direction field alone has no quote of its own: a copy's evidence field or quote may
-            kept =self.merge_group([a, b], {a.i: "opposite", b.i: "opposite"}, 8, opposite=True)
+            kept = self.merge_group([a, b], {a.i: "opposite", b.i: "opposite"}, 8, opposite=True)
             kept.rx["direction"], kept.rx["reversible"] = "<>", True
             kept.rx["reversible_basis"] = proof  # kept for the report readers; ``reversible_evidence`` is what OQ-70 reads (the verbatim quote)
             self.merged[-1]["reversible_basis"] = proof
