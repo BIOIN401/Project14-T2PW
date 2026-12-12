@@ -1,0 +1,282 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-60\trial\src\t2pw\__init__.py
+........................................................................ [  8%]
+........................................................................ [ 16%]
+........................................................................ [ 25%]
+.............FFF..............F......................................... [ 33%]
+........................................................................ [ 41%]
+........................................................................ [ 50%]
+........................................................................ [ 58%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 83%]
+........................................................................ [ 91%]
+..............................................................s.......   [100%]
+================================== FAILURES ===================================
+________________ test_6_not_completed_and_default_place_say_so ________________
+
+    def test_6_not_completed_and_default_place_say_so():
+        p = payload()
+        rx(p)["completion"] = {"source": "none", "reason": "no database reaction fits"}
+        p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state",
+                                            "completion": {"source": "rhea", "rhea_id": "RHEA:7", "participants": []}})
+        dm, rep, svg, root = draw(p)
+        jns = {g.get("data-p"): g for g in groups(root, "jn") if g.get("data-k")}
+        assert jns["R1"].get("data-nc") == "1" and not jns["R2"].get("data-nc")
+        assert "no database reaction fits" in "".join(t.text or "" for t in jns["R1"] if t.tag == NS + "title")
+        assert "not completed" in legend_text(root)
+        ok(dm, svg)
+        q = payload()
+        q["biological_states"][0]["subcellular_location_is_default"] = True  # OQ-12 flag on the state row
+        for style in ("bands", "cell", "spine"):
+            dm2, _, svg2, root2 = draw(q, style)
+>           assert "place not stated in the paper (default)" in " ".join(view_core(root2).itertext()), style
+E           AssertionError: bands
+E           assert 'place not stated in the paper (default)' in '\\n \\n \\n \\n location not stated \\n \\n \\n \\n \\n \\n \\n \\n \\n \\n alpha to beta  |  place: not stated by the paper R1 pla...(R + number from the data) substrate \u2192 product catalyses place place: the paper does not say where the step happens \\n'
+E            +  where '\\n \\n \\n \\n location not stated \\n \\n \\n \\n \\n \\n \\n \\n \\n \\n alpha to beta  |  place: not stated by the paper R1 pla...(R + number from the data) substrate \u2192 product catalyses place place: the paper does not say where the step happens \\n' = <built-in method join of str object at 0x00007FFE03CB63B0>(<_elementtree._element_iterator object at 0x000001975E8AFBF0>)
+E            +    where <built-in method join of str object at 0x00007FFE03CB63B0> = ' '.join
+E            +    and   <_elementtree._element_iterator object at 0x000001975E8AFBF0> = <built-in method itertext of xml.etree.ElementTree.Element object at 0x000001975E99D6C0>()
+E            +      where <built-in method itertext of xml.etree.ElementTree.Element object at 0x000001975E99D6C0> = <Element '{http://www.w3.org/2000/svg}g' at 0x000001975E99D6C0>.itertext
+E            +        where <Element '{http://www.w3.org/2000/svg}g' at 0x000001975E99D6C0> = view_core(<Element '{http://www.w3.org/2000/svg}svg' at 0x000001975E8AC950>)
+
+tests\test_oq_60_drawing_completeness.py:228: AssertionError
+________ test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated ________
+
+    def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
+        # OQ-50 writes the basis on the drawing model, not on the payload: ``place_basis`` on a reaction, ``left_/right_place_basis`` on the
+        # elements of a transport. Built here the way its ``tag(sp)`` builds it (a drawing-model-level input); this branch never derives it.
+        p = payload()
+        p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state"})
+        p["processes"]["transports"] = [
+            {"name": "gamma out", "cargo": "gamma", "from_biological_state": "cyto state", "to_biological_state": "outside"},
+            {"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+        rx(p)["place_basis"] = "pathway"  # a payload row is not where the field lives: read by nobody
+        dm, rep = from_payload(p, "OQ-60 test")
+>       assert not any(r.get("place_basis") for r in dm["processes"]["reactions"])
+E       assert not True
+E        +  where True = any(<generator object test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated.<locals>.<genexpr> at 0x000001975E969D80>)
+
+tests\test_oq_60_drawing_completeness.py:243: AssertionError
+_ test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database _
+
+    def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database():
+        # citrulline-like case: ``delta`` is a Rhea-added product of R1 and also stated by the paper as a transport cargo. The node must not
+        # carry the whole-node "added" label; only R1's own product line does.
+        p = payload()
+        _added_delta(p)
+        p["processes"]["transports"] = [{"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+        dm, rep, svg, root = draw(p)
+        delta = [g for g in groups(root, "n") if g.get("data-ent") and "delta" in "".join(g.itertext())]
+        assert delta and not any(g.get("data-add") for g in delta)
+        assert any(e.get("data-add") for e in edges(root, "R1", "prod")) or any(e.get("data-add") for e in edges(root, "R1"))
+        ok(dm, svg)
+        # the same molecule with no other statement does get the label (the rule is "every line that ends here is an addition")
+        p2 = payload()
+        _added_delta(p2)
+        dm2, rep2, svg2, root2 = draw(p2)
+        assert any(g.get("data-add") for g in groups(root2, "n") if g.get("data-ent") and "delta" in "".join(g.itertext()))
+        # a drawing that marks the node while a stated transport ends there is a selfcheck failure
+        bad = re.sub(r'(<g class="n[^"]*"[^>]*data-ent="[^"]*"[^>]*)>', lambda m: m.group(1) + ' data-add="1">' if "delta" in svg[m.end():m.end() + 400] else m.group(0), svg, count=1)
+>       assert bad != svg and any("states it" in f for f in diagram.selfcheck(dm, bad)["failures"])
+E       assert ('<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 529 482" width="529" height="482" role="img" aria-lab...ext-anchor="middle">+</text></g><text x="54" y="468">added from Rhea, not stated in the paper</text></g>\n</g>\n</svg>' != '<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 529 482" width="529" height="482" role="img" aria-lab...ext-anchor="middle">+</text></g><text x="54" y="468">added from Rhea, not stated in the paper</text></g>\n</g>\n</svg>')
+
+tests\test_oq_60_drawing_completeness.py:286: AssertionError
+_ test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph _
+
+    def test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph():
+        from types import SimpleNamespace as NS
+        from t2pw.clean_model.export.sbml_layout import PAD, _one
+        ent = NS(n=7, name="x")
+        sp = {"id": "s_7_1", "ent": ent, "lk": "k", "cid": "c_1"}
+        ex = NS(comps={"k": {"id": "c_1", "members": []}}, parent_of={}, species={(7, None): sp}, rxrec={}, ck=lambda s: s,
+                entity=lambda name, create=False: ent)
+        node = {"kind": "compound", "label": "x", "name": "x", "comp": None, "et": "compound", "ent": "x", "side": False,
+                "x": 100.0, "y": 200.0, "w": 50.0, "h": 20.0}  # a spine-style node: no drawing compartment, so no region and no box
+        g = {"nodes": [node], "comps": [], "edges": [], "regions": [], "cell_boxes": [], "W": 1000, "H": 800, "style": "spine", "palette": {}}
+>       lay = _one(ex, g, 1)
+              ^^^^^^^^^^^^^^
+
+tests\test_sbml_layout.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+ex = namespace(comps={'k': {'id': 'c_1', 'members': []}}, parent_of={}, species={(7, None): {'id': 's_7_1', 'ent': namespac..., 'members_without_sbml_reaction': [], 'unmatched_refs': 0, 'name_fallback_reactions': 0, 'second_species_on_node': 0})
+g = {'H': 800, 'W': 1000, 'cell_boxes': [], 'comps': [], ...}, n_view = 1
+strip = None
+
+    def _one(ex: Any, g: Dict[str, Any], n_view: int, strip: Optional[List[str]] = None) -> El:
+        P = "g_" if n_view == 1 else "g%d_" % n_view  # glyph, layout and render ids start with this
+        nodes: List[Dict[str, Any]] = g["nodes"]
+        comps: List[Dict[str, Any]] = g["comps"]
+        box = lambda n: (n["x"], n["y"], n["w"], n["h"])  # noqa: E731
+        stats: Dict[str, Any] = {"nodes": sum(1 for n in nodes if n["kind"] != "junction"), "nodes_without_species": [], "species_without_glyph": [],
+                                 "reactions_without_glyph": [], "compartments": {"region": 0, "cell_box": 0, "molecules": 0, "nested": 0},
+                                 "members_without_sbml_reaction": [], "unmatched_refs": 0, "name_fallback_reactions": 0, "second_species_on_node": 0}
+        setattr(ex, "layout_stats" if n_view == 1 else "layout_stats_full", stats)
+    
+        # ---- compartments: drawing compartment index -> SBML compartment id ----------------------------------------------------
+        cids = {c["id"] for c in ex.comps.values()}
+        if any(s["lk"] is None for s in ex.species.values()) or not ex.comps:
+            cids.add(UNSPEC_ID)
+    
+        def comp_id(ci: Optional[int]) -> Optional[str]:
+            if ci is None:
+                return None
+            place = comps[ci].get("place") or ""
+            if not place:
+                return UNSPEC_ID if UNSPEC_ID in cids else None
+            c = ex.comps.get(ex.ck(place))
+            return c["id"] if c else None
+    
+        # ---- species and reaction glyph plan ------------------------------------------------------------------------------------
+        ent_name = {(n["et"], n["ent"]): n["name"] for n in nodes if n["kind"] != "junction"}
+        by_j: Dict[Tuple[int, str], List[Dict[str, Any]]] = defaultdict(list)  # (junction, edge kind) -> edges
+        for e in g["edges"]:
+            if e["kind"] in ("sub", "cat", "xin"):
+                by_j[(e["b"], e["kind"])].append(dict(e, node=e["a"], j=e["b"]))
+            elif e["kind"] in ("prod", "xout"):
+                by_j[(e["a"], e["kind"])].append(dict(e, node=e["b"], j=e["a"]))
+            elif e["kind"] in ("act", "inh", "assoc") and nodes[e["b"]]["kind"] == "junction":  # OQ-13: a regulator drawn onto a step
+                by_j[(e["b"], "reg")].append(dict(e, node=e["a"], j=e["b"]))
+    
+        def pair(refs: List[List[str]], written: List[Dict[str, Any]]) -> List[Tuple[List[str], Optional[Dict[str, Any]]]]:
+            if len(refs) == len(written):  # the drawing and the SBML list the same participants, in the data's order
+                return list(zip(refs, written))
+            stats["name_fallback_reactions"] += 1
+            out, used = [], set()
+            for r in refs:
+                nm = _lkey(ent_name.get((r[0], r[1]), ""))
+                k = next((i for i, s in enumerate(written) if i not in used and _lkey(s["ent"].name) == nm), None)
+                if k is not None:
+                    used.add(k)
+                out.append((r, written[k] if k is not None else None))
+            return out
+    
+        def same(node: Dict[str, Any], ref: List[str]) -> bool:
+            return node.get("et") == ref[0] and node.get("ent") == ref[1]
+    
+        def by_name(node: Dict[str, Any], written: List[Tuple[Dict[str, Any], str]]) -> Optional[Dict[str, Any]]:
+            return next((s for s, _ in written if _lkey(s["ent"].name) == _lkey(node["name"])), None)
+    
+        sg: Dict[Tuple[int, str], str] = {}  # (node index, species id) -> glyph id
+        rglyphs: List[Dict[str, Any]] = []  # one per SBML reaction: {"id", "reaction", "j", "refs": [(role, edge, species id)]}
+    
+        def want(ni: int, s: Dict[str, Any]) -> None:
+            if (ni, s["id"]) not in sg:
+                sg[(ni, s["id"])] = P + "s_%d" % (len(sg) + 1)
+    
+        for j, jn in enumerate(nodes):
+            if jn["kind"] != "junction":
+                continue
+            members = jn.get("members") or [{"payload_index": jn.get("payload_index"), "transport": True}]  # identical transports drawn once list each
+            for mem in members:
+                rid = ("r_%d" if not mem.get("transport") else "t_%d") % ((mem["payload_index"] or 0) + 1)
+                rec = ex.rxrec.get(rid)
+                if rec is None:
+                    stats["members_without_sbml_reaction"].append(rid)
+                    continue
+                refs: List[Tuple[str, Dict[str, Any], Dict[str, Any]]] = []  # (glyph role, edge, species)
+                if mem.get("transport"):
+                    for kind, written, role in (("xin", rec["reactants"], "substrate"), ("xout", rec["products"], "product")):
+                        s, es = written[0], by_j.get((j, kind), [])
+                        hit = [e for e in es if _lkey(nodes[e["node"]]["name"]) == _lkey(s["ent"].name)] or (es if len(es) == 1 else [])
+                        hit = [e for e in hit if comp_id(nodes[e["node"]]["comp"]) == s["cid"]] or hit
+                        refs += [(role, e, s) for e in hit[:1]]
+                    refs += [("modifier", e, s) for e in by_j.get((j, "cat"), []) for s in [by_name(nodes[e["node"]], rec["mods"])] if s is not None]
+                else:
+                    for kind, key, written in (("sub", "left", rec["reactants"]), ("prod", "right", rec["products"])):
+                        seen: Dict[Tuple[str, str], int] = defaultdict(int)
+                        for ref, s in pair(mem[key], written):
+                            cand = [e for e in by_j.get((j, kind), []) if same(nodes[e["node"]], ref)]
+                            if s is None or not cand:
+                                stats["unmatched_refs"] += 1
+                                continue
+                            e = cand[min(seen[tuple(ref)], len(cand) - 1)]
+                            seen[tuple(ref)] += 1
+                            side = nodes[e["node"]]["side"]
+                            refs.append(((("sidesubstrate" if side else "substrate") if kind == "sub" else ("sideproduct" if side else "product")), e, s))
+                    for ref in mem["enz"]:
+                        for e in [e for e in by_j.get((j, "cat"), []) if same(nodes[e["node"]], ref)][:1]:
+                            s = by_name(nodes[e["node"]], rec["mods"])
+                            if s is not None:
+                                refs.append(("modifier", e, s))
+                            else:
+                                stats["unmatched_refs"] += 1
+                    # a regulator the data states for this member, when this view draws it (the view without the links draws none: no glyph)
+                    for ref in mem.get("reg", []):
+                        for e in [e for e in by_j.get((j, "reg"), []) if same(nodes[e["node"]], ref) and e["kind"] == ref[3]][:1]:
+                            s = by_name(nodes[e["node"]], rec["mods"])
+                            if s is not None:
+                                refs.append(({"act": "activator", "inh": "inhibitor"}.get(ref[3], "modifier"), e, s))
+                            else:
+                                stats["unmatched_refs"] += 1
+                for _role, e, s in refs:
+                    want(e["node"], s)
+                rglyphs.append({"id": P + "r_%d" % (len(rglyphs) + 1), "reaction": rid, "j": j, "refs": refs})
+        carried = {ni for ni, _ in sg}
+        for ni, n in enumerate(nodes):  # a node no reaction reached: by its name and place, when the SBML has that species
+            if n["kind"] == "junction" or ni in carried:
+                continue
+>           e = ex.entity(n["name"], create=False, hint=n.get("et") or "")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph.<locals>.<lambda>() got an unexpected keyword argument 'hint'
+
+src\t2pw\clean_model\export\sbml_layout.py:240: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_60_drawing_completeness.py::test_6_not_completed_and_default_place_say_so
+FAILED tests/test_oq_60_drawing_completeness.py::test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated
+FAILED tests/test_oq_60_drawing_completeness.py::test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database
+FAILED tests/test_sbml_layout.py::test_unplaced_node_still_gives_its_sbml_compartment_a_glyph_around_its_species_glyph
+4 failed, 857 passed, 1 skipped in 105.92s (0:01:45)
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-t2-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/trial/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/trial --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-t2.pin.json -q --basetemp=C:/t/bt/OQ-60-t2 tests/test_clean_model_sbml.py tests/test_oq_00a_output_checks.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_50_one_model.py tests/test_oq_60_drawing_completeness.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis20_review_view_ids.py tests/test_vis23_no_failed_fulltext_cache.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vis44_synonym_merge.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 560376 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 108.98 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 5  572240:python.exe, 580240:python.exe, 580264:python.exe, 580348:python.exe, 580360:python.exe
+descendants terminated  : 5  572240, 580240, 580264, 580348, 580360
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-t2-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-t2
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-60/trial/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-60-t2-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-60-t2-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/trial/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/trial --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-t2.pin.json -q --basetemp=C:/t/bt/OQ-60-t2 tests/test_clean_model_sbml.py tests/test_oq_00a_output_checks.py tests/test_oq_13_drawing.py tests/test_oq_20_output_rules.py tests/test_oq_40_rhea_anchoring.py tests/test_oq_50_one_model.py tests/test_oq_60_drawing_completeness.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_sbml_vis17_id_guards.py tests/test_vis18_accurate_fallback.py tests/test_vis19_full_name_match.py tests/test_vis20_review_view_ids.py tests/test_vis23_no_failed_fulltext_cache.py tests/test_vis30_sbml_export.py tests/test_vis31_stated_counts.py tests/test_vis37_id_merge.py tests/test_vis37_locations.py tests/test_vis37_sbml_repeated_rows.py tests/test_vis41_dup_state_names.py tests/test_vis44_synonym_merge.py tests/test_vision_bench.py tests/test_vision_checks.py tests/test_vision_diagram.py tests/test_vision_drawing_model.py tests/test_vision_extend_lit.py tests/test_vision_extend_merge.py tests/test_vision_generate.py tests/test_vision_labels.py tests/test_vision_layout.py tests/test_vision_payload.py tests/test_vision_sbgn.py tests/test_vision_scope.py tests/test_vision_side.py tests/test_vision_view.py tests/test_vision_vis38_spine.py tests/test_vision_vis39_reversible.py tests/test_vision_vis40_labels.py tests/test_vision_vis43_autostyle.py tests/test_vision_vis45_nits.py tests/test_vision_vis45_order.py tests/test_vision_vis45_pick.py tests/test_vision_web.py
+cwd                     : C:\t\oq\int
+root PID / process group: 574680 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 110.41 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 10  571036:python.exe, 575624:python.exe, 574672:git.exe, 575492:git.exe, 560376:python.exe, 572240:python.exe, 580240:python.exe, 580264:python.exe, 580348:python.exe, 580360:python.exe
+descendants terminated  : 10  560376, 571036, 572240, 574672, 575492, 575624, 580240, 580264, 580348, 580360
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-t2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-60-t2  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1

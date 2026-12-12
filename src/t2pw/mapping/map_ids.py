@@ -7419,7 +7419,8 @@ def _enforce_shipped_identity_names(
         report["identity_status"] = IDENTITY_UNRESOLVED
         meta["identity_status"] = IDENTITY_UNRESOLVED
         meta["name_gate"] = gate
-        meta["rejected_mapped_ids"] = removed
+        # OQ-19: merge, do not overwrite -- ids an earlier step refused (OQ-14 reject(), an OQ-16 fold) stay refused.
+        meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")), **removed}
         meta["chosen_rule"] = "novel_protein"
         meta["confidence"] = 0.0
         # One issue code for "this identifier does not name this entity",
@@ -7464,7 +7465,7 @@ def _enforce_shipped_identity_names(
     report["rejected"] = True
     report["removed_ids"] = removed
     meta["name_gate"] = gate
-    meta["rejected_mapped_ids"] = removed
+    meta["rejected_mapped_ids"] = {**_safe_dict(meta.get("rejected_mapped_ids")), **removed}  # OQ-19: merge, see above
     meta["chosen_rule"] = "novel_protein" if kind == "protein" else "novel_compound"
     meta["confidence"] = 0.0
     # A fresh dict: mapping_meta["resolution"] is the very object the resolver
@@ -7714,6 +7715,12 @@ def _paper_full_name(name: str, lexicon: Any) -> str:
     full = re.sub(r"\s+", " ", re.sub(r"\s*-\s*", "-", pair[1])).strip(" ,;:")
     if (not full or full[0] in "()" or len(full.split()) > 6 or _FULL_NAME_CLAUSE.search(full)
             or not re.search(r"[a-z]{4}", full)):
+        return ""
+    # OQ-17: a real full name has about one word per letter of the abbreviation (Schwartz-Hearst pairs them so: "flavin
+    # adenine dinucleotide (FAD)", 3 = 3). More words than letters is a sentence fragment ("phosphatase releases inorganic
+    # phosphate (Pi)"), not a name, and judging ids by it would refuse a correct hit. word = whitespace token of ``full``
+    # (a hyphenated compound is one); letter = alphanumeric character of ``name`` (digits and Greek count, "+" "-" "." do not).
+    if len(full.split()) > sum(ch.isalnum() for ch in name):
         return ""
     return full
 
@@ -13017,7 +13024,9 @@ def map_payload(
         if full_name:
             compound["mapping_meta"]["query"]["full_name"] = full_name
             compound["mapping_meta"]["full_name"] = full_name_note
-        else:
+        elif _safe_dict(compound["mapping_meta"].get("full_name")).get("decision") != "refused":
+            # OQ-19: a "refused" note on a row with no full name this pass stays (OQ-16 carries it onto a folded row; a
+            # pass without paper_text, e.g. gap resolution, also leaves an abbreviation row's own note). Others are popped.
             compound["mapping_meta"].pop("full_name", None)
         compound_scope = _safe_dict(result.get("identity_scope"))
         if compound_scope:

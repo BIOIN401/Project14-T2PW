@@ -1,0 +1,134 @@
+T2PW: C:\t\vis-runs\scratch\oq\OQ-60\oldtree\src\t2pw\__init__.py
+F......FFF..........                                                     [100%]
+================================== FAILURES ===================================
+___________ test_1_coefficients_from_the_paper_and_from_the_record ____________
+
+    def test_1_coefficients_from_the_paper_and_from_the_record():
+        p = payload()
+        r = rx(p)
+        r.update(inputs=["alpha", "ATP"], outputs=["beta", "ADP"], stated_stoichiometry={"ATP": 2, "alpha": 3})
+        r["completion"] = {"source": "rhea", "rhea_id": "RHEA:1", "participants": [
+            {"side": "input", "name": "alpha", "slot": 0, "name_at_anchoring": "alpha", "coefficient": 5},  # the paper's 3 wins over the record's 5
+            {"side": "output", "name": "beta", "slot": 0, "name_at_anchoring": "beta", "coefficient": 4}]}
+        dm, rep, svg, root = draw(p)
+        left, right = dm["processes"]["reactions"][0]["left"], dm["processes"]["reactions"][0]["right"]
+        assert [(x.get("coef"), x.get("coef_src")) for x in left] == [(3, "paper"), (2, "paper")]
+        assert (right[0].get("coef"), right[0].get("coef_src")) == (4, "rhea") and "coef" not in right[1]
+        assert "2 ATP" in node_texts(root)  # a side stub of its own step: the number is part of its label
+        assert sorted(e.get("data-coef") for e in edges(root, "R1") if e.get("data-coef")) == ["2", "3", "4"]
+        pills = [g for g in groups(root, "cpill") if g.get("data-pc") == "coef"]
+>       assert sorted("".join(g.itertext()) for g in pills) == ["3\ufffd", "4\ufffd"]  # a main molecule: a pill on its line
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ['\ufffd3', '\ufffd4'] == ['3\ufffd', '4\ufffd']
+E         
+E         At index 0 diff: '\ufffd3' != '3\ufffd'
+E         Use -v to get more diff
+
+tests\test_oq_60_drawing_completeness.py:87: AssertionError
+________ test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated ________
+
+    def test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated():
+        # OQ-50 writes the basis on the drawing model, not on the payload: ``place_basis`` on a reaction, ``left_/right_place_basis`` on the
+        # elements of a transport. Built here the way its ``tag(sp)`` builds it (a drawing-model-level input); this branch never derives it.
+        p = payload()
+        p["processes"]["reactions"].append({"name": "beta to gamma", "inputs": ["beta"], "outputs": ["gamma"], "biological_state": "cyto state"})
+        p["processes"]["transports"] = [
+            {"name": "gamma out", "cargo": "gamma", "from_biological_state": "cyto state", "to_biological_state": "outside"},
+            {"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+        rx(p)["place_basis"] = "pathway"  # a payload row is not where the field lives: read by nobody
+        dm, rep = from_payload(p, "OQ-60 test")
+>       assert not any(r.get("place_basis") for r in dm["processes"]["reactions"])
+E       assert not True
+E        +  where True = any(<generator object test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated.<locals>.<genexpr> at 0x000002A9C3367510>)
+
+tests\test_oq_60_drawing_completeness.py:243: AssertionError
+_ test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database _
+
+    def test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database():
+        # citrulline-like case: ``delta`` is a Rhea-added product of R1 and also stated by the paper as a transport cargo. The node must not
+        # carry the whole-node "added" label; only R1's own product line does.
+        p = payload()
+        _added_delta(p)
+        p["processes"]["transports"] = [{"name": "delta out", "cargo": "delta", "from_biological_state": "cyto state", "to_biological_state": "outside"}]
+        dm, rep, svg, root = draw(p)
+        delta = [g for g in groups(root, "n") if g.get("data-ent") and "delta" in "".join(g.itertext())]
+>       assert delta and not any(g.get("data-add") for g in delta)
+E       AssertionError: assert ([<Element '{http://www.w3.org/2000/svg}g' at 0x000002A9C2F7B3D0>, <Element '{http://www.w3.org/2000/svg}g' at 0x000002A9C2F578D0>] and not True)
+E        +  where True = any(<generator object test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database.<locals>.<genexpr> at 0x000002A9C2F4A400>)
+
+tests\test_oq_60_drawing_completeness.py:276: AssertionError
+______ test_9c_generate_carries_what_is_not_drawn_into_the_svg_metadata _______
+
+    def test_9c_generate_carries_what_is_not_drawn_into_the_svg_metadata():
+        from t2pw.vision import generate as G
+        import json
+        import html as H
+        p = payload()
+        rx(p)["stated_stoichiometry"] = {"nobody": 2}  # a name that is no participant: listed, not drawn
+        out = G._drawing(p, "svg", {"pathway_name": "x"})
+        meta = json.loads(H.unescape(re.search(r'<metadata id="t2pw-drawing">(.*?)</metadata>', out, re.S).group(1)))
+>       assert meta["stoichiometry_not_drawn"]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'stoichiometry_not_drawn'
+
+tests\test_oq_60_drawing_completeness.py:297: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_60_drawing_completeness.py::test_1_coefficients_from_the_paper_and_from_the_record
+FAILED tests/test_oq_60_drawing_completeness.py::test_6b_place_basis_of_a_step_is_marked_when_it_is_not_stated
+FAILED tests/test_oq_60_drawing_completeness.py::test_6c_a_molecule_stated_as_a_transport_is_not_labelled_added_from_a_database
+FAILED tests/test_oq_60_drawing_completeness.py::test_9c_generate_carries_what_is_not_drawn_into_the_svg_metadata
+4 failed, 16 passed in 4.34s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-o1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/oldtree/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/oldtree --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-o1.pin.json -q --basetemp=C:/t/bt/OQ-60-o1 tests/test_oq_60_drawing_completeness.py
+cwd                     : C:\t\oq\int
+root PID / process group: 513964 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 5.17 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 1  513500:python.exe
+descendants terminated  : 1  513500
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-o1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-60-o1
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-60/oldtree/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-60-o1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-60-o1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-60/oldtree/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/vis-runs/scratch/oq/OQ-60/oldtree --pin-verdict C:/t/vis-runs/logs/oq/OQ-60-o1.pin.json -q --basetemp=C:/t/bt/OQ-60-o1 tests/test_oq_60_drawing_completeness.py
+cwd                     : C:\t\oq\int
+root PID / process group: 508944 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 6.26 s
+exit reason             : nonzero
+exit code (real)        : 1
+returned code           : 1
+descendants observed    : 5  509252:python.exe, 511144:python.exe, 494776:git.exe, 513500:python.exe, 513964:python.exe
+descendants terminated  : 5  494776, 509252, 511144, 513500, 513964
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-60-o1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-60-o1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 4
+================================================
+BW_EXIT=1
