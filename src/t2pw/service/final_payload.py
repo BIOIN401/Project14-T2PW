@@ -404,6 +404,18 @@ def maybe_apply_paper_nucleic_types(payload: Dict[str, Any], state: Any = None, 
     return rep
 
 
+def _restore_router_report(payload: Dict[str, Any], report: Dict[str, Any]) -> None:
+    """F3: the rollback takes ``payload["source_router"]`` with the stages' other changes; put the gap list back, marked ``rolled_back``. Guarded: no router
+    report (switch off, module absent) changes nothing and nothing here may raise."""
+    try:
+        from t2pw.service.final_payload_router import SECTION_KEY, rolled_back_section
+        section = rolled_back_section(report, payload)
+        if section:
+            payload[SECTION_KEY] = section
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_context: Any = None, state: Any = None,
                               **kw: Any) -> tuple:
     """The postpipeline seam: (``resolve(payload)``, fill report). Flag off: exactly ``resolve(payload)`` and {}.
@@ -447,12 +459,14 @@ def prefreeze_with_final_fill(payload: Dict[str, Any], resolve: Any, pathway_con
             payload.clear()
             payload.update(pre_stages[0])
             report["output_stages_rolled_back_after_resolver_error"] = f"{type(exc).__name__}: {exc}"
+            _restore_router_report(payload, report)
             try:
                 return after_resolver(resolve(payload)), report
             except PrefreezeResolutionError as exc2:
                 report["output_stages_rollback_retry_failed"] = f"{type(exc2).__name__}: {exc2}"
         payload.clear()
         payload.update(snapshot)
+        _restore_router_report(payload, report)
         report.update(written=0, restored_after_resolver_error=f"{type(exc).__name__}: {exc}")
         stages_report = report.get("output_stages")
         if isinstance(stages_report, dict) and "chebi_crosscheck" in stages_report:  # its "removed" actions describe a payload that is gone

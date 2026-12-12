@@ -144,3 +144,9 @@ STAGES.append(("resolve_states", resolve_states))  # OQ-50: first, so the later 
 STAGES.append(("chebi_crosscheck", crosscheck_chebi))  # OQ-18: before anchoring, so a reaction never matches a participant on a wrong id
 STAGES.append(("reaction_anchoring", anchor_reactions))
 STAGES.append(("reaction_consolidation", consolidate_reactions))
+
+# F3 core-A: the source router's three stages (T2PW_SOURCE_ROUTER, default OFF), placed by the names of the stages present.
+# This call stays the LAST statement of the module: a stage appended after it would run after the router's report.
+from t2pw.service.final_payload_router import install_stages  # noqa: E402
+
+install_stages(STAGES)

@@ -1,0 +1,52 @@
+=== OLD (793e0e3c src + new fold test; plain run, scratch archive)
+        R.consolidate_reactions(p, ctx())
+        assert len(names(p)) == 3
+        bare = next(r for r in p["processes"]["reactions"] if r["name"].startswith("formation"))
+>       assert any(f.get("flag") == "no_enzyme_could_fold_into_several" for f in bare["flags"])
+                                                                                 ^^^^^^^^^^^^^
+E       KeyError: 'flags'
+
+tests\test_oq_41_fold_enzymeless.py:96: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_41_fold_enzymeless.py::test_the_enzymeless_steps_fold_into_the_enzyme_steps_and_both_quotes_stay
+FAILED tests/test_oq_41_fold_enzymeless.py::test_an_enzymeless_step_with_two_enzyme_steps_of_different_enzymes_is_kept_and_flagged_not_folded
+2 failed, 6 passed in 0.36s
+EXIT=1
+=== NEW
+HEAD 6bf6bb101e6abdc24705465e78d0d2360b48ebd5
+STATUS_BEGIN
+STATUS_END
+T2PW: C:\t\oq\OQ-41\src\t2pw\__init__.py
+........................................................................ [ 34%]
+........................................................................ [ 68%]
+..................................................................       [100%]
+210 passed in 1.82s
+EXIT=0
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41r8-f2
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-41/r8/both.sh
+cwd                     : C:\t\oq\OQ-41
+root PID / process group: 65484 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1200 s
+duration                : 4.36 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  66184:bash.exe, 68500:bash.exe, 9952:python.exe, 50124:bash.exe, 52436:python.exe, 54676:bash.exe
+descendants terminated  : 6  9952, 50124, 52436, 54676, 66184, 68500
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41r8-f2.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41r8  acquired=True  released=True
+pre-existing (reported, NEVER killed): 8
+================================================
+BW_EXIT=0

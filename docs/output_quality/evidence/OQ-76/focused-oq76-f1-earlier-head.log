@@ -1,0 +1,87 @@
+== oq76
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+...........                                                              [100%]
+11 passed in 1.17s
+EXIT_oq76=0
+== oq50
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 5.73s
+EXIT_oq50=0
+== oq-rest
+>       assert not [f for f in s["failures"] if "overlap" in f], s["failures"]
+E       AssertionError: ["core: 1 pair(s) of drawings overlap: 'diphosphate' / 'NADH'"]
+E       assert not ["core: 1 pair(s) of drawings overlap: 'diphosphate' / 'NADH'"]
+
+tests\test_oq_60_drawing_completeness.py:384: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_oq_60_drawing_completeness.py::test_selfcheck_and_layout_cover_both_regulation_views
+1 failed, 74 passed in 17.18s
+EXIT_oq-rest=1
+== vision
+E             
+E             - cfa6e64b01bdc1165e1cec55b97d41e42b9044aafc8889ea417e64dc771a090a
+E             + e47792b5d749c4dc1487f63a1964e7c2ee937e5604fd73c8c9dc86f80b03d853
+
+tests\test_vision_diagram.py:57: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vision_diagram.py::test_reaction_transport_fixture_counts_and_pin
+1 failed, 460 passed, 1 skipped in 76.78s (0:01:16)
+EXIT_vision=1
+== vis
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+149 passed in 6.71s
+EXIT_vis=0
+== g-batch
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+..                                                                       [100%]
+2 passed in 6.75s
+EXIT_g-batch=0
+== g-c011
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........                                                                 [100%]
+8 passed in 59.13s
+EXIT_g-c011=0
+== g-stage8
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+....                                                                     [100%]
+4 passed in 0.83s
+EXIT_g-stage8=0
+== g-quar
+T2PW: C:\t\oq\OQ-50\src\t2pw\__init__.py
+........................                                                 [100%]
+24 passed in 51.68s
+EXIT_g-quar=0
+FOCUSED_DONE
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq76-f1
+command                 : C:\Program Files\Git\bin\bash.exe C:/t/vis-runs/scratch/oq/OQ-76/focused76_inner.sh oq76-f1
+cwd                     : C:\t\oq\OQ-50
+root PID / process group: 15116 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 3000 s
+duration                : 258.23 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 49  20588:bash.exe, 55508:bash.exe, 33700:bash.exe, 61600:python.exe, 62096:python.exe, 27084:bash.exe, 61292:python.exe, 64132:python.exe, 1244:python.exe, 15588:python.exe, 69584:bash.exe, 408:python.exe, 60180:python.exe, 64212:bash.exe, 33552:python.exe, 64920:python.exe, 55320:python.exe, 60272:python.exe, 64932:bash.exe, 13176:bash.exe, 54692:python.exe, 68880:bash.exe, 63724:python.exe, 21000:python.exe, 57716:bash.exe, 59944:python.exe, 67628:git.exe, 65568:git.exe, 33412:python.exe, 59828:python.exe, 3692:python.exe, 46788:python.exe, 62984:python.exe, 30528:python.exe, 52808:python.exe, 64008:python.exe, 69468:python.exe, 57248:python.exe, 65804:python.exe, 66792:python.exe, 69432:python.exe, 60796:python.exe, 67016:python.exe, 57736:bash.exe, 67508:python.exe, 68480:python.exe, 60204:python.exe, 65352:bash.exe, 67072:python.exe
+descendants terminated  : 49  408, 1244, 3692, 13176, 15588, 20588, 21000, 27084, 30528, 33412, 33552, 33700, 46788, 52808, 54692, 55320, 55508, 57248, 57716, 57736, 59828, 59944, 60180, 60204, 60272, 60796, 61292, 61600, 62096, 62984, 63724, 64008, 64132, 64212, 64920, 64932, 65352, 65568, 65804, 66792, 67016, 67072, 67508, 67628, 68480, 68880, 69432, 69468, 69584
+graceful attempted      : True
+forced                  : True
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq76-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq76-f1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 10
+================================================
+BW_EXIT=0
