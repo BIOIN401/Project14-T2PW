@@ -190,6 +190,7 @@ class Ents:
         self.pointers: Dict[str, List[str]] = {}   # record key -> the payload pointer of each of those rows ("/entities/compounds/3")
         self.report: Dict[str, list] = {"merged_named_rows": [], "unresolved_names": [], "merged_by_id": [], "merged_by_synonym": []}
         self._build(entities if isinstance(entities, dict) else {})
+        self._fold_wrappers()
         self._display()
 
     # -- building ---------------------------------------------------------------------------------------------------
@@ -200,7 +201,7 @@ class Ents:
 
     def _absorb(self, keep: dict, m: dict) -> None:
         """Row ``m`` is drawn as ``keep``: out of the entity list, and every name and synonym of it resolves to ``keep`` now."""
-        self.recs["compounds"].remove(m)
+        next(lst for lst in self.recs.values() if m in lst).remove(m)
         self.by_key.pop(m["key"], None)
         self.members[keep["key"]] += self.members.pop(m["key"], [])
         self.pointers[keep["key"]] += self.pointers.pop(m["key"], [])
@@ -308,6 +309,26 @@ class Ents:
                 rep["merged_by_synonym"].append({"kept": a["name"], "kept_pointer": a["pointer"], "merged": b["name"], "merged_pointer": b["pointer"],
                                                  "listed_by": lister["name"], "listed_name": listed["name"], "id_differences": diff, "note": note})
                 break
+
+    def _fold_wrappers(self) -> None:
+        """OQ-50 B2: a complex that only wraps one protein (``one_protein``) and the entity row of that protein are one entity: one node, one
+        species. By the component's exact name; never when both rows state different UniProt ids. The protein is kept, the complex folds in."""
+        def uni(row: dict) -> str:
+            mi = row.get("mapped_ids") if isinstance(row.get("mapped_ids"), dict) else {}
+            v = _c(row.get("uniprot") or mi.get("uniprot")).upper()
+            return "" if v in ("", "UNKNOWN") else v
+
+        for cx in list(self.recs["protein_complexes"]):
+            row = self.members[cx["key"]][0]
+            comp = (row.get("components") or [{}])[0] if one_protein(row) else {}
+            pr = next((c for c in self.by_name.get(_norm(one_protein(row)), []) if c["entity_type"] == "protein"), None) if comp else None
+            a, b = uni(comp), uni(self.members[pr["key"]][0]) if pr is not None else ""
+            if pr is None or (a and b and a != b):
+                continue
+            self._absorb(pr, cx)
+            pr.setdefault("wrapper_merged", []).append({"name": cx["name"], "pointer": cx["pointer"]})
+            pr["fold_note"] = (pr["fold_note"] + "; " if pr.get("fold_note") else "") + "same protein as the complex %s (its one component); drawn as one node" % cx["name"]
+            self.report.setdefault("merged_wrapper", []).append({"kept": pr["name"], "kept_pointer": pr["pointer"], "merged": cx["name"], "merged_pointer": cx["pointer"]})
 
     def _display(self) -> None:
         for rec in self.by_key.values():

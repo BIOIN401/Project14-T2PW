@@ -287,6 +287,7 @@ class _Exporter:
                 ptr = (E.pointers.get(rec["key"]) or [])[k] if k < len(E.pointers.get(rec["key"]) or []) else ""
                 how = ("repeats the name of an earlier row of the same kind" if any(d["pointer"] == ptr for d in rec.get("dup_rows", []))
                        else "carries a database id an earlier row of the same kind carries" if any(d["pointer"] == ptr for d in rec.get("id_merged", []))
+                       else "is a complex that only wraps this protein (its one component)" if any(d["pointer"] == ptr for d in rec.get("wrapper_merged", []))
                        else "is named as a synonym by (or names) an earlier row of the same kind")
                 a, b = self._row_ids(rows[0][1]), self._row_ids(o)
                 diff = any(x in b and b[x] != v for x, v in a.items())
