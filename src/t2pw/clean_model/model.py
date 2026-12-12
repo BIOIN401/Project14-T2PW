@@ -390,8 +390,9 @@ class Reaction(Node):
     stoichiometry_evidence: Field = F()
     KEYS = {"name": "name", "evidence": "evidence", "biological_state": "state", "spontaneous": "spontaneous",
             "locked_reaction_id": "locked_reaction_id", "scope_membership": "scope_membership",
-            "provenance_lineage": "lineage", "reversible": "reversible", "stated_stoichiometry": "stated_stoichiometry",
-            "reversible_evidence": "reversible_evidence", "stoichiometry_evidence": "stoichiometry_evidence"}
+            "provenance_lineage": "lineage", "direction": "direction", "reversible": "reversible",
+            "stated_stoichiometry": "stated_stoichiometry", "reversible_evidence": "reversible_evidence",
+            "stoichiometry_evidence": "stoichiometry_evidence"}
     LISTS = {"inputs": ("reactants", Ref), "outputs": ("products", Ref), "enzymes": ("catalysts", Ref),
              "modifiers": ("modifiers", Ref)}
     META = frozenset({"locked_reaction_id", "scope_membership", "provenance_lineage"})
@@ -403,8 +404,8 @@ class Reaction(Node):
         n = super().from_raw(raw)
         # OQ-70: a direction or a coefficient is the paper's only beside the quote that states it (the Stage-1 cleaner keeps no
         # value without one). A RAG row's bare ``reversible`` has no quote: it stays a pipeline value, never `paper`.
-        for key, attr, ev in (("reversible", "reversible", "reversible_evidence"), ("stated_stoichiometry", "stated_stoichiometry",
-                                                                                      "stoichiometry_evidence")):
+        for key, attr, ev in (("reversible", "reversible", "reversible_evidence"), ("direction", "direction", "reversible_evidence"),
+                              ("stated_stoichiometry", "stated_stoichiometry", "stoichiometry_evidence")):
             f = getattr(n, attr)
             quote = raw.get(ev)
             if not f.absent:

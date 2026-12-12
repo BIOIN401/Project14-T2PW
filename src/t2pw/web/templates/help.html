@@ -3,15 +3,23 @@
 {% block title %}Help{% endblock %}
 {% block content %}
 <h1>Help</h1>
-<h2>Three ways to start</h2>
+<h2>Four ways to start, alone or mixed</h2>
+<p>The pathway name is always required. Everything else is optional, and you may fill in any mix of it.
+With only a name, T2PW looks for open-access papers itself. With pasted text, PubMed IDs or files, it reads
+only what you give it and does not search for more; the name tells it which pathway to extract.</p>
 <ul>
-  <li><strong>Pathway name.</strong> Give a name and an organism. T2PW looks for open-access papers
-  itself. Not every paper has open-access full text, and if too little is found the job says so.</li>
-  <li><strong>PubMed IDs.</strong> Only open-access full text can be read. For a paper without it, upload the PDF.</li>
-  <li><strong>PDF files.</strong> Up to {{ max_pdf_files }} files per submission, {{ max_pdf_mb }} MB and
-  {{ max_pdf_pages }} pages each ({{ max_total_mb }} MB in total). Encrypted PDFs are refused.</li>
+  <li><strong>Pathway name.</strong> Not every paper has open-access full text, and if too little is found the job says so.
+  The organism is optional: leave it empty and T2PW takes it from the paper.</li>
+  <li><strong>Pasted text.</strong> A paper or its relevant sections, up to {{ "{:,}".format(max_text_chars) }} characters.
+  Longer text is refused with a message, never cut.</li>
+  <li><strong>PubMed IDs.</strong> Up to {{ max_pmids }}. Only open-access full text can be read. For a paper without it, upload the PDF.
+  A PMCID or DOI goes in the search box on the home page, which looks up its PubMed ID.</li>
+  <li><strong>Paper files.</strong> Up to {{ max_pdf_files }} files per submission ({{ max_total_mb }} MB in total), PDF or plain text.
+  A PDF may be {{ max_pdf_mb }} MB and {{ max_pdf_pages }} pages; encrypted PDFs are refused. Text files (.txt or .md, UTF-8)
+  may hold {{ "{:,}".format(max_text_file_chars) }} characters in all per submission, which is several whole papers.</li>
 </ul>
-<p>A submission holds up to {{ max_items }} pathways, each with its own organism.</p>
+<p>If one input cannot be used (an unreadable file, an unknown PubMed ID), the job is refused and says which one; nothing is dropped silently.
+A submission holds up to {{ max_items }} pathways, each with its own inputs.</p>
 
 <h2>What happens next</h2>
 <p>Your submission is queued and the pathways run one at a time. Most take 20 to 60 minutes and a run is stopped after 90 minutes. You are taken to

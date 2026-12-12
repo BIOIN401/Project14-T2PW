@@ -1,0 +1,213 @@
+{
+ "biotin": {
+  "as_run": {
+   "species": 18,
+   "reactions": 13,
+   "interactions": 1,
+   "kind_sign": {
+    "inhibition/negative": 1
+   },
+   "transporters_in_payload": [],
+   "links_onto_a_transporter": [],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 10,
+    "SBO:0000019": 4
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 5,
+    "80601": 18
+   }
+  },
+  "synthetic_regulated_transporter": {
+   "species": 18,
+   "reactions": 13,
+   "interactions": 2,
+   "kind_sign": {
+    "inhibition/negative": 2
+   },
+   "transporters_in_payload": [
+    "biow"
+   ],
+   "links_onto_a_transporter": [
+    [
+     "BioB",
+     "BioW",
+     "inhibition",
+     "negative"
+    ]
+   ],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 10,
+    "SBO:0000020": 1,
+    "SBO:0000019": 5
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 5,
+    "80601": 18
+   }
+  }
+ },
+ "irinotecan": {
+  "as_run": {
+   "species": 27,
+   "reactions": 14,
+   "interactions": 8,
+   "kind_sign": {
+    "inhibition/negative": 8
+   },
+   "transporters_in_payload": [],
+   "links_onto_a_transporter": [],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 13,
+    "SBO:0000020": 14
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 7,
+    "80601": 27
+   }
+  },
+  "synthetic_regulated_transporter": {
+   "species": 28,
+   "reactions": 14,
+   "interactions": 9,
+   "kind_sign": {
+    "inhibition/negative": 9
+   },
+   "transporters_in_payload": [
+    "ces2"
+   ],
+   "links_onto_a_transporter": [
+    [
+     "β-glucuronidase (GUS)",
+     "CES2",
+     "inhibition",
+     "negative"
+    ]
+   ],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 13,
+    "SBO:0000020": 14,
+    "SBO:0000019": 1
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 7,
+    "80601": 28
+   }
+  }
+ },
+ "urea_cycle": {
+  "as_run": {
+   "species": 75,
+   "reactions": 27,
+   "interactions": 2,
+   "kind_sign": {
+    "activation/positive": 1,
+    "other_unsigned/unsigned": 1
+   },
+   "transporters_in_payload": [],
+   "links_onto_a_transporter": [],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [
+    [
+     "allosteric activation",
+     "other_unsigned",
+     "unsigned",
+     null,
+     "the link has no sign (neither activation nor inhibition)"
+    ]
+   ],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 26,
+    "SBO:0000459": 5,
+    "SBO:0000020": 1
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 12,
+    "80601": 75
+   }
+  },
+  "synthetic_regulated_transporter": {
+   "species": 76,
+   "reactions": 27,
+   "interactions": 3,
+   "kind_sign": {
+    "activation/positive": 1,
+    "other_unsigned/unsigned": 1,
+    "inhibition/negative": 1
+   },
+   "transporters_in_payload": [
+    "nags"
+   ],
+   "links_onto_a_transporter": [
+    [
+     "glutamate dehydrogenase 2",
+     "NAGS",
+     "inhibition",
+     "negative"
+    ]
+   ],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [
+    [
+     "allosteric activation",
+     "other_unsigned",
+     "unsigned",
+     null,
+     "the link has no sign (neither activation nor inhibition)"
+    ]
+   ],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 26,
+    "SBO:0000020": 3,
+    "SBO:0000459": 5,
+    "SBO:0000019": 1
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 13,
+    "80601": 76
+   }
+  }
+ },
+ "artemisinin": {
+  "as_run": {
+   "species": 19,
+   "reactions": 12,
+   "interactions": 0,
+   "kind_sign": {},
+   "transporters_in_payload": [],
+   "links_onto_a_transporter": [],
+   "regulatedBy": 0,
+   "regulatesTransporterOn": [],
+   "allosteric_links": [],
+   "modifiers_by_sbo": {
+    "SBO:0000013": 15
+   },
+   "libsbml_errors": {},
+   "libsbml_warnings": {
+    "80501": 6,
+    "80601": 19
+   }
+  },
+  "synthetic_regulated_transporter": "no transport or fewer than 2 proteins"
+ }
+}

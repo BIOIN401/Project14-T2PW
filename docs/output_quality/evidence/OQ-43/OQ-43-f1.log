@@ -1,0 +1,58 @@
+T2PW: C:\t\oq\OQ-43\src\t2pw\__init__.py
+....................................................................s... [ 72%]
+............................                                             [100%]
+99 passed, 1 skipped in 8.35s
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-43-f1-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/oq/OQ-43/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-43 --pin-verdict C:/t/vis-runs/logs/oq/OQ-43-f1.pin.json -q --basetemp=C:/t/bt/OQ-43-f1 tests/test_oq_43_reaction_keys.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_vis30_sbml_export.py tests/test_vis37_sbml_repeated_rows.py tests/test_sbml_vis17_id_guards.py
+cwd                     : C:\t\oq\OQ-43
+root PID / process group: 53380 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 800 s
+duration                : 9.87 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 1  53348:python.exe
+descendants terminated  : 1  53348
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-43-f1-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : OQ-43-f1
+command                 : env PYTHONPATH=C:/t/oq/OQ-43/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label OQ-43-f1-inner --timeout 800 --json C:/t/vis-runs/logs/oq/OQ-43-f1-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/oq/OQ-43/docs/pwml_recovery_sprint/evidence/pinned_pytest.py --expect-tree C:/t/oq/OQ-43 --pin-verdict C:/t/vis-runs/logs/oq/OQ-43-f1.pin.json -q --basetemp=C:/t/bt/OQ-43-f1 tests/test_oq_43_reaction_keys.py tests/test_clean_model_model.py tests/test_clean_model_sbml.py tests/test_clean_model_builder.py tests/test_clean_model_kgml.py tests/test_sbml_layout.py tests/test_sbml_render_pathwhiz_like.py tests/test_vis30_sbml_export.py tests/test_vis37_sbml_repeated_rows.py tests/test_sbml_vis17_id_guards.py
+cwd                     : C:\t\oq\OQ-43
+root PID / process group: 38216 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 900 s
+duration                : 10.54 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 6  18480:python.exe, 43496:python.exe, 3692:git.exe, 43852:git.exe, 53348:python.exe, 53380:python.exe
+descendants terminated  : 6  3692, 18480, 43496, 43852, 53348, 53380
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/OQ-43-f1.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=OQ-43-f1  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0

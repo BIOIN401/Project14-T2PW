@@ -1,0 +1,59 @@
+KILLED    rv2_via_list_not_rewritten         1 failed, 126 passed         expected=test_a_via_list hit=True failed=1
+KILLED    rv2_transport_name_ignores_states  1 failed, 126 passed         expected=test_item7 hit=True failed=1
+KILLED    rv2_anchoring_rounds_not_reported  1 failed, 126 passed         expected=test_the_anchoring_that_runs_again hit=True failed=1
+HEAD 127 passed failed [] survivors []
+DONE 4
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-mut6-inner
+command                 : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\.venv\Scripts\python.exe -u C:/t/vis-runs/scratch/oq/OQ-41/mutate_run2.py C:/t/vis-runs/scratch/oq/OQ-41/mut/tree C:/t/vis-runs/scratch/oq/OQ-41/mut/oq41-mut6.report.json rv2_via_list_not_rewritten rv2_transport_name_ignores_states rv2_anchoring_rounds_not_reported
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 731432 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1600 s
+duration                : 13.94 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 24  733952:python.exe, 734116:python.exe, 734148:python.exe, 733856:git.exe, 727896:python.exe, 727956:python.exe, 730320:python.exe, 448552:python.exe, 734104:git.exe, 732752:git.exe, 733412:python.exe, 734152:python.exe, 701316:python.exe, 732872:python.exe, 728200:git.exe, 733248:git.exe, 732648:python.exe, 733928:python.exe, 723988:python.exe, 733084:python.exe, 732604:git.exe, 734132:git.exe, 687716:python.exe, 733840:python.exe
+descendants terminated  : 24  448552, 687716, 701316, 723988, 727896, 727956, 728200, 730320, 732604, 732648, 732752, 732872, 733084, 733248, 733412, 733840, 733856, 733928, 733952, 734104, 734116, 734132, 734148, 734152
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-mut6-inner.json
+json report written     : True
+pre-existing (reported, NEVER killed): 6
+================================================
+
+================ CLEANUP REPORT ================
+report schema version   : 1
+wrapper build           : sha256:83d139543d4c01b33984b6ca9fb0943db461d0ee5f85091623089a548b8abed0
+wrapper path (executed) : C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\docs\pwml_recovery_sprint\evidence\bounded_run.py
+wrapper vs HEAD         : clean  @ 2ab0f09a24086f44aed56ac2b9c0354135afc8bb  [git, worktree dirty=True]
+label                   : oq41-mut6
+command                 : env PYTHONPATH=C:/t/vis-runs/scratch/oq/OQ-41/mut/tree/src T2PW_OFFLINE_CURATOR=1 C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/docs/pwml_recovery_sprint/evidence/bounded_run.py --label oq41-mut6-inner --timeout 1600 --json C:/t/vis-runs/logs/oq/oq41-mut6-inner.json -- C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW/.venv/Scripts/python.exe -u C:/t/vis-runs/scratch/oq/OQ-41/mutate_run2.py C:/t/vis-runs/scratch/oq/OQ-41/mut/tree C:/t/vis-runs/scratch/oq/OQ-41/mut/oq41-mut6.report.json rv2_via_list_not_rewritten rv2_transport_name_ignores_states rv2_anchoring_rounds_not_reported
+cwd                     : C:\t\vis-runs\scratch\oq\OQ-41
+root PID / process group: 730120 / None
+isolation               : windows_job_object(KILL_ON_JOB_CLOSE)
+timeout                 : 1700 s
+duration                : 15.18 s
+exit reason             : completed
+exit code (real)        : 0
+returned code           : 0
+descendants observed    : 30  732852:python.exe, 733204:python.exe, 730936:git.exe, 733884:git.exe, 731432:python.exe, 733952:python.exe, 734116:python.exe, 734148:python.exe, 733404:git.exe, 733856:git.exe, 727896:python.exe, 727956:python.exe, 730320:python.exe, 448552:python.exe, 734104:git.exe, 732752:git.exe, 733412:python.exe, 734152:python.exe, 701316:python.exe, 732872:python.exe, 728200:git.exe, 733248:git.exe, 732648:python.exe, 733928:python.exe, 723988:python.exe, 733084:python.exe, 732604:git.exe, 734132:git.exe, 687716:python.exe, 733840:python.exe
+descendants terminated  : 30  448552, 687716, 701316, 723988, 727896, 727956, 728200, 730320, 730936, 731432, 732604, 732648, 732752, 732852, 732872, 733084, 733204, 733248, 733404, 733412, 733840, 733856, 733884, 733928, 733952, 734104, 734116, 734132, 734148, 734152
+graceful attempted      : False
+forced                  : False
+FINAL SURVIVING COUNT   : 0
+cleanup                 : success
+json report             : C:/t/vis-runs/logs/oq/oq41-mut6.json
+json report written     : True
+heavy lock              : C:\t\heavylock  holder=oq41-mut6  acquired=True  released=True
+pre-existing (reported, NEVER killed): 6
+================================================
+BW_EXIT=0
