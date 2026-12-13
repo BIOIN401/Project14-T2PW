@@ -46,6 +46,8 @@ def test_sbml_leaves_the_possible_step_out_and_otherwise_matches():
     marked = X.sbml_text(build_from_payload(_possible(sbml_payload(), 1), meta))
     n = lambda s: len(ET.fromstring(s).findall(".//{%s}reaction" % X.SBML_NS))  # noqa: E731
     assert n(marked) == n(plain) - 1
+    om = [(o.get("kind"), o.get("name"), o.get("reason")) for o in ET.fromstring(marked).iter("{%s}omission" % X.T2PW_NS)]
+    assert ("reaction", "B to A", "possible step: the paper calls it unclear; drawn dashed in the T2PW drawing") in om
     again = X.sbml_text(build_from_payload(sbml_payload(), meta))
     assert again == plain  # no field: byte-identical, run to run
 

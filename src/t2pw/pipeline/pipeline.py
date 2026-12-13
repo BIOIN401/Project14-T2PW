@@ -4475,7 +4475,7 @@ def _build_extraction_prompt(
         [
             "Extract PWML-structured JSON strictly according to the schema.",
             "Return ONLY the JSON object.",
-            'If the paper calls a step possible, unclear, proposed or putative, still emit it, with "certainty": "possible" on that reaction.',
+            'If the paper says it is not sure a step happens at all ("unclear mechanism", "may occur", "suggested but not shown"), still emit it, with "certainty": "possible" on that reaction. A step the paper states, even with a putative or unknown enzyme, is not possible.',
             "Pathway description:",
             "<<<",
             (scoped_text or input_text).strip(),

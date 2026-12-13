@@ -1267,7 +1267,12 @@ class _Exporter:
     # document -------------------------------------------------------------------------------------------------
     def build(self, layout: Optional[Dict[str, Any]] = None) -> El:
         m, pw = self.m, self.m.pathway
-        # a step the paper calls possible / unclear is drawn dashed in our drawing; SBML cannot mark it, so it is left out
+        # a step the paper calls possible / unclear is drawn dashed in the T2PW drawing; this file has no way to say "possible", so it is
+        # left out and listed under t2pw:omissions
+        for rx in m.reactions or []:
+            if rx.extras.get("certainty") == "possible":
+                self.omissions.append({"kind": "reaction", "name": _str(rx.name), "source": "sbml_export",
+                                       "reason": "possible step: the paper calls it unclear; drawn dashed in the T2PW drawing"})
         reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1) if rx.extras.get("certainty") != "possible"]
         transports = [x for i, t in enumerate(m.transports or [], 1) for x in self.transport_els(i, t)]
         for st in self.ix:  # OQ-50: an entity a regulation link ends on is drawn in its place, so it is a species there
@@ -1343,7 +1348,7 @@ class _Exporter:
                                 [El("t2pw:evidence", text=x["evidence"])] if isinstance(x.get("evidence"), str) and x["evidence"].strip() else [])
                              for x in mnp]))
         if unused:
-            extra.append(El("t2pw:unusedEntities", {"count": len(unused), "note": "entities no reaction or transport uses as a species; not declared as SBML species"}, unused))
+            extra.append(El("t2pw:unusedEntities", {"count": len(unused), "note": "entities no reaction or transport uses as a species; not declared as SBML species" + (" (or used only by a possible step listed under t2pw:omissions)" if any(o.get("kind") == "reaction" for o in self.omissions) else "")}, unused))
         mid = "m_model"
         pcs = [
             "Exported from the T2PW clean model. Values the paper did not state are omitted or marked unstated, never filled with defaults.",

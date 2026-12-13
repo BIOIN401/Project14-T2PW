@@ -8,7 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from t2pw.pipeline.process_normalizer import _has_plus_token  # noqa: E402
+from t2pw.pipeline.process_normalizer import _has_plus_token, _split_composite  # noqa: E402
 
 
 @pytest.mark.parametrize("name", [
@@ -21,3 +21,10 @@ def test_optical_rotation_plus_is_not_a_separator(name):
 @pytest.mark.parametrize("name", ["A + B", "glucose+fructose", "ATP + (+)-OPDA"])
 def test_real_composites_still_split(name):
     assert _has_plus_token(name)
+
+
+@pytest.mark.parametrize("name, parts", [
+    ("ATP + (+)-OPDA", ["ATP", "(+)-OPDA"]), ("NAD+ + H+", ["NAD+", "H+"]), ("A + B", ["A", "B"]), ("glucose+fructose", ["glucose", "fructose"]),
+])
+def test_split_composite_keeps_charge_and_rotation_signs(name, parts):
+    assert _split_composite(name) == parts
