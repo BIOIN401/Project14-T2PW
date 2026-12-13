@@ -1206,6 +1206,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
         comp = raw.get("completion") if isinstance(raw.get("completion"), dict) else None
         if comp and comp.get("source") in ("rhea", "rhea_generic", "none"):  # OQ-40: what the database did for this step
             r["completion"] = {k: comp[k] for k in ("source", "rhea_id", "ec", "enzyme", "reason") if comp.get(k)}
+        if isinstance(raw.get("source_route"), dict) and raw["source_route"].get("accession"):  # F19: a whole step a database added
+            r["db_step"] = {"source": raw["source_route"].get("source"), "accession": raw["source_route"]["accession"]}
         mismatched = {_norm(f.get("enzyme")): f for f in _list(raw.get("flags")) if isinstance(f, dict)
                       and _c(f.get("flag") or f.get("type") or f.get("kind")) == "enzyme_mismatch" and _norm(f.get("enzyme"))}
         done_mm: set = set()

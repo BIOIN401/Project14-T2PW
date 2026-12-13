@@ -65,6 +65,9 @@ def entity_label(raw: Dict[str, Any]) -> str:
     prov = raw.get("provenance")
     if "paper_stated" in origins or prov in ("extracted", "paper"):
         return "paper"
+    sr = raw.get("source_route")
+    if isinstance(sr, dict) and sr.get("source") not in (None, "paper", "rule") and origins == {"database_grounded"}:  # F19: a row a database added (router write)
+        return "db"
     if prov == "inferred" or origins:
         return "inferred"
     return "unknown"

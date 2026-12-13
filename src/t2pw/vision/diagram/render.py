@@ -449,6 +449,8 @@ def build(ir):
         late_regs.append((r, J, ck))
         J.subs, J.prods = subs, prods
         J.tip = r.get("name", "")
+        if r.get("db_step"):  # F19: the step itself is from a database
+            J.tip += " | added from %s (%s), not stated in the paper" % (str(r["db_step"].get("source") or "a database").replace("rhea", "Rhea"), r["db_step"]["accession"])
         J.dir = d
         J.dq = d == "<>" and r.get("direction_stated") is False  # two-way without its quote (a model that does not say: as before, stated)
         cm = r.get("completion") or {}
