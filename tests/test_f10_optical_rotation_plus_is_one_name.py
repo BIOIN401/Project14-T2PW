@@ -33,3 +33,14 @@ def test_split_composite_keeps_charge_and_rotation_signs(name, parts):
 @pytest.mark.parametrize("name", ["A+ B", "ATP +H2O", "NAD+ +H+"])
 def test_oddly_spaced_composites_still_split(name):
     assert len(_split_composite(name)) == 2
+
+
+@pytest.mark.parametrize("name", ["A + B +C", "A+ B + C"])
+def test_a_second_oddly_spaced_plus_splits_too(name):
+    parts = _split_composite(name)
+    assert len(parts) == 3 and not any("+" in p for p in parts)
+
+
+@pytest.mark.parametrize("name", ["A+ B", "ATP +H2O", "NAD+ +H+", "A + B +C", "A+ B + C", "ATP + (+)-OPDA", "NAD+ + H+"])
+def test_no_part_is_left_a_plus_token(name):
+    assert not any(_has_plus_token(p) for p in _split_composite(name))

@@ -380,7 +380,7 @@ def _split_composite(value: str) -> List[str]:
     # a plus the charge regex marks (charge or "(+)") stays in its name; a separator is a spaced plus or one between two words
     text = _CHARGE_PLUS_RE.sub(lambda m: m.group().replace("+", "\0"), text)
     parts = [p for p in re.split(r"\s+\+\s+|(?<=\S)\+(?=\S)", text) if p.strip()]
-    if len(parts) < 2 and _has_plus_token(value):  # oddly spaced ("A+ B", "ATP +H2O"): still a composite, split at every unmasked plus
+    if any(_has_plus_token(p.replace("\0", "+")) for p in parts):  # a part still holds a separator (oddly spaced, "A+ B", "ATP +H2O"): split at every unmasked plus
         parts = [p for p in re.split(r"\s*\+\s*", text) if p.strip()]
     return [part.replace("\0", "+").strip() for part in parts]
 
