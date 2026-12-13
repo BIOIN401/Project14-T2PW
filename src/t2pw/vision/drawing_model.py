@@ -1194,6 +1194,8 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
              "direction": drawn_direction(raw.get("direction"), raw.get("reversible"), raw.get("reversible_evidence")),
              "direction_stated": direction_stated(raw.get("direction"), raw.get("reversible"), raw.get("reversible_evidence")), "biological_state_key": skey(sp), **tag(sp),
              "left": [], "right": [], "enzymes": [], "regulators": [], "spontaneous": False}
+        if raw.get("certainty") == "possible":  # the paper calls the step possible / unclear: drawn dashed, not in the SBML
+            r["possible"] = True
         notes = _participant_notes(raw, kept, E.resolve, report, r["name"], ridx)
         for side, f in (("left", "inputs"), ("right", "outputs")):
             r[side] = []

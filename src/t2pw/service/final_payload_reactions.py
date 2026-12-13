@@ -1624,6 +1624,8 @@ class _Consol:
             self.carry_stated_fields(rx, v.rx)
             self.retire(v, kept, MERGED_REASON, f"same {why.get(v.i, 'mains')} and same place as '{new_name}'", item,
                         {"into": new_name, "equal_by": why.get(v.i, "mains"), "enzymes_added": [n for n in v.enz if _nk(n) not in kept.enz_keys]})
+        if rx.get("certainty") == "possible" and any(v.rx.get("certainty") != "possible" for v in cl):
+            rx.pop("certainty")  # the same step stated plainly beside a possible copy: the plain one wins
         quotes: List[Dict[str, str]] = list(rx.get("evidence_quotes") or [])
         for v in cl:
             for q in v.quotes:

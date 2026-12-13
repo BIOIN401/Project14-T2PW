@@ -177,6 +177,7 @@ class Edge:
     def __init__(self, a, b, kind, tip="", badge="", withheld=False, rev=False):
         self.a, self.b, self.kind, self.tip, self.badge, self.withheld, self.rev = a, b, kind, tip, badge, withheld, rev
         self.pts = None
+        self.poss = False    # the paper calls this step possible / unclear: drawn dashed
         self.nofwd = False   # OQ-60: a step that runs backward has its arrowhead at the substrate end only
         self.coef = self.coef_src = self.added = None  # OQ-60: coefficient (and who gave it) and database-added info of this participant
         self.cpill = None    # OQ-60: (text, css class) of a small pill drawn on the line: a coefficient, or "or" between alternative enzymes
@@ -385,6 +386,10 @@ def build(ir):
             J0.pbs.append(r.get("place_basis") or "")
             J0.mism += [z for z in r.get("enzyme_mismatch") or [] if z not in J0.mism]
             J0.merged.append(r)
+            if not r.get("possible"):  # a step the paper states plainly beside a possible copy: drawn plain
+                for es_ in J0.part_edges.values():
+                    for e_ in es_:
+                        e_.poss = False
             J0.dq = J0.dq and r.get("direction_stated") is False  # one quoted copy makes the drawn step stated (as merge_notes does)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + r.get("name", "")
@@ -421,6 +426,7 @@ def build(ir):
                     continue
                 e = Edge(n, J, "sub", rev=rev) if kind_ == "sub" else Edge(J, n, "prod")
                 e.nofwd = kind_ == "prod" and d == "<"
+                e.poss = bool(r.get("possible"))
                 if x.get("coef"):
                     e.coef, e.coef_src = x["coef"], x.get("coef_src")
                 if x.get("added"):
@@ -3200,6 +3206,8 @@ def draw_view(m, lay, vcls):
             da = f' data-ik="{escape(" ".join(e.keys))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="step:{escape(e.b.label)}"'
         else:
             da = f' data-ik="{escape(getattr(e, "key", ""))}" data-ea="{e.a.et}:{e.a.ent}" data-eb="{e.b.et}:{e.b.ent}"'
+        if e.poss:
+            da += ' stroke-dasharray="6 4" data-poss="1"'
         out.append(f'<path class="{cls}"{da} d="{path_d(e.pts)}"{mk}>{tip}</path>')
         if e.badge:
             bx, by_, bw = getattr(e, "badge_at", None) or badge_pos(e)
@@ -3611,10 +3619,10 @@ def _sym(kind, x, y):
         return f'<g class="badge pbnote"><rect x="{x}" y="{y - 7}" width="30" height="14" rx="7"/><text x="{x + 15}" y="{y + 3.5}" text-anchor="middle">place</text></g>'
     cls, mk, extra = {
         "flow": ("e prod", "arr", ""), "cat": ("e cat", "cat", ""), "act": ("e act", "act", ""), "inh": ("e inh", "inh", ""),
-        "assoc": ("e assoc", "dot", ""), "dir": ("e assoc dir", "arrd", ""), "wh": ("e assoc wh", "", ""),
+        "poss": ("e prod", "arr", ' stroke-dasharray="6 4"'), "assoc": ("e assoc", "dot", ""), "dir": ("e assoc dir", "arrd", ""), "wh": ("e assoc wh", "", ""),
     }[kind]
     mm = f' marker-end="url(#{mk})"' + (' marker-start="url(#dot)"' if mk == "dot" else "") if mk else ""
-    return f'<path class="{cls}" d="M{x},{y} h{SYM_W - 4}"{mm}/>'
+    return f'<path class="{cls}" d="M{x},{y} h{SYM_W - 4}"{mm}{extra}/>'
 
 
 def mnp_lines(items, width, cap=3):
@@ -3678,6 +3686,8 @@ def legend_plan(m, lay):
         items.append(("assoc", "binds / other link"))
     if any(e.kind == "assoc" and getattr(e, "directed", False) for e in m.edges):
         items.append(("dir", "acts on (direction stated)"))
+    if any(e.poss for e in m.edges):
+        items.append(("poss", "possible step: the paper calls it unclear or proposed"))
     if any(e.withheld for e in m.edges):
         items.append(("wh", "paler = in the text, withheld from the export"))
     if any(getattr(n, "merge_note", "") for n in m.nodes.values()):

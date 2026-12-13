@@ -364,6 +364,7 @@ def _to_float(value: Any, default: float = 0.0) -> float:
 # digit ("CO2+ H2O") now reads as one name. Add an element list if that shows up.
 _CHARGE_PLUS_RE = re.compile(
     r"\s*\d*\++$"
+    r"|(?<=\()\+(?=\))"  # "(+)": optical rotation / "H(+)", one name
     r"|(?:\s?\+{2,}|(?<=[A-Za-z])\s?\d+\+|(?<=[A-Za-z0-9])\+(?=[/-]))(?=[\s/\-)\],])"
 )
 
@@ -376,7 +377,12 @@ def _split_composite(value: str) -> List[str]:
     text = _canonical(value)
     if not text:
         return []
-    return [part.strip() for part in re.split(r"\s*\+\s*", text) if part.strip()]
+    # a plus the charge regex marks (charge or "(+)") stays in its name; a separator is a spaced plus or one between two words
+    text = _CHARGE_PLUS_RE.sub(lambda m: m.group().replace("+", "\0"), text)
+    parts = [p for p in re.split(r"\s+\+\s+|(?<=\S)\+(?=\S)", text) if p.strip()]
+    if any(_has_plus_token(p.replace("\0", "+")) for p in parts):  # a part still holds a separator (oddly spaced, "A+ B", "ATP +H2O"): split at every unmasked plus
+        parts = [p for p in re.split(r"\s*\+\s*", text) if p.strip()]
+    return [part.replace("\0", "+").strip() for part in parts]
 
 
 # ---------------------------------------------------------------------------

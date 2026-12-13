@@ -2278,6 +2278,8 @@ def _clean_processes(
         # interactions are not labelled by the prompt and the filter does not look
         # at them, so giving them the carrier would invent a field nothing writes.
         _carry_scope_membership(entry, item)
+        if item.get("certainty") == "possible":  # the paper calls the step possible / unclear: kept, drawn dashed, not in the SBML
+            entry["certainty"] = "possible"
         # A reaction synthesized from another paper must stay attributable to it.
         # Appended last so the existing key order of a non-RAG reaction row is
         # byte-for-byte what it was before, and so a row with no RAG carrier gains
@@ -4473,6 +4475,7 @@ def _build_extraction_prompt(
         [
             "Extract PWML-structured JSON strictly according to the schema.",
             "Return ONLY the JSON object.",
+            'If the paper says it is not sure a step happens at all ("unclear mechanism", "may occur", "suggested but not shown"), still emit it, with "certainty": "possible" on that reaction. A step the paper states, even with a putative or unknown enzyme, is not possible.',
             "Pathway description:",
             "<<<",
             (scoped_text or input_text).strip(),
