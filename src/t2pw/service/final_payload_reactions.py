@@ -110,6 +110,13 @@ def _nk(name: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", _CHARGE_TAIL.sub("", s.strip()))
 
 
+def _spell(name: Any) -> str:
+    k = _nk(name)
+    for a, b in _SPELLING:
+        k = k.replace(a, b)
+    return k
+
+
 def _digits(x: Any) -> str:
     return re.sub(r"\D", "", str(x if x is not None else ""))
 
@@ -1249,6 +1256,22 @@ def _review(rx: Dict[str, Any], text: str, change: List[Any]) -> None:
         change.append(1)
 
 
+_PLACE_NOISE = {"of", "the", "mitochondria", "mitochondrion", "mitochondrial"}
+_SPELLING = (("levulunic", "levulinic"), ("laevulinic", "levulinic"))  # known paper typos / variants of one name, read as the same word by ``same``
+# Side participants: cofactors, activators and coproducts that one copy of a step states and another leaves out (PLP, Fe2+, ascorbate, fumarate on a
+# hydroxylase, H2O2). They are not part of what makes a step this step; they are kept as a union when the copies merge. Read on ``_nk``.
+_SIDE = re.compile(r"^(?:plp|pyridoxal\w*phosphate|l?ascorbic\w*|l?ascorbate|fumarate|fumaricacid|fe2|feii|iron2|hydrogenperoxide|h2o2|molecularoxygen|dioxygen)$")
+
+
+def _canon_place(key: Any) -> Any:
+    """The organelle of a place key without the words that only say 'of the mitochondria': 'intermembrane space of the mitochondria' and
+    'mitochondrial intermembrane space' are one place. Words are sorted; a key that would be left with none keeps its own."""
+    if not (isinstance(key, tuple) and len(key) == 3 and key[0] == "c" and isinstance(key[2], str)):
+        return key
+    w = sorted(t for t in re.findall(r"[a-z0-9]+", key[2].casefold()) if t not in _PLACE_NOISE)
+    return (key[0], key[1], " ".join(w) if w else key[2])
+
+
 class _Places:
     """The place of a state name: the existing ``vision.locations`` registry (cell type, organelle, tissue) plus the species. A
     placeholder state (``__auto_state__``, location "cell") is the generic whole-cell place, as the registry reads it; with no states
@@ -1274,7 +1297,7 @@ class _Places:
             pl = self.reg.place(s)  # a placeholder state ("__auto_state__", location "cell") is the generic place, as the registry read it before OQ-50
             # OQ-50 merge: the registry now says "no place" for a default location (it is not a statement of the paper); for this stage a state whose
             # only place is such a default still is the generic whole-cell place (OQ-41 item 7), so it keeps that key and not a key of its own
-            self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("c", "", "") if self.is_default(s) else ("state", i))
+            self._memo[i] = ("p", self.M._norm(s.get("species")), _canon_place(pl.key) if pl else ("c", "", "") if self.is_default(s) else ("state", i))
         return self._memo[i]
 
     @staticmethod
@@ -1322,6 +1345,9 @@ class _V:
         self.outs = [n for k, n in enumerate(_as_list(rx.get("outputs"))) if isinstance(n, str) and n.strip() and ("output", k) not in added]
         self.mi = [n for n in self.ins if not c.cur(n)]
         self.mo = [n for n in self.outs if not c.cur(n)]
+        mi, mo = [n for n in self.mi if not _SIDE.match(_nk(n))], [n for n in self.mo if not _SIDE.match(_nk(n))]
+        if mi and mo:  # a step made only of such names (succinate -> fumarate) keeps them
+            self.mi, self.mo = mi, mo
         self.anchor = (comp.get("rhea_id"), comp.get("orientation"), comp.get("source")) if comp.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC) else None
         self.paper_only = len(comp.get("paper_only") or [])  # stated participants its record lacks (the "ADP + AMP" copy has one)
         self.quotes = _quotes(rx)
@@ -1389,7 +1415,7 @@ class _Consol:
         return CUR.family(name)
 
     def same(self, a: str, b: str) -> bool:
-        if _nk(a) == _nk(b):
+        if _nk(a) == _nk(b) or _spell(a) == _spell(b):
             return True
         ma, mb = self.run.mol(a), self.run.mol(b)
         if ma.row is not None and ma.row is mb.row:
@@ -1449,7 +1475,8 @@ class _Consol:
 
     # -- the reaction view ---------------------------------------------------------------------------------------------------
     def views(self) -> List[_V]:
-        return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop]
+        # a step the source router added or completed has its own source: it is no copy of a paper step (F3 B5)
+        return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop and not (r.get("source_route") or r.get("router_added"))]
 
     def compat(self, a: _V, b: _V, loose: bool = False) -> Optional[str]:
         """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None. ``loose``: the last bucket field (has an enzyme) is
