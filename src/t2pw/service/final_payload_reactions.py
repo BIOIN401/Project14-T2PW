@@ -1151,6 +1151,9 @@ def anchor_reactions(payload: Dict[str, Any], ctx: Optional[Dict[str, Any]] = No
             if answered:  # nothing is written when no Rhea lookup was answered: an offline run leaves the payload as it was
                 rx["completion"] = {"source": SOURCE_NONE, "reason": out["reason"], "detail": out["detail"], "candidates": out.get("candidates", [])}
         report["details"].append(det)
+    from t2pw.service import final_payload_expand as XP  # F19: lumped steps into Rhea's own steps; nothing happens (and no key is added) with its switch off
+    if XP.enabled():
+        report["expansion"] = XP.expand_reactions(run, today)
     report.update({k: v for k, v in run.stats.items()})
     report["participants_added"] = run.stats["participants_added"]
     report["compounds_added"], report["compounds_reused"] = run.stats["compounds_added"], run.stats["compounds_reused"]
