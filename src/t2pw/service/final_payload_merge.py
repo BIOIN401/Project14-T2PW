@@ -629,6 +629,8 @@ def _merge_copies(payload: Dict[str, Any], reactions: List[Any], ok: List[int], 
                                     "into": kept.get("name"), "into_row": k, "into_lock": _lock(kept) or None,
                                     "biological_state": original.get("biological_state"),
                                     "actors_added": [[f, _actor_name(a)] for f, a in to_add]})
+    if kept.get("certainty") == "possible" and any(reactions[i].get("certainty") != "possible" for i in ok):
+        kept.pop("certainty")  # the same step stated plainly beside a possible copy: the plain one wins
     if isozymes:
         report["isozyme_groups"] += 1
 

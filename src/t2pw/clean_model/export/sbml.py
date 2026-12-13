@@ -1267,7 +1267,8 @@ class _Exporter:
     # document -------------------------------------------------------------------------------------------------
     def build(self, layout: Optional[Dict[str, Any]] = None) -> El:
         m, pw = self.m, self.m.pathway
-        reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1)]
+        # a step the paper calls possible / unclear is drawn dashed in our drawing; SBML cannot mark it, so it is left out
+        reactions = [self.reaction_el(i, rx) for i, rx in enumerate(m.reactions or [], 1) if rx.extras.get("certainty") != "possible"]
         transports = [x for i, t in enumerate(m.transports or [], 1) for x in self.transport_els(i, t)]
         for st in self.ix:  # OQ-50: an entity a regulation link ends on is drawn in its place, so it is a species there
             if st:
