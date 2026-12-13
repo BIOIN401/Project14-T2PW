@@ -1260,7 +1260,13 @@ _IMS = ("mitochondrial intermembrane space", "intermembrane space of the mitocho
 _SPELLING = (("levulunic", "levulinic"), ("laevulinic", "levulinic"))  # known paper typos / variants of one name, read as the same word by ``same``
 # Side participants: cofactors, activators and coproducts that one copy of a step states and another leaves out (PLP, Fe2+, ascorbate, fumarate on a
 # hydroxylase). They are not part of what makes a step this step; they are kept as a union when the copies merge. Read on ``_nk``.
-_SIDE = re.compile(r"^(?:plp|pyridoxal\w*phosphate|l?ascorbic\w*|l?ascorbate|fumarate|fumaricacid|fe2|feii|iron2|molecularoxygen|dioxygen)$")
+_SIDE = re.compile(r"^(?:(?P<plp>plp|pyridoxal\w*phosphate)|(?P<asc>l?ascorbic\w*|l?ascorbate)|(?P<fum>fumarate|fumaricacid)|(?P<fe2>fe2|feii|iron2)|(?P<o2>molecularoxygen|dioxygen))$")
+
+
+def _side_key(name: Any) -> Optional[str]:
+    """One key per side-list molecule (all its spellings), else None."""
+    m = _SIDE.match(_nk(name))
+    return m.lastgroup if m else None
 
 
 def _canon_place(key: Any) -> Any:
@@ -1344,10 +1350,10 @@ class _V:
         self.mi = [n for n in self.ins if not c.cur(n)]
         self.mo = [n for n in self.outs if not c.cur(n)]
         # the core: mains without side participants, read only by ``compat`` (a step made only of such names keeps them)
-        ci, co = [n for n in self.mi if not _SIDE.match(_nk(n))], [n for n in self.mo if not _SIDE.match(_nk(n))]
+        ci, co = [n for n in self.mi if not _side_key(n)], [n for n in self.mo if not _side_key(n)]
         self.ci, self.co = (ci, co) if ci and co else (self.mi, self.mo)
-        self.side_in = {_nk(n) for n in self.ins if _SIDE.match(_nk(n))}
-        self.side_out = {_nk(n) for n in self.outs if _SIDE.match(_nk(n))}
+        self.side_in = {_side_key(n) for n in self.ins} - {None}
+        self.side_out = {_side_key(n) for n in self.outs} - {None}
         self.anchor = (comp.get("rhea_id"), comp.get("orientation"), comp.get("source")) if comp.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC) else None
         self.paper_only = len(comp.get("paper_only") or [])  # stated participants its record lacks (the "ADP + AMP" copy has one)
         self.quotes = _quotes(rx)

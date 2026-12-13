@@ -84,3 +84,9 @@ def test_places_that_differ_by_the_word_mitochondrial_stay_apart(a, b):
                 compounds=[cmp_("L-DOPA"), cmp_("dopamine")], states=[state("sa", a), state("sb", b)])
     R.consolidate_reactions(p, ctx())
     assert len(names(p)) == 2
+
+
+@pytest.mark.parametrize("a,b", [("fumarate", "fumaric acid"), ("pyridoxalphosphate", "PLP"), ("L-ascorbic acid", "ascorbate"), ("Fe 2", "iron(II)")])
+def test_one_side_molecule_in_two_spellings_on_opposite_sides_is_not_a_copy(a, b):
+    p = run([rxn("one", ["L-DOPA", a], ["dopamine"], ["E1"], st="cytosolic state"), rxn("two", ["L-DOPA"], ["dopamine", b], ["E1"], st="cytosolic state")])
+    assert len(names(p)) == 2
