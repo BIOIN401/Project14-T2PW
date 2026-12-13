@@ -63,7 +63,10 @@ def test_the_cleaner_carries_only_the_value_possible():
     assert "certainty" not in clean_stage_one(row(None))["processes"]["reactions"][0]
 
 
-def test_the_extraction_prompt_asks_for_the_flag():
+def test_the_extraction_prompt_asks_for_the_flag_only_when_switched_on(monkeypatch):
+    monkeypatch.delenv("T2PW_POSSIBLE_STEPS", raising=False)
+    assert "certainty" not in _build_extraction_prompt("text", None, None)
+    monkeypatch.setenv("T2PW_POSSIBLE_STEPS", "1")
     assert '"certainty": "possible"' in _build_extraction_prompt("text", None, None)
 
 
