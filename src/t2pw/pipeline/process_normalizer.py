@@ -364,6 +364,7 @@ def _to_float(value: Any, default: float = 0.0) -> float:
 # digit ("CO2+ H2O") now reads as one name. Add an element list if that shows up.
 _CHARGE_PLUS_RE = re.compile(
     r"\s*\d*\++$"
+    r"|(?<=\()\+(?=\))"  # "(+)": optical rotation / "H(+)", one name
     r"|(?:\s?\+{2,}|(?<=[A-Za-z])\s?\d+\+|(?<=[A-Za-z0-9])\+(?=[/-]))(?=[\s/\-)\],])"
 )
 

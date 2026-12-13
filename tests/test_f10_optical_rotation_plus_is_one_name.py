@@ -1,0 +1,23 @@
+"""F10: "(+)" (optical rotation, "H(+)") is part of one name, never a composite separator."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from t2pw.pipeline.process_normalizer import _has_plus_token  # noqa: E402
+
+
+@pytest.mark.parametrize("name", [
+    "cis-(+)-12-oxophytodienoic acid", "(+)-7-isojasmonate", "NADP(+)", "H(+)",
+])
+def test_optical_rotation_plus_is_not_a_separator(name):
+    assert not _has_plus_token(name)
+
+
+@pytest.mark.parametrize("name", ["A + B", "glucose+fructose", "ATP + (+)-OPDA"])
+def test_real_composites_still_split(name):
+    assert _has_plus_token(name)
