@@ -1256,20 +1256,18 @@ def _review(rx: Dict[str, Any], text: str, change: List[Any]) -> None:
         change.append(1)
 
 
-_PLACE_NOISE = {"of", "the", "mitochondria", "mitochondrion", "mitochondrial"}
+_IMS = ("mitochondrial intermembrane space", "intermembrane space of the mitochondria", "mitochondrial ims", "ims")  # known phrases for one place; nothing else is merged
 _SPELLING = (("levulunic", "levulinic"), ("laevulinic", "levulinic"))  # known paper typos / variants of one name, read as the same word by ``same``
 # Side participants: cofactors, activators and coproducts that one copy of a step states and another leaves out (PLP, Fe2+, ascorbate, fumarate on a
-# hydroxylase, H2O2). They are not part of what makes a step this step; they are kept as a union when the copies merge. Read on ``_nk``.
-_SIDE = re.compile(r"^(?:plp|pyridoxal\w*phosphate|l?ascorbic\w*|l?ascorbate|fumarate|fumaricacid|fe2|feii|iron2|hydrogenperoxide|h2o2|molecularoxygen|dioxygen)$")
+# hydroxylase). They are not part of what makes a step this step; they are kept as a union when the copies merge. Read on ``_nk``.
+_SIDE = re.compile(r"^(?:plp|pyridoxal\w*phosphate|l?ascorbic\w*|l?ascorbate|fumarate|fumaricacid|fe2|feii|iron2|molecularoxygen|dioxygen)$")
 
 
 def _canon_place(key: Any) -> Any:
-    """The organelle of a place key without the words that only say 'of the mitochondria': 'intermembrane space of the mitochondria' and
-    'mitochondrial intermembrane space' are one place. Words are sorted; a key that would be left with none keeps its own."""
-    if not (isinstance(key, tuple) and len(key) == 3 and key[0] == "c" and isinstance(key[2], str)):
-        return key
-    w = sorted(t for t in re.findall(r"[a-z0-9]+", key[2].casefold()) if t not in _PLACE_NOISE)
-    return (key[0], key[1], " ".join(w) if w else key[2])
+    """The organelle of a place key: the known phrases for the mitochondrial intermembrane space are one place. 'mitochondrial' is never dropped."""
+    if isinstance(key, tuple) and len(key) == 3 and key[0] == "c" and isinstance(key[2], str) and " ".join(key[2].casefold().split()) in _IMS:
+        return (key[0], key[1], _IMS[0])
+    return key
 
 
 class _Places:
@@ -1345,9 +1343,11 @@ class _V:
         self.outs = [n for k, n in enumerate(_as_list(rx.get("outputs"))) if isinstance(n, str) and n.strip() and ("output", k) not in added]
         self.mi = [n for n in self.ins if not c.cur(n)]
         self.mo = [n for n in self.outs if not c.cur(n)]
-        mi, mo = [n for n in self.mi if not _SIDE.match(_nk(n))], [n for n in self.mo if not _SIDE.match(_nk(n))]
-        if mi and mo:  # a step made only of such names (succinate -> fumarate) keeps them
-            self.mi, self.mo = mi, mo
+        # the core: mains without side participants, read only by ``compat`` (a step made only of such names keeps them)
+        ci, co = [n for n in self.mi if not _SIDE.match(_nk(n))], [n for n in self.mo if not _SIDE.match(_nk(n))]
+        self.ci, self.co = (ci, co) if ci and co else (self.mi, self.mo)
+        self.side_in = {_nk(n) for n in self.ins if _SIDE.match(_nk(n))}
+        self.side_out = {_nk(n) for n in self.outs if _SIDE.match(_nk(n))}
         self.anchor = (comp.get("rhea_id"), comp.get("orientation"), comp.get("source")) if comp.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC) else None
         self.paper_only = len(comp.get("paper_only") or [])  # stated participants its record lacks (the "ADP + AMP" copy has one)
         self.quotes = _quotes(rx)
@@ -1483,14 +1483,21 @@ class _Consol:
         not compared (a step with no enzyme beside the same step with one)."""
         if (a.bucket[:4] != b.bucket[:4] if loose else a.bucket != b.bucket) or (a.rev is not None and b.rev is not None and a.rev != b.rev):
             return None
+        if self.side_conflict(a, b):
+            return None
         if a.anchor and b.anchor:
             if a.anchor[:2] != b.anchor[:2]:
                 return None
             if a.anchor[2] == SOURCE_SPECIFIC and b.anchor[2] == SOURCE_SPECIFIC:
                 return "anchor"
-        if self.same_set(a.mi, b.mi) and self.same_set(a.mo, b.mo):
+        if (self.same_set(a.mi, b.mi) and self.same_set(a.mo, b.mo)) or (self.same_set(a.ci, b.ci) and self.same_set(a.co, b.co)):
             return "mains"
         return None
+
+    @staticmethod
+    def side_conflict(a: _V, b: _V) -> bool:
+        """A side participant on opposite sides of the two steps (A + fumarate -> B against A -> B + fumarate): not copies. Present in one and absent in the other is fine."""
+        return bool(a.side_in & b.side_out or a.side_out & b.side_in)
 
     # -- removing and recording ----------------------------------------------------------------------------------------------
     def specific_name(self, group: List[_V], mains: List[str]) -> str:
@@ -1541,7 +1548,7 @@ class _Consol:
             if not (v.mi and v.mo):
                 continue
             for cl in clusters:
-                h = next(filter(None, (self.compat(v, m) for m in cl)), None)
+                h = None if any(self.side_conflict(v, m) for m in cl) else next(filter(None, (self.compat(v, m) for m in cl)), None)
                 if h:
                     cl.append(v)
                     why[v.i] = h

@@ -49,7 +49,7 @@ def test_copies_that_differ_only_by_cofactors_become_one_step_with_the_union_of_
 def test_a_known_spelling_variant_and_a_place_name_variant_are_the_same():
     p = run([rxn("ALA synthesis", ["glycine", "succinyl-CoA"], ["5-aminolevulunic acid"], ["ALAS"], st="matrix state"),
              rxn("ALAS reaction", ["glycine", "succinyl-CoA"], ["5-aminolevulinic acid"], ["ALAS"], st="matrix state"),
-             rxn("Protoporphyrin IX synthesis", ["protoporphyrinogen IX", "oxygen"], ["protoporphyrin IX", "hydrogen peroxide"], ["PPOX"], st="IMS state"),
+             rxn("Protoporphyrin IX synthesis", ["protoporphyrinogen IX", "oxygen"], ["protoporphyrin IX"], ["PPOX"], st="IMS state"),
              rxn("PPOX reaction", ["protoporphyrinogen IX"], ["protoporphyrin IX"], ["PPOX"], st="mitochondrial intermembrane space state")])
     assert len(names(p)) == 2
 
@@ -63,3 +63,24 @@ def test_two_different_reactions_never_merge():
              rxn("ALAS in the matrix", ["glycine", "succinyl-CoA"], ["5-aminolevulinic acid"], ["ALAS"], st="matrix state")])
     assert len(names(p)) == 6
     assert "quarantined_locked_reactions" not in p
+
+
+def test_h2o2_is_a_real_product_so_an_oxidase_and_a_peroxidase_step_stay_apart():
+    p = run([rxn("OX", ["dopamine", "oxygen"], ["norepinephrine", "hydrogen peroxide"], ["OX"], st="cytosolic state"),
+             rxn("PRX", ["dopamine", "hydrogen peroxide"], ["norepinephrine", "water"], ["PRX"], st="cytosolic state")])
+    assert len(names(p)) == 2
+
+
+def test_a_side_participant_on_opposite_sides_is_not_a_copy():
+    p = run([rxn("one", ["L-DOPA", "fumarate"], ["dopamine"], ["E1"], st="cytosolic state"),
+             rxn("two", ["L-DOPA"], ["dopamine", "fumarate"], ["E1"], st="cytosolic state")])
+    assert len(names(p)) == 2
+
+
+@pytest.mark.parametrize("a,b", [("mitochondrial membrane", "membrane"), ("mitochondrial matrix", "matrix"), ("mitochondrial outer membrane", "outer membrane")])
+def test_places_that_differ_by_the_word_mitochondrial_stay_apart(a, b):
+    from t2pw.clean_model.fill.cache import Cache  # noqa: F401
+    p = payload([rxn("r1", ["L-DOPA"], ["dopamine"], ["E1"], st="sa"), rxn("r2", ["L-DOPA"], ["dopamine"], ["E1"], st="sb")],
+                compounds=[cmp_("L-DOPA"), cmp_("dopamine")], states=[state("sa", a), state("sb", b)])
+    R.consolidate_reactions(p, ctx())
+    assert len(names(p)) == 2
