@@ -24,7 +24,16 @@ def _r(code, text=""):
     return SimpleNamespace(status_code=code, text=text)
 
 
+def test_flag_unset_no_ncbi_call(monkeypatch):
+    monkeypatch.delenv("T2PW_NCBI_FULLTEXT", raising=False)
+    body = JATS.format(body="<body><p>glucose to pyruvate</p></body>")
+    c = Fake(_r(500), _r(200, body))
+    assert _europepmc_full_text(c, ITEM) == ""
+    assert all("europepmc" in u for u, _ in c.urls)
+
+
 def test_f13(monkeypatch):
+    monkeypatch.setenv("T2PW_NCBI_FULLTEXT", "1")
     monkeypatch.setattr(map_ids, "_ncbi_throttle", lambda: None)
     body = JATS.format(body="<body><p>glucose to pyruvate</p></body>")
     c = Fake(_r(500), _r(200, body))
