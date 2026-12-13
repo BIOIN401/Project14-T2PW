@@ -305,7 +305,25 @@ def _europepmc_full_text(client: HttpClient, item: Dict[str, Any]) -> str:
             continue
         text = getattr(resp, "text", "")
         if text:
-            return _plain_text_from_xml(text)
+            plain = _plain_text_from_xml(text)
+            if plain:
+                return plain
+    # F13: Europe PMC errors (HTTP 500), times out or has no text for papers NCBI serves.
+    # Lives here so both callers (fetch_full_text and the literature lookup) get it.
+    for ident in seen:
+        _ncbi_throttle()
+        try:
+            resp = client.get(
+                f"{_NCBI_EUTILS_BASE}/efetch.fcgi",
+                params=_ncbi_eutils_params({"db": "pmc", "id": ident[3:]}),
+            )
+        except Exception:  # noqa: BLE001
+            continue
+        text = getattr(resp, "text", "") if resp.status_code == 200 else ""
+        if "<body" in text:  # an abstract-only reply is not full text
+            plain = _plain_text_from_xml(text)
+            if plain:
+                return plain
     return ""
 
 
