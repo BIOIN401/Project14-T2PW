@@ -1371,3 +1371,23 @@ def test_p4_an_id_the_cross_check_dropped_again_is_no_source_and_no_tier():
     assert [x["scope"] for x in RT.sources_of(row)] == ["id"] and RT._labelled_counts(p) == {"online_database": 1}
     row.pop("chebi_id")  # what OQ-18's _drop does
     assert RT.sources_of(row) == [] and RT._labelled_counts(p) == {}
+
+
+# core-A review 4, B5 (OQ-41 side): the other blockers (B1 to B4) are the source router's own and are not part of F12
+def test_b5_oq41_does_not_merge_a_step_the_router_wrote_into_a_paper_step(monkeypatch):
+    monkeypatch.setenv(R.CONSOLIDATION_SWITCH, "1")
+    p = {"entities": {"compounds": [cmp_("pimeloyl-CoA", chebi_id="1"), cmp_("KAPA", chebi_id="2")], "proteins": [{"name": "BioF"}, {"name": "BioX"}], "protein_complexes": []},
+         "processes": {"reactions": [{"name": "KAPA synthesis", "inputs": ["pimeloyl-CoA"], "outputs": ["KAPA"], "evidence": QUOTE, "enzymes": [{"name": "BioF"}]}],
+                       "transports": [], "interactions": []}}
+    assert RT.write(p, {"op": "new_reaction", "row": {"name": "pimeloyl-CoA to KAPA", "inputs": ["pimeloyl-CoA"], "outputs": ["KAPA"], "enzymes": [{"name": "BioX"}]}},
+                    mode="added", tier=3, source="reactome", accession="R-HSA-5")
+    before = copy.deepcopy(p)
+    R.consolidate_reactions(p, ctx(fetcher=None))
+    rx = p["processes"]["reactions"]
+    assert [r["name"] for r in rx] == ["KAPA synthesis", "pimeloyl-CoA to KAPA"]  # nothing merged
+    assert rx[0]["enzymes"] == [{"name": "BioF"}] and "source_route" in rx[1] and rx == before["processes"]["reactions"]
+    # a paper step the router added a participant to is left alone too
+    q = copy.deepcopy(before)
+    q["processes"]["reactions"][0]["router_added"] = [{"side": "input", "slot": 1, "name": "ATP", "tier": 3, "source": "reactome", "accession": "R-HSA-5"}]
+    R.consolidate_reactions(q, ctx(fetcher=None))
+    assert len(q["processes"]["reactions"]) == 2

@@ -942,8 +942,14 @@ class _Exporter:
         basis = str(x.get("alternative_basis") or "same enzyme class")
         prov = ref.provenance.value if not ref.provenance.absent else None
         m.attrs["name"] = "alternative enzyme: %s" % name
-        m.kids.append(El("annotation", kids=[El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
-                                                                           "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})]))
+        alt = El("t2pw:alternativeEnzyme", {"basis": basis, "to": ", ".join(to) or None, "group": x.get("alternative_group"),
+                                            "provenance": prov, "confidence": ref.confidence.value if not ref.confidence.absent else None})
+        # SBML allows ONE annotation per element (libSBML error 10404): the mark goes inside the t2pw:info `_modifier` already wrote
+        info = next((i for a in m.kids if a.tag == "annotation" for i in a.kids if i.tag == "t2pw:info"), None)
+        if info is not None:
+            info.kids.append(alt)
+        else:
+            m.kids.append(El("annotation", kids=[alt]))
         why = ("no quote of this step names it; it is listed because it is of the same enzyme class" if x.get("alternative")
                else "it is of the same enzyme class" if basis == "same_ec_class" else "a quote says \"or\"")
         paras.append("%s is an alternative enzyme of this step%s: %s (basis %s; provenance of the row: %s)." % (

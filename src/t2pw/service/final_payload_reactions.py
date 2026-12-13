@@ -110,6 +110,13 @@ def _nk(name: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", _CHARGE_TAIL.sub("", s.strip()))
 
 
+def _spell(name: Any) -> str:
+    k = _nk(name)
+    for a, b in _SPELLING:
+        k = k.replace(a, b)
+    return k
+
+
 def _digits(x: Any) -> str:
     return re.sub(r"\D", "", str(x if x is not None else ""))
 
@@ -1249,6 +1256,26 @@ def _review(rx: Dict[str, Any], text: str, change: List[Any]) -> None:
         change.append(1)
 
 
+_IMS = ("mitochondrial intermembrane space", "intermembrane space of the mitochondria", "mitochondrial ims", "ims")  # known phrases for one place; nothing else is merged
+_SPELLING = (("levulunic", "levulinic"), ("laevulinic", "levulinic"))  # known paper typos / variants of one name, read as the same word by ``same``
+# Side participants: cofactors, activators and coproducts that one copy of a step states and another leaves out (PLP, Fe2+, ascorbate, fumarate on a
+# hydroxylase). They are not part of what makes a step this step; they are kept as a union when the copies merge. Read on ``_nk``.
+_SIDE = re.compile(r"^(?:(?P<plp>plp|pyridoxal\w*phosphate)|(?P<asc>l?ascorbic\w*|l?ascorbate)|(?P<fum>fumarate|fumaricacid)|(?P<fe2>fe2|feii|iron2)|(?P<o2>molecularoxygen|dioxygen))$")
+
+
+def _side_key(name: Any) -> Optional[str]:
+    """One key per side-list molecule (all its spellings), else None."""
+    m = _SIDE.match(_nk(name))
+    return m.lastgroup if m else None
+
+
+def _canon_place(key: Any) -> Any:
+    """The organelle of a place key: the known phrases for the mitochondrial intermembrane space are one place. 'mitochondrial' is never dropped."""
+    if isinstance(key, tuple) and len(key) == 3 and key[0] == "c" and isinstance(key[2], str) and " ".join(key[2].casefold().split()) in _IMS:
+        return (key[0], key[1], _IMS[0])
+    return key
+
+
 class _Places:
     """The place of a state name: the existing ``vision.locations`` registry (cell type, organelle, tissue) plus the species. A
     placeholder state (``__auto_state__``, location "cell") is the generic whole-cell place, as the registry reads it; with no states
@@ -1274,7 +1301,7 @@ class _Places:
             pl = self.reg.place(s)  # a placeholder state ("__auto_state__", location "cell") is the generic place, as the registry read it before OQ-50
             # OQ-50 merge: the registry now says "no place" for a default location (it is not a statement of the paper); for this stage a state whose
             # only place is such a default still is the generic whole-cell place (OQ-41 item 7), so it keeps that key and not a key of its own
-            self._memo[i] = ("p", self.M._norm(s.get("species")), pl.key if pl else ("c", "", "") if self.is_default(s) else ("state", i))
+            self._memo[i] = ("p", self.M._norm(s.get("species")), _canon_place(pl.key) if pl else ("c", "", "") if self.is_default(s) else ("state", i))
         return self._memo[i]
 
     @staticmethod
@@ -1322,6 +1349,11 @@ class _V:
         self.outs = [n for k, n in enumerate(_as_list(rx.get("outputs"))) if isinstance(n, str) and n.strip() and ("output", k) not in added]
         self.mi = [n for n in self.ins if not c.cur(n)]
         self.mo = [n for n in self.outs if not c.cur(n)]
+        # the core: mains without side participants, read only by ``compat`` (a step made only of such names keeps them)
+        ci, co = [n for n in self.mi if not _side_key(n)], [n for n in self.mo if not _side_key(n)]
+        self.ci, self.co = (ci, co) if ci and co else (self.mi, self.mo)
+        self.side_in = {_side_key(n) for n in self.ins} - {None}
+        self.side_out = {_side_key(n) for n in self.outs} - {None}
         self.anchor = (comp.get("rhea_id"), comp.get("orientation"), comp.get("source")) if comp.get("source") in (SOURCE_SPECIFIC, SOURCE_GENERIC) else None
         self.paper_only = len(comp.get("paper_only") or [])  # stated participants its record lacks (the "ADP + AMP" copy has one)
         self.quotes = _quotes(rx)
@@ -1389,7 +1421,7 @@ class _Consol:
         return CUR.family(name)
 
     def same(self, a: str, b: str) -> bool:
-        if _nk(a) == _nk(b):
+        if _nk(a) == _nk(b) or _spell(a) == _spell(b):
             return True
         ma, mb = self.run.mol(a), self.run.mol(b)
         if ma.row is not None and ma.row is mb.row:
@@ -1449,21 +1481,29 @@ class _Consol:
 
     # -- the reaction view ---------------------------------------------------------------------------------------------------
     def views(self) -> List[_V]:
-        return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop]
+        # a step the source router added or completed has its own source: it is no copy of a paper step (F3 B5)
+        return [_V(self, self.index[id(r)], r) for r in self.reactions if isinstance(r, dict) and id(r) not in self.drop and not (r.get("source_route") or r.get("router_added"))]
 
     def compat(self, a: _V, b: _V, loose: bool = False) -> Optional[str]:
         """Why two steps in one bucket are one step (``"anchor"`` or ``"mains"``), else None. ``loose``: the last bucket field (has an enzyme) is
         not compared (a step with no enzyme beside the same step with one)."""
         if (a.bucket[:4] != b.bucket[:4] if loose else a.bucket != b.bucket) or (a.rev is not None and b.rev is not None and a.rev != b.rev):
             return None
+        if self.side_conflict(a, b):
+            return None
         if a.anchor and b.anchor:
             if a.anchor[:2] != b.anchor[:2]:
                 return None
             if a.anchor[2] == SOURCE_SPECIFIC and b.anchor[2] == SOURCE_SPECIFIC:
                 return "anchor"
-        if self.same_set(a.mi, b.mi) and self.same_set(a.mo, b.mo):
+        if (self.same_set(a.mi, b.mi) and self.same_set(a.mo, b.mo)) or (self.same_set(a.ci, b.ci) and self.same_set(a.co, b.co)):
             return "mains"
         return None
+
+    @staticmethod
+    def side_conflict(a: _V, b: _V) -> bool:
+        """A side participant on opposite sides of the two steps (A + fumarate -> B against A -> B + fumarate): not copies. Present in one and absent in the other is fine."""
+        return bool(a.side_in & b.side_out or a.side_out & b.side_in)
 
     # -- removing and recording ----------------------------------------------------------------------------------------------
     def specific_name(self, group: List[_V], mains: List[str]) -> str:
@@ -1514,7 +1554,7 @@ class _Consol:
             if not (v.mi and v.mo):
                 continue
             for cl in clusters:
-                h = next(filter(None, (self.compat(v, m) for m in cl)), None)
+                h = None if any(self.side_conflict(v, m) for m in cl) else next(filter(None, (self.compat(v, m) for m in cl)), None)
                 if h:
                     cl.append(v)
                     why[v.i] = h
