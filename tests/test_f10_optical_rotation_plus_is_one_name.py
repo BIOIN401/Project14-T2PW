@@ -28,3 +28,8 @@ def test_real_composites_still_split(name):
 ])
 def test_split_composite_keeps_charge_and_rotation_signs(name, parts):
     assert _split_composite(name) == parts
+
+
+@pytest.mark.parametrize("name", ["A+ B", "ATP +H2O", "NAD+ +H+"])
+def test_oddly_spaced_composites_still_split(name):
+    assert len(_split_composite(name)) == 2
