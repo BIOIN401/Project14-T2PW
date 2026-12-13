@@ -132,3 +132,9 @@ def test_the_expanded_chain_survives_consolidation(monkeypatch):
     before = copy.deepcopy(p["processes"]["reactions"])
     R.consolidate_reactions(p, {"cache": Cache(None), "today": "2026-12-13"})
     assert p["processes"]["reactions"] == before
+
+
+def test_a_database_row_that_is_not_an_expanded_step_keeps_its_label():
+    from t2pw.clean_model.model import entity_label
+    row = {"source_route": {"source": "rhea", "accession": "RHEA:1"}, "provenance_lineage": [{"origin": "database_grounded"}]}
+    assert entity_label(row) == "inferred" and entity_label({**row, "expanded_from": "lump"}) == "db"
