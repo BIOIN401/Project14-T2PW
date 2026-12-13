@@ -306,10 +306,13 @@ def _europepmc_full_text(client: HttpClient, item: Dict[str, Any]) -> str:
         text = getattr(resp, "text", "")
         if text:
             plain = _plain_text_from_xml(text)
-            if plain:
+            if plain or os.getenv("T2PW_NCBI_FULLTEXT") != "1":
                 return plain
     # F13: Europe PMC errors (HTTP 500), times out or has no text for papers NCBI serves.
     # Lives here so both callers (fetch_full_text and the literature lookup) get it.
+    # Opt-in: recorded-HTTP replays have no NCBI requests, so unset must match the old code.
+    if os.getenv("T2PW_NCBI_FULLTEXT") != "1":
+        return ""
     for ident in seen:
         _ncbi_throttle()
         try:
