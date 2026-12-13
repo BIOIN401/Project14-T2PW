@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import os
 import re
 from copy import deepcopy
 from pathlib import Path
@@ -4428,6 +4429,9 @@ def _format_user_task_context(user_task_context: Optional[str]) -> str:
     return f"<user_task_context>\n{safe_context}\n</user_task_context>"
 
 
+POSSIBLE_STEP_LINE = 'If the paper says it is not sure a step happens at all ("unclear mechanism", "may occur", "suggested but not shown"), still emit it, with "certainty": "possible" on that reaction. A step the paper states, even with a putative or unknown enzyme, is not possible.'
+
+
 def _build_extraction_prompt(
     input_text: str,
     prev_output: Optional[str],
@@ -4475,7 +4479,7 @@ def _build_extraction_prompt(
         [
             "Extract PWML-structured JSON strictly according to the schema.",
             "Return ONLY the JSON object.",
-            'If the paper says it is not sure a step happens at all ("unclear mechanism", "may occur", "suggested but not shown"), still emit it, with "certainty": "possible" on that reaction. A step the paper states, even with a putative or unknown enzyme, is not possible.',
+            *([POSSIBLE_STEP_LINE] if os.environ.get("T2PW_POSSIBLE_STEPS") == "1" else []),  # off by default: the prompt is byte-identical without it
             "Pathway description:",
             "<<<",
             (scoped_text or input_text).strip(),
