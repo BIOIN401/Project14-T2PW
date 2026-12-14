@@ -1432,7 +1432,7 @@ def run_post_pipeline_sbml_artifacts(
             )
         mapped_payload = mapped_payload_value
         mapping_report = mapping_report_value
-        post_remap_contract_report = _contract(validate_post_remap, mapped_payload)
+        post_remap_contract_report = _contract(validate_post_remap, mapped_payload, strict_db=bool(strict_db))  # F26
         mapped_json.write_text(json.dumps(mapped_payload, indent=2, ensure_ascii=False), encoding="utf-8")
         mapping_report_path.write_text(json.dumps(mapping_report, indent=2, ensure_ascii=False), encoding="utf-8")
         stoich_audit_log: list = []
