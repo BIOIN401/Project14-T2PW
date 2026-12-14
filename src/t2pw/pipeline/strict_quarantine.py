@@ -699,41 +699,90 @@ def _build_registry(payload: Mapping[str, Any]) -> _Registry:
                 identity = protein_external_identity(row)
                 if identity:
                     registry.proteins_by_identity.setdefault(identity.casefold(), row)
-    for norm in _same_entity_wrapper_norms(entities):
-        registry.buckets_by_norm[norm].discard("protein_complexes")
     registry.protein_norms = _entity_name_norms(
         _safe_list(entities.get("proteins"))
     ) | _entity_name_norms(_safe_list(entities.get("protein_complexes")))
     return registry
 
 
-def _same_entity_wrapper_norms(entities: Mapping[str, Any]) -> Set[str]:
-    """F21: names a protein and a complex share where the complex is only that protein's wrapper.
+def _rename_same_name_wrappers(working: Dict[str, Any]) -> None:
+    """F21: name a one-component complex that wraps its same-named protein ``"<name> complex"``.
 
-    A complex with exactly one component, stoichiometry 1, named like the complex (the PathBank
-    one-component complex, or our generated wrapper) and the protein of that name are ONE entity, as the
-    SBML exporter and the drawing treat them (``drawing_model.one_protein``): not an ambiguity and not an
-    entity-type overlap. Only a complex the pipeline built or matched itself counts (``generated``, or a
-    PathBank complex id); one the paper declared, a complex of several components, or one whose component
-    is another protein shares the name with a different entity and stays flagged.
+    PathBank matches a protein to its one-component complex under the protein's own name ("Chalcone
+    synthase"), and every later gate refuses one name declared as protein and protein_complex
+    (``ambiguous_entity_type``, ``entity_type_overlap``, ``process_normalizer`` "entity types must be
+    disjoint"), which dropped the enzyme from every kept reaction. Edits ``working`` in place, before the
+    registry is built, as :func:`_split_gene_protein_names` does for genes: the complex takes the generated
+    wrapper's name (``map_ids._wrapper_complex_name``) and the actor slots and interaction endpoints that
+    named it follow. The protein keeps the bare name, its locations and its inputs/outputs. Only a complex
+    the pipeline built or matched (``generated`` or a PathBank complex id) with exactly one component,
+    stoichiometry 1, named like itself and not carrying another UniProt id than the protein is renamed;
+    anything else (paper-declared, several components, another protein) stays and is still flagged.
     """
 
-    protein_norms = {_normalize(_row_name(r)) for r in _safe_list(entities.get("proteins")) if isinstance(r, dict)}
-    wrappers: Dict[str, List[bool]] = {}
-    for row in _safe_list(entities.get("protein_complexes")):
-        norm = _normalize(_row_name(row)) if isinstance(row, dict) else ""
-        if norm in protein_norms:
-            components = _safe_list(row.get("components"))
-            only = (
-                bool(row.get("generated") or row.get("pathbank_complex_id") or row.get("pathbank_protein_complex_id"))
-                and len(components) == 1
-                and isinstance(components[0], dict)
-                and components[0].get("stoichiometry") == 1
-                and not isinstance(components[0].get("stoichiometry"), bool)
-                and _normalize(_component_name(components[0])) == norm
-            )
-            wrappers.setdefault(norm, []).append(only)
-    return {norm for norm, flags in wrappers.items() if all(flags)}
+    from t2pw.mapping.map_ids import _wrapper_complex_name
+
+    entities = _safe_dict(working.get("entities"))
+    proteins = {
+        _normalize(_row_name(r)): r for r in _safe_list(entities.get("proteins")) if isinstance(r, dict)
+    }
+    complexes = [r for r in _safe_list(entities.get("protein_complexes")) if isinstance(r, dict)]
+    taken = {_normalize(_row_name(r)) for r in complexes}
+
+    def uniprot(row: Mapping[str, Any]) -> str:
+        value = _text(row.get("uniprot") or _safe_dict(row.get("mapped_ids")).get("uniprot")).upper()
+        return "" if value == "UNKNOWN" else value
+
+    renamed: Dict[str, str] = {}
+    for row in complexes:
+        name = _row_name(row)
+        norm = _normalize(name)
+        protein = proteins.get(norm) if norm else None
+        components = _safe_list(row.get("components"))
+        if (
+            protein is None
+            or norm in renamed
+            or sum(1 for r in complexes if _normalize(_row_name(r)) == norm) != 1
+            or not (row.get("generated") or row.get("pathbank_complex_id") or row.get("pathbank_protein_complex_id"))
+            or len(components) != 1
+            or not isinstance(components[0], dict)
+            or components[0].get("stoichiometry") != 1
+            or isinstance(components[0].get("stoichiometry"), bool)
+            or _normalize(_component_name(components[0])) != norm
+            or (uniprot(components[0]) and uniprot(protein) and uniprot(components[0]) != uniprot(protein))
+        ):
+            continue
+        new = _wrapper_complex_name(name)
+        if _normalize(new) in taken or _normalize(new) in proteins:
+            continue
+        row["name"] = new
+        renamed[norm] = new
+        taken.add(_normalize(new))
+    if not renamed:
+        return
+
+    def follow(actor: Any) -> Any:
+        if isinstance(actor, str):
+            return renamed.get(_normalize(_canonical(actor)), actor)
+        if isinstance(actor, dict):
+            if _text(actor.get("entity_type")).casefold() == "protein":
+                return actor
+            for key in ("entity", "name"):
+                if isinstance(actor.get(key), str) and _normalize(_canonical(actor[key])) in renamed:
+                    actor[key] = renamed[_normalize(_canonical(actor[key]))]
+        return actor
+
+    for bucket, rows in _safe_dict(working.get("processes")).items():
+        for process in _safe_list(rows):
+            if not isinstance(process, dict):
+                continue
+            for slot in _ACTOR_SLOTS.get(bucket, ()):
+                if isinstance(process.get(slot), list):
+                    process[slot] = [follow(a) for a in process[slot]]
+            if bucket == "interactions":
+                for key in _INTERACTION_LEFT_KEYS + _INTERACTION_RIGHT_KEYS:
+                    if isinstance(process.get(key), str):
+                        process[key] = follow(process[key])
 
 
 def _resolve_component(name: str, registry: _Registry) -> Optional[Tuple[str, Dict[str, Any]]]:
@@ -2769,14 +2818,13 @@ def _entity_type_overlaps(payload: Mapping[str, Any]) -> List[Dict[str, str]]:
     entities = _safe_dict(payload.get("entities"))
     seen: Dict[str, str] = {}
     overlaps: List[Dict[str, str]] = []
-    wrappers = _same_entity_wrapper_norms(entities)
     for bucket in _GRAPH_ENTITY_BUCKETS:
         for row in _safe_list(entities.get(bucket)):
             if not isinstance(row, dict):
                 continue
             name = _row_name(row)
             norm = _normalize(name)
-            if not norm or (norm in wrappers and bucket == "protein_complexes"):
+            if not norm:
                 continue
             previous = seen.get(norm)
             if previous is None:
@@ -4105,6 +4153,7 @@ def quarantine_and_close(
     """
 
     working: Dict[str, Any] = deepcopy(dict(payload))
+    _rename_same_name_wrappers(working)
     split_omissions = _split_gene_protein_names(working)
     kind_removed, kind_removed_locations = _keep_one_kind_per_name(working)
     kind_removed.extend(_spell_references_canonically(working))
