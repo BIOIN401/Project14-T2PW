@@ -1655,6 +1655,10 @@ def _llm_choose_id_candidate(
         )
         parsed = _extract_json_object(raw) or {}
         selected_index = int(parsed.get("selected_index", -1))
+        if "selected_index" in parsed and selected_index == -1:
+            # F24: -1 is the selector's explicit "reject all" (the prompt asks for it); it is not an invalid index, so no candidate is forced in
+            return {"selected_index": -1, "confidence": 0.0, "reason": _canonical(str(parsed.get("reason", ""))) or "llm_rejected_all",
+                    "source": "llm", "raw": raw[:400]}
         if 0 <= selected_index < len(candidates):
             return {
                 "selected_index": selected_index,
