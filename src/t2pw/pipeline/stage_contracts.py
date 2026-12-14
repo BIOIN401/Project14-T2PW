@@ -235,8 +235,11 @@ def validate_post_normalization(payload: Any, gate_report: Mapping[str, Any] | N
     return report
 
 
-def validate_post_remap(payload: Any) -> Report:
-    """Validate generated complex wrappers immediately after Stage 6."""
+def validate_post_remap(payload: Any, *, strict_db: bool = True) -> Report:
+    """Validate generated complex wrappers immediately after Stage 6.
+
+    F26: ``strict_db=False`` (drawing/SBML run) keeps a wrapper component with no species or UniProt/DrugBank id;
+    it is drawn later with the F22 "no database id" note instead of aborting here."""
 
     report = _new_report("post_remap", "semantic", effect_on_failure="abort")
     _validate_payload_container(payload, report)
@@ -305,6 +308,8 @@ def validate_post_remap(payload: Any) -> Report:
                         declared_protein_count=len(proteins_by_name),
                     ),
                 )
+                continue
+            if not strict_db:
                 continue
             if not protein_species_context(declared):
                 _add_error(

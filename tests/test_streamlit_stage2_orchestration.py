@@ -256,7 +256,7 @@ def _orchestration_harness(
         calls.append(("validate_post_audit", payload))
         return {"ok": True, "runtime_schema_report": {"boundary": "post_audit"}}
 
-    def validate_post_remap(payload: dict[str, Any]) -> dict[str, Any]:
+    def validate_post_remap(payload: dict[str, Any], **_kw: Any) -> dict[str, Any]:  # F26: strict_db kwarg
         calls.append(("validate_post_remap", payload))
         return {"ok": True, "runtime_schema_report": {"boundary": "post_remap"}}
 
