@@ -2436,6 +2436,75 @@ def _dedupe_location_rows(rows: List[Any], *, key_name: str) -> List[Dict[str, A
     return kept
 
 
+# F23: a SAME_AS union rewrites every use of one name into the other, so it is skipped when the payload argues the two
+# names are different molecules: an LLM-inferred "spermidine SAME_AS N1-acetylspermidine" (substrate and product) used to fold
+# the product into the substrate and silently delete the acetylation step. Anything else unions as before.
+_SUBSTITUENT_RE = re.compile(
+    r"acetyl|methyl|ethyl|hydroxy|dihydro|tetrahydro|phospho|amino|carboxy|oxo|sulfo|deoxy|formyl|malonyl|succinyl"
+)
+
+
+def _shared_database_id(left_row: Any, right_row: Any) -> bool:
+    """Two entity rows carry the same value for the same identifier field (ChEBI, KEGG, HMDB, UniProt, ...)."""
+    if not isinstance(left_row, dict) or not isinstance(right_row, dict):
+        return False
+
+    def _ids(row: Dict[str, Any]) -> Set[Tuple[str, str]]:
+        found: Set[Tuple[str, str]] = set()
+        for fields, mapped_keys in _BUCKET_IDENTITY_FIELDS.values():
+            for field in fields:
+                if field != "pathwhiz_id":
+                    found.add((field.removesuffix("_id"), str(row.get(field) or "").strip().casefold()))
+            mapped = row.get("mapped_ids")
+            for field in mapped_keys if isinstance(mapped, dict) else ():
+                found.add((field.removesuffix("_id"), str(mapped.get(field) or "").strip().casefold()))
+        return {pair for pair in found if pair[1] and pair[1] not in {"none", "0"}}
+
+    return bool(_ids(left_row) & _ids(right_row))
+
+
+def _extra_is_substituent(left: str, right: str) -> bool:
+    """One name is the other plus a chemical substituent ("N1-acetylspermidine" vs "spermidine"). Extra text such as "ion",
+    "reduced", "inorganic", "sn-", locants or stereo prefixes is not a substituent."""
+    # a parenthetical is an alias or abbreviation ("... acid (DHNA)"), not part of the chemical name
+    short, long_ = sorted((_normalize(re.sub(r"\([^()]*\)", "", name)) for name in (left, right)), key=len)
+    return len(short) >= 4 and short in long_ and bool(_SUBSTITUENT_RE.search(long_.replace(short, "", 1)))
+
+
+def _opposite_sides_of_one_reaction(payload: Dict[str, Any], left: str, right: str) -> bool:
+    """Folding the two names would turn a reaction into "X -> X" (the item-56 failure: spermidine -> N1-acetylspermidine)."""
+    lk, rk = _normalize(left), _normalize(right)
+    for reaction in _safe_list(_safe_dict(payload.get("processes")).get("reactions")):
+        if not isinstance(reaction, dict):
+            continue
+        sides = []
+        for side in ("inputs", "outputs"):
+            sides.append({_normalize(part) for tok in _safe_list(reaction.get(side)) if isinstance(tok, str) for part in _token_parts_for_aliasing(tok)})
+        if (lk in sides[0] and rk in sides[1]) or (rk in sides[0] and lk in sides[1]):
+            return True
+    return False
+
+
+def _same_as_verdict(payload: Dict[str, Any], left: str, right: str, evidence: Any) -> Tuple[bool, str]:
+    """(apply the union?, why). Applied when the names are identical or the rows share a database id; skipped when the two sit on
+    opposite sides of one reaction (the union would make it X -> X) or one is the other plus a chemical substituent; otherwise
+    applied, as before."""
+    if _normalize(left) == _normalize(right):
+        return True, "same_name"
+    rows: Dict[str, Any] = {}
+    for bucket in _entity_lists(payload):
+        for row in bucket:
+            if isinstance(row, dict):
+                rows.setdefault(_normalize(str(row.get("name", ""))), row)
+    if _shared_database_id(rows.get(_normalize(left)), rows.get(_normalize(right))):
+        return True, "shared_database_id"
+    if _opposite_sides_of_one_reaction(payload, left, right):
+        return False, "opposite_sides_of_one_reaction"
+    if _extra_is_substituent(left, right):
+        return False, "one_name_is_the_other_plus_a_substituent"
+    return True, "unverified"
+
+
 def canonicalize_same_as_aliases(
     payload: Dict[str, Any],
     *,
@@ -2544,6 +2613,7 @@ def canonicalize_same_as_aliases(
 
     # Build SAME_AS equivalence classes from interactions.
     uf = _AliasUnionFind()
+    skipped_same_as: Set[int] = set()
     for idx, row in enumerate(interactions):
         if not isinstance(row, dict):
             continue
@@ -2552,6 +2622,19 @@ def canonicalize_same_as_aliases(
         left = _canonical(str(row.get("entity_1", "")))
         right = _canonical(str(row.get("entity_2", "")))
         if not left or not right:
+            continue
+        apply_union, why = _same_as_verdict(payload, left, right, row.get("evidence"))
+        if not apply_union:
+            rep["actions"].append(
+                {
+                    "type": "same_as_skipped_different_molecules",
+                    "json_pointer": f"/processes/interactions/{idx}",
+                    "entity_1": left,
+                    "entity_2": right,
+                    "reason": why,
+                }
+            )
+            skipped_same_as.add(idx)
             continue
         uf.add(left)
         uf.add(right)
@@ -2771,6 +2854,8 @@ def canonicalize_same_as_aliases(
     for idx, row in enumerate(interactions):
         if not isinstance(row, dict):
             continue
+        if idx in skipped_same_as:
+            continue  # recorded as same_as_skipped_different_molecules; not two names for one molecule
         updated = dict(row)
         if isinstance(updated.get("entity_1"), str):
             updated["entity_1"] = _rewrite_token(str(updated.get("entity_1")))
