@@ -699,10 +699,41 @@ def _build_registry(payload: Mapping[str, Any]) -> _Registry:
                 identity = protein_external_identity(row)
                 if identity:
                     registry.proteins_by_identity.setdefault(identity.casefold(), row)
+    for norm in _same_entity_wrapper_norms(entities):
+        registry.buckets_by_norm[norm].discard("protein_complexes")
     registry.protein_norms = _entity_name_norms(
         _safe_list(entities.get("proteins"))
     ) | _entity_name_norms(_safe_list(entities.get("protein_complexes")))
     return registry
+
+
+def _same_entity_wrapper_norms(entities: Mapping[str, Any]) -> Set[str]:
+    """F21: names a protein and a complex share where the complex is only that protein's wrapper.
+
+    A complex with exactly one component, stoichiometry 1, named like the complex (the PathBank
+    one-component complex, or our generated wrapper) and the protein of that name are ONE entity, as the
+    SBML exporter and the drawing treat them (``drawing_model.one_protein``): not an ambiguity and not an
+    entity-type overlap. Only a complex the pipeline built or matched itself counts (``generated``, or a
+    PathBank complex id); one the paper declared, a complex of several components, or one whose component
+    is another protein shares the name with a different entity and stays flagged.
+    """
+
+    protein_norms = {_normalize(_row_name(r)) for r in _safe_list(entities.get("proteins")) if isinstance(r, dict)}
+    wrappers: Dict[str, List[bool]] = {}
+    for row in _safe_list(entities.get("protein_complexes")):
+        norm = _normalize(_row_name(row)) if isinstance(row, dict) else ""
+        if norm in protein_norms:
+            components = _safe_list(row.get("components"))
+            only = (
+                bool(row.get("generated") or row.get("pathbank_complex_id") or row.get("pathbank_protein_complex_id"))
+                and len(components) == 1
+                and isinstance(components[0], dict)
+                and components[0].get("stoichiometry") == 1
+                and not isinstance(components[0].get("stoichiometry"), bool)
+                and _normalize(_component_name(components[0])) == norm
+            )
+            wrappers.setdefault(norm, []).append(only)
+    return {norm for norm, flags in wrappers.items() if all(flags)}
 
 
 def _resolve_component(name: str, registry: _Registry) -> Optional[Tuple[str, Dict[str, Any]]]:
@@ -2738,13 +2769,14 @@ def _entity_type_overlaps(payload: Mapping[str, Any]) -> List[Dict[str, str]]:
     entities = _safe_dict(payload.get("entities"))
     seen: Dict[str, str] = {}
     overlaps: List[Dict[str, str]] = []
+    wrappers = _same_entity_wrapper_norms(entities)
     for bucket in _GRAPH_ENTITY_BUCKETS:
         for row in _safe_list(entities.get(bucket)):
             if not isinstance(row, dict):
                 continue
             name = _row_name(row)
             norm = _normalize(name)
-            if not norm:
+            if not norm or (norm in wrappers and bucket == "protein_complexes"):
                 continue
             previous = seen.get(norm)
             if previous is None:
