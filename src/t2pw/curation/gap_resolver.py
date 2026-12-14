@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from copy import deepcopy
 from pathlib import Path
@@ -1655,8 +1656,8 @@ def _llm_choose_id_candidate(
         )
         parsed = _extract_json_object(raw) or {}
         selected_index = int(parsed.get("selected_index", -1))
-        if "selected_index" in parsed and selected_index == -1:
-            # F24: -1 is the selector's explicit "reject all" (the prompt asks for it); it is not an invalid index, so no candidate is forced in
+        if os.getenv("T2PW_ID_REJECT") == "1" and "selected_index" in parsed and selected_index == -1:
+            # F24 (opt-in T2PW_ID_REJECT=1, read per call): -1 is the selector's explicit "reject all" (the prompt asks for it); it is not an invalid index, so no candidate is forced in
             return {"selected_index": -1, "confidence": 0.0, "reason": _canonical(str(parsed.get("reason", ""))) or "llm_rejected_all",
                     "source": "llm", "raw": raw[:400]}
         if 0 <= selected_index < len(candidates):

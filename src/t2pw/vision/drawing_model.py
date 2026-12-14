@@ -30,6 +30,7 @@ on each transport element side and transporter, and on each interaction end; the
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -90,6 +91,7 @@ def _hmdb(t: str) -> str:
 def _numbered_apart(a: str, b: str) -> bool:
     """F24: two names that are the same word(s) with different numbers ("GA 1", "GA 4") are two numbered compounds, whatever id a
     cross-reference gives both; a shared id never makes them one."""
+    a, b = (unicodedata.normalize("NFKC", x) for x in (a, b))  # GA\u2081 is GA1
     na, nb = (re.findall(r"\d+", x) for x in (a, b))
     stem = lambda x: re.sub(r"[\W\d_]+", "", x.casefold())  # noqa: E731
     return na != nb and stem(a) == stem(b)
