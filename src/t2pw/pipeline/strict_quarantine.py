@@ -3605,8 +3605,9 @@ def _downstream_gate_errors(candidate: Dict[str, Any], *, strict_db: bool):
     errors = [*blocking_pwml_ir_errors(ir_report), *_safe_list(validate_pwml_ir(ir).get("errors"))]
     # pwml/import-fixes: a transport (or transporter) the IR withholds from the PWML is an omission (D-114 s2/s3,
     # AMENDMENT 1 s2): map it to its row like an error, so it is listed and the release capped.
+    # F25: only for a PWML export (strict_db). A drawing / SBML run keeps the transport; the drawing model marks its unstated side.
     errors += [i for i in _safe_list(ir_report.get("warnings"))
-               if isinstance(i, dict) and i.get("code") in IR_WITHHELD_TRANSPORT_CODES]
+               if strict_db and isinstance(i, dict) and i.get("code") in IR_WITHHELD_TRANSPORT_CODES]
     yield _GATE_IR, _issues({"errors": errors}, "pointer", "code"), ir
 
 

@@ -487,6 +487,7 @@ def build(ir):
                 J0.prov = ""
             J0.merged.append(t)
             J0.pbs.append(_tbasis(t))
+            J0.pwhy = getattr(J0, "pwhy", "") or _twhy(t)
             J0.mtags.append(tag)
             J0.tip += " | also stated as " + tag + ": " + t.get("name", "")
             J0.merge_note = f"×{len(J0.merged)} in data"
@@ -497,6 +498,7 @@ def build(ir):
         J = Node(("J", tag), "junction", tag, None)
         J.merged, J.mtags, J.merge_note = [t], [tag], ""
         J.pbs = [_tbasis(t)]
+        J.pwhy = _twhy(t)
         if tms:
             tsig[tms] = J
         J.jkind = "transport"
@@ -596,6 +598,12 @@ def _cf(c):
     return f"{c:g}" if isinstance(c, float) else str(c)
 
 
+def _twhy(t):
+    """F25: why an end of the transport has no place, when its state is one the payload does not have ("'x' is not a stated place: ..."), else ""."""
+    return next((w for el in t.get("transport_elements", []) for w in (el.get("left_place_why"), el.get("right_place_why"))
+                 if isinstance(w, str) and "is not a stated place" in w), "")
+
+
 def _tbasis(t):
     """OQ-60 / OQ-50: how the place of a transport's ends was decided (``left_place_basis`` / ``right_place_basis`` on its elements, written by
     the drawing model of OQ-50): "not_stated" when an end is not stated, else "pathway" when an end is the pathway's default place, else ""
@@ -657,6 +665,8 @@ def decorate(m, ir, ent):
                 j.nocomp = bool(cs) and all(c == "none" for c in cs)
             pb = [p for p in getattr(j, "pbs", [])]
             j.pbnote = {"pathway": "place: from the pathway", "not_stated": "place: not stated"}.get(pb[0], "") if pb and all(p == pb[0] for p in pb) else ""
+            if j.pbnote == "place: not stated" and getattr(j, "pwhy", ""):  # F25: the end names a state the data does not have
+                j.pbnote = "place: not a stated place"
     # what the paper names and gives no step (OQ-20): a note under the legend, never nodes. A name already drawn is not repeated.
     keys = {(n.et, n.ent) for n in m.nodes.values() if n.kind != "junction"}
     keys |= {(t[0], t[1]) for n in m.nodes.values() if n.kind == "junction" for t in getattr(n, "trn_ents", [])}  # transporters (drawn as pills)
@@ -1185,6 +1195,10 @@ def layout(m, style, tiers=1, order="flow"):
                     pb = [x.get("place_basis") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                     pn.chip_sfx = " (inferred)" if pb and pb[0] not in ("", "stated") else ""  # the place is not a statement of the paper
                     pn.full += "\nplace: " + pn.chip_up + pn.chip_sfx  # the caption beside the box may be cut to the room there is: the hover has the whole place
+                if style != "spine" and pn.stated == NOT_STATED:  # F25: a transporter whose place is not stated sits in the "location not stated" box
+                    why = next((x.get("place_why") for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek and x.get("place_basis") == "not_stated" and x.get("place_why")), "")
+                    pn.full += ("\nplace: " + why) if why else ""
+                    pn.comp = pck  # the pill is drawn in the box that says so, with its label (a box is drawn for every place something is in)
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 pn.noid = bool(e.get("no_database_id"))  # F2: a transporter without an id wears the "!" mark as a pill too
@@ -3360,7 +3374,7 @@ def node_svg(n, style, m=None):
                 da += f' data-mism="{len(n.mism)}"'
         if pbn:  # a step, or a transport with an end, whose place is the pathway's or not stated
             da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
-            tipt += "  |  place: " + ("not stated by the paper" if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
+            tipt += "  |  place: " + ((getattr(n, "pwhy", "") or "not stated by the paper") if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
             tip = f"<title>{escape(tipt)}</title>"
         if n.prov:
             da += f' data-prov="{n.prov}"'
