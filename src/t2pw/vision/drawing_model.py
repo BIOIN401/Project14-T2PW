@@ -87,6 +87,14 @@ def _hmdb(t: str) -> str:
     return "HMDB%07d" % int(m.group(1)) if m else t
 
 
+def _numbered_apart(a: str, b: str) -> bool:
+    """F24: two names that are the same word(s) with different numbers ("GA 1", "GA 4") are two numbered compounds, whatever id a
+    cross-reference gives both; a shared id never makes them one."""
+    na, nb = (re.findall(r"\d+", x) for x in (a, b))
+    stem = lambda x: re.sub(r"[\W\d_]+", "", x.casefold())  # noqa: E731
+    return na != nb and stem(a) == stem(b)
+
+
 def _conflict(a: Dict[str, str], b: Dict[str, str]) -> bool:
     return any(k in b and b[k] != v for k, v in a.items())
 
@@ -402,7 +410,8 @@ class Ents:
         for rec in self.recs["compounds"]:
             p = rec["_prim"]
             home = next((g for g in groups if p and any(set(p.items()) & set(m["_prim"].items()) for m in g)
-                         and not any(k in m["_prim"] and m["_prim"][k] != v for m in g for k, v in p.items())), None)
+                         and not any(k in m["_prim"] and m["_prim"][k] != v for m in g for k, v in p.items())
+                         and not any(_numbered_apart(rec["name"], m["name"]) for m in g)), None)
             if home is None:
                 groups.append([rec])
             else:
