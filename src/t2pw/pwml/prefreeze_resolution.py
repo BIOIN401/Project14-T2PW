@@ -476,7 +476,7 @@ def resolve_compounds_prefreeze(
     primary_before, alias_before = _alias_index(payload)
 
     if rename_map:
-        _reject_ambiguous_renames(rename_map, before_names, after_names, primary_before, summary)
+        _reject_ambiguous_renames(rename_map, before_names, after_names, primary_before, summary, rows, resolved)
     # Called unconditionally, and AFTER the guard above: a canonicalization that
     # gives a name to a row that had none needs no rename-map entry to create a
     # duplicate, and ``AMBIGUOUS_RENAME_TARGET`` must keep its own name where it
@@ -807,6 +807,8 @@ def _reject_ambiguous_renames(
     after_names: Sequence[str],
     primary_before: Dict[str, Tuple[str, ...]],
     summary: Optional[Dict[str, Any]] = None,
+    rows: Optional[Sequence[Any]] = None,
+    resolved: Optional[Sequence[Any]] = None,
 ) -> None:
     """D-015 clause 6, checked before anything is written.
 
@@ -861,7 +863,15 @@ def _reject_ambiguous_renames(
         by_target.setdefault(_norm(new), []).append(old)
     for target, sources in sorted(by_target.items()):
         keys = {_collapsed(source) for source in sources}
-        if len(keys) > 1:
+        # F27: distinct spellings are one molecule when D-035 clause 3 proves every
+        # source row is the same database entity; the duplicate-row consolidation
+        # downstream then merges them. Differing or missing ids still raise.
+        members = [i for i, (b, a) in enumerate(zip(before_names, after_names))
+                   if b in sources and _norm(a) == target]
+        if len(keys) > 1 and not (
+            rows is not None and resolved is not None
+            and _proven_same_entity(members, members, rows, resolved) is not None
+        ):
             raise PrefreezeResolutionError(
                 "AMBIGUOUS_RENAME_TARGET",
                 f"{len(keys)} distinct compound names canonicalize to {target!r}; "
