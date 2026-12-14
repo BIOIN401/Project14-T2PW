@@ -7,7 +7,7 @@ from collections import defaultdict
 from copy import deepcopy
 from typing import AbstractSet, Any, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
-from t2pw.pipeline.name_keys import reference_key, strict_key
+from t2pw.pipeline.name_keys import reference_key
 from t2pw.pipeline.entity_identity import (
     PATHBANK_UNKNOWN_FALLBACK_RULE,
     PATHBANK_UNKNOWN_PROTEIN_ID,
@@ -2436,125 +2436,12 @@ def _dedupe_location_rows(rows: List[Any], *, key_name: str) -> List[Dict[str, A
     return kept
 
 
-# F23: a SAME_AS union rewrites every use of one name into the other, so it is applied only when the two names are
-# one molecule. An LLM-inferred "spermidine SAME_AS N1-acetylspermidine" (a substrate and its product) used to fold the
-# product into the substrate and silently delete the acetylation step.
-_PAREN_RE = re.compile(r"\(([^()]*)\)")
-# Stereo / configuration prefixes that do not change which compound is meant ("E,E-farnesol", "L-alanine", "all-trans-retinol").
-_INTERIOR_STEREO_RE = re.compile(r"(?<=-)[dl]-", re.IGNORECASE)
-_STEREO_PREFIX_RE = re.compile(r"^(?:all-trans|trans|cis|meso|dl|[dl]|[rsez](?:,[rsez])*|\([rsez+-](?:,[rsez])*\))-", re.IGNORECASE)
-
-
-def _compact(name: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", strict_key(name))
-
-
-def _alias_forms(name: str) -> Set[str]:
-    """The name, the name without its parentheticals, each parenthetical's items ("irinotecan (CPT-11)"), and each of those
-    without stereo markers ("E,E-farnesol", "N-acetyl-L-glutamate")."""
-    forms = {name, _PAREN_RE.sub(" ", name)}
-    for group in _PAREN_RE.findall(name):
-        forms.update(part for part in re.split(r"[,;]", group))
-    out: Set[str] = set()
-    for form in forms:
-        form = _canonical(form)
-        if form:
-            out.add(form)
-            out.add(_INTERIOR_STEREO_RE.sub("", _STEREO_PREFIX_RE.sub("", form)))
-    return out
-
-
-def _is_abbreviation_of(short: str, long: str) -> bool:
-    """``short`` looks like an abbreviation (no space, <= 8 characters, capitals or a capitalised 3-letter form: "ART", "TYK2",
-    "Ala") and its characters occur in order in ``long``, starting at the beginning of one of its words."""
-    short_c = re.sub(r"[^A-Za-z0-9]", "", short)
-    if not short_c or " " in short.strip() or len(short_c) > 8:
-        return False
-    capitals = sum(1 for ch in short_c if ch.isupper() or ch.isdigit())
-    if not (capitals >= 2 or (len(short_c) <= 3 and short_c[0].isupper())):
-        return False
-    target = long.casefold()
-    first = short_c[0].casefold()
-    for match in re.finditer(r"[a-z0-9]+", target):
-        if target[match.start()] != first:
-            continue
-        pos = match.start()
-        for ch in short_c.casefold():
-            pos = target.find(ch, pos)
-            if pos < 0:
-                break
-            pos += 1
-        else:
-            return len(re.sub(r"[^a-z0-9]", "", target)) > len(short_c)
-    return False
-
-
-_SYNONYM_RESOLVER: Optional[Callable[[str], str]] = None
-
-
-def _shares_synonym_token(left: str, right: str) -> bool:
-    """The project's offline synonym index (``data/id_mapping_cache.json``) puts both names on one database id. Loaded on first
-    use only, because only a SAME_AS claim that fails every cheaper test gets here; a missing file means no merge."""
-    global _SYNONYM_RESOLVER
-    if _SYNONYM_RESOLVER is None:
-        from pathlib import Path
-
-        from t2pw.rag.synonyms import build_offline_synonym_resolver
-
-        _SYNONYM_RESOLVER = build_offline_synonym_resolver(str(Path(__file__).resolve().parents[3] / "data" / "id_mapping_cache.json"))
-    a, b = _SYNONYM_RESOLVER(left), _SYNONYM_RESOLVER(right)
-    return a == b and a.startswith("syn::")
-
-
-def _names_are_variants(left: str, right: str) -> bool:
-    """Spelling variant, parenthetical alias, stereo marker, or abbreviation (whole name or word by word: "GSH synthetase")."""
-    for a in _alias_forms(left):
-        for b in _alias_forms(right):
-            if _compact(a) == _compact(b):
-                return True
-            if _is_abbreviation_of(a, b) or _is_abbreviation_of(b, a):
-                return True
-            if _shares_synonym_token(a, b):
-                return True
-            wa, wb = re.split(r"[\s-]+", a), re.split(r"[\s-]+", b)
-            if len(wa) == len(wb) > 1 and all(
-                _compact(x) == _compact(y)
-                or _is_abbreviation_of(x, y)
-                or _is_abbreviation_of(y, x)
-                or _shares_synonym_token(x, y)
-                for x, y in zip(wa, wb)
-            ):
-                return True
-    return False
-
-
-_ALIAS_CUE_RE = re.compile(
-    r"\b(?:also (?:called|known as|referred to as)|referred to as|formerly|previously|re-?designated|synonym|aka|same (?:protein|molecule|compound))\b",
-    re.IGNORECASE,
+# F23: a SAME_AS union rewrites every use of one name into the other, so it is skipped when the payload argues the two
+# names are different molecules: an LLM-inferred "spermidine SAME_AS N1-acetylspermidine" (substrate and product) used to fold
+# the product into the substrate and silently delete the acetylation step. Anything else unions as before.
+_SUBSTITUENT_RE = re.compile(
+    r"acetyl|methyl|ethyl|hydroxy|dihydro|tetrahydro|phospho|amino|carboxy|oxo|sulfo|deoxy|formyl|malonyl|succinyl"
 )
-
-
-def _evidence_declares_alias(left: str, right: str, evidence: str) -> bool:
-    """The interaction's own quote names one side in a parenthesis after the other ("menaquinone (MK, vitamin K2)"), or names both
-    next to an explicit alias cue ("paraxanthine also known as 1,7-dimethylxanthine")."""
-    text = str(evidence or "")
-    lk, rk = _compact(left), _compact(right)
-    if not (lk and rk and text):
-        return False
-    for match in _PAREN_RE.finditer(text):
-        group = _compact(match.group(1))
-        before = _compact(text[max(0, match.start() - 120) : match.start()])
-        items = {_compact(part) for part in re.split(r"[,;]", match.group(1))}
-        if lk in items and rk in items:
-            return True
-        for named, other in ((lk, rk), (rk, lk)):
-            if other in group and named in before:
-                return True
-    flat = _compact(text)
-    if lk not in flat or rk not in flat:
-        return False
-    # an explicit alias cue, or a quote that is just a definition ("AOH: Artemisinol")
-    return bool(_ALIAS_CUE_RE.search(text) or re.fullmatch(r"\s*[^:=]{1,40}[:=][^:=]{1,80}", text))
 
 
 def _shared_database_id(left_row: Any, right_row: Any) -> bool:
@@ -2576,6 +2463,14 @@ def _shared_database_id(left_row: Any, right_row: Any) -> bool:
     return bool(_ids(left_row) & _ids(right_row))
 
 
+def _extra_is_substituent(left: str, right: str) -> bool:
+    """One name is the other plus a chemical substituent ("N1-acetylspermidine" vs "spermidine"). Extra text such as "ion",
+    "reduced", "inorganic", "sn-", locants or stereo prefixes is not a substituent."""
+    # a parenthetical is an alias or abbreviation ("... acid (DHNA)"), not part of the chemical name
+    short, long_ = sorted((_normalize(re.sub(r"\([^()]*\)", "", name)) for name in (left, right)), key=len)
+    return len(short) >= 4 and short in long_ and bool(_SUBSTITUENT_RE.search(long_.replace(short, "", 1)))
+
+
 def _opposite_sides_of_one_reaction(payload: Dict[str, Any], left: str, right: str) -> bool:
     """Folding the two names would turn a reaction into "X -> X" (the item-56 failure: spermidine -> N1-acetylspermidine)."""
     lk, rk = _normalize(left), _normalize(right)
@@ -2591,10 +2486,9 @@ def _opposite_sides_of_one_reaction(payload: Dict[str, Any], left: str, right: s
 
 
 def _same_as_verdict(payload: Dict[str, Any], left: str, right: str, evidence: Any) -> Tuple[bool, str]:
-    """(apply the union?, why). A SAME_AS is applied when the names are provably one molecule (same name, shared database id,
-    spelling/abbreviation/stereo variant, the project's synonym index, the paper's own alias quote). When nothing proves it, it is
-    still applied (the old behaviour, so an unprovable real synonym such as BH4 is not lost) unless the payload argues against it:
-    the two sit on opposite sides of one reaction, or one name is the other plus a substituent ("N1-acetylspermidine")."""
+    """(apply the union?, why). Applied when the names are identical or the rows share a database id; skipped when the two sit on
+    opposite sides of one reaction (the union would make it X -> X) or one is the other plus a chemical substituent; otherwise
+    applied, as before."""
     if _normalize(left) == _normalize(right):
         return True, "same_name"
     rows: Dict[str, Any] = {}
@@ -2604,18 +2498,10 @@ def _same_as_verdict(payload: Dict[str, Any], left: str, right: str, evidence: A
                 rows.setdefault(_normalize(str(row.get("name", ""))), row)
     if _shared_database_id(rows.get(_normalize(left)), rows.get(_normalize(right))):
         return True, "shared_database_id"
-    if _names_are_variants(left, right):
-        return True, "name_variant"
-    alias_a, alias_b = BIOCHEMICAL_ALIAS_MAP.get(left.strip().casefold()), BIOCHEMICAL_ALIAS_MAP.get(right.strip().casefold())
-    if alias_a and alias_a == alias_b:
-        return True, "biochemical_alias_map"
-    if _evidence_declares_alias(left, right, evidence):
-        return True, "evidence_alias"
     if _opposite_sides_of_one_reaction(payload, left, right):
         return False, "opposite_sides_of_one_reaction"
-    lc, rc = sorted((_compact(left), _compact(right)), key=len)
-    if len(lc) >= 4 and lc in rc:
-        return False, "one_name_contains_the_other"
+    if _extra_is_substituent(left, right):
+        return False, "one_name_is_the_other_plus_a_substituent"
     return True, "unverified"
 
 

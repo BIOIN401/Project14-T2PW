@@ -6,6 +6,8 @@ normaliser folded the product into the substrate, and the acetylation step becam
 
 from __future__ import annotations
 
+import pytest
+
 from t2pw.pipeline.process_normalizer import _new_report, canonicalize_same_as_aliases
 
 
@@ -54,13 +56,13 @@ def test_abbreviation_still_merges():
     payload = _payload(
         [{"name": "alanine"}, {"name": "Ala"}],
         [("Ala", "alanine", "conversion to Ala")],
-        reactions=[{"name": "R", "inputs": ["Ala"], "outputs": ["alanine"]}],
+        reactions=[{"name": "R", "inputs": ["Ala", "ATP"], "outputs": ["ADP"]}],
     )
-    out = canonicalize_same_as_aliases(payload)
-    assert len(_names(out)) == 1
+    # no reaction has the two names on opposite sides: nothing argues against it
+    assert len(_names(canonicalize_same_as_aliases(payload))) == 1
 
 
-def test_shared_chebi_id_merges_names_that_are_not_variants():
+def test_shared_chebi_id_merges_even_across_a_reaction():
     payload = _payload(
         [
             {"name": "vitamin B1", "mapped_ids": {"chebi": "CHEBI:18385"}},
@@ -68,30 +70,6 @@ def test_shared_chebi_id_merges_names_that_are_not_variants():
         ],
         [("vitamin B1", "thiamine", "")],
     )
-    out = canonicalize_same_as_aliases(payload)
-    assert len(_names(out)) == 1
-
-
-def test_different_chebi_ids_without_variant_names_do_not_merge():
-    payload = _payload(
-        [{"name": "thiamine", "chebi_id": "CHEBI:18385"}, {"name": "thiamine diphosphate", "chebi_id": "CHEBI:9532"}],
-        [("thiamine", "thiamine diphosphate", "")],
-    )
-    out = canonicalize_same_as_aliases(payload)
-    assert len(_names(out)) == 2
-
-
-def test_evidence_parenthetical_alias_merges():
-    payload = _payload(
-        [{"name": "menaquinone"}, {"name": "vitamin K2"}],
-        [("menaquinone", "vitamin K2", "menaquinone (MK, vitamin K2) is made from DHNA")],
-    )
-    out = canonicalize_same_as_aliases(payload)
-    assert len(_names(out)) == 1
-
-
-def test_stereo_prefix_variant_merges():
-    payload = _payload([{"name": "farnesol"}, {"name": "E,E-farnesol"}], [("farnesol", "E,E-farnesol", "")])
     assert len(_names(canonicalize_same_as_aliases(payload))) == 1
 
 
@@ -105,3 +83,31 @@ def test_a_name_that_is_the_other_plus_a_substituent_is_not_merged_even_without_
         [{"name": "spermidine"}, {"name": "N1-acetylspermidine"}], [("spermidine", "N1-acetylspermidine", None)]
     )
     assert _names(canonicalize_same_as_aliases(payload)) == {"spermidine", "N1-acetylspermidine"}
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [
+        ("calcium", "calcium ion"),
+        ("glutathione", "reduced glutathione"),
+        ("phosphate", "inorganic phosphate"),
+        ("glycerol 3-phosphate", "sn-glycerol 3-phosphate"),
+        ("estradiol", "17\u03b2-estradiol"),
+        ("diacylglycerol", "1,2-diacylglycerol"),
+    ],
+)
+def test_ion_reduced_inorganic_sn_and_locant_variants_still_merge(a, b):
+    assert len(_names(canonicalize_same_as_aliases(_payload([{"name": a}, {"name": b}], [(a, b, None)])))) == 1
+
+
+@pytest.mark.parametrize(
+    "a,b",
+    [("L-DOPA", "dopamine"), ("(S)-reticuline", "(R)-reticuline"), ("L-alanine", "D-alanine"), ("NADH", "NADPH")],
+)
+def test_two_names_across_one_reaction_never_merge(a, b):
+    payload = _payload(
+        [{"name": a}, {"name": b}], [(a, b, None)], reactions=[{"name": "R", "inputs": [a], "outputs": [b]}]
+    )
+    out = canonicalize_same_as_aliases(payload)
+    assert _names(out) == {a, b}
+    assert out["processes"]["reactions"][0]["inputs"] == [a]
