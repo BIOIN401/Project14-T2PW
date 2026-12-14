@@ -385,17 +385,26 @@ def _core_terms(terms: Dict[str, Any]) -> List[str]:
     return ordered
 
 
-def build_query(context: Dict[str, Any]) -> str:
+def _name_term(term: str, name: str, fmt: str) -> str:
+    # Only the pathway name is limited to title/abstract (full text picked papers that
+    # merely mention it); gap/compound/protein terms and the organism stay as they were.
+    return fmt.format(term) if name and term.lower() == name.lower() else f'"{term}"'
+
+
+def build_query(context: Dict[str, Any], *, tiab: bool = True) -> str:
     """Build an organism-scoped EuropePMC/Crossref query from the seed context.
 
     Mirrors how ``map_ids`` scopes literature lookups: the topical terms are
     OR'd, then ``AND "<organism>"`` narrows to the target organism when known.
+    ``tiab`` (EuropePMC syntax) limits the pathway name to ``TITLE_ABS``; Crossref and
+    Semantic Scholar do not parse field tags, so they pass ``tiab=False``.
     """
     terms = _context_terms(context)
     core = _core_terms(terms)
     if not core:
         return f'"{terms["organism"]}"' if terms["organism"] else ""
-    or_clause = " OR ".join(f'"{term}"' for term in core)
+    fmt = 'TITLE_ABS:"{}"' if tiab else '"{}"'
+    or_clause = " OR ".join(_name_term(term, terms["pathway_name"], fmt) for term in core)
     query = f"({or_clause})" if len(core) > 1 else or_clause
     if terms["organism"]:
         query = f'{query} AND "{terms["organism"]}"'
@@ -408,7 +417,7 @@ def _ncbi_term(context: Dict[str, Any]) -> str:
     core = _core_terms(terms)
     if not core:
         return f'{terms["organism"]}[Organism]' if terms["organism"] else ""
-    or_clause = " OR ".join(f'"{term}"' for term in core)
+    or_clause = " OR ".join(_name_term(term, terms["pathway_name"], '"{}"[tiab]') for term in core)
     query = f"({or_clause})"
     if terms["organism"]:
         query = f'{query} AND {terms["organism"]}[Organism]'
@@ -601,7 +610,7 @@ def _fetch_ncbi(
 def _fetch_crossref(
     client: Any, context: Dict[str, Any], *, rows: int, organism: str
 ) -> List[CandidatePaper]:
-    query = build_query(context)
+    query = build_query(context, tiab=False)
     if not query:
         return []
     params = {"query": query, "rows": max(1, min(rows, 100))}
@@ -650,7 +659,7 @@ def _fetch_crossref(
 def _fetch_semanticscholar(
     client: Any, context: Dict[str, Any], *, limit: int, organism: str
 ) -> List[CandidatePaper]:
-    query = build_query(context)
+    query = build_query(context, tiab=False)
     if not query:
         return []
     params = {
