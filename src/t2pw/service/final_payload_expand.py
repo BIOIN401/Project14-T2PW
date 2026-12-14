@@ -157,7 +157,8 @@ def _expand_one(run: Any, rx: Dict[str, Any], today: str) -> Dict[str, Any]:
         i = order.index(rx["name"])
         order[i:i + 1] = [a[0] for a in added]
     run.payload.setdefault("quarantined_locked_reactions", []).append(
-        {"reaction_name": str(rx.get("name")), "reason": REASON, "action": "removed", "original_reaction": rx, "expanded_into": [{"reaction": a, "rhea_id": r} for a, r in added]})
+        {"locked_reaction_id": rx.get("locked_reaction_id"),  # strict_quarantine._lock_id reads only the top level; without it the lock counts as unaccounted
+         "reaction_name": str(rx.get("name")), "reason": REASON, "action": "removed", "original_reaction": rx, "expanded_into": [{"reaction": a, "rhea_id": r} for a, r in added]})
     return {"expanded_into": added}
 
 

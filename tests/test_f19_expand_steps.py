@@ -138,3 +138,16 @@ def test_a_database_row_that_is_not_an_expanded_step_keeps_its_label():
     from t2pw.clean_model.model import entity_label
     row = {"source_route": {"source": "rhea", "accession": "RHEA:1"}, "provenance_lineage": [{"origin": "database_grounded"}]}
     assert entity_label(row) == "inferred" and entity_label({**row, "expanded_from": "lump"}) == "db"
+
+
+def test_an_expanded_locked_step_is_accounted_for_by_strict_quarantine():
+    from t2pw.pipeline.strict_quarantine import _reconcile_locked_reactions
+
+    p = _payload()
+    p["processes"]["reactions"][0]["locked_reaction_id"] = "rxn_lock_001"
+    p["locked_reaction_filter_report"] = {"locked_reactions_found": 1, "exported_locked_reactions": 1}
+    p = _run(payload=p)[0]
+    assert p["quarantined_locked_reactions"][0]["locked_reaction_id"] == "rxn_lock_001"
+    out = _reconcile_locked_reactions(p, [], {})
+    assert out["unaccounted_locked_reactions"] == 0
+    assert p["locked_reaction_filter_report"]["unaccounted_locked_reactions"] == 0
