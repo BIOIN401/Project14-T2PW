@@ -480,8 +480,11 @@ def run_pathway_arm(app: Dict[str, Any], root: Path, cassette: llm_replay.Casset
     run_bound = {"qa_report", "reaction_summary", "rag_evidence_context", "pathway_context", "outputs_dir",
                  "state", "project_root", "ref_path", "quarantine_report", "quarantine_artifacts"}
 
-    def settings(call: Any) -> Any:
-        return None if call is None else (call[0], {k: v for k, v in call[1].items() if k not in run_bound})
+    def settings(call: Any, skip: Any = ()) -> Any:
+        return None if call is None else (call[0], {k: v for k, v in call[1].items() if k not in run_bound and k not in skip})
+
+    def strict(call: Any) -> Any:
+        return None if call is None else call[1].get("strict_db")
 
     return {
         "seconds": round(seconds, 1),
@@ -495,8 +498,11 @@ def run_pathway_arm(app: Dict[str, Any], root: Path, cassette: llm_replay.Casset
         "canonical_payload": json.loads(mapped.read_text(encoding="utf-8")) if mapped else None,
         "xml": result.pwml_path.read_bytes() if result.pwml_path else b"",
         "pwml_files": _pwml_files(root),
-        "same_post_settings": settings(mine.get("post_call")) == settings(app.get("post_call")),
-        "same_export_settings": settings(mine.get("export_call")) == settings(app.get("export_call")),
+        # F22: run_pathway drops PWML-only id rules (PO: PWML not a deliverable): strict_db is the one setting that differs.
+        "same_post_settings": settings(mine.get("post_call"), ("strict_db",)) == settings(app.get("post_call"), ("strict_db",)),
+        "same_export_settings": settings(mine.get("export_call"), ("strict_db",)) == settings(app.get("export_call"), ("strict_db",)),
+        "strict_db": {"run_pathway": [strict(mine.get("post_call")), strict(mine.get("export_call"))],
+                      "app": [strict(app.get("post_call")), strict(app.get("export_call"))]},
         "calls": mine.get("counts", {}),
         "misses": list(cassette.misses),
         "refused": list(cassette.refused),

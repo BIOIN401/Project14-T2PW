@@ -66,6 +66,18 @@ def _same_verdict(app: dict, pathway: dict) -> None:
     for name in ("status", "failure_kind", "stage", "message"):
         assert result[name] == app["outcome"][name], name
     for name in RESULT_FIELDS:
+        if name == "counts":
+            # F22: run_pathway drops PWML-only id rules (PO: PWML not a deliverable), so the missing-UniProt gate flags the app
+            # still counts (research mode: gate_errors, gate_errors_not_blocking, gate_review_flags) fall out; nothing else may differ.
+            id_flags = ("gate_errors", "gate_errors_not_blocking", "gate_review_flags")
+            drop = lambda row: {k: v for k, v in row.items() if k not in id_flags}  # noqa: E731
+            assert drop(result[name]) == drop(app["outcome_row"][name]), name
+            assert result[name].get("gate_errors", 0) <= app["outcome_row"][name].get("gate_errors", 0), name
+            continue
+        if name in ("issue_codes", "warnings"):
+            keep = lambda codes: [c for c in codes if "_is_missing_a_uniprot_or_drugbank" not in c]  # noqa: E731
+            assert keep(result[name]) == keep(app["outcome_row"][name]), name  # F22: the same dropped id flags
+            continue
         assert result[name] == app["outcome_row"][name], name
     release, frozen = result["release_status"], app["outcome_row"]["release_status"]
     # ReleaseStatus has no field for the boundary's extra keys; the bridge drops them the same way.
@@ -100,6 +112,8 @@ def test_strict_case_hands_the_pipeline_the_settings_the_form_does(sour):
     assert pathway["calls"] == {"run_post_pipeline_sbml_artifacts": 1, "run_pwml_export": 1}
     assert pathway["same_post_settings"] is True
     assert pathway["same_export_settings"] is True
+    # F22: run_pathway drops PWML-only id rules (PO: PWML not a deliverable); the form's checkbox stays on.
+    assert pathway["strict_db"] == {"run_pathway": [False, False], "app": [True, True]}
 
 
 def test_strict_case_saves_the_rendered_diagram(sour):
@@ -123,7 +137,7 @@ def test_research_case_renders_the_same_result(farnesol):
     app, pathway = farnesol["app"], farnesol["pathway"]
     _same_verdict(app, pathway)
     assert pathway["result"]["reports"] == app["outcome_row"]["artifacts"]
-    assert pathway["same_post_settings"] is True
+    assert pathway["same_post_settings"] is True  # F22: run_pathway drops PWML-only id rules (PO: PWML not a deliverable); strict_db aside
 
 
 def test_research_case_left_the_checkout_untouched(farnesol):

@@ -449,6 +449,7 @@ def freeze_canonical_payload(
                 # ``not is_research(mode)``, so a "pass" here was a pass of a
                 # weaker suite and could not honestly countermand anything.
                 enforce_all_proteins_connected=not research_mode,
+                require_db_identity=bool(strict_db),  # F22: a missing id is a note, not a gate failure, off strict_db
             )
             final_stage3_gate_report = {"ok": True, **_final_gate_details}
         except GateValidationError as _final_gate_exc:
@@ -1203,6 +1204,7 @@ def run_post_pipeline_sbml_artifacts(
                     fresh_gate_details = run_strict_post_normalization_gates(
                         settled_payload,
                         enforce_all_proteins_connected=True,
+                        require_db_identity=bool(strict_db),  # F22 N1: same rule as the final gate
                     )
                     fresh_gate_report = {"ok": True, **fresh_gate_details}
                 except GateValidationError as exc:
@@ -1764,13 +1766,14 @@ def run_post_pipeline_sbml_artifacts(
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _validate_stage8_export_payload(payload: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def _validate_stage8_export_payload(payload: Dict[str, Any], strict_db: bool = True) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Revalidate the Stage 6 payload without repairing or otherwise changing it."""
 
     try:
         gate_details = run_strict_post_normalization_gates(
             payload,
             enforce_all_proteins_connected=True,
+            require_db_identity=bool(strict_db),
         )
         stage3_gate_report = {"ok": True, **gate_details}
     except GateValidationError as exc:
@@ -1913,7 +1916,7 @@ def run_pwml_export(
                 }
             payload = quarantine_result.payload
 
-        stage3_gate_report, stage3_contract_report = _validate_stage8_export_payload(payload)
+        stage3_gate_report, stage3_contract_report = _validate_stage8_export_payload(payload, strict_db)
         if not bool(stage3_contract_report.get("ok", False)):
             stage3_gate_path = outputs_dir / "pwml_stage3_gate_report.json"
             stage3_gate_path.write_text(

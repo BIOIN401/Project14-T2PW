@@ -312,6 +312,7 @@ class GateVerdict:
     source: str = SOURCE_FAIL_CLOSED
     reason: str = ""
     stage: str = ""
+    detail: str = ""  # F22: why the producer left the report out, when it said (a quarantine refusal)
 
     @property
     def failed_closed(self) -> bool:
@@ -330,13 +331,14 @@ def _as_list(value: Any) -> List[Any]:
     return []
 
 
-def _fail_closed(reason: str, stage: str = "") -> GateVerdict:
+def _fail_closed(reason: str, stage: str = "", detail: str = "") -> GateVerdict:
     return GateVerdict(
         failed=True,
         errors=[{"path": "/", "reason": f"gate lifecycle: {reason}"}],
         source=SOURCE_FAIL_CLOSED,
         reason=reason,
         stage=stage or "final_pre_export_gate_lifecycle",
+        detail=detail,
     )
 
 
@@ -381,7 +383,9 @@ def gate_verdict(artifacts: Mapping[str, Any]) -> GateVerdict:
         # A current-version run that produced no final report did not measure what
         # it shipped. That is a producer bug, and the safe reading of "unmeasured"
         # is "failed".
-        return _fail_closed(REASON_FINAL_REPORT_MISSING)
+        # F22: a quarantine refusal writes no final report; say the refusal, not just the missing report.
+        refused = artifacts.get("quarantine_refusal_reasons") if artifacts.get("quarantine_refused") else None
+        return _fail_closed(REASON_FINAL_REPORT_MISSING, detail="quarantine refused: " + "; ".join(map(str, refused)) if refused else "")
 
     report_version = final_report.get(REPORT_SCHEMA_VERSION_KEY)
     if report_version not in SUPPORTED_REPORT_SCHEMA_VERSIONS:

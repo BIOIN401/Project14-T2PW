@@ -4741,7 +4741,10 @@ def run_strict_post_normalization_gates(
     report: Optional[Dict[str, Any]] = None,
     forbidden_complexes: Optional[Sequence[str]] = None,
     enforce_all_proteins_connected: bool = False,
+    require_db_identity: bool = True,
 ) -> Dict[str, Any]:
+    # F22: ``require_db_identity=False`` (the drawing/SBML run: ``strict_db`` off) drops only the three PWML-importer rules that a
+    # missing UniProt/DrugBank id or species breaks; the entity is kept and drawn with its "no database id" note instead.
     rep = report if isinstance(report, dict) else _new_report()
     stats = compute_normalization_stats(payload, rep)
     # Dict[str, Any] rather than Dict[str, str]: an error may now carry a
@@ -4951,7 +4954,7 @@ def run_strict_post_normalization_gates(
                 ),
             )
         species = protein_species_context(row)
-        if not species:
+        if require_db_identity and not species:
             _add_error(
                 f"/entities/proteins/{idx}",
                 f"Protein '{pname}' is missing species/organism.",
@@ -4961,7 +4964,7 @@ def run_strict_post_normalization_gates(
                 row_digest(row),
             )
         ext_id = protein_external_identity(row)
-        if not ext_id:
+        if require_db_identity and not ext_id:
             _add_error(
                 f"/entities/proteins/{idx}",
                 f"Protein '{pname}' is missing a UniProt or DrugBank identifier.",
@@ -4992,7 +4995,7 @@ def run_strict_post_normalization_gates(
         if not is_generated_complex_wrapper(row):
             continue
         pcname = str(row.get("name") or idx).strip()
-        if not protein_species_context(row):
+        if require_db_identity and not protein_species_context(row):
             _add_error(
                 f"/entities/protein_complexes/{idx}",
                 f"Generated protein complex '{pcname}' is missing species/organism.",
@@ -5051,7 +5054,7 @@ def run_strict_post_normalization_gates(
                     ),
                 )
                 continue
-            if not protein_species_context(match):
+            if require_db_identity and not protein_species_context(match):
                 _add_error(
                     f"/entities/protein_complexes/{idx}/components/{cidx}",
                     f"Generated protein complex '{pcname}' component protein '{match.get('name')}' is missing species/organism.",
@@ -5059,7 +5062,7 @@ def run_strict_post_normalization_gates(
                     # that pointed at it -- so show the protein that must be fixed.
                     row_digest(match, pointer=protein_pointer_by_norm.get(_normalize(_canonical(cname)), "")),
                 )
-            if not protein_external_identity(match):
+            if require_db_identity and not protein_external_identity(match):
                 _add_error(
                     f"/entities/protein_complexes/{idx}/components/{cidx}",
                     f"Generated protein complex '{pcname}' component protein '{match.get('name')}' is missing a UniProt or DrugBank identifier.",
