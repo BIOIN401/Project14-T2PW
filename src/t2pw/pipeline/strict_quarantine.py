@@ -3499,7 +3499,8 @@ def _downstream_gate_errors(candidate: Dict[str, Any], *, strict_db: bool):
     try:
         final = {
             "ok": True,
-            **run_strict_post_normalization_gates(deepcopy(candidate), enforce_all_proteins_connected=True),
+            **run_strict_post_normalization_gates(
+                deepcopy(candidate), enforce_all_proteins_connected=True, require_db_identity=bool(strict_db)),
         }
     except GateValidationError as exc:
         final = {"ok": False, **_safe_dict(exc.details)}

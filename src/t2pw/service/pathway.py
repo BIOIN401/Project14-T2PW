@@ -247,6 +247,10 @@ def _drive(
     outputs_dir = paths.PROJECT_ROOT / "outputs"
     classify = functools.partial(driver._classify, contract_signal=False, ambiguous=False, no_reactions=False)
     state[ex.DEADLINE_STATE_KEY] = deadline
+    # F22: PWML is not a deliverable here, only the drawing and the SBML. A protein with no UniProt/DrugBank id or species is
+    # kept and drawn with the "no database id" note, not refused. Every strict_db reader (post-run, export, the quarantine
+    # boundary, the final gate) reads this key; the Streamlit app's own checkbox is untouched.
+    state.setdefault("pwml_strict_db", False)
 
     def out_of_time(message: str) -> bool:
         if deadline is None or time.time() < deadline:

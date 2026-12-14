@@ -2715,6 +2715,7 @@ def _finalize_gate_failure(
                 if verdict.source == SOURCE_FAIL_CLOSED
                 else ""
             )
+            + (f" ({verdict.detail})" if verdict.detail else "")
         ),
         detail="\n".join(part for part in (joined, *code_lines) if part)
         or _json_text(
