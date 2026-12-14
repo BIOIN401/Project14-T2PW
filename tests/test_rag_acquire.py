@@ -24,6 +24,7 @@ if str(SRC) not in sys.path:
 from t2pw.rag.acquire import (  # noqa: E402
     AcquireCache,
     CandidatePaper,
+    _ncbi_term,
     build_query,
     fetch_full_text,
     search_candidates,
@@ -175,6 +176,11 @@ def test_build_query_is_organism_scoped() -> None:
     assert query.endswith('AND "Pseudomonas putida"')
     assert '"caffeine degradation"' in query
     assert '"demethylation"' in query  # gap terms included
+    assert 'TITLE_ABS:"caffeine degradation"' in query  # name is title/abstract only
+    assert 'TITLE_ABS:"demethylation"' not in query
+    assert '"caffeine degradation"[tiab]' in _ncbi_term(_SEED_CONTEXT)
+    assert '"caffeine degradation"' in build_query(_SEED_CONTEXT, tiab=False)
+    assert "TITLE_ABS" not in build_query(_SEED_CONTEXT, tiab=False)
 
 
 def test_build_query_empty_context_is_empty() -> None:
