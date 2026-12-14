@@ -1204,6 +1204,7 @@ def run_post_pipeline_sbml_artifacts(
                     fresh_gate_details = run_strict_post_normalization_gates(
                         settled_payload,
                         enforce_all_proteins_connected=True,
+                        require_db_identity=bool(strict_db),  # F22 N1: same rule as the final gate
                     )
                     fresh_gate_report = {"ok": True, **fresh_gate_details}
                 except GateValidationError as exc:
