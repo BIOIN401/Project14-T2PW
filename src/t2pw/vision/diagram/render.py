@@ -1195,6 +1195,10 @@ def layout(m, style, tiers=1, order="flow"):
                     pb = [x.get("place_basis") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                     pn.chip_sfx = " (inferred)" if pb and pb[0] not in ("", "stated") else ""  # the place is not a statement of the paper
                     pn.full += "\nplace: " + pn.chip_up + pn.chip_sfx  # the caption beside the box may be cut to the room there is: the hover has the whole place
+                if style != "spine" and pn.stated == NOT_STATED:  # F25: a transporter whose place is not stated sits in the "location not stated" box
+                    why = next((x.get("place_why") for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek and x.get("place_basis") == "not_stated" and x.get("place_why")), "")
+                    pn.full += ("\nplace: " + why) if why else ""
+                    pn.comp = pck  # the pill is drawn in the box that says so, with its label (a box is drawn for every place something is in)
                 pv = [x.get("provenance") or "" for x in n.trs if x["entity_type"] == et and x["entity_key"] == ek]
                 pn.prov = "" if not pv or "" in pv else pv[0]  # OQ-60: a transporter the paper does not state outright wears the mark
                 pn.noid = bool(e.get("no_database_id"))  # F2: a transporter without an id wears the "!" mark as a pill too

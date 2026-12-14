@@ -89,3 +89,18 @@ def test_a_transporter_naming_an_unknown_state_is_marked_and_reported_not_inferr
     [tr] = dm["processes"]["transports"][0]["transporters"]
     assert tr["place_basis"] == "not_stated" and "is not a stated place" in tr["place_why"]  # not "the transporter states no place of its own"
     assert {(w.get("transporter"), w["biological_state"]) for w in report["transport_states_unknown"]} >= {("glycine transporter", "nowhere")}
+
+
+def test_a_transporter_in_the_not_stated_box_passes_the_drawing_checks_with_its_reason_on_hover() -> None:
+    """Round 3: the box a transporter of an unknown state sits in is drawn with its label (the selfcheck had failed on it)."""
+    from test_oq_00a_output_checks import World, base, errs
+
+    p = base()
+    p["processes"]["transports"][0]["transporters"][0]["biological_state"] = "nowhere"
+    w = World(p)
+    found = w.findings("model_vs_drawing")
+    assert errs(found) == [], errs(found)
+    assert any(f["severity"] == "warning" and "Trans one" in f["detail"] for f in found)
+    svg = w.svgs["bands"]
+    assert ">location not stated<" in svg
+    assert "place: 'nowhere' is not a stated place" in svg  # the transporter pill's hover
