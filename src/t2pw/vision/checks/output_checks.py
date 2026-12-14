@@ -407,6 +407,9 @@ def model_vs_drawing(payload: dict, kept: Optional[dict], dm: dict, rep: dict, s
         out.append(_f(C, "warning", "drawing model", "%s name %r is no entity row: drawn as a new compound under the written name" % (w.get("role"), w.get("name"))))
     for n in sorted(set(_list(rep.get("states_defaulted")))):
         out.append(_f(C, "warning", "drawing model", "step names the state %r, which is no state: drawn in the default state" % n))
+    for w in _list(rep.get("transport_states_unknown")):  # F25: the transport is drawn, the end that names no state is marked not stated
+        out.append(_f(C, "warning", "drawing model", "transport %r (payload %s): %s names the state %r, which is no state: its place is drawn as not stated" % (
+            w.get("transport"), w.get("payload_index"), w.get("transporter") and "transporter %s" % w.get("transporter") or "the %s side" % w.get("side"), w.get("biological_state"))))
     for kind, plist in (("reaction", "reactions"), ("transport", "transports"), ("interaction", "interactions")):
         n_kept, n_dm = len(_procs(kept, plist)), len(dm["processes"][plist])
         skipped = {"transport": len(_list(rep.get("withheld_transports"))), "interaction": len(_list(rep.get("interactions_skipped")))}.get(kind, 0)

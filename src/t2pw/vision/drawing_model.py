@@ -576,7 +576,7 @@ class Resolved:
         self.ents = Ents(ents)
         self.reg = L.Registry().scan(kept)
         self.report: Dict[str, Any] = {"states_defaulted": [], "withheld_transports": [], "withheld_transporters": [], "modifiers_not_drawn": [],
-                                       "interactions_skipped": [], "actors_not_proteins": [], "step_places": [], "pathway_place": None}
+                                       "transport_states_unknown": [], "interactions_skipped": [], "actors_not_proteins": [], "step_places": [], "pathway_place": None}
         self._states()
         self._known_places()
         self.reactions: List[Optional[StepPlace]] = []
@@ -917,15 +917,17 @@ class Resolved:
             self.report["step_places"].append({"kind": "reaction", "index": ridx, "place": sp.name, "basis": sp.basis, "why": sp.why})
 
     # -- transports --------------------------------------------------------------------------------------------------
-    def _side(self, value: Any, source: Any, holder: Any = None, field: str = "biological_state") -> Optional[StepPlace]:
-        """One side of a transport: the place its state names; nothing stated is "not stated" (never a default state); a name that
-        resolves to no state at all is "not stated" too (F25: the PWML needs a state there and withholds the transport; the drawing and
-        the SBML keep it, with the place marked not stated, rather than lose a step the paper states)."""
+    def _side(self, value: Any, source: Any, holder: Any = None, field: str = "biological_state", note: Optional[dict] = None) -> StepPlace:
+        """One side of a transport: the place its state names; nothing stated is "not stated" (never a default state). A name that
+        resolves to no state at all is "not stated" too and is listed in the report (``transport_states_unknown``, F25: the PWML needs a
+        state there and withholds the transport; the drawing and the SBML keep it rather than lose a step the paper states)."""
         sp, st = self.state_place(value)
         if sp is not None:
             return self.label(sp, source, holder, field)
-        return _not_stated("the side names %s" % ("a state with no place the paper states" if st == "no_place" else
-                                                   "%r, which is no state of the payload" % _c(value) if st == "none" else "no state"))
+        if st == "none":
+            self.report["transport_states_unknown"].append({**(note or {}), "field": field, "biological_state": _c(value)})
+            return _not_stated("%r is not a stated place: no state of that name in the payload" % _c(value))
+        return _not_stated("the side names %s" % ("a state with no place the paper states" if st == "no_place" else "no state"))
 
     @staticmethod
     def _src(raw: dict, fields: tuple) -> Any:
@@ -943,7 +945,7 @@ class Resolved:
             name = _c(raw.get("name")) or "Transport %d" % (len(self.transports) + 1)
             items = _list(raw.get("transport_elements")) or ([{"element": _c(raw.get("cargo") or raw.get("cargo_complex"))}]
                                                               if _c(raw.get("cargo") or raw.get("cargo_complex")) else [])
-            elements, failed = [], []
+            elements = []
             for it in items:
                 it = {"element": it} if isinstance(it, str) else it
                 if not isinstance(it, dict):
@@ -957,15 +959,10 @@ class Resolved:
                     k = next((k for k in keys if it.get(k)), None)
                     holder, fld = (it, k) if k else (raw, f)
                     v = holder.get(fld)
-                    sides[side] = self._side(v, self._src(raw, keys + (f,)), holder, fld)
-                    if sides[side] is None:
-                        failed.append({"element": e["name"], "side": "left" if side == "from" else "right", "biological_state": _c(v)})
+                    sides[side] = self._side(v, self._src(raw, keys + (f,)), holder, fld,
+                                             {"transport": name, "payload_index": tidx, "element": e["name"], "side": "left" if side == "from" else "right"})
                 elements.append({"rec": e, **sides})
-            plan: Dict[str, Any] = {"name": name, "elements": elements, "withheld": failed, "transporters": []}
-            if failed:  # a side that names no state would be drawn in the wrong place: this transport only is left out, and listed
-                self.report["withheld_transports"].append({"name": name, "payload_index": tidx, "failed_sides": failed})
-                self.transports.append(plan)
-                continue
+            plan: Dict[str, Any] = {"name": name, "elements": elements, "withheld": [], "transporters": []}
             for el in elements:
                 self._know(el["rec"], el["from"])
                 self._know(el["rec"], el["to"])
@@ -976,11 +973,10 @@ class Resolved:
                 if e is None:
                     continue
                 own = _c(actor.get("biological_state")) if isinstance(actor, dict) else ""
-                sp = self._side(own, self._src(raw, ()), actor, "biological_state") if own else None
-                if own and sp is None:
-                    self.report["withheld_transporters"].append({"transport": name, "transporter": e["name"], "payload_index": tidx})
-                    continue
-                if sp is None or sp.basis == L.NOT_STATED:
+                sp = self._side(own, self._src(raw, ()), actor, "biological_state",
+                                {"transport": name, "payload_index": tidx, "transporter": e["name"]}) if own else None
+                unknown = sp is not None and "is not a stated place" in sp.why  # it named a state the payload lacks: say so, infer nothing
+                if not unknown and (sp is None or sp.basis == L.NOT_STATED):
                     kn = self.known.get(e["key"], {})
                     if len(kn) == 1:  # the payload locates the transporter itself (TonB in the inner membrane): that place wins (OQ-50 round 5, B1)
                         pk, pl = next(iter(kn.items()))
@@ -1120,7 +1116,7 @@ def from_payload(kept: Dict[str, Any], pathway_name: str) -> Tuple[Dict[str, Any
     processes = res.procs
     report: Dict[str, Any] = {"merged_named_rows": E.report["merged_named_rows"], "unresolved_names": E.report["unresolved_names"],
                               "states_defaulted": res.report["states_defaulted"], "withheld_transports": res.report["withheld_transports"],
-                              "withheld_transporters": res.report["withheld_transporters"], "modifiers_not_drawn": res.report["modifiers_not_drawn"],
+                              "withheld_transporters": res.report["withheld_transporters"], "transport_states_unknown": res.report["transport_states_unknown"], "modifiers_not_drawn": res.report["modifiers_not_drawn"],
                               "interactions_skipped": res.report["interactions_skipped"], "actors_not_proteins": res.report["actors_not_proteins"],
                               "merged_by_id": E.report["merged_by_id"], "merged_by_synonym": E.report["merged_by_synonym"],
                               "step_places": res.report["step_places"], "pathway_place": res.report["pathway_place"],

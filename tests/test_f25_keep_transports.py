@@ -52,11 +52,13 @@ def test_the_transport_survives_the_drawing_and_sbml_run_with_its_side_marked_no
 
     dm, report = from_payload(result.payload, "t")
     assert report["withheld_transports"] == []
+    assert [(w["transport"], w["side"], w["biological_state"]) for w in report["transport_states_unknown"]] == [(NAME, "left", "extracellular")]
     [t] = dm["processes"]["transports"]
     [el] = t["transport_elements"]
     assert (el["left_place_basis"], el["right_place_basis"]) == ("not_stated", "stated")  # no compartment is invented
     svg = diagram.render_svg(dm)
-    assert "place: not stated by the paper (an end of the transport)" in svg  # the drawing's hover and badge
+    assert "place: 'extracellular' is not a stated place" in svg and "place: not a stated place" in svg  # the drawing's hover and badge
+    assert "not stated by the paper" not in svg  # the side named a state; the paper did not leave it out
 
     sbml = sbml_text(build_from_payload(result.payload, {}), layout=diagram.drawing_geometry(dm))
     assert 'name="%s"' % NAME in sbml
@@ -75,3 +77,15 @@ def test_a_transport_with_a_broken_reference_is_still_dropped() -> None:
     assert NAME not in _names(result)
     reasons = [q["reason"] for q in result.quarantine_report["quarantined"]]
     assert reasons and "transport_withheld_from_pwml" not in reasons, reasons
+
+
+def test_a_transporter_naming_an_unknown_state_is_marked_and_reported_not_inferred() -> None:
+    p = _payload()
+    p["processes"]["transports"][0]["transporters"][0]["biological_state"] = "nowhere"
+    p["element_locations"]["protein_locations"] = [r for r in p["element_locations"]["protein_locations"] if r["protein"] != "glycine transporter"]
+    result = quarantine_and_close(deepcopy(p), strict_db=False)
+    assert _names(result) == [NAME]
+    dm, report = from_payload(result.payload, "t")
+    [tr] = dm["processes"]["transports"][0]["transporters"]
+    assert tr["place_basis"] == "not_stated" and "is not a stated place" in tr["place_why"]  # not "the transporter states no place of its own"
+    assert {(w.get("transporter"), w["biological_state"]) for w in report["transport_states_unknown"]} >= {("glycine transporter", "nowhere")}

@@ -95,14 +95,14 @@ def test_model_vs_drawing_fails_when_a_row_is_dropped_before_drawing():
     assert any("beta to gamma" in f["detail"] and "dropped before drawing" in f["detail"] for f in found)
 
 
-def test_model_vs_drawing_fails_when_the_drawing_model_reports_a_withheld_transport():
+def test_model_vs_drawing_warns_when_a_transport_side_names_no_state():
     p = base()
-    p["processes"]["transports"][0]["from_biological_state"] = "nowhere"  # F25: no such state is a side "not stated"; the transport is drawn
+    p["processes"]["transports"][0]["from_biological_state"] = "nowhere"  # F25: no such state; the transport is drawn, the side is not stated
     w = World(p)
-    assert not w.rep["withheld_transports"] and w.dm["processes"]["transports"]
-    w.rep["withheld_transports"] = [{"name": "gamma export", "payload_index": 0, "failed_sides": [{"element": "gamma", "side": "left", "biological_state": "nowhere"}]}]
-    found = errs(w.findings("model_vs_drawing"))
-    assert any("gamma export" in f["detail"] and "not drawn" in f["detail"] for f in found)
+    assert w.dm["processes"]["transports"] and not w.rep["withheld_transports"]
+    found = w.findings("model_vs_drawing")
+    assert any(f["severity"] == "warning" and "gamma export" in f["detail"] and "'nowhere'" in f["detail"] for f in found)
+    assert errs(found) == []
 
 
 def test_model_vs_drawing_fails_when_the_svg_lacks_a_used_node(good):
