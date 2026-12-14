@@ -919,13 +919,13 @@ class Resolved:
     # -- transports --------------------------------------------------------------------------------------------------
     def _side(self, value: Any, source: Any, holder: Any = None, field: str = "biological_state") -> Optional[StepPlace]:
         """One side of a transport: the place its state names; nothing stated is "not stated" (never a default state); a name that
-        resolves to no state at all is None (the transport is withheld, as before: it would be drawn in the wrong place)."""
+        resolves to no state at all is "not stated" too (F25: the PWML needs a state there and withholds the transport; the drawing and
+        the SBML keep it, with the place marked not stated, rather than lose a step the paper states)."""
         sp, st = self.state_place(value)
         if sp is not None:
             return self.label(sp, source, holder, field)
-        if st == "none":
-            return None
-        return _not_stated("the side names %s" % ("a state with no place the paper states" if st == "no_place" else "no state"))
+        return _not_stated("the side names %s" % ("a state with no place the paper states" if st == "no_place" else
+                                                   "%r, which is no state of the payload" % _c(value) if st == "none" else "no state"))
 
     @staticmethod
     def _src(raw: dict, fields: tuple) -> Any:

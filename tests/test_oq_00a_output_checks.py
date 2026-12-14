@@ -95,11 +95,12 @@ def test_model_vs_drawing_fails_when_a_row_is_dropped_before_drawing():
     assert any("beta to gamma" in f["detail"] and "dropped before drawing" in f["detail"] for f in found)
 
 
-def test_model_vs_drawing_fails_when_the_real_drawing_model_withholds_a_transport():
+def test_model_vs_drawing_fails_when_the_drawing_model_reports_a_withheld_transport():
     p = base()
-    p["processes"]["transports"][0]["from_biological_state"] = "nowhere"  # no such state: the drawing model withholds the transport
+    p["processes"]["transports"][0]["from_biological_state"] = "nowhere"  # F25: no such state is a side "not stated"; the transport is drawn
     w = World(p)
-    assert w.rep["withheld_transports"]  # the real drawing model said so
+    assert not w.rep["withheld_transports"] and w.dm["processes"]["transports"]
+    w.rep["withheld_transports"] = [{"name": "gamma export", "payload_index": 0, "failed_sides": [{"element": "gamma", "side": "left", "biological_state": "nowhere"}]}]
     found = errs(w.findings("model_vs_drawing"))
     assert any("gamma export" in f["detail"] and "not drawn" in f["detail"] for f in found)
 
