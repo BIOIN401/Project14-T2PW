@@ -29,6 +29,9 @@ def annotate(pw: Pathway, f: Any, settings: Any) -> None:
         except FetchError as e:
             db[name] = f"not reached: {e}"
             pw.note("pathway", "warn", f"ID lookup unavailable for {name}: {e}")
+    skipped = sorted(k for k, v in db.items() if str(v).startswith("skipped"))
+    if skipped:
+        pw.note("pathway", "warn", "These lookups were skipped because the organism has no taxon id: " + ", ".join(skipped))
     down = sorted(k for k, v in db.items() if str(v).startswith("not reached"))
     if down:
         pw.note("pathway", "warn", "These databases could not be reached, so their checks say unknown: " + ", ".join(down))

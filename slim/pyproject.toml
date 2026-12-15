@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "t2pw_slim"
 version = "0.1.0"
 description = "Slim T2PW: pathway papers to one checked pathway model, SBML and a drawing"
-requires-python = ">=3.10"
+requires-python = ">=3.12"  # vendor/diagram/render.py uses 3.12 f-string syntax
 # Small on purpose. HTTP, JSON, the .env reader and the local web page use the standard library.
 dependencies = [
     "python-libsbml>=5.20",

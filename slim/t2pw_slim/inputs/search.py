@@ -1,0 +1,182 @@
+"""Find papers by pathway name: Europe PMC and PubMed, then one LLM relevance call per title and abstract.
+
+There is no keyword screen. A paper is kept only when the model says its title or abstract names steps of the
+pathway; mention-only papers (the demo12b failure) are left out. A search where no paper passes stops the run
+with the reasons, instead of extracting from a weak paper.
+# Query shape from src/t2pw/rag/acquire.py at 7d6d9dce: build_query 394-410 (TITLE_ABS name AND organism),
+#   _ncbi_term 413-425 ([tiab] name AND [Organism]), _fetch_europepmc 462-505, _ncbi_esearch_pmids 508-528,
+#   _parse_pubmed_article 531-570, _fetch_ncbi 573-607, _dedupe 790-806.
+# Organism scoring from src/t2pw/rag/select.py at 7d6d9dce: _organism_matches 205-213, _organism_score 352-363.
+#   The rest of score_candidate (352-432: entity overlap, review penalty) is replaced by the relevance call.
+"""
+from __future__ import annotations
+
+import json
+import xml.etree.ElementTree as ET
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+from ..llm.schema import fill, load_prompt
+from ..lookup.http import FetchError
+from . import ncbi
+
+EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+PER_SOURCE = 25      # candidates asked of each source
+MAX_JUDGED = 30      # relevance calls per search
+
+
+@dataclass
+class Candidate:
+    pmid: str
+    title: str = ""
+    abstract: str = ""
+    year: str = ""
+    sources: list[str] = field(default_factory=list)
+    states_steps: Optional[bool] = None
+    steps_seen: int = 0
+    organism: Optional[str] = None
+    organism_score: float = 0.5
+    why: str = ""
+
+
+@dataclass
+class SearchResult:
+    pmids: list[str]
+    reasons: list[str]
+    candidates: list[Candidate]
+    queries: dict[str, str]
+
+
+def epmc_query(name: str, organism: str) -> str:
+    q = f'TITLE_ABS:"{name}"'
+    return f'{q} AND "{organism}"' if organism else q
+
+
+def ncbi_term(name: str, organism: str) -> str:
+    q = f'"{name}"[tiab]'
+    return f"{q} AND {organism}[Organism]" if organism else q
+
+
+def organism_score(want: str, got: Optional[str]) -> float:
+    """1.0 same or contained, 0.5 unknown, 0.0 known mismatch (select.py _organism_score)."""
+    a, b = (want or "").strip().lower(), (got or "").strip().lower()
+    if not a or not b:
+        return 0.5
+    if a == b or a in b or b in a or set(a.split()) & set(b.split()):
+        return 1.0
+    return 0.0
+
+
+def europepmc(f: Any, name: str, organism: str) -> list[Candidate]:
+    d = f.get_json(EUROPEPMC, {"query": epmc_query(name, organism), "format": "json",
+                               "pageSize": PER_SOURCE, "resultType": "core"})
+    out = []
+    for it in ((d or {}).get("resultList") or {}).get("result") or []:
+        pmid = str(it.get("pmid") or "").strip()
+        if pmid.isdigit():
+            out.append(Candidate(pmid=pmid, title=str(it.get("title") or "").strip(),
+                                 abstract=str(it.get("abstractText") or "").strip(),
+                                 year=str(it.get("pubYear") or ""), sources=["europepmc"]))
+    return out
+
+
+def pubmed(f: Any, settings: Any, name: str, organism: str) -> list[Candidate]:
+    d = f.get_json(ncbi.EUTILS + "esearch.fcgi",
+                   ncbi.params(settings, {"db": "pubmed", "term": ncbi_term(name, organism), "retmode": "json",
+                                          "retmax": PER_SOURCE}))
+    ids = [i for i in ((d or {}).get("esearchresult") or {}).get("idlist") or [] if str(i).isdigit()]
+    if not ids:
+        return []
+    xml = f.get_text(ncbi.EUTILS + "efetch.fcgi", ncbi.params(settings, {"db": "pubmed", "id": ",".join(ids),
+                                                                        "retmode": "xml"}))
+    try:
+        root = ET.fromstring(xml or "<x/>")
+    except ET.ParseError:
+        return []
+    out = []
+    for node in root.findall(".//PubmedArticle"):
+        pmid = (node.findtext(".//MedlineCitation/PMID") or "").strip()
+        if not pmid.isdigit():
+            continue
+        title = " ".join("".join(e.itertext()).strip() for e in node.findall(".//Article/ArticleTitle")).strip()
+        abstract = " ".join("".join(e.itertext()).strip() for e in node.findall(".//Article/Abstract/AbstractText"))
+        year = (node.findtext(".//Article/Journal/JournalIssue/PubDate/Year") or "").strip()
+        out.append(Candidate(pmid=pmid, title=title, abstract=abstract.strip(), year=year, sources=["pubmed"]))
+    return out
+
+
+def dedupe(groups: list[list[Candidate]]) -> list[Candidate]:
+    by: dict[str, Candidate] = {}
+    for g in groups:
+        for c in g:
+            if c.pmid in by:
+                old = by[c.pmid]
+                old.sources = sorted(set(old.sources + c.sources))
+                old.abstract = old.abstract or c.abstract
+            else:
+                by[c.pmid] = c
+    return list(by.values())
+
+
+def judge(llm: Any, cands: list[Candidate], name: str, organism: str) -> list[str]:
+    version, template = load_prompt("relevance")
+    system = fill(template, pathway=name, organism=organism or "any organism")
+    problems = []
+    for c in cands[:MAX_JUDGED]:
+        if not c.abstract:
+            c.why = "no abstract to judge"
+            c.states_steps = False
+            continue
+        rep = llm.ask_json(system, f"Title: {c.title}\n\nAbstract: {c.abstract[:6000]}", f"{version}:{c.pmid}",
+                           require="states_steps")
+        data = rep.data if isinstance(rep.data, dict) else None
+        if data is None:
+            problems.append(f"PMID {c.pmid}: the relevance reply could not be read")
+            c.states_steps, c.why = None, "no readable reply"
+            continue
+        c.states_steps = data.get("states_steps") is True
+        try:
+            c.steps_seen = int(data.get("steps_seen") or 0)
+        except (TypeError, ValueError):
+            c.steps_seen = 0
+        c.organism = data.get("organism") or None
+        c.organism_score = organism_score(organism, c.organism)
+        c.why = str(data.get("why") or "")[:300]
+    return problems
+
+
+def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None
+                ) -> SearchResult:
+    reasons: list[str] = []
+    groups = []
+    for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism)),
+                      ("PubMed", lambda: pubmed(f, settings, name, organism))):
+        try:
+            got = fn()
+            groups.append(got)
+            if not got:
+                reasons.append(f"{label} returned no paper with the name in its title or abstract")
+        except FetchError as e:
+            reasons.append(f"{label} could not be reached ({e})")
+    cands = dedupe(groups)
+    problems = judge(llm, cands, name, organism) if cands else []
+    reasons += problems
+    passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
+    passed.sort(key=lambda c: (-c.organism_score, -c.steps_seen, -len(c.sources), c.pmid))
+    keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
+    if cands and not passed:
+        judged = [c for c in cands if c.states_steps is not None]
+        wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
+        reasons.append(f"{len(judged)} papers were checked and none names steps of this pathway in its abstract")
+        if wrong_org:
+            reasons.append(f"{len(wrong_org)} name steps but study another organism")
+        reasons.append("give PubMed ids of papers that describe the steps")
+    res = SearchResult(pmids=keep, reasons=reasons, candidates=cands,
+                       queries={"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)})
+    if run_dir is not None:
+        Path(run_dir).mkdir(parents=True, exist_ok=True)
+        (Path(run_dir) / "search.json").write_text(json.dumps(
+            {"name": name, "organism": organism, "queries": res.queries, "kept": keep, "reasons": reasons,
+             "candidates": [asdict(c) for c in cands]}, indent=2), encoding="utf-8")
+    return res

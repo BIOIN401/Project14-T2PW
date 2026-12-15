@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional
 
 DEFAULT_DIR: Optional[str] = None  # callers pass Settings.cache_dir / "http"
 

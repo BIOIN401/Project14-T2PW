@@ -164,13 +164,13 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
             pw.note(r.id, "info", "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides.")
             continue
         found: dict[str, tuple[dict, str]] = {}
-        pw.run.setdefault("rhea_tried", []).append(r.id)
         try:
             for q in qs:
                 for h in S.rhea_all(f, q) or []:
                     if h.get("left") and h.get("right"):
                         found.setdefault(h["rhea_id"], (h, q))
             db["rhea"] = "answered"
+            pw.run.setdefault("rhea_tried", []).append(r.id)
         except FetchError as e:
             db["rhea"] = f"not reached: {e}"
             pw.add_check("rhea_lookup", r.id, "unknown", "rhea", "Rhea could not be reached")

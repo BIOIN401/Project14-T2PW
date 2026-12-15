@@ -148,4 +148,8 @@ def fill_proteins(pw: Pathway, f: Any) -> dict[str, str]:
             pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "UniProt could not be reached")
         if not p.uniprot and not p.suggestions and pw.taxon:
             pw.note(p.id, "info", f'No UniProt entry was found for "{p.name}" in taxon {pw.taxon}. It is kept by name.')
+        elif not p.uniprot and not pw.taxon and not status.get("uniprot", "").startswith("not reached"):
+            pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "not searched: the organism has no taxon id")
+    if not pw.taxon and status.get("uniprot") == "answered":
+        status["uniprot"] = "skipped: no taxon id"
     return status
