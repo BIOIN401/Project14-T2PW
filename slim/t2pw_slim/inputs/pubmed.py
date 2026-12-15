@@ -1,0 +1,209 @@
+"""PMID to Paper plus text: id converter, Europe PMC full text, NCBI PMC full text (always on), PubMed record.
+
+Copied and changed from (all at 7d6d9dce):
+- src/t2pw/service/inputs.py:42-50 (PMID check), 157-195 (_idconv)
+- src/t2pw/mapping/map_ids.py:282-330 (_europepmc_full_text). NCBI efetch db=pmc is always on: the
+  T2PW_NCBI_FULLTEXT check at 309 and 314 is gone. A reply without <body> is not full text (F13).
+- src/t2pw/mapping/map_ids.py:271-279 replaced: the itertext() flattening lost headings. section_text()
+  keeps <title> as "## " lines and skips ref-list, ack, fn-group and similar back matter.
+- src/t2pw/rag/acquire.py:532-568 (_parse_pubmed_article)
+Empty full text is never cached as text (VIS-23): the fetcher caches the raw XML, not our verdict.
+"""
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+from ..lookup.http import FetchError
+from . import ncbi
+
+PMID_RE = re.compile(r"^[1-9][0-9]{0,8}$")
+IDCONV_URL = "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
+IDCONV_NOT_FOUND = {"identifier not found in pmc", "invalid article id"}
+EPMC_REST = "https://www.ebi.ac.uk/europepmc/webservices/rest/"
+SKIP_TAGS = {"ref-list", "ack", "fn-group", "glossary", "app-group", "notes", "back", "table-wrap-foot",
+             "supplementary-material", "inline-formula", "disp-formula", "xref", "object-id", "funding-group"}
+BLOCK_TAGS = {"p", "title", "caption", "list-item", "td", "th", "label", "abstract", "sec", "fig", "table-wrap"}
+
+
+@dataclass
+class Fetched:
+    pmid: str
+    title: str = ""
+    abstract: str = ""
+    year: Optional[int] = None
+    pmcid: str = ""
+    text: str = ""
+    text_source: str = ""        # europepmc_fulltext | ncbi_pmc | abstract_only | ""
+    problems: List[str] = field(default_factory=list)
+
+
+def clean_pmid(raw: Any) -> Optional[str]:
+    s = re.sub(r"(?i)^\s*(pmid:?)\s*", "", str(raw or "")).strip()
+    return s if PMID_RE.match(s) else None
+
+
+def idconv(f: Any, settings: Any, pmids: List[str]) -> Dict[str, str]:
+    """PMID -> PMCID ('' when NCBI says there is none). A PMID missing from the answer is a failed lookup."""
+    out: Dict[str, str] = {}
+    for i in range(0, len(pmids), 100):
+        chunk = pmids[i:i + 100]
+        d = f.get_json(IDCONV_URL, ncbi.params(settings, {"ids": ",".join(chunk), "idtype": "pmid", "format": "json"}))
+        if not isinstance(d, dict) or d.get("status") == "error" or not isinstance(d.get("records"), list):
+            continue
+        for rec in d["records"]:
+            if not isinstance(rec, dict):
+                continue
+            pmid = str(rec.get("pmid") or rec.get("requested-id") or "")
+            if pmid not in chunk:
+                continue
+            if rec.get("status") != "error":
+                out[pmid] = str(rec.get("pmcid") or "")
+            elif str(rec.get("errmsg") or "").strip().lower() in IDCONV_NOT_FOUND:
+                out[pmid] = ""
+    return out
+
+
+def _norm_ws(s: str) -> str:
+    return re.sub(r"[ \t\r\f\v]+", " ", s).strip()
+
+
+def section_text(xml: str) -> str:
+    """JATS XML to plain text. Section titles become "## Title" lines; back matter and references are skipped."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        xml = re.sub(r"<!DOCTYPE[^>]*>", "", xml)
+        try:
+            root = ET.fromstring(xml)
+        except ET.ParseError:
+            return ""
+    body = root.find(".//body")
+    if body is None:
+        return ""
+    lines: List[str] = []
+    buf: List[str] = []
+
+    def flush() -> None:
+        t = _norm_ws("".join(buf))
+        if t:
+            lines.append(t)
+        buf.clear()
+
+    def tag(el: ET.Element) -> str:
+        return el.tag.rsplit("}", 1)[-1] if isinstance(el.tag, str) else ""
+
+    def walk(el: ET.Element, in_caption: bool = False) -> None:
+        t = tag(el)
+        if t in SKIP_TAGS:
+            if el.tail:
+                buf.append(el.tail)
+            return
+        if t == "title" and in_caption:  # a figure or table title is part of its caption, not a section
+            buf.append(_norm_ws("".join(el.itertext())) + ". ")
+        elif t == "title":
+            flush()
+            head = _norm_ws("".join(el.itertext()))
+            if head:
+                lines.append("## " + head)
+        else:
+            if t in BLOCK_TAGS:
+                flush()
+            if el.text:
+                buf.append(el.text)
+            for child in el:
+                walk(child, in_caption or t == "caption")
+            if t in BLOCK_TAGS:
+                flush()
+        if el.tail:
+            buf.append(el.tail)
+
+    walk(body)
+    flush()
+    out: List[str] = []
+    for ln in lines:
+        if ln.startswith("## ") and out:
+            out.append("")
+        out.append(ln)
+    return "\n".join(out).strip()
+
+
+def pubmed_record(f: Any, settings: Any, pmid: str) -> Dict[str, Any]:
+    """Title, abstract, year and PMCID from efetch db=pubmed."""
+    t = f.get_text(ncbi.EUTILS + "efetch.fcgi", ncbi.params(settings, {"db": "pubmed", "id": pmid, "retmode": "xml"}))
+    if not t:
+        return {}
+    try:
+        node = ET.fromstring(t).find(".//PubmedArticle")
+    except ET.ParseError:
+        return {}
+    if node is None:
+        return {}
+    title = " ".join("".join(el.itertext()).strip() for el in node.findall(".//Article/ArticleTitle")).strip()
+    parts = []
+    for el in node.findall(".//Article/Abstract/AbstractText"):
+        txt = "".join(el.itertext()).strip()
+        label = (el.get("Label") or "").strip()
+        parts.append(f"{label}: {txt}" if label and txt else txt)
+    year_s = (node.findtext(".//Article/Journal/JournalIssue/PubDate/Year") or
+              node.findtext(".//Article/Journal/JournalIssue/PubDate/MedlineDate") or "")
+    m = re.search(r"(\d{4})", year_s)
+    pmcid = ""
+    for aid in node.findall(".//ArticleIdList/ArticleId"):
+        if (aid.get("IdType") or "").lower() == "pmc" and aid.text:
+            v = aid.text.strip()
+            pmcid = v if v.upper().startswith("PMC") else f"PMC{v}"
+    return {"title": title, "abstract": " ".join(p for p in parts if p), "year": int(m.group(1)) if m else None,
+            "pmcid": pmcid}
+
+
+def full_text(f: Any, settings: Any, pmcid: str) -> tuple[str, str, List[str]]:
+    """(text, source, problems). Europe PMC fullTextXML first, then NCBI efetch db=pmc. Both always run when needed."""
+    problems: List[str] = []
+    ident = pmcid if pmcid.upper().startswith("PMC") else f"PMC{pmcid}"
+    try:
+        xml = f.get_text(f"{EPMC_REST}{ident}/fullTextXML")
+        text = section_text(xml) if xml else ""
+        if text:
+            return text, "europepmc_fulltext", problems
+        problems.append(f"Europe PMC had no full text body for {ident}")
+    except FetchError as e:
+        problems.append(f"Europe PMC full text failed for {ident}: {e}")
+    try:
+        xml = f.get_text(ncbi.EUTILS + "efetch.fcgi", ncbi.params(settings, {"db": "pmc", "id": ident[3:]}))
+        if xml and "<body" in xml:  # an abstract-only reply is not full text
+            text = section_text(xml)
+            if text:
+                return text, "ncbi_pmc", problems
+        problems.append(f"NCBI PMC had no full text body for {ident}")
+    except FetchError as e:
+        problems.append(f"NCBI PMC full text failed for {ident}: {e}")
+    return "", "", problems
+
+
+def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
+    """One PMID to text. Never screens by organism or keywords."""
+    out = Fetched(pmid=pmid)
+    try:
+        rec = pubmed_record(f, settings, pmid)
+    except FetchError as e:
+        rec = {}
+        out.problems.append(f"PubMed record failed: {e}")
+    out.title, out.abstract, out.year = rec.get("title", ""), rec.get("abstract", ""), rec.get("year")
+    out.pmcid = rec.get("pmcid", "")
+    if not out.pmcid:
+        try:
+            out.pmcid = idconv(f, settings, [pmid]).get(pmid, "")
+        except FetchError as e:
+            out.problems.append(f"PMC id converter failed: {e}")
+    if out.pmcid:
+        out.text, out.text_source, probs = full_text(f, settings, out.pmcid)
+        out.problems += probs
+    else:
+        out.problems.append("No PMC copy, so no full text")
+    if not out.text and (out.title or out.abstract):
+        out.text = (f"## {out.title}\n\n" if out.title else "") + out.abstract
+        out.text_source = "abstract_only"
+    return out

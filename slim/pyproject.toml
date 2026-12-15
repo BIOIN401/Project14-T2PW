@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "t2pw_slim"
+version = "0.1.0"
+description = "Slim T2PW: pathway papers to one checked pathway model, SBML and a drawing"
+requires-python = ">=3.10"
+# Small on purpose. HTTP, JSON, the .env reader and the local web page use the standard library.
+dependencies = [
+    "python-libsbml>=5.20",
+    "Pillow>=10",
+    "pypdf>=4",
+]
+
+[project.optional-dependencies]
+pdf = ["pdfplumber>=0.10"]          # better PDF text; pypdf is the fallback
+pathbank = ["pymysql>=1.1"]         # optional PathBank check, only with PATHBANK_DB_* set
+dev = ["pytest>=7"]
+
+[project.scripts]
+t2pw-slim = "t2pw_slim.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["t2pw_slim*"]
+
+[tool.setuptools.package-data]
+"t2pw_slim" = ["llm/prompts/*.txt", "web/templates/*.html", "vendor/diagram/diagram.css",
+               "vendor/diagram/fonts/*", "pwml/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
