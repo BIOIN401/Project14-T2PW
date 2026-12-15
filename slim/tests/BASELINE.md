@@ -17,4 +17,4 @@ for reference only, since it used a different scorer:
 | carotenoid | PMID 33530294 | PathBank match 13/41 |
 | carnitine | by name | passed (demo12) |
 | taurine, histamine, creatine, urea | by name | name runs often picked papers that only mention the pathway |
-| heme | PMID (demo13) | passed in demo13; PathBank reactions 10/21, core 8/8 on Dec 12 |
+| heme | PMID 32121449 (demo13) | passed in demo13; PathBank reactions 10/21, core 8/8 on Dec 12 |

@@ -100,9 +100,9 @@ mkdir C:\t\slim
 
 ### The 12-run test set
 
-`tests/set/set.csv` lists 12 fixed runs: six by PubMed id that passed before (shikimate, caffeine,
-spermidine, ABA, catecholamines, carotenoid), five by name (carnitine, taurine, histamine, creatine, urea
-cycle) and heme. **These call OpenRouter and NCBI, so they use credit.** They run one at a time.
+`tests/set/set.csv` lists 12 fixed runs: seven by PubMed id that passed before (shikimate, caffeine,
+spermidine, ABA, catecholamines, carotenoid, and heme with the demo13 paper, PMID 32121449) and five by
+name (carnitine, taurine, histamine, creatine, urea cycle). **These call OpenRouter and NCBI, so they use credit.** They run one at a time.
 
 1. Make the gold files once. Download each pathway's SBML from its PathBank page, then:
    ```bat
@@ -111,9 +111,7 @@ cycle) and heme. **These call OpenRouter and NCBI, so they use credit.** They ru
    Do this for PW012867, PW000015, PW000037, PW012879, PW123846, PW000016, PW000038, PW000043.
    Catecholamines, creatine, urea cycle and heme have no PathBank id in `set.csv` yet: add one in the
    `pathbank` column and make its gold file, or those runs report "no gold file".
-2. Heme should be a PubMed id run. Put the PMID used in demo13 into its `pmid` column; until then it runs
-   by name.
-3. Run the set, or some of it:
+2. Run the set, or some of it:
    ```bat
    .venv\Scripts\python tests\set\run_set.py
    .venv\Scripts\python tests\set\run_set.py shikimate aba
@@ -121,7 +119,7 @@ cycle) and heme. **These call OpenRouter and NCBI, so they use credit.** They ru
    ```
    Results go to `runs\set-RESULTS.md`. A gold step counts as found when one reaction has one of its
    main inputs and one of its main outputs (currency molecules ignored). A run passes at half or more.
-4. Write the first results into `tests/BASELINE.md`, so later changes can be compared against them.
+3. Write the first results into `tests/BASELINE.md`, so later changes can be compared against them.
 
 ## PWML
 
