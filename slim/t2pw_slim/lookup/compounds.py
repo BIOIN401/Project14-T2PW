@@ -1,0 +1,240 @@
+"""Compound ids: ChEBI first, PubChem when ChEBI has no exact name, HMDB when ChEBI gave none, nucleic acids.
+
+The paper's name stays the display name; database names go to synonyms. Several exact hits fill suggestions
+and leave the id empty. A failed call writes a Check with verdict unknown. KEGG ids come only from ChEBI
+cross-references (P-17); nothing here calls rest.kegg.jp.
+# from src/t2pw/clean_model/fill/fill.py at 7d6d9dce: _chebi_details 151-165, _fill_compounds 168-205
+#   (its refusal at 190-193 to give one ChEBI id to two names becomes a flag in checks/identity.py).
+# same_molecule from src/t2pw/service/final_payload_reactions.py:147-184 (currency, id, ChEBI family, name;
+#   the skeleton test is left out).
+# nucleic wording from src/t2pw/service/final_payload_nucleic.py apply_paper_nucleic_types 135-187.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Optional
+
+from ..build.merge import name_key
+from ..model import Compound, Evidence, Pathway
+from ..vendor.currency import is_currency
+from . import sources as S
+from . import sources_more as M
+from .http import FetchError
+
+XREF = {"kegg": "kegg_compound", "hmdb": "hmdb", "pubchem": "pubchem", "cas": "cas", "drugbank": "drugbank"}
+HMDB_SEARCH = "https://hmdb.ca/unearth/q"
+HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
+RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
+DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
+
+
+def chebi_num(v: Any) -> Optional[str]:
+    m = re.search(r"\d+", str(v or ""))
+    return m.group(0) if m else None
+
+
+def same_molecule(a: Compound, b: Compound, families: Optional[dict[str, set[str]]] = None) -> Optional[str]:
+    """Why a and b are one molecule, or None. families: ChEBI number -> numbers of its conjugate acids,
+    bases and tautomers (read from the ChEBI records already fetched)."""
+    ca, cb = (is_currency(x.name) for x in (a, b))
+    if ca or cb:
+        return "currency_family" if ca and cb and name_key(a.name) == name_key(b.name) else None
+    ia, ib = chebi_num(a.chebi), chebi_num(b.chebi)
+    if ia and ia == ib:
+        return "chebi_id"
+    if families and ia and ib and (ib in families.get(ia, set()) or ia in families.get(ib, set())):
+        return "chebi_family"
+    na = {name_key(n) for n in [a.name] + a.synonyms if len(n) >= 3}
+    nb = {name_key(n) for n in [b.name] + b.synonyms if len(n) >= 3}
+    if na & nb and not (ia and ib):
+        return "name"
+    return None
+
+
+def _details(pw: Pathway, c: Compound, info: dict[str, Any], families: dict[str, set[str]]) -> None:
+    acc = "CHEBI:" + info["id"]
+    for attr in ("formula", "inchikey", "smiles"):
+        if info.get(attr) and not getattr(c, attr):
+            setattr(c, attr, info[attr])
+    if info.get("charge") is not None and c.charge is None:
+        try:
+            c.charge = int(info["charge"])
+        except (TypeError, ValueError):
+            pass
+    for fld, key in XREF.items():
+        vals = info["xrefs"].get(key) or []
+        if vals and not getattr(c, fld):
+            setattr(c, fld, vals[0])
+            c.evidence.append(Evidence(kind="db", db="ChEBI", accession=acc, note=f"{fld} {vals[0]} from ChEBI cross-reference"))
+            if len(vals) > 1:
+                pw.note(c.id, "info", f"ChEBI lists {len(vals)} {fld} ids for {c.name}; the first ({vals[0]}) is used.")
+    for s in [info.get("name")] + (info.get("synonyms") or [])[:10]:
+        if s and s != c.name and s not in c.synonyms:
+            c.synonyms.append(s)
+    if info.get("is_r_group"):
+        c.is_class = True
+    families[info["id"]] = {r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
+
+
+def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
+    if not c.chebi:
+        for name in [c.name] + c.synonyms:
+            hits = S.chebi_by_name(f, name)
+            if len(hits) == 1:
+                h = hits[0]
+                c.chebi = "CHEBI:" + h["id"]
+                c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
+                                           note=h["match_type"] + (" (charged form)" if h["charged"] else "")))
+                break
+            if len(hits) > 1:
+                c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + h["id"] for h in hits]))
+                pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; they are kept as '
+                                      "suggestions and no id was set.")
+                break
+    n = chebi_num(c.chebi)
+    if n:
+        info = S.chebi_compound(f, n)
+        if info:
+            _details(pw, c, info, families)
+        else:
+            pw.note(c.id, "warn", f"ChEBI has no record for {c.chebi}.")
+
+
+def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
+    rows = M.pubchem_by_name(f, c.name)
+    if len(rows) != 1:
+        if len(rows) > 1:
+            c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
+        return
+    r = rows[0]
+    c.pubchem = r["cid"]
+    c.formula = c.formula or r.get("formula")
+    c.inchikey = c.inchikey or r.get("inchikey")
+    c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note="exact name"))
+    chebis = M.pubchem_chebi_ids(f, r["cid"])
+    if len(chebis) == 1 and not c.chebi:
+        c.chebi = chebis[0]
+        c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note=f"PubChem lists {chebis[0]}"))
+        info = S.chebi_compound(f, chebi_num(c.chebi))
+        if info:
+            _details(pw, c, info, families)
+
+
+def hmdb_by_inchikey(f: Any, inchikey: str) -> list[str]:
+    """HMDB ids on the HMDB search page for one InChIKey (HMDB has no open API; the old code read the page too,
+    src/t2pw/mapping/map_ids.py:5605-5692)."""
+    if not re.fullmatch(r"[A-Z]{14}-[A-Z]{10}-[A-Z]", inchikey or ""):
+        return []
+    t = f.get_text(HMDB_SEARCH, {"query": inchikey, "searcher": "metabolites"})
+    return list(dict.fromkeys(HMDB_ID.findall(t or "")))
+
+
+def paper_nucleic(c: Compound) -> Optional[str]:
+    """DNA or RNA from the paper's own name for the element (an "mRNA", a "gene"), else None."""
+    if RNA_WORDS.search(c.name):
+        return "rna"
+    if DNA_WORDS.search(c.name):
+        return "dna"
+    return None
+
+
+def _nucleic(pw: Pathway, c: Compound, f: Any) -> None:
+    kind = paper_nucleic(c)
+    if not kind:
+        return
+    c.nucleic = kind  # type: ignore[assignment]
+    base = re.sub(RNA_WORDS.pattern + "|" + DNA_WORDS.pattern, "", c.name, flags=re.I).strip(" -")
+    if not base or not pw.taxon:
+        return
+    ids = M.ncbi_gene_ids(f, base, pw.taxon)
+    if len(ids) == 1:
+        c.evidence.append(Evidence(kind="db", db="NCBI Gene", accession=ids[0], note=f"gene {base}"))
+    if kind == "rna":
+        rc = M.rnacentral_ids(f, base, pw.taxon)
+        if len(rc) == 1:
+            c.evidence.append(Evidence(kind="db", db="RNAcentral", accession=rc[0]))
+
+
+def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
+    """Two compounds that got one ChEBI id from exact name matches become one. The second's name goes to synonyms
+    and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead)."""
+    by: dict[str, Compound] = {}
+    gone: dict[str, str] = {}
+    for c in list(pw.compounds):
+        n = chebi_num(c.chebi)
+        if not n or c.is_class:
+            continue
+        keep = by.get(n)
+        if keep is None or keep.is_class or not same_molecule(keep, c, families):
+            by.setdefault(n, c)
+            continue
+        for s in [c.name] + c.synonyms:
+            if s != keep.name and s not in keep.synonyms:
+                keep.synonyms.append(s)
+        keep.evidence += c.evidence
+        keep.side = keep.side or c.side
+        gone[c.id] = keep.id
+        pw.compounds.remove(c)
+        pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have the same ChEBI id and were joined.')
+    if gone:
+        _rewrite_refs(pw, gone)
+    return len(gone)
+
+
+def _rewrite_refs(pw: Pathway, gone: dict[str, str]) -> None:
+    for r in pw.reactions:
+        for side in (r.inputs, r.outputs):
+            seen: dict[str, Any] = {}
+            for p in list(side):
+                p.ref = gone.get(p.ref, p.ref)
+                if p.ref in seen:  # the same molecule twice on one side: one participant, coefs added
+                    if p.coef is not None:
+                        seen[p.ref].coef = (seen[p.ref].coef or 1.0) + p.coef
+                    side.remove(p)
+                else:
+                    seen[p.ref] = p
+    for t in pw.transports:
+        t.cargo = list(dict.fromkeys(gone.get(x, x) for x in t.cargo))
+    for g in pw.regulations:
+        g.regulator = gone.get(g.regulator, g.regulator)
+    for ck in pw.checks:
+        ck.about = gone.get(ck.about, ck.about)
+    for n in pw.notes:
+        n.about = gone.get(n.about, n.about)
+    added = pw.run.get("rhea_added") or {}
+    for rid, ids in added.items():
+        added[rid] = [gone.get(x, x) for x in ids]
+
+
+def fill_compounds(pw: Pathway, f: Any) -> dict[str, str]:
+    """Look up every compound. Returns {database: "answered" | "not reached: ..."}."""
+    status: dict[str, str] = {}
+    families: dict[str, set[str]] = {}
+    for c in pw.compounds:
+        for db, fn in (("chebi", lambda: _chebi(pw, c, f, families)),
+                       ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
+                       ("ncbi_gene", lambda: _nucleic(pw, c, f))):
+            if status.get(db, "").startswith("not reached"):
+                pw.add_check(f"{db}_lookup", c.id, "unknown", db, "the database could not be reached")
+                continue
+            try:
+                fn()
+                status.setdefault(db, "answered")
+            except FetchError as e:
+                status[db] = f"not reached: {e}"
+                pw.add_check(f"{db}_lookup", c.id, "unknown", db, "the database could not be reached")
+        if not c.hmdb and c.inchikey and not status.get("hmdb", "").startswith("not reached"):
+            try:
+                ids = hmdb_by_inchikey(f, c.inchikey)
+                status.setdefault("hmdb", "answered")
+                if len(ids) == 1:
+                    c.hmdb = ids[0]
+                    c.evidence.append(Evidence(kind="db", db="HMDB", accession=ids[0], note="InChIKey search"))
+            except FetchError as e:
+                status["hmdb"] = f"not reached: {e}"
+                pw.add_check("hmdb_lookup", c.id, "unknown", "hmdb", "HMDB could not be reached")
+    joined = remerge_same_ids(pw, families)
+    pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
+    if joined:
+        pw.run["compounds_joined_by_id"] = joined
+    return status

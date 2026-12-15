@@ -1,0 +1,151 @@
+"""Protein ids from UniProt: gene symbol first, then the protein name, inside the pathway's organism.
+
+Accept rule for a name search (from the old ladder): the best hit scores at least 0.78 and 0.08 more than
+the next, or it is reviewed and scores at least 0.74 and 0.06 more. Several close hits fill suggestions.
+# from src/t2pw/clean_model/fill/fill.py at 7d6d9dce: _fill_proteins 220-273 (reviewed first, 258-268).
+# Name ladder trimmed from src/t2pw/mapping/map_ids.py:5236-5530 to its two query forms
+#   '(protein_name:"N" OR gene:"N") AND taxonomy_id:T' and '"N" AND taxonomy_id:T' (ORCH-762: no
+#   organism-free query), with the generic-word guard from _is_generic_query_name.
+# The entry parse is lookup/sources.uniprot_entry (from clean_model/fill/sources.py:34-65).
+"""
+from __future__ import annotations
+
+import difflib
+import re
+from typing import Any, Optional
+
+from ..model import Evidence, Pathway, Protein
+from . import sources as S
+from . import sources_more as M
+from .http import FetchError
+
+ACC = re.compile(r"^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$")
+CLASSY = re.compile(r"\b(family|superfamily|class|classes|group|receptors|channels|subunits|enzymes)\b", re.I)
+GENERIC = {"enzyme", "protein", "operon", "complex", "factor", "gene", "the", "of", "and", "a", "activity", "system"}
+ACCEPT, LEAD = 0.78, 0.08
+ACCEPT_REVIEWED, LEAD_REVIEWED = 0.74, 0.06
+
+
+def _norm(s: str) -> str:
+    s = s.casefold().replace("-", " ").replace("/", " ")
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9 ]", "", s)).strip()
+
+
+def score(query: str, hit: dict[str, Any]) -> float:
+    q = _norm(query)
+    names = [hit.get("protein_name") or ""] + hit.get("synonyms", []) + hit.get("gene_names", []) \
+        + hit.get("gene_synonyms", [])
+    best = 0.0
+    for n in names:
+        n2 = _norm(n)
+        if not n2:
+            continue
+        if n2 == q:
+            return 1.0
+        best = max(best, difflib.SequenceMatcher(None, q, n2).ratio())
+    return round(best, 4)
+
+
+def generic(name: str) -> bool:
+    words = [w for w in _norm(name).split() if w]
+    return not words or all(w in GENERIC for w in words)
+
+
+def pick(query: str, hits: list[dict[str, Any]]) -> tuple[Optional[dict[str, Any]], list[dict[str, Any]]]:
+    """(the accepted hit or None, ranked hits)."""
+    ranked = sorted(({**h, "score": score(query, h)} for h in hits), key=lambda h: (-h["score"], not h["reviewed"]))
+    if not ranked:
+        return None, []
+    top = ranked[0]
+    nxt = ranked[1]["score"] if len(ranked) > 1 else 0.0
+    if top["score"] >= ACCEPT and top["score"] - nxt >= LEAD:
+        return top, ranked
+    if top["reviewed"] and top["score"] >= ACCEPT_REVIEWED and top["score"] - nxt >= LEAD_REVIEWED:
+        return top, ranked
+    return None, ranked
+
+
+def _apply_entry(pw: Pathway, p: Protein, e: dict[str, Any], how: str) -> None:
+    p.uniprot = e["accession"]
+    p.evidence.append(Evidence(kind="db", db="UniProt", accession=e["accession"], note=how))
+    if e.get("gene_names") and not p.gene:
+        p.gene = e["gene_names"][0]
+    for ec in e.get("ec_numbers") or []:
+        if ec not in p.ec:
+            p.ec.append(ec)
+    if e.get("taxon_id"):
+        try:
+            p.taxon = int(e["taxon_id"])
+        except ValueError:
+            pass
+    for x in [e.get("protein_name")] + (e.get("synonyms") or [])[:6]:
+        if x and x != p.name and x not in p.suggestions:
+            p.evidence.append(Evidence(kind="db", db="UniProt", accession=e["accession"], note=f"also called {x}"))
+            break
+
+
+def _xrefs(f: Any, p: Protein) -> None:
+    """DrugBank and NCBI Gene from the full entry."""
+    d = f.get_json(f"{S.UNIPROT}/{p.uniprot}.json")
+    for x in (d or {}).get("uniProtKBCrossReferences") or []:
+        if x.get("database") == "DrugBank" and not p.drugbank:
+            p.drugbank = x.get("id")
+        if x.get("database") == "GeneID" and not p.ncbi_gene:
+            p.ncbi_gene = x.get("id")
+
+
+def find_one(pw: Pathway, p: Protein, f: Any) -> None:
+    if p.uniprot and ACC.match(p.uniprot):
+        e = S.uniprot_entry(f, p.uniprot)
+        if e:
+            _apply_entry(pw, p, e, "accession")
+            _xrefs(f, p)
+        return
+    if not pw.taxon or CLASSY.search(p.name) or p.members:
+        return
+    if p.gene and re.match(r"^[A-Za-z0-9_.\-]+$", p.gene):
+        cands = sorted(S.uniprot_by_gene(f, p.gene, pw.taxon), key=lambda x: not x["reviewed"])
+        reviewed = [c for c in cands if c["reviewed"]]
+        if len(cands) == 1 or len(reviewed) == 1:
+            e = S.uniprot_entry(f, (reviewed or cands)[0]["accession"])
+            if e:
+                _apply_entry(pw, p, e, "gene symbol in organism")
+                _xrefs(f, p)
+                return
+        if cands:
+            p.suggestions = list(dict.fromkeys(p.suggestions + [c["accession"] for c in cands[:5]]))
+    for name in [p.name] + ([p.gene] if p.gene else []):
+        if generic(name):
+            continue
+        for q in (f'(protein_name:"{name}" OR gene:"{name}") AND taxonomy_id:{pw.taxon}',
+                  f'"{name}" AND taxonomy_id:{pw.taxon}'):
+            hits = M.uniprot_search(f, q, size=10)
+            top, ranked = pick(name, hits)
+            if top:
+                e = S.uniprot_entry(f, top["accession"]) or top
+                _apply_entry(pw, p, e, f"name search, score {top['score']}")
+                if e is not top:
+                    _xrefs(f, p)
+                return
+            close = [h["accession"] for h in ranked[:5] if h["score"] >= ACCEPT_REVIEWED]
+            if close:
+                p.suggestions = list(dict.fromkeys(p.suggestions + close))
+                pw.note(p.id, "info", f'UniProt has several close matches for "{name}"; they are kept as suggestions.')
+                return
+
+
+def fill_proteins(pw: Pathway, f: Any) -> dict[str, str]:
+    status: dict[str, str] = {}
+    for p in pw.proteins:
+        if status.get("uniprot", "").startswith("not reached"):
+            pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "UniProt could not be reached")
+            continue
+        try:
+            find_one(pw, p, f)
+            status.setdefault("uniprot", "answered")
+        except FetchError as e:
+            status["uniprot"] = f"not reached: {e}"
+            pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "UniProt could not be reached")
+        if not p.uniprot and not p.suggestions and pw.taxon:
+            pw.note(p.id, "info", f'No UniProt entry was found for "{p.name}" in taxon {pw.taxon}. It is kept by name.')
+    return status
