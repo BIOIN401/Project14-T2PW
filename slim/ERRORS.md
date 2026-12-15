@@ -1,0 +1,164 @@
+# Known errors, why they happen, and how to fix them
+
+A running list. Each time we look at a pathway and spot something wrong, it goes here.
+
+Started 2026-12-15 from the 43-run plant batch on the slim code (8a8ed13e, RAG on) and the older drawings
+checked the same day. 35 of the 43 runs gave a pathway. The numbers below come from those 35 unless stated.
+**Nothing here is fixed yet.** Biology was judged from general knowledge, not checked against the papers.
+
+## How to add an error
+
+1. Find the category that matches the **cause**, not how it looks in the drawing.
+2. Add a row: what is wrong, which pathway and step, why it happened, what would fix it.
+3. Check the cause in the run folder first (the quote in `pathway.json`, then `notes.md` and `checks.md`).
+   Write "cause not checked" if you did not.
+4. When it is fixed, write the commit in the Status column. Do not delete the row.
+
+## The short version
+
+| | Category | Main cause | Size |
+|---|---|---|---|
+| A | Paper fetching | Publisher blocks the full text, and the run carries on with the abstract | 21 of 43 runs read only an abstract; all 8 failures are among them |
+| B | Filling gaps from other papers | Not built. Given a PMID, a run never looks at a second paper | 35 of 35 runs used one paper. 188 gaps, 5 closed |
+| C | Duplicate steps | Only exact copies are joined | 2 clear duplicates in the new drawings, 1 in an old one we wanted to send |
+| D | Wrong or unsupported steps | The model's quote is checked, but a failed check changes nothing | 137 of 283 stated steps are flagged |
+| E | Missing molecules | Rhea's extra molecules are added only if they are on a short common list | 22 left out |
+| F | Places | The paper gives none, or we guess from the wrong neighbour | 108 of 311 drawn steps have no place, 24 more are guessed |
+| G | Real steps greyed out | The model decides alone what belongs to the pathway | At least 2 pathways |
+| H | Names and labels | Conditions, tissues and cut-off names become elements | Several |
+
+**Order I would fix them in:** B1 and A1 to A3 (missing steps and missing papers cause the most loss), then D1,
+C1, G1, F1, E1, and the rest as they come up.
+
+## A. Paper fetching
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| A1 | The run uses only the abstract and still finishes as "ok" | 21 of 43 runs | `inputs/pubmed.py` falls back to the abstract and leaves only a warning note | Give the run its own status, such as "abstract only, needs PDF". Show it in the summary, the web page and the drawing | open |
+| A2 | Full text cannot be fetched, though PMC has a copy | 16 papers, for example 22303266 (histidine), 22303258 (tryptophan), 22303267 (glutathione) | Europe PMC answers with an error or not at all. For the 3 checked at NCBI, the publisher does not allow the XML download. A third free source (NCBI BioC) has none of the 16 either, while a control paper worked. **Retrying will not help** | Ask for the PDF. Before a batch starts, test every PMID and print the list of PDFs to download | open |
+| A3 | A PDF given with its PMID counts as a second, separate paper | Any run with `--pmid` and `--pdf` (read in the code, not run) | `run.py` `stage_papers` gives the PDF its own id, `PDF:<name>`, next to the abstract | Let a PDF be tied to a PMID, so its text replaces the abstract and the citations stay right | open |
+| A4 | The notes do not say why a fetch failed | All of A2 | `full_text` reports "HTTP 500" or "no full text body" and does not read NCBI's reason | Keep the reason: publisher blocks it, no PMC copy, or server down. Retry only the last one | open |
+| A5 | The paper is the wrong one for the target | Melon paper 20065117 names none of its 5 targets. Camelina paper 25969557 gives neither of its 2 | A PMID from the user is never checked against the pathway name | After fetching, check that the target molecule, or a synonym, is in the text. If not, warn before any AI call | open |
+| A6 | A name search can pick papers we cannot read | Name-only runs (read in the code, not run) | `inputs/search.py` ranks by organism and steps, not by whether full text is available. It also needs the exact pathway name in the title or abstract | Prefer papers with readable full text. Also search by the target molecule and its synonyms | open |
+
+## B. Using several papers to fill gaps (RAG)
+
+**This is the biggest missing piece.** What happens today:
+
+- With a PMID, only that paper is read. No search runs, so **no second paper is ever used**.
+- `SLIM_RAG=on` does not bring in papers. It only shortens long ones (over 12,000 words) that came from a name
+  search. Since 8a8ed13e, papers given by PMID are never shortened, so **RAG did nothing in this batch**.
+- The "second look" for gaps (`llm/second_look.py`) rereads one part of the **same** paper.
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| B1 | Gaps stay open | 188 gaps found, 5 closed. Abscisic acid (old build) has no step from trans-neoxanthin to 9-cis-neoxanthin | Nothing searches for another paper | Build the gap search below | open |
+| B2 | The gap list has false gaps | Most runs | Any loose end of a core step counts, including side products | Rank gaps: first those on the route to the target, then the rest. Only search for the first kind | open |
+| B3 | The second look is asked about only one part of the paper | Long papers | `_best_chunk` picks one part | Use RAG here: fetch the few passages nearest to each gap, from all papers | open |
+
+**The gap search to build:**
+
+1. After the second look, list the gaps on the route to the target molecule.
+2. For each gap, search with the two molecules, the enzyme if known, and the organism. `find_papers` can be
+   reused, with a gap query in place of the pathway name.
+3. Keep the best 2 or 3 papers with readable full text. Same organism first. If it is another species, say so.
+4. Use RAG to pull the passages nearest to the gap. This is the job it suits: finding a passage in many papers,
+   not cutting down the main one.
+5. Ask the model for the missing step, with the second look's existing rule: the quote must be in the text word
+   for word and must name the molecules.
+6. Merge it, citing **its own** paper, and mark it in the drawing as coming from another paper.
+7. Cap the papers and AI calls per run, and write in `notes.md` what was searched and what was refused.
+
+The old build's RAG shows what to avoid: it ran on 14 of 15 jobs and added nothing, because nearly every step was
+refused for an unclear quote, and most passages came from the job's own paper.
+
+## C. Duplicate steps
+
+**Why they are not cleaned.** Three clean-ups exist, and each misses this case:
+
+- `build/merge.py` `_same_reaction` joins two steps only if the main molecules **and** the place are identical.
+- `build/name_join.py` joins spellings of one name, before any database id is known.
+- `build/summary.py` hides a step that sums up a chain of **two or more** steps. A shorter copy of **one** step is
+  not covered.
+
+Tested on the slim code with made-up steps: an exact copy joins. These three do **not**: a copy missing one
+molecule, a copy with no place, and a copy that says "chloroplast" where the other says "plastid".
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| C1 | The same step is drawn twice, once with less detail | Hexadecanoic acid, old build: R6 and R8 (acetyl-CoA to malonyl-CoA; R8 has no bicarbonate and no enzyme). Arginine: R12 and R22 (urease) | The paper says it twice, once in short form, and the molecules are not identical | Fold the short copy into the full one when its molecules are all in the full one, the places do not conflict, and it names **no enzyme of its own**. Keep both quotes | open |
+| C2 | The same step sits in two places that are really one | Ascorbate R8 and R19 (last step) | "Intermembrane space of mitochondria" is not on the list of known spellings, so it became a new place. The paper also names the inner membrane | Fix the spelling (F3). Treat a place inside another as compatible: inner membrane and mitochondrion, stroma and plastid | open |
+| C3 | One copy has no place, the other does | Possible in any run | A missing place counts as a different place | Let a missing place match, if there is only one step it could match | open |
+| C4 | Two names for one molecule keep steps apart | The check flagged 9 shared ids | Steps are joined **before** the ChEBI lookup, and nothing joins them afterwards | Run the join again after the lookup, for molecules with the same exact id. Keep class names such as "fatty acid" apart | open |
+
+**Do not over-join.** These pairs look alike but are different reactions, and must stay apart: ascorbate R10 and
+R11 (the second has its own enzyme), ascorbate R9 and R13, octadecanoic acid R17 and R18, benzaldehyde R5 and R6
+(cytosol and peroxisome). The "no enzyme of its own" test in C1 keeps the first three apart, and the place test
+keeps the last. Use all four as test cases.
+
+## D. Wrong or unsupported steps
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| D1 | The kept sentence does not support the step | Threonine: the first two molecules after aspartate are swapped, and the quotes only discuss how the enzymes behave. Asparagine: the quote is "asparagine, synthesized by the ASN1 gene product", so glutamine came from elsewhere | `checks/evidence.py` spots it and flags it, but nothing uses the flag. It flags 137 of 283 stated steps, some harmlessly (abbreviations) | Ask the model once more for a better sentence for each flagged step. If there is none, mark the step `possible`, so it is dashed and left out of the SBML. Never drop it | open |
+| D2 | One sentence about two products is read as two parallel steps | Arginine R19: putrescine straight to spermine (should be spermidine to spermine) | The paper says "spermidine and spermine are formed by two different" enzymes and leaves out the order | Compare with Rhea: the enzyme's own reaction starts from spermidine. Show that as a suggested correction | open |
+| D3 | An enzyme is drawn as a transporter | GABA T3 (GHB dehydrogenase). Ascorbate, old build, T4 (L-GalDH) | GABA's sentence mentions a transport and an enzyme together, and the model joined them. Old build: cause not checked | If a transporter's name or EC number says it is an enzyme, move it off the transport, with a note | open |
+| D4 | The paper itself is wrong or loose | Sucrose: the paper says SPS does the last step (it is the phosphatase). Dodecanoic acid: 14:0 straight to 18:0 | We copy the paper faithfully | Keep the paper's version, add a visible "disagrees with Rhea" mark | open |
+| D5 | A chain is squeezed into one step | Serine R8: cysteine straight to S-adenosylmethionine. Octadecanoic acid R1 | The paper sums it up, and the steps between are not in it | Draw it as "several steps". The gap search (B) can fill it in | open |
+| D6 | A starting molecule is missing | Asparagine: aspartate | Abstract only, and it does not name aspartate | Fill from Rhea, marked as such (see E1) | open |
+
+## E. Missing molecules
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| E1 | A by-product is left out although Rhea has it | Tyrosol R1: hydrogen peroxide. 22 cases in all | `lookup/rhea.py` `apply` adds only molecules on the "common side molecule" list. The rest get a note | When the Rhea record is a sure match, add them too, marked "from Rhea". Start by adding hydrogen peroxide to the list | open |
+| E2 | Steps have no enzyme | 35 of 311 drawn steps | The paper does not name it there, or it was missed | Suggest one from Rhea or UniProt for that organism, marked as not from the paper | open |
+
+## F. Places
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| F1 | A step is put in the wrong place | Proline R1 and R4: synthesis drawn in the mitochondrion. Benzyl alcohol R11: PAL in the peroxisome | `build/place_infer.py` copies the place of a neighbouring step, and **one neighbour is enough**. For proline, that neighbour was the breakdown route, which runs the other way | Need agreement from both sides of the step. Never copy from a step that runs the opposite way. Otherwise leave it as not stated | open |
+| F2 | Many steps say "location not stated" | 108 of 311 drawn steps. All of melatonin, ethanol and indole-3-acetic acid | The paper does not say, or says it once for the whole pathway and the model does not attach it | (1) Ask once per paper: where does this pathway happen? (2) Use the enzyme's location in UniProt, marked as from the database. (3) Let the gap search look for it | open |
+| F3 | One place appears under two names | "Intermembrane space of mitochondria", "endoplasmic reticulum (ER)", "OEM", "matrix" | `build/places.py` knows a fixed list of spellings. Anything else becomes a new place | Strip a trailing "(ER)", add these spellings, and match the rest to GO before making a new place | open |
+| F4 | A tissue, species or experiment becomes a place | "Detached leaves", "bacteria and yeasts", "tomato", "petunia and rose petals", "melon fruit" | The prompt allows a tissue or cell type as a place | Split it in two: compartment, and tissue. Only compartments make areas in the drawing | open |
+| F5 | A transport has only one side | 12 transports, for example proline T1 and sorbitol T1 | The paper names one side, or only the membrane | For a membrane transporter, take the two sides of that membrane, marked as inferred. Otherwise leave it open | open |
+
+## G. Real steps greyed out
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| G1 | Steps of the requested route are grey | Ascorbate R1 to R3. Benzyl alcohol R11 to R14 | The model labels each step "core" or "neighbour" in `prompts/extract.txt`, and nothing checks the label | After merging, follow the steps back from the target molecule. Any step that leads to it is core, whatever the model said. Stop at common hubs such as glutamate, or everything becomes core | open |
+
+## H. Names, labels and layout
+
+| # | What goes wrong | Seen in | Why | Fix | Status |
+|---|---|---|---|---|---|
+| H1 | Conditions are drawn as molecules | "Light" (asparagine), "cytoplasmic pH" and "pyruvate accumulation" (ethanol) | Kept as a compound on purpose, so the regulation is not lost | Add a "condition" type with its own shape | open |
+| H2 | The route breaks because one molecule has two names | Hexadecanoic acid: "fatty acyl-ACP" and "16:0-ACP", so the last step is drawn apart | One is a class, the other a member of it, so they are rightly not joined | Link a class to its member with a dotted line when the route needs it | open |
+| H3 | The end product has a vague name | Hexadecanoic acid ends at "free fatty acids" | That is the paper's wording | When the target is a member of that class, label it with both names | open |
+| H4 | Cut-off or junk names | "cis-(" and "(JA)" (jasmonic acid, old build) | Cause not checked. Not seen in the slim runs | Flag names with an unclosed bracket, or that are only a bracketed short form | open, old build |
+| H5 | The drawing is hard to follow | Ascorbate, sorbitol | Steps are grouped by place, so one route is spread over several areas. Missing places make it worse | Fix F1 to F3 first, then look again | open |
+
+## Seen in the old build only, not retested on slim
+
+- **Regulation backwards.** Caffeine: receptors are shown blocking the caffeine step, when caffeine blocks them.
+- **Regulators in the wrong place.** Carotenoid: the light receptors PHYA and PHYB are drawn inside the plastid.
+- **Wrong input molecule.** Catecholamines R7: fumarate is an input of the step from dopamine to norepinephrine.
+
+## Decided by Angad, 2026-12-15
+
+1. **D1: yes.** A step with no supporting sentence in the paper is changed to `possible`. It stays in the data and
+   is drawn dashed, but is left out of the SBML. This is an exception to `RULES.md` rule 9 (checks only flag), so
+   update that rule when D1 is built.
+2. **B: yes.** A gap may be filled from a paper on a different species, but only when the same species has nothing,
+   and with the species shown on the step.
+3. **F2: yes.** A place may come from UniProt when no paper states it, marked as from the database.
+
+Work on the fixes starts after the weekly usage limit resets on 2026-12-17.
+
+## Rules any fix must keep
+
+From `RULES.md`: never drop anything, merge only true duplicates, Rhea never overrides the paper, every element
+has a source, and no on/off switches for behaviour. Each fix needs an offline test built from the real case in its
+row, and a rerun of pathways that are right today (shikimate, serine, sorbitol) to show they did not get worse.
