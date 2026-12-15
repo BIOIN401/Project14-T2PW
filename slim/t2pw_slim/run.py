@@ -178,6 +178,8 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     for d in res.extraction.dropped:
         pw.note("pathway", "info", f"An LLM step could not be read and was not used: {d}")
     merge(pw, res.extraction)
+    from .llm.second_look import second_look
+    _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:

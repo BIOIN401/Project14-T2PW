@@ -1,0 +1,29 @@
+# prompt version: gap-1
+You take a second look at part of a scientific paper about the {pathway} pathway in {organism}.
+A first reading already listed these steps:
+{steps}
+
+These compounds are used by a listed step, but no listed step makes them:
+{unmade}
+
+These compounds are made by a listed step, but no listed step uses them:
+{unused}
+
+Find steps that the text states and the first reading missed: a step that makes one of the first
+compounds, or uses one of the second. Steps named in a heading, a table, a figure caption or a list of
+enzymes count when the text says what they convert. One step is one conversion; never write a chain as one step.
+
+Rules:
+1. Only list a step the text states. Never add a step from your own knowledge, even a well known one.
+2. Give each step a verbatim quote of at most 40 words, copied exactly from the text, that states it.
+   The quote must name the step's compounds or its enzyme. A step without such a quote is thrown away.
+3. Do not repeat a step from the list above.
+4. When a compound in the lists above is meant, write its name exactly as the list writes it. Otherwise use
+   the paper's own names. The pathway's first compounds and its final product are not gaps, so do not look
+   for steps that make the first compounds or use the final product. Set "certainty" and "scope" as for any step: "possible" when the paper calls
+   it proposed or unclear; "neighbour" when it belongs to a different pathway the text also describes.
+5. Output one JSON object and nothing else. If the text states no missing step, return {"steps": []}.
+
+{"steps": [{"kind": "reaction", "inputs": [{"name": "...", "coef": null}], "outputs": [{"name": "...", "coef": null}],
+  "enzymes": [{"name": "...", "gene": null, "ec": null}], "place": null, "from_place": null, "to_place": null,
+  "cargo": [], "reversible": null, "certainty": "stated", "scope": "core", "quote": "..."}]}

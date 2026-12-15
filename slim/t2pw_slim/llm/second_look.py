@@ -1,0 +1,153 @@
+"""Second look: after merge, one more LLM call asks the paper text for stated steps that close gaps.
+
+A gap is a main compound that a core step uses and no step makes, or that a core step makes and no step uses.
+The inputs of the first step (where the pathway starts) and compounds named like the pathway (what it makes)
+are not gaps. The call reads the one text chunk that names the most gap compounds. A returned reaction is kept
+only when its quote (six words or more) is found word for word in that chunk, the quote names the gap compound
+and one more of the step's compounds or its enzyme, and the step makes an unmade compound or uses an unused one.
+Anything else is thrown away with a note, so the model cannot add a step from its own knowledge. A returned step
+that repeats a possible step never makes it stated.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Optional
+
+from ..build.merge import Merger, name_key
+from ..build.name_join import pairs
+from ..model import Pathway
+from .client import LLMError
+from .extract import chunk_text
+from .schema import fill, load_prompt, parse_extraction
+from ..vendor.currency import is_currency
+
+MAX_GAPS = 12     # names per list in the prompt
+MAX_STEPS = 10    # steps kept from one reply
+MAX_LISTED = 40   # known steps shown to the model
+MIN_QUOTE = 6     # words
+
+
+def _name(pw: Pathway, cid: str) -> str:
+    c = pw.compound(cid)
+    return c.name if c else cid
+
+
+def gaps(pw: Pathway) -> tuple[list[str], list[str]]:
+    """(unmade, unused) compound ids, main compounds only, in step order."""
+    steps = [r for r in pw.reactions if r.status != "possible" and r.scope == "core"]
+    main = lambda parts: [p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
+    made = {x for r in steps for x in main(r.outputs)} | {c for t in pw.transports for c in t.cargo}
+    used = {x for r in steps for x in main(r.inputs)} | {c for t in pw.transports for c in t.cargo}
+    unmade, unused = [], []
+    for r in steps:
+        unmade += [x for x in main(r.inputs) if x not in made and x not in unmade]
+        unused += [x for x in main(r.outputs) if x not in used and x not in unused]
+    start = set(main(steps[0].inputs)) if steps else set()
+    target = _norm(re.sub(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b", " ", pw.name))
+    ends = {c.id for c in pw.compounds if target and _norm(c.name) == target}
+    return [x for x in unmade if x not in start], [x for x in unused if x not in ends]
+
+
+def _says(quote: str, names) -> bool:
+    """True when the folded quote holds one of the names as whole words."""
+    return any(len(_norm(n)) >= 2 and f" {_norm(n)} " in f" {quote} " for n in names if n)
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", s.casefold())).strip()
+
+
+def _describe(pw: Pathway) -> str:
+    out = []
+    for r in pw.reactions[:MAX_LISTED]:
+        out.append("- " + " + ".join(_name(pw, p.ref) for p in r.inputs) + " -> " +
+                   " + ".join(_name(pw, p.ref) for p in r.outputs))
+    return "\n".join(out) or "(none)"
+
+
+def _best_chunk(pw: Pathway, papers: list[tuple[str, str, str]], names: list[str], words: int):
+    keys = [_norm(n) for n in names if len(_norm(n)) > 2]
+    best, score = None, 0
+    for pid, _title, text in papers:
+        for piece in chunk_text(text, words):
+            low = _norm(piece)
+            s = sum(1 for k in keys if k in low)
+            if s > score:
+                best, score = (pid, piece), s
+    return best
+
+
+def second_look(pw: Pathway, papers: list[tuple[str, str, str]], llm: Any, chunk_words: int,
+                llm_dir: Optional[Path] = None, fresh: bool = False) -> int:
+    """Add stated steps that close gaps. Returns how many were added."""
+    unmade, unused = gaps(pw)
+    if not unmade and not unused:
+        return 0
+    names = {cid: [_name(pw, cid)] + list(pw.compound(cid).synonyms) for cid in unmade + unused if pw.compound(cid)}
+    found = _best_chunk(pw, papers, [n for v in names.values() for n in v], chunk_words)
+    if found is None:
+        pw.note("pathway", "info", "Second look: no paper text names the compounds at the gaps, so it was not asked.")
+        return 0
+    pid, piece = found
+    version, template = load_prompt("gap")
+    system = fill(template, pathway=pw.name, organism=pw.organism, steps=_describe(pw),
+                  unmade="\n".join("- " + _name(pw, c) for c in unmade[:MAX_GAPS]) or "(none)",
+                  unused="\n".join("- " + _name(pw, c) for c in unused[:MAX_GAPS]) or "(none)")
+    try:
+        rep = llm.ask_json(system, f"Paper {pid}\n\n{piece}", version, require="steps", fresh=fresh)
+    except LLMError as e:
+        pw.note("pathway", "warn", f"Second look: the LLM call failed: {e}")
+        return 0
+    if llm_dir is not None:
+        llm_dir.mkdir(parents=True, exist_ok=True)
+        (llm_dir / "second_look.json").write_text(json.dumps(
+            {"paper": pid, "provider": rep.provider, "model": rep.model, "cached": rep.cached,
+             "problems": rep.problems, "raw": rep.raw}, indent=2, ensure_ascii=False), encoding="utf-8")
+    ex = parse_extraction(rep.data if isinstance(rep.data, dict) else {})
+    text = _norm(piece)
+    reply_names = [p.name for st in ex.steps for p in st.inputs + st.outputs]
+    joins = [(a, b) for a, b, _ in pairs(reply_names + [c.name for c in pw.compounds])] + list(ex.synonyms)
+    m = Merger(pw, joins)
+    gap_keys = {m.keys.find(name_key(n)): cid for cid, v in names.items() for n in v}
+    gap = lambda n: gap_keys.get(m.keys.find(name_key(n)))  # noqa: E731
+    fills = {cid: "makes" for cid in unmade} | {cid: "uses" for cid in unused}
+    for c in pw.compounds:  # names joined at merge stay joined
+        for s in c.synonyms:
+            m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
+    added = 0
+    for st in ex.steps:
+        q = _norm(st.quote or "")
+        closing = [p for p in st.outputs if gap(p.name) in unmade] + [p for p in st.inputs if gap(p.name) in unused]
+        closes = [gap(p.name) for p in closing]
+        if len(q.split()) < MIN_QUOTE or f" {q} " not in f" {text} ":
+            pw.note("pathway", "info", f"Second look: a step was thrown away because its quote is not in the text: "
+                                       f"{(st.quote or '(no quote)')[:120]}")
+            continue
+        if st.kind != "reaction" or not closes:
+            pw.note("pathway", "info", f"Second look: a step was thrown away because it closes no gap: {st.quote[:120]}")
+            continue
+        named = [p for p in closing if _says(q, [p.name] + names[gap(p.name)])]
+        others = [p.name for p in st.inputs + st.outputs if p not in named[:1] and not is_currency(p.name)]
+        if not named or not (_says(q, others) or _says(q, [n for e in st.enzymes for n in (e.name, e.gene)])):
+            pw.note("pathway", "info", f"Second look: a step was thrown away because its quote does not name its "
+                                       f"compounds: {st.quote[:120]}")
+            continue
+        if added >= MAX_STEPS:
+            break
+        st.paper = pid
+        before = len(pw.reactions)
+        was = {r.id: r.status for r in pw.reactions}
+        m.add_step(st)
+        for r in pw.reactions:
+            if was.get(r.id) == "possible" and r.status != "possible":
+                r.status = "possible"  # the second look never settles what the paper itself calls unclear
+                pw.note(r.id, "info", "Second look: the paper was read again and this step stays possible.")
+        if len(pw.reactions) > before:
+            r = pw.reactions[-1]
+            added += 1
+            pw.note(r.id, "info", "Second look: found when the paper was read again for the gap at "
+                    + ", ".join(f"{_name(pw, c)} (nothing {fills[c]} it)" for c in dict.fromkeys(closes)) + ".")
+    pw.run["second_look"] = {"unmade": len(unmade), "unused": len(unused), "added": added, "paper": pid}
+    return added
