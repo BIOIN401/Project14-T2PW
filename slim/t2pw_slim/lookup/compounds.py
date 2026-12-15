@@ -17,6 +17,7 @@ from typing import Any, Optional
 from ..build.merge import name_key
 from ..model import Compound, Evidence, Pathway
 from ..vendor.currency import is_currency
+from . import abbrev
 from . import sources as S
 from . import sources_more as M
 from .http import FetchError
@@ -26,6 +27,15 @@ HMDB_SEARCH = "https://hmdb.ca/unearth/q"
 HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
+FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?")
+
+
+def guarded(name: str) -> bool:
+    """A short name that must not take an id from a database alias alone (ASA is not aspirin, FAs is not ferrous
+    ammonium sulfate). Currency molecules (ATP, CoA, Pi) and formulas with a digit or charge (H2O2, NO3-) are exempt."""
+    if not abbrev.looks_abbrev(name) or is_currency(name):
+        return False
+    return not (FORMULA.fullmatch(name) and re.search(r"[\d+-]", name))
 
 
 def chebi_num(v: Any) -> Optional[str]:
@@ -76,10 +86,23 @@ def _details(pw: Pathway, c: Compound, info: dict[str, Any], families: dict[str,
     families[info["id"]] = {r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
 
 
-def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
+def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str]) -> None:
     if not c.chebi:
-        for name in [c.name] + c.synonyms:
+        long = (abbrev.expand(c.name, table) or abbrev.COMMON.get(c.name)) if guarded(c.name) else None
+        if long:
+            if long not in c.synonyms:
+                c.synonyms.insert(0, long)
+            pw.note(c.id, "info", f'The paper defines "{c.name}" as "{long}"; the long name is looked up first.')
+        for name in list(dict.fromkeys(([long] if long else []) + [c.name] + c.synonyms)):
             hits = S.chebi_by_name(f, name)
+            if hits and guarded(name):
+                labels = [h for h in hits if h["match_type"] == "exact_label"]
+                if len(labels) != 1:  # only an alias matched the short name: a suggestion, never the id
+                    c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + h["id"] for h in hits]))
+                    pw.note(c.id, "info", f'"{name}" is a short name that matches ChEBI only through an alias '
+                                          f'({", ".join(h["label"] for h in hits[:3])}); kept as a suggestion.')
+                    continue
+                hits = labels
             if len(hits) == 1:
                 h = hits[0]
                 c.chebi = "CHEBI:" + h["id"]
@@ -101,7 +124,12 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> N
 
 
 def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
-    rows = M.pubchem_by_name(f, c.name)
+    name = c.name
+    if guarded(name):  # PubChem's synonym list is broad: "PA" is protactinium, "DHA" a heptulosaric acid
+        name = next((s for s in c.synonyms if not guarded(s) and not s.startswith("CHEBI")), "")
+        if not name:
+            return
+    rows = M.pubchem_by_name(f, name)
     if len(rows) != 1:
         if len(rows) > 1:
             c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
@@ -206,12 +234,14 @@ def _rewrite_refs(pw: Pathway, gone: dict[str, str]) -> None:
         added[rid] = [gone.get(x, x) for x in ids]
 
 
-def fill_compounds(pw: Pathway, f: Any) -> dict[str, str]:
-    """Look up every compound. Returns {database: "answered" | "not reached: ..."}."""
+def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) -> dict[str, str]:
+    """Look up every compound. ``table`` is the papers' {short: long} abbreviations.
+    Returns {database: "answered" | "not reached: ..."}."""
     status: dict[str, str] = {}
     families: dict[str, set[str]] = {}
+    table = table or {}
     for c in pw.compounds:
-        for db, fn in (("chebi", lambda: _chebi(pw, c, f, families)),
+        for db, fn in (("chebi", lambda: _chebi(pw, c, f, families, table)),
                        ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
                        ("ncbi_gene", lambda: _nucleic(pw, c, f))):
             if status.get(db, "").startswith("not reached"):

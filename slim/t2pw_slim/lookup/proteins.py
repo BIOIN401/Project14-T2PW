@@ -15,6 +15,7 @@ import re
 from typing import Any, Optional
 
 from ..model import Evidence, Pathway, Protein
+from . import abbrev
 from . import sources as S
 from . import sources_more as M
 from .http import FetchError
@@ -94,7 +95,35 @@ def _xrefs(f: Any, p: Protein) -> None:
             p.ncbi_gene = x.get("id")
 
 
-def find_one(pw: Pathway, p: Protein, f: Any) -> None:
+def long_name(p: Protein, table: dict[str, str]) -> Optional[str]:
+    """The protein's full name: its own name unless that is a short form, else the paper's expansion of it."""
+    if not abbrev.looks_abbrev(p.name):
+        return p.name
+    return abbrev.expand(p.name, table)
+
+
+def _fits(pw: Pathway, p: Protein, e: dict[str, Any], via: str, long: Optional[str]) -> bool:
+    """A hit found through a short name (a gene symbol or an abbreviation) must fit the protein's full name, so
+    "SPS" for sucrose-phosphate synthase does not become solanesyl diphosphate synthase. With no full name the
+    short name must equal the entry's own gene name or protein name, not just an alias."""
+    names = [e.get("protein_name")] + (e.get("synonyms") or [])
+    if long:
+        ok = abbrev.fit(long, names) >= abbrev.FIT
+    else:
+        keys = {abbrev.key(via), abbrev.key(abbrev.bare(via))}
+        own = (e.get("gene_names") or []) + [e.get("protein_name")]  # not aliases: aliases are where collisions live
+        ok = any(abbrev.key(n or "") in keys for n in own)
+    if not ok:
+        p.suggestions = list(dict.fromkeys(p.suggestions + [e["accession"]]))
+        pw.note(p.id, "info", f'UniProt {e["accession"]} ({e.get("protein_name")}) matches the short name "{via}" '
+                              f'but not "{long or p.name}"; kept as a suggestion.')
+    return ok
+
+
+def find_one(pw: Pathway, p: Protein, f: Any, table: Optional[dict[str, str]] = None) -> None:
+    long = long_name(p, table or {})
+    if long and long != p.name:
+        pw.note(p.id, "info", f'The paper defines "{p.name}" as "{long}".')
     if p.uniprot and ACC.match(p.uniprot):
         e = S.uniprot_entry(f, p.uniprot)
         if e:
@@ -108,19 +137,24 @@ def find_one(pw: Pathway, p: Protein, f: Any) -> None:
         reviewed = [c for c in cands if c["reviewed"]]
         if len(cands) == 1 or len(reviewed) == 1:
             e = S.uniprot_entry(f, (reviewed or cands)[0]["accession"])
-            if e:
+            if e and _fits(pw, p, e, p.gene, long):
                 _apply_entry(pw, p, e, "gene symbol in organism")
                 _xrefs(f, p)
                 return
         if cands:
             p.suggestions = list(dict.fromkeys(p.suggestions + [c["accession"] for c in cands[:5]]))
-    for name in [p.name] + ([p.gene] if p.gene else []):
+    names = [p.name] + ([long] if long and long != p.name else []) + ([p.gene] if p.gene else [])
+    for name in dict.fromkeys(names):
         if generic(name):
             continue
+        short = abbrev.looks_abbrev(name)
         for q in (f'(protein_name:"{name}" OR gene:"{name}") AND taxonomy_id:{pw.taxon}',
                   f'"{name}" AND taxonomy_id:{pw.taxon}'):
             hits = M.uniprot_search(f, q, size=10)
             top, ranked = pick(name, hits)
+            if top and short and not _fits(pw, p, top, name, long):
+                top = None
+                break  # the next query form for a short name only finds looser matches
             if top:
                 e = S.uniprot_entry(f, top["accession"]) or top
                 _apply_entry(pw, p, e, f"name search, score {top['score']}")
@@ -134,14 +168,14 @@ def find_one(pw: Pathway, p: Protein, f: Any) -> None:
                 return
 
 
-def fill_proteins(pw: Pathway, f: Any) -> dict[str, str]:
+def fill_proteins(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) -> dict[str, str]:
     status: dict[str, str] = {}
     for p in pw.proteins:
         if status.get("uniprot", "").startswith("not reached"):
             pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "UniProt could not be reached")
             continue
         try:
-            find_one(pw, p, f)
+            find_one(pw, p, f, table)
             status.setdefault("uniprot", "answered")
         except FetchError as e:
             status["uniprot"] = f"not reached: {e}"

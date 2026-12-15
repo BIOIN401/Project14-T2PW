@@ -7,19 +7,21 @@ pw.run["databases"] records which databases answered.
 """
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any, Callable, Iterable, Optional
 
 from ..model import Pathway
-from . import compounds, ontology, pathbank_db, pathbank_local, proteins
+from . import abbrev, compounds, ontology, pathbank_db, pathbank_local, proteins
 from .http import FetchError
 
 
-def annotate(pw: Pathway, f: Any, settings: Any) -> None:
+def annotate(pw: Pathway, f: Any, settings: Any, texts: Optional[Iterable[str]] = None) -> None:
+    """``texts`` are the papers' full texts; their "long name (ABBR)" pairs guide short-name lookups."""
     db = pw.run.setdefault("databases", {})
+    table = abbrev.expansions(texts or [])
     steps: list[tuple[str, Callable[[], dict]]] = [
         ("places", lambda: ontology.fill_places(pw, f)),
-        ("compounds", lambda: compounds.fill_compounds(pw, f)),
-        ("proteins", lambda: proteins.fill_proteins(pw, f)),
+        ("compounds", lambda: compounds.fill_compounds(pw, f, table)),
+        ("proteins", lambda: proteins.fill_proteins(pw, f, table)),
         ("pathbank_files", lambda: pathbank_local.fill(pw)),
         ("pathbank_db", lambda: pathbank_db.fill(pw, settings)),
     ]

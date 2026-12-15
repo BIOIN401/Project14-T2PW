@@ -235,7 +235,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
 
         def lookups() -> None:
             from .lookup.annotate import annotate
-            annotate(pw, f, settings)
+            annotate(pw, f, settings, texts.values())
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
         def rhea() -> None:
