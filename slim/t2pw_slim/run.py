@@ -1,0 +1,278 @@
+"""One run, start to finish: papers -> LLM steps -> one Pathway -> lookups -> Rhea -> checks -> files.
+
+The run stops early only when it has nothing to work with: no API key, no paper text, every LLM chunk empty,
+a name search with no paper that passed, or RAG switched on with its embedding server down.
+Lookups, Rhea, checks and the output writers never stop it: a failure there becomes a note, and
+summary.json says what failed.
+"""
+from __future__ import annotations
+
+import datetime as _dt
+import re
+import time
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from .build.merge import merge
+from .config import Settings
+from .model import Paper, Pathway
+
+
+@dataclass
+class Request:
+    pmids: list[str] = field(default_factory=list)
+    pdf_paths: list[str] = field(default_factory=list)
+    texts: list[str] = field(default_factory=list)       # pasted text, one entry per paper
+    pathway_name: str = ""
+    organism: str = ""
+
+
+@dataclass
+class RunResult:
+    status: str             # ok | failed
+    stage: str
+    message: str
+    run_dir: Path
+    pathway: Optional[Pathway] = None
+
+
+class Stop(Exception):
+    """Raised by a stage that leaves the run nothing to work with."""
+
+
+def slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.casefold()).strip("-")[:40] or "run"
+
+
+def new_run_dir(settings: Settings, req: Request) -> Path:
+    stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    label = req.pathway_name or (req.pmids[0] if req.pmids else "paper")
+    d = Path(settings.out_dir) / f"{stamp}-{slug(label)}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+class _Timer:
+    def __init__(self) -> None:
+        self.times: dict[str, float] = {}
+        self.stage = "start"
+
+    def run(self, name: str, fn: Callable[[], Any]) -> Any:
+        self.stage = name
+        t0 = time.monotonic()
+        try:
+            return fn()
+        finally:
+            self.times[name] = self.times.get(name, 0.0) + time.monotonic() - t0
+
+
+def _soft(pw: Pathway, name: str, fn: Callable[[], Any]) -> Any:
+    """A stage that must not stop the run: an error becomes one warn note."""
+    try:
+        return fn()
+    except Stop:
+        raise
+    except Exception as e:  # noqa: BLE001
+        pw.note("pathway", "warn", f"The {name} stage failed and was skipped: {type(e).__name__}: {e}")
+        pw.run.setdefault("stage_errors", {})[name] = traceback.format_exc(limit=4)
+        return None
+
+
+# ---------------------------------------------------------------- stages
+
+def stage_organism(pw: Pathway, f: Any) -> None:
+    from .lookup import sources, sources_more
+    db = pw.run.setdefault("databases", {})
+    try:
+        ids = sources.ncbi_taxids(f, pw.organism)
+        db["ncbi_taxonomy"] = "answered"
+    except Exception as e:  # noqa: BLE001
+        db["ncbi_taxonomy"] = f"not reached: {e}"
+        pw.note("pathway", "warn", "NCBI Taxonomy could not be reached, so the organism has no taxon id.")
+        return
+    if not ids:
+        pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{pw.organism}".')
+        return
+    pw.taxon = int(ids[0])
+    if len(ids) > 1:
+        pw.note("pathway", "info", f"NCBI Taxonomy gave {len(ids)} ids for the organism; the first ({ids[0]}) is used.")
+    lin = sources_more.ncbi_taxon_lineage(f, pw.taxon)
+    if lin:
+        pw.lineage = lin.get("lineage")
+
+
+def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any, run_dir: Path,
+                 ) -> list[tuple[str, str, str]]:
+    """Returns (paper_id, title, text) for every paper with text. Saves papers/<id>.txt."""
+    from .inputs import pubmed
+    from .inputs.pdf import read_pdf
+    out: list[tuple[str, str, str]] = []
+    pmids = [p for p in (pubmed.clean_pmid(x) for x in req.pmids) if p]
+    for bad in [x for x in req.pmids if not pubmed.clean_pmid(x)]:
+        pw.note("pathway", "warn", f'"{bad}" is not a PubMed id and was skipped.')
+    found_by = "user"
+    if not pmids and not req.pdf_paths and not req.texts:
+        if not req.pathway_name:
+            raise Stop("Give PubMed ids, a PDF, pasted text, or a pathway name to search for.")
+        from .inputs.search import find_papers
+        res = find_papers(f, llm, settings, req.pathway_name, pw.organism, run_dir)
+        if not res.pmids:
+            raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))
+        pmids, found_by = res.pmids, "search"
+    for pmid in pmids:
+        got = pubmed.fetch(f, settings, pmid)
+        for p in got.problems:
+            pw.note("pathway", "info", f"PMID {pmid}: {p}")
+        paper = Paper(id=f"PMID:{pmid}", title=got.title, year=got.year, journal=got.journal or None,
+                      authors=got.authors, pmcid=got.pmcid or None, doi=got.doi or None,
+                      text_source=got.text_source, chars=len(got.text), found_by=found_by)
+        pw.papers.append(paper)
+        if got.text_source == "abstract_only":
+            pw.note(paper.id, "warn", "Only the abstract was available, so steps may be missing.")
+        if got.text:
+            out.append((paper.id, got.title, got.text))
+    for i, path in enumerate(req.pdf_paths, 1):
+        got = read_pdf(path)
+        pid = f"PDF:{Path(path).name}"
+        for p in got.problems:
+            pw.note("pathway", "warn", f"{pid}: {p}")
+        pw.papers.append(Paper(id=pid, title=got.title, text_source=got.source, chars=len(got.text), found_by="user"))
+        if got.text:
+            out.append((pid, got.title, got.text))
+    for i, text in enumerate(req.texts, 1):
+        pid = f"TEXT:{i}"
+        pw.papers.append(Paper(id=pid, title="pasted text", text_source="pasted", chars=len(text), found_by="user"))
+        if text.strip():
+            out.append((pid, "", text))
+    if not out:
+        raise Stop("No paper text could be read: " + "; ".join(n.text for n in pw.notes if n.level == "warn")[:400])
+    pdir = run_dir / "papers"
+    pdir.mkdir(exist_ok=True)
+    for pid, title, text in out:
+        (pdir / f"{slug(pid)}.txt").write_text((f"# {title}\n\n" if title else "") + text, encoding="utf-8")
+    return out
+
+
+def stage_rag(pw: Pathway, papers: list[tuple[str, str, str]], settings: Settings) -> list[tuple[str, str, str]]:
+    from .rag.retrieve import RagError, narrow
+    try:
+        return narrow(papers, settings, pw.name)
+    except RagError as e:
+        raise Stop(str(e)) from e
+
+
+def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Path, fresh: bool) -> None:
+    from .llm.extract import extract_papers
+    res = extract_papers(llm, papers, pw.name, pw.organism, settings.chunk_words, run_dir / "llm", fresh)
+    pw.run["chunks"], pw.run["empty_chunks"] = res.chunks, res.empty_chunks
+    pw.run["providers"] = sorted(set(res.providers))
+    for p in res.problems:
+        pw.note("pathway", "warn", p)
+    if res.chunks and res.empty_chunks == res.chunks:
+        raise Stop(f"The model returned no steps for any of the {res.chunks} text chunks.")
+    if not res.extraction.steps:
+        raise Stop("The model found no pathway steps in the paper text.")
+    for d in res.extraction.dropped:
+        pw.note("pathway", "info", f"An LLM step could not be read and was not used: {d}")
+    merge(pw, res.extraction)
+
+
+def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
+    """pathway.json, SBML and drawing; each one alone, so one failure leaves the others."""
+    from .out.drawing import draw
+    from .out.sbml import write_sbml
+    failed = []
+    try:
+        pw.save(run_dir / "pathway.json")
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"pathway.json: {e}")
+    try:
+        for p in write_sbml(pw, run_dir / "pathway.sbml"):
+            failed.append(p)
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"SBML: {type(e).__name__}: {e}")
+    try:
+        for p in draw(pw, run_dir):
+            pw.note("pathway", "warn", f"Drawing: {p}")
+    except Exception as e:  # noqa: BLE001
+        failed.append(f"drawing: {type(e).__name__}: {e}")
+    return failed
+
+
+# ---------------------------------------------------------------- the run
+
+def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh: bool = False,
+        fetcher: Any = None, llm: Any = None) -> RunResult:
+    """``fetcher`` and ``llm`` let tests run the whole thing with no network."""
+    from .lookup.net import fetcher as make_fetcher
+    from .out.report import summary, write_all
+    from .llm.client import LLM
+
+    run_dir = Path(out_dir) if out_dir else new_run_dir(settings, req)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    timer = _Timer()
+    pw = Pathway(name=req.pathway_name or "", organism=req.organism)
+    pw.run.update({"started": _dt.datetime.now().isoformat(timespec="seconds"), "model": settings.model,
+                   "settings": settings.public(), "request": {"pmids": req.pmids, "pdfs": [Path(p).name for p in
+                   req.pdf_paths], "texts": len(req.texts), "pathway": req.pathway_name}})
+    status, message = "ok", "finished"
+    try:
+        if not settings.openrouter_api_key and llm is None:
+            raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
+        f = fetcher or make_fetcher(str(settings.cache_dir))
+        llm = llm or LLM(settings)
+        timer.run("organism", lambda: _soft(pw, "organism", lambda: stage_organism(pw, f)))
+        papers = timer.run("papers", lambda: stage_papers(pw, req, settings, f, llm, run_dir))
+        if not pw.name:
+            pw.name = papers[0][1][:80] or "unnamed pathway"
+        if settings.rag:
+            papers = timer.run("rag", lambda: stage_rag(pw, papers, settings))
+        timer.run("extract", lambda: stage_extract(pw, papers, settings, llm, run_dir, fresh))
+        texts = {pid: text for pid, _t, text in papers}
+
+        def lookups() -> None:
+            from .lookup.annotate import annotate
+            annotate(pw, f, settings)
+        timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
+
+        def rhea() -> None:
+            from .lookup.rhea import fill
+            fill(pw, f, llm)
+        timer.run("rhea", lambda: _soft(pw, "Rhea", rhea))
+        if settings.extend:
+            def extend() -> None:
+                from .possible.extend import extend as ext
+                ext(pw, f, llm)
+            timer.run("extend", lambda: _soft(pw, "extend", extend))
+
+        def checks() -> None:
+            from .checks.run import run_checks
+            run_checks(pw, f, texts)
+        timer.run("checks", lambda: _soft(pw, "checks", checks))
+        if settings.verify:
+            def verify() -> None:
+                from .checks.verify import verify as ver
+                ver(pw, llm, texts)
+            timer.run("verify", lambda: _soft(pw, "verify", verify))
+        for p in pw.check():
+            pw.note("pathway", "warn", f"Model problem: {p}")
+        failed = timer.run("write", lambda: write_outputs(pw, run_dir))
+        if failed:
+            status, message = "failed", "; ".join(failed)[:600]
+            timer.stage = "write"
+    except Stop as e:
+        status, message = "failed", str(e)
+        try:
+            pw.save(run_dir / "pathway.json")
+        except Exception:  # noqa: BLE001
+            pass
+    except Exception as e:  # noqa: BLE001 - last resort, so summary.json always exists
+        status, message = "failed", f"{type(e).__name__}: {e}"
+        pw.run["crash"] = traceback.format_exc(limit=8)
+    stage = "done" if status == "ok" else timer.stage
+    summ = summary(pw, status, stage, message, timer.times)
+    for p in write_all(pw, run_dir, summ):
+        pw.note("pathway", "warn", p)
+    return RunResult(status=status, stage=stage, message=message, run_dir=run_dir, pathway=pw)

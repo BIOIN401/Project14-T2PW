@@ -34,6 +34,9 @@ class Fetched:
     title: str = ""
     abstract: str = ""
     year: Optional[int] = None
+    journal: str = ""
+    authors: List[str] = field(default_factory=list)
+    doi: str = ""
     pmcid: str = ""
     text: str = ""
     text_source: str = ""        # europepmc_fulltext | ncbi_pmc | abstract_only | ""
@@ -150,13 +153,26 @@ def pubmed_record(f: Any, settings: Any, pmid: str) -> Dict[str, Any]:
     year_s = (node.findtext(".//Article/Journal/JournalIssue/PubDate/Year") or
               node.findtext(".//Article/Journal/JournalIssue/PubDate/MedlineDate") or "")
     m = re.search(r"(\d{4})", year_s)
-    pmcid = ""
-    for aid in node.findall(".//ArticleIdList/ArticleId"):
-        if (aid.get("IdType") or "").lower() == "pmc" and aid.text:
+    pmcid, doi = "", ""
+    for aid in node.findall(".//PubmedData/ArticleIdList/ArticleId"):
+        kind = (aid.get("IdType") or "").lower()
+        if kind == "pmc" and aid.text:
             v = aid.text.strip()
             pmcid = v if v.upper().startswith("PMC") else f"PMC{v}"
+        elif kind == "doi" and aid.text:
+            doi = aid.text.strip()
+    journal = (node.findtext(".//Article/Journal/ISOAbbreviation") or
+               node.findtext(".//Article/Journal/Title") or "").strip()
+    authors = []
+    for a in node.findall(".//Article/AuthorList/Author"):
+        last, ini = (a.findtext("LastName") or "").strip(), (a.findtext("Initials") or "").strip()
+        coll = (a.findtext("CollectiveName") or "").strip()
+        if last:
+            authors.append(f"{last} {ini}".strip())
+        elif coll:
+            authors.append(coll)
     return {"title": title, "abstract": " ".join(p for p in parts if p), "year": int(m.group(1)) if m else None,
-            "pmcid": pmcid}
+            "pmcid": pmcid, "doi": doi, "journal": journal, "authors": authors}
 
 
 def full_text(f: Any, settings: Any, pmcid: str) -> tuple[str, str, List[str]]:
@@ -193,6 +209,7 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
         out.problems.append(f"PubMed record failed: {e}")
     out.title, out.abstract, out.year = rec.get("title", ""), rec.get("abstract", ""), rec.get("year")
     out.pmcid = rec.get("pmcid", "")
+    out.journal, out.authors, out.doi = rec.get("journal", ""), rec.get("authors", []), rec.get("doi", "")
     if not out.pmcid:
         try:
             out.pmcid = idconv(f, settings, [pmid]).get(pmid, "")

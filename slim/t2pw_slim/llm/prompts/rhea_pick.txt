@@ -1,0 +1,13 @@
+# prompt version: rhea-pick-1
+A pathway step from a paper about {pathway} in {organism} matches several Rhea reactions equally well.
+Pick the one Rhea reaction that is the same reaction as the step, or "none" when none of them is.
+
+Step: {step}
+Quote: {quote}
+
+Candidates:
+{candidates}
+
+Answer with one JSON object and nothing else:
+{"pick": "RHEA:12345", "why": "one short sentence"}
+Use {"pick": "none", "why": "..."} when no candidate is the same reaction.

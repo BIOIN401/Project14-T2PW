@@ -1,0 +1,201 @@
+"""OpenRouter chat client with the plan's retry table and a reply cache.
+
+Kept from src/t2pw/llm/client.py at 7d6d9dce: the OpenRouter base URL, the sk-or- key check and the
+HTTP-Referer / X-Title headers (97-120), JSON response format (834-872), and the empty-reply retry with
+a provider ignore list (993-1240). Everything else there (vLLM, Bedrock routing, per-stage models) is gone.
+
+Retry table (plan, stage 4):
+  HTTP 429, 5xx, timeout, connection error -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 tries
+  empty content, {}, [], or no required key -> retry; the 2nd retry adds provider.ignore=[last provider]; 2 extra
+  JSON that does not parse -> local repair first, then one re-ask with "Return only the JSON object"
+Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import random
+import socket
+import time
+import urllib.error
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+from . import json_fix
+
+BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
+HTTP_WAITS = (2, 4, 8, 16)
+EMPTY_EXTRA_TRIES = 2
+REASK = "\n\nReturn only the JSON object, with no other text."
+TIMEOUT = 300
+
+# (url, headers, body) -> (status, headers, text). Tests pass a fake.
+Transport = Callable[[str, dict, dict, float], "tuple[int, dict, str]"]
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+@dataclass
+class Reply:
+    data: Any = None
+    raw: str = ""
+    provider: str = ""
+    model: str = ""
+    tries: int = 0
+    cached: bool = False
+    problems: list[str] = field(default_factory=list)
+
+
+def urllib_transport(url: str, headers: dict, body: dict, timeout: float) -> tuple[int, dict, str]:
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, dict(resp.headers), resp.read().decode("utf-8", errors="replace")
+    except urllib.error.HTTPError as e:
+        try:
+            text = e.read().decode("utf-8", errors="replace")
+        except Exception:
+            text = ""
+        return e.code, dict(e.headers or {}), text
+
+
+def _is_empty(data: Any, require: Optional[str]) -> bool:
+    if data is None or data == {} or data == []:
+        return True
+    if require and (not isinstance(data, dict) or require not in data):
+        return True
+    return False
+
+
+class LLM:
+    def __init__(self, settings: Any, transport: Optional[Transport] = None,
+                 sleep: Callable[[float], None] = time.sleep, cache_dir: Optional[Path] = None):
+        self.settings = settings
+        self.transport = transport or urllib_transport
+        self.sleep = sleep
+        self.cache_dir = Path(cache_dir or Path(settings.cache_dir) / "llm")
+        self.last_provider = ""
+        self.last_model = ""
+
+    # ---- cache ----
+    def _key(self, prompt_version: str, text: str) -> str:
+        raw = f"{self.settings.model}|{self.settings.temperature}|{prompt_version}|{text}"
+        return hashlib.sha1(raw.encode("utf-8")).hexdigest()
+
+    def _cache_get(self, key: str) -> Optional[dict]:
+        p = self.cache_dir / f"{key}.json"
+        if p.is_file():
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                return None
+        return None
+
+    def _cache_put(self, key: str, value: dict) -> None:
+        try:
+            self.cache_dir.mkdir(parents=True, exist_ok=True)
+            tmp = self.cache_dir / f"{key}.tmp"
+            tmp.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+            tmp.replace(self.cache_dir / f"{key}.json")
+        except OSError:
+            pass
+
+    # ---- one HTTP call with the HTTP retry rows ----
+    def _post(self, messages: list[dict], ignore: Optional[list[str]]) -> tuple[str, str, str]:
+        key = self.settings.openrouter_api_key
+        if not key:
+            raise LLMError("OPENROUTER_API_KEY is not set (put it in slim/.env)")
+        if not key.startswith("sk-or-"):
+            raise LLMError("OPENROUTER_API_KEY does not look like an OpenRouter key (it should start sk-or-)")
+        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                   "HTTP-Referer": "http://localhost:8820", "X-Title": "T2PW slim"}
+        body: dict = {"model": self.settings.model, "temperature": self.settings.temperature,
+                      "messages": messages, "response_format": {"type": "json_object"}}
+        if ignore:
+            body["provider"] = {"ignore": ignore}  # extra_body in the OpenAI SDK; plain JSON here
+        last_err = ""
+        for attempt in range(len(HTTP_WAITS) + 1):
+            try:
+                status, hdrs, text = self.transport(BASE_URL, headers, body, TIMEOUT)
+            except (socket.timeout, TimeoutError, urllib.error.URLError, ConnectionError, OSError) as e:
+                status, hdrs, text = 0, {}, ""
+                last_err = f"{e.__class__.__name__}: {e}"
+            if status == 200:
+                try:
+                    d = json.loads(text)
+                except json.JSONDecodeError:
+                    d = {}
+                if isinstance(d, dict) and d.get("error"):
+                    err = d["error"]
+                    code = int(err.get("code") or 0) if isinstance(err, dict) else 0
+                    last_err = f"provider error {code}: {str(err)[:200]}"
+                    if code == 429 or code >= 500:
+                        status = code or 502
+                    else:
+                        raise LLMError(last_err)
+                else:
+                    choice = ((d.get("choices") or [{}])[0] or {}) if isinstance(d, dict) else {}
+                    content = ((choice.get("message") or {}).get("content")) or ""
+                    return content, str(d.get("provider") or ""), str(d.get("model") or self.settings.model)
+            elif status and not (status == 429 or status >= 500):
+                raise LLMError(f"OpenRouter answered HTTP {status}: {text[:300]}")
+            else:
+                last_err = last_err if status == 0 else f"HTTP {status}"
+            if attempt >= len(HTTP_WAITS):
+                break
+            wait = HTTP_WAITS[attempt] + random.uniform(0, 1)
+            ra = (hdrs or {}).get("Retry-After") or (hdrs or {}).get("retry-after")
+            try:
+                if ra:
+                    wait = max(wait, float(ra))
+            except ValueError:
+                pass
+            self.sleep(wait)
+        raise LLMError(f"OpenRouter did not answer after {len(HTTP_WAITS)} retries ({last_err})")
+
+    # ---- the public call ----
+    def ask_json(self, system: str, user: str, prompt_version: str, require: Optional[str] = None,
+                 fresh: bool = False) -> Reply:
+        key = self._key(prompt_version, system + "\n\n" + user)
+        if not fresh:
+            hit = self._cache_get(key)
+            if hit is not None:
+                return Reply(data=hit.get("data"), raw=hit.get("raw", ""), provider=hit.get("provider", ""),
+                             model=hit.get("model", ""), cached=True)
+        rep = Reply()
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        ignore: Optional[list[str]] = None
+        reasked = False
+        empty_retries = 0
+        while True:
+            content, provider, model = self._post(messages, ignore)
+            rep.tries += 1
+            rep.raw, rep.provider, rep.model = content, provider, model
+            self.last_provider, self.last_model = provider, model
+            data = json_fix.parse(content) if content.strip() else None
+            if data is None and content.strip():
+                if not reasked:  # JSON does not parse: one re-ask
+                    reasked = True
+                    rep.problems.append("reply was not JSON; asked again")
+                    messages = messages[:2] + [{"role": "assistant", "content": content[:4000]},
+                                               {"role": "user", "content": REASK.strip()}]
+                    continue
+                rep.problems.append("reply was still not JSON after one re-ask")
+                return rep
+            if _is_empty(data, require):
+                if empty_retries >= EMPTY_EXTRA_TRIES:
+                    rep.problems.append(f"empty reply after {empty_retries} extra tries (provider {provider or '?'})")
+                    rep.data = None
+                    return rep
+                empty_retries += 1
+                rep.problems.append(f"empty reply from provider {provider or '?'}; retrying")
+                if empty_retries == 2 and provider:
+                    ignore = sorted(set((ignore or []) + [provider]))
+                continue
+            rep.data = data
+            self._cache_put(key, {"data": data, "raw": content, "provider": provider, "model": model})
+            return rep

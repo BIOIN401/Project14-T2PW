@@ -1,0 +1,14 @@
+# prompt version: verify-1
+You check one pathway step against the paper text it came from. The pathway is {pathway} in {organism}.
+
+Step: {step}
+Quote from the paper: {quote}
+
+Answer with one JSON object and nothing else:
+{"verdict": "ok", "why": "one short sentence"}
+
+"verdict" is one of: "ok" (the text states this step as written), "incomplete" (a main compound or
+the enzyme is missing), "vague" (the text is too general to support it), "split" (the text describes
+more than one conversion here), "summary" (the step skips intermediates the text names),
+"off_pathway" (not part of this pathway), "reversed" (the text gives the other direction),
+"not_stated" (the quote does not state this step).

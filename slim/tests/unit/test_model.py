@@ -1,21 +1,6 @@
-from t2pw_slim.model import (Check, Compound, Evidence, Participant, Pathway, Place, Protein,
-                             Reaction, Regulation, Transport)
+from t2pw_slim.model import Check, Participant, Pathway, Place
 
-
-def make() -> Pathway:
-    ev = [Evidence(kind="paper", paper="PMID:1", quote="A makes B")]
-    pw = Pathway(name="Test", organism="Homo sapiens", taxon=9606, lineage="Eukaryota")
-    pw.places.append(Place(key="cytosol", name="Cytosol", go="GO:0005829", evidence=ev))
-    pw.compounds += [Compound(id="c1", name="A", chebi="CHEBI:1", evidence=ev),
-                     Compound(id="c2", name="B", evidence=ev)]
-    pw.proteins.append(Protein(id="p1", name="enzyme A", ec=["1.1.1.1"], evidence=ev))
-    pw.reactions.append(Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2", 2.0)],
-                                 enzymes=["p1"], place="cytosol", evidence=ev))
-    pw.transports.append(Transport(id="t1", cargo=["c2"], from_place="cytosol", to_place=None, evidence=ev))
-    pw.regulations.append(Regulation(id="g1", regulator="c2", target="r1", effect="inhibits", evidence=ev))
-    pw.checks.append(Check(name="chebi_agrees", about="c1", verdict="pass", source="chebi", field="chebi"))
-    pw.note("pathway", "info", "hello")
-    return pw
+from sample import make
 
 
 def test_round_trip(tmp_path):

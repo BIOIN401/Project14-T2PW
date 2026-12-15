@@ -1,0 +1,33 @@
+import pytest
+
+from t2pw_slim.model import Check, Participant, Reaction
+from t2pw_slim.out.sbml import write_sbml
+
+from sample import make
+
+libsbml = pytest.importorskip("libsbml")
+
+
+def test_sbml_is_consistent_and_keeps_everything(tmp_path):
+    pw = make()
+    pw.checks.append(Check(name="chebi_disagrees", about="c2", verdict="flag", source="chebi", detail="name differs"))
+    problems = write_sbml(pw, tmp_path / "p.sbml")
+    assert problems == []
+    doc = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml"))
+    m = doc.getModel()
+    assert m.getNumReactions() == 2  # r1 and t1
+    names = {m.getSpecies(i).getName() for i in range(m.getNumSpecies())}
+    assert {"A", "B", "enzyme A"} <= names
+    text = (tmp_path / "p.sbml").read_text()
+    assert "CHEBI:1" in text and "chebi_disagrees" in text and "No database id found" in text
+    r1 = m.getReaction("r1")
+    assert r1.getNumModifiers() == 2  # enzyme and inhibitor
+    assert r1.getProduct(0).getStoichiometry() == 2.0
+
+
+def test_possible_steps_left_out(tmp_path):
+    pw = make()
+    pw.reactions.append(Reaction(id="r2", inputs=[Participant("c2")], outputs=[Participant("c1")], status="possible"))
+    write_sbml(pw, tmp_path / "p.sbml")
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert m.getReaction("r2") is None

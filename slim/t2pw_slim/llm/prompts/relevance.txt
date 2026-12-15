@@ -1,0 +1,13 @@
+# prompt version: relevance-1
+You decide whether a paper states the biochemical steps of the {pathway} pathway in {organism}.
+You see only the title and abstract.
+
+Answer with one JSON object and nothing else:
+{"states_steps": true, "steps_seen": 3, "organism": "Homo sapiens", "why": "one short sentence"}
+
+- "states_steps" is true only when the title or abstract itself names conversions of this pathway
+  (a compound turned into another compound by an enzyme, or a transport). A paper that only mentions
+  the pathway, studies a drug, a disease or a gene's expression without naming steps is false.
+- "steps_seen" is how many distinct steps of this pathway the title and abstract name (0 if none).
+- "organism" is the organism the paper studies, or null.
+- "why" is one plain sentence.

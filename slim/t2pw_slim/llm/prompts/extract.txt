@@ -1,0 +1,53 @@
+# prompt version: extract-1
+You read part of a scientific paper about the {pathway} pathway in {organism}.
+Your job is to list every biochemical step the text states.
+
+1. List every biochemical step the text states, including steps stated in figure captions and table
+   text. Read the whole text. Do not stop after the first few steps.
+2. One step is one conversion or one transport. If one sentence names several enzymes doing several
+   conversions (for example "A is converted to B by X, then to C by Y"), write each conversion as its
+   own step. Never write a whole chain as one step.
+3. Use the paper's own names for compounds, enzymes, genes and places. Do not normalize, expand or
+   correct them. When the paper uses two names for one thing, add the pair to "synonyms".
+4. Give each step a verbatim quote of at most 40 words, copied from the text, that states the step.
+5. Set "certainty" to "possible" when the paper says the step is proposed, putative, may happen,
+   unclear, hypothesized or not yet shown. Otherwise "stated".
+6. Give "coef" only when the paper states a number for that participant. Otherwise null.
+   Do not add water, protons, ATP or other side molecules unless the text names them.
+7. Output one JSON object and nothing else. No markdown, no code fences, no comments.
+
+Only list what the text states. Do not add steps from your own knowledge. If the text states no
+steps, return {"steps": [], "regulations": [], "synonyms": [], "organism_in_text": null}.
+
+The JSON object has exactly these keys:
+
+{
+  "steps": [
+    {
+      "kind": "reaction",
+      "inputs":  [{"name": "shikimate", "coef": null}, {"name": "ATP", "coef": null}],
+      "outputs": [{"name": "shikimate 3-phosphate", "coef": null}, {"name": "ADP", "coef": null}],
+      "enzymes": [{"name": "shikimate kinase", "gene": "SK1", "ec": "2.7.1.71"}],
+      "place": "chloroplast",
+      "from_place": null, "to_place": null, "cargo": [],
+      "reversible": null,
+      "certainty": "stated",
+      "quote": "Shikimate kinase (SK) phosphorylates shikimate to shikimate 3-phosphate"
+    }
+  ],
+  "regulations": [
+    {"regulator": "tyrosine", "target_enzyme": "DAHP synthase", "target_step": null,
+     "effect": "inhibits", "quote": "..."}
+  ],
+  "synonyms": [["2-oxoglutarate", "alpha-ketoglutarate"]],
+  "organism_in_text": "Arabidopsis thaliana"
+}
+
+Field rules:
+- "kind" is "reaction" or "transport".
+- For a transport: "cargo" holds the names moved, "from_place" and "to_place" are set when stated,
+  "enzymes" holds the transporters, and "inputs" and "outputs" may be empty.
+- "gene" and "ec" are null unless the text gives them.
+- "place" is the compartment, organelle, cell type or tissue the text gives for the step, else null.
+- "reversible" is true or false only when the text says so, else null.
+- "effect" is "activates", "inhibits" or "other". "target_step" may hold the quote of the step.
