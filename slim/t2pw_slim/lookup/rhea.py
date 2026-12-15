@@ -11,7 +11,8 @@ Score: matched parts minus stated parts with an id that the record lacks. Equal 
 many non-side parts the step does not state (fewest first). A record is refused when its chemistry clashes with the
 enzyme names (a thioesterase on a record with no water). A single fit found only through a ChEBI pair also goes to the
 LLM, which may answer "none". A record read so that it makes ATP/GTP/UTP/CTP adds no side molecules unless a kinase,
-ligase or synthetase is named.
+ligase or synthetase is named. When the step's enzyme has records and none fits, the step is flagged with what the
+closest record expects (rhea_enzyme_expects), for example a kinase stated as making a semialdehyde.
 # from src/t2pw/service/final_payload_reactions.py at 7d6d9dce: _queries 945-961, _orient 531-560 (cofactor
 #   pair clash kept as a check in checks/rhea.py), _choose 687-724. Paging is new (lookup/sources.rhea_all).
 #   Currency charge forms as one molecule: the idea of same_molecule "currency_family" (same file, 141-184). The enzyme
@@ -228,6 +229,55 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> Non
         "balanced": hit.get("balanced"), "in_side": best["in_side"], "out_side": best["out_side"], "query": how}
 
 
+def _enzyme_label(pw: Pathway, r: Reaction, q: str) -> str:
+    kind, _, val = q.partition(":")
+    for e in r.enzymes:
+        p = pw.protein(e)
+        if p is not None and ((kind == "uniprot" and p.uniprot == val) or (kind == "ec" and val in p.ec)):
+            return f"{p.name} ({'UniProt ' + val if kind == 'uniprot' else 'EC ' + val})"
+    return f"EC {val}" if kind == "ec" else f"UniProt {val}"
+
+
+def expects(pw: Pathway, r: Reaction, found: list[tuple[dict, str]], families: dict) -> None:
+    """No record of the step's own enzyme fits: flag the step with what the closest record of that enzyme expects.
+    Records found through a ChEBI pair say nothing about the enzyme and are not used. Flag only; nothing changes."""
+    by_enz = [(h, q) for h, q in found if not q.startswith("chebi:")]
+    main = lambda ps: [c for p in ps if (c := pw.compound(p.ref)) is not None and not c.side]  # noqa: E731
+    ins = set().union(set(), *(_ids(c, families) for c in main(r.inputs)))
+    outs = set().union(set(), *(_ids(c, families) for c in main(r.outputs)))
+
+    known = {_fold(n) for c in main(r.inputs) + main(r.outputs) for n in [c.name] + c.synonyms}
+
+    def overlap(h: dict) -> int:  # record parts that are the step's own compounds, by ChEBI id or by name
+        return sum(1 for x, i in zip(h["left"] + h["right"], _side_ids(h["left"]) + _side_ids(h["right"]))
+                   if (i and i in ins | outs) or _fold(x.get("name") or "") in known)
+    if not by_enz or not (ins or outs):
+        return  # with no ChEBI ids nothing can be compared, so nothing is claimed
+    h, q = max(by_enz, key=lambda hq: (overlap(hq[0]), -len(hq[0]["left"]) - len(hq[0]["right"])))
+    if overlap(h) == 0:
+        return  # no record shares a compound with the step: too little to say what it expects
+    a, b = h["left"], h["right"]
+    if (set(_side_ids(b)) & ins and not set(_side_ids(a)) & ins) or (set(_side_ids(a)) & outs and not set(_side_ids(b)) & outs):
+        a, b = b, a  # read the record from the step's own inputs
+    new = lambda side: [x.get("name") or "?" for x, i in zip(side, _side_ids(side))  # noqa: E731
+                        if i not in ins | outs and _fold(x.get("name") or "") not in known
+                        and not CUR.family(x.get("name"), i)]
+    uses, makes = new(a), new(b)
+    read = " + ".join(x.get("name") or "?" for x in a) + " -> " + " + ".join(x.get("name") or "?" for x in b)
+    what = [f"it makes {', '.join(makes)}, which the step does not name"] if makes else []
+    what += [f"it uses {', '.join(uses)}, which the step does not name"] if uses else []
+    n = sum(1 for _h, x in by_enz if x == q)
+    pw.add_check("rhea_enzyme_expects", r.id, "flag", "rhea",
+                 f"{_enzyme_label(pw, r, q)} has {n} Rhea record(s) and none fits this step. "
+                 f"The closest, {h['rhea_id']}, reads {read}" + (": " + "; ".join(what) if what else "")
+                 + f". The step states {_describe(pw, r)}.")
+
+
+def _fold(name: str) -> str:
+    """A name with case, stereo prefixes (L-, D-, (S)-) and punctuation taken off, to compare record and step names."""
+    return re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", name.strip().casefold()))
+
+
 def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
@@ -258,6 +308,8 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
         if not fits:
             pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at)."
                     + (f" {len(why_not)} matched the compounds but were refused: {why_not[0]}." if why_not else ""))
+            if not why_not:  # a refused record did match the compounds; its note already says why
+                expects(pw, r, list(found.values()), families)
             continue
         top = max(x["score"] for x in fits)
         tied = sorted((x for x in fits if x["score"] == top), key=lambda x: x["extra"])  # fewest unstated parts first

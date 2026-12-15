@@ -179,3 +179,67 @@ def test_cyclohydrolase_releasing_water_matches():
     pw.reactions.append(Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], enzymes=["p1"]))
     fill(pw, FakeFetcher({"ec:3.5.4.10": {"results": [rec]}}), FakeLLM({}))
     assert pw.reactions[0].rhea == "RHEA:18445"
+
+
+# threonine (PMID 19455135): r1 puts aspartate kinase on aspartate -> aspartate semialdehyde (the AspP/ASA swap)
+AK = record(13233, [part("", "chebi:29991", "L-aspartate"), part("", "chebi:30616", "ATP")],
+            [part("", "chebi:57535", "4-phospho-L-aspartate"), part("", "chebi:456216", "ADP")])
+
+
+def threonine():
+    pw = Pathway(name="Threonine biosynthesis", organism="Arabidopsis thaliana")
+    pw.compounds += [Compound(id="c1", name="aspartate", chebi="CHEBI:29991"),
+                     Compound(id="c2", name="aspartate semialdehyde", chebi="CHEBI:537519")]
+    pw.proteins.append(Protein(id="p1", name="aspartate kinase", ec=["2.7.2.4"]))
+    pw.reactions.append(Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], enzymes=["p1"]))
+    return pw
+
+
+def test_threonine_r1_warns_that_aspartate_kinase_makes_phosphoaspartate():
+    pw = threonine()
+    fill(pw, FakeFetcher({"ec:2.7.2.4": {"results": [OTHER, AK]}}), FakeLLM({}))
+    ck = [c for c in pw.checks if c.name == "rhea_enzyme_expects"]
+    assert len(ck) == 1 and ck[0].verdict == "flag" and ck[0].about == "r1"
+    d = ck[0].detail
+    assert d.startswith("aspartate kinase (EC 2.7.2.4) has 2 Rhea record(s)") and "RHEA:13233" in d
+    assert "it makes 4-phospho-L-aspartate, which the step does not name" in d and "ADP" not in d.split("reads")[1].split(":")[1]
+    assert pw.reactions[0].rhea is None and len(pw.reactions[0].outputs) == 1  # a warning only
+
+
+def test_record_read_from_the_step_inputs_and_pair_queries_say_nothing():
+    pw = threonine()
+    rev = record(13233, AK["htmlequation"].split(" = ")[1:], AK["htmlequation"].split(" = ")[:1])  # written backwards
+    fill(pw, FakeFetcher({"ec:2.7.2.4": {"results": [rev]}}), FakeLLM({}))
+    assert "reads L-aspartate + ATP -> 4-phospho-L-aspartate + ADP" in pw.checks[0].detail
+    pw = threonine()
+    pw.proteins[0].ec = []  # no enzyme id: Rhea is asked by the ChEBI pair, which says nothing about the enzyme
+    fill(pw, FakeFetcher({"chebi:29991 chebi:537519": {"results": [AK]}}), FakeLLM({}))
+    assert not [c for c in pw.checks if c.name == "rhea_enzyme_expects"]
+
+
+def test_no_flag_without_ids_or_shared_compounds_or_when_a_record_was_refused():
+    pw = threonine()
+    for c in pw.compounds:
+        c.chebi = None
+    fill(pw, FakeFetcher({"ec:2.7.2.4": {"results": [OTHER, AK]}}), FakeLLM({}))
+    assert not [c for c in pw.checks if c.name == "rhea_enzyme_expects"]  # nothing to compare
+    pw = threonine()
+    fill(pw, FakeFetcher({"ec:2.7.2.4": {"results": [OTHER]}}), FakeLLM({}))
+    assert not [c for c in pw.checks if c.name == "rhea_enzyme_expects"]  # shares no compound
+    pw = threonine()  # aspartate -> 4-phospho-L-aspartate named a phosphatase: the record matches, then is refused
+    pw.compounds[1].chebi, pw.compounds[1].name, pw.proteins[0].name = "CHEBI:57535", "4-phosphoaspartate", "X phosphatase"
+    fill(pw, FakeFetcher({"ec:2.7.2.4": {"results": [AK]}}), FakeLLM({}))
+    assert pw.reactions[0].rhea is None and any("refused" in n.text for n in pw.notes)
+    assert not [c for c in pw.checks if c.name == "rhea_enzyme_expects"]
+
+
+def test_count_per_query_and_names_compared_too():
+    pw = threonine()
+    pw.proteins[0].uniprot = "P00001"
+    pw.compounds[0].chebi = "CHEBI:22660"  # a class id for aspartate: matched by name, not id
+    pw.compounds.append(Compound(id="c3", name="ATP", chebi="CHEBI:30616", side=True))
+    pw.reactions[0].inputs.append(Participant("c3"))
+    fill(pw, FakeFetcher({"uniprot:P00001": {"results": [AK]}, "ec:2.7.2.4": {"results": [OTHER]}}), FakeLLM({}))
+    d = next(c.detail for c in pw.checks if c.name == "rhea_enzyme_expects")
+    assert d.startswith("aspartate kinase (UniProt P00001) has 1 Rhea record(s)")
+    assert "it makes 4-phospho-L-aspartate, which the step does not name" in d and "it uses" not in d

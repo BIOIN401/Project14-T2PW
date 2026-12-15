@@ -17,7 +17,9 @@ def run(pw: Pathway) -> None:
         m = matches.get(r.id)
         if not m:
             if r.id in tried:
-                pw.add_check("rhea_fit", r.id, "flag", "rhea", "Rhea was searched and no entry fits this step")
+                see = any(c.name == "rhea_enzyme_expects" and c.about == r.id for c in pw.checks)
+                pw.add_check("rhea_fit", r.id, "flag", "rhea", "Rhea was searched and no entry fits this step"
+                             + ("; rhea_enzyme_expects says what the enzyme's record holds" if see else ""))
             elif r.status != "possible" and not r.summary_of:
                 pw.add_check("rhea_fit", r.id, "unknown", "rhea", "Rhea was not searched for this step")
             continue
