@@ -8,7 +8,9 @@ SLIM_RAG, SLIM_VERIFY and SLIM_EXTEND.
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, fields
+import re
+import urllib.parse
+from dataclasses import dataclass
 from pathlib import Path
 
 SLIM_DIR = Path(__file__).resolve().parent.parent  # the slim/ folder
@@ -37,6 +39,11 @@ SPEC: dict[str, tuple[str, str]] = {
     "PATHBANK_DB_SCHEMA": ("pathbank", "optional PathBank MySQL schema"),
 }
 SECRETS = {"OPENROUTER_API_KEY", "NCBI_API_KEY", "PATHBANK_DB_PASSWORD"}
+# never printed or written: the secrets, plus who he is and where his database is
+PRIVATE = SECRETS | {"NCBI_EMAIL", "PATHBANK_DB_HOST", "PATHBANK_DB_PORT", "PATHBANK_DB_USER", "PATHBANK_DB_SCHEMA"}
+# (the console shows none of them; the run files hide the keys, password and email, and the host and user as words)
+# the only settings written into a run's files (an allow-list, so a new setting stays out until it is added here)
+PUBLIC = ("model", "temperature", "chunk_words", "search_papers", "rag", "rag_embedding_model", "verify", "extend")
 
 
 def read_dotenv(path: Path) -> dict[str, str]:
@@ -84,9 +91,37 @@ class Settings:
     sources: dict  # setting name -> "default" | ".env" | "env"
 
     def public(self) -> dict:
-        """Settings safe to write into pathway.json (no secrets)."""
-        return {f.name: str(getattr(self, f.name)) for f in fields(self)
-                if f.name not in {"openrouter_api_key", "ncbi_api_key", "pathbank_db_password", "sources"}}
+        """Settings safe to write into pathway.json: the PUBLIC allow-list, and only whether the rest are set."""
+        out = {k: str(getattr(self, k)) for k in PUBLIC}
+        out["ncbi_email_set"] = str(bool(self.ncbi_email))
+        out["ncbi_api_key_set"] = str(bool(self.ncbi_api_key))
+        out["pathbank_db_set"] = str(bool(self.pathbank_db_host and self.pathbank_db_user))
+        return out
+
+    def private_values(self) -> list[str]:
+        """Keys, password and email: never in a run file, longest first. Replaced wherever they appear."""
+        out = set()
+        for v in (self.openrouter_api_key, self.ncbi_api_key, self.pathbank_db_password, self.ncbi_email):
+            v = (v or "").strip()
+            if len(v) >= 4:  # shorter values would also hide ordinary words
+                out |= {v, urllib.parse.quote(v, safe=""), urllib.parse.quote_plus(v)}
+        return sorted(out, key=len, reverse=True)
+
+    def scrub(self, text: str) -> str:
+        """Hide keys, password and email wherever they appear. The database host and user are hidden only when a
+        login is set, the host as a whole word (not localhost) and the user only in login forms such as 'root'@,
+        user=root or "root", because a user such as "root" is also a plant tissue."""
+        for v in self.private_values():
+            text = text.replace(v, "(hidden)")
+        host, user = self.pathbank_db_host.strip(), self.pathbank_db_user.strip()
+        if not (host and user):
+            return text
+        if len(host) >= 3 and host not in {"localhost", "127.0.0.1", "::1"}:
+            text = re.sub(rf"(?<![\w.-]){re.escape(host)}(?![\w-])", "(hidden)", text)
+        u = re.escape(user)
+        text = re.sub(rf"(['\"`]){u}(['\"`])", r"\1(hidden)\2", text)
+        text = re.sub(rf"(?<![\w.-]){u}(?=@)", "(hidden)", text)
+        return re.sub(rf"(?i)(\buser(?:name)?\s*[=:]\s*){u}(?![\w-])", r"\1(hidden)", text)
 
 
 def _on(v: str) -> bool:
@@ -130,10 +165,9 @@ def load(env_file: Path | None = None, environ: dict | None = None) -> Settings:
 
 
 def mask(name: str, value: str) -> str:
-    if name not in SECRETS or not value:
-        return value or "(empty)"
-    prefix = "sk-or-" if value.startswith("sk-or-") else ""
-    return f"{prefix}...{value[-4:]}" if len(value) > 8 else "(set)"
+    if not value:
+        return "(empty)"
+    return "(set)" if name in PRIVATE else value
 
 
 def describe(s: Settings) -> list[str]:

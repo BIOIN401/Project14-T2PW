@@ -80,6 +80,25 @@ def _soft(pw: Pathway, name: str, fn: Callable[[], Any]) -> Any:
         return None
 
 
+def _scrub(pw: Pathway, settings: Settings, message: str) -> str:
+    """Last guard before files are written: no key, password, email or database login in notes, checks, error
+    traces or the message. Errors from libraries can carry them (a URL with the NCBI email, a MySQL host)."""
+    def walk(v: Any) -> Any:
+        if isinstance(v, str):
+            return settings.scrub(v)
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        return v
+    for n in pw.notes:
+        n.text = settings.scrub(n.text)
+    for c in pw.checks:
+        c.detail = settings.scrub(c.detail)
+    pw.run = walk(pw.run)
+    return settings.scrub(message)
+
+
 # ---------------------------------------------------------------- stages
 
 def stage_organism(pw: Pathway, f: Any) -> None:
@@ -268,6 +287,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             timer.run("verify", lambda: _soft(pw, "verify", verify))
         for p in pw.check():
             pw.note("pathway", "warn", f"Model problem: {p}")
+        _scrub(pw, settings, "")
         failed = timer.run("write", lambda: write_outputs(pw, run_dir))
         if failed:
             status, message = "failed", "; ".join(failed)[:600]
@@ -275,6 +295,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     except Stop as e:
         status, message = "failed", str(e)
         try:
+            _scrub(pw, settings, "")
             pw.save(run_dir / "pathway.json")
         except Exception:  # noqa: BLE001
             pass
@@ -282,6 +303,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
     stage = "done" if status == "ok" else timer.stage
+    message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times)
     for p in write_all(pw, run_dir, summ):
         pw.note("pathway", "warn", p)

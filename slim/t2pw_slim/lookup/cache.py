@@ -8,6 +8,8 @@ import json
 import os
 from typing import Any, Dict, Optional
 
+from .http import safe_params
+
 DEFAULT_DIR: Optional[str] = None  # callers pass Settings.cache_dir / "http"
 
 
@@ -40,7 +42,7 @@ class Cache:
         return None
 
     def put(self, key: str, url: str, params: Optional[Dict[str, Any]], value: Any, retrieved: str) -> None:
-        entry = {"url": url, "params": params or {}, "retrieved": retrieved, "value": value}  # value None = negative
+        entry = {"url": url, "params": safe_params(params), "retrieved": retrieved, "value": value}  # value None = negative
         self._mem[key] = entry
         p = self._path(key)
         if p:

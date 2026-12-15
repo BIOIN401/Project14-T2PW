@@ -16,6 +16,24 @@ MIN_INTERVAL = 0.34  # seconds: at most 3 requests per second per host (UniProt,
 RETRY_STATUS = (429, 500, 502, 503, 504)
 
 
+HIDDEN_PARAMS = {"email", "api_key", "apikey", "key", "token", "password"}
+
+
+def safe_params(params: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """params with the values of HIDDEN_PARAMS replaced, for error text and cache files."""
+    return {k: ("(hidden)" if str(k).lower() in HIDDEN_PARAMS else v) for k, v in (params or {}).items()}
+
+
+def safe_url(url: str) -> str:
+    """The url with the values of HIDDEN_PARAMS in its query replaced."""
+    parts = urllib.parse.urlsplit(url)
+    if not parts.query:
+        return url
+    q = [(k, "(hidden)" if k.lower() in HIDDEN_PARAMS else v)
+         for k, v in urllib.parse.parse_qsl(parts.query, keep_blank_values=True)]
+    return urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(q)))
+
+
 class FetchError(Exception):
     """A request failed after its retries (network error, timeout, or persistent 429/5xx)."""
 
@@ -78,25 +96,25 @@ class UrllibFetcher:
             if status == 404:
                 return None
             if status != -1 and status not in RETRY_STATUS:
-                raise FetchError(f"HTTP {status} for {url}")
+                raise FetchError(f"HTTP {status} for {safe_url(url)}")
             if attempt < self.retries:
                 try:
                     wait = float(hdrs.get("Retry-After", ""))
                 except ValueError:
                     wait = self.backoff * 2 ** attempt
                 self._sleep(min(wait, 60.0))
-        raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {url}")
+        raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}")
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any:
         body = self._get(url, params, "application/json")
         try:  # a 200 with an HTML error page or a truncated body must not abort the whole fill
             return None if body is None else json.loads(body.decode("utf-8"))
         except ValueError as e:  # JSONDecodeError and UnicodeDecodeError
-            raise FetchError(f"HTTP 200 but the body is not JSON for {url}: {e}") from e
+            raise FetchError(f"HTTP 200 but the body is not JSON for {safe_url(url)}: {e}") from e
 
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]:
         body = self._get(url, params, "text/plain, text/tab-separated-values, application/xml, text/xml, */*;q=0.5")
         try:
             return None if body is None else body.decode("utf-8")
         except ValueError as e:
-            raise FetchError(f"HTTP 200 but the body is not UTF-8 text for {url}: {e}") from e
+            raise FetchError(f"HTTP 200 but the body is not UTF-8 text for {safe_url(url)}: {e}") from e

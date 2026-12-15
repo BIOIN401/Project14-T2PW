@@ -176,7 +176,8 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                        queries={"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)})
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
-        (Path(run_dir) / "search.json").write_text(json.dumps(
-            {"name": name, "organism": organism, "queries": res.queries, "kept": keep, "reasons": reasons,
-             "candidates": [asdict(c) for c in cands]}, indent=2), encoding="utf-8")
+        text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
+                           "reasons": reasons, "candidates": [asdict(c) for c in cands]}, indent=2)
+        scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
+        (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")
     return res
