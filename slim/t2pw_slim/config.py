@@ -28,7 +28,7 @@ SPEC: dict[str, tuple[str, str]] = {
     "RAG_EMBEDDING_BASE_URL": ("http://127.0.0.1:1234/v1", "embedding server, only when SLIM_RAG=on"),
     "RAG_EMBEDDING_MODEL": ("text-embedding-nomic-embed-text-v1.5", "embedding model, only when SLIM_RAG=on"),
     "SLIM_VERIFY": ("off", "on = optional LLM step verifier as an extra check"),
-    "SLIM_EXTEND": ("off", "on = ask Reactome, WikiPathways, PathBank for possible extra steps"),
+    "SLIM_EXTEND": ("off", "on = ask Reactome for possible extra steps (drawn dashed)"),
     # PathBank MySQL login (lookup/pathbank_db.py). Empty host = PathBank db lookups write verdict unknown.
     "PATHBANK_DB_HOST": ("", "optional PathBank MySQL host"),
     "PATHBANK_DB_PORT": ("3306", "optional PathBank MySQL port"),

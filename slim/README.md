@@ -1,0 +1,167 @@
+# T2PW slim
+
+Pathway papers in, one checked pathway model out, then SBML, our own drawing and (as a separate
+layer) PathWhiz PWML, all from that one model.
+
+This folder is a fresh, small package. It imports nothing from `src/t2pw`. Pieces worth keeping were
+copied in, each with a comment naming its source file and lines at commit `7d6d9dce`. The old repo is
+the parts bin. Read `RULES.md` before changing anything here.
+
+## What a run does
+
+1. **Papers.** PubMed ids, a PDF, a pasted text file, or only a pathway name. With only a name it
+   searches PubMed and Europe PMC, keeps the papers whose abstracts are about the pathway (one LLM
+   relevance check), and fetches full text from PMC, Europe PMC or the PDF.
+2. **Steps.** One LLM call per paper (long papers are split, or narrowed by RAG when `SLIM_RAG=on`)
+   returns reactions, transports and regulations as JSON, each with the sentence it came from.
+3. **One model.** Steps from all papers merge into `pathway.json`: compounds, proteins, places,
+   reactions, transports, regulations, papers, evidence, checks and notes.
+4. **Lookups.** ChEBI, PubChem, HMDB, KEGG ids by cross-reference, UniProt, NCBI Gene, GO places,
+   Rhea reactions, the local PathBank lists and (optional) the PathBank database. Every lookup that
+   finds something adds an id and an evidence entry. Every lookup that fails adds a note.
+5. **Checks.** Name in the paper's text, paper supports the step and the place, ChEBI agreement,
+   class terms, shared ids, id kinds, UniProt organism, Rhea fit, balance, direction and enzyme,
+   gaps, and the optional LLM step verifier. **Checks record a verdict. They never drop anything.**
+6. **Files.** `pathway.json`, `pathway.sbml`, `pathway.svg` and `pathway.html` (the drawing),
+   `checks.md`, `notes.md`, `summary.json`, plus `papers/` and `llm/` with what was read and asked.
+
+`python -m t2pw_slim pwml <run folder>` then applies the PWML rules to a **copy** and writes
+`pathway.pwml`. See "PWML" below.
+
+## Setup on Windows
+
+Python 3.12 or newer (the copied drawing code uses 3.12 syntax).
+
+```bat
+cd slim
+python -m venv .venv
+.venv\Scripts\python -m pip install -e .[dev]
+copy .env.example .env
+notepad .env
+.venv\Scripts\python -m t2pw_slim config
+```
+
+Optional extras: `.[pdf]` for better PDF text (pdfplumber), `.[pathbank]` for the PathBank MySQL check
+(pymysql). `config` prints every setting and where it came from. It never prints a secret.
+
+## Settings
+
+These settings replace the 51 `T2PW_` flags. A setting can change a model, a limit or a path. It
+never changes which rules apply.
+
+| setting | default | what it does |
+|---|---|---|
+| `OPENROUTER_API_KEY` | | LLM key, needed for runs |
+| `SLIM_MODEL` | `google/gemma-4-31b-it` | model for extraction and the relevance check |
+| `SLIM_TEMPERATURE` | `0` | sampling temperature |
+| `SLIM_CHUNK_WORDS` | `12000` | papers longer than this are split |
+| `SLIM_SEARCH_PAPERS` | `3` | papers a name-only run keeps |
+| `NCBI_EMAIL`, `NCBI_API_KEY` | | sent to NCBI; the key raises the rate limit |
+| `SLIM_CACHE_DIR`, `SLIM_OUT_DIR` | `slim/.cache`, `slim/runs` | cache and run folders |
+| `SLIM_RAG` | `off` | `on` picks chunks of long papers by embedding (LM Studio, nomic) |
+| `RAG_EMBEDDING_BASE_URL`, `RAG_EMBEDDING_MODEL` | LM Studio on 127.0.0.1:1234 | only with `SLIM_RAG=on` |
+| `SLIM_VERIFY` | `off` | `on` adds the LLM step verifier as one more check |
+| `SLIM_EXTEND` | `off` | `on` asks Reactome for possible extra steps (drawn dashed, never in SBML) |
+| `PATHBANK_DB_*` | | optional read-only PathBank MySQL check (SELECT only) |
+
+With `SLIM_RAG=on`, if the embedding server cannot be reached the run uses the whole paper and says so in
+`notes.md`. It does not fall back silently.
+
+## Commands
+
+```bat
+rem one run by PubMed id
+.venv\Scripts\python -m t2pw_slim run --pmid 38170905 --organism "Arabidopsis thaliana" --name "Shikimate pathway"
+
+rem by name only (searches for papers)
+.venv\Scripts\python -m t2pw_slim run --name "Carnitine synthesis" --organism "Homo sapiens"
+
+rem from a PDF or a text file
+.venv\Scripts\python -m t2pw_slim run --pdf paper.pdf --organism "Homo sapiens" --name "Urea cycle"
+
+rem PWML from a finished run
+.venv\Scripts\python -m t2pw_slim pwml runs\<run folder>
+
+rem local web page on http://127.0.0.1:8820
+.venv\Scripts\python -m t2pw_slim serve
+```
+
+Add `--fresh` to a run to skip the LLM reply cache. Identical runs can still differ at temperature 0.
+
+## Tests
+
+Unit tests use recorded fixtures and never call a live service. From `slim/`, through the repo's
+bounded wrapper:
+
+```bat
+mkdir C:\t\slim
+.venv\Scripts\python ..\docs\pwml_recovery_sprint\evidence\bounded_run.py --label slim-unit --timeout 120 --json C:/t/slim/unit.json -- .venv\Scripts\python -m pytest -q --basetemp=C:/t/slim/pt tests/unit
+```
+
+### The 12-run test set
+
+`tests/set/set.csv` lists 12 fixed runs: six by PubMed id that passed before (shikimate, caffeine,
+spermidine, ABA, catecholamines, carotenoid), five by name (carnitine, taurine, histamine, creatine, urea
+cycle) and heme. **These call OpenRouter and NCBI, so they use credit.** They run one at a time.
+
+1. Make the gold files once. Download each pathway's SBML from its PathBank page, then:
+   ```bat
+   .venv\Scripts\python tests\set\make_gold.py "PW012867.sbml" --pw PW012867 --out tests\gold\PW012867.json
+   ```
+   Do this for PW012867, PW000015, PW000037, PW012879, PW123846, PW000016, PW000038, PW000043.
+   Catecholamines, creatine, urea cycle and heme have no PathBank id in `set.csv` yet: add one in the
+   `pathbank` column and make its gold file, or those runs report "no gold file".
+2. Heme should be a PubMed id run. Put the PMID used in demo13 into its `pmid` column; until then it runs
+   by name.
+3. Run the set, or some of it:
+   ```bat
+   .venv\Scripts\python tests\set\run_set.py
+   .venv\Scripts\python tests\set\run_set.py shikimate aba
+   .venv\Scripts\python tests\set\run_set.py --score-only
+   ```
+   Results go to `runs\set-RESULTS.md`. A gold step counts as found when one reaction has one of its
+   main inputs and one of its main outputs (currency molecules ignored). A run passes at half or more.
+4. Write the first results into `tests/BASELINE.md`, so later changes can be compared against them.
+
+## PWML
+
+`pwml` reads `pathway.json` once and never writes it (it checks the bytes afterwards). It applies the
+rules in `t2pw_slim/pwml/rules.py` to a deep copy, in five phases: ids, names, vocabulary, structure,
+closure. Each rule names the old code it came from. It writes:
+
+| file | what |
+|---|---|
+| `pwml_ready.json` | the changed copy plus a `pwml` section (species, places, states, interaction types) |
+| `changes.json`, `changes.md` | one record per change: rule, element, action, field, before, after, reason |
+| `pathway.pwml` | PathBank's export layout: root, context, 36 sections in PathBank's order |
+| `pwml_problems.txt` | only if the written file fails its own check (dangling ids, order, missing tags) |
+| `pwml_stopped.txt` | only if the profile stopped: no taxon and no lineage, or broken references |
+
+Actions are `strip_id`, `rename`, `fill`, `wrap`, `add`, `split` and `leave_out`. Nothing is left out
+without a record. Examples: a protein with no UniProt id used as an enzyme becomes a complex of PathBank's
+Unknown protein with its own name; a transport of more than three cargoes is split; possible steps are
+left out; a PathBank id matched only by short name is stripped unless the local lists confirm it.
+
+## Where this differs from the old repo
+
+- The web page uses the standard library's `http.server`, not Streamlit or FastAPI.
+- `SLIM_EXTEND` asks Reactome only. The old WikiPathways and PathBank candidate code is not ported yet;
+  MetaCyc and KEGG pathway files are not used (policy P-17: no KEGG REST calls). KEGG ids still come in by ChEBI cross-reference.
+- Many old files became one file each (lookups, checks, writer sections). No file is over 400 lines,
+  except `t2pw_slim/vendor/`, which is the drawing code copied unchanged.
+- `data/` files (PathBank short names, the PW_C skip list) are read from the repo's `data/` folder, or
+  from `t2pw_slim/data/` if you copy them there for a stand-alone install. Missing lists fail closed: the
+  PWML layer then leaves those ids out and warns.
+- The vendored renderer is imported only when a drawing is made.
+- PWML simplifications: one place per reaction, so wildcard places become a warning and coupled
+  transport reactions are not needed; tissue and cell type are not written; the writer lays steps out in
+  plain rows (PathWhiz can re-lay them out); visible-state and enzyme-visualization rules are done by the
+  writer rather than as rules.
+- Nucleic-acid locations in the PWML writer use template 81 by guess. They are untested against PathWhiz.
+- `pathway.pwml` has not been imported into PathWhiz yet. Do that once with a passing run before
+  relying on it.
+
+## What is not built
+
+- Step 25 (optional): side-by-side comparison of slim's PWML against the old writer's on the same run.
+- No PathWhiz import test, no live-service tests. The unit tests cover structure and rules only.

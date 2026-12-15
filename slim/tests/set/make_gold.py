@@ -1,0 +1,71 @@
+"""Make a gold file from a PathBank SBML export.
+
+    python tests/set/make_gold.py "PW012867.sbml" --pw PW012867 --out tests/gold/PW012867.json
+
+Download the SBML from the pathway's PathBank page yourself. This reads only the file: species names
+(and ChEBI ids from their annotations), reactions with their reactants, products and modifiers.
+Transports (same species name on both sides) are skipped, because the score counts reactions.
+Edit the gold file by hand afterwards if PathBank has steps the paper does not cover.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from score import CURRENCY
+
+
+def _local(tag: str) -> str:
+    return tag.rsplit("}", 1)[-1]
+
+
+def read_sbml(path: Path) -> dict:
+    root = ET.parse(path).getroot()
+    model = next(el for el in root.iter() if _local(el.tag) == "model")
+    species = {}
+    for sp in model.iter():
+        if _local(sp.tag) != "species" or not sp.get("id"):
+            continue
+        text = ET.tostring(sp, encoding="unicode")
+        chebi = re.findall(r"CHEBI[:%3A]+(\d+)", text)
+        name = sp.get("name") or sp.get("id")
+        keep = name.lower().strip() not in CURRENCY  # a currency ChEBI id would match every step
+        species[sp.get("id")] = (name, [f"CHEBI:{c}" for c in chebi[:1]] if keep else [])
+    steps = []
+    for rx in model.iter():
+        if _local(rx.tag) != "reaction":
+            continue
+        parts = {"listOfReactants": [], "listOfProducts": [], "listOfModifiers": []}
+        for lst in rx:
+            if _local(lst.tag) in parts:
+                parts[_local(lst.tag)] = [ref.get("species") for ref in lst]
+        ins = [species.get(s, (s, []))[0] for s in parts["listOfReactants"]]
+        outs = [species.get(s, (s, []))[0] for s in parts["listOfProducts"]]
+        if not ins or not outs or {n.lower() for n in ins} == {n.lower() for n in outs}:
+            continue
+        steps.append({"inputs": ins, "outputs": outs,
+                      "enzymes": [species.get(s, (s, []))[0] for s in parts["listOfModifiers"]],
+                      "input_chebi": [c for s in parts["listOfReactants"] for c in species.get(s, ("", []))[1]],
+                      "output_chebi": [c for s in parts["listOfProducts"] for c in species.get(s, ("", []))[1]]})
+    return {"name": model.get("name") or "", "steps": steps}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("sbml")
+    ap.add_argument("--pw", required=True)
+    ap.add_argument("--organism", default="")
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    gold = read_sbml(Path(a.sbml))
+    gold = {"pw": a.pw, "name": gold["name"], "organism": a.organism, "steps": gold["steps"]}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(gold, indent=2), encoding="utf-8")
+    print(f"{a.out}: {len(gold['steps'])} reactions")
+
+
+if __name__ == "__main__":
+    main()

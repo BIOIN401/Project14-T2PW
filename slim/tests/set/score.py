@@ -1,0 +1,88 @@
+"""Score one run's pathway.json against a gold file.
+
+    python tests/set/score.py runs/<run>/pathway.json tests/gold/PW012867.json
+
+Gold format: {"pw": "PW012867", "name": "...", "organism": "...",
+              "steps": [{"inputs": [names], "outputs": [names], "enzymes": [names]}]}
+A gold step is found when one run reaction has a gold input among its inputs and a gold output among its
+outputs (names compared after normalising, ChEBI ids too when the gold has them). Currency molecules are
+ignored on both sides. A run passes when it finds half or more of the gold steps.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", "nad", "nad+", "nadh", "nadp",
+            "nadp+", "nadph", "co2", "carbon dioxide", "o2", "oxygen", "dioxygen", "pi", "phosphate", "ppi",
+            "diphosphate", "pyrophosphate", "coa", "coenzyme a", "nh3", "ammonia", "ammonium", "hydrogen ion", "electron"}
+
+
+def norm(name: str) -> str:
+    s = (name or "").lower().strip()
+    s = re.sub(r"^(l|d|\(s\)|\(r\))-", "", s)
+    s = re.sub(r"[\s\-_,'()\[\]]+", "", s)
+    return s
+
+
+def _main(names) -> set[str]:
+    out = set()
+    for n in names:
+        raw = (n or "").lower().strip()
+        if raw and raw not in CURRENCY:
+            out.add(norm(n))
+    return out
+
+
+def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
+    names = {}
+    for c in pw.get("compounds", []):
+        keys = {norm(c.get("name", ""))}
+        if c.get("chebi"):
+            keys.add(str(c["chebi"]).upper())
+        names[c["id"]] = (c.get("name", ""), keys)
+    steps = []
+    for r in pw.get("reactions", []):
+        if r.get("status") == "possible":
+            continue
+        side = {}
+        for k in ("inputs", "outputs"):
+            ids = set()
+            for p in r.get(k, []):
+                nm, keys = names.get(p["ref"], ("", set()))
+                if nm.lower().strip() not in CURRENCY:
+                    ids |= keys
+            side[k] = ids
+        steps.append((side["inputs"], side["outputs"]))
+    return steps
+
+
+def score(pw: dict, gold: dict) -> dict:
+    found, missed = [], []
+    steps = run_steps(pw)
+    for g in gold.get("steps", []):
+        gin, gout = _main(g.get("inputs", [])), _main(g.get("outputs", []))
+        gin |= {str(x).upper() for x in g.get("input_chebi", [])}
+        gout |= {str(x).upper() for x in g.get("output_chebi", [])}
+        hit = any(gin & rin and gout & rout for rin, rout in steps)
+        (found if hit else missed).append(" + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", [])))
+    n = len(gold.get("steps", []))
+    return {"pw": gold.get("pw"), "found": len(found), "of": n, "run_steps": len(steps),
+            "passed": n > 0 and len(found) * 2 >= n, "missed": missed}
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print(__doc__)
+        return 2
+    pw = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+    gold = json.loads(Path(argv[1]).read_text(encoding="utf-8"))
+    res = score(pw, gold)
+    print(json.dumps(res, indent=2))
+    return 0 if res["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
