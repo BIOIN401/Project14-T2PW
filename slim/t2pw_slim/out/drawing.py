@@ -87,7 +87,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         name = " + ".join(_n(pw, p.ref) for p in r.inputs) + " -> " + " + ".join(_n(pw, p.ref) for p in r.outputs)
         rec = {"key": f"rxn_{r.id}", "type": "reaction", "name": name[:200],
                "direction": "<>" if r.reversible else ">", "direction_stated": bool(r.reversible and quote),
-               "biological_state_key": skey(r.place), "place_basis": "stated" if r.place else "not_stated",
+               "biological_state_key": skey(r.place), "place_basis": _pbasis(r),
                "left": left, "right": right, "enzymes": [ref(e) for e in r.enzymes], "regulators": [],
                "spontaneous": False}
         if r.status == "possible":
@@ -146,6 +146,13 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
 def _n(pw: Pathway, eid: str) -> str:
     el = pw.by_id().get(eid)
     return getattr(el, "name", eid)
+
+
+def _pbasis(r: Any) -> str:
+    """The renderer's words for a place: "pathway" draws the step in that group with a "place" badge."""
+    if not r.place:
+        return "not_stated"
+    return "pathway" if r.place_inferred else "stated"
 
 
 def _added(pw: Pathway, rid: str, cid: str) -> dict | None:

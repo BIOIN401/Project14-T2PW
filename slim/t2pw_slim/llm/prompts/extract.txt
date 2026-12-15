@@ -1,4 +1,4 @@
-# prompt version: extract-2
+# prompt version: extract-3
 You read part of a scientific paper about the {pathway} pathway in {organism}.
 Your job is to list every biochemical step the text states.
 
@@ -41,7 +41,7 @@ The JSON object has exactly these keys:
     }
   ],
   "regulations": [
-    {"regulator": "tyrosine", "target_enzyme": "DAHP synthase", "target_step": null,
+    {"regulator": "tyrosine", "regulator_kind": "compound", "target_enzyme": "DAHP synthase", "target_step": null,
      "effect": "inhibits", "quote": "..."}
   ],
   "synonyms": [["2-oxoglutarate", "alpha-ketoglutarate"]],
@@ -56,3 +56,6 @@ Field rules:
 - "place" is the compartment, organelle, cell type or tissue the text gives for the step, else null.
 - "reversible" is true or false only when the text says so, else null.
 - "effect" is "activates", "inhibits" or "other". "target_step" may hold the quote of the step.
+- "regulator_kind" is "protein" when the regulator is a protein, enzyme, subunit or protein complex
+  (for example "BADC", "PII protein", "thioredoxin"), "compound" when it is a small molecule or ion, and
+  "other" when it is neither (for example light, temperature or a hormone signal named only as a condition).

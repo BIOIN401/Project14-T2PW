@@ -72,6 +72,7 @@ class Merger:
             self.comp_by_key[self.keys.find(name_key(c.name))] = c
         for p in pw.proteins:
             self.prot_by_key[self.keys.find(name_key(p.name))] = p
+        self.step_keys: set[str] = set()  # compound keys that steps use; merge() fills it before the regulations
 
     # ---- elements ----
     def compound(self, name: str, ev: Evidence) -> Compound:
@@ -213,10 +214,22 @@ class Merger:
         return None
 
     def add_regulation(self, regulator: str, target_enzyme: Optional[str], effect: str, quote: str,
-                       paper: str) -> None:
+                       paper: str, kind: str = "") -> None:
         ev = Evidence(kind="paper", paper=paper or None, quote=short_quote(quote) if quote else None)
         rk = self.keys.find(name_key(regulator))
-        reg = self.prot_by_key.get(rk) or self.compound(regulator, ev)
+        reg: Compound | Protein
+        if rk in self.prot_by_key:
+            reg = self.prot_by_key[rk]
+        elif kind == "protein" and rk not in self.step_keys:  # a step already uses the name as a compound: keep it
+            reg = self.protein(regulator, None, None, ev)
+        else:
+            reg = self.compound(regulator, ev)
+            if kind == "protein":
+                self.pw.note(reg.id, "warn", f'the paper reads "{regulator}" as a protein regulator, but a step uses '
+                                             "the same name as a compound; kept as the compound")
+            elif kind == "other":
+                self.pw.note(reg.id, "warn", f'"{regulator}" is a condition, not a molecule or a protein; '
+                                             "kept as a compound so the regulation is not lost")
         if isinstance(reg, Protein):
             _add_ev(reg.evidence, ev)
         target_id: Optional[str] = None
@@ -238,6 +251,15 @@ class Merger:
                                               effect=effect, evidence=[ev]))  # type: ignore[arg-type]
 
 
+def _reg_kind(ks: set[str]) -> str:
+    """One kind for all mentions of a regulator: a protein unless some mention calls it a compound."""
+    if "protein" in ks and "compound" not in ks:
+        return "protein"
+    if "other" in ks and "protein" not in ks and "compound" not in ks:
+        return "other"
+    return "compound" if "compound" in ks else ""
+
+
 def merge(pw: Pathway, ex: Extraction) -> Pathway:
     from .name_join import pairs  # imported here: name_join uses name_key from this module
     joins = pairs([p.name for st in ex.steps for p in st.inputs + st.outputs] + [c for st in ex.steps for c in st.cargo])
@@ -247,8 +269,13 @@ def merge(pw: Pathway, ex: Extraction) -> Pathway:
         pw.note("pathway", "info", f'"{a}" and "{b}" were joined as one compound ({rule}).')
     for st in ex.steps:
         m.add_step(st)
+    m.step_keys = set(m.comp_by_key)
+    kinds: dict[str, set[str]] = {}  # every mention decides together, so the order of the regulations does not
     for rg in ex.regulations:
-        m.add_regulation(rg.regulator, rg.target_enzyme, rg.effect, rg.quote, rg.paper)
+        kinds.setdefault(m.keys.find(name_key(rg.regulator)), set()).add(rg.kind)
+    for rg in ex.regulations:
+        m.add_regulation(rg.regulator, rg.target_enzyme, rg.effect, rg.quote, rg.paper,
+                         _reg_kind(kinds[m.keys.find(name_key(rg.regulator))]))
     if ex.organism_in_text and ex.organism_in_text.casefold() != pw.organism.casefold():
         pw.note("pathway", "info", f'The paper names the organism as "{ex.organism_in_text}"; '
                                    f'the run uses "{pw.organism}".')

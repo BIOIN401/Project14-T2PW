@@ -87,6 +87,7 @@ class Reg:
     effect: str
     quote: str
     paper: str = ""
+    kind: str = ""  # "protein", "compound" or "other", as the model reads the regulator; "" when not given
 
 
 @dataclass
@@ -118,6 +119,15 @@ def _enzymes(raw: Any) -> list[Enzyme]:
     return out
 
 
+def _cargo_name(c: Any) -> Optional[str]:
+    """Cargo is a list of names; models sometimes write {"name": ...} objects instead, like inputs."""
+    if isinstance(c, dict):
+        return _s(c.get("name"))
+    if isinstance(c, (str, int)) and not isinstance(c, bool):
+        return str(c).strip() or None
+    return None
+
+
 def step_from(raw: Any) -> tuple[Optional[Step], str]:
     """(step, reason). reason is '' when the step is valid."""
     if not isinstance(raw, dict):
@@ -126,8 +136,7 @@ def step_from(raw: Any) -> tuple[Optional[Step], str]:
     if kind not in {"reaction", "transport"}:
         kind = "transport" if raw.get("cargo") else "reaction"
     quote = _s(raw.get("quote")) or ""
-    cargo = [str(c).strip() for c in (raw.get("cargo") or []) if isinstance(c, (str, int)) and str(c).strip()] \
-        if isinstance(raw.get("cargo"), list) else []
+    cargo = [n for n in (_cargo_name(c) for c in raw.get("cargo") or []) if n] if isinstance(raw.get("cargo"), list) else []
     ins, outs = _parts(raw.get("inputs")), _parts(raw.get("outputs"))
     cert = str(raw.get("certainty") or "stated").strip().lower()
     st = Step(kind=kind, inputs=ins, outputs=outs, enzymes=_enzymes(raw.get("enzymes")), place=_s(raw.get("place")),
@@ -148,6 +157,11 @@ def step_from(raw: Any) -> tuple[Optional[Step], str]:
     return st, ""
 
 
+def _kind(v: Any) -> str:
+    k = str(v or "").strip().lower()
+    return k if k in {"protein", "compound", "other"} else ""
+
+
 def parse_extraction(data: Any) -> Extraction:
     ex = Extraction()
     if not isinstance(data, dict):
@@ -166,7 +180,7 @@ def parse_extraction(data: Any) -> Extraction:
         ex.regulations.append(Reg(regulator=_s(raw.get("regulator")),  # type: ignore[arg-type]
                                   target_enzyme=_s(raw.get("target_enzyme")), target_step=_s(raw.get("target_step")),
                                   effect=eff if eff in {"activates", "inhibits"} else "other",
-                                  quote=_s(raw.get("quote")) or ""))
+                                  quote=_s(raw.get("quote")) or "", kind=_kind(raw.get("regulator_kind"))))
     for pair in data.get("synonyms") or []:
         if isinstance(pair, list) and len(pair) >= 2 and _s(pair[0]) and _s(pair[1]):
             ex.synonyms.append((_s(pair[0]), _s(pair[1])))  # type: ignore[arg-type]

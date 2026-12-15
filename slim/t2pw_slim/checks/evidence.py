@@ -61,7 +61,7 @@ def paper_supports(pw: Pathway) -> None:
                          "the kept sentence does not name the main " + ", ".join(missing))
         else:
             pw.add_check("paper_supports_reaction", r.id, "pass", "paper", "the kept sentence names input, output and enzyme")
-        if r.place:
+        if r.place and not r.place_inferred:  # an inferred place has no sentence; gaps flags it
             pl = pw.place(r.place)
             names = [pl.name, r.place.replace("_", " ")] if pl else [r.place]
             verdict = "pass" if any(_found(names, q) for q in quotes) else "flag"

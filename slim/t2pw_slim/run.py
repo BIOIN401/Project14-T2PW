@@ -241,8 +241,10 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
         def summaries() -> None:
+            from .build.place_infer import infer
             from .build.summary import mark
             mark(pw)
+            infer(pw)  # after mark: a summary step neither gets nor gives a place
         timer.run("summary", lambda: _soft(pw, "summary steps", summaries))
 
         def rhea() -> None:

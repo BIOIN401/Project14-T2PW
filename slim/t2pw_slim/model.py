@@ -130,6 +130,7 @@ class Reaction:
     evidence: list[Evidence] = field(default_factory=list)
     scope: str = "core"  # "neighbour": stated, but part of another pathway the paper also describes
     summary_of: list[str] = field(default_factory=list)  # set: sums up these steps, which are shown instead
+    place_inferred: bool = False  # place taken from the stated steps on either side (build/place_infer.py)
 
 
 @dataclass
