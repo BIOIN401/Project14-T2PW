@@ -2,7 +2,9 @@
 
 Rules (plan, stage 5):
 1. Name key: casefold, Greek letters to words, drop spaces, hyphens, commas, a leading "the", a trailing "(s)".
-2. LLM synonym pairs join two keys. The first spelling seen is the display name.
+2. LLM synonym pairs join two keys, and so do the name pairs from build/name_join.py (a trailing
+   abbreviation, amino acid codes, one stereo prefix, one locant, a one-letter typo). The first spelling seen
+   is the display name.
 3. A name used as both a compound and a protein stays two elements, with an info note.
    (Replaces pwml/prefreeze_resolution.py:804-880, which stopped the catecholamine run.)
 4. Two reactions with the same main inputs, main outputs and place are one step; enzymes, side molecules
@@ -231,7 +233,12 @@ class Merger:
 
 
 def merge(pw: Pathway, ex: Extraction) -> Pathway:
-    m = Merger(pw, ex.synonyms)
+    from .name_join import pairs  # imported here: name_join uses name_key from this module
+    joins = pairs([p.name for st in ex.steps for p in st.inputs + st.outputs] + [c for st in ex.steps for c in st.cargo])
+    m = Merger(pw, list(ex.synonyms) + [(a, b) for a, b, _ in joins])
+    pw.run["name_joins"] = [[a, b, rule] for a, b, rule in joins]
+    for a, b, rule in joins:
+        pw.note("pathway", "info", f'"{a}" and "{b}" were joined as one compound ({rule}).')
     for st in ex.steps:
         m.add_step(st)
     for rg in ex.regulations:

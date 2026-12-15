@@ -43,6 +43,17 @@ def chebi_num(v: Any) -> Optional[str]:
     return m.group(0) if m else None
 
 
+def family_near(families: dict[str, Any], n: str) -> set[str]:
+    """ChEBI numbers within two family links of n, read both ways: ATP and ATP(4-) are both linked to ATP(3-)."""
+    adj: dict[str, set[str]] = {}
+    for a, bs in families.items():
+        for b in bs:
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+    one = adj.get(n, set())
+    return (one | {y for x in one for y in adj.get(x, set())}) - {n}
+
+
 def same_molecule(a: Compound, b: Compound, families: Optional[dict[str, set[str]]] = None) -> Optional[str]:
     """Why a and b are one molecule, or None. families: ChEBI number -> numbers of its conjugate acids,
     bases and tautomers (read from the ChEBI records already fetched)."""
@@ -52,7 +63,7 @@ def same_molecule(a: Compound, b: Compound, families: Optional[dict[str, set[str
     ia, ib = chebi_num(a.chebi), chebi_num(b.chebi)
     if ia and ia == ib:
         return "chebi_id"
-    if families and ia and ib and (ib in families.get(ia, set()) or ia in families.get(ib, set())):
+    if families and ia and ib and ib in family_near(families, ia):
         return "chebi_family"
     na = {name_key(n) for n in [a.name] + a.synonyms if len(n) >= 3}
     nb = {name_key(n) for n in [b.name] + b.synonyms if len(n) >= 3}
@@ -141,9 +152,11 @@ def _choose(f: Any, hits: list[dict[str, Any]], families: dict[str, set[str]]) -
         return None
     infos = {h["id"]: i for h in hits if (i := S.chebi_compound(f, h["id"]))}
     chosen = chebi_pick.pick(hits, infos, chebi_pick.pathbank_ids())
-    if chosen:  # every form in the group counts as the chosen id for Rhea (it uses the pH 7.3 species)
-        group = set(infos) | {r["id"] for i in infos.values() for r in i.get("relations") or []
-                              if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
+    if chosen:  # every charge form of the chosen stereo form counts as the chosen id for Rhea (pH 7.3 species)
+        st = chebi_pick._stereo(infos[chosen[0]])
+        same = {n: i for n, i in infos.items() if chebi_pick._stereo(i) in ("", st)}
+        group = set(same) | {r["id"] for i in same.values() for r in i.get("relations") or []
+                             if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
         families.setdefault(chosen[0], set()).update(group - {chosen[0]})
     return chosen
 
@@ -209,7 +222,7 @@ def _nucleic(pw: Pathway, c: Compound, f: Any) -> None:
 
 
 def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
-    """Two compounds that got one ChEBI id from exact name matches become one. The second's name goes to synonyms
+    """Two compounds that got one ChEBI id, or ids within two conjugate/tautomer links, become one. The second's name goes to synonyms
     and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead)."""
     by: dict[str, Compound] = {}
     gone: dict[str, str] = {}
@@ -217,10 +230,13 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
         n = chebi_num(c.chebi)
         if not n or c.is_class:
             continue
-        keep = by.get(n)
-        if keep is None or keep.is_class or not same_molecule(keep, c, families):
+        keep = by.get(n) or next((by[m] for m in sorted(family_near(families, n)) if m in by), None)
+        if (keep is None or keep.is_class or not same_molecule(keep, c, families)
+                or (keep.inchikey and c.inchikey and keep.inchikey[:25] != c.inchikey[:25])):  # D- vs L-, allo
             by.setdefault(n, c)
             continue
+        if chebi_num(keep.chebi) != n:  # a charge form of the same molecule: its id stays as a suggestion
+            keep.suggestions = list(dict.fromkeys(keep.suggestions + [str(c.chebi)]))
         for s in [c.name] + c.synonyms:
             if s != keep.name and s not in keep.synonyms:
                 keep.synonyms.append(s)
@@ -228,7 +244,8 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
         keep.side = keep.side or c.side
         gone[c.id] = keep.id
         pw.compounds.remove(c)
-        pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have the same ChEBI id and were joined.')
+        same = "the same ChEBI id" if chebi_num(keep.chebi) == n else f"ChEBI ids of one molecule ({keep.chebi}, {c.chebi})"
+        pw.note(keep.id, "info", f'"{c.name}" and "{keep.name}" have {same} and were joined.')
     if gone:
         _rewrite_refs(pw, gone)
     return len(gone)
@@ -257,6 +274,22 @@ def _rewrite_refs(pw: Pathway, gone: dict[str, str]) -> None:
     added = pw.run.get("rhea_added") or {}
     for rid, ids in added.items():
         added[rid] = [gone.get(x, x) for x in ids]
+
+
+def check_joins(pw: Pathway, f: Any, families: dict[str, set[str]]) -> None:
+    """A compound made from two names (build/name_join.py) whose names give two different molecules in ChEBI gets a
+    warn note. The join stays; the note names both ids so a reviewer can split it."""
+    for a, b, rule in pw.run.get("name_joins") or []:
+        c = next((x for x in pw.compounds if {a, b} <= {x.name, *x.synonyms}), None)
+        n = chebi_num(c.chebi) if c else None
+        if not c or not n:
+            continue
+        for name in (a, b):
+            hits = S.chebi_by_name(f, name) if not guarded(name) else []
+            if len(hits) == 1 and hits[0]["id"] != n and hits[0]["id"] not in family_near(families, n):
+                pw.note(c.id, "warn", f'"{a}" and "{b}" were joined ({rule}), but ChEBI gives "{name}" as '
+                                      f"CHEBI:{hits[0]['id']} and the compound has {c.chebi}; check that they are one molecule.")
+                break
 
 
 def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) -> dict[str, str]:
@@ -288,6 +321,11 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
             except FetchError as e:
                 status["hmdb"] = f"not reached: {e}"
                 pw.add_check("hmdb_lookup", c.id, "unknown", "hmdb", "HMDB could not be reached")
+    if not status.get("chebi", "").startswith("not reached"):
+        try:
+            check_joins(pw, f, families)
+        except FetchError:
+            pass
     joined = remerge_same_ids(pw, families)
     pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
     if joined:
