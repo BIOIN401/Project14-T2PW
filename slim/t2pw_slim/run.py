@@ -157,8 +157,9 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
 
 def stage_rag(pw: Pathway, papers: list[tuple[str, str, str]], settings: Settings) -> list[tuple[str, str, str]]:
     from .rag.retrieve import RagError, narrow
+    given = {p.id for p in pw.papers if p.found_by == "user"}
     try:
-        return narrow(papers, settings, pw.name)
+        return narrow(papers, settings, pw.name, whole=given)
     except RagError as e:
         raise Stop(str(e)) from e
 

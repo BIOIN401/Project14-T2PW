@@ -35,3 +35,47 @@ def test_down_server_stops(tmp_path):
         raise urllib.error.URLError("refused")
     with pytest.raises(RagError, match="did not answer"):
         narrow([("PMID:1", "t", "word " * 400)], s, "x", post=post)
+
+
+def test_user_given_paper_is_never_narrowed(tmp_path):
+    # Fix 1: ascorbate (13,258 words) lost its L-galactose route to narrow(). A paper the user gave passes whole.
+    s = settings(tmp_path, SLIM_RAG="on")  # default limit 12,000 words
+    long_text = "\n".join(f"section {i} " + "galactose " * 600 for i in range(22))  # about 13,200 words
+    assert len(long_text.split()) > 13000
+
+    def post(url, body):
+        raise AssertionError("a user-given paper must not be embedded")
+    out = narrow([("PMID:38300237", "t", long_text)], s, "ascorbate", post=post, whole={"PMID:38300237"})
+    assert out == [("PMID:38300237", "t", long_text)]
+
+
+def _pw(found_by):
+    from t2pw_slim.model import Paper, Pathway
+    pw = Pathway(name="x", organism="y")
+    pw.papers.append(Paper(id="PMID:1", title="t", found_by=found_by))
+    return pw
+
+
+def test_stage_rag_keeps_user_papers_whole(tmp_path, monkeypatch):
+    import t2pw_slim.rag.retrieve as retrieve
+    from t2pw_slim.run import stage_rag
+
+    def no_embed(*a, **k):
+        raise AssertionError("a user-given paper must not be embedded")
+    monkeypatch.setattr(retrieve, "embed", no_embed)
+    s = settings(tmp_path, SLIM_CHUNK_WORDS=50, SLIM_RAG="on")
+    text = "word " * 400
+    assert stage_rag(_pw("user"), [("PMID:1", "t", text)], s) == [("PMID:1", "t", text)]
+
+
+def test_stage_rag_still_narrows_search_papers(tmp_path, monkeypatch):
+    import t2pw_slim.rag.retrieve as retrieve
+    from t2pw_slim.run import stage_rag
+
+    def fake_embed(texts, settings, post=None):
+        return [[1.0, 0.0] if ("enzyme" in t or "enzymatic" in t) else [0.0, 1.0] for t in texts]
+    monkeypatch.setattr(retrieve, "embed", fake_embed)
+    s = settings(tmp_path, SLIM_CHUNK_WORDS=500, SLIM_RAG="on")
+    text = "\n".join(("enzyme step " if i == 3 else "filler text ") * 400 + f" p{i}" for i in range(8))
+    out = stage_rag(_pw("search"), [("PMID:1", "t", text)], s)
+    assert "enzyme step" in out[0][2] and len(out[0][2]) < len(text)
