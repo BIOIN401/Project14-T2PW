@@ -12,7 +12,7 @@ Run on the evening of 2026-12-14, one at a time, each from one PubMed id.
 - **10 of 10 finished**, against 8 of 10 before. Threonine and benzaldehyde now give a pathway.
 - **About 23 minutes in total**, against about 4 hours 10 minutes.
 - **Better:** arginine, benzaldehyde and threonine. **Worse:** ascorbate (clearly), octadecanoic acid and proline (slightly). **About the same:** hexadecanoic acid, sucrose, ethanol and serine.
-- **Ascorbate is the main loss:** 1 of 8 route steps, down from 8 of 8. RAG is the likely cause (see below).
+- **Ascorbate is the main loss:** 1 of 8 route steps, down from 8 of 8. RAG was the cause: a rerun with RAG off got 8 of 8 (see below).
 - The new code keeps everything the paper mentions, so most drawings now hold many steps from neighbouring pathways.
 
 "Finished" does not mean good. Sucrose and octadecanoic acid are still weak.
@@ -40,7 +40,9 @@ All ten have a drawing and an SBML. Each drawing has the same number of reaction
 
 The new RAG only acts on papers longer than 12,000 words. Ascorbate, at 13,258 words, was the only one, so **RAG changed nothing in the other 9 runs**.
 
-There it kept 5,661 words and dropped the rest. The passages naming mannose 6-phosphate, mannose 1-phosphate and L-galactose 1-phosphate were among those dropped, so the AI never saw them. I did not rerun it with RAG off, so this is the likely cause and not a proven one.
+There it kept 5,661 words and dropped the rest. The passages naming mannose 6-phosphate, mannose 1-phosphate and L-galactose 1-phosphate were among those dropped, so the AI never saw them.
+
+**Rerun with `SLIM_RAG=off`: 8 of 8 route steps**, each with the right enzyme, in under 3 minutes. It is one run, but it got back exactly the steps whose passages had been cut. Two problems remain: L-galactose 1-phosphate appears under two names, so steps 5 and 6 do not join, and five of the eight steps have no location. The files are in `02-ascorbate-biosynthesis-rag-off`. RAG stays on by the product owner's decision.
 
 ## Bugs and gaps seen
 
@@ -56,7 +58,7 @@ There it kept 5,661 words and dropped the rest. The passages naming mannose 6-ph
 
 ## What I would do next
 
-1. Rerun ascorbate with `SLIM_RAG=off`. It takes about 2 minutes and would confirm the cause.
+1. Make RAG keep the passages that state the route, or only use it on papers too long to split.
 2. Fix bugs 2 and 3 before showing Rhea by-products to anyone.
 
 I scored these from the data, in one pass, and did not look at the drawings as images. **Open each one before showing it.** Identical runs can differ, so a one-step difference between old and new may be chance.

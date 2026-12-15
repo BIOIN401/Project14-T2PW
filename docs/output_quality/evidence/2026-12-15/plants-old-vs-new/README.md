@@ -5,7 +5,7 @@ Each pathway was built from one paper, once with the old build (2026-12-14, code
 - **Finished:** 10 of 10 with the new code, 8 of 10 with the old build.
 - **Time:** about 23 minutes in total, against about 4 hours 10 minutes.
 - **Better:** arginine, benzaldehyde and threonine.
-- **Worse:** ascorbate clearly, octadecanoic acid and proline slightly.
+- **Worse:** ascorbate clearly, octadecanoic acid and proline slightly. Ascorbate was run again with RAG off and got all 8 steps back.
 - **Still weak in both:** sucrose and octadecanoic acid.
 
 Scores count the steps of the pathway itself that have the right molecules and enzyme. They come from one read of the data, and identical runs can differ, so a one-step difference may be chance.
@@ -13,7 +13,7 @@ Scores count the steps of the pathway itself that have the right molecules and e
 | # | Pathway | Paper | Old | New | What changed |
 |---|---|---|---|---|---|
 | 1 | Hexadecanoic acid | [36762506](https://pubmed.ncbi.nlm.nih.gov/36762506/) | 7 of 7 | 7 of 7 | Same route, now with a separate enzyme for each step. The end product is named only "free fatty acids". |
-| 2 | Ascorbate | [38300237](https://pubmed.ncbi.nlm.nih.gov/38300237/) | 8 of 8 | **1 of 8, worse** | Only the last step is left. The new code's RAG cut the paper from 13,258 to 5,661 words before the AI read it, which is the likely cause. |
+| 2 | Ascorbate | [38300237](https://pubmed.ncbi.nlm.nih.gov/38300237/) | 8 of 8 | **1 of 8, worse** | Only the last step is left. The new code's RAG cut the paper from 13,258 to 5,661 words before the AI read it. **With RAG off: 8 of 8.** |
 | 3 | Sucrose | [38163636](https://pubmed.ncbi.nlm.nih.gov/38163636/) | 1 of 2, weak | 1 of 2, weak | Same two steps. The last one names the wrong enzyme, as the paper itself does. |
 | 4 | Octadecanoic acid | [32425958](https://pubmed.ncbi.nlm.nih.gov/32425958/) | 3 of 6, weak | weak, slightly worse | Octadecanoic acid itself is missing from both. The new run puts the whole synthesis in one step. |
 | 5 | Arginine | [26284079](https://pubmed.ncbi.nlm.nih.gov/26284079/) | 9 of 10 | **10 of 10, better** | The complete route, with no repeated steps. |
@@ -48,6 +48,12 @@ Select a picture to see it full size.
 **New code: 1 of 8, worse** ([files](../slim-plants/02-ascorbate-biosynthesis))
 
 [![Ascorbate, new code](images/02-ascorbate-biosynthesis-new.png)](images/02-ascorbate-biosynthesis-new.png)
+
+**New code with RAG off: 8 of 8** ([files](../slim-plants/02-ascorbate-biosynthesis-rag-off))
+
+All 8 steps are there with the right enzymes, but the drawing is hard to follow. One molecule, L-galactose 1-phosphate, appears under two names, so steps 5 and 6 do not join, and the run gave no location for five of the steps.
+
+[![Ascorbate, new code with RAG off](images/02-ascorbate-biosynthesis-new-rag-off.png)](images/02-ascorbate-biosynthesis-new-rag-off.png)
 
 ### 3. Sucrose
 
