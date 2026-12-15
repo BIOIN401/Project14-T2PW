@@ -1,0 +1,164 @@
+"""Drawing: Pathway -> the vendored renderer's input -> pathway.svg and pathway.html.
+
+The renderer (vendor/diagram, copied unchanged from src/t2pw/vision/diagram at 7d6d9dce) reads the drawing model
+that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
+from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
+Everything is drawn: possible steps dashed, proteins without UniProt with the no-id mark, flagged checks in hover.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from ..model import Pathway
+
+AUTO = "__auto_state__"
+
+
+def _flags(pw: Pathway) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = defaultdict(list)
+    for ck in pw.checks:
+        if ck.verdict == "flag":
+            out[ck.about].append(f"{ck.name}: {ck.detail}" if ck.detail else ck.name)
+    return out
+
+
+def to_drawing_model(pw: Pathway) -> dict[str, Any]:
+    flags = _flags(pw)
+    complexes = {p.id for p in pw.proteins if p.members}
+    ents: dict[str, list[dict]] = {"compounds": [], "proteins": [], "protein_complexes": [], "nucleic_acids": []}
+    etype: dict[str, str] = {}
+    for c in pw.compounds:
+        t = "nucleic_acid" if c.nucleic else "compound"
+        etype[c.id] = t
+        rec = {"key": c.id, "name": c.name, "chebi_id": c.chebi, "no_database_id": not any(
+            (c.chebi, c.pubchem, c.hmdb, c.kegg, c.pathbank)), "info": {}}
+        if c.synonyms:
+            rec["db_name"] = c.synonyms[0] if c.chebi else None
+        if flags.get(c.id):
+            rec["fold_note"] = "flagged: " + "; ".join(flags[c.id])[:300]
+        ents["nucleic_acids" if c.nucleic else "compounds"].append(rec)
+    for p in pw.proteins:
+        t = "protein_complex" if p.id in complexes else "protein"
+        etype[p.id] = t
+        rec = {"key": p.id, "name": p.name, "uniprot_id": p.uniprot, "no_database_id": not (p.uniprot or p.pathbank),
+               "info": {"gene": p.gene, "ec": list(p.ec)}}
+        if t == "protein_complex":
+            rec["members"] = list(p.members)
+            if len(p.members) == 1:
+                rec["single_protein"] = True
+        if flags.get(p.id):
+            rec["fold_note"] = "flagged: " + "; ".join(flags[p.id])[:300]
+        ents["protein_complexes" if t == "protein_complex" else "proteins"].append(rec)
+
+    locs, ctypes, states = [], [], []
+    state_of: dict[str, str] = {}
+    for pl in pw.places:
+        if pl.kind == "compartment":
+            locs.append({"key": f"scl_{pl.key}", "name": pl.name})
+            states.append({"key": f"bs_{pl.key}", "name": pl.name, "subcellular_location_key": f"scl_{pl.key}",
+                           "cell_type_key": None, "place": pl.name,
+                           "place_basis": "inferred" if pl.inferred else "stated"})
+        else:
+            ctypes.append({"key": f"ct_{pl.key}", "name": pl.name})
+            states.append({"key": f"bs_{pl.key}", "name": pl.name, "subcellular_location_key": None,
+                           "cell_type_key": f"ct_{pl.key}", "place": pl.name,
+                           "place_basis": "inferred" if pl.inferred else "stated"})
+        state_of[pl.key] = f"bs_{pl.key}"
+    need_auto = [False]
+
+    def skey(place: Any) -> str:
+        if place in state_of:
+            return state_of[place]
+        need_auto[0] = True
+        return "bs_auto"
+
+    def ref(eid: str) -> dict:
+        return {"entity_type": etype.get(eid, "compound"), "entity_key": eid}
+
+    reactions = []
+    for r in pw.reactions:
+        filled = {e.accession for e in r.evidence if e.kind == "db"}
+        quote = next((e.quote for e in r.evidence if e.quote), "")
+        left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
+        right = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.outputs]
+        name = " + ".join(_n(pw, p.ref) for p in r.inputs) + " -> " + " + ".join(_n(pw, p.ref) for p in r.outputs)
+        rec = {"key": f"rxn_{r.id}", "type": "reaction", "name": name[:200],
+               "direction": "<>" if r.reversible else ">", "direction_stated": bool(r.reversible and quote),
+               "biological_state_key": skey(r.place), "place_basis": "stated" if r.place else "not_stated",
+               "left": left, "right": right, "enzymes": [ref(e) for e in r.enzymes], "regulators": [],
+               "spontaneous": False}
+        if r.status == "possible":
+            rec["possible"] = True
+        if r.rhea:
+            rec["completion"] = {"source": "rhea", "rhea_id": r.rhea, "ec": ", ".join(r.ec) or None}
+        elif filled:
+            rec["completion"] = {"source": "rhea"}
+        if flags.get(r.id):
+            rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
+        reactions.append(rec)
+    by_rx = {f"rxn_{r.id}": rec for r, rec in zip(pw.reactions, reactions)}
+    interactions = []
+    for g in pw.regulations:
+        role = {"activates": "activator", "inhibits": "inhibitor"}.get(g.effect, "modifier")
+        quote = next((e.quote for e in g.evidence if e.quote), "")
+        if f"rxn_{g.target}" in by_rx:
+            rx = by_rx[f"rxn_{g.target}"]
+            rx["regulators"].append(dict(ref(g.regulator), key=f"{rx['key']}.m{len(rx['regulators']) + 1}",
+                                         role=role, evidence=quote or ""))
+        else:
+            st = skey(None)
+            interactions.append({"key": f"int_{g.id}", "type": "interaction", "name": f"{_n(pw, g.regulator)} {g.effect}",
+                                 "interaction_type": {"activates": "activation", "inhibits": "inhibition"}.get(
+                                     g.effect, "interaction"),
+                                 "biological_state_key": st, "left_biological_state_key": st,
+                                 "right_biological_state_key": st, "left": ref(g.regulator), "right": ref(g.target)})
+    transports = []
+    for t in pw.transports:
+        a, b = skey(t.from_place), skey(t.to_place)
+        rec = {"key": f"tr_{t.id}", "type": "transport", "name": "transport of " + ", ".join(_n(pw, c) for c in t.cargo),
+               "transport_elements": [dict(ref(c), left_biological_state_key=a, right_biological_state_key=b,
+                                           left_place_basis="stated" if t.from_place else "not_stated",
+                                           right_place_basis="stated" if t.to_place else "not_stated")
+                                      for c in t.cargo],
+               "transporters": [dict(ref(x), biological_state_key=a, place_basis="stated") for x in t.transporters]}
+        if t.status == "possible":
+            rec["provenance"] = "possible"
+            rec["basis"] = "possible: the paper does not state this transport plainly"
+        transports.append(rec)
+    if need_auto[0]:
+        states.append({"key": "bs_auto", "name": AUTO, "subcellular_location_key": None, "cell_type_key": None,
+                       "place": "", "place_basis": "not_stated"})
+    return {"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
+            "biological_states": states,
+            "processes": {"reactions": reactions, "transports": transports, "interactions": interactions},
+            "drawing_source": "slim"}
+
+
+def _n(pw: Pathway, eid: str) -> str:
+    el = pw.by_id().get(eid)
+    return getattr(el, "name", eid)
+
+
+def _added(pw: Pathway, rid: str, cid: str) -> bool:
+    """True when Rhea added this participant (a note-free marker kept in run['rhea_added'])."""
+    return cid in (pw.run.get("rhea_added", {}).get(rid) or [])
+
+
+def draw(pw: Pathway, out_dir: Path) -> list[str]:
+    """Write pathway.svg and pathway.html. Returns problems (empty when both were written)."""
+    from ..vendor import diagram
+    problems: list[str] = []
+    dm = to_drawing_model(pw)
+    try:
+        svg = diagram.render_svg(dm)
+        (out_dir / "pathway.svg").write_text(svg, encoding="utf-8")
+    except Exception as e:  # the drawing must never stop the run
+        problems.append(f"drawing failed: {e.__class__.__name__}: {e}")
+    try:
+        html = diagram.render_html(dm, title=pw.name)
+        (out_dir / "pathway.html").write_text(html, encoding="utf-8")
+    except Exception as e:
+        problems.append(f"HTML drawing failed: {e.__class__.__name__}: {e}")
+    return problems
