@@ -19,6 +19,8 @@ def possible_steps(ctx: Ctx) -> None:
     for st in list(ctx.pw.reactions) + list(ctx.pw.transports):
         if st.status == "possible":
             ctx.leave_out(st.id, "a possible step, not stated or filled from a database")
+        elif getattr(st, "summary_of", None):
+            ctx.leave_out(st.id, "a summary of " + ", ".join(st.summary_of) + ", which are exported instead")
 
 
 def out_of_scope(ctx: Ctx) -> None:

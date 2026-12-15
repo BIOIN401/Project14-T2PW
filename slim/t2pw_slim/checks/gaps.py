@@ -27,7 +27,7 @@ def run(pw: Pathway) -> None:
     produced = {x.ref for r in pw.reactions for x in r.outputs}
     consumed = {x.ref for r in pw.reactions for x in r.inputs} | {c for t in pw.transports for c in t.cargo}
     for r in pw.reactions:
-        if not r.enzymes and r.status == "stated":
+        if not r.enzymes and r.status == "stated" and not r.summary_of:
             pw.add_check("gaps", r.id, "flag", "rule", "missing_step: no enzyme named for this step")
     starts = [x.ref for r in pw.reactions for x in r.inputs if x.ref not in produced
               and (c := pw.compound(x.ref)) is not None and not c.side]

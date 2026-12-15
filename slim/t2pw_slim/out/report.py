@@ -64,7 +64,8 @@ def summary(pw: Optional[Pathway], status: str, stage: str, message: str, timing
         out["organism"] = pw.organism
         out["counts"] = {
             "papers": len(pw.papers), "compounds": len(pw.compounds), "proteins": len(pw.proteins),
-            "reactions": len([r for r in pw.reactions if r.status != "possible"]),
+            "reactions": len([r for r in pw.reactions if r.status != "possible" and not r.summary_of]),
+            "summary_steps": len([r for r in pw.reactions if r.summary_of]),
             "transports": len([t for t in pw.transports if t.status != "possible"]),
             "possible_steps": len([s for s in pw.reactions + pw.transports if s.status == "possible"]),
             "neighbour_steps": len([s for s in pw.reactions + pw.transports if s.scope == "neighbour"]),

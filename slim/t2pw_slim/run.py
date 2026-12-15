@@ -238,6 +238,11 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             annotate(pw, f, settings, texts.values())
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
+        def summaries() -> None:
+            from .build.summary import mark
+            mark(pw)
+        timer.run("summary", lambda: _soft(pw, "summary steps", summaries))
+
         def rhea() -> None:
             from .lookup.rhea import fill
             fill(pw, f, llm)

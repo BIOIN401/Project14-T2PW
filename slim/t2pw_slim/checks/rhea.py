@@ -18,7 +18,7 @@ def run(pw: Pathway) -> None:
         if not m:
             if r.id in tried:
                 pw.add_check("rhea_fit", r.id, "flag", "rhea", "Rhea was searched and no entry fits this step")
-            elif r.status != "possible":
+            elif r.status != "possible" and not r.summary_of:
                 pw.add_check("rhea_fit", r.id, "unknown", "rhea", "Rhea was not searched for this step")
             continue
         pw.add_check("rhea_fit", r.id, "pass", "rhea", f"{m.get('rhea_id')} fits: {m.get('equation', '')}", field="rhea")

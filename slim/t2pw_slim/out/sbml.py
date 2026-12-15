@@ -3,7 +3,7 @@
 Reads places as compartments, compounds and proteins as species (one species per element per place it is used
 in), reactions and transports as reactions, enzymes, transporters and regulators as modifiers, every database
 id as a bqbiol:is annotation, and every flagged check as a t2pw:check annotation.
-Skips steps with status "possible" and species used only by them. A compound with no id is still a species,
+Skips steps with status "possible", summary steps (build/summary.py), and species used only by them. A compound with no id is still a species,
 with a note that says so.
 """
 from __future__ import annotations
@@ -104,7 +104,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     for ck in pw.checks:
         checks_by.setdefault(ck.about, []).append(ck)
 
-    rx = [r for r in pw.reactions if r.status != "possible"]
+    rx = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
     tx = [t for t in pw.transports if t.status != "possible"]
     used_places = {r.place or NOWHERE for r in rx}
     for t in tx:

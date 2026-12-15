@@ -232,7 +232,7 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
     for r in pw.reactions:
-        if r.status == "possible" or r.rhea:
+        if r.status == "possible" or r.rhea or r.summary_of:
             continue
         qs = queries(pw, r)
         if not qs:

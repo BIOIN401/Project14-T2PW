@@ -25,7 +25,7 @@ def verify(pw: Pathway, llm: Any, texts: Optional[dict[str, str]] = None) -> dic
     version, template = load_prompt("verify")
     counts: dict[str, int] = {}
     for r in pw.reactions:
-        if r.status != "stated":
+        if r.status != "stated" or r.summary_of:  # a summary step is not shown, so no LLM call is spent on it
             continue
         quote = next((e.quote for e in r.evidence if e.kind == "paper" and e.quote), "")
         if not quote:

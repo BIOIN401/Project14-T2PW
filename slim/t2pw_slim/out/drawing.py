@@ -3,7 +3,7 @@
 The renderer (vendor/diagram, copied unchanged from src/t2pw/vision/diagram at 7d6d9dce) reads the drawing model
 that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
 from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
-Everything is drawn: possible steps dashed, proteins without UniProt with the no-id mark, flagged checks in hover.
+Everything is drawn but summary steps (shown as their chain): possible steps dashed, proteins without UniProt with the no-id mark, flagged checks in hover.
 """
 from __future__ import annotations
 
@@ -78,7 +78,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         return {"entity_type": etype.get(eid, "compound"), "entity_key": eid}
 
     reactions = []
-    for r in pw.reactions:
+    shown = [r for r in pw.reactions if not r.summary_of]  # a summary step is drawn as the chain it sums up
+    for r in shown:
         filled = {e.accession for e in r.evidence if e.kind == "db"}
         quote = next((e.quote for e in r.evidence if e.quote), "")
         left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
@@ -100,7 +101,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)
-    by_rx = {f"rxn_{r.id}": rec for r, rec in zip(pw.reactions, reactions)}
+    by_rx = {f"rxn_{r.id}": rec for r, rec in zip(shown, reactions)}
     interactions = []
     for g in pw.regulations:
         role = {"activates": "activator", "inhibits": "inhibitor"}.get(g.effect, "modifier")
@@ -109,6 +110,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rx = by_rx[f"rxn_{g.target}"]
             rx["regulators"].append(dict(ref(g.regulator), key=f"{rx['key']}.m{len(rx['regulators']) + 1}",
                                          role=role, evidence=quote or ""))
+        elif g.target in {r.id for r in pw.reactions if r.summary_of}:
+            continue  # cannot happen through merge (a summary names no enzyme of its own); never point at a hidden step
         else:
             st = skey(None)
             interactions.append({"key": f"int_{g.id}", "type": "interaction", "name": f"{_n(pw, g.regulator)} {g.effect}",
