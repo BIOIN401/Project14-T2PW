@@ -17,7 +17,7 @@ from typing import Any, Optional
 from ..build.merge import name_key
 from ..model import Compound, Evidence, Pathway
 from ..vendor.currency import is_currency
-from . import abbrev
+from . import abbrev, chebi_pick
 from . import sources as S
 from . import sources_more as M
 from .http import FetchError
@@ -83,7 +83,8 @@ def _details(pw: Pathway, c: Compound, info: dict[str, Any], families: dict[str,
             c.synonyms.append(s)
     if info.get("is_r_group"):
         c.is_class = True
-    families[info["id"]] = {r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
+    families.setdefault(info["id"], set()).update(
+        r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS)
 
 
 def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str]) -> None:
@@ -110,9 +111,20 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                                            note=h["match_type"] + (" (charged form)" if h["charged"] else "")))
                 break
             if len(hits) > 1:
-                c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + h["id"] for h in hits]))
-                pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; they are kept as '
-                                      "suggestions and no id was set.")
+                others = ["CHEBI:" + h["id"] for h in hits]
+                chosen = _choose(f, hits, families)
+                if chosen:
+                    c.chebi = "CHEBI:" + chosen[0]
+                    h = next(x for x in hits if x["id"] == chosen[0])
+                    c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
+                                               note=f"{h['match_type']}; one of {len(hits)} forms, chosen as {chosen[1]}"))
+                    others.remove(c.chebi)
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
+                                          f"was chosen as {chosen[1]}, the others are suggestions.")
+                else:
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; they are kept as '
+                                          "suggestions and no id was set.")
+                c.suggestions = list(dict.fromkeys(c.suggestions + others))
                 break
     n = chebi_num(c.chebi)
     if n:
@@ -121,6 +133,19 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             _details(pw, c, info, families)
         else:
             pw.note(c.id, "warn", f"ChEBI has no record for {c.chebi}.")
+
+
+def _choose(f: Any, hits: list[dict[str, Any]], families: dict[str, set[str]]) -> Optional[tuple[str, str]]:
+    """Fetch the records of several exact hits and pick one form (chebi_pick); None when they are different molecules."""
+    if len(hits) > chebi_pick.MAX_HITS:
+        return None
+    infos = {h["id"]: i for h in hits if (i := S.chebi_compound(f, h["id"]))}
+    chosen = chebi_pick.pick(hits, infos, chebi_pick.pathbank_ids())
+    if chosen:  # every form in the group counts as the chosen id for Rhea (it uses the pH 7.3 species)
+        group = set(infos) | {r["id"] for i in infos.values() for r in i.get("relations") or []
+                              if r.get("type") in S.CHEBI_FAMILY_RELATIONS}
+        families.setdefault(chosen[0], set()).update(group - {chosen[0]})
+    return chosen
 
 
 def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
