@@ -1,6 +1,10 @@
-# prompt version: rhea-pick-1
-A pathway step from a paper about {pathway} in {organism} matches several Rhea reactions equally well.
-Pick the one Rhea reaction that is the same reaction as the step, or "none" when none of them is.
+# prompt version: rhea-pick-2
+A pathway step from a paper about {pathway} in {organism} fits one or more Rhea reactions by its compounds.
+Pick the one Rhea reaction that is the same reaction as the step, or "none" when none of them is. Check the chemistry
+and the direction. Each candidate is written in the direction it would be read for this step; answer "none" when that
+reading is not what the enzyme does (for example, a thioesterase splits a thioester with water; it is not a CoA ligase
+run backwards). When candidates differ only in a partner the paper does not name, pick the one the paper's organism and
+enzyme use, or "none" if you cannot tell. Candidates with fewer unstated parts come first.
 
 Step: {step}
 Quote: {quote}

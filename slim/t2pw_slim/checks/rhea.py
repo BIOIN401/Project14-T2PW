@@ -21,7 +21,7 @@ def run(pw: Pathway) -> None:
             elif r.status != "possible":
                 pw.add_check("rhea_fit", r.id, "unknown", "rhea", "Rhea was not searched for this step")
             continue
-        pw.add_check("rhea_fit", r.id, "pass", "rhea", f"RHEA:{m.get('rhea_id')} fits: {m.get('equation', '')}", field="rhea")
+        pw.add_check("rhea_fit", r.id, "pass", "rhea", f"{m.get('rhea_id')} fits: {m.get('equation', '')}", field="rhea")
         bal = m.get("balanced")
         pw.add_check("rhea_balance", r.id, "pass" if bal else ("unknown" if bal is None else "flag"), "rhea",
                      "Rhea marks the reaction balanced" if bal else "Rhea does not mark the reaction balanced", field="rhea")

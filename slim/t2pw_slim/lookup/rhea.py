@@ -6,9 +6,16 @@ input and a main output together. Each query asks for 100 records and asks again
 full (sources.rhea_all), which fixes the old 30-record cut that cost shikimate its NADPH.
 A record matches when every main compound of the step that has a ChEBI id sits on the matching side of the
 record (either orientation; Rhea answers with its undirected master records). Conjugate acid/base and tautomer
-forms count as the same molecule. Several equally good records go to the LLM, which may answer "none".
+forms count as the same molecule, and so do the charge forms of a side molecule (ATP and ATP(4-), one currency family).
+Score: matched parts minus stated parts with an id that the record lacks. Equal records go to the LLM ordered by how
+many non-side parts the step does not state (fewest first). A record is refused when its chemistry clashes with the
+enzyme names (a thioesterase on a record with no water). A single fit found only through a ChEBI pair also goes to the
+LLM, which may answer "none". A record read so that it makes ATP/GTP/UTP/CTP adds no side molecules unless a kinase,
+ligase or synthetase is named.
 # from src/t2pw/service/final_payload_reactions.py at 7d6d9dce: _queries 945-961, _orient 531-560 (cofactor
 #   pair clash kept as a check in checks/rhea.py), _choose 687-724. Paging is new (lookup/sources.rhea_all).
+#   Currency charge forms as one molecule: the idea of same_molecule "currency_family" (same file, 141-184). The enzyme
+#   class check and the penalty for extra record parts are new (neither build had them).
 """
 from __future__ import annotations
 
@@ -19,6 +26,7 @@ from typing import Any, Optional
 from ..llm.schema import fill as fill_prompt
 from ..llm.schema import load_prompt
 from ..model import Compound, Evidence, Participant, Pathway, Reaction
+from ..vendor import currency as CUR
 from ..vendor.currency import is_currency
 from . import sources as S
 from .compounds import chebi_num
@@ -36,40 +44,91 @@ def _side_ids(side: list[dict]) -> list[Optional[str]]:
     return [m.group(1) if (m := re.match(r"chebi:(\d+)", p.get("molid", ""), re.I)) else None for p in side]
 
 
-def orient(pw: Pathway, r: Reaction, left: list[dict], right: list[dict], families: dict) -> Optional[dict]:
-    """Try the record as left->right, then right->left. Returns the better orientation or None."""
+_CLASSES = {"hydrolase": re.compile(r"esterase|hydrolase|lipase|phosphatase|peptidase|protease|amidase|glucosidase|"
+                                    r"galactosidase", re.I),
+            "ligase": re.compile(r"ligase|synthetase", re.I),
+            "kinase": re.compile(r"kinase|atp synthase", re.I)}
+_NTP = {"atp", "gtp", "utp", "ctp"}
+
+
+def _fams(side: list[dict]) -> list[Optional[str]]:
+    return [CUR.family(p.get("name"), i) for p, i in zip(side, _side_ids(side))]
+
+
+def makes_ntp(ins: list[dict], outs: list[dict]) -> bool:
+    """The record, read with ``ins`` as inputs, makes a nucleoside triphosphate it does not use."""
+    return bool(set(_fams(outs)) & _NTP) and not set(_fams(ins)) & _NTP
+
+
+def handles_ntp(names: list[str]) -> bool:
+    """A named enzyme makes or uses ATP and its kin (a kinase, a ligase or synthetase, ATP synthase)."""
+    return any(_CLASSES["ligase"].search(n) or _CLASSES["kinase"].search(n) for n in names)
+
+
+def enzyme_clash(names: list[str], ins: list[dict], outs: list[dict]) -> Optional[str]:
+    """Why the record cannot be the named enzymes' reaction, or None. A name's class fits when the record holds water
+    (hydrolase) or a nucleoside triphosphate (ligase, kinase) on either side, so direction is left to the LLM and the
+    rhea_direction check (succinyl-CoA synthetase makes GTP in the TCA cycle; a cyclohydrolase can release water). The
+    record is refused only when every named enzyme has a class and none of them fits: a thioesterase is never matched
+    to a CoA ligase record, which holds no water."""
+    fams = set(_fams(ins)) | set(_fams(outs))
+    fits = {"hydrolase": "h2o" in fams, "ligase": bool(fams & _NTP), "kinase": bool(fams & _NTP)}
+    bad = []
+    for n in names:
+        classes = [k for k, rx in _CLASSES.items() if rx.search(n)]
+        if not classes or any(fits[k] for k in classes):
+            return None
+        bad.append(f'"{n}" ({" or ".join(classes)})')
+    return ("the record does not fit the enzyme class of " + ", ".join(bad)) if bad else None
+
+
+def orient(pw: Pathway, r: Reaction, left: list[dict], right: list[dict], families: dict,
+           why_not: Optional[list[str]] = None) -> Optional[dict]:
+    """Try the record as left->right, then right->left. Returns the better orientation, or None. A record whose
+    chemistry clashes with the named enzymes is refused, and the reason goes into ``why_not``."""
+    names = [p.name for e in r.enzymes if (p := pw.protein(e))]
+    clash = enzyme_clash(names, left, right)
     best = None
     for name, ins, outs in (("forward", left, right), ("reverse", right, left)):
         res = _fit(pw, r, ins, outs, families)
         if res and (best is None or res["score"] > best["score"]):
             best = {**res, "orientation": name, "in_side": ins, "out_side": outs}
+    if best and clash:
+        if why_not is not None:
+            why_not.append(clash)
+        return None
     return best
 
 
 def _fit(pw: Pathway, r: Reaction, ins: list[dict], outs: list[dict], families: dict) -> Optional[dict]:
     matched: dict[str, tuple[str, int]] = {}
     mains_with_id = {"in": 0, "out": 0}
+    missing = extra = 0
     for side_name, parts, rec in (("in", r.inputs, ins), ("out", r.outputs, outs)):
-        rec_ids = _side_ids(rec)
+        rec_ids, rec_fams = _side_ids(rec), _fams(rec)
         used: set[int] = set()
         for p in parts:
             c = pw.compound(p.ref)
             ids = _ids(c, families)
-            if not ids:
+            fam = CUR.family(c.name, c.chebi) if c else None
+            if not ids and not fam:
                 continue
-            hit = next((i for i, x in enumerate(rec_ids) if x and x in ids and i not in used), None)
+            hit = next((i for i, x in enumerate(rec_ids) if i not in used
+                        and ((x and x in ids) or (fam and rec_fams[i] == fam))), None)
             main = c is not None and not c.side
             if hit is None:
-                if main:
+                if main and ids:
                     return None  # a stated main compound with an id is not on this side of the record
+                missing += 1
                 continue
             used.add(hit)
             matched[p.ref] = (side_name, hit)
             if main:
                 mains_with_id[side_name] += 1
+        extra += sum(1 for i in range(len(rec)) if i not in used and not rec_fams[i])
     if not mains_with_id["in"] or not mains_with_id["out"]:
         return None
-    return {"score": len(matched), "matched": matched}
+    return {"score": len(matched) - missing, "extra": extra, "matched": matched}
 
 
 def queries(pw: Pathway, r: Reaction) -> list[str]:
@@ -91,7 +150,11 @@ def _describe(pw: Pathway, r: Reaction) -> str:
 
 def choose(pw: Pathway, r: Reaction, tied: list[dict], llm: Any) -> Optional[dict]:
     version, template = load_prompt("rhea_pick")
-    cands = "\n".join(f"- {t['hit']['rhea_id']}: {t['hit']['equation']}" for t in tied[:8])
+    def read(t: dict) -> str:
+        if not t.get("in_side"):
+            return t["hit"]["equation"]
+        return " -> ".join(" + ".join(x.get("name") or "?" for x in side) for side in (t["in_side"], t["out_side"]))
+    cands = "\n".join(f"- {t['hit']['rhea_id']}: {read(t)}" for t in tied[:8])
     quote = next((e.quote for e in r.evidence if e.kind == "paper" and e.quote), "")
     prompt = fill_prompt(template, pathway=pw.name, organism=pw.organism, step=_describe(pw, r), quote=quote or "",
                          candidates=cands)
@@ -109,6 +172,10 @@ def _compound_for(pw: Pathway, part: dict, families: dict) -> Compound:
     for c in pw.compounds:
         if num and num in _ids(c, families):
             return c
+    fam = CUR.family(part.get("name"), num)
+    for c in pw.compounds:
+        if fam and CUR.family(c.name, c.chebi) == fam:
+            return c  # ATP(4-) from Rhea is the pathway's ATP
     c = Compound(id=pw.next_id("c"), name=part.get("name") or (f"CHEBI:{num}" if num else "Rhea compound"),
                  chebi=f"CHEBI:{num}" if num else None, side=is_currency(part.get("name") or ""))
     c.evidence.append(Evidence(kind="db", db="Rhea", accession=f"CHEBI:{num}" if num else part.get("molid"),
@@ -125,6 +192,12 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> Non
         r.ec.append(how[3:])
     added = pw.run.setdefault("rhea_added", {}).setdefault(r.id, [])
     matched = best["matched"]
+    names = [p.name for e in r.enzymes if (p := pw.protein(e))]
+    add_side = not makes_ntp(best["in_side"], best["out_side"]) or handles_ntp(names)
+    if not add_side:
+        pw.note(r.id, "info", f'{hit["rhea_id"]} read this way makes a nucleoside triphosphate and no kinase, ligase or '
+                              "synthetase is named, so its side molecules were not added.")
+    have = {CUR.family(c.name, c.chebi) for p in r.inputs + r.outputs if (c := pw.compound(p.ref))} - {None}
     for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
         used = {i for ref, (s, i) in matched.items() if s == side_name}
         for p in parts:
@@ -142,6 +215,8 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> Non
             if not is_currency(part.get("name") or ""):
                 pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; '
                                       "it was not added because it is not a common side molecule.")
+                continue
+            if not add_side or CUR.family(part.get("name"), (_side_ids([part]) or [None])[0]) in have:
                 continue
             c = _compound_for(pw, part, families)
             if any(p.ref == c.id for p in r.inputs + r.outputs):
@@ -175,20 +250,24 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
             db["rhea"] = f"not reached: {e}"
             pw.add_check("rhea_lookup", r.id, "unknown", "rhea", "Rhea could not be reached")
             continue
-        fits = []
+        fits, why_not = [], []
         for h, q in found.values():
-            o = orient(pw, r, h["left"], h["right"], families)
+            o = orient(pw, r, h["left"], h["right"], families, why_not)
             if o:
                 fits.append({**o, "hit": h, "query": q})
         if not fits:
-            pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at).")
+            pw.note(r.id, "info", f"No Rhea record fits this step ({len(found)} records looked at)."
+                    + (f" {len(why_not)} matched the compounds but were refused: {why_not[0]}." if why_not else ""))
             continue
         top = max(x["score"] for x in fits)
-        tied = [x for x in fits if x["score"] == top]
-        best = tied[0] if len(tied) == 1 else choose(pw, r, tied, llm)
+        tied = sorted((x for x in fits if x["score"] == top), key=lambda x: x["extra"])  # fewest unstated parts first
+        by_pair = len(tied) == 1 and tied[0]["query"].startswith("chebi:")
+        best = tied[0] if len(tied) == 1 and not by_pair else choose(pw, r, tied, llm)
         if best is None:
-            pw.note(r.id, "info", f"{len(tied)} Rhea records fit equally and none was picked: "
-                                  + ", ".join(t["hit"]["rhea_id"] for t in tied[:6]))
+            pw.note(r.id, "info", f"{tied[0]['hit']['rhea_id']} fits by its compounds only, and the check did not "
+                                  "confirm it is this step's reaction." if by_pair else
+                    f"{len(tied)} Rhea records fit equally and none was picked: "
+                    + ", ".join(t["hit"]["rhea_id"] for t in tied[:6]))
             continue
         if len(tied) > 1:
             pw.note(r.id, "info", f"{best['hit']['rhea_id']} was picked from {len(tied)} equal Rhea records; the others: "
