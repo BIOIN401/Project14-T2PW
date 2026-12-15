@@ -46,3 +46,23 @@ def test_empty_extraction_stops_with_reason(tmp_path):
 def test_no_input_stops(tmp_path):
     res = run(Request(), settings(tmp_path), out_dir=tmp_path / "out", fetcher=FakeFetcher(), llm=FakeLLM({}))
     assert res.status == "failed" and "PubMed ids" in res.message
+
+
+def test_drawing_survives_rhea_added_participants(tmp_path):
+    # a participant that Rhea added must reach the drawing code as {"source": "rhea"}, never a bool
+    from t2pw_slim.model import Pathway
+    from t2pw_slim.out import drawing
+    f = FakeFetcher({"http": FetchError("offline")})
+    res = run(Request(texts=[TEXT], pathway_name="shikimate pathway", organism="Arabidopsis thaliana"),
+              settings(tmp_path), out_dir=tmp_path / "out", fetcher=f, llm=FakeLLM({"extract": EXTRACT}))
+    assert res.status == "ok", res.message
+    pw = Pathway.load(res.run_dir / "pathway.json")
+    r = pw.reactions[0]
+    pw.run["rhea_added"] = {r.id: [r.inputs[0].ref]}
+    assert drawing._added(pw, r.id, r.inputs[0].ref) == {"source": "rhea"}
+    assert drawing._added(pw, r.id, r.outputs[0].ref) is None
+    out = tmp_path / "draw"
+    out.mkdir()
+    assert drawing.draw(pw, out) == []
+    assert (out / "pathway.svg").stat().st_size > 0
+    assert (out / "pathway.html").exists()

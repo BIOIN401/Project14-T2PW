@@ -141,9 +141,11 @@ def _n(pw: Pathway, eid: str) -> str:
     return getattr(el, "name", eid)
 
 
-def _added(pw: Pathway, rid: str, cid: str) -> bool:
-    """True when Rhea added this participant (a note-free marker kept in run['rhea_added'])."""
-    return cid in (pw.run.get("rhea_added", {}).get(rid) or [])
+def _added(pw: Pathway, rid: str, cid: str) -> dict | None:
+    """{"source": "rhea"} when Rhea added this participant (kept in run['rhea_added']), else None.
+
+    The copied drawing code reads this as a dict (render.py dbadd.get("source")), so it must never be a bool."""
+    return {"source": "rhea"} if cid in (pw.run.get("rhea_added", {}).get(rid) or []) else None
 
 
 def draw(pw: Pathway, out_dir: Path) -> list[str]:
