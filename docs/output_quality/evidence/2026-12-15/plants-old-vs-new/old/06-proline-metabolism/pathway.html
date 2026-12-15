@@ -1,0 +1,428 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regulation of L-proline biosynthesis, signal transduction, transport, accumulation and its vital role in plants during variable environmental conditions.</title><style>:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2631; --muted:#5B6877; --rule:#D5DBE3; --accent:#1F5F8B;
+  --canvas:#FBFCFD;
+  --c-fill:#FCE9C4; --c-line:#9A6A12;
+  --p-fill:#D7E6F6; --p-line:#2F5F96;
+  --x-fill:#D3EEE3; --x-line:#25765D;
+  --n-fill:#E7DDF3; --n-line:#6D4F9C;
+  --r-extra:#E5EFF8; --r-membrane:#F1E6D2; --r-cytosol:#EBF4EA; --r-organelle:#EFE9F5; --r-auto:#ECEDEF; --r-cell:#EEF3E8; --r-periplasm:#E9F0F4; --r-iface:#F7F2E8;
+  --lipid-h:#C9A26A; --lipid-t:#D9BE90;
+  --edge:#35424F; --act:#177A62; --inh:#BE3B28; --assoc:#76818D;
+  --node-bg:#FFFFFF; --cellline:#6A7F57; --sepline:#C9D0D9;
+  --jn-fill:#FFFFFF; --jn-line:#35424F;
+  --badge-fill:#FFF3C4; --badge-line:#B08900;
+  --db-fill:#FBE3EA; --db-line:#B03A67;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}
+
+.dg{display:block;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dg .canvas{fill:var(--canvas)}
+.dg text{fill:var(--ink);font-size:12px}
+/* bands and regions */
+.dg .band .bg{fill:var(--r-cytosol)}
+.dg .band.extra .bg{fill:var(--r-extra)}
+.dg .band.membrane .bg{fill:var(--r-membrane)}
+.dg .band.organelle .bg{fill:var(--r-organelle)}
+.dg .band.auto .bg{fill:var(--r-auto)}
+.dg .band.cell .bg{fill:var(--r-cell)}
+.dg .band.periplasm .bg{fill:var(--r-periplasm)}
+.dg .band.iface .bg{fill:var(--r-iface)}
+.dg .sep{stroke:var(--sepline);stroke-width:1}
+.dg .gutline{stroke:var(--sepline);stroke-width:1}
+.dg .blabel{font-size:13px;font-weight:600}
+.dg .bsub{font-size:10.5px;fill:var(--muted)}
+.dg .lipid-h{fill:var(--lipid-h)}
+.dg .lipid-t{stroke:var(--lipid-t);stroke-width:1.4;fill:none;stroke-linecap:round}
+.dg .cellfill{fill:var(--r-cell)}
+.dg .cellline{fill:none;stroke:var(--cellline);stroke-width:2.5}
+.dg .celltitle{font-size:12px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
+.dg .orgblob{fill:var(--r-organelle);stroke:var(--p-line);stroke-width:1.2;stroke-dasharray:none;opacity:.98}
+.dg .rlabel{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.dg .ifaceline{stroke:var(--cellline);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.dg text.ifacelbl{font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* nodes */
+.dg .n text{pointer-events:none}
+.dg .n.compound rect{fill:var(--c-fill);stroke:var(--c-line);stroke-width:1.4}
+.dg .n.compound.small rect{stroke-dasharray:none;fill:var(--node-bg);stroke-width:1.6}
+.dg .n.protein rect{fill:var(--p-fill);stroke:var(--p-line);stroke-width:1.6}
+.dg .n.complex polygon{fill:var(--x-fill);stroke:var(--x-line);stroke-width:1.8}
+.dg .n.nucleic polygon{fill:var(--n-fill);stroke:var(--n-line);stroke-width:1.6}
+.dg .n .chip{font-size:9.5px;fill:var(--muted)}
+.dg .jn rect{fill:var(--jn-fill);stroke:var(--jn-line);stroke-width:1.5}
+.dg .jn.transport rect.inner{fill:none;stroke-width:1}
+.dg .jn text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+/* edges */
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.dg .e.cat,.dg .e.enz{stroke-width:1.2}
+.dg .e.act{stroke:var(--act);stroke-width:1.9}
+.dg .e.inh{stroke:var(--inh);stroke-width:1.9}
+.dg .e.assoc{stroke:var(--assoc);stroke-width:1.3;stroke-dasharray:5 4}
+.dg .e.wh{opacity:.6}
+.dg .mk-fill{fill:var(--edge)}
+.dg .mk-act{fill:var(--canvas);stroke:var(--act);stroke-width:1.6}
+.dg .mk-inh{stroke:var(--inh);stroke-width:2.6;fill:none}
+.dg .mk-cat{fill:var(--canvas);stroke:var(--edge);stroke-width:1.2}
+.dg .mk-dot{fill:var(--assoc)}
+.dg .badge rect{fill:var(--badge-fill);stroke:var(--badge-line);stroke-width:1}
+.dg .badge text{font-size:10px;font-weight:600;fill:var(--ink)}
+
+.dg .spine{fill:var(--r-extra);opacity:.7}
+.dg .spinelbl{font-size:10.5px;font-weight:700;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* v2: directed links, merged-step badges, legend, regulation toggle, hover highlight */
+.dg .mk-dir{fill:var(--assoc)}
+.dg .e.assoc.dir{stroke-dasharray:none;stroke-width:1.4}
+.dg .e.wh{opacity:.6}
+.dg .badge.merged rect{fill:var(--p-fill);stroke:var(--p-line)}
+.dg .xcap{font-size:9.5px;fill:var(--accent);font-weight:600}
+.dg .legendbg{fill:var(--canvas)}
+.dg .legend text{font-size:12px}
+.dg .legend .jn text{font-size:10px}
+.dg .legend .xcap{font-size:10px}
+.dg .reghead{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.dg .regdet{font-size:11.5px;fill:var(--muted)}
+.dg .regtoggle{cursor:pointer}
+.dg .regtoggle rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.3}
+.dg .regtoggle text{font-size:11px;font-weight:600;fill:var(--accent)}
+.dg .regtoggle:hover rect,.dg .regtoggle:focus rect{fill:var(--p-fill)}
+.dg .regtoggle:focus{outline:none}
+.dg .regtoggle:focus-visible rect{stroke-width:2.5}
+.dg .view-full{display:none}
+.dg.show-reg .view-full{display:inline}
+.dg.show-reg .view-core{display:none}
+.dg .n,.dg .e,.dg .jn{transition:opacity .12s}
+.dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
+.dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
+.dg.hl .edges .e.wh.on{opacity:.85}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+
+/* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
+.dg .lane .bg{fill:none}
+.dg .lanesep{stroke:var(--sepline);stroke-width:1;stroke-dasharray:4 4}
+.dg .mt-er{--mb:#E3ECF9;--ml:#5B7FB8}
+.dg .mt-golgi{--mb:#F6E6F0;--ml:#A0588A}
+.dg .mt-mito{--mb:#FBE8DF;--ml:#B85C38}
+.dg .mt-nuc{--mb:#ECE7F8;--ml:#6E5BAA}
+.dg .mt-plastid,.dg .mt-plastid1{--mb:#E3F1DC;--ml:#4E8A3C}
+.dg .mt-vac{--mb:#E3F2F2;--ml:#3F8C8C}
+.dg .mt-lyso{--mb:#F6EDDB;--ml:#A07A2E}
+.dg .mt-perox{--mb:#EFF3DA;--ml:#7A8A2E}
+.dg .mt-outer{--mb:#EFE2CF;--ml:#9A6A12}
+.dg .mt-plasma{--mb:#F1E6D2;--ml:#9A6A12}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root:not([data-theme="light"]) .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root:not([data-theme="light"]) .mt-mito{--mb:#36231B;--ml:#E59572}
+:root:not([data-theme="light"]) .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root:not([data-theme="light"]) .mt-plastid,:root:not([data-theme="light"]) .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root:not([data-theme="light"]) .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root:not([data-theme="light"]) .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root:not([data-theme="light"]) .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root:not([data-theme="light"]) .mt-outer,:root:not([data-theme="light"]) .mt-plasma{--mb:#352B1D;--ml:#E0B25A}}
+:root[data-theme="dark"] .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root[data-theme="dark"] .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root[data-theme="dark"] .mt-mito{--mb:#36231B;--ml:#E59572}
+:root[data-theme="dark"] .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root[data-theme="dark"] .mt-plastid,:root[data-theme="dark"] .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root[data-theme="dark"] .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root[data-theme="dark"] .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root[data-theme="dark"] .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root[data-theme="dark"] .mt-outer,:root[data-theme="dark"] .mt-plasma{--mb:#352B1D;--ml:#E0B25A}
+.dg .band[class*=" mt-"] .bg,.dg .orgblob[class*=" mt-"]{fill:var(--mb)}
+.dg .orgblob[class*=" mt-"]{stroke:var(--ml);stroke-width:1.6}
+.dg .orgline2{fill:none;stroke:var(--ml);stroke-width:1.2}
+.dg .mline1,.dg .mline2{stroke:var(--ml);stroke-width:1.6}
+.dg .hopgap{fill:none;stroke:var(--canvas);stroke-width:5}
+.dg .hopgap.g-cytosol{stroke:var(--r-cytosol)}
+.dg .hopgap.g-extra{stroke:var(--r-extra)}
+.dg .hopgap.g-membrane{stroke:var(--r-membrane)}
+.dg .hopgap.g-organelle{stroke:var(--r-organelle)}
+.dg .hopgap.g-auto{stroke:var(--r-auto)}
+.dg .hopgap.g-cell{stroke:var(--r-cell)}
+.dg .hopgap.g-periplasm{stroke:var(--r-periplasm)}
+.dg .hopgap.g-iface{stroke:var(--r-iface)}
+.dg .hopgap.g-spine{stroke:var(--r-extra)}
+.dg .hopgap[class*=" mt-"]{stroke:var(--mb)}
+.dg .hop,.dg .hopv{fill:none;stroke:var(--edge);stroke-width:1.5}
+.dg .hop.k-cat,.dg .hopv.k-cat{stroke-width:1.2}
+.dg .hop.k-act,.dg .hopv.k-act{stroke:var(--act)}
+.dg .hop.k-inh,.dg .hopv.k-inh{stroke:var(--inh)}
+.dg .hop.k-assoc,.dg .hopv.k-assoc{stroke:var(--assoc)}
+.dg .spinecomp{font-size:10.5px;fill:var(--muted)}
+.dg .n.compound.cur rect{stroke-dasharray:3 2}
+.dg .n.side text{font-size:10.5px}
+.dg .n.compound.side rect{stroke-width:1.2}
+.dg .e.pair{stroke-width:1.3}
+.dg.hl .hops{opacity:.14}
+
+/* OQ-60: where a part of the drawing comes from. One family (rose): added from a database (+), an actor the paper does not state (?),
+   an inferred transport (dashed rose); a gap (not completed) is a small hollow circle; a coefficient / "or" is a small pill on the line. */
+.dg .n.dbadd rect,.dg .n.dbadd polygon,.dg .n.inf rect,.dg .n.inf polygon{stroke:var(--db-line);stroke-width:2}
+.dg .n.dbadd.compound rect{fill:var(--db-fill)}
+.dg .mark circle{fill:var(--db-fill);stroke:var(--db-line);stroke-width:1.3}
+.dg .mark text{font-size:9px;font-weight:700;fill:var(--db-line);pointer-events:none}
+.dg .mark.noid circle{fill:var(--canvas);stroke:var(--muted)}
+.dg .mark.noid text{fill:var(--muted)}
+.dg .e.dbadd{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.prov-inferred,.dg .e.prov-default,.dg .e.prov-db{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.alt{stroke-dasharray:4 3}
+.dg .jn.prov-inferred rect,.dg .jn.prov-default rect,.dg .jn.prov-db rect{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .nocomp circle{fill:var(--canvas);stroke:var(--muted);stroke-width:1.3}
+.dg .nocomp path{stroke:var(--muted);stroke-width:1.3}
+.dg .cpill rect{fill:var(--canvas);stroke:var(--edge);stroke-width:1}
+.dg .cpill text{font-size:10px;font-weight:700;fill:var(--ink)}
+.dg .cpill.alt rect{stroke-dasharray:3 2}
+.dg .badge.pbnote rect{fill:var(--canvas);stroke:var(--muted);stroke-dasharray:3 2}
+.dg .badge.pbnote text{font-weight:500;fill:var(--muted)}
+.dg .mnptext{font-size:11.5px;fill:var(--muted)}
+.dg.hl .edges .cpill{opacity:.14}
+
+body{background:var(--bg);color:var(--ink);margin:0;padding:16px;font-family:system-ui,sans-serif}h1{font-size:1.2rem}.scroll{overflow:auto;background:var(--canvas)}.scroll svg{max-width:none}</style></head><body><h1>Regulation of L-proline biosynthesis, signal transduction, transport, accumulation and its vital role in plants during variable environmental conditions.</h1><div class="scroll"><svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 2558 1442" width="2558" height="1442" role="img" aria-labelledby="b-t" data-style="cell" data-tiers="1" data-order="" data-core="2558 1442" onmouseover="var s=this,j=event.target.closest('.nodes .jn');s.querySelectorAll('.on').forEach(function(e){e.classList.remove('on')});s.classList.toggle('hl',!!j);if(j){s.querySelectorAll('[data-p~='+j.dataset.p+']').forEach(function(e){e.classList.add('on')})}" onmouseleave="this.classList.remove('hl')"><metadata id="t2pw-drawing">{"actors_not_proteins": [], "drawing_source": "payload", "location_merges": [], "merged_by_id": [{"kept": "delta 1-pyrroline-5-carboxylate", "kept_pointer": "/entities/compounds/3", "merged": "D1-pyrroline-5-carboxylate", "merged_pointer": "/entities/compounds/8", "shared_ids": {"chebi": "1372", "hmdb": "HMDB0001301", "kegg": "C04322"}}], "merged_by_synonym": [], "merged_named_rows": [], "modifiers_not_drawn": [], "selfcheck": {"failures": [], "ok": true}, "unresolved_names": []}</metadata>
+<title id="b-t">b</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
+<marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dir" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle class="mk-dot" cx="4" cy="4" r="3"/></marker>
+<pattern id="lipidTop" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="4" r="3"/><path class="lipid-t" d="M4.6,7 L4.6,13 M7.4,7 L7.4,13"/></pattern>
+<pattern id="lipidBot" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="10" r="3"/><path class="lipid-t" d="M4.6,1 L4.6,7 M7.4,1 L7.4,7"/></pattern>
+</defs>
+<g class="view-core">
+<rect class="canvas" x="0" y="0" width="2558" height="1442"/>
+<g class="band auto"><rect class="bg" x="0" y="24.0" width="2557.8" height="184.0" rx="0"/></g>
+<g class="cellbox"><rect class="cellfill" x="30.0" y="240.0" width="2481.8" height="1112.0" rx="34"/></g>
+<g class="band membrane mt-plasma"><rect class="bg" x="30.0" y="286.0" width="2481.8" height="344.0"/><rect x="30.0" y="286.0" width="2481.8" height="14" fill="url(#lipidTop)"/><rect x="30.0" y="616.0" width="2481.8" height="14" fill="url(#lipidBot)"/></g>
+<g class="band cytosol"><rect class="bg" x="40.0" y="630.0" width="2461.8" height="248.0" rx="10"/></g>
+<rect class="orgblob mt-plastid" data-role="organelle" data-comp="chloroplast" x="50.0" y="900.0" width="1155.3" height="422.0" rx="26"/>
+<rect class="orgline2 mt-plastid" x="54.0" y="904.0" width="1147.3" height="414.0" rx="22"/>
+<rect class="orgblob mt-mito" data-role="organelle" data-comp="mitochondria" x="1229.3" y="900.0" width="1262.5" height="422.0" rx="26"/>
+<rect class="orgline2 mt-mito" x="1233.3" y="904.0" width="1254.5" height="414.0" rx="22"/>
+<rect class="cellline" x="30.0" y="240.0" width="2481.8" height="1112.0" rx="34"/>
+<text class="celltitle" x="64.0" y="270.0">cell</text>
+<text class="rlabel auto" x="16.0" y="41.0">location not stated</text>
+<text class="rlabel membrane" x="46.0" y="317.0">plasma membrane</text>
+<text class="rlabel cytosol" x="46.0" y="647.0">cytosol</text>
+<text class="rlabel organelle" x="66.0" y="921.0">chloroplast</text>
+<text class="rlabel organelle" x="1245.3" y="921.0">mitochondria</text>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_1" d="M166.5,1045.0 L219.0,1045.0"></path>
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_7" d="M235.0,1063.0 L235.0,1055.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:cmp_2" d="M251.0,1045.0 L301.9,1045.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:prot_1" d="M235.0,980.0 L235.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_2" d="M426.1,1045.0 L489.0,1045.0"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_8" d="M505.0,1063.0 L505.0,1055.0"></path>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:cmp_3" d="M521.0,1045.0 L571.3,1045.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:prot_1" d="M505.0,980.0 L505.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_4" d="M823.2,755.0 L909.0,755.0"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_8" d="M895.0,783.0 L895.0,776.0 Q895.0,769.0 902.0,769.0 L919.0,769.0 Q921.0,769.0 921.0,767.0 L921.0,765.0"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_10" d="M955.0,783.0 L955.0,776.0 Q955.0,769.0 948.0,769.0 L931.0,769.0 Q929.0,769.0 929.0,767.0 L929.0,765.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:cmp_5" d="M941.0,755.0 L1024.8,755.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:prot_3" d="M925.0,700.0 L925.0,744.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_6" d="M1295.0,1060.0 L1295.0,1176.0 Q1295.0,1185.0 1304.0,1185.0 L1799.0,1185.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:cmp_4" d="M1831.0,1185.0 L1996.0,1185.0 Q2005.0,1185.0 2005.0,1176.0 L2005.0,1139.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:prot_8" d="M1815.0,1240.0 L1815.0,1196.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_1" d="M1436.5,755.0 L1509.0,755.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_7" d="M1555.0,783.0 L1555.0,776.0 Q1555.0,769.0 1548.0,769.0 L1533.0,769.0 Q1531.0,769.0 1531.0,767.0 L1531.0,765.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_2" d="M1541.0,755.0 L1621.9,755.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:prot_1" d="M1525.0,700.0 L1525.0,744.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R5" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M1525.0,810.0 L1525.0,766.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_2" d="M1746.1,755.0 L1839.0,755.0"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_8" d="M1885.0,783.0 L1885.0,776.0 Q1885.0,769.0 1878.0,769.0 L1863.0,769.0 Q1861.0,769.0 1861.0,767.0 L1861.0,765.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_3" d="M1871.0,755.0 L1961.3,755.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:prot_1" d="M1855.0,700.0 L1855.0,744.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R6" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M1845.0,810.0 L1845.0,766.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_6" d="M553.3,755.0 L609.0,755.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_4" d="M641.0,755.0 L684.8,755.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R7" data-ek="cat" data-e="protein:prot_8" d="M625.0,700.0 L625.0,744.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:cmp_1" d="M125.0,1060.0 L125.0,1086.0 Q125.0,1095.0 134.0,1095.0 L230.5,1095.0 Q235.0,1095.0 235.0,1099.5 L235.0,1104.0"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:cmp_4" d="M251.0,1115.0 L886.0,1115.0 Q895.0,1115.0 895.0,1106.0 L895.0,1069.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R8" data-ek="cat" data-e="protein:prot_1" data-prov="inferred" d="M235.0,1170.0 L235.0,1126.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R8" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M207.3,1255.0 L201.1,1255.0 Q195.0,1255.0 195.0,1248.9 L195.0,1114.0 Q195.0,1105.0 204.0,1105.0 L219.0,1105.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:cmp_4" d="M963.2,1045.0 L1019.0,1045.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_5" d="M1051.0,1045.0 L1094.8,1045.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:prot_3" d="M1035.0,980.0 L1035.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:cmp_5" d="M1103.2,155.0 L1209.0,155.0"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:cmp_1" d="M1241.0,155.0 L1351.5,155.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:prot_6" d="M1225.0,100.0 L1225.0,144.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R11" data-ek="sub" data-e="compound:cmp_3" d="M676.7,1045.0 L739.0,1045.0"></path>
+<path class="e prod" data-p="R11" data-ek="prod" data-e="compound:cmp_4" d="M771.0,1045.0 L824.8,1045.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R11" data-ek="cat" data-e="protein:prot_1" data-prov="inferred" d="M755.0,980.0 L755.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R12" data-ek="sub" data-e="compound:cmp_6" d="M1333.3,1045.0 L1389.0,1045.0"></path>
+<path class="e prod" data-p="R12" data-ek="prod" data-e="compound:cmp_3" d="M1421.0,1045.0 L1461.3,1045.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R12" data-ek="cat" data-e="protein:prot_8" data-prov="inferred" d="M1405.0,980.0 L1405.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R13" data-ek="sub" data-e="compound:cmp_5" d="M1693.2,1045.0 L1799.0,1045.0"></path>
+<path class="e prod" data-p="R13" data-ek="prod" data-e="compound:cmp_4" d="M1831.0,1045.0 L1996.0,1045.0 Q2005.0,1045.0 2005.0,1054.0 L2005.0,1091.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_7" data-prov="inferred" d="M1815.0,980.0 L1815.0,1034.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_6" data-prov="inferred" d="M1815.0,1100.0 L1815.0,1056.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:cmp_4" d="M2083.2,1115.0 L2209.0,1115.0"></path>
+<path class="e sub pair" data-p="R14" data-ek="sub" data-e="compound:cmp_11" data-add="rhea" d="M2145.0,1133.0 L2145.0,1131.0 Q2145.0,1129.0 2147.0,1129.0 L2211.0,1129.0 Q2213.0,1129.0 2213.0,1127.0 L2213.0,1125.0"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:cmp_12" data-coef="2" data-coef-src="rhea" data-add="rhea" d="M2265.0,1133.0 L2265.0,1131.0 Q2265.0,1129.0 2263.0,1129.0 L2231.0,1129.0 Q2229.0,1129.0 2229.0,1127.0 L2229.0,1125.0"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:cmp_1" d="M2241.0,1115.0 L2381.5,1115.0" marker-end="url(#arr)"></path>
+<path class="e prod pair" data-p="R14" data-ek="prod" data-e="compound:cmp_10" data-add="rhea" d="M2221.0,1125.0 L2221.0,1127.0 Q2221.0,1129.0 2219.0,1129.0 L2206.0,1129.0 Q2205.0,1129.0 2205.0,1130.0 L2205.0,1131.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:cmp_13" data-add="rhea" d="M2237.0,1125.0 L2237.0,1127.0 Q2237.0,1129.0 2239.0,1129.0 L2314.0,1129.0 Q2315.0,1129.0 2315.0,1130.0 L2315.0,1131.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R14" data-ek="cat" data-e="protein:prot_7" data-prov="inferred" d="M2225.0,1060.0 L2225.0,1104.0" marker-end="url(#cat)"></path>
+<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:cmp_5" d="M1065.0,740.0 L1065.0,604.0 Q1065.0,595.0 1056.0,595.0 L1024.0,595.0 Q1015.0,595.0 1015.0,586.0 L1015.0,434.0 Q1015.0,425.0 1024.0,425.0 L1049.0,425.0"></path>
+<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:cmp_5" d="M1049.0,425.0 L1047.0,425.0 Q1045.0,425.0 1045.0,427.0 L1045.0,478.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="T1" data-ek="cat" data-e="protein:prot_4" d="M1065.0,370.0 L1065.0,414.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="T1" data-ek="cat" data-e="protein:prot_5" d="M1091.3,565.0 L1106.0,565.0 Q1115.0,565.0 1115.0,556.0 L1115.0,434.0 Q1115.0,425.0 1106.0,425.0 L1081.0,425.0" marker-end="url(#cat)"></path>
+</g>
+<g class="hops"></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_1" data-nc="1"><title>Glutamate phosphorylation  |  not completed: direction_not_evidenced</title><rect x="220.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="235.0" y="1048.6" text-anchor="middle">R1</text><g class="nocomp"><circle cx="250.0" cy="1035.0" r="5"/><path d="M247.0,1035.0 L253.0,1035.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="chloroplast" data-p="R1 R8" data-noid="1"><title>glutamate [compound]</title><rect x="84.5" y="1031.0" width="81.0" height="28.0" rx="14.0"/><text x="125.0" y="1049.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="163.5" cy="1032.0" r="5"/><text x="163.5" y="1035.2" text-anchor="middle">!</text></g></g>
+<g class="n compound small cur side" data-ent="compound:cmp_7" data-comp="chloroplast" data-p="R1"><title>ATP
+database name: Adenosine triphosphate [cofactor]</title><rect x="219.2" y="1064.0" width="31.6" height="22.0" rx="11.0"/><text x="235.0" y="1079.0" text-anchor="middle">ATP</text></g>
+<g class="n compound noid" data-ent="compound:cmp_2" data-comp="chloroplast" data-p="R1 R2" data-noid="1"><title>gamma-glutamyl phosphate [compound]</title><rect x="304.9" y="1024.0" width="120.2" height="42.0" rx="21.0"/><text x="365.0" y="1042.0" text-anchor="middle">gamma-glutamyl</text><text x="365.0" y="1056.0" text-anchor="middle">phosphate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="423.1" cy="1025.0" r="5"/><text x="423.1" y="1028.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="chloroplast" data-p="R1"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41</title><rect x="208.3" y="951.0" width="53.5" height="28.0" rx="3"/><text x="235.0" y="969.0" text-anchor="middle">P5CS1</text></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_2" data-nc="1"><title>Gamma-glutamyl phosphate reduction  |  not completed: no_fitting_record</title><rect x="490.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="505.0" y="1048.6" text-anchor="middle">R2</text><g class="nocomp"><circle cx="520.0" cy="1035.0" r="5"/><path d="M517.0,1035.0 L523.0,1035.0"/></g></g>
+<g class="n compound small cur side" data-ent="compound:cmp_8" data-comp="chloroplast" data-p="R2"><title>NADPH [cofactor]</title><rect x="480.2" y="1064.0" width="49.7" height="22.0" rx="11.0"/><text x="505.0" y="1079.0" text-anchor="middle">NADPH</text></g>
+<g class="n compound noid" data-ent="compound:cmp_3" data-comp="chloroplast" data-p="R2 R11" data-noid="1"><title>glutamic semialdehyde [compound]</title><rect x="574.3" y="1024.0" width="101.3" height="42.0" rx="21.0"/><text x="625.0" y="1042.0" text-anchor="middle">glutamic</text><text x="625.0" y="1056.0" text-anchor="middle">semialdehyde</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="673.7" cy="1025.0" r="5"/><text x="673.7" y="1028.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="chloroplast" data-p="R2"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41</title><rect x="478.3" y="951.0" width="53.5" height="28.0" rx="3"/><text x="505.0" y="969.0" text-anchor="middle">P5CS1</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_3" data-nc="1"><title>P5C reduction to L-proline (NADH)  |  not completed: no_candidate_record</title><rect x="910.0" y="745.0" width="30.0" height="20.0" rx="10"/><text x="925.0" y="758.6" text-anchor="middle">R3</text><g class="nocomp"><circle cx="940.0" cy="745.0" r="5"/><path d="M937.0,745.0 L943.0,745.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_4" data-comp="cytosol" data-p="R3 R7"><title>delta 1-pyrroline-5-carboxylate (same compound as D1-pyrroline-5-carboxylate (shared chebi 1372, hmdb HMDB0001301, kegg C04322); drawn as one node) [compound]</title><rect x="687.8" y="734.0" width="134.4" height="42.0" rx="21.0"/><text x="755.0" y="752.0" text-anchor="middle">delta 1-pyrroline-5-</text><text x="755.0" y="766.0" text-anchor="middle">carboxylate</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_8" data-comp="cytosol" data-p="R3"><title>NADPH [cofactor]</title><rect x="870.2" y="784.0" width="49.7" height="22.0" rx="11.0"/><text x="895.0" y="799.0" text-anchor="middle">NADPH</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_10" data-comp="cytosol" data-p="R3"><title>NADH [cofactor]</title><rect x="933.1" y="784.0" width="43.7" height="22.0" rx="11.0"/><text x="955.0" y="799.0" text-anchor="middle">NADH</text></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="cytosol" data-p="R3 T1"><title>L-proline [compound]</title><rect x="1027.8" y="741.0" width="74.5" height="28.0" rx="14.0"/><text x="1065.0" y="759.0" text-anchor="middle">L-proline</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="cytosol" data-p="R3"><title>P5CR</title><rect x="901.3" y="671.0" width="47.5" height="28.0" rx="3"/><text x="925.0" y="689.0" text-anchor="middle">P5CR</text></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_4" data-nc="1"><title>Ornithine to P5C conversion  |  not completed: no_candidate_record</title><rect x="1800.0" y="1175.0" width="30.0" height="20.0" rx="10"/><text x="1815.0" y="1188.6" text-anchor="middle">R4</text><g class="nocomp"><circle cx="1830.0" cy="1175.0" r="5"/><path d="M1827.0,1175.0 L1833.0,1175.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="mitochondria" data-p="R4 R12"><title>ornithine [compound]</title><rect x="1257.7" y="1031.0" width="74.6" height="28.0" rx="14.0"/><text x="1295.0" y="1049.0" text-anchor="middle">ornithine</text></g>
+<g class="n compound" data-ent="compound:cmp_4" data-comp="mitochondria" data-p="R4 R13 R14"><title>delta 1-pyrroline-5-carboxylate (same compound as D1-pyrroline-5-carboxylate (shared chebi 1372, hmdb HMDB0001301, kegg C04322); drawn as one node) [compound]</title><rect x="1947.8" y="1094.0" width="134.4" height="42.0" rx="21.0"/><text x="2015.0" y="1112.0" text-anchor="middle">delta 1-pyrroline-5-</text><text x="2015.0" y="1126.0" text-anchor="middle">carboxylate</text></g>
+<g class="n protein noid" data-ent="protein:prot_8" data-comp="mitochondria" data-p="R4" data-noid="1"><title>OAT</title><rect x="1794.4" y="1241.0" width="41.2" height="28.0" rx="3"/><text x="1815.0" y="1259.0" text-anchor="middle">OAT</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1833.6" cy="1242.0" r="5"/><text x="1833.6" y="1245.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_5" data-nc="1"><title>glutamate phosphorylation  |  not completed: direction_not_evidenced</title><rect x="1510.0" y="745.0" width="30.0" height="20.0" rx="10"/><text x="1525.0" y="758.6" text-anchor="middle">R5</text><g class="nocomp"><circle cx="1540.0" cy="745.0" r="5"/><path d="M1537.0,745.0 L1543.0,745.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="cytosol" data-p="R5" data-noid="1"><title>glutamate [compound]</title><rect x="1354.5" y="741.0" width="81.0" height="28.0" rx="14.0"/><text x="1395.0" y="759.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1433.5" cy="742.0" r="5"/><text x="1433.5" y="745.2" text-anchor="middle">!</text></g></g>
+<g class="n compound small cur side" data-ent="compound:cmp_7" data-comp="cytosol" data-p="R5"><title>ATP
+database name: Adenosine triphosphate [cofactor]</title><rect x="1539.2" y="784.0" width="31.6" height="22.0" rx="11.0"/><text x="1555.0" y="799.0" text-anchor="middle">ATP</text></g>
+<g class="n compound noid" data-ent="compound:cmp_2" data-comp="cytosol" data-p="R5 R6" data-noid="1"><title>gamma-glutamyl phosphate [compound]</title><rect x="1624.9" y="734.0" width="120.2" height="42.0" rx="21.0"/><text x="1685.0" y="752.0" text-anchor="middle">gamma-glutamyl</text><text x="1685.0" y="766.0" text-anchor="middle">phosphate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1743.1" cy="735.0" r="5"/><text x="1743.1" y="738.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="cytosol" data-p="R5"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41</title><rect x="1498.3" y="671.0" width="53.5" height="28.0" rx="3"/><text x="1525.0" y="689.0" text-anchor="middle">P5CS1</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="cytosol" data-p="R5" data-prov="inferred"><title>P5CS2
+database name: Delta-1-pyrroline-5-carboxylate synthase B
+gene: P5CSB
+EC 2.7.2.11, 1.2.1.41
+inferred: the paper does not state it</title><rect x="1498.3" y="811.0" width="53.5" height="28.0" rx="3"/><text x="1525.0" y="829.0" text-anchor="middle">P5CS2</text><g class="mark inf"><circle cx="1549.7" cy="812.0" r="5"/><text x="1549.7" y="815.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_6" data-nc="1"><title>gamma-glutamyl phosphate reduction  |  not completed: no_fitting_record</title><rect x="1840.0" y="745.0" width="30.0" height="20.0" rx="10"/><text x="1855.0" y="758.6" text-anchor="middle">R6</text><g class="nocomp"><circle cx="1870.0" cy="745.0" r="5"/><path d="M1867.0,745.0 L1873.0,745.0"/></g></g>
+<g class="n compound small cur side" data-ent="compound:cmp_8" data-comp="cytosol" data-p="R6"><title>NADPH [cofactor]</title><rect x="1860.2" y="784.0" width="49.7" height="22.0" rx="11.0"/><text x="1885.0" y="799.0" text-anchor="middle">NADPH</text></g>
+<g class="n compound noid" data-ent="compound:cmp_3" data-comp="cytosol" data-p="R6" data-noid="1"><title>glutamic semialdehyde [compound]</title><rect x="1964.3" y="734.0" width="101.3" height="42.0" rx="21.0"/><text x="2015.0" y="752.0" text-anchor="middle">glutamic</text><text x="2015.0" y="766.0" text-anchor="middle">semialdehyde</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2063.7" cy="735.0" r="5"/><text x="2063.7" y="738.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="cytosol" data-p="R6"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41</title><rect x="1828.3" y="671.0" width="53.5" height="28.0" rx="3"/><text x="1855.0" y="689.0" text-anchor="middle">P5CS1</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="cytosol" data-p="R6" data-prov="inferred"><title>P5CS2
+database name: Delta-1-pyrroline-5-carboxylate synthase B
+gene: P5CSB
+EC 2.7.2.11, 1.2.1.41
+inferred: the paper does not state it</title><rect x="1828.3" y="811.0" width="53.5" height="28.0" rx="3"/><text x="1855.0" y="829.0" text-anchor="middle">P5CS2</text><g class="mark inf"><circle cx="1879.7" cy="812.0" r="5"/><text x="1879.7" y="815.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_7" data-nc="1"><title>ornithine to P5C conversion  |  not completed: no_candidate_record</title><rect x="610.0" y="745.0" width="30.0" height="20.0" rx="10"/><text x="625.0" y="758.6" text-anchor="middle">R7</text><g class="nocomp"><circle cx="640.0" cy="745.0" r="5"/><path d="M637.0,745.0 L643.0,745.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="cytosol" data-p="R7"><title>ornithine [compound]</title><rect x="477.7" y="741.0" width="74.6" height="28.0" rx="14.0"/><text x="515.0" y="759.0" text-anchor="middle">ornithine</text></g>
+<g class="n protein noid" data-ent="protein:prot_8" data-comp="cytosol" data-p="R7" data-noid="1"><title>OAT</title><rect x="604.4" y="671.0" width="41.2" height="28.0" rx="3"/><text x="625.0" y="689.0" text-anchor="middle">OAT</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="643.6" cy="672.0" r="5"/><text x="643.6" y="675.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_8" data-nc="1"><title>P5CS reaction  |  not completed: no_fitting_record</title><rect x="220.0" y="1105.0" width="30.0" height="20.0" rx="10"/><text x="235.0" y="1118.6" text-anchor="middle">R8</text><g class="nocomp"><circle cx="250.0" cy="1105.0" r="5"/><path d="M247.0,1105.0 L253.0,1105.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_4" data-comp="chloroplast" data-p="R8 R9 R11"><title>delta 1-pyrroline-5-carboxylate (same compound as D1-pyrroline-5-carboxylate (shared chebi 1372, hmdb HMDB0001301, kegg C04322); drawn as one node) [compound]</title><rect x="827.8" y="1024.0" width="134.4" height="42.0" rx="21.0"/><text x="895.0" y="1042.0" text-anchor="middle">delta 1-pyrroline-5-</text><text x="895.0" y="1056.0" text-anchor="middle">carboxylate</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_1" data-comp="chloroplast" data-p="R8" data-prov="inferred"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41
+inferred: the paper does not state it</title><rect x="208.3" y="1171.0" width="53.5" height="28.0" rx="3"/><text x="235.0" y="1189.0" text-anchor="middle">P5CS1</text><g class="mark inf"><circle cx="259.7" cy="1172.0" r="5"/><text x="259.7" y="1175.2" text-anchor="middle">?</text></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="chloroplast" data-p="R8" data-prov="inferred"><title>P5CS2
+database name: Delta-1-pyrroline-5-carboxylate synthase B
+gene: P5CSB
+EC 2.7.2.11, 1.2.1.41
+inferred: the paper does not state it</title><rect x="208.3" y="1241.0" width="53.5" height="28.0" rx="3"/><text x="235.0" y="1259.0" text-anchor="middle">P5CS2</text><g class="mark inf"><circle cx="259.7" cy="1242.0" r="5"/><text x="259.7" y="1245.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_9" data-nc="1"><title>P5C to L-proline reaction  |  not completed: no_candidate_record</title><rect x="1020.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="1035.0" y="1048.6" text-anchor="middle">R9</text><g class="nocomp"><circle cx="1050.0" cy="1035.0" r="5"/><path d="M1047.0,1035.0 L1053.0,1035.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="chloroplast" data-p="R9"><title>L-proline [compound]</title><rect x="1097.8" y="1031.0" width="74.5" height="28.0" rx="14.0"/><text x="1135.0" y="1049.0" text-anchor="middle">L-proline</text></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="chloroplast" data-p="R9"><title>P5CR</title><rect x="1011.3" y="951.0" width="47.5" height="28.0" rx="3"/><text x="1035.0" y="969.0" text-anchor="middle">P5CR</text></g>
+<g class="jn reaction" data-p="R10" data-k="rxn_10" data-nc="1" data-pb="not_stated"><title>L-proline degradation  |  not completed: no_fitting_record  |  place: not stated by the paper</title><rect x="1210.0" y="145.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="158.6" text-anchor="middle">R10</text><g class="nocomp"><circle cx="1240.0" cy="145.0" r="5"/><path d="M1237.0,145.0 L1243.0,145.0"/></g><g class="badge pbnote"><rect x="1210.0" y="166.0" width="87.4" height="14" rx="7"/><text x="1215.0" y="176.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="location not stated" data-p="R10"><title>L-proline [compound]</title><rect x="1027.8" y="141.0" width="74.5" height="28.0" rx="14.0"/><text x="1065.0" y="159.0" text-anchor="middle">L-proline</text></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="location not stated" data-p="R10" data-noid="1"><title>glutamate [compound]</title><rect x="1354.5" y="141.0" width="81.0" height="28.0" rx="14.0"/><text x="1395.0" y="159.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1433.5" cy="142.0" r="5"/><text x="1433.5" y="145.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_6" data-comp="location not stated" data-p="R10"><title>L-proline dehydrogenase
+database name: Proline dehydrogenase 1, mitochondrial
+gene: POX1
+EC 1.5.5.2</title><rect x="1145.7" y="71.0" width="158.7" height="28.0" rx="3"/><text x="1225.0" y="89.0" text-anchor="middle">L-proline dehydrogenase</text></g>
+<g class="jn reaction" data-p="R11" data-k="rxn_11" data-nc="1"><title>Glutamic semialdehyde to P5C conversion  |  not completed: no_fitting_record</title><rect x="740.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="755.0" y="1048.6" text-anchor="middle">R11</text><g class="nocomp"><circle cx="770.0" cy="1035.0" r="5"/><path d="M767.0,1035.0 L773.0,1035.0"/></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_1" data-comp="chloroplast" data-p="R11" data-prov="inferred"><title>P5CS1
+database name: Delta-1-pyrroline-5-carboxylate synthase A
+gene: P5CSA
+EC 2.7.2.11, 1.2.1.41
+inferred: the paper does not state it</title><rect x="728.3" y="951.0" width="53.5" height="28.0" rx="3"/><text x="755.0" y="969.0" text-anchor="middle">P5CS1</text><g class="mark inf"><circle cx="779.7" cy="952.0" r="5"/><text x="779.7" y="955.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R12" data-k="rxn_12" data-nc="1"><title>OAT reaction  |  not completed: no_fitting_record</title><rect x="1390.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="1405.0" y="1048.6" text-anchor="middle">R12</text><g class="nocomp"><circle cx="1420.0" cy="1035.0" r="5"/><path d="M1417.0,1035.0 L1423.0,1035.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_3" data-comp="mitochondria" data-p="R12" data-noid="1"><title>glutamic semialdehyde [compound]</title><rect x="1464.3" y="1024.0" width="101.3" height="42.0" rx="21.0"/><text x="1515.0" y="1042.0" text-anchor="middle">glutamic</text><text x="1515.0" y="1056.0" text-anchor="middle">semialdehyde</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1563.7" cy="1025.0" r="5"/><text x="1563.7" y="1028.2" text-anchor="middle">!</text></g></g>
+<g class="n protein inf noid prov-inferred" data-ent="protein:prot_8" data-comp="mitochondria" data-p="R12" data-prov="inferred" data-noid="1"><title>OAT
+inferred: the paper does not state it</title><rect x="1384.4" y="951.0" width="41.2" height="28.0" rx="3"/><text x="1405.0" y="969.0" text-anchor="middle">OAT</text><g class="mark inf"><circle cx="1423.6" cy="952.0" r="5"/><text x="1423.6" y="955.2" text-anchor="middle">?</text></g><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1412.6" cy="952.0" r="5"/><text x="1412.6" y="955.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R13" data-k="rxn_13" data-nc="1"><title>ProDH reaction  |  not completed: enzymes_disagree</title><rect x="1800.0" y="1035.0" width="30.0" height="20.0" rx="10"/><text x="1815.0" y="1048.6" text-anchor="middle">R13</text><g class="nocomp"><circle cx="1830.0" cy="1035.0" r="5"/><path d="M1827.0,1035.0 L1833.0,1035.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="mitochondria" data-p="R13"><title>L-proline [compound]</title><rect x="1617.8" y="1031.0" width="74.5" height="28.0" rx="14.0"/><text x="1655.0" y="1049.0" text-anchor="middle">L-proline</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_7" data-comp="mitochondria" data-p="R13" data-prov="inferred"><title>P5C dehydrogenase (same protein as the complex Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial (its one component); drawn as one node)
+database name: Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial
+gene: ALDH12A1
+EC 1.2.1.88
+inferred: the paper does not state it</title><rect x="1750.0" y="951.0" width="130.1" height="28.0" rx="3"/><text x="1815.0" y="969.0" text-anchor="middle">P5C dehydrogenase</text><g class="mark inf"><circle cx="1878.0" cy="952.0" r="5"/><text x="1878.0" y="955.2" text-anchor="middle">?</text></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_6" data-comp="mitochondria" data-p="R13" data-prov="inferred"><title>L-proline dehydrogenase
+database name: Proline dehydrogenase 1, mitochondrial
+gene: POX1
+EC 1.5.5.2
+inferred: the paper does not state it</title><rect x="1735.7" y="1101.0" width="158.7" height="28.0" rx="3"/><text x="1815.0" y="1119.0" text-anchor="middle">L-proline dehydrogenase</text><g class="mark inf"><circle cx="1892.3" cy="1102.0" r="5"/><text x="1892.3" y="1105.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R14" data-k="rxn_14"><title>P5C to glutamate conversion</title><rect x="2210.0" y="1105.0" width="30.0" height="20.0" rx="10"/><text x="2225.0" y="1118.6" text-anchor="middle">R14</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_11" data-comp="mitochondria" data-p="R14" data-add="rhea"><title>NAD+
+added from Rhea (RHEA:16417), not stated in the paper [compound]</title><rect x="2123.3" y="1134.0" width="43.5" height="22.0" rx="11.0"/><text x="2145.0" y="1149.0" text-anchor="middle">NAD+</text><g class="mark dbadd"><circle cx="2164.7" cy="1135.0" r="5"/><text x="2164.7" y="1138.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_12" data-comp="mitochondria" data-p="R14" data-add="rhea"><title>H2O
+database name: Water
+added from Rhea (RHEA:16417), not stated in the paper [compound]</title><rect x="2243.1" y="1134.0" width="43.8" height="22.0" rx="11.0"/><text x="2265.0" y="1149.0" text-anchor="middle">2 H2O</text><g class="mark dbadd"><circle cx="2284.9" cy="1135.0" r="5"/><text x="2284.9" y="1138.2" text-anchor="middle">+</text></g></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="mitochondria" data-p="R14" data-noid="1"><title>glutamate [compound]</title><rect x="2384.5" y="1101.0" width="81.0" height="28.0" rx="14.0"/><text x="2425.0" y="1119.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2463.5" cy="1102.0" r="5"/><text x="2463.5" y="1105.2" text-anchor="middle">!</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_10" data-comp="mitochondria" data-p="R14" data-add="rhea"><title>NADH
+added from Rhea (RHEA:16417), not stated in the paper [cofactor]</title><rect x="2183.1" y="1134.0" width="43.7" height="22.0" rx="11.0"/><text x="2205.0" y="1149.0" text-anchor="middle">NADH</text><g class="mark dbadd"><circle cx="2224.9" cy="1135.0" r="5"/><text x="2224.9" y="1138.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_13" data-comp="mitochondria" data-p="R14" data-add="rhea"><title>H+
+database name: Hydrogen Ion
+added from Rhea (RHEA:16417), not stated in the paper [compound]</title><rect x="2300.6" y="1134.0" width="28.8" height="22.0" rx="11.0"/><text x="2315.0" y="1149.0" text-anchor="middle">H+</text><g class="mark dbadd"><circle cx="2327.4" cy="1135.0" r="5"/><text x="2327.4" y="1138.2" text-anchor="middle">+</text></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_7" data-comp="mitochondria" data-p="R14" data-prov="inferred"><title>P5C dehydrogenase (same protein as the complex Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial (its one component); drawn as one node)
+database name: Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial
+gene: ALDH12A1
+EC 1.2.1.88
+inferred: the paper does not state it</title><rect x="2160.0" y="1031.0" width="130.1" height="28.0" rx="3"/><text x="2225.0" y="1049.0" text-anchor="middle">P5C dehydrogenase</text><g class="mark inf"><circle cx="2288.0" cy="1032.0" r="5"/><text x="2288.0" y="1035.2" text-anchor="middle">?</text></g></g>
+<g class="jn transport" data-p="T1" data-k="tr_1 tr_2" data-mem="plasma membrane"><title>L-proline plasma membrane transport | also stated as T2: L-proline transport via ProT1  |  2 identical transports in the data (T1, T2); transporters: ProT1, ProT2</title><rect x="1050.0" y="415.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1053.0" y="418.0" width="24.0" height="14.0" rx="7"/><text x="1065.0" y="428.6" text-anchor="middle">T1</text><g class="badge merged"><rect x="1050.0" y="436.0" width="58.0" height="14" rx="7"/><text x="1055.0" y="446.5">×2 in data</text></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="plasma membrane" data-p="T1"><title>L-proline [compound]</title><rect x="1027.8" y="481.0" width="74.5" height="28.0" rx="14.0"/><text x="1065.0" y="499.0" text-anchor="middle">L-proline</text></g>
+<g class="n protein" data-ent="protein:prot_4" data-comp="plasma membrane" data-p="T1"><title>ProT1
+database name: Proline transporter 1</title><rect x="1039.7" y="341.0" width="50.5" height="28.0" rx="3"/><text x="1065.0" y="359.0" text-anchor="middle">ProT1</text></g>
+<g class="n protein" data-ent="protein:prot_5" data-comp="cytosol" data-p="T1"><title>ProT2
+database name: Proline transporter 2</title><rect x="1039.7" y="551.0" width="50.5" height="28.0" rx="3"/><text x="1065.0" y="569.0" text-anchor="middle">ProT2</text></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="1382.0" width="2557.8" height="60.0"/><line class="sep" x1="0" x2="2557.8" y1="1382.0" y2="1382.0"/><g class="n compound"><rect x="16" y="1393" width="26" height="14" rx="7"/></g><text x="54" y="1404">molecule</text><g class="n compound small"><rect x="129.979375" y="1394" width="20" height="12" rx="6"/></g><text x="164.979375" y="1404">small white = ion or cofactor</text><g class="n protein"><rect x="347.966875" y="1393" width="26" height="14" rx="3"/></g><text x="385.966875" y="1404">protein / enzyme</text><g class="jn reaction"><rect x="503.8803125" y="1392" width="28" height="16" rx="8"/><text x="517.8803125" y="1403.6" text-anchor="middle">R#</text></g><text x="541.8803125" y="1404">reaction step (R + number from the data)</text><g class="jn transport"><rect x="795.20875" y="1392" width="28" height="16" rx="8"/><rect class="inner" x="798.20875" y="1395" width="22" height="10" rx="5"/><text x="809.20875" y="1403.6" text-anchor="middle">T#</text></g><text x="833.20875" y="1404">transport</text><path class="e prod" d="M906.685,1400 h28" marker-end="url(#arr)"/><text x="944.685" y="1404">substrate → product</text><path class="e cat" d="M1080.5190625,1400 h28" marker-end="url(#cat)"/><text x="1118.5190625" y="1404">catalyses</text><g class="badge"><rect x="1190.355625" y="1393" width="30" height="14" rx="7"/><text x="1205.355625" y="1403.5" text-anchor="middle">×N</text></g><text x="1228.355625" y="1404">×N in data = N identical steps drawn once</text><g class="n compound small cur"><rect x="1488.126875" y="1393" width="26" height="14" rx="7"/></g><text x="1526.126875" y="1404">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M2042.105625,1406 V1399 Q2042.105625,1395 2047.105625,1395 H2058.105625 Q2063.105625,1395 2063.105625,1399 V1404" marker-end="url(#arr)"/><text x="2077.105625" y="1404">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="16" y="1417" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="40" cy="1418" r="5"/><text x="40" y="1421.2" text-anchor="middle">+</text></g><text x="54" y="1428">added from Rhea, not stated in the paper</text><g class="n protein inf"><rect x="308.040625" y="1417" width="26" height="14" rx="3"/></g><g class="mark inf"><circle cx="332.040625" cy="1418" r="5"/><text x="332.040625" y="1421.2" text-anchor="middle">?</text></g><text x="346.040625" y="1428">actor the paper does not state (inferred, default or from a database)</text><g class="n compound noidsym"><rect x="748.1168749999999" y="1417" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="772.1168749999999" cy="1418" r="5"/><text x="772.1168749999999" y="1421.2" text-anchor="middle">!</text></g><text x="786.1168749999999" y="1428">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="jn reaction"><rect x="1214.4446874999999" y="1416" width="28" height="16" rx="8"/><text x="1228.4446874999999" y="1427.6" text-anchor="middle">R#</text></g><g class="nocomp"><circle cx="1242.4446874999999" cy="1416" r="5"/><path d="M1239.4446874999999,1416 L1245.4446874999999,1416"/></g><text x="1252.4446874999999" y="1428">not completed: no database reaction found, only the paper's molecules</text><g class="badge pbnote"><rect x="1673.75" y="1417" width="30" height="14" rx="7"/><text x="1688.75" y="1427.5" text-anchor="middle">place</text></g><text x="1711.75" y="1428">place: the paper does not say where the step happens</text></g>
+</g>
+</svg></div></body></html>

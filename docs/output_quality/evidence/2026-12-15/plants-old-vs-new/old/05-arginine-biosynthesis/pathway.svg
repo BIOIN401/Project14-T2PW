@@ -1,0 +1,574 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 2296 770" width="2296" height="770" role="img" aria-labelledby="b-t" data-style="bands" data-tiers="1" data-order="flow" data-core="2296 770" data-full="2296 770" data-hidden="int_1" data-reg-default="shown" onmouseover="var s=this,j=event.target.closest('.nodes .jn');s.querySelectorAll('.on').forEach(function(e){e.classList.remove('on')});s.classList.toggle('hl',!!j);if(j){s.querySelectorAll('[data-p~='+j.dataset.p+']').forEach(function(e){e.classList.add('on')})}" onmouseleave="this.classList.remove('hl')"><metadata id="t2pw-drawing">{"actors_not_proteins": [], "drawing_source": "payload", "location_merges": [{"kept": "plastid", "kind": "location", "merged": ["plastids"], "note": "location spellings drawn as one: plastids; plastid"}], "merged_by_id": [], "merged_by_synonym": [], "merged_named_rows": [], "modifiers_not_drawn": [], "selfcheck": {"failures": [], "ok": true}, "unresolved_names": []}</metadata><style>:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2631; --muted:#5B6877; --rule:#D5DBE3; --accent:#1F5F8B;
+  --canvas:#FBFCFD;
+  --c-fill:#FCE9C4; --c-line:#9A6A12;
+  --p-fill:#D7E6F6; --p-line:#2F5F96;
+  --x-fill:#D3EEE3; --x-line:#25765D;
+  --n-fill:#E7DDF3; --n-line:#6D4F9C;
+  --r-extra:#E5EFF8; --r-membrane:#F1E6D2; --r-cytosol:#EBF4EA; --r-organelle:#EFE9F5; --r-auto:#ECEDEF; --r-cell:#EEF3E8; --r-periplasm:#E9F0F4; --r-iface:#F7F2E8;
+  --lipid-h:#C9A26A; --lipid-t:#D9BE90;
+  --edge:#35424F; --act:#177A62; --inh:#BE3B28; --assoc:#76818D;
+  --node-bg:#FFFFFF; --cellline:#6A7F57; --sepline:#C9D0D9;
+  --jn-fill:#FFFFFF; --jn-line:#35424F;
+  --badge-fill:#FFF3C4; --badge-line:#B08900;
+  --db-fill:#FBE3EA; --db-line:#B03A67;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}
+
+.dg{display:block;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dg .canvas{fill:var(--canvas)}
+.dg text{fill:var(--ink);font-size:12px}
+/* bands and regions */
+.dg .band .bg{fill:var(--r-cytosol)}
+.dg .band.extra .bg{fill:var(--r-extra)}
+.dg .band.membrane .bg{fill:var(--r-membrane)}
+.dg .band.organelle .bg{fill:var(--r-organelle)}
+.dg .band.auto .bg{fill:var(--r-auto)}
+.dg .band.cell .bg{fill:var(--r-cell)}
+.dg .band.periplasm .bg{fill:var(--r-periplasm)}
+.dg .band.iface .bg{fill:var(--r-iface)}
+.dg .sep{stroke:var(--sepline);stroke-width:1}
+.dg .gutline{stroke:var(--sepline);stroke-width:1}
+.dg .blabel{font-size:13px;font-weight:600}
+.dg .bsub{font-size:10.5px;fill:var(--muted)}
+.dg .lipid-h{fill:var(--lipid-h)}
+.dg .lipid-t{stroke:var(--lipid-t);stroke-width:1.4;fill:none;stroke-linecap:round}
+.dg .cellfill{fill:var(--r-cell)}
+.dg .cellline{fill:none;stroke:var(--cellline);stroke-width:2.5}
+.dg .celltitle{font-size:12px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
+.dg .orgblob{fill:var(--r-organelle);stroke:var(--p-line);stroke-width:1.2;stroke-dasharray:none;opacity:.98}
+.dg .rlabel{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.dg .ifaceline{stroke:var(--cellline);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.dg text.ifacelbl{font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* nodes */
+.dg .n text{pointer-events:none}
+.dg .n.compound rect{fill:var(--c-fill);stroke:var(--c-line);stroke-width:1.4}
+.dg .n.compound.small rect{stroke-dasharray:none;fill:var(--node-bg);stroke-width:1.6}
+.dg .n.protein rect{fill:var(--p-fill);stroke:var(--p-line);stroke-width:1.6}
+.dg .n.complex polygon{fill:var(--x-fill);stroke:var(--x-line);stroke-width:1.8}
+.dg .n.nucleic polygon{fill:var(--n-fill);stroke:var(--n-line);stroke-width:1.6}
+.dg .n .chip{font-size:9.5px;fill:var(--muted)}
+.dg .jn rect{fill:var(--jn-fill);stroke:var(--jn-line);stroke-width:1.5}
+.dg .jn.transport rect.inner{fill:none;stroke-width:1}
+.dg .jn text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+/* edges */
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.dg .e.cat,.dg .e.enz{stroke-width:1.2}
+.dg .e.act{stroke:var(--act);stroke-width:1.9}
+.dg .e.inh{stroke:var(--inh);stroke-width:1.9}
+.dg .e.assoc{stroke:var(--assoc);stroke-width:1.3;stroke-dasharray:5 4}
+.dg .e.wh{opacity:.6}
+.dg .mk-fill{fill:var(--edge)}
+.dg .mk-act{fill:var(--canvas);stroke:var(--act);stroke-width:1.6}
+.dg .mk-inh{stroke:var(--inh);stroke-width:2.6;fill:none}
+.dg .mk-cat{fill:var(--canvas);stroke:var(--edge);stroke-width:1.2}
+.dg .mk-dot{fill:var(--assoc)}
+.dg .badge rect{fill:var(--badge-fill);stroke:var(--badge-line);stroke-width:1}
+.dg .badge text{font-size:10px;font-weight:600;fill:var(--ink)}
+
+.dg .spine{fill:var(--r-extra);opacity:.7}
+.dg .spinelbl{font-size:10.5px;font-weight:700;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* v2: directed links, merged-step badges, legend, regulation toggle, hover highlight */
+.dg .mk-dir{fill:var(--assoc)}
+.dg .e.assoc.dir{stroke-dasharray:none;stroke-width:1.4}
+.dg .e.wh{opacity:.6}
+.dg .badge.merged rect{fill:var(--p-fill);stroke:var(--p-line)}
+.dg .xcap{font-size:9.5px;fill:var(--accent);font-weight:600}
+.dg .legendbg{fill:var(--canvas)}
+.dg .legend text{font-size:12px}
+.dg .legend .jn text{font-size:10px}
+.dg .legend .xcap{font-size:10px}
+.dg .reghead{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.dg .regdet{font-size:11.5px;fill:var(--muted)}
+.dg .regtoggle{cursor:pointer}
+.dg .regtoggle rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.3}
+.dg .regtoggle text{font-size:11px;font-weight:600;fill:var(--accent)}
+.dg .regtoggle:hover rect,.dg .regtoggle:focus rect{fill:var(--p-fill)}
+.dg .regtoggle:focus{outline:none}
+.dg .regtoggle:focus-visible rect{stroke-width:2.5}
+.dg .view-full{display:none}
+.dg.show-reg .view-full{display:inline}
+.dg.show-reg .view-core{display:none}
+.dg .n,.dg .e,.dg .jn{transition:opacity .12s}
+.dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
+.dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
+.dg.hl .edges .e.wh.on{opacity:.85}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+
+/* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
+.dg .lane .bg{fill:none}
+.dg .lanesep{stroke:var(--sepline);stroke-width:1;stroke-dasharray:4 4}
+.dg .mt-er{--mb:#E3ECF9;--ml:#5B7FB8}
+.dg .mt-golgi{--mb:#F6E6F0;--ml:#A0588A}
+.dg .mt-mito{--mb:#FBE8DF;--ml:#B85C38}
+.dg .mt-nuc{--mb:#ECE7F8;--ml:#6E5BAA}
+.dg .mt-plastid,.dg .mt-plastid1{--mb:#E3F1DC;--ml:#4E8A3C}
+.dg .mt-vac{--mb:#E3F2F2;--ml:#3F8C8C}
+.dg .mt-lyso{--mb:#F6EDDB;--ml:#A07A2E}
+.dg .mt-perox{--mb:#EFF3DA;--ml:#7A8A2E}
+.dg .mt-outer{--mb:#EFE2CF;--ml:#9A6A12}
+.dg .mt-plasma{--mb:#F1E6D2;--ml:#9A6A12}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root:not([data-theme="light"]) .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root:not([data-theme="light"]) .mt-mito{--mb:#36231B;--ml:#E59572}
+:root:not([data-theme="light"]) .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root:not([data-theme="light"]) .mt-plastid,:root:not([data-theme="light"]) .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root:not([data-theme="light"]) .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root:not([data-theme="light"]) .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root:not([data-theme="light"]) .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root:not([data-theme="light"]) .mt-outer,:root:not([data-theme="light"]) .mt-plasma{--mb:#352B1D;--ml:#E0B25A}}
+:root[data-theme="dark"] .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root[data-theme="dark"] .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root[data-theme="dark"] .mt-mito{--mb:#36231B;--ml:#E59572}
+:root[data-theme="dark"] .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root[data-theme="dark"] .mt-plastid,:root[data-theme="dark"] .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root[data-theme="dark"] .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root[data-theme="dark"] .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root[data-theme="dark"] .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root[data-theme="dark"] .mt-outer,:root[data-theme="dark"] .mt-plasma{--mb:#352B1D;--ml:#E0B25A}
+.dg .band[class*=" mt-"] .bg,.dg .orgblob[class*=" mt-"]{fill:var(--mb)}
+.dg .orgblob[class*=" mt-"]{stroke:var(--ml);stroke-width:1.6}
+.dg .orgline2{fill:none;stroke:var(--ml);stroke-width:1.2}
+.dg .mline1,.dg .mline2{stroke:var(--ml);stroke-width:1.6}
+.dg .hopgap{fill:none;stroke:var(--canvas);stroke-width:5}
+.dg .hopgap.g-cytosol{stroke:var(--r-cytosol)}
+.dg .hopgap.g-extra{stroke:var(--r-extra)}
+.dg .hopgap.g-membrane{stroke:var(--r-membrane)}
+.dg .hopgap.g-organelle{stroke:var(--r-organelle)}
+.dg .hopgap.g-auto{stroke:var(--r-auto)}
+.dg .hopgap.g-cell{stroke:var(--r-cell)}
+.dg .hopgap.g-periplasm{stroke:var(--r-periplasm)}
+.dg .hopgap.g-iface{stroke:var(--r-iface)}
+.dg .hopgap.g-spine{stroke:var(--r-extra)}
+.dg .hopgap[class*=" mt-"]{stroke:var(--mb)}
+.dg .hop,.dg .hopv{fill:none;stroke:var(--edge);stroke-width:1.5}
+.dg .hop.k-cat,.dg .hopv.k-cat{stroke-width:1.2}
+.dg .hop.k-act,.dg .hopv.k-act{stroke:var(--act)}
+.dg .hop.k-inh,.dg .hopv.k-inh{stroke:var(--inh)}
+.dg .hop.k-assoc,.dg .hopv.k-assoc{stroke:var(--assoc)}
+.dg .spinecomp{font-size:10.5px;fill:var(--muted)}
+.dg .n.compound.cur rect{stroke-dasharray:3 2}
+.dg .n.side text{font-size:10.5px}
+.dg .n.compound.side rect{stroke-width:1.2}
+.dg .e.pair{stroke-width:1.3}
+.dg.hl .hops{opacity:.14}
+
+/* OQ-60: where a part of the drawing comes from. One family (rose): added from a database (+), an actor the paper does not state (?),
+   an inferred transport (dashed rose); a gap (not completed) is a small hollow circle; a coefficient / "or" is a small pill on the line. */
+.dg .n.dbadd rect,.dg .n.dbadd polygon,.dg .n.inf rect,.dg .n.inf polygon{stroke:var(--db-line);stroke-width:2}
+.dg .n.dbadd.compound rect{fill:var(--db-fill)}
+.dg .mark circle{fill:var(--db-fill);stroke:var(--db-line);stroke-width:1.3}
+.dg .mark text{font-size:9px;font-weight:700;fill:var(--db-line);pointer-events:none}
+.dg .mark.noid circle{fill:var(--canvas);stroke:var(--muted)}
+.dg .mark.noid text{fill:var(--muted)}
+.dg .e.dbadd{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.prov-inferred,.dg .e.prov-default,.dg .e.prov-db{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.alt{stroke-dasharray:4 3}
+.dg .jn.prov-inferred rect,.dg .jn.prov-default rect,.dg .jn.prov-db rect{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .nocomp circle{fill:var(--canvas);stroke:var(--muted);stroke-width:1.3}
+.dg .nocomp path{stroke:var(--muted);stroke-width:1.3}
+.dg .cpill rect{fill:var(--canvas);stroke:var(--edge);stroke-width:1}
+.dg .cpill text{font-size:10px;font-weight:700;fill:var(--ink)}
+.dg .cpill.alt rect{stroke-dasharray:3 2}
+.dg .badge.pbnote rect{fill:var(--canvas);stroke:var(--muted);stroke-dasharray:3 2}
+.dg .badge.pbnote text{font-weight:500;fill:var(--muted)}
+.dg .mnptext{font-size:11.5px;fill:var(--muted)}
+.dg.hl .edges .cpill{opacity:.14}
+</style>
+<title id="b-t">b</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
+<marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dir" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle class="mk-dot" cx="4" cy="4" r="3"/></marker>
+<pattern id="lipidTop" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="4" r="3"/><path class="lipid-t" d="M4.6,7 L4.6,13 M7.4,7 L7.4,13"/></pattern>
+<pattern id="lipidBot" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="10" r="3"/><path class="lipid-t" d="M4.6,1 L4.6,7 M7.4,1 L7.4,7"/></pattern>
+</defs>
+<g class="view-core">
+<rect class="canvas" x="0" y="0" width="2296" height="770"/>
+<g class="band organelle mt-plastid" data-role="organelle" data-comp="plastid"><rect class="bg" x="0" y="20.0" width="2296.4" height="604.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="22.0" y2="22.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="26.0" y2="26.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="618.0" y2="618.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="622.0" y2="622.0"/>
+<line class="sep" x1="0" x2="2296.4" y1="20.0" y2="20.0"/>
+<g><text class="blabel" x="18" y="326.0">plastid</text></g>
+</g>
+<line class="gutline" x1="190" x2="190" y1="0" y2="644"/>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_1" d="M566.5,215.0 L616.0,215.0 Q625.0,215.0 625.0,224.0 L625.0,276.0 Q625.0,285.0 634.0,285.0 L649.0,285.0"></path>
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_2" d="M569.5,355.0 L616.0,355.0 Q625.0,355.0 625.0,346.0 L625.0,294.0 Q625.0,285.0 634.0,285.0 L649.0,285.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:cmp_3" d="M681.0,285.0 L706.0,285.0 Q715.0,285.0 715.0,294.0 L715.0,346.0 Q715.0,355.0 724.0,355.0 L737.9,355.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:prot_1" d="M665.0,230.0 L665.0,274.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R1" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M665.0,340.0 L665.0,296.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_3" d="M870.1,355.0 L919.0,355.0"></path>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:cmp_4" d="M951.0,355.0 L1056.0,355.0 Q1065.0,355.0 1065.0,346.0 L1065.0,309.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:prot_3" d="M935.0,420.0 L935.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_3" d="M795.0,340.0 L795.0,332.5 Q795.0,325.0 802.5,325.0 L926.0,325.0 Q935.0,325.0 935.0,316.0 L935.0,296.0"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_17" d="M878.6,285.0 L919.0,285.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:cmp_4" d="M951.0,285.0 L999.4,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:prot_6" d="M935.0,230.0 L935.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_4" d="M1085.0,307.0 L1085.0,336.0 Q1085.0,345.0 1094.0,345.0 L1189.0,345.0"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_1" d="M515.0,200.0 L515.0,192.5 Q515.0,185.0 522.5,185.0 L1156.0,185.0 Q1165.0,185.0 1165.0,194.0 L1165.0,326.0 Q1165.0,335.0 1174.0,335.0 L1200.5,335.0 Q1205.0,335.0 1205.0,339.5 L1205.0,344.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:cmp_5" d="M1221.0,355.0 L1316.0,355.0 Q1325.0,355.0 1325.0,346.0 L1325.0,302.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:prot_7" d="M1205.0,420.0 L1205.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_5" d="M1335.0,270.0 L1335.0,154.0 Q1335.0,145.0 1344.0,145.0 L1439.0,145.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_1" d="M535.0,200.0 L535.0,124.0 Q535.0,115.0 544.0,115.0 L1436.0,115.0 Q1445.0,115.0 1445.0,124.0 L1445.0,134.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,145.0 L1536.0,145.0 Q1545.0,145.0 1545.0,154.0 L1545.0,268.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_3" d="M1439.0,135.0 L984.0,135.0 Q975.0,135.0 975.0,144.0 L975.0,326.0 Q975.0,335.0 966.0,335.0 L816.5,335.0 Q815.0,335.0 815.0,336.5 L815.0,338.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:prot_8" d="M1465.0,90.0 L1465.0,134.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_6" d="M1593.3,285.0 L1639.0,285.0"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_7" d="M525.0,270.0 L525.0,267.5 Q525.0,265.0 522.5,265.0 L484.0,265.0 Q475.0,265.0 475.0,256.0 L475.0,54.0 Q475.0,45.0 484.0,45.0 L1616.0,45.0 Q1625.0,45.0 1625.0,54.0 L1625.0,268.0 Q1625.0,275.0 1632.0,275.0 L1639.0,275.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_8" d="M1671.0,285.0 L1716.0,285.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_18" data-add="rhea" d="M1651.0,295.0 L1651.0,297.0 Q1651.0,299.0 1649.0,299.0 L1641.0,299.0 Q1635.0,299.0 1635.0,305.0 L1635.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_19" data-add="rhea" d="M1659.0,295.0 L1659.0,297.0 Q1659.0,299.0 1661.0,299.0 L1689.0,299.0 Q1695.0,299.0 1695.0,305.0 L1695.0,311.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:prot_4" d="M1655.0,230.0 L1655.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub pair" data-p="R7" data-ek="sub" data-e="compound:cmp_13" data-coef="2" data-coef-src="rhea" d="M275.0,313.0 L275.0,306.0 Q275.0,299.0 282.0,299.0 L377.0,299.0 Q379.0,299.0 379.0,297.0 L379.0,295.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_14" d="M331.5,285.0 L379.0,285.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_15" d="M353.8,355.0 L234.0,355.0 Q225.0,355.0 225.0,346.0 L225.0,264.0 Q225.0,255.0 234.0,255.0 L376.0,255.0 Q385.0,255.0 385.0,264.0 L385.0,274.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_20" data-add="rhea" d="M385.0,313.0 L385.0,304.0 Q385.0,299.0 390.0,299.0 L393.0,299.0 Q395.0,299.0 395.0,297.0 L395.0,295.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_7" d="M411.0,285.0 L449.2,285.0" marker-end="url(#arr)"></path>
+<path class="e prod dbadd" data-p="R7" data-ek="prod" data-e="compound:cmp_1" data-add="rhea" d="M411.0,275.0 L426.0,275.0 Q435.0,275.0 435.0,266.0 L435.0,224.0 Q435.0,215.0 444.0,215.0 L481.5,215.0" marker-end="url(#arr)"></path>
+<path class="e prod pair" data-p="R7" data-ek="prod" data-e="compound:cmp_21" data-coef="2" data-coef-src="rhea" data-add="rhea" d="M387.0,295.0 L387.0,297.0 Q387.0,299.0 385.0,299.0 L331.0,299.0 Q325.0,299.0 325.0,305.0 L325.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_18" data-add="rhea" d="M403.0,295.0 L403.0,297.0 Q403.0,299.0 405.0,299.0 L439.0,299.0 Q445.0,299.0 445.0,305.0 L445.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_19" data-coef="2" data-coef-src="rhea" data-add="rhea" d="M411.0,295.0 L411.0,297.0 Q411.0,299.0 413.0,299.0 L509.0,299.0 Q515.0,299.0 515.0,305.0 L515.0,311.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R7" data-ek="cat" data-e="protein:prot_5" d="M405.0,230.0 L405.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:cmp_8" d="M1755.0,300.0 L1755.0,326.0 Q1755.0,335.0 1764.0,335.0 L1850.5,335.0 Q1855.0,335.0 1855.0,339.5 L1855.0,344.0"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:cmp_9" d="M1816.0,505.0 L1815.5,505.0 Q1815.0,505.0 1815.0,504.5 L1815.0,354.0 Q1815.0,345.0 1824.0,345.0 L1839.0,345.0"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:cmp_10" d="M1871.0,355.0 L1966.0,355.0 Q1975.0,355.0 1975.0,346.0 L1975.0,302.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R8" data-ek="cat" data-e="protein:prot_9" d="M1855.0,420.0 L1855.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:cmp_10" d="M2037.2,285.0 L2079.0,285.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_12" d="M2095.0,296.0 L2095.0,346.0 Q2095.0,355.0 2104.0,355.0 L2157.2,355.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_11" d="M2111.0,285.0 L2154.8,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:prot_10" d="M2095.0,230.0 L2095.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:cmp_5" d="M1400.3,285.0 L1439.0,285.0"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:cmp_20" data-add="rhea" d="M1455.0,313.0 L1455.0,295.0"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,275.0 L1514.7,275.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:cmp_16" d="M1471.0,285.0 L1496.0,285.0 Q1505.0,285.0 1505.0,294.0 L1505.0,347.7 Q1505.0,355.0 1512.3,355.0 L1519.6,355.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:prot_11" d="M1455.0,230.0 L1455.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R11" data-ek="sub" data-e="compound:cmp_4" d="M1148.6,285.0 L1189.0,285.0"></path>
+<path class="e prod" data-p="R11" data-ek="prod" data-e="compound:cmp_5" d="M1221.0,285.0 L1267.7,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R11" data-ek="cat" data-e="protein:prot_6" d="M1205.0,230.0 L1205.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R12" data-ek="sub" data-e="compound:cmp_5" d="M1345.0,300.0 L1345.0,346.0 Q1345.0,355.0 1354.0,355.0 L1439.0,355.0"></path>
+<path class="e prod" data-p="R12" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,355.0 L1486.0,355.0 Q1495.0,355.0 1495.0,346.0 L1495.0,304.0 Q1495.0,295.0 1504.0,295.0 L1514.7,295.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R12" data-ek="cat" data-e="protein:prot_7" d="M1455.0,420.0 L1455.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R13" data-ek="sub" data-e="compound:cmp_1" d="M525.0,230.0 L525.0,246.0 Q525.0,255.0 534.0,255.0 L606.0,255.0 Q615.0,255.0 615.0,264.0 L615.0,406.0 Q615.0,415.0 624.0,415.0 L660.5,415.0 Q665.0,415.0 665.0,419.5 L665.0,424.0"></path>
+<path class="e prod" data-p="R13" data-ek="prod" data-e="compound:cmp_3" d="M681.0,435.0 L796.0,435.0 Q805.0,435.0 805.0,426.0 L805.0,372.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_1" data-prov="inferred" d="M665.0,490.0 L665.0,446.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M635.1,575.0 L630.0,575.0 Q625.0,575.0 625.0,570.0 L625.0,434.0 Q625.0,425.0 634.0,425.0 L649.0,425.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:cmp_8" d="M1792.0,285.0 L1839.0,285.0"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:cmp_10" d="M1871.0,285.0 L1910.8,285.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R14" data-ek="cat" data-e="protein:prot_9" data-prov="inferred" d="M1855.0,230.0 L1855.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R15" data-ek="sub" data-e="compound:cmp_17" d="M805.0,263.0 L805.0,164.0 Q805.0,155.0 814.0,155.0 L919.0,155.0"></path>
+<path class="e prod" data-p="R15" data-ek="prod" data-e="compound:cmp_4" d="M951.0,145.0 L1066.0,145.0 Q1075.0,145.0 1075.0,154.0 L1075.0,261.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R15" data-ek="cat" data-e="protein:prot_6" data-prov="inferred" d="M935.0,90.0 L935.0,134.0" marker-end="url(#cat)"></path>
+<path class="e inh" data-ik="int_1" data-ea="compound:cmp_12" data-eb="protein:prot_3" d="M2195.0,370.0 L2195.0,456.0 Q2195.0,465.0 2186.0,465.0 L941.5,465.0 Q935.0,465.0 935.0,458.5 L935.0,452.0" marker-end="url(#inh)"><title>arginine inhibits NAGK (inhibition)</title></path>
+</g>
+<g class="hops"><path class="hopgap g-organelle mt-plastid" d="M609.0,355.0 L621.0,355.0"/><path class="hopv k-sub" d="M615.0,351.0 L615.0,359.0"/><path class="hop k-sub" d="M610.0,355.0 A5,5 0 0 1 620.0,355.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,285.0 L981.0,285.0"/><path class="hopv k-prod" d="M975.0,281.0 L975.0,289.0"/><path class="hop k-prod" d="M970.0,285.0 A5,5 0 0 1 980.0,285.0"/><path class="hopgap g-organelle mt-plastid" d="M529.0,185.0 L541.0,185.0"/><path class="hopv k-sub" d="M535.0,181.0 L535.0,189.0"/><path class="hop k-sub" d="M530.0,185.0 A5,5 0 0 1 540.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,185.0 L981.0,185.0"/><path class="hopv k-prod" d="M975.0,181.0 L975.0,189.0"/><path class="hop k-sub" d="M970.0,185.0 A5,5 0 0 1 980.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M799.0,185.0 L811.0,185.0"/><path class="hopv k-sub" d="M805.0,181.0 L805.0,189.0"/><path class="hop k-sub" d="M800.0,185.0 A5,5 0 0 1 810.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M1069.0,185.0 L1081.0,185.0"/><path class="hopv k-prod" d="M1075.0,181.0 L1075.0,189.0"/><path class="hop k-sub" d="M1070.0,185.0 A5,5 0 0 1 1080.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M1159.0,285.0 L1171.0,285.0"/><path class="hopv k-sub" d="M1165.0,281.0 L1165.0,289.0"/><path class="hop k-sub" d="M1160.0,285.0 A5,5 0 0 1 1170.0,285.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,145.0 L981.0,145.0"/><path class="hopv k-prod" d="M975.0,141.0 L975.0,149.0"/><path class="hop k-prod" d="M970.0,145.0 A5,5 0 0 1 980.0,145.0"/><path class="hopgap g-organelle mt-plastid" d="M1809.0,465.0 L1821.0,465.0"/><path class="hopv k-sub" d="M1815.0,461.0 L1815.0,469.0"/><path class="hop k-inh" d="M1810.0,465.0 A5,5 0 0 1 1820.0,465.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_1" data-nc="1"><title>NAGS reaction  |  not completed: no_fitting_record</title><rect x="650.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="665.0" y="288.6" text-anchor="middle">R1</text><g class="nocomp"><circle cx="680.0" cy="275.0" r="5"/><path d="M677.0,275.0 L683.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="plastid" data-p="R1 R4 R5 R7 R13" data-noid="1"><title>glutamate [compound]</title><rect x="484.5" y="201.0" width="81.0" height="28.0" rx="14.0"/><text x="525.0" y="219.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="563.5" cy="202.0" r="5"/><text x="563.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="n compound" data-ent="compound:cmp_2" data-comp="plastid" data-p="R1"><title>Acetyl-CoA [compound]</title><rect x="481.5" y="341.0" width="86.9" height="28.0" rx="14.0"/><text x="525.0" y="359.0" text-anchor="middle">Acetyl-CoA</text></g>
+<g class="n compound noid" data-ent="compound:cmp_3" data-comp="plastid" data-p="R1 R2 R3 R5 R13" data-noid="1"><title>N-acetylglutamate [compound]</title><rect x="740.9" y="341.0" width="128.1" height="28.0" rx="14.0"/><text x="805.0" y="359.0" text-anchor="middle">N-acetylglutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="867.1" cy="342.0" r="5"/><text x="867.1" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="plastid" data-p="R1"><title>NAGS1
+database name: Probable amino-acid acetyltransferase NAGS1, chloroplastic
+EC 2.3.1.1</title><rect x="636.1" y="201.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="219.0" text-anchor="middle">NAGS1</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="plastid" data-p="R1" data-prov="inferred"><title>NAGS2
+database name: Probable amino-acid acetyltransferase NAGS2, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="341.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="359.0" text-anchor="middle">NAGS2</text><g class="mark inf"><circle cx="691.9" cy="342.0" r="5"/><text x="691.9" y="345.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_2" data-nc="1"><title>NAGK reaction  |  not completed: no_fitting_record</title><rect x="920.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="358.6" text-anchor="middle">R2</text><g class="nocomp"><circle cx="950.0" cy="345.0" r="5"/><path d="M947.0,345.0 L953.0,345.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_4" data-comp="plastid" data-p="R2 R3 R4 R11 R15" data-noid="1"><title>N-acetylglutamate-5-semialdehyde [compound]</title><rect x="1002.4" y="264.0" width="145.2" height="42.0" rx="21.0"/><text x="1075.0" y="282.0" text-anchor="middle">N-acetylglutamate-5-</text><text x="1075.0" y="296.0" text-anchor="middle">semialdehyde</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1145.6" cy="265.0" r="5"/><text x="1145.6" y="268.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="plastid" data-p="R2"><title>NAGK (same protein as the complex acetylglutamate kinase (its one component); drawn as one node)
+database name: Acetylglutamate kinase, chloroplastic
+EC 2.7.2.8</title><rect x="909.2" y="421.0" width="51.6" height="28.0" rx="3"/><text x="935.0" y="439.0" text-anchor="middle">NAGK</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_3" data-nc="1"><title>NAGPR reaction  |  not completed: no_candidate_record</title><rect x="920.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="288.6" text-anchor="middle">R3</text><g class="nocomp"><circle cx="950.0" cy="275.0" r="5"/><path d="M947.0,275.0 L953.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_17" data-comp="plastid" data-p="R3 R15" data-noid="1"><title>N-acetylglutamate-5-P [compound]</title><rect x="732.4" y="264.0" width="145.2" height="42.0" rx="21.0"/><text x="805.0" y="282.0" text-anchor="middle">N-acetylglutamate-5-</text><text x="805.0" y="296.0" text-anchor="middle">P</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="875.6" cy="265.0" r="5"/><text x="875.6" y="268.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_6" data-comp="plastid" data-p="R3" data-noid="1"><title>NAGPR</title><rect x="905.5" y="201.0" width="58.9" height="28.0" rx="3"/><text x="935.0" y="219.0" text-anchor="middle">NAGPR</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="962.5" cy="202.0" r="5"/><text x="962.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_4" data-nc="1"><title>NAOAT reaction  |  not completed: no_fitting_record</title><rect x="1190.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1205.0" y="358.6" text-anchor="middle">R4</text><g class="nocomp"><circle cx="1220.0" cy="345.0" r="5"/><path d="M1217.0,345.0 L1223.0,345.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="plastid" data-p="R4 R5 R10 R11 R12"><title>N2-acetylornithine [compound]</title><rect x="1270.7" y="271.0" width="128.6" height="28.0" rx="14.0"/><text x="1335.0" y="289.0" text-anchor="middle">N2-acetylornithine</text></g>
+<g class="n protein noid" data-ent="protein:prot_7" data-comp="plastid" data-p="R4" data-noid="1"><title>TUP5</title><rect x="1181.3" y="421.0" width="47.4" height="28.0" rx="3"/><text x="1205.0" y="439.0" text-anchor="middle">TUP5</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1226.7" cy="422.0" r="5"/><text x="1226.7" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_5" data-nc="1"><title>NAOGAcT reaction  |  not completed: no_fitting_record</title><rect x="1440.0" y="135.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="148.6" text-anchor="middle">R5</text><g class="nocomp"><circle cx="1470.0" cy="135.0" r="5"/><path d="M1467.0,135.0 L1473.0,135.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="plastid" data-p="R5 R6 R10 R12"><title>ornithine [compound]</title><rect x="1517.7" y="271.0" width="74.6" height="28.0" rx="14.0"/><text x="1555.0" y="289.0" text-anchor="middle">ornithine</text></g>
+<g class="n protein noid" data-ent="protein:prot_8" data-comp="plastid" data-p="R5" data-noid="1"><title>NAOGAcT</title><rect x="1417.7" y="61.0" width="74.5" height="28.0" rx="3"/><text x="1455.0" y="79.0" text-anchor="middle">NAOGAcT</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1490.3" cy="62.0" r="5"/><text x="1490.3" y="65.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_6"><title>OTC reaction</title><rect x="1640.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1655.0" y="288.6" text-anchor="middle">R6</text></g>
+<g class="n compound" data-ent="compound:cmp_7" data-comp="plastid" data-p="R6 R7"><title>carbamoyl phosphate [compound]</title><rect x="452.2" y="271.0" width="145.6" height="28.0" rx="14.0"/><text x="525.0" y="289.0" text-anchor="middle">carbamoyl phosphate</text></g>
+<g class="n compound" data-ent="compound:cmp_8" data-comp="plastid" data-p="R6 R8 R14"><title>citrulline [compound]</title><rect x="1719.0" y="271.0" width="72.0" height="28.0" rx="14.0"/><text x="1755.0" y="289.0" text-anchor="middle">citrulline</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_18" data-comp="plastid" data-p="R6" data-add="rhea"><title>phosphate
+database name: Hydrogen phosphate
+added from Rhea (RHEA:19513), not stated in the paper [compound]</title><rect x="1603.1" y="314.0" width="63.7" height="22.0" rx="11.0"/><text x="1635.0" y="329.0" text-anchor="middle">phosphate</text><g class="mark dbadd"><circle cx="1664.9" cy="315.0" r="5"/><text x="1664.9" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_19" data-comp="plastid" data-p="R6" data-add="rhea"><title>H+
+database name: Hydrogen Ion
+added from Rhea (RHEA:19513), not stated in the paper [compound]</title><rect x="1680.6" y="314.0" width="28.8" height="22.0" rx="11.0"/><text x="1695.0" y="329.0" text-anchor="middle">H+</text><g class="mark dbadd"><circle cx="1707.4" cy="315.0" r="5"/><text x="1707.4" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:prot_4" data-comp="plastid" data-p="R6"><title>OTC (same protein as the complex Ornithine carbamoyltransferase, chloroplastic (its one component); drawn as one node)
+database name: Ornithine transcarbamylase, chloroplastic
+EC 2.1.3.3
+known place: Mitochondrial Matrix (from database)</title><rect x="1634.5" y="201.0" width="41.0" height="28.0" rx="3"/><text x="1655.0" y="219.0" text-anchor="middle">OTC</text></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_7"><title>CPS reaction</title><rect x="380.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="395.0" y="288.6" text-anchor="middle">R7</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_13" data-comp="plastid" data-p="R7"><title>ATP
+database name: Adenosine triphosphate [cofactor]</title><rect x="254.9" y="314.0" width="40.2" height="22.0" rx="11.0"/><text x="275.0" y="329.0" text-anchor="middle">2 ATP</text></g>
+<g class="n compound noid" data-ent="compound:cmp_14" data-comp="plastid" data-p="R7" data-noid="1"><title>bicarbonate
+database name: Hydrogen carbonate [compound]</title><rect x="239.5" y="271.0" width="90.9" height="28.0" rx="14.0"/><text x="285.0" y="289.0" text-anchor="middle">bicarbonate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="328.5" cy="272.0" r="5"/><text x="328.5" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n compound" data-ent="compound:cmp_15" data-comp="plastid" data-p="R7"><title>glutamine [compound]</title><rect x="354.8" y="341.0" width="80.5" height="28.0" rx="14.0"/><text x="395.0" y="359.0" text-anchor="middle">glutamine</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_20" data-comp="plastid" data-p="R7" data-add="rhea"><title>H2O
+database name: Water
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="367.4" y="314.0" width="35.2" height="22.0" rx="11.0"/><text x="385.0" y="329.0" text-anchor="middle">H2O</text><g class="mark dbadd"><circle cx="400.6" cy="315.0" r="5"/><text x="400.6" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_21" data-comp="plastid" data-p="R7" data-add="rhea"><title>ADP
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="303.6" y="314.0" width="42.8" height="22.0" rx="11.0"/><text x="325.0" y="329.0" text-anchor="middle">2 ADP</text><g class="mark dbadd"><circle cx="344.4" cy="315.0" r="5"/><text x="344.4" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_18" data-comp="plastid" data-p="R7" data-add="rhea"><title>phosphate
+database name: Hydrogen phosphate
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="413.1" y="314.0" width="63.7" height="22.0" rx="11.0"/><text x="445.0" y="329.0" text-anchor="middle">phosphate</text><g class="mark dbadd"><circle cx="474.9" cy="315.0" r="5"/><text x="474.9" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_19" data-comp="plastid" data-p="R7" data-add="rhea"><title>H+
+database name: Hydrogen Ion
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="496.3" y="314.0" width="37.4" height="22.0" rx="11.0"/><text x="515.0" y="329.0" text-anchor="middle">2 H+</text><g class="mark dbadd"><circle cx="531.7" cy="315.0" r="5"/><text x="531.7" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:prot_5" data-comp="plastid" data-p="R7"><title>CPS
+database name: Carbamoyl phosphate synthase arginine-specific large chain, chloroplastic
+gene: CARB
+EC 6.3.5.5, 6.3.4.16</title><rect x="375.1" y="201.0" width="39.8" height="28.0" rx="3"/><text x="395.0" y="219.0" text-anchor="middle">CPS</text></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_8" data-nc="1"><title>ASSY reaction  |  not completed: no_candidate_record</title><rect x="1840.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1855.0" y="358.6" text-anchor="middle">R8</text><g class="nocomp"><circle cx="1870.0" cy="345.0" r="5"/><path d="M1867.0,345.0 L1873.0,345.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_9" data-comp="plastid" data-p="R8"><title>aspartate [compound]</title><rect x="1817.0" y="491.0" width="76.0" height="28.0" rx="14.0"/><text x="1855.0" y="509.0" text-anchor="middle">aspartate</text></g>
+<g class="n compound noid" data-ent="compound:cmp_10" data-comp="plastid" data-p="R8 R9 R14" data-noid="1"><title>argininosuccinate [compound]</title><rect x="1913.8" y="271.0" width="122.5" height="28.0" rx="14.0"/><text x="1975.0" y="289.0" text-anchor="middle">argininosuccinate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2034.2" cy="272.0" r="5"/><text x="2034.2" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_9" data-comp="plastid" data-p="R8" data-noid="1"><title>ASSY</title><rect x="1831.6" y="421.0" width="46.8" height="28.0" rx="3"/><text x="1855.0" y="439.0" text-anchor="middle">ASSY</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1876.4" cy="422.0" r="5"/><text x="1876.4" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_9" data-nc="1"><title>ASL reaction  |  not completed: no_query_possible</title><rect x="2080.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="2095.0" y="288.6" text-anchor="middle">R9</text><g class="nocomp"><circle cx="2110.0" cy="275.0" r="5"/><path d="M2107.0,275.0 L2113.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_12" data-comp="plastid" data-p="R9" data-noid="1"><title>arginine [compound]</title><rect x="2160.2" y="341.0" width="69.6" height="28.0" rx="14.0"/><text x="2195.0" y="359.0" text-anchor="middle">arginine</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2227.8" cy="342.0" r="5"/><text x="2227.8" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n compound noid" data-ent="compound:cmp_11" data-comp="plastid" data-p="R9" data-noid="1"><title>fumarate [compound]</title><rect x="2157.8" y="271.0" width="74.5" height="28.0" rx="14.0"/><text x="2195.0" y="289.0" text-anchor="middle">fumarate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2230.2" cy="272.0" r="5"/><text x="2230.2" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_10" data-comp="plastid" data-p="R9" data-noid="1"><title>ASL</title><rect x="2075.5" y="201.0" width="39.0" height="28.0" rx="3"/><text x="2095.0" y="219.0" text-anchor="middle">ASL</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="2112.5" cy="202.0" r="5"/><text x="2112.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R10" data-k="rxn_10"><title>NAOD reaction</title><rect x="1440.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="288.6" text-anchor="middle">R10</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_20" data-comp="plastid" data-p="R10" data-add="rhea"><title>H2O
+database name: Water
+added from Rhea (RHEA:15941), not stated in the paper [compound]</title><rect x="1437.4" y="314.0" width="35.2" height="22.0" rx="11.0"/><text x="1455.0" y="329.0" text-anchor="middle">H2O</text><g class="mark dbadd"><circle cx="1470.6" cy="315.0" r="5"/><text x="1470.6" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound noid" data-ent="compound:cmp_16" data-comp="plastid" data-p="R10" data-noid="1"><title>acetate [compound]</title><rect x="1522.6" y="341.0" width="64.8" height="28.0" rx="14.0"/><text x="1555.0" y="359.0" text-anchor="middle">acetate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1585.4" cy="342.0" r="5"/><text x="1585.4" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_11" data-comp="plastid" data-p="R10" data-noid="1"><title>NAOD</title><rect x="1428.0" y="201.0" width="54.0" height="28.0" rx="3"/><text x="1455.0" y="219.0" text-anchor="middle">NAOD</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1480.0" cy="202.0" r="5"/><text x="1480.0" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R11" data-k="rxn_11" data-nc="1"><title>N-acetylglutamate-5-semialdehyde reduction  |  not completed: direction_not_evidenced</title><rect x="1190.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1205.0" y="288.6" text-anchor="middle">R11</text><g class="nocomp"><circle cx="1220.0" cy="275.0" r="5"/><path d="M1217.0,275.0 L1223.0,275.0"/></g></g>
+<g class="n protein noid" data-ent="protein:prot_6" data-comp="plastid" data-p="R11" data-noid="1"><title>NAGPR</title><rect x="1175.5" y="201.0" width="58.9" height="28.0" rx="3"/><text x="1205.0" y="219.0" text-anchor="middle">NAGPR</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1232.5" cy="202.0" r="5"/><text x="1232.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R12" data-k="rxn_12" data-nc="1"><title>N2-acetylornithine deacetylase reaction  |  not completed: direction_not_evidenced</title><rect x="1440.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="358.6" text-anchor="middle">R12</text><g class="nocomp"><circle cx="1470.0" cy="345.0" r="5"/><path d="M1467.0,345.0 L1473.0,345.0"/></g></g>
+<g class="n protein noid" data-ent="protein:prot_7" data-comp="plastid" data-p="R12" data-noid="1"><title>TUP5</title><rect x="1431.3" y="421.0" width="47.4" height="28.0" rx="3"/><text x="1455.0" y="439.0" text-anchor="middle">TUP5</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1476.7" cy="422.0" r="5"/><text x="1476.7" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R13" data-k="rxn_13" data-nc="1"><title>N-acetylglutamate synthesis  |  not completed: no_fitting_record</title><rect x="650.0" y="425.0" width="30.0" height="20.0" rx="10"/><text x="665.0" y="438.6" text-anchor="middle">R13</text><g class="nocomp"><circle cx="680.0" cy="425.0" r="5"/><path d="M677.0,425.0 L683.0,425.0"/></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_1" data-comp="plastid" data-p="R13" data-prov="inferred"><title>NAGS1
+database name: Probable amino-acid acetyltransferase NAGS1, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="491.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="509.0" text-anchor="middle">NAGS1</text><g class="mark inf"><circle cx="691.9" cy="492.0" r="5"/><text x="691.9" y="495.2" text-anchor="middle">?</text></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="plastid" data-p="R13" data-prov="inferred"><title>NAGS2
+database name: Probable amino-acid acetyltransferase NAGS2, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="561.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="579.0" text-anchor="middle">NAGS2</text><g class="mark inf"><circle cx="691.9" cy="562.0" r="5"/><text x="691.9" y="565.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R14" data-k="rxn_14" data-nc="1"><title>argininosuccinate synthase reaction  |  not completed: no_candidate_record</title><rect x="1840.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1855.0" y="288.6" text-anchor="middle">R14</text><g class="nocomp"><circle cx="1870.0" cy="275.0" r="5"/><path d="M1867.0,275.0 L1873.0,275.0"/></g></g>
+<g class="n protein inf noid prov-inferred" data-ent="protein:prot_9" data-comp="plastid" data-p="R14" data-prov="inferred" data-noid="1"><title>ASSY
+inferred: the paper does not state it</title><rect x="1831.6" y="201.0" width="46.8" height="28.0" rx="3"/><text x="1855.0" y="219.0" text-anchor="middle">ASSY</text><g class="mark inf"><circle cx="1876.4" cy="202.0" r="5"/><text x="1876.4" y="205.2" text-anchor="middle">?</text></g><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1865.4" cy="202.0" r="5"/><text x="1865.4" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R15" data-k="rxn_15" data-nc="1"><title>NAGPR reaction  |  not completed: no_candidate_record</title><rect x="920.0" y="135.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="148.6" text-anchor="middle">R15</text><g class="nocomp"><circle cx="950.0" cy="135.0" r="5"/><path d="M947.0,135.0 L953.0,135.0"/></g></g>
+<g class="n protein inf noid prov-inferred" data-ent="protein:prot_6" data-comp="plastid" data-p="R15" data-prov="inferred" data-noid="1"><title>NAGPR
+inferred: the paper does not state it</title><rect x="905.5" y="61.0" width="58.9" height="28.0" rx="3"/><text x="935.0" y="79.0" text-anchor="middle">NAGPR</text><g class="mark inf"><circle cx="962.5" cy="62.0" r="5"/><text x="962.5" y="65.2" text-anchor="middle">?</text></g><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="951.5" cy="62.0" r="5"/><text x="951.5" y="65.2" text-anchor="middle">!</text></g></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="644.0" width="2296.4" height="126.0"/><line class="sep" x1="0" x2="2296.4" y1="644.0" y2="644.0"/><g class="n compound"><rect x="16" y="655" width="26" height="14" rx="7"/></g><text x="54" y="666">molecule</text><g class="n compound small"><rect x="129.979375" y="656" width="20" height="12" rx="6"/></g><text x="164.979375" y="666">small white = ion or cofactor</text><g class="n protein"><rect x="347.966875" y="655" width="26" height="14" rx="3"/></g><text x="385.966875" y="666">protein / enzyme</text><g class="jn reaction"><rect x="503.8803125" y="654" width="28" height="16" rx="8"/><text x="517.8803125" y="665.6" text-anchor="middle">R#</text></g><text x="541.8803125" y="666">reaction step (R + number from the data)</text><path class="e prod" d="M795.20875,662 h28" marker-end="url(#arr)"/><text x="833.20875" y="666">substrate → product</text><path class="e cat" d="M969.0428125000001,662 h28" marker-end="url(#cat)"/><text x="1007.0428125000001" y="666">catalyses</text><path class="e inh" d="M1078.879375,662 h28" marker-end="url(#inh)"/><text x="1116.879375" y="666">inhibits</text><g class="n compound small cur"><rect x="1179.7225" y="655" width="26" height="14" rx="7"/></g><text x="1217.7225" y="666">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M1733.70125,668 V661 Q1733.70125,657 1738.70125,657 H1749.70125 Q1754.70125,657 1754.70125,661 V666" marker-end="url(#arr)"/><text x="1768.70125" y="666">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="16" y="679" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="40" cy="680" r="5"/><text x="40" y="683.2" text-anchor="middle">+</text></g><text x="54" y="690">added from Rhea, not stated in the paper</text><g class="n protein inf"><rect x="308.040625" y="679" width="26" height="14" rx="3"/></g><g class="mark inf"><circle cx="332.040625" cy="680" r="5"/><text x="332.040625" y="683.2" text-anchor="middle">?</text></g><text x="346.040625" y="690">actor the paper does not state (inferred, default or from a database)</text><g class="n compound noidsym"><rect x="748.1168749999999" y="679" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="772.1168749999999" cy="680" r="5"/><text x="772.1168749999999" y="683.2" text-anchor="middle">!</text></g><text x="786.1168749999999" y="690">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="jn reaction"><rect x="1214.4446874999999" y="678" width="28" height="16" rx="8"/><text x="1228.4446874999999" y="689.6" text-anchor="middle">R#</text></g><g class="nocomp"><circle cx="1242.4446874999999" cy="678" r="5"/><path d="M1239.4446874999999,678 L1245.4446874999999,678"/></g><text x="1252.4446874999999" y="690">not completed: no database reaction found, only the paper's molecules</text><g class="mnp" data-n="1"><title>named by the paper, not assigned to a step: Oxoglutaric acid</title><text class="mnptext" x="16" y="710.0">named by the paper, not assigned to a step: Oxoglutaric acid</text></g><text class="reghead" x="16" y="742.0">Showing all 1 regulation link</text><g class="regtoggle" role="button" tabindex="0" aria-label="Hide regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="190.9" y="728.0" width="118.4" height="20" rx="10"/><text x="250.0" y="742.0" text-anchor="middle">Hide regulation links</text></g><text class="regdet" x="16" y="762.0">1 inhibit; 1 exported, 0 withheld</text></g>
+</g>
+<g class="view-full">
+<rect class="canvas" x="0" y="0" width="2296" height="770"/>
+<g class="band organelle mt-plastid" data-role="organelle" data-comp="plastid"><rect class="bg" x="0" y="20.0" width="2296.4" height="604.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="22.0" y2="22.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="26.0" y2="26.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="618.0" y2="618.0"/>
+<line class="mline2" x1="0" x2="2296.4" y1="622.0" y2="622.0"/>
+<line class="sep" x1="0" x2="2296.4" y1="20.0" y2="20.0"/>
+<g><text class="blabel" x="18" y="326.0">plastid</text></g>
+</g>
+<line class="gutline" x1="190" x2="190" y1="0" y2="644"/>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_1" d="M566.5,215.0 L616.0,215.0 Q625.0,215.0 625.0,224.0 L625.0,276.0 Q625.0,285.0 634.0,285.0 L649.0,285.0"></path>
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:cmp_2" d="M569.5,355.0 L616.0,355.0 Q625.0,355.0 625.0,346.0 L625.0,294.0 Q625.0,285.0 634.0,285.0 L649.0,285.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:cmp_3" d="M681.0,285.0 L706.0,285.0 Q715.0,285.0 715.0,294.0 L715.0,346.0 Q715.0,355.0 724.0,355.0 L737.9,355.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:prot_1" d="M665.0,230.0 L665.0,274.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R1" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M665.0,340.0 L665.0,296.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:cmp_3" d="M870.1,355.0 L919.0,355.0"></path>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:cmp_4" d="M951.0,355.0 L1056.0,355.0 Q1065.0,355.0 1065.0,346.0 L1065.0,309.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:prot_3" d="M935.0,420.0 L935.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_3" d="M795.0,340.0 L795.0,332.5 Q795.0,325.0 802.5,325.0 L926.0,325.0 Q935.0,325.0 935.0,316.0 L935.0,296.0"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:cmp_17" d="M878.6,285.0 L919.0,285.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:cmp_4" d="M951.0,285.0 L999.4,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:prot_6" d="M935.0,230.0 L935.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_4" d="M1085.0,307.0 L1085.0,336.0 Q1085.0,345.0 1094.0,345.0 L1189.0,345.0"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:cmp_1" d="M515.0,200.0 L515.0,192.5 Q515.0,185.0 522.5,185.0 L1156.0,185.0 Q1165.0,185.0 1165.0,194.0 L1165.0,326.0 Q1165.0,335.0 1174.0,335.0 L1200.5,335.0 Q1205.0,335.0 1205.0,339.5 L1205.0,344.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:cmp_5" d="M1221.0,355.0 L1316.0,355.0 Q1325.0,355.0 1325.0,346.0 L1325.0,302.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:prot_7" d="M1205.0,420.0 L1205.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_5" d="M1335.0,270.0 L1335.0,154.0 Q1335.0,145.0 1344.0,145.0 L1439.0,145.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:cmp_1" d="M535.0,200.0 L535.0,124.0 Q535.0,115.0 544.0,115.0 L1436.0,115.0 Q1445.0,115.0 1445.0,124.0 L1445.0,134.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,145.0 L1536.0,145.0 Q1545.0,145.0 1545.0,154.0 L1545.0,268.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:cmp_3" d="M1439.0,135.0 L984.0,135.0 Q975.0,135.0 975.0,144.0 L975.0,326.0 Q975.0,335.0 966.0,335.0 L816.5,335.0 Q815.0,335.0 815.0,336.5 L815.0,338.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:prot_8" d="M1465.0,90.0 L1465.0,134.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_6" d="M1593.3,285.0 L1639.0,285.0"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:cmp_7" d="M525.0,270.0 L525.0,267.5 Q525.0,265.0 522.5,265.0 L484.0,265.0 Q475.0,265.0 475.0,256.0 L475.0,54.0 Q475.0,45.0 484.0,45.0 L1616.0,45.0 Q1625.0,45.0 1625.0,54.0 L1625.0,268.0 Q1625.0,275.0 1632.0,275.0 L1639.0,275.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_8" d="M1671.0,285.0 L1716.0,285.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_18" data-add="rhea" d="M1651.0,295.0 L1651.0,297.0 Q1651.0,299.0 1649.0,299.0 L1641.0,299.0 Q1635.0,299.0 1635.0,305.0 L1635.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:cmp_19" data-add="rhea" d="M1659.0,295.0 L1659.0,297.0 Q1659.0,299.0 1661.0,299.0 L1689.0,299.0 Q1695.0,299.0 1695.0,305.0 L1695.0,311.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:prot_4" d="M1655.0,230.0 L1655.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub pair" data-p="R7" data-ek="sub" data-e="compound:cmp_13" data-coef="2" data-coef-src="rhea" d="M275.0,313.0 L275.0,306.0 Q275.0,299.0 282.0,299.0 L377.0,299.0 Q379.0,299.0 379.0,297.0 L379.0,295.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_14" d="M331.5,285.0 L379.0,285.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_15" d="M353.8,355.0 L234.0,355.0 Q225.0,355.0 225.0,346.0 L225.0,264.0 Q225.0,255.0 234.0,255.0 L376.0,255.0 Q385.0,255.0 385.0,264.0 L385.0,274.0"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:cmp_20" data-add="rhea" d="M385.0,313.0 L385.0,304.0 Q385.0,299.0 390.0,299.0 L393.0,299.0 Q395.0,299.0 395.0,297.0 L395.0,295.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_7" d="M411.0,285.0 L449.2,285.0" marker-end="url(#arr)"></path>
+<path class="e prod dbadd" data-p="R7" data-ek="prod" data-e="compound:cmp_1" data-add="rhea" d="M411.0,275.0 L426.0,275.0 Q435.0,275.0 435.0,266.0 L435.0,224.0 Q435.0,215.0 444.0,215.0 L481.5,215.0" marker-end="url(#arr)"></path>
+<path class="e prod pair" data-p="R7" data-ek="prod" data-e="compound:cmp_21" data-coef="2" data-coef-src="rhea" data-add="rhea" d="M387.0,295.0 L387.0,297.0 Q387.0,299.0 385.0,299.0 L331.0,299.0 Q325.0,299.0 325.0,305.0 L325.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_18" data-add="rhea" d="M403.0,295.0 L403.0,297.0 Q403.0,299.0 405.0,299.0 L439.0,299.0 Q445.0,299.0 445.0,305.0 L445.0,311.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:cmp_19" data-coef="2" data-coef-src="rhea" data-add="rhea" d="M411.0,295.0 L411.0,297.0 Q411.0,299.0 413.0,299.0 L509.0,299.0 Q515.0,299.0 515.0,305.0 L515.0,311.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R7" data-ek="cat" data-e="protein:prot_5" d="M405.0,230.0 L405.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:cmp_8" d="M1755.0,300.0 L1755.0,326.0 Q1755.0,335.0 1764.0,335.0 L1850.5,335.0 Q1855.0,335.0 1855.0,339.5 L1855.0,344.0"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:cmp_9" d="M1816.0,505.0 L1815.5,505.0 Q1815.0,505.0 1815.0,504.5 L1815.0,354.0 Q1815.0,345.0 1824.0,345.0 L1839.0,345.0"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:cmp_10" d="M1871.0,355.0 L1966.0,355.0 Q1975.0,355.0 1975.0,346.0 L1975.0,302.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R8" data-ek="cat" data-e="protein:prot_9" d="M1855.0,420.0 L1855.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:cmp_10" d="M2037.2,285.0 L2079.0,285.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_12" d="M2095.0,296.0 L2095.0,346.0 Q2095.0,355.0 2104.0,355.0 L2157.2,355.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:cmp_11" d="M2111.0,285.0 L2154.8,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:prot_10" d="M2095.0,230.0 L2095.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:cmp_5" d="M1400.3,285.0 L1439.0,285.0"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:cmp_20" data-add="rhea" d="M1455.0,313.0 L1455.0,295.0"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,275.0 L1514.7,275.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:cmp_16" d="M1471.0,285.0 L1496.0,285.0 Q1505.0,285.0 1505.0,294.0 L1505.0,347.7 Q1505.0,355.0 1512.3,355.0 L1519.6,355.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:prot_11" d="M1455.0,230.0 L1455.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R11" data-ek="sub" data-e="compound:cmp_4" d="M1148.6,285.0 L1189.0,285.0"></path>
+<path class="e prod" data-p="R11" data-ek="prod" data-e="compound:cmp_5" d="M1221.0,285.0 L1267.7,285.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R11" data-ek="cat" data-e="protein:prot_6" d="M1205.0,230.0 L1205.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R12" data-ek="sub" data-e="compound:cmp_5" d="M1345.0,300.0 L1345.0,346.0 Q1345.0,355.0 1354.0,355.0 L1439.0,355.0"></path>
+<path class="e prod" data-p="R12" data-ek="prod" data-e="compound:cmp_6" d="M1471.0,355.0 L1486.0,355.0 Q1495.0,355.0 1495.0,346.0 L1495.0,304.0 Q1495.0,295.0 1504.0,295.0 L1514.7,295.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R12" data-ek="cat" data-e="protein:prot_7" d="M1455.0,420.0 L1455.0,366.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R13" data-ek="sub" data-e="compound:cmp_1" d="M525.0,230.0 L525.0,246.0 Q525.0,255.0 534.0,255.0 L606.0,255.0 Q615.0,255.0 615.0,264.0 L615.0,406.0 Q615.0,415.0 624.0,415.0 L660.5,415.0 Q665.0,415.0 665.0,419.5 L665.0,424.0"></path>
+<path class="e prod" data-p="R13" data-ek="prod" data-e="compound:cmp_3" d="M681.0,435.0 L796.0,435.0 Q805.0,435.0 805.0,426.0 L805.0,372.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_1" data-prov="inferred" d="M665.0,490.0 L665.0,446.0" marker-end="url(#cat)"></path>
+<path class="e cat prov-inferred" data-p="R13" data-ek="cat" data-e="protein:prot_2" data-prov="inferred" d="M635.1,575.0 L630.0,575.0 Q625.0,575.0 625.0,570.0 L625.0,434.0 Q625.0,425.0 634.0,425.0 L649.0,425.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:cmp_8" d="M1792.0,285.0 L1839.0,285.0"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:cmp_10" d="M1871.0,285.0 L1910.8,285.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R14" data-ek="cat" data-e="protein:prot_9" data-prov="inferred" d="M1855.0,230.0 L1855.0,274.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R15" data-ek="sub" data-e="compound:cmp_17" d="M805.0,263.0 L805.0,164.0 Q805.0,155.0 814.0,155.0 L919.0,155.0"></path>
+<path class="e prod" data-p="R15" data-ek="prod" data-e="compound:cmp_4" d="M951.0,145.0 L1066.0,145.0 Q1075.0,145.0 1075.0,154.0 L1075.0,261.0" marker-end="url(#arr)"></path>
+<path class="e cat prov-inferred" data-p="R15" data-ek="cat" data-e="protein:prot_6" data-prov="inferred" d="M935.0,90.0 L935.0,134.0" marker-end="url(#cat)"></path>
+</g>
+<g class="hops"><path class="hopgap g-organelle mt-plastid" d="M609.0,355.0 L621.0,355.0"/><path class="hopv k-sub" d="M615.0,351.0 L615.0,359.0"/><path class="hop k-sub" d="M610.0,355.0 A5,5 0 0 1 620.0,355.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,285.0 L981.0,285.0"/><path class="hopv k-prod" d="M975.0,281.0 L975.0,289.0"/><path class="hop k-prod" d="M970.0,285.0 A5,5 0 0 1 980.0,285.0"/><path class="hopgap g-organelle mt-plastid" d="M529.0,185.0 L541.0,185.0"/><path class="hopv k-sub" d="M535.0,181.0 L535.0,189.0"/><path class="hop k-sub" d="M530.0,185.0 A5,5 0 0 1 540.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,185.0 L981.0,185.0"/><path class="hopv k-prod" d="M975.0,181.0 L975.0,189.0"/><path class="hop k-sub" d="M970.0,185.0 A5,5 0 0 1 980.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M799.0,185.0 L811.0,185.0"/><path class="hopv k-sub" d="M805.0,181.0 L805.0,189.0"/><path class="hop k-sub" d="M800.0,185.0 A5,5 0 0 1 810.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M1069.0,185.0 L1081.0,185.0"/><path class="hopv k-prod" d="M1075.0,181.0 L1075.0,189.0"/><path class="hop k-sub" d="M1070.0,185.0 A5,5 0 0 1 1080.0,185.0"/><path class="hopgap g-organelle mt-plastid" d="M1159.0,285.0 L1171.0,285.0"/><path class="hopv k-sub" d="M1165.0,281.0 L1165.0,289.0"/><path class="hop k-sub" d="M1160.0,285.0 A5,5 0 0 1 1170.0,285.0"/><path class="hopgap g-organelle mt-plastid" d="M969.0,145.0 L981.0,145.0"/><path class="hopv k-prod" d="M975.0,141.0 L975.0,149.0"/><path class="hop k-prod" d="M970.0,145.0 A5,5 0 0 1 980.0,145.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_1" data-nc="1"><title>NAGS reaction  |  not completed: no_fitting_record</title><rect x="650.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="665.0" y="288.6" text-anchor="middle">R1</text><g class="nocomp"><circle cx="680.0" cy="275.0" r="5"/><path d="M677.0,275.0 L683.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_1" data-comp="plastid" data-p="R1 R4 R5 R7 R13" data-noid="1"><title>glutamate [compound]</title><rect x="484.5" y="201.0" width="81.0" height="28.0" rx="14.0"/><text x="525.0" y="219.0" text-anchor="middle">glutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="563.5" cy="202.0" r="5"/><text x="563.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="n compound" data-ent="compound:cmp_2" data-comp="plastid" data-p="R1"><title>Acetyl-CoA [compound]</title><rect x="481.5" y="341.0" width="86.9" height="28.0" rx="14.0"/><text x="525.0" y="359.0" text-anchor="middle">Acetyl-CoA</text></g>
+<g class="n compound noid" data-ent="compound:cmp_3" data-comp="plastid" data-p="R1 R2 R3 R5 R13" data-noid="1"><title>N-acetylglutamate [compound]</title><rect x="740.9" y="341.0" width="128.1" height="28.0" rx="14.0"/><text x="805.0" y="359.0" text-anchor="middle">N-acetylglutamate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="867.1" cy="342.0" r="5"/><text x="867.1" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_1" data-comp="plastid" data-p="R1"><title>NAGS1
+database name: Probable amino-acid acetyltransferase NAGS1, chloroplastic
+EC 2.3.1.1</title><rect x="636.1" y="201.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="219.0" text-anchor="middle">NAGS1</text></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="plastid" data-p="R1" data-prov="inferred"><title>NAGS2
+database name: Probable amino-acid acetyltransferase NAGS2, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="341.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="359.0" text-anchor="middle">NAGS2</text><g class="mark inf"><circle cx="691.9" cy="342.0" r="5"/><text x="691.9" y="345.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_2" data-nc="1"><title>NAGK reaction  |  not completed: no_fitting_record</title><rect x="920.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="358.6" text-anchor="middle">R2</text><g class="nocomp"><circle cx="950.0" cy="345.0" r="5"/><path d="M947.0,345.0 L953.0,345.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_4" data-comp="plastid" data-p="R2 R3 R4 R11 R15" data-noid="1"><title>N-acetylglutamate-5-semialdehyde [compound]</title><rect x="1002.4" y="264.0" width="145.2" height="42.0" rx="21.0"/><text x="1075.0" y="282.0" text-anchor="middle">N-acetylglutamate-5-</text><text x="1075.0" y="296.0" text-anchor="middle">semialdehyde</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1145.6" cy="265.0" r="5"/><text x="1145.6" y="268.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:prot_3" data-comp="plastid" data-p="R2"><title>NAGK (same protein as the complex acetylglutamate kinase (its one component); drawn as one node)
+database name: Acetylglutamate kinase, chloroplastic
+EC 2.7.2.8</title><rect x="909.2" y="421.0" width="51.6" height="28.0" rx="3"/><text x="935.0" y="439.0" text-anchor="middle">NAGK</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_3" data-nc="1"><title>NAGPR reaction  |  not completed: no_candidate_record</title><rect x="920.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="288.6" text-anchor="middle">R3</text><g class="nocomp"><circle cx="950.0" cy="275.0" r="5"/><path d="M947.0,275.0 L953.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_17" data-comp="plastid" data-p="R3 R15" data-noid="1"><title>N-acetylglutamate-5-P [compound]</title><rect x="732.4" y="264.0" width="145.2" height="42.0" rx="21.0"/><text x="805.0" y="282.0" text-anchor="middle">N-acetylglutamate-5-</text><text x="805.0" y="296.0" text-anchor="middle">P</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="875.6" cy="265.0" r="5"/><text x="875.6" y="268.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_6" data-comp="plastid" data-p="R3" data-noid="1"><title>NAGPR</title><rect x="905.5" y="201.0" width="58.9" height="28.0" rx="3"/><text x="935.0" y="219.0" text-anchor="middle">NAGPR</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="962.5" cy="202.0" r="5"/><text x="962.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_4" data-nc="1"><title>NAOAT reaction  |  not completed: no_fitting_record</title><rect x="1190.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1205.0" y="358.6" text-anchor="middle">R4</text><g class="nocomp"><circle cx="1220.0" cy="345.0" r="5"/><path d="M1217.0,345.0 L1223.0,345.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_5" data-comp="plastid" data-p="R4 R5 R10 R11 R12"><title>N2-acetylornithine [compound]</title><rect x="1270.7" y="271.0" width="128.6" height="28.0" rx="14.0"/><text x="1335.0" y="289.0" text-anchor="middle">N2-acetylornithine</text></g>
+<g class="n protein noid" data-ent="protein:prot_7" data-comp="plastid" data-p="R4" data-noid="1"><title>TUP5</title><rect x="1181.3" y="421.0" width="47.4" height="28.0" rx="3"/><text x="1205.0" y="439.0" text-anchor="middle">TUP5</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1226.7" cy="422.0" r="5"/><text x="1226.7" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_5" data-nc="1"><title>NAOGAcT reaction  |  not completed: no_fitting_record</title><rect x="1440.0" y="135.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="148.6" text-anchor="middle">R5</text><g class="nocomp"><circle cx="1470.0" cy="135.0" r="5"/><path d="M1467.0,135.0 L1473.0,135.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_6" data-comp="plastid" data-p="R5 R6 R10 R12"><title>ornithine [compound]</title><rect x="1517.7" y="271.0" width="74.6" height="28.0" rx="14.0"/><text x="1555.0" y="289.0" text-anchor="middle">ornithine</text></g>
+<g class="n protein noid" data-ent="protein:prot_8" data-comp="plastid" data-p="R5" data-noid="1"><title>NAOGAcT</title><rect x="1417.7" y="61.0" width="74.5" height="28.0" rx="3"/><text x="1455.0" y="79.0" text-anchor="middle">NAOGAcT</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1490.3" cy="62.0" r="5"/><text x="1490.3" y="65.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_6"><title>OTC reaction</title><rect x="1640.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1655.0" y="288.6" text-anchor="middle">R6</text></g>
+<g class="n compound" data-ent="compound:cmp_7" data-comp="plastid" data-p="R6 R7"><title>carbamoyl phosphate [compound]</title><rect x="452.2" y="271.0" width="145.6" height="28.0" rx="14.0"/><text x="525.0" y="289.0" text-anchor="middle">carbamoyl phosphate</text></g>
+<g class="n compound" data-ent="compound:cmp_8" data-comp="plastid" data-p="R6 R8 R14"><title>citrulline [compound]</title><rect x="1719.0" y="271.0" width="72.0" height="28.0" rx="14.0"/><text x="1755.0" y="289.0" text-anchor="middle">citrulline</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_18" data-comp="plastid" data-p="R6" data-add="rhea"><title>phosphate
+database name: Hydrogen phosphate
+added from Rhea (RHEA:19513), not stated in the paper [compound]</title><rect x="1603.1" y="314.0" width="63.7" height="22.0" rx="11.0"/><text x="1635.0" y="329.0" text-anchor="middle">phosphate</text><g class="mark dbadd"><circle cx="1664.9" cy="315.0" r="5"/><text x="1664.9" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_19" data-comp="plastid" data-p="R6" data-add="rhea"><title>H+
+database name: Hydrogen Ion
+added from Rhea (RHEA:19513), not stated in the paper [compound]</title><rect x="1680.6" y="314.0" width="28.8" height="22.0" rx="11.0"/><text x="1695.0" y="329.0" text-anchor="middle">H+</text><g class="mark dbadd"><circle cx="1707.4" cy="315.0" r="5"/><text x="1707.4" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:prot_4" data-comp="plastid" data-p="R6"><title>OTC (same protein as the complex Ornithine carbamoyltransferase, chloroplastic (its one component); drawn as one node)
+database name: Ornithine transcarbamylase, chloroplastic
+EC 2.1.3.3
+known place: Mitochondrial Matrix (from database)</title><rect x="1634.5" y="201.0" width="41.0" height="28.0" rx="3"/><text x="1655.0" y="219.0" text-anchor="middle">OTC</text></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_7"><title>CPS reaction</title><rect x="380.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="395.0" y="288.6" text-anchor="middle">R7</text></g>
+<g class="n compound small cur side" data-ent="compound:cmp_13" data-comp="plastid" data-p="R7"><title>ATP
+database name: Adenosine triphosphate [cofactor]</title><rect x="254.9" y="314.0" width="40.2" height="22.0" rx="11.0"/><text x="275.0" y="329.0" text-anchor="middle">2 ATP</text></g>
+<g class="n compound noid" data-ent="compound:cmp_14" data-comp="plastid" data-p="R7" data-noid="1"><title>bicarbonate
+database name: Hydrogen carbonate [compound]</title><rect x="239.5" y="271.0" width="90.9" height="28.0" rx="14.0"/><text x="285.0" y="289.0" text-anchor="middle">bicarbonate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="328.5" cy="272.0" r="5"/><text x="328.5" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n compound" data-ent="compound:cmp_15" data-comp="plastid" data-p="R7"><title>glutamine [compound]</title><rect x="354.8" y="341.0" width="80.5" height="28.0" rx="14.0"/><text x="395.0" y="359.0" text-anchor="middle">glutamine</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_20" data-comp="plastid" data-p="R7" data-add="rhea"><title>H2O
+database name: Water
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="367.4" y="314.0" width="35.2" height="22.0" rx="11.0"/><text x="385.0" y="329.0" text-anchor="middle">H2O</text><g class="mark dbadd"><circle cx="400.6" cy="315.0" r="5"/><text x="400.6" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_21" data-comp="plastid" data-p="R7" data-add="rhea"><title>ADP
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="303.6" y="314.0" width="42.8" height="22.0" rx="11.0"/><text x="325.0" y="329.0" text-anchor="middle">2 ADP</text><g class="mark dbadd"><circle cx="344.4" cy="315.0" r="5"/><text x="344.4" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_18" data-comp="plastid" data-p="R7" data-add="rhea"><title>phosphate
+database name: Hydrogen phosphate
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="413.1" y="314.0" width="63.7" height="22.0" rx="11.0"/><text x="445.0" y="329.0" text-anchor="middle">phosphate</text><g class="mark dbadd"><circle cx="474.9" cy="315.0" r="5"/><text x="474.9" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_19" data-comp="plastid" data-p="R7" data-add="rhea"><title>H+
+database name: Hydrogen Ion
+added from Rhea (RHEA:18633), not stated in the paper [compound]</title><rect x="496.3" y="314.0" width="37.4" height="22.0" rx="11.0"/><text x="515.0" y="329.0" text-anchor="middle">2 H+</text><g class="mark dbadd"><circle cx="531.7" cy="315.0" r="5"/><text x="531.7" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:prot_5" data-comp="plastid" data-p="R7"><title>CPS
+database name: Carbamoyl phosphate synthase arginine-specific large chain, chloroplastic
+gene: CARB
+EC 6.3.5.5, 6.3.4.16</title><rect x="375.1" y="201.0" width="39.8" height="28.0" rx="3"/><text x="395.0" y="219.0" text-anchor="middle">CPS</text></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_8" data-nc="1"><title>ASSY reaction  |  not completed: no_candidate_record</title><rect x="1840.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1855.0" y="358.6" text-anchor="middle">R8</text><g class="nocomp"><circle cx="1870.0" cy="345.0" r="5"/><path d="M1867.0,345.0 L1873.0,345.0"/></g></g>
+<g class="n compound" data-ent="compound:cmp_9" data-comp="plastid" data-p="R8"><title>aspartate [compound]</title><rect x="1817.0" y="491.0" width="76.0" height="28.0" rx="14.0"/><text x="1855.0" y="509.0" text-anchor="middle">aspartate</text></g>
+<g class="n compound noid" data-ent="compound:cmp_10" data-comp="plastid" data-p="R8 R9 R14" data-noid="1"><title>argininosuccinate [compound]</title><rect x="1913.8" y="271.0" width="122.5" height="28.0" rx="14.0"/><text x="1975.0" y="289.0" text-anchor="middle">argininosuccinate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2034.2" cy="272.0" r="5"/><text x="2034.2" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_9" data-comp="plastid" data-p="R8" data-noid="1"><title>ASSY</title><rect x="1831.6" y="421.0" width="46.8" height="28.0" rx="3"/><text x="1855.0" y="439.0" text-anchor="middle">ASSY</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1876.4" cy="422.0" r="5"/><text x="1876.4" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_9" data-nc="1"><title>ASL reaction  |  not completed: no_query_possible</title><rect x="2080.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="2095.0" y="288.6" text-anchor="middle">R9</text><g class="nocomp"><circle cx="2110.0" cy="275.0" r="5"/><path d="M2107.0,275.0 L2113.0,275.0"/></g></g>
+<g class="n compound noid" data-ent="compound:cmp_12" data-comp="plastid" data-p="R9" data-noid="1"><title>arginine [compound]</title><rect x="2160.2" y="341.0" width="69.6" height="28.0" rx="14.0"/><text x="2195.0" y="359.0" text-anchor="middle">arginine</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2227.8" cy="342.0" r="5"/><text x="2227.8" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n compound noid" data-ent="compound:cmp_11" data-comp="plastid" data-p="R9" data-noid="1"><title>fumarate [compound]</title><rect x="2157.8" y="271.0" width="74.5" height="28.0" rx="14.0"/><text x="2195.0" y="289.0" text-anchor="middle">fumarate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="2230.2" cy="272.0" r="5"/><text x="2230.2" y="275.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_10" data-comp="plastid" data-p="R9" data-noid="1"><title>ASL</title><rect x="2075.5" y="201.0" width="39.0" height="28.0" rx="3"/><text x="2095.0" y="219.0" text-anchor="middle">ASL</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="2112.5" cy="202.0" r="5"/><text x="2112.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R10" data-k="rxn_10"><title>NAOD reaction</title><rect x="1440.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="288.6" text-anchor="middle">R10</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:cmp_20" data-comp="plastid" data-p="R10" data-add="rhea"><title>H2O
+database name: Water
+added from Rhea (RHEA:15941), not stated in the paper [compound]</title><rect x="1437.4" y="314.0" width="35.2" height="22.0" rx="11.0"/><text x="1455.0" y="329.0" text-anchor="middle">H2O</text><g class="mark dbadd"><circle cx="1470.6" cy="315.0" r="5"/><text x="1470.6" y="318.2" text-anchor="middle">+</text></g></g>
+<g class="n compound noid" data-ent="compound:cmp_16" data-comp="plastid" data-p="R10" data-noid="1"><title>acetate [compound]</title><rect x="1522.6" y="341.0" width="64.8" height="28.0" rx="14.0"/><text x="1555.0" y="359.0" text-anchor="middle">acetate</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="1585.4" cy="342.0" r="5"/><text x="1585.4" y="345.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:prot_11" data-comp="plastid" data-p="R10" data-noid="1"><title>NAOD</title><rect x="1428.0" y="201.0" width="54.0" height="28.0" rx="3"/><text x="1455.0" y="219.0" text-anchor="middle">NAOD</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1480.0" cy="202.0" r="5"/><text x="1480.0" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R11" data-k="rxn_11" data-nc="1"><title>N-acetylglutamate-5-semialdehyde reduction  |  not completed: direction_not_evidenced</title><rect x="1190.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1205.0" y="288.6" text-anchor="middle">R11</text><g class="nocomp"><circle cx="1220.0" cy="275.0" r="5"/><path d="M1217.0,275.0 L1223.0,275.0"/></g></g>
+<g class="n protein noid" data-ent="protein:prot_6" data-comp="plastid" data-p="R11" data-noid="1"><title>NAGPR</title><rect x="1175.5" y="201.0" width="58.9" height="28.0" rx="3"/><text x="1205.0" y="219.0" text-anchor="middle">NAGPR</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1232.5" cy="202.0" r="5"/><text x="1232.5" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R12" data-k="rxn_12" data-nc="1"><title>N2-acetylornithine deacetylase reaction  |  not completed: direction_not_evidenced</title><rect x="1440.0" y="345.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="358.6" text-anchor="middle">R12</text><g class="nocomp"><circle cx="1470.0" cy="345.0" r="5"/><path d="M1467.0,345.0 L1473.0,345.0"/></g></g>
+<g class="n protein noid" data-ent="protein:prot_7" data-comp="plastid" data-p="R12" data-noid="1"><title>TUP5</title><rect x="1431.3" y="421.0" width="47.4" height="28.0" rx="3"/><text x="1455.0" y="439.0" text-anchor="middle">TUP5</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1476.7" cy="422.0" r="5"/><text x="1476.7" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R13" data-k="rxn_13" data-nc="1"><title>N-acetylglutamate synthesis  |  not completed: no_fitting_record</title><rect x="650.0" y="425.0" width="30.0" height="20.0" rx="10"/><text x="665.0" y="438.6" text-anchor="middle">R13</text><g class="nocomp"><circle cx="680.0" cy="425.0" r="5"/><path d="M677.0,425.0 L683.0,425.0"/></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_1" data-comp="plastid" data-p="R13" data-prov="inferred"><title>NAGS1
+database name: Probable amino-acid acetyltransferase NAGS1, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="491.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="509.0" text-anchor="middle">NAGS1</text><g class="mark inf"><circle cx="691.9" cy="492.0" r="5"/><text x="691.9" y="495.2" text-anchor="middle">?</text></g></g>
+<g class="n protein inf prov-inferred" data-ent="protein:prot_2" data-comp="plastid" data-p="R13" data-prov="inferred"><title>NAGS2
+database name: Probable amino-acid acetyltransferase NAGS2, chloroplastic
+EC 2.3.1.1
+inferred: the paper does not state it</title><rect x="636.1" y="561.0" width="57.8" height="28.0" rx="3"/><text x="665.0" y="579.0" text-anchor="middle">NAGS2</text><g class="mark inf"><circle cx="691.9" cy="562.0" r="5"/><text x="691.9" y="565.2" text-anchor="middle">?</text></g></g>
+<g class="jn reaction" data-p="R14" data-k="rxn_14" data-nc="1"><title>argininosuccinate synthase reaction  |  not completed: no_candidate_record</title><rect x="1840.0" y="275.0" width="30.0" height="20.0" rx="10"/><text x="1855.0" y="288.6" text-anchor="middle">R14</text><g class="nocomp"><circle cx="1870.0" cy="275.0" r="5"/><path d="M1867.0,275.0 L1873.0,275.0"/></g></g>
+<g class="n protein inf noid prov-inferred" data-ent="protein:prot_9" data-comp="plastid" data-p="R14" data-prov="inferred" data-noid="1"><title>ASSY
+inferred: the paper does not state it</title><rect x="1831.6" y="201.0" width="46.8" height="28.0" rx="3"/><text x="1855.0" y="219.0" text-anchor="middle">ASSY</text><g class="mark inf"><circle cx="1876.4" cy="202.0" r="5"/><text x="1876.4" y="205.2" text-anchor="middle">?</text></g><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1865.4" cy="202.0" r="5"/><text x="1865.4" y="205.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R15" data-k="rxn_15" data-nc="1"><title>NAGPR reaction  |  not completed: no_candidate_record</title><rect x="920.0" y="135.0" width="30.0" height="20.0" rx="10"/><text x="935.0" y="148.6" text-anchor="middle">R15</text><g class="nocomp"><circle cx="950.0" cy="135.0" r="5"/><path d="M947.0,135.0 L953.0,135.0"/></g></g>
+<g class="n protein inf noid prov-inferred" data-ent="protein:prot_6" data-comp="plastid" data-p="R15" data-prov="inferred" data-noid="1"><title>NAGPR
+inferred: the paper does not state it</title><rect x="905.5" y="61.0" width="58.9" height="28.0" rx="3"/><text x="935.0" y="79.0" text-anchor="middle">NAGPR</text><g class="mark inf"><circle cx="962.5" cy="62.0" r="5"/><text x="962.5" y="65.2" text-anchor="middle">?</text></g><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="951.5" cy="62.0" r="5"/><text x="951.5" y="65.2" text-anchor="middle">!</text></g></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="644.0" width="2296.4" height="126.0"/><line class="sep" x1="0" x2="2296.4" y1="644.0" y2="644.0"/><g class="n compound"><rect x="16" y="655" width="26" height="14" rx="7"/></g><text x="54" y="666">molecule</text><g class="n compound small"><rect x="129.979375" y="656" width="20" height="12" rx="6"/></g><text x="164.979375" y="666">small white = ion or cofactor</text><g class="n protein"><rect x="347.966875" y="655" width="26" height="14" rx="3"/></g><text x="385.966875" y="666">protein / enzyme</text><g class="jn reaction"><rect x="503.8803125" y="654" width="28" height="16" rx="8"/><text x="517.8803125" y="665.6" text-anchor="middle">R#</text></g><text x="541.8803125" y="666">reaction step (R + number from the data)</text><path class="e prod" d="M795.20875,662 h28" marker-end="url(#arr)"/><text x="833.20875" y="666">substrate → product</text><path class="e cat" d="M969.0428125000001,662 h28" marker-end="url(#cat)"/><text x="1007.0428125000001" y="666">catalyses</text><g class="n compound small cur"><rect x="1078.879375" y="655" width="26" height="14" rx="7"/></g><text x="1116.879375" y="666">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M1632.858125,668 V661 Q1632.858125,657 1637.858125,657 H1648.858125 Q1653.858125,657 1653.858125,661 V666" marker-end="url(#arr)"/><text x="1667.858125" y="666">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="2005.4896875" y="655" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="2029.4896875" cy="656" r="5"/><text x="2029.4896875" y="659.2" text-anchor="middle">+</text></g><text x="2043.4896875" y="666">added from Rhea, not stated in the paper</text><g class="n protein inf"><rect x="16" y="679" width="26" height="14" rx="3"/></g><g class="mark inf"><circle cx="40" cy="680" r="5"/><text x="40" y="683.2" text-anchor="middle">?</text></g><text x="54" y="690">actor the paper does not state (inferred, default or from a database)</text><g class="n compound noidsym"><rect x="456.07625" y="679" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="480.07625" cy="680" r="5"/><text x="480.07625" y="683.2" text-anchor="middle">!</text></g><text x="494.07625" y="690">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="jn reaction"><rect x="922.4040625" y="678" width="28" height="16" rx="8"/><text x="936.4040625" y="689.6" text-anchor="middle">R#</text></g><g class="nocomp"><circle cx="950.4040625" cy="678" r="5"/><path d="M947.4040625,678 L953.4040625,678"/></g><text x="960.4040625" y="690">not completed: no database reaction found, only the paper's molecules</text><g class="mnp" data-n="1"><title>named by the paper, not assigned to a step: Oxoglutaric acid</title><text class="mnptext" x="16" y="710.0">named by the paper, not assigned to a step: Oxoglutaric acid</text></g><text class="reghead" x="16" y="742.0">1 regulation link hidden</text><g class="regtoggle" role="button" tabindex="0" aria-label="Show regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="165.5" y="728.0" width="122.0" height="20" rx="10"/><text x="226.5" y="742.0" text-anchor="middle">Show regulation links</text></g><text class="regdet" x="16" y="762.0">1 inhibit; 1 exported, 0 withheld</text></g>
+</g>
+</svg>

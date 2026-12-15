@@ -1,0 +1,3283 @@
+{
+  "entities": {
+    "species": [
+      {
+        "name": "Arabidopsis thaliana",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via explicit_entity_species",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "3702",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "explicit_entity_species"
+              },
+              {
+                "source_id": "4",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "explicit_entity_species"
+              }
+            ]
+          }
+        ],
+        "pathbank_species_id": 4,
+        "species_id": 4,
+        "taxonomy_id": "3702",
+        "common_name": "Thale cress",
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Arabidopsis thaliana",
+            "pathbank_species_id": 4,
+            "species_id": 4,
+            "taxonomy_id": "3702",
+            "common_name": "Thale cress",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "taxonomy_backfill": {
+            "source": "ncbi",
+            "taxonomy_id": "3702",
+            "classification": "Eukaryote"
+          },
+          "resolution": {
+            "status": "matched",
+            "order_step": "explicit_entity_species"
+          }
+        },
+        "classification": "Eukaryote",
+        "species_canonicalization": {
+          "status": "deterministic"
+        }
+      }
+    ],
+    "subcellular_locations": [
+      {
+        "name": "cytosol",
+        "canonical_id": "cytosol",
+        "evidence": "synthesis of sucrose in the cytosol",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      },
+      {
+        "name": "chloroplast",
+        "canonical_id": "chloroplast",
+        "evidence": "carbon export from chloroplasts",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      },
+      {
+        "name": "stroma",
+        "canonical_id": "chloroplast_stroma",
+        "evidence": "FBPase activity in the stroma",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "audit_repair",
+            "origin": "audit_modified",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "an accepted audit patch 'replace' operation produced this row's content; it matched no row in this container immediately before the operation",
+            "review_required": false,
+            "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      },
+      {
+        "name": "cell",
+        "mapping_meta": {
+          "resolution": {
+            "status": "not_applicable",
+            "issue": "entity_bucket_not_mapped",
+            "order_step": "not_applicable"
+          }
+        }
+      }
+    ],
+    "compounds": [
+      {
+        "name": "sucrose",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "177",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "57-50-1",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "5768",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "5988",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "C00089",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "CHEBI:17992",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "HMDB0000258",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "SUCROSE",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "177",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "57-50-1",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "5768",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "5988",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "C00089",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "CHEBI:17992",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "HMDB0000258",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "SUCROSE",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "sucrose"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 177,
+              "name": "Sucrose",
+              "short_name": "Sucrose",
+              "score": 1.0,
+              "mapped_ids": {
+                "hmdb": "HMDB0000258",
+                "kegg": "C00089",
+                "chebi": "CHEBI:17992",
+                "pubchem": "5988",
+                "cas": "57-50-1",
+                "biocyc": "SUCROSE",
+                "chemspider": "5768",
+                "pathbank_compound_id": "177"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 177,
+          "resolved_name": "Sucrose"
+        },
+        "mapped_ids": {
+          "hmdb": "HMDB0000258",
+          "kegg": "C00089",
+          "chebi": "17992",
+          "pubchem": "5988",
+          "cas": "57-50-1",
+          "biocyc": "SUCROSE",
+          "chemspider": "5768",
+          "pathbank_compound_id": "177"
+        },
+        "pathbank_compound_id": 177,
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok_with_warnings",
+            "primary_name": "Sucrose",
+            "synonyms": [
+              "Sucrose",
+              "Cane sugar",
+              "Saccharose",
+              "1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C12H22O11",
+            "charge": 0,
+            "mass_monoisotopic": 342.1162,
+            "mass_average": 342.3,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [
+              "Compounds with biological roles [BR:br08001]",
+              "Carbohydrates",
+              "Oligosaccharides",
+              "Disaccharides",
+              "C00089 Sucrose; Cane sugar",
+              "Therapeutic category of drugs in Japan [BR:br08301(D00025)]",
+              "7 Agents not mainly for therapeutic purpose",
+              "71 Dispensing medicines",
+              "714 Flavorings, deodorants, coloring agents",
+              "7149 Others",
+              "D00025 Sucrose (JP19/NF); White soft sugar (JP19); Sugar, compressible (NF); Sugar, confectioner's (NF); Sugar spheres (NF)",
+              "Risk category of Japanese OTC drugs [BR:br08312(D00025)]",
+              "Third-class OTC drugs",
+              "Inorganic and organic chemicals",
+              "White soft sugar",
+              "D00025 Sucrose (JP19/NF)",
+              "Drugs listed in the Japanese Pharmacopoeia [BR:br08311(D00025)]",
+              "Chemicals",
+              "D00025 White soft sugar",
+              "D00025 Sucrose"
+            ],
+            "pathways": [
+              "Galactose metabolism",
+              "Starch and sucrose metabolism",
+              "Metabolic pathways",
+              "Biosynthesis of secondary metabolites",
+              "ABC transporters",
+              "Phosphotransferase system (PTS)",
+              "Taste transduction",
+              "Carbohydrate digestion and absorption"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "hmdb_id": "HMDB0000258",
+              "kegg_id": "C00089",
+              "chebi_id": "CHEBI:17992",
+              "pubchem_id": "5988",
+              "cas": "57-50-1",
+              "biocyc": "SUCROSE",
+              "chemspider": "5768",
+              "pathbank_compound_id": "177",
+              "pubchem_sid": "3389"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C00089",
+              "primary_name": "Sucrose",
+              "synonyms": [
+                "Sucrose",
+                "Cane sugar",
+                "Saccharose",
+                "1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside"
+              ],
+              "formula": "C12H22O11",
+              "mass_monoisotopic": 342.1162,
+              "mass_average": 342.3,
+              "pathways": [
+                "Galactose metabolism",
+                "Starch and sucrose metabolism",
+                "Metabolic pathways",
+                "Biosynthesis of secondary metabolites",
+                "ABC transporters",
+                "Phosphotransferase system (PTS)",
+                "Taste transduction",
+                "Carbohydrate digestion and absorption"
+              ],
+              "kegg_class": [
+                "Compounds with biological roles [BR:br08001]",
+                "Carbohydrates",
+                "Oligosaccharides",
+                "Disaccharides",
+                "C00089 Sucrose; Cane sugar",
+                "Therapeutic category of drugs in Japan [BR:br08301(D00025)]",
+                "7 Agents not mainly for therapeutic purpose",
+                "71 Dispensing medicines",
+                "714 Flavorings, deodorants, coloring agents",
+                "7149 Others",
+                "D00025 Sucrose (JP19/NF); White soft sugar (JP19); Sugar, compressible (NF); Sugar, confectioner's (NF); Sugar spheres (NF)",
+                "Risk category of Japanese OTC drugs [BR:br08312(D00025)]",
+                "Third-class OTC drugs",
+                "Inorganic and organic chemicals",
+                "White soft sugar",
+                "D00025 Sucrose (JP19/NF)",
+                "Drugs listed in the Japanese Pharmacopoeia [BR:br08311(D00025)]",
+                "Chemicals",
+                "D00025 White soft sugar",
+                "D00025 Sucrose"
+              ],
+              "cross_references": {
+                "kegg_id": "C00089",
+                "pubchem_sid": "3389",
+                "chebi_id": "17992"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C00089",
+                "source_url": "https://rest.kegg.jp/get/cpd:C00089",
+                "retrieved_at": "2026-12-15T01:06:58Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {
+              "status": "error",
+              "error_message": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500",
+              "provenance": {
+                "source": "ChEBI",
+                "id": "CHEBI:17992",
+                "source_url": "https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity",
+                "retrieved_at": "2026-12-15T01:07:02Z"
+              }
+            },
+            "hmdb": {
+              "status": "not_found",
+              "error_message": "HTTP 403",
+              "provenance": {
+                "source": "HMDB",
+                "id": "HMDB0000258",
+                "source_url": "https://hmdb.ca/metabolites/HMDB0000258",
+                "retrieved_at": "2026-12-15T01:06:58Z"
+              }
+            },
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "ChEBI",
+                "id": "CHEBI:17992",
+                "retrieved_at": "2026-12-15T01:07:02Z",
+                "status": "error",
+                "error_if_any": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500"
+              },
+              {
+                "source": "HMDB",
+                "id": "HMDB0000258",
+                "retrieved_at": "2026-12-15T01:06:58Z",
+                "status": "not_found",
+                "error_if_any": "HTTP 403"
+              },
+              {
+                "source": "KEGG",
+                "id": "C00089",
+                "retrieved_at": "2026-12-15T01:06:58Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "hmdb_id": "HMDB0000258",
+        "kegg_id": "C00089",
+        "chebi_id": "17992",
+        "pubchem_cid": "5988",
+        "cas": "57-50-1",
+        "biocyc_id": "SUCROSE",
+        "chemspider_id": "5768",
+        "short_name": "Sucrose",
+        "synonyms": [
+          "Sucrose",
+          "Cane sugar",
+          "Saccharose",
+          "1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside"
+        ],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "cytosolic state"
+          }
+        ],
+        "drugbank_id": "DB02772",
+        "db_status": "legacy_id_unverified",
+        "db_id": 177,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 177
+      },
+      {
+        "name": "sucrose 6-phosphate",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "109297",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "C02591",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "109297",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "C02591",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "sucrose 6-phosphate"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 109297,
+              "name": "Sucrose 6-phosphate",
+              "short_name": "",
+              "score": 1.0,
+              "mapped_ids": {
+                "kegg": "C02591",
+                "pathbank_compound_id": "109297"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 109297,
+          "resolved_name": "Sucrose 6-phosphate"
+        },
+        "mapped_ids": {
+          "kegg": "C02591",
+          "pathbank_compound_id": "109297",
+          "chebi": "16308"
+        },
+        "pathbank_compound_id": 109297,
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok",
+            "primary_name": "Sucrose 6'-phosphate",
+            "synonyms": [
+              "Sucrose 6'-phosphate",
+              "Sucrose 6F-phosphate"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C12H23O14P",
+            "charge": 0,
+            "mass_monoisotopic": 422.0825,
+            "mass_average": 422.28,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [],
+            "pathways": [
+              "Starch and sucrose metabolism",
+              "Metabolic pathways",
+              "Biosynthesis of secondary metabolites"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "kegg_id": "C02591",
+              "pathbank_compound_id": "109297",
+              "pubchem_sid": "5583",
+              "chebi_id": "16308"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C02591",
+              "primary_name": "Sucrose 6'-phosphate",
+              "synonyms": [
+                "Sucrose 6'-phosphate",
+                "Sucrose 6F-phosphate"
+              ],
+              "formula": "C12H23O14P",
+              "mass_monoisotopic": 422.0825,
+              "mass_average": 422.28,
+              "pathways": [
+                "Starch and sucrose metabolism",
+                "Metabolic pathways",
+                "Biosynthesis of secondary metabolites"
+              ],
+              "kegg_class": [],
+              "cross_references": {
+                "kegg_id": "C02591",
+                "pubchem_sid": "5583",
+                "chebi_id": "16308"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C02591",
+                "source_url": "https://rest.kegg.jp/get/cpd:C02591",
+                "retrieved_at": "2026-12-15T01:06:59Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {},
+            "hmdb": {},
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "KEGG",
+                "id": "C02591",
+                "retrieved_at": "2026-12-15T01:06:59Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "kegg_id": "C02591",
+        "chebi_id": "16308",
+        "short_name": "Sucrose 6'-phosphate",
+        "synonyms": [
+          "Sucrose 6'-phosphate",
+          "Sucrose 6F-phosphate"
+        ],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "__auto_state__"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 109297,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 109297
+      },
+      {
+        "name": "fructose 6-phosphate",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "62713",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "643-13-0",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "69507",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "79",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "C00085",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "CHEBI:15946",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "FRUCTOSE-6P",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              },
+              {
+                "source_id": "HMDB0000124",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "62713",
+                "source_type": "chemspider",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "643-13-0",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "69507",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "79",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "C00085",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "CHEBI:15946",
+                "source_type": "chebi",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "FRUCTOSE-6P",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "HMDB0000124",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "fructose 6-phosphate"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 79,
+              "name": "Fructose 6-phosphate",
+              "short_name": "Fru6P",
+              "score": 1.0,
+              "mapped_ids": {
+                "hmdb": "HMDB0000124",
+                "kegg": "C00085",
+                "chebi": "CHEBI:15946",
+                "pubchem": "69507",
+                "cas": "643-13-0",
+                "biocyc": "FRUCTOSE-6P",
+                "chemspider": "62713",
+                "pathbank_compound_id": "79"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 79,
+          "resolved_name": "Fructose 6-phosphate"
+        },
+        "mapped_ids": {
+          "hmdb": "HMDB0000124",
+          "kegg": "C00085",
+          "chebi": "15946",
+          "pubchem": "69507",
+          "cas": "643-13-0",
+          "biocyc": "FRUCTOSE-6P",
+          "chemspider": "62713",
+          "pathbank_compound_id": "79"
+        },
+        "pathbank_compound_id": 79,
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok_with_warnings",
+            "primary_name": "D-Fructose 6-phosphate",
+            "synonyms": [
+              "D-Fructose 6-phosphate",
+              "D-Fructose 6-phosphoric acid",
+              "Neuberg ester"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C6H13O9P",
+            "charge": 0,
+            "mass_monoisotopic": 260.0297,
+            "mass_average": 260.14,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [],
+            "pathways": [
+              "Glycolysis / Gluconeogenesis",
+              "Pentose phosphate pathway",
+              "Fructose and mannose metabolism",
+              "Galactose metabolism",
+              "Starch and sucrose metabolism",
+              "Amino sugar and nucleotide sugar metabolism",
+              "Methane metabolism",
+              "Carbon fixation by Calvin cycle",
+              "Biosynthesis of various other secondary metabolites",
+              "Biosynthesis of various antibiotics",
+              "Biosynthesis of plant secondary metabolites",
+              "Biosynthesis of phenylpropanoids",
+              "Biosynthesis of terpenoids and steroids",
+              "Biosynthesis of alkaloids derived from shikimate pathway",
+              "Biosynthesis of alkaloids derived from ornithine, lysine and nicotinic acid",
+              "Biosynthesis of alkaloids derived from histidine and purine",
+              "Biosynthesis of alkaloids derived from terpenoid and polyketide",
+              "Biosynthesis of plant hormones",
+              "Metabolic pathways",
+              "Biosynthesis of secondary metabolites",
+              "Microbial metabolism in diverse environments",
+              "Carbon metabolism",
+              "Biosynthesis of amino acids",
+              "Biosynthesis of cofactors",
+              "Biosynthesis of nucleotide sugars",
+              "AMPK signaling pathway",
+              "Glucagon signaling pathway",
+              "Insulin resistance",
+              "Central carbon metabolism in cancer",
+              "Diabetic cardiomyopathy"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "hmdb_id": "HMDB0000124",
+              "kegg_id": "C00085",
+              "chebi_id": "CHEBI:15946",
+              "pubchem_id": "69507",
+              "cas": "643-13-0",
+              "biocyc": "FRUCTOSE-6P",
+              "chemspider": "62713",
+              "pathbank_compound_id": "79",
+              "pubchem_sid": "3385"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C00085",
+              "primary_name": "D-Fructose 6-phosphate",
+              "synonyms": [
+                "D-Fructose 6-phosphate",
+                "D-Fructose 6-phosphoric acid",
+                "Neuberg ester"
+              ],
+              "formula": "C6H13O9P",
+              "mass_monoisotopic": 260.0297,
+              "mass_average": 260.14,
+              "pathways": [
+                "Glycolysis / Gluconeogenesis",
+                "Pentose phosphate pathway",
+                "Fructose and mannose metabolism",
+                "Galactose metabolism",
+                "Starch and sucrose metabolism",
+                "Amino sugar and nucleotide sugar metabolism",
+                "Methane metabolism",
+                "Carbon fixation by Calvin cycle",
+                "Biosynthesis of various other secondary metabolites",
+                "Biosynthesis of various antibiotics",
+                "Biosynthesis of plant secondary metabolites",
+                "Biosynthesis of phenylpropanoids",
+                "Biosynthesis of terpenoids and steroids",
+                "Biosynthesis of alkaloids derived from shikimate pathway",
+                "Biosynthesis of alkaloids derived from ornithine, lysine and nicotinic acid",
+                "Biosynthesis of alkaloids derived from histidine and purine",
+                "Biosynthesis of alkaloids derived from terpenoid and polyketide",
+                "Biosynthesis of plant hormones",
+                "Metabolic pathways",
+                "Biosynthesis of secondary metabolites",
+                "Microbial metabolism in diverse environments",
+                "Carbon metabolism",
+                "Biosynthesis of amino acids",
+                "Biosynthesis of cofactors",
+                "Biosynthesis of nucleotide sugars",
+                "AMPK signaling pathway",
+                "Glucagon signaling pathway",
+                "Insulin resistance",
+                "Central carbon metabolism in cancer",
+                "Diabetic cardiomyopathy"
+              ],
+              "kegg_class": [],
+              "cross_references": {
+                "kegg_id": "C00085",
+                "chebi_id": "15946",
+                "pubchem_sid": "3385"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C00085",
+                "source_url": "https://rest.kegg.jp/get/cpd:C00085",
+                "retrieved_at": "2026-03-20T19:31:36Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {
+              "status": "error",
+              "error_message": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500",
+              "provenance": {
+                "source": "ChEBI",
+                "id": "CHEBI:15946",
+                "source_url": "https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity",
+                "retrieved_at": "2026-03-20T19:31:36Z"
+              }
+            },
+            "hmdb": {
+              "status": "not_found",
+              "error_message": "HTTP 403",
+              "provenance": {
+                "source": "HMDB",
+                "id": "HMDB0000124",
+                "source_url": "https://hmdb.ca/metabolites/HMDB0000124",
+                "retrieved_at": "2026-03-20T19:31:36Z"
+              }
+            },
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "ChEBI",
+                "id": "CHEBI:15946",
+                "retrieved_at": "2026-03-20T19:31:36Z",
+                "status": "error",
+                "error_if_any": "request_failed:HTTP request failed after retries: https://www.ebi.ac.uk/webservices/chebi/2.0/test/getCompleteEntity; last error: Server error 500"
+              },
+              {
+                "source": "HMDB",
+                "id": "HMDB0000124",
+                "retrieved_at": "2026-03-20T19:31:36Z",
+                "status": "not_found",
+                "error_if_any": "HTTP 403"
+              },
+              {
+                "source": "KEGG",
+                "id": "C00085",
+                "retrieved_at": "2026-03-20T19:31:36Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "hmdb_id": "HMDB0000124",
+        "kegg_id": "C00085",
+        "chebi_id": "15946",
+        "pubchem_cid": "69507",
+        "cas": "643-13-0",
+        "biocyc_id": "FRUCTOSE-6P",
+        "chemspider_id": "62713",
+        "short_name": "Fru6P",
+        "synonyms": [
+          "D-Fructose 6-phosphate",
+          "D-Fructose 6-phosphoric acid",
+          "Neuberg ester"
+        ],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "__auto_state__"
+          }
+        ],
+        "drugbank_id": "DB04493",
+        "db_status": "legacy_id_unverified",
+        "db_id": 79,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 79
+      },
+      {
+        "name": "UDP-glucose",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "133-89-1",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "193",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "53477679",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "C00029",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "DB01861",
+                "source_type": "drugbank",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "HMDB0000286",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              },
+              {
+                "source_id": "UDP-GLUCOSE",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "indirect",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via synonym synonym",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "133-89-1",
+                "source_type": "cas",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "193",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "53477679",
+                "source_type": "pubchem",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "C00029",
+                "source_type": "kegg",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "DB01861",
+                "source_type": "drugbank",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "HMDB0000286",
+                "source_type": "hmdb",
+                "uri": "",
+                "locator": "synonym synonym"
+              },
+              {
+                "source_id": "UDP-GLUCOSE",
+                "source_type": "biocyc",
+                "uri": "",
+                "locator": "synonym synonym"
+              }
+            ]
+          },
+          {
+            "stage": "audit_repair",
+            "origin": "audit_modified",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "an accepted audit patch 'add' operation produced this row's content; it matched no row in this container immediately before the operation",
+            "review_required": false,
+            "uncertainty": "audit repair is a model-proposed change accepted on a confidence threshold; this stage holds no resolvable source record for it",
+            "sources": []
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "UDP-glucose"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 193,
+              "name": "Uridine diphosphate glucose",
+              "short_name": "UDPG",
+              "score": 1.0,
+              "mapped_ids": {
+                "hmdb": "HMDB0000286",
+                "kegg": "C00029",
+                "pubchem": "53477679",
+                "cas": "133-89-1",
+                "biocyc": "UDP-GLUCOSE",
+                "drugbank": "DB01861",
+                "pathbank_compound_id": "193"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 193,
+          "resolved_name": "Uridine diphosphate glucose",
+          "chebi_crosscheck": {
+            "id": "CHEBI:167608",
+            "verdict": "flagged",
+            "reason": "chebi_not_confirmed_by_paper_name",
+            "chebi_name": "Uridine 5'-diphosphoglucose"
+          }
+        },
+        "mapped_ids": {
+          "hmdb": "HMDB0000286",
+          "kegg": "C00029",
+          "pubchem": "53477679",
+          "cas": "133-89-1",
+          "biocyc": "UDP-GLUCOSE",
+          "drugbank": "DB01861",
+          "pathbank_compound_id": "193",
+          "chebi": "167608"
+        },
+        "pathbank_compound_id": 193,
+        "synonyms": [
+          "UDP-glucose",
+          "UDPglucose",
+          "UDP-D-glucose",
+          "Uridine diphosphate glucose",
+          "UDP-alpha-D-glucose"
+        ],
+        "enrichment": {
+          "compound": {
+            "enrichment_status": "ok_with_warnings",
+            "primary_name": "UDP-glucose",
+            "synonyms": [
+              "UDP-glucose",
+              "UDPglucose",
+              "UDP-D-glucose",
+              "Uridine diphosphate glucose",
+              "UDP-alpha-D-glucose"
+            ],
+            "description": "",
+            "taxonomy": {},
+            "ontology_classification": {},
+            "inchi": "",
+            "inchikey": "",
+            "smiles": "",
+            "formula": "C15H24N2O17P2",
+            "charge": 0,
+            "mass_monoisotopic": 566.055,
+            "mass_average": 566.3,
+            "chebi_roles": [],
+            "ontology_parents": [],
+            "kegg_class": [
+              "Compounds with biological roles [BR:br08001]",
+              "Vitamins and cofactors",
+              "Cofactors",
+              "Coenzymes",
+              "C00029 UDP-glucose",
+              "Nucleotide sugars [br08020.html]",
+              "Monosaccharides vs nucleotides",
+              "C00029"
+            ],
+            "pathways": [
+              "Pentose and glucuronate interconversions",
+              "Galactose metabolism",
+              "Ascorbate and aldarate metabolism",
+              "Starch and sucrose metabolism",
+              "Amino sugar and nucleotide sugar metabolism",
+              "Neomycin, kanamycin and gentamicin biosynthesis",
+              "Biosynthesis of various nucleotide sugars",
+              "Teichoic acid biosynthesis",
+              "Glycerolipid metabolism",
+              "Sulfoquinovose metabolism",
+              "Zeatin biosynthesis",
+              "Biosynthesis of ansamycins",
+              "Biosynthesis of plant secondary metabolites",
+              "Metabolic pathways",
+              "Biosynthesis of secondary metabolites",
+              "Microbial metabolism in diverse environments",
+              "Biosynthesis of cofactors",
+              "Biosynthesis of nucleotide sugars",
+              "Neuroactive ligand signaling"
+            ],
+            "cellular_locations": [],
+            "tissue_locations": [],
+            "biofluid_locations": [],
+            "cross_references": {
+              "hmdb_id": "HMDB0000286",
+              "kegg_id": "C00029",
+              "pubchem_id": "53477679",
+              "cas": "133-89-1",
+              "biocyc": "UDP-GLUCOSE",
+              "drugbank_id": "DB01861",
+              "pathbank_compound_id": "193",
+              "chebi_id": "167608",
+              "pubchem_sid": "3331"
+            },
+            "kegg": {
+              "status": "ok",
+              "source": "KEGG",
+              "id": "C00029",
+              "primary_name": "UDP-glucose",
+              "synonyms": [
+                "UDP-glucose",
+                "UDPglucose",
+                "UDP-D-glucose",
+                "Uridine diphosphate glucose",
+                "UDP-alpha-D-glucose"
+              ],
+              "formula": "C15H24N2O17P2",
+              "mass_monoisotopic": 566.055,
+              "mass_average": 566.3,
+              "pathways": [
+                "Pentose and glucuronate interconversions",
+                "Galactose metabolism",
+                "Ascorbate and aldarate metabolism",
+                "Starch and sucrose metabolism",
+                "Amino sugar and nucleotide sugar metabolism",
+                "Neomycin, kanamycin and gentamicin biosynthesis",
+                "Biosynthesis of various nucleotide sugars",
+                "Teichoic acid biosynthesis",
+                "Glycerolipid metabolism",
+                "Sulfoquinovose metabolism",
+                "Zeatin biosynthesis",
+                "Biosynthesis of ansamycins",
+                "Biosynthesis of plant secondary metabolites",
+                "Metabolic pathways",
+                "Biosynthesis of secondary metabolites",
+                "Microbial metabolism in diverse environments",
+                "Biosynthesis of cofactors",
+                "Biosynthesis of nucleotide sugars",
+                "Neuroactive ligand signaling"
+              ],
+              "kegg_class": [
+                "Compounds with biological roles [BR:br08001]",
+                "Vitamins and cofactors",
+                "Cofactors",
+                "Coenzymes",
+                "C00029 UDP-glucose",
+                "Nucleotide sugars [br08020.html]",
+                "Monosaccharides vs nucleotides",
+                "C00029"
+              ],
+              "cross_references": {
+                "kegg_id": "C00029",
+                "chebi_id": "167608",
+                "pubchem_sid": "3331"
+              },
+              "provenance": {
+                "source": "KEGG",
+                "id": "C00029",
+                "source_url": "https://rest.kegg.jp/get/cpd:C00029",
+                "retrieved_at": "2026-07-28T16:07:24Z",
+                "status": "ok"
+              }
+            },
+            "chebi": {},
+            "hmdb": {
+              "status": "not_found",
+              "error_message": "HTTP 403",
+              "provenance": {
+                "source": "HMDB",
+                "id": "HMDB0000286",
+                "source_url": "https://hmdb.ca/metabolites/HMDB0000286",
+                "retrieved_at": "2026-07-28T16:07:23Z"
+              }
+            },
+            "is_generic_class": false,
+            "sources": [
+              {
+                "source": "HMDB",
+                "id": "HMDB0000286",
+                "retrieved_at": "2026-07-28T16:07:23Z",
+                "status": "not_found",
+                "error_if_any": "HTTP 403"
+              },
+              {
+                "source": "KEGG",
+                "id": "C00029",
+                "retrieved_at": "2026-07-28T16:07:24Z",
+                "status": "ok",
+                "error_if_any": ""
+              }
+            ]
+          }
+        },
+        "hmdb_id": "HMDB0000286",
+        "kegg_id": "C00029",
+        "chebi_id": "167608",
+        "pubchem_cid": "53477679",
+        "cas": "133-89-1",
+        "biocyc_id": "UDP-GLUCOSE",
+        "short_name": "UDPG",
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "__auto_state__"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 193,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 193
+      },
+      {
+        "name": "triose phosphate",
+        "class": "compound",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via exact_normalized_name exact_normalized_name",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "96970",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "exact_normalized_name exact_normalized_name"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_compound_id pathbank_compound_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "96970",
+                "source_type": "pathbank_compound_id",
+                "uri": "",
+                "locator": "pathbank_compound_id pathbank_compound_id"
+              }
+            ]
+          }
+        ],
+        "mapping_meta": {
+          "query": {
+            "name": "triose phosphate"
+          },
+          "route": "compound",
+          "route_reason": "default_compound_route",
+          "providers": [
+            "PathBankDB"
+          ],
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_compound_id": 96970,
+              "name": "Triose phosphate",
+              "short_name": "TP",
+              "score": 1.0,
+              "mapped_ids": {
+                "pathbank_compound_id": "96970"
+              }
+            }
+          ],
+          "chosen_rule": "pathbank_compound_id",
+          "confidence": 1.0,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_compound_id"
+          },
+          "pathbank_compound_id": 96970,
+          "resolved_name": "Triose phosphate"
+        },
+        "mapped_ids": {
+          "pathbank_compound_id": "96970"
+        },
+        "pathbank_compound_id": 96970,
+        "short_name": "TP",
+        "synonyms": [],
+        "compound_class": "compound",
+        "type": "Compound",
+        "compound_type": "Compound",
+        "element_states": [
+          {
+            "biological_state": "chloroplastic state"
+          },
+          {
+            "biological_state": "cytosolic state"
+          },
+          {
+            "biological_state": "chloroplastic state"
+          }
+        ],
+        "db_status": "legacy_id_unverified",
+        "db_id": 96970,
+        "chosen_rule": "legacy_pathwhiz_id_unverified",
+        "pathwhiz_id": 96970
+      }
+    ],
+    "proteins": [
+      {
+        "name": "sucrose-phosphate synthase",
+        "class": "protein",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_protein_id pathbank_protein_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "23737",
+                "source_type": "pathbank_protein_id",
+                "uri": "",
+                "locator": "pathbank_protein_id pathbank_protein_id"
+              },
+              {
+                "source_id": "3702",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "pathbank_protein_id pathbank_protein_id"
+              },
+              {
+                "source_id": "4",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "pathbank_protein_id pathbank_protein_id"
+              },
+              {
+                "source_id": "Q8RY24",
+                "source_type": "uniprot",
+                "uri": "",
+                "locator": "pathbank_protein_id pathbank_protein_id"
+              },
+              {
+                "source_id": "SPS3",
+                "source_type": "gene_name",
+                "uri": "",
+                "locator": "pathbank_protein_id pathbank_protein_id"
+              }
+            ]
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "indirect",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via synonym_or_fuzzy_species db_top_candidate_relaxed",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "23737",
+                "source_type": "pathbank_protein_id",
+                "uri": "",
+                "locator": "synonym_or_fuzzy_species db_top_candidate_relaxed"
+              },
+              {
+                "source_id": "3702",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "synonym_or_fuzzy_species db_top_candidate_relaxed"
+              },
+              {
+                "source_id": "4",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "synonym_or_fuzzy_species db_top_candidate_relaxed"
+              },
+              {
+                "source_id": "Q8RY24",
+                "source_type": "uniprot",
+                "uri": "",
+                "locator": "synonym_or_fuzzy_species db_top_candidate_relaxed"
+              }
+            ]
+          }
+        ],
+        "organism": "Arabidopsis thaliana",
+        "species": "Arabidopsis thaliana",
+        "species_name": "Arabidopsis thaliana",
+        "pathbank_species_id": 4,
+        "species_id": 4,
+        "taxonomy_id": "3702",
+        "species_ref": {
+          "name": "Arabidopsis thaliana",
+          "pathbank_species_id": 4,
+          "species_id": 4,
+          "taxonomy_id": "3702",
+          "common_name": "Thale cress",
+          "source": "explicit_entity_species",
+          "status": "matched",
+          "confidence": 1.0
+        },
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Arabidopsis thaliana",
+            "pathbank_species_id": 4,
+            "species_id": 4,
+            "taxonomy_id": "3702",
+            "common_name": "Thale cress",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "query": {
+            "name": "sucrose-phosphate synthase",
+            "organism": "Arabidopsis thaliana"
+          },
+          "provider": "PathBankDB",
+          "source": "db",
+          "candidates": [
+            {
+              "pathbank_protein_id": 23737,
+              "name": "Probable sucrose-phosphate synthase 3",
+              "uniprot": "Q8RY24",
+              "gene_name": "SPS3",
+              "species_id": 4,
+              "score": 1.0,
+              "organism": "Arabidopsis thaliana",
+              "taxonomy_id": "3702",
+              "requested_taxonomy_id": "3702"
+            }
+          ],
+          "chosen_rule": "pathbank_protein_id",
+          "confidence": 1.0,
+          "reviewed": false,
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_protein_id"
+          },
+          "identity_verdict": {
+            "verified": true,
+            "reason": "verified_real_protein",
+            "entity_name": "sucrose-phosphate synthase",
+            "organism": "Arabidopsis thaliana",
+            "checks": {
+              "identifier_resolution": "ok",
+              "candidate_evidence": "ok",
+              "entity_type": "ok",
+              "species": "ok",
+              "name": "keep",
+              "score": "ok",
+              "margin": "no_competing_candidate"
+            },
+            "score": 1.0,
+            "margin": -1.0,
+            "verification_status": "verified",
+            "identity": "pathbank_protein_id:23737, uniprot:Q8RY24",
+            "judged_candidate": {
+              "pathbank_protein_id": 23737,
+              "name": "Probable sucrose-phosphate synthase 3",
+              "uniprot": "Q8RY24",
+              "gene_name": "SPS3",
+              "species_id": 4,
+              "score": 1.0,
+              "organism": "Arabidopsis thaliana",
+              "taxonomy_id": "3702",
+              "requested_taxonomy_id": "3702"
+            },
+            "judged_candidates": [
+              {
+                "pathbank_protein_id": 23737,
+                "name": "Probable sucrose-phosphate synthase 3",
+                "uniprot": "Q8RY24",
+                "gene_name": "SPS3",
+                "species_id": 4,
+                "score": 1.0,
+                "organism": "Arabidopsis thaliana",
+                "taxonomy_id": "3702",
+                "requested_taxonomy_id": "3702"
+              }
+            ],
+            "species_compatibility": "ok",
+            "name_gate": {
+              "verdict": "keep",
+              "reason": "shared_meaningful_token",
+              "entity_name": "sucrose-phosphate synthase",
+              "kind": "protein",
+              "resolved_name": "Probable sucrose-phosphate synthase 3",
+              "identity": "uniprot:Q8RY24",
+              "compared_names": [
+                "Probable sucrose-phosphate synthase 3"
+              ]
+            }
+          },
+          "pathbank_protein_id": 23737,
+          "resolved_name": "Probable sucrose-phosphate synthase 3",
+          "identity_status": "verified"
+        },
+        "mapped_ids": {
+          "uniprot": "Q8RY24",
+          "pathbank_protein_id": "23737",
+          "gene_name": "SPS3"
+        },
+        "pathbank_protein_id": 23737,
+        "enrichment": {
+          "protein": {
+            "uniprot": {
+              "status": "ok",
+              "uniprot_id": "Q8RY24",
+              "recommended_name": "Probable sucrose-phosphate synthase 3",
+              "alternative_names": [
+                "Sucrose phosphate synthase 3F",
+                "UDP-glucose-fructose-phosphate glucosyltransferase"
+              ],
+              "gene_names": [
+                "SPS3",
+                "SPSB"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "taxonomy_id": "3702",
+              "function_text": "Plays a role in photosynthetic sucrose synthesis by catalyzing the rate-limiting step of sucrose biosynthesis from UDP-glucose and fructose- 6-phosphate. Involved in the regulation of carbon partitioning in the leaves of plants. May regulate the synthesis of sucrose and therefore play a major role as a limiting factor in the export of photoassimilates out of the leaf. Plays a role for sucrose availability that is essential for plant growth and fiber elongation",
+              "catalytic_activity": [
+                "beta-D-fructose 6-phosphate + UDP-alpha-D-glucose = sucrose 6(F)-phosphate + UDP + H(+)"
+              ],
+              "enzyme_commission": [
+                "2.4.1.14"
+              ],
+              "pathways": [
+                "Glycan biosynthesis; sucrose biosynthesis; sucrose from D-fructose 6-phosphate and UDP-alpha-D-glucose: step 1/2"
+              ],
+              "keywords": [
+                "Glycosyltransferase",
+                "Phosphoprotein",
+                "Reference proteome",
+                "Transferase"
+              ],
+              "subcellular_locations": [],
+              "go_mf_ids": [
+                "GO:0046524"
+              ],
+              "go_bp_ids": [
+                "GO:0005986"
+              ],
+              "go_cellular_component_ids": [
+                "GO:0005794"
+              ],
+              "protein_existence": "2: Evidence at transcript level",
+              "sequence_length": 1062,
+              "transmembrane_regions_count": 0,
+              "signal_peptide": {
+                "present": false,
+                "region": ""
+              },
+              "pdb_ids": [],
+              "reactome_ids": [],
+              "string_id": "3702.Q8RY24",
+              "provenance": {
+                "source": "UniProt",
+                "query": "Q8RY24",
+                "source_url": "https://rest.uniprot.org/uniprotkb/Q8RY24.json",
+                "retrieved_at": "2026-12-15T01:06:58Z"
+              }
+            }
+          }
+        },
+        "uniprot": "Q8RY24",
+        "gene_name": "SPS3",
+        "ec_number": "2.4.1.14",
+        "ec_numbers": [
+          "2.4.1.14"
+        ],
+        "synonyms": [
+          "Sucrose phosphate synthase 3F",
+          "UDP-glucose-fructose-phosphate glucosyltransferase",
+          "SPS3",
+          "SPSB",
+          "Probable sucrose-phosphate synthase 3"
+        ]
+      },
+      {
+        "name": "triose phosphate/phosphate antiporter",
+        "class": "transporter",
+        "confidence": 1.0,
+        "provenance": "extracted",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "indirect",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via api_uniprot top_unique_alias_candidate",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "3702",
+                "source_type": "taxonomy_id",
+                "uri": "",
+                "locator": "api_uniprot top_unique_alias_candidate"
+              },
+              {
+                "source_id": "4",
+                "source_type": "pathbank_species_id",
+                "uri": "",
+                "locator": "api_uniprot top_unique_alias_candidate"
+              },
+              {
+                "source_id": "Q9ZSR7",
+                "source_type": "uniprot",
+                "uri": "",
+                "locator": "api_uniprot top_unique_alias_candidate"
+              }
+            ]
+          }
+        ],
+        "organism": "Arabidopsis thaliana",
+        "species": "Arabidopsis thaliana",
+        "species_name": "Arabidopsis thaliana",
+        "pathbank_species_id": 4,
+        "species_id": 4,
+        "taxonomy_id": "3702",
+        "species_ref": {
+          "name": "Arabidopsis thaliana",
+          "pathbank_species_id": 4,
+          "species_id": 4,
+          "taxonomy_id": "3702",
+          "common_name": "Thale cress",
+          "source": "explicit_entity_species",
+          "status": "matched",
+          "confidence": 1.0
+        },
+        "mapping_meta": {
+          "species_resolution": {
+            "name": "Arabidopsis thaliana",
+            "pathbank_species_id": 4,
+            "species_id": 4,
+            "taxonomy_id": "3702",
+            "common_name": "Thale cress",
+            "source": "explicit_entity_species",
+            "status": "matched",
+            "confidence": 1.0
+          },
+          "query": {
+            "name": "triose phosphate/phosphate antiporter",
+            "organism": "Arabidopsis thaliana",
+            "taxonomy_id": "3702"
+          },
+          "provider": "UniProt",
+          "source": "api",
+          "candidates": [
+            {
+              "accession": "Q9ZSR7",
+              "protein_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+              "gene_names": [
+                "APE2",
+                "TPT"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 1.0,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "TPT"
+              ],
+              "protein_names": [
+                "Triose phosphate/phosphate translocator TPT, chloroplastic",
+                "Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "A0A219I0W9",
+              "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+              "gene_names": [
+                "APE2",
+                "TPT",
+                "phosphate translocator",
+                "triose-phosphate"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": false,
+              "score": 0.97,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "APE2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "A0A219HYB6",
+              "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+              "gene_names": [
+                "APE2",
+                "TPT",
+                "phosphate translocator",
+                "triose-phosphate"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": false,
+              "score": 0.97,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "APE2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "A0A219HZH3",
+              "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+              "gene_names": [
+                "APE2",
+                "TPT",
+                "phosphate translocator",
+                "triose-phosphate"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": false,
+              "score": 0.97,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "APE2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "F4IHS9",
+              "protein_name": "UDP-xylose transporter 1",
+              "gene_names": [
+                "UXT1"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 0.3,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "UXT1"
+              ],
+              "protein_names": [
+                "UDP-xylose transporter 1"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "Q9LPU2",
+              "protein_name": "UDP-rhamnose/UDP-galactose transporter 2",
+              "gene_names": [
+                "URGT2"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 0.3,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "URGT2"
+              ],
+              "protein_names": [
+                "UDP-rhamnose/UDP-galactose transporter 2",
+                "UDP-Rha/UDP-Gal transporter 2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "Q9SZ96",
+              "protein_name": "UDP-rhamnose/UDP-galactose transporter 5",
+              "gene_names": [
+                "URGT5"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 0.3,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "URGT5"
+              ],
+              "protein_names": [
+                "UDP-rhamnose/UDP-galactose transporter 5",
+                "Bi-functional UDP-rhamnose/UDP-galactose transporter",
+                "UDP-Rha/UDP-Gal transporter 5"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            {
+              "accession": "Q9SRE4",
+              "protein_name": "UDP-rhamnose/UDP-galactose transporter 1",
+              "gene_names": [
+                "UDP-GALT2",
+                "URGT1"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 0.3,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "URGT1"
+              ],
+              "protein_names": [
+                "UDP-rhamnose/UDP-galactose transporter 1",
+                "UDP-galactose transporter 2",
+                "UDP-Rha/UDP-Gal transporter 1",
+                "At-UDP-GalT2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            }
+          ],
+          "chosen_rule": "top_unique_alias_candidate",
+          "confidence": 1.0,
+          "reviewed": true,
+          "resolution": {
+            "status": "matched",
+            "order_step": "api_uniprot"
+          },
+          "matched_alias": "TPT",
+          "alias_source": "literature_alias",
+          "resolved_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+          "queries_tried": [
+            "(protein_name:\"triose phosphate/phosphate antiporter\" OR gene:\"triose phosphate/phosphate antiporter\") AND taxonomy_id:3702",
+            "(protein_name:\"triose phosphate phosphate antiporter\" OR gene:\"triose phosphate phosphate antiporter\") AND taxonomy_id:3702",
+            "(protein_name:\"TPT\" OR gene:\"TPT\") AND taxonomy_id:3702",
+            "\"TPT\" AND taxonomy_id:3702"
+          ],
+          "literature_aliases": [
+            {
+              "alias": "TPT",
+              "source": "literature_alias"
+            }
+          ],
+          "identity_verdict": {
+            "verified": true,
+            "reason": "verified_real_protein",
+            "entity_name": "triose phosphate/phosphate antiporter",
+            "organism": "Arabidopsis thaliana",
+            "checks": {
+              "identifier_resolution": "ok",
+              "candidate_evidence": "ok",
+              "entity_type": "ok",
+              "species": "ok",
+              "name": "keep",
+              "score": "ok",
+              "margin": "no_competing_candidate"
+            },
+            "score": 1.0,
+            "margin": -1.0,
+            "verification_status": "verified",
+            "identity": "uniprot:Q9ZSR7",
+            "judged_candidate": {
+              "accession": "Q9ZSR7",
+              "protein_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+              "gene_names": [
+                "APE2",
+                "TPT"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "reviewed": true,
+              "score": 1.0,
+              "taxonomy_id": "3702",
+              "primary_gene_names": [
+                "TPT"
+              ],
+              "protein_names": [
+                "Triose phosphate/phosphate translocator TPT, chloroplastic",
+                "Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2"
+              ],
+              "matched_query": "TPT",
+              "matched_scope": "taxonomy_id:3702",
+              "alias_source": "literature_alias",
+              "matched_alias": "TPT"
+            },
+            "judged_candidates": [
+              {
+                "accession": "Q9ZSR7",
+                "protein_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+                "gene_names": [
+                  "APE2",
+                  "TPT"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": true,
+                "score": 1.0,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "TPT"
+                ],
+                "protein_names": [
+                  "Triose phosphate/phosphate translocator TPT, chloroplastic",
+                  "Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "A0A219I0W9",
+                "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+                "gene_names": [
+                  "APE2",
+                  "TPT",
+                  "phosphate translocator",
+                  "triose-phosphate"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": false,
+                "score": 0.97,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "APE2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "A0A219HYB6",
+                "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+                "gene_names": [
+                  "APE2",
+                  "TPT",
+                  "phosphate translocator",
+                  "triose-phosphate"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": false,
+                "score": 0.97,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "APE2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "A0A219HZH3",
+                "protein_name": "Glucose-6-phosphate/phosphate translocator-like protein",
+                "gene_names": [
+                  "APE2",
+                  "TPT",
+                  "phosphate translocator",
+                  "triose-phosphate"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": false,
+                "score": 0.97,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "APE2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "F4IHS9",
+                "protein_name": "UDP-xylose transporter 1",
+                "gene_names": [
+                  "UXT1"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": true,
+                "score": 0.3,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "UXT1"
+                ],
+                "protein_names": [
+                  "UDP-xylose transporter 1"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "Q9LPU2",
+                "protein_name": "UDP-rhamnose/UDP-galactose transporter 2",
+                "gene_names": [
+                  "URGT2"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": true,
+                "score": 0.3,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "URGT2"
+                ],
+                "protein_names": [
+                  "UDP-rhamnose/UDP-galactose transporter 2",
+                  "UDP-Rha/UDP-Gal transporter 2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "Q9SZ96",
+                "protein_name": "UDP-rhamnose/UDP-galactose transporter 5",
+                "gene_names": [
+                  "URGT5"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": true,
+                "score": 0.3,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "URGT5"
+                ],
+                "protein_names": [
+                  "UDP-rhamnose/UDP-galactose transporter 5",
+                  "Bi-functional UDP-rhamnose/UDP-galactose transporter",
+                  "UDP-Rha/UDP-Gal transporter 5"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              },
+              {
+                "accession": "Q9SRE4",
+                "protein_name": "UDP-rhamnose/UDP-galactose transporter 1",
+                "gene_names": [
+                  "UDP-GALT2",
+                  "URGT1"
+                ],
+                "organism": "Arabidopsis thaliana",
+                "reviewed": true,
+                "score": 0.3,
+                "taxonomy_id": "3702",
+                "primary_gene_names": [
+                  "URGT1"
+                ],
+                "protein_names": [
+                  "UDP-rhamnose/UDP-galactose transporter 1",
+                  "UDP-galactose transporter 2",
+                  "UDP-Rha/UDP-Gal transporter 1",
+                  "At-UDP-GalT2"
+                ],
+                "matched_query": "TPT",
+                "matched_scope": "taxonomy_id:3702",
+                "alias_source": "literature_alias",
+                "matched_alias": "TPT"
+              }
+            ],
+            "species_compatibility": "ok",
+            "name_gate": {
+              "verdict": "keep",
+              "reason": "shared_meaningful_token",
+              "entity_name": "triose phosphate/phosphate antiporter",
+              "kind": "protein",
+              "resolved_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+              "identity": "uniprot:Q9ZSR7",
+              "compared_names": [
+                "Triose phosphate/phosphate translocator TPT, chloroplastic"
+              ]
+            },
+            "collapsed_duplicate_accessions": [
+              "a0a219hyb6",
+              "a0a219hzh3",
+              "a0a219i0w9"
+            ]
+          },
+          "identity_status": "verified"
+        },
+        "mapped_ids": {
+          "uniprot": "Q9ZSR7"
+        },
+        "enrichment": {
+          "protein": {
+            "uniprot": {
+              "status": "ok",
+              "uniprot_id": "Q9ZSR7",
+              "recommended_name": "Triose phosphate/phosphate translocator TPT, chloroplastic",
+              "alternative_names": [
+                "Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2"
+              ],
+              "gene_names": [
+                "TPT",
+                "APE2"
+              ],
+              "organism": "Arabidopsis thaliana",
+              "taxonomy_id": "3702",
+              "function_text": "Triose phosphate/phosphate translocator that transports inorganic phosphate, 3-phosphoglycerate (3-PGA) and triose phosphate. Functions in the export of photoassimilates from chloroplasts during the day. In the light, triose phosphates are exported from the chloroplast stroma in counter exchange with inorganic phosphate (Pi), generated during sucrose biosynthesis in the cytosol. Involved in photosynthetic acclimation, a light response resulting in increased tolerance to high-intensity light",
+              "catalytic_activity": [],
+              "enzyme_commission": [],
+              "pathways": [],
+              "keywords": [
+                "Acetylation",
+                "Alternative splicing",
+                "Chloroplast",
+                "Membrane",
+                "Plastid",
+                "Reference proteome",
+                "Sugar transport",
+                "Transit peptide",
+                "Transmembrane",
+                "Transmembrane helix",
+                "Transport"
+              ],
+              "subcellular_locations": [
+                "Plastid, chloroplast membrane"
+              ],
+              "go_mf_ids": [
+                "GO:0015297",
+                "GO:0015120",
+                "GO:0071917"
+              ],
+              "go_bp_ids": [
+                "GO:0015713",
+                "GO:0009643",
+                "GO:0055085",
+                "GO:0035436",
+                "GO:0015717"
+              ],
+              "go_cellular_component_ids": [
+                "GO:0009507",
+                "GO:0009941",
+                "GO:0031969",
+                "GO:0009534",
+                "GO:0000139",
+                "GO:0005886",
+                "GO:0009536"
+              ],
+              "protein_existence": "1: Evidence at protein level",
+              "sequence_length": 410,
+              "transmembrane_regions_count": 8,
+              "signal_peptide": {
+                "present": false,
+                "region": ""
+              },
+              "pdb_ids": [],
+              "reactome_ids": [],
+              "string_id": "3702.Q9ZSR7",
+              "provenance": {
+                "source": "UniProt",
+                "query": "Q9ZSR7",
+                "source_url": "https://rest.uniprot.org/uniprotkb/Q9ZSR7.json",
+                "retrieved_at": "2026-12-15T01:06:58Z"
+              }
+            }
+          }
+        },
+        "uniprot": "Q9ZSR7",
+        "gene_name": "TPT",
+        "synonyms": [
+          "Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2",
+          "TPT",
+          "APE2",
+          "Triose phosphate/phosphate translocator TPT, chloroplastic"
+        ]
+      }
+    ],
+    "protein_complexes": [
+      {
+        "name": "Probable sucrose-phosphate synthase 3",
+        "species": "Arabidopsis thaliana",
+        "mapping_meta": {
+          "pathbank_complex_id": 14917,
+          "pathbank_protein_complex_id": 14917,
+          "species_id": 4,
+          "provider": "PathBankDB",
+          "source": "db",
+          "chosen_rule": "pathbank_protein_complex_id",
+          "confidence": 1.0,
+          "candidates": [
+            {
+              "pathbank_complex_id": 14917,
+              "pathbank_protein_complex_id": 14917,
+              "name": "Probable sucrose-phosphate synthase 3",
+              "species_id": 4,
+              "score": 1.0,
+              "component_count": 1
+            }
+          ],
+          "resolution": {
+            "status": "matched",
+            "order_step": "pathbank_protein_complex_id"
+          },
+          "route": "complex",
+          "query": {
+            "name": "Probable sucrose-phosphate synthase 3",
+            "organism": "Arabidopsis thaliana"
+          },
+          "issues": []
+        },
+        "pathbank_complex_id": 14917,
+        "pathbank_protein_complex_id": 14917,
+        "species_id": 4,
+        "components": [
+          {
+            "name": "sucrose-phosphate synthase",
+            "pathbank_protein_id": 23737,
+            "stoichiometry": 1,
+            "uniprot": "Q8RY24",
+            "mapped_ids": {
+              "uniprot": "Q8RY24",
+              "pathbank_protein_id": "23737"
+            },
+            "gene_name": "SPS3",
+            "species_id": 4
+          }
+        ],
+        "provenance_lineage": [
+          {
+            "stage": "identifier_mapping",
+            "origin": "database_grounded",
+            "support": "direct",
+            "paper_explicit": "not_evaluated",
+            "reason": "resolved against a database record via pathbank_protein_complex_id pathbank_protein_complex_id",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "14917",
+                "source_type": "pathbank_complex_id",
+                "uri": "",
+                "locator": "pathbank_protein_complex_id pathbank_protein_complex_id"
+              },
+              {
+                "source_id": "14917",
+                "source_type": "pathbank_protein_complex_id",
+                "uri": "",
+                "locator": "pathbank_protein_complex_id pathbank_protein_complex_id"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "biological_states": [
+    {
+      "name": "cytosolic state",
+      "species": "Arabidopsis thaliana",
+      "subcellular_location": "cytosol",
+      "evidence": "synthesis of sucrose in the cytosol",
+      "aliases": []
+    },
+    {
+      "name": "chloroplastic state",
+      "species": "Arabidopsis thaliana",
+      "subcellular_location": "chloroplast",
+      "evidence": "carbon export from chloroplasts",
+      "aliases": [
+        "chloroplast state"
+      ]
+    },
+    {
+      "name": "__auto_state__",
+      "subcellular_location": "cell",
+      "species": "Arabidopsis thaliana"
+    }
+  ],
+  "element_locations": {
+    "compound_locations": [
+      {
+        "compound": "sucrose",
+        "biological_state": "cytosolic state",
+        "evidence": "The export of triose phosphate supports the synthesis of sucrose in the cytosol of plant cells"
+      },
+      {
+        "compound": "triose phosphate",
+        "biological_state": "chloroplastic state",
+        "evidence": "The export of triose phosphate supports the synthesis of sucrose in the cytosol"
+      },
+      {
+        "compound": "triose phosphate",
+        "biological_state": "cytosolic state",
+        "evidence": "export of triose phosphate supports the synthesis of sucrose in the cytosol"
+      },
+      {
+        "compound": "triose phosphate",
+        "biological_state": "chloroplastic state",
+        "evidence": "obligatory export of triose phosphate"
+      },
+      {
+        "compound": "sucrose 6-phosphate",
+        "biological_state": "__auto_state__",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'sucrose 6-phosphate' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "fructose 6-phosphate",
+        "biological_state": "__auto_state__",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'fructose 6-phosphate' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      },
+      {
+        "compound": "UDP-glucose",
+        "biological_state": "__auto_state__",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place compound 'UDP-glucose' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      }
+    ],
+    "protein_locations": [
+      {
+        "protein": "triose phosphate/phosphate antiporter",
+        "biological_state": "chloroplastic state",
+        "evidence": "The evolution of these antiporters is thought to have been an essential step to establishing the endosymbiotic nature of chloroplasts"
+      },
+      {
+        "protein": "triose phosphate/phosphate antiporter",
+        "biological_state": "chloroplastic state",
+        "evidence": "protein on the inner envelope of the chloroplast"
+      },
+      {
+        "protein": "sucrose-phosphate synthase",
+        "biological_state": "__auto_state__",
+        "provenance_lineage": [
+          {
+            "stage": "gap_resolution",
+            "origin": "inferred",
+            "support": "unsupported",
+            "paper_explicit": "not_evaluated",
+            "reason": "gap resolution created this location row to place protein 'sucrose-phosphate synthase' at 'cell'; the payload linked it to no compartment at all",
+            "review_required": true,
+            "uncertainty": "no location evidence was retrieved for this entity; the compartment is this stage's default, not a reported one",
+            "sources": []
+          }
+        ]
+      }
+    ]
+  },
+  "processes": {
+    "reactions": [
+      {
+        "inputs": [
+          "fructose 6-phosphate",
+          "UDP-glucose"
+        ],
+        "outputs": [
+          "sucrose 6-phosphate"
+        ],
+        "locked_reaction_id": "rxn_lock_001",
+        "name": "sucrose 6-phosphate synthesis",
+        "enzymes": [
+          {
+            "entity": "Probable sucrose-phosphate synthase 3",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS)",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "biological_state": "cytosolic state",
+        "evidence": "formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS)",
+        "scope_membership": "core",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "Probable sucrose-phosphate synthase 3",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS)",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "completion": {
+          "source": "none",
+          "reason": "no_fitting_record",
+          "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'fructose 6-phosphate' is not a participant of the record",
+          "candidates": [
+            {
+              "rhea_id": "RHEA:22172",
+              "equation": "beta-D-fructose 6-phosphate + UDP-alpha-D-glucose = sucrose 6(F)-phosphate + UDP + H(+)",
+              "via": "uniprot"
+            }
+          ]
+        }
+      },
+      {
+        "inputs": [
+          "sucrose 6-phosphate"
+        ],
+        "outputs": [
+          "sucrose"
+        ],
+        "locked_reaction_id": "rxn_lock_002",
+        "name": "sucrose synthesis",
+        "enzymes": [
+          {
+            "entity": "Probable sucrose-phosphate synthase 3",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "The sucrose phosphate is readily broken down to sucrose by SPS",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "biological_state": "cytosolic state",
+        "evidence": "The sucrose phosphate is readily broken down to sucrose by SPS",
+        "scope_membership": "core",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ],
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "Probable sucrose-phosphate synthase 3",
+            "entity_type": "protein_complex",
+            "role": "catalyst",
+            "evidence": "The sucrose phosphate is readily broken down to sucrose by SPS",
+            "confidence": 1.0,
+            "provenance": "extracted"
+          }
+        ],
+        "completion": {
+          "source": "none",
+          "reason": "no_fitting_record",
+          "detail": "1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'sucrose' is not a participant of the record",
+          "candidates": [
+            {
+              "rhea_id": "RHEA:22172",
+              "equation": "beta-D-fructose 6-phosphate + UDP-alpha-D-glucose = sucrose 6(F)-phosphate + UDP + H(+)",
+              "via": "uniprot"
+            }
+          ]
+        }
+      }
+    ],
+    "transports": [
+      {
+        "name": "triose phosphate and phosphate exchange",
+        "cargo": "triose phosphate",
+        "from_biological_state": "chloroplastic state",
+        "to_biological_state": "cytosolic state",
+        "transporters": [
+          {
+            "evidence": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)",
+            "entity": "triose phosphate/phosphate antiporter",
+            "entity_type": "protein",
+            "protein": "triose phosphate/phosphate antiporter"
+          }
+        ],
+        "elements_with_states": [
+          {
+            "element": "triose phosphate",
+            "side": "left",
+            "biological_state": "chloroplastic state",
+            "evidence": "export of triose phosphate"
+          },
+          {
+            "element": "triose phosphate",
+            "side": "right",
+            "biological_state": "cytosolic state",
+            "evidence": "export of triose phosphate supports the synthesis of sucrose in the cytosol"
+          }
+        ],
+        "evidence": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          },
+          {
+            "stage": "normalization",
+            "origin": "paper_stated",
+            "support": "derived",
+            "paper_explicit": "explicit",
+            "reason": "2 stated copies of one transport written once (OQ-41 consolidation)",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": [
+              {
+                "source_id": "paper",
+                "source_type": "paper",
+                "uri": "",
+                "locator": "evidence quotes of the copies"
+              }
+            ]
+          }
+        ],
+        "evidence_quotes": [
+          {
+            "transport": "triose phosphate/phosphate exchange",
+            "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)"
+          }
+        ],
+        "consolidated_from": [
+          "triose phosphate and phosphate exchange"
+        ]
+      }
+    ],
+    "interactions": []
+  },
+  "source_text_index": {
+    "schema_version": 1,
+    "length": 65932,
+    "normalized": "pmc plant physiol plant physiol 69 plntphys 0401224 plphys plant physiology 0032 0889 1532 2548 oxford university press pmc11060661 pmc11060661 1 11060661 11060661 38163636 10 1093 plphys kiad601 kiad601 1 topical review academicsubjects sci01270 academicsubjects sci01280 academicsubjects sci02286 academicsubjects sci02287 academicsubjects sci02288 the end game s of photosynthetic carbon metabolism https orcid org 0000 0002 4423 3223 sharkey thomas d msu doe plant research laboratory plant resilience institute and department of biochemistry and molecular biology michigan state university east lansing mi 48824 usa author for correspondence tsharkey msu edu the author responsible for distribution of materials integral to the findings presented in this article in accordance with the policy described in the instructions for authors https academic oup com plphys pages general instructions is thomas d sharkey tsharkey msu edu conflict of interest statement none declared 5 2024 02 1 2024 195 1 461398 67 78 18 8 2023 27 10 2023 02 1 2024 02 01 2024 01 05 2024 01 05 2024 the author s 2024 published by oxford university press on behalf of american society of plant biologists 2024 https creativecommons org licenses by nc nd 4 0 this is an open access article distributed under the terms of the creative commons attribution noncommercial noderivs licence https creativecommons org licenses by nc nd 4 0 which permits non commercial reproduction and distribution of the work in any medium provided the original work is not altered or transformed in any way and that the work is properly cited for commercial re use please contact journals permissions oup com abstract the year 2024 marks 70 years since the general outline of the carbon pathway in photosynthesis was published although several alternative pathways are now known it is remarkable how many organisms use the reaction sequence described 70 yrs ago which is now known as the calvin benson cycle or variants such as the calvin benson bassham cycle or benson calvin cycle however once the carbon has entered the calvin benson cycle and is converted to a 3 carbon sugar it has many potential fates this review will examine the last stages of photosynthetic metabolism in leaves in land plants this process mostly involves the production of sucrose provided by an endosymbiont the chloroplast to its host for use and transport to the rest of the plant photosynthetic metabolism also usually involves the synthesis of starch which helps maintain respiration in the dark and enables the symbiont to supply sugars during both the day and night other end products made in the chloroplast are closely tied to photosynthetic co 2 assimilation these include serine from photorespiration and various amino acids fatty acids isoprenoids and shikimate pathway products i also describe 2 pathways that can short circuit parts of the calvin benson cycle these final processes of photosynthetic metabolism play many important roles in plants photosynthesis makes mostly starch and sucrose but additional metabolic pathways involved in the last steps of photosynthesis are described here division of chemical sciences geosciences and biosciences office of basic energy sciences 10 13039 100006151 united states department of energy 10 13039 100000015 de fg02 91er20021 u s national science foundation 10 13039 100000001 ios 2022495 michigan agbioresearch pmc status qastatus 0 pmc status live yes pmc status embargo no pmc status released yes pmc prop open access yes pmc prop olf no pmc prop manuscript no pmc prop legally suppressed no pmc prop has pdf yes pmc prop has supplement no pmc prop pdf only no pmc prop suppress copyright no pmc prop is real version no pmc prop is scanned article no pmc prop preprint no pmc prop in epmc yes pmc license ref cc by nc nd advances box the last steps of photosynthetic carbon metabolism in the endosymbiont chloroplast provide important precursors for plants the last steps of photosynthetic carbon metabolism are essential in order to release phosphate from the organic phosphate pool for reuse in atp photorespiration can make serine as an end product of photosynthetic carbon metabolism although the estimates of 40 serine export seem high a stromal g6p shunt involving the oxidative pentose phosphate pathway consumes carbon from the calvin benson cycle and consumes atp it is normally not functioning during the day a cytosolic g6p shunt reinjects free glucose fructose and sucrose into the calvin benson cycle helping it refill very quickly after periods of low light introduction the phrase path of carbon in photosynthesis was used in the titles of 22 papers published in the 1940s and 1950s plus 2 books and melvin calvin s nobel lecture calvin 1964 the most consequential is the 21st such paper bassham et al 1954 which will be 70 years old in 2024 and is referred to here as paper 21 this paper has been cited over 320 times as of august 9 2023 but laid the groundwork for many thousands of papers the achievement of bassham benson and calvin has been extensively documented e g nickelsen 2012 sharkey 2019 like the krebs tricarboxylic acid tca citric acid cycle the scheme in paper 21 goes by various names but here i will refer to it as the calvin benson cycle much current interest in this cycle focuses on sedoheptulose bisphosphatase sbpase lefebvre et al 2005 zhu et al 2007 rosenthal et al 2011 driever et al 2017 simkin et al 2017 this enzyme is used in preference to transaldolase normally found in the nonoxidative pentose phosphate pathway which has the effect of directing carbon from trioses to pentoses rather than from pentoses to hexoses and trioses as is normally depicted for the transaldolase dependent pentose phosphate pathway sharkey 2021 in 1954 when paper 21 was published almost nothing was known about how carbon enters the cycle except that there are 3 sources of pentose and that a pentose now called rubp is carboxylated to generate 3 phosphoglycerate 3 pga the carboxylase eventually became known as rubisco portis and parry 2007 sharkey 2022 a big question about photosynthetic carbon metabolism remained what are the last steps as carbon leaves the cycle while paper 21 did not track the phosphorylation status of the intermediates it became clear that atp drives the cycle forward therefore the phosphate added to make rubp must be released so that atp can be regenerated all the phosphate added by phosphoglycerate kinase is immediately released by glyceraldehyde 3 phosphate dehydrogenase one third of the phosphate added by phosphoribulokinase is released by fructose bisphosphatase fbpase and one third by sbpase but the last third must be released during end product synthesis this sets a reasonable boundary for photosynthetic carbon metabolism it begins with co 2 and ends only when an equivalent amount of carbon in intermediates is dephosphorylated glucose is often regarded as the ultimate product of photosynthetic carbon metabolism but unphosphorylated glucose only occurs in part of the starch utilization pathway the bulk of carbon fixed in photosynthesis ends up as either starch or sucrose fig 1 if starch is made all photosynthetic carbon metabolism is said to occur inside chloroplasts however as an endosymbiont the chloroplast supplies the host cell with reduced carbon and starch synthesis capacity is typically not sufficient to account for the high rates of co 2 fixation that could be observed using isolated intact chloroplasts walker and herold 1977 figure 1 the carbon dioxide that enters the calvin benson cycle is metabolized primarily to starch and sucrose lines on right side of the figure since both sucrose and starch synthesis can be readily traced back to the triose phosphates this is often called triose phosphate utilization pga 3 phosphoglycerate tpi triose phosphate isomerase gap glyceraldehyde 3 phosphate distinguished from glycerol 3 phosphate denoted g3p dhap dihydroxyacetone phosphate g6p glucose 6 phosphate f6p fructose 6 phosphate fbp fructose 1 6 bisphosphate e4p erythrose 4 phosphate glyco tdp glycoaldehyde thiamine diphosphate sbp sedoheptulose 1 7 bisphosphate s7p sedoheptulose 7 phosphate r5p ribose 5 phosphate xu5p xylulose 5 phosphate ru5p ribulose 5 phosphate sucrose metabolism carbon export from chloroplasts during co 2 fixation depends on the obligatory export of triose phosphate and the import of inorganic phosphate heldt et al 1977 fliege et al 1978 phosphate and triose phosphate exchange occurs at a triose phosphate phosphate antiporter tpt an abundant protein on the inner envelope of the chloroplast and a member of a family of related phosphate antiporters bockwoldt et al 2019 the evolution of these antiporters is thought to have been an essential step to establishing the endosymbiotic nature of chloroplasts weber et al 2006 linka and weber 2010 the export of triose phosphate supports the synthesis of sucrose in the cytosol of plant cells bird et al 1974 as sucrose is a phosphate free molecule its production marks the end of photosynthetic carbon metabolism sucrose synthesis involves the formation of sucrose 6 phosphate from fructose 6 phosphate f6p and uridine diphosphate udp glucose by the enzyme sucrose phosphate synthase sps the sucrose phosphate is readily broken down to sucrose by sps sucrose phosphate synthase is highly regulated especially by phosphorylation huber and huber 1996 hardin et al 2003 several sites can be phosphorylated with different effects and it is dephosphorylated by sps protein phosphatase a type 2a protein phosphatase huber and huber 1996 this regulation also involves a 14 3 3 protein such proteins are often involved in regulating phosphorylation bachmann et al 1996 while sps activity is lower and more sensitive to metabolite concentrations at night it is not turned off completely jones and ort 1997 allowing sucrose synthesis to occur during both day and night sucrose is a disaccharide that plays several central roles in plants salerno and curatti 2003 a similar disaccharide trehalose is more widespread phylogenetically the answer to the question why sucrose is unclear salerno and curatti 2003 in plants trehalose metabolism appears to be specialized for carbohydrate status signaling especially trehalose 6 phosphate lastdrager et al 2014 fichtner and lunn 2021 peixoto et al 2021 and its interactions with sucrose nonfermenting related kinase snrk and target of rapamycin tor regulatory mechanisms jamsheer et al 2019 ryabova et al 2019 sharma et al 2022 starch metabolism the identification of the tpt explained carbon export from the chloroplast during the day but what about carbon export at night starch accumulates throughout the day in most plants at low rates of photosynthesis most carbon is partitioned to sucrose but as the photosynthetic rate increases due to either increased light or increased co 2 availability more and more carbon is partitioned to starch sharkey et al 1985 mullen and koller 1988 the ratio of starch to sucrose is higher in plants growing in short days sulpice et al 2014 xu et al 2023 and can be low when leaves are incubated at low temperature pollock and lloyd 1987 the ratio of partitioning to starch versus sucrose can be regulated by activity of sps galtier et al 1993 increasing sps activity by transforming tomato solanum lycopersicum with an sps gene from maize zea mays increased the proportion of carbon going to sucrose and decreased the proportion going to starch fig 2 redrawn from laporte 1997 the starch sucrose ratio declined with increasing temperature in both the transformed line and the controls figure 2 sucrose and starch synthesis as a function of temperature in tomato with and without a sps gene from maize squares are data from transformed plants and circles are from untransformed plants the proportion of sucrose synthesis from co 2 fixation increases with temperature while starch synthesis declines the sps gene had little effect on the rate of photosynthesis which increased over a temperature range of 14 c to 29 c data are from laporte 1997 another critical control point for sucrose synthesis is the ratio of fbpase activity in the stroma to that in the cytosol in the stroma this regulation involves light activation among other mechanisms in the cytosol fbpase activity is regulated by fructose 2 6 bisphosphate stitt 1990 f6p is phosphorylated and dephosphorylated at the 2 position a process that integrates many different signals the regulation of fbpase and its mirror image i e the regulation of phosphofructokinase prevents a futile cycle in which atp is used to convert f6p to f1 6bp and fbpase removes that phosphate consuming atp regulation involving fructose 2 6 bisphosphate ensures that these reactions are occurring in only 1 direction toward sucrose during photosynthesis and consuming glucose only when photosynthesis is not occurring the regulation at fbpase is more complete than the regulation of sps so that at night sucrose cannot be produced from triose phosphates but it can be produced from hexose phosphates starch breakdown then supplies the plant with sugars at night starch is broken down at a constant rate at night more than 90 of the carbon present in starch at the end of the day is released from starch at night lu et al 2005 pokhilko et al 2014 flis et al 2019 as a result the chloroplast supplies reduced carbon to the host at an almost constant rate day and night sulpice et al 2014 it was assumed that at night the sugars in starch broke down to triose phosphates which were then exported on the tpt however deuterium labeling showed that when starch breaks down and is converted to sucrose the carbon skeletons are never broken down to triose phosphates schleucher et al 1998 instead maltose the product of β amylase is the primary export sugar resulting from starch breakdown weise et al 2004 initial attempts to show a gradient for maltose export were unsuccessful leading to the finding that β maltose is the primary exported sugar β maltose but not total maltose shows a significant gradient in favor of export from chloroplasts weise et al 2005 β amylase cleaves 2 glucose residues from α 1 4 maltodextrins glucose chains to generate β maltose however this enzyme cannot work on maltotriose only longer maltodextrins to finish breaking down starch remnants an enzyme called disproportionating enzyme 1 dpe1 1 for the plastidial form uses maltotriose in this reaction glu 3 glu 3 glu 5 glu where glu3 is maltotriose and glu5 is maltopentaose other reengagements are possible but the net effect is that maltodextrins can be broken down primarily to produce maltose but some glucose as well glucose in the chloroplast can exit through a glucose transporter which was first reported in 2000 weber et al 2000 a maltose transporter was discovered soon after niittylä et al 2004 once in the cytosol the maltose is acted on by dpe2 chia et al 2004 lu and sharkey 2004 fig 3 dpe2 is similar to dpe1 but contains a 150 amino acid insert steichen et al 2008 however unlike dpe1 dpe2 transfers the nonreducing glucose to a soluble heteroglycan shg fettke et al 2006 this large molecular weight polysaccharide primarily comprises arabinose galactose ribose and some glucose yang and steup 1990 the glucose transferred to the heteroglycan can be liberated by phosphorolysis in this way the energy in the glucose glucose bond of maltose can be conserved in glucose 1 phosphate g1p which can be isomerized to glucose 6 phosphate g6p or used to make udp glucose figure 3 conversion of starch to sucrose at night various starch degrading enzymes break the starch down to linear maltodextrins which are hydrolyzed by β amylase to generate β maltose once the maltodextrin reaches a degree of polymerization of 3 it is acted on by dpe1 mostly maltose but some glucose too leaves the chloroplast through specific transporters maltose is acted on by disproportionating enzyme 2 dpe2 to add 1 glucose to a shg and glucose starch phosphorylase 2 phs2 removes a glucose from the shg to produce g1p the glucose is acted on by hexokinase to make g6p sps generates sucrose phosphate which is then dephosphorylated to sucrose currently there is much interest in how starch breakdown is regulated the remarkably constant rate of starch breakdown at night has attracted much attention lu et al 2005 graf et al 2010 scialdone et al 2013 fernandez et al 2017 mengin et al 2017 transitory starch is phosphorylated by a glucan water dikinase ritte et al 2002 and phosphoglucan water dikinase kötting et al 2005 without this phosphorylation starch becomes more difficult to break down some plants accumulate nontransitory starch as they age chu et al 2022 possibly due to the accumulation of unphosphorylated starch which is no longer accessible to the plant over wks or mos photorespiration it was recently hypothesized that photorespiration can provide some capacity for end product synthesis in the form of glycine and serine harley and sharkey 1991 busch et al 2018 fu et al 2023 it has long been recognized that o 2 inhibits photosynthesis this is sometimes called the green warburg effect kutschera et al 2020 the red effect is related to cancer metabolism liberti and locasale 2016 rabinowitch 1945 used the term photorespiration to describe metabolism that begins upon illumination and ends upon darkness decker 1955 described a postillumination burst of co 2 release from leaves believed to result from the light dependent process that releases co 2 wilson and calvin 1955 found that glycolate was produced in their reactions and that this could be suppressed by using 1 co 2 bassham and kirk 1962 established that the production of glycolate and glycine could be affected by o 2 however the major advance in the field of photorespiration was the discovery that the co 2 fixing enzyme rubisco also fixes o 2 bowes et al 1971 ogren and bowes 1971 the 2 phosphoglycolate formed in this reaction is a potent inhibitor of triose phosphate isomerase anderson 1971 flügel et al 2017 li et al 2019 phosphoglycolate also inhibits phosphofructokinase kelly and latzko 1976 but at higher concentrations phosphofructokinase inside chloroplasts is not operational during photosynthesis when fbpase is functioning nadph provides 1 mechanism for ensuring that phosphofructokinase is not active in the light cséke et al 1982 the pathway for metabolizing 2 phosphoglycolate formed by the oxygenation of rubp was proposed by tolbert 1971 in the view of photorespiration presented above this process is not a method for end product synthesis since all the carbon that enters the pathway is either released as co 2 or rephosphorylated to reenter the calvin benson cycle however for many years it appeared as though photorespiration could add capacity for end product synthesis an early example was reported by jolliffe and tregunna 1973 who showed that under high co 2 and low temperature conditions the photosynthetic rate under low o 2 conditions low photorespiration was lower than the rate in 21 o 2 sharkey 1985 proposed that when end product synthesis limits photosynthesis co 2 assimilation becomes insensitive to co 2 and o 2 in other words photorespiration does not decrease the rate of co 2 assimilation we now know that photorespiration in fact increases the capacity for photosynthesis when starch and sucrose synthesis rates are maximal this may be explained by the hypothesis that glycine and more likely serine leaves photorespiratory metabolism providing both reduced nitrogen and carbon for use in leaf metabolism busch et al 2018 if this process occurs at a rate proportional to the rate of photorespiration and if end product synthesis sets the upper bound of co 2 assimilation then photorespiration increases the upper bound as a result as co 2 levels increase and the rate of photorespiration decreases the overall rate of co 2 assimilation will also decrease under low light conditions increasing co 2 or decreasing o 2 levels stimulate photosynthesis as would be expected if the rate of photorespiration is reduced fig 4 however as light levels increase the upper bound of the rate of co 2 assimilation falls under the control of end product synthesis and increased co 2 or decreased o 2 levels reduce photorespiration thereby reducing the overall rate of co 2 assimilation the value of 30 to 40 of carbon diverted from 2 phosphoglycolate to serine found from curve fitting busch et al 2018 and isotopically non steady state mass flux analysis fu et al 2023 seems high it is possible that other metabolisms occur that have the same effect as serine export for nitrogen metabolism figure 4 assimilation weighted sensitivity to co 2 vertical axis and o 2 horizontal axis as affected by increasing light levels at limiting light levels the energy cost of photorespiration results in a reduction in co 2 assimilation capacity as light levels increase the upper bound becomes sensitive to end product synthesis photorespiration stimulates co 2 assimilation by adding end product synthesis capacity in the form of serine export redrawn from sharkey 1990 arrows indicate the response of photosynthesis to the indicated gases while serine export can explain many observations of reversed sensitivity some observations are too extreme to be accounted for by serine export from photorespiration sharkey and vassey 1989 determined that the rate of co 2 assimilation decreased by 20 upon switching from 200 to 20 kpa o 2 this decline was almost entirely the result of a reduced rate of starch synthesis the amount of stromal g6p fell by 73 likely due to the inhibition of phosphoglucoisomerase pgi this enzyme is known to be out of equilibrium in the stroma gerhardt et al 1987 schleucher et al 1999 and can be inhibited by some calvin benson cycle intermediates especially erythrose 4 phosphate preiser et al 2020 in this case the reversed sensitivity to o 2 is not a function of increased end product synthesis capacity associated with photorespiration instead it is a function of a metabolic traffic jam in which increases in the levels of some calvin benson cycle intermediates reduce the capacity for end product in this case starch synthesis there is currently substantial interest in devising alternative pathways for metabolizing 2 phosphoglycerate the metabolite that initiates photorespiration peterhänsel and maurino 2011 peterhänsel et al 2013 dalal et al 2015 xin et al 2015 engqvist and maurino 2017 south et al 2019 on the other hand some researchers believe that photorespiration plays an important role in nitrogen metabolism rachmilevitch et al 2004 bloom 2015 busch et al 2018 and that plants experience evolutionary pressure to maintain photorespiration the lower glycolysis metabolism of chloroplasts the reduction step and several steps in the regeneration portion of the calvin benson cycle are gluconeogenic that is the reverse of glycolysis from 3 pga to f6p and g6p the lower branch of glycolysis from pga to phospho enol pyruvate pep appears to be absent from photosynthesizing chloroplasts phosphoglyceromutase and enolase activities were found to be 1 of the activities in the cytosol stitt and ap rees 1979 schulze siebert et al 1987 hoppe et al 1993 x in fig 5 the tpt circles on the chloroplast membrane in fig 5 exchanges phosphate dihydroxyacetone phosphate dhap glyceraldehyde 3 phosphate gap and pga the metabolism in the stroma and cytosol determines the concentration gradients of these 4 molecules and they are exchanged based on their concentration gradients a triose phosphate isomerase can isomerize dhap and gap but whole leaf triose phosphate concentrations are not in isomerase equilibrium li et al 2019 a nonphosphorylating glyceraldehyde 3 phosphate dehydrogenase gapn that converts gap to pga is present and can provide nadph in the cytosol this reaction is irreversible there are also phosphorylating gapd enzymes i e gapc1 and gapc2 guo et al 2014 the amount of pga that can be converted to gap depends on the energetic status of the cytosol figure 5 chloroplast metabolism emphasizing the lower glycolytic pathway the tpt circles on the chloroplast membrane exchanges dhap gap and pga the pep phosphate antiporter exchanges pep for phosphate the production of pep inside the chloroplast is restricted by very low phosphoglyceromutase and enolase activities denoted with x pyruvate is generated at a rate of 0 5 of total carboxylations directly providing pyruvate for chloroplast reactions line connecting rubisco to pyruvate additional products of the calvin benson cycle include shikimate pathway products e g aromatic amino acids isoprenoids and pentoses see raines 2011 2022 fig 1 for a more complete depiction of export sites from the calvin benson cycle several biosynthetic pathways require pep e g the shikimate pathway and its many products pep is imported from the cytosol by a pep p i antiporter bottom ring on the chloroplast membrane in fig 5 when the antiporter is absent as in the arabidopsis arabidopsis thaliana cue1 chlorophyll a b binding protein cab underexpressors mutants the plants do not grow well voll et al 2003 voll et al 2003 found that the cue1 mutant could be rescued by either expressing a gene encoding a pep p i antiporter ppt or by expressing a pyruvate phosphate dikinase ppdk gene in the stroma the finding that expressing a ppt gene in the mutant background rescued this mutant indicates that the chloroplast does not have sufficient phosphoglycerate mutase to support the requirement for pep in the chloroplast the reaction from pep to pyruvate catalyzed by pyruvate kinase is not easily reversed but the ppdk reaction is energetically favorable because it in essence uses the energy of 2 atps the rescue of the cue1 mutant by ppdk means that there is sufficient pyruvate to satisfy the need for pep inside the chloroplast thus either pyruvate is transported into the chloroplast or the small amount of pyruvate made by rubisco andrews and kane 1991 is sufficient for the plant s needs other chloroplast localized metabolic pathways require pyruvate e g the methylerythritol 4 phosphate mep pathway the source of carotenoids among other classes of molecules fatty acid synthesis and the synthesis of branched chain amino acids there are 4 possible sources of pyruvate in the chloroplast stroma pep that enters through the ppt could be converted to pyruvate by pyruvate kinase inside the chloroplast pyruvate could be imported from the cytosol by passive permeation pyruvate could be transported by the bass2 importer furumoto et al 2011 or pyruvate could be supplied as a side reaction of rubisco andrews and kane 1991 one source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole the pyruvate paradox when 13 co 2 is fed to leaves intermediates of the calvin benson cycle are labeled very quickly at first but the rate of labeling slows considerably when 80 to 90 of the intermediates are labeled all the intermediates of the calvin benson cycle are labeled with very similar kinetics szecowka et al 2013 ma et al 2014 xu et al 2021 xu et al 2022 this includes 2 pga szecowka et al 2013 which should only be present in the cytosol not the chloroplast and pep hasunuma et al 2010 ma et al 2014 xu et al 2022 which should mix with any pep in the cytosol however pyruvate which should be produced from pep is labeled much more slowly szecowka et al 2013 xu et al 2022 than all the other molecules shown in fig 5 although whole leaf pyruvate is relatively unlabeled after 20 min isoprene 40 of which is derived from pyruvate is labeled to the same degree as calvin benson cycle intermediates delwiche and sharkey 1993 sharkey et al 2020 indicating that the metabolically active pyruvate pool is labeled to the same degree as calvin benson cycle intermediates perhaps a very large amount of pyruvate in the vacuole is labeled very slowly masking the very rapid labeling of a small metabolically active pyruvate pool in the chloroplast and presumably also in the cytosol it is possible that pyruvate is generated in the chloroplast by rubisco andrews and kane 1991 and that this rubisco derived pyruvate is heavily labeled and is used preferentially in the mep pathway and presumably for fatty acid synthesis and other stromal reactions requiring pyruvate in summary the intermediates of the calvin benson cycle starch synthesis precursors e g adp glucose and both pep and pyruvate constitute a large metabolically active pool of carbon that is labeled with similar kinetics of all these molecules only pyruvate is also present in a metabolically inactive pool shunts that bypass calvin benson cycle reactions the radioactive isotope 14 c ruben and kamen 1940 played a critical role in elucidating the carbon pathway in photosynthesis however when 99 labeled co 2 is fed to photosynthesizing leaves calvin benson cycle intermediates do not become fully labeled mahon et al 1974 hasunuma et al 2010 szecowka et al 2013 ma et al 2014 indicating that either nonmetabolic pools of most calvin benson cycle intermediates are present or a source of unlabeled carbon enters the cycle a model of photosynthetic carbon metabolism has been used in metabolic flux analysis that includes oxidative pentose phosphate pathway reactions forming a shunt that bypasses a substantial portion of the calvin benson cycle xu et al 2022 this model fig 6 can account for the lack of complete labeling and a nonphotorespiratory co 2 release known as day respiration r d or respiration in the light r l figure 6 model of photosynthetic carbon metabolism including sources of unlabeled carbon that is imported into the calvin benson cycle the import of unlabeled carbon that enters as hexose slows the rate of labeling of calvin benson cycle intermediates the g6p shunt also releases moderately labeled co 2 that can be detected as 12 co 2 emitted into a 99 13 co 2 atmosphere abbreviations as in fig 1 plus 6pgl 6 phosphoglucanolactone 6pg 6 phosphogluconate xpt xylulose 5 phosphate phosphate antiporter also transports ru5p a detailed flux map based on this model is available in xu et al 2022 the g6p shunt occurring in the cytosol appears to operate continuously and at a reasonably constant rate as assessed by measuring r l tcherkez et al 2017 schmiege et al 2023 a similar shunt can operate in the stroma but this appears to occur only in response to stress sharkey et al 2020 although a recent report describes a very large stromal shunt that operates under either low or high co 2 levels wieloch et al 2022 a different shunt can be induced to bypass missing enzymes in the calvin benson cycle this shunt involves gap leaving the chloroplast via the tpt its conversion to g6p and its reimport through an inducible g6p transporter called gpt2 kammerer et al 1998 ordinarily there is no exchange of g6p across the chloroplast envelope and large gradients of g6p between the stroma and cytosol have been reported gerhardt et al 1987 sharkey and vassey 1989 schleucher et al 1998 schleucher et al 1999 keeping the g6p level low in the chloroplast has the advantage of preventing stimulation of the stromal g6p dehydrogenase g6pd which would lead to a futile cycle the stromal g6pd is normally inactive during the day due to the thioredoxin dependent reduction of a disulfide bridge wenderoth et al 1997 née et al 2009 née et al 2014 cardi et al 2016 yoshida et al 2019 however the deactivation is mostly the result of an increase in k m rather than a reduction in overall capacity scheibe et al 1989 née et al 2014 in addition g6p can overcome the redox regulation of g6pd cossar et al 1984 preiser et al 2019 therefore g6pd activity in the stroma can be very sensitive to g6p concentration this g6p sensitivity likely explains why regulatory mechanisms are in place to limit the g6p concentration in the stroma including the lack of g6p exchange with the cytosol and the limited capacity at the stromal pgi however plants lacking otherwise essential enzymes such as stromal triose phosphate isomerase aldolase and fbpase can survive by making use of the cytosolic versions of these enzymes and letting g6p back into the stroma through the inducible gpt2 fig 7 the low capacity of pgi will cause g6p to build up stimulating the futile g6p shunt in the stroma this leads to cyclic electron flow to make up for the atp lost in the futile cycle therefore although there is evidence for the cytosolic bypass mechanism described here gotoh et al 2010 livingston et al 2010 li et al 2019 plants that depend on this bypass mechanism are generally compromised figure 7 mechanism for the cytosolic bypass of critical enzymes of the calvin benson cycle triose phosphate isomerase aldolase and fbpase can be bypassed when the g6p transporter gpt2 is induced however the low capacity of pgi causes g6p to build up in the stroma ultimately activating stromal g6pd causing a futile cycle that consumes atp the atp is replaced by cyclic electron flow which has been observed in plants carrying out cytosolic bypass conclusion the core of photosynthetic carbon metabolism is the calvin benson cycle to keep this cycle going end products must be generated that result in the release of phosphate for reuse in atp chloroplasts produce many end products the rates of sucrose starch and serine synthesis from photorespiration can affect the gas exchange behavior of leaves these processes plus some bypass mechanisms are the end game of photosynthetic co 2 fixation but they mark the beginning of the next phase such as using the resources for maintenance to build the plant to flower and to reproduce the production of end products of photosynthesis also represents a starting point for designing ways to modify photosynthesis to enhance food fuel and fiber production for human use there has been substantial progress in understanding the end product metabolism of photosynthesis but regulation of g6p in the stroma and the pyruvate paradox remain important areas for research outstanding questions box outstanding questions box the apparent large flux of serine out of photorespiration requires additional study what is the fate of all of that serine g6p in the chloroplast appears to be strongly controlled by regulation of g6p isomerase how this regulation occurs and whether it can be modified to improve how photosynthesis meets human interests is an important area for research solving the pyruvate paradox also is an outstanding concern that should be investigated the ability of rubisco to make pyruvate has been reported once but needs to be independently verified and then the consequences of this pyruvate production need additional study author contributions t d s conceived the idea and wrote the paper funding the ideas presented here draw on my photosynthesis research which is supported by the division of chemical sciences geosciences and biosciences office of basic energy sciences of the u s department of energy grant de fg02 91er20021 and my isoprene research which is supported by u s national science foundation award number ios 2022495 i also received partial salary support from michigan agbioresearch data availability no new data were created for this work dive curated terms the following phenotypic genotypic and functional terms are of significance to the work described in this paper dpe2 gramene at2g40840 dpe2 araport at2g40840 gpt2 gramene at1g61800 gpt2 araport at1g61800 ppdk gramene at4g15530 ppdk araport at4g15530 gapc2 gramene at1g13440 gapc2 araport at1g13440 cue1 gramene at5g33320 cue1 araport at5g33320 starch chebi chebi 28017 sucrose chebi chebi 17992 dpe1 gramene at5g64860 dpe1 araport at5g64860 gapc1 gramene at3g04120 gapc1 araport at3g04120 atp chebi chebi 15422 nadph chebi chebi 16474 references anderson le chloroplast and cytoplasmic enzymes ii pea leaf triose phosphate isomerases biochim biophys acta 1971 235 1 237 244 10 1016 0005 2744 71 90051 9 5089710 andrews tj kane hj pyruvate is a by product of catalysis by ribulosebisphosphate carboxylase oxygenase j biol chem 1991 266 15 9447 9452 10 1016 s0021 9258 18 92841 3 1903385 bachmann m huber jl athwal gs wu k ferl rj huber sc 14 3 3 proteins associate with the regulatory phosphorylation site of spinach leaf nitrate reductase in an isoform specific manner and reduce dephosphorylation of ser 543 by endogenous protein phosphatases febs lett 1996 398 1 26 30 10 1016 s0014 5793 96 01188 x 8946947 bassham ja benson aa kay ld harris az wilson at calvin m the path of carbon in photosynthesis xxi the cyclic regeneration of carbon dioxide acceptor j am chem soc 1954 76 7 1760 1770 10 1021 ja01636a012 bassham ja kirk m the effect of oxygen on the reduction of co 2 to glycolic acid and other products during photosynthesis by chlorella biochem biophys res commun 1962 9 5 376 380 10 1016 0006 291x 62 90019 0 13969890 bird if cornelius mj keys aj whittingham cp intracellular site of sucrose synthesis in leaves phytochemistry 1974 13 1 59 64 10 1016 s0031 9422 00 91267 6 bloom aj photorespiration and nitrate assimilation a major intersection between plant carbon and nitrogen photosynth res 2015 123 2 117 128 10 1007 s11120 014 0056 y 25366830 bockwoldt m heiland i fischer k the evolution of the plastid phosphate translocator family planta 2019 250 1 245 261 10 1007 s00425 019 03161 y 30993402 bowes g ogren wl hageman rh phosphoglycolate production catalyzed by ribulose diphosphate carboxylase biochem biophys res commun 1971 45 3 716 722 10 1016 0006 291x 71 90475 x 4331471 busch fa sage rf farquhar gd plants increase co 2 uptake by assimilating nitrogen via the photorespiratory pathway nat plants 2018 4 1 46 54 10 1038 s41477 017 0065 x 29229957 calvin m the path of carbon in photosynthesis in nobel lectures chemistry 1942 1962 amsterdam elsivier publishing company 1964 http www nobelprize org nobel prizes chemistry laureates 1961 calvin lecture html cardi m zaffagnini m de lillo a castiglia d chibani k gualberto jm rouhier n jacquot j p esposito s plastidic p2 glucose 6p dehydrogenase from poplar is modulated by thioredoxin m type distinct roles of cysteine residues in redox regulation and nadph inhibition plant sci 2016 252 257 266 10 1016 j plantsci 2016 08 003 27717462 chia t thorneycroft d chapple a messerli g chen j zeeman sc smith sm smith am a cytosolic glucosyltransferase is required for conversion of starch to sucrose in arabidopsis leaves at night plant j 2004 37 6 853 863 10 1111 j 1365 313x 2003 02012 x 14996213 chu kl koley s jenkins lm bailey sr kambhampati s foley k arp jj morley sa czymmek kj bates pd et al metabolic flux analysis of the non transitory starch tradeoff for lipid production in mature tobacco leaves metab eng 2022 69 231 248 10 1016 j ymben 2021 12 003 34920088 pmc8761171 cossar jd rowell p stewart wdp thioredoxin as a modulator of glucose 6 phosphate dehydrogenase in a n 2 fixing cyanobacterium j gen microbiol 1984 130 991 998 10 1099 00221287 130 4 991 cséke c nishizawa an buchanan bb modulation of chloroplast phosphofructokinase by nadph a mechanism for linking light to the regulation of glycolysis plant physiol 1982 70 3 658 661 10 1104 pp 70 3 658 16662552 pmc1065747 dalal j lopez h vasani nb hu z swift je yalamanchili r dvora m lin x xie d qu r et al a photorespiratory bypass increases plant growth and seed yield in biofuel crop camelina sativa biotechnol biofuels 2015 8 1 175 10 1186 s13068 015 0357 1 26516348 pmc4625952 decker jp a rapid postillumination deceleration of respiration in green leaves plant physiol 1955 30 1 82 84 10 1104 pp 30 1 82 16654735 pmc540603 delwiche cf sharkey td rapid appearance of 13 c in biogenic isoprene when 13 co 2 is fed to intact leaves plant cell environ 1993 16 5 587 591 10 1111 j 1365 3040 1993 tb00907 x driever sm simkin aj alotaibi s fisk sj madgwick pj sparks ca jones hd lawson t parry maj raines ca increased sbpase activity improves photosynthesis and grain yield in wheat grown in greenhouse conditions philos trans r soc lond b biol sci 2017 372 1730 20160384 10 1098 rstb 2016 0384 28808101 pmc5566882 engqvist mkm maurino vg metabolic engineering of photorespiration in fernie ar bauwe h weber apm editors photorespiration methods and protocols new york ny springer new york 2017 p 137 155 10 1007 978 1 4939 7225 8 10 28822131 fernandez o ishihara h george gm mengin v flis a sumner d arrivault s feil r lunn je zeeman sc et al leaf starch turnover occurs in long days and in falling light at the end of the day plant physiol 2017 174 4 2199 2212 10 1104 pp 17 00601 28663333 pmc5543966 fettke j chia t eckermann n smith a steup m a transglucosidase necessary for starch degradation and maltose metabolism in leaves at night acts on cytosolic heteroglycans shg plant j 2006 46 4 668 684 10 1111 j 1365 313x 2006 02732 x 16640603 fichtner f lunn je the role of trehalose 6 phosphate tre6p in plant metabolism and development annu rev plant biol 2021 72 1 737 760 10 1146 annurev arplant 050718 095929 33428475 fliege r flügge u i werdan k heldt hw specific transport of inorganic phosphate 3 phosphoglycerate and triosephosphates across the inner membrane of the envelope in spinach chloroplasts biochim biophys acta 1978 502 2 232 247 10 1016 0005 2728 78 90045 2 656403 flis a mengin v ivakov aa mugford st hubberten h m encke b krohn n höhne m feil r hoefgen r et al multiple circadian clock outputs regulate diel turnover of carbon and nitrogen reserves plant cell environ 2019 42 2 549 573 10 1111 pce 13440 30184255 flügel f timm s arrivault s florian a stitt m fernie ar bauwe h the photorespiratory metabolite 2 phosphoglycolate regulates photosynthesis and starch accumulation in arabidopsis plant cell 2017 29 10 2537 2551 10 1105 tpc 17 00256 28947491 pmc5774572 fu x gregory lm weise se walker bj integrated flux and pool size analysis in plant central metabolism reveals unique roles of glycine and serine during photorespiration nat plants 2023 9 1 169 178 10 1038 s41477 022 01294 9 36536013 furumoto t yamaguchi t ohshima ichie y nakamura m tsuchida iwata y shimamura m ohnishi j hata s gowik u westhoff p et al a plastidial sodium dependent pyruvate transporter nature 2011 476 7361 472 475 10 1038 nature10250 21866161 galtier n foyer ch huber j voelker ta huber sc effects of elevated sucrose phosphate synthase activity on photosynthesis assimilate partitioning and growth in tomato lycopersicon esculentum var uc82b plant physiol 1993 101 2 535 543 10 1104 pp 101 2 535 12231708 pmc160601 gerhardt r stitt m heldt hw subcellular metabolite levels in spinach leaves regulation of sucrose synthesis during diurnal alterations in photosynthetic partitioning plant physiol 1987 83 2 399 407 10 1104 pp 83 2 399 16665257 pmc1056369 gotoh e matsumoto m ogawa k kobayashi y tsuyama m a qualitative analysis of the regulation of cyclic electron flow around photosystem i from the post illumination chlorophyll fluorescence transient in arabidopsis a new platform for the in vivo investigation of the chloroplast redox state photosynth res 2010 103 2 111 123 10 1007 s11120 009 9525 0 20054711 graf a schlereth a stitt m smith am circadian control of carbohydrate availability for growth in arabidopsis plants at night proc natl acad sci u s a 2010 107 20 9458 9463 10 1073 pnas 0914299107 20439704 pmc2889127 guo l ma f wei f fanella b allen dk wang x cytosolic phosphorylating glyceraldehyde 3 phosphate dehydrogenases affect arabidopsis cellular metabolism and promote seed oil accumulation plant cell 2014 26 7 3023 3035 10 1105 tpc 114 126946 24989043 pmc4145129 hardin sc tang gq scholz a holtgraewe d winter h huber sc phosphorylation of sucrose synthase at serine 170 occurrence and possible role as a signal for proteolysis plant j 2003 35 5 588 603 10 1046 j 1365 313x 2003 01831 x 12940952 harley pc sharkey td an improved model of c 3 photosynthesis at high co 2 reversed o 2 sensitivity explained by lack of glycerate reentry into the chloroplast photosynth res 1991 27 3 169 178 10 1007 bf00035838 24414689 hasunuma t harada k miyazawa s i kondo a fukusaki e miyake c metabolic turnover analysis by a combination of in vivo 13 c labelling from 13 co 2 and metabolic profiling with ce ms ms reveals rate limiting steps of the c 3 photosynthetic pathway in nicotiana tabacum leaves j exp bot 2010 61 4 1041 1051 10 1093 jxb erp374 20026474 pmc2826653 heldt hw chon cj maronde d role of orthophosphate and other factors in the regulation of starch formation in leaves and isolated chloroplasts plant physiol 1977 59 6 1146 1155 10 1104 pp 59 6 1146 16660011 pmc542524 hoppe p heintze a riedel a creuzer c schultz g the plastidic 3 phosphoglycerate acetyl coa pathway in barley leaves and its involvement in the synthesis of amino acids plastidic isoprenoids and fatty acids during chloroplast development planta 1993 190 2 253 262 10 1007 bf00196619 huber sc huber jl role and regulation of sucrose phosphate synthase in higher plants annu rev plant physiol plant mol biol 1996 47 1 431 444 10 1146 annurev arplant 47 1 431 15012296 jamsheer km jindal s laxmi a evolution of tor snrk dynamics in green plants and its integration with phytohormone signaling networks j exp bot 2019 70 8 2239 2259 10 1093 jxb erz107 30870564 jolliffe pa tregunna eb environmental regulation of the oxygen effect on apparent photosynthesis in wheat can j bot 1973 51 5 841 853 10 1139 b73 107 jones tl ort dr circadian regulation of sucrose phosphate synthase activity in tomato by protein phosphatase activity plant physiol 1997 113 4 1167 1175 10 1104 pp 113 4 1167 12223667 pmc158239 kammerer b fischer k hilpert b schubert s gutensohn m weber a flügge ui molecular characterization of a carbon transporter in plastids from heterotrophic tissues the glucose 6 phosphate phosphate antiporter plant cell 1998 10 1 105 117 10 1105 tpc 10 1 105 9477574 pmc143937 kelly gj latzko e inhibition of spinach leaf phosphofructokinase by 2 phosphoglycollate febs lett 1976 68 1 55 58 10 1016 0014 5793 76 80403 6 134908 kötting o pusch k tiessen a geigenberger p steup m ritte g identification of a novel enzyme required for starch metabolism in arabidopsis leaves the phosphoglucan water dikinase plant physiol 2005 137 1 242 252 10 1104 pp 104 055954 15618411 pmc548855 kutschera u pieruschka r farmer s berry ja the warburg effects basic metabolic processes with reference to cancer development and global photosynthesis plant signal behav 2020 15 7 1776477 10 1080 15592324 2020 1776477 32508236 pmc8570714 laporte mm the role of sucrose synthesis in determining patterns of growth development and allocation to reproduction in plants madison wi university of wisconsin madison 1997 lastdrager j hanson j smeekens s sugar signals and the control of plant growth and development j exp bot 2014 65 3 799 807 10 1093 jxb ert474 24453229 lefebvre s lawson t zakhleniuk ov lloyd jc raines ca fryer m increased sedoheptulose 1 7 bisphosphatase activity in transgenic tobacco plants stimulates photosynthesis and growth from an early stage in development plant physiol 2005 138 1 451 10 1104 pp 104 055046 15863701 pmc1104198 li j weraduwage sm preiser al tietz s weise se strand dd froehlich je kramer dm hu j sharkey td a cytosolic bypass and g6p shunt in plants lacking peroxisomal hydroxypyruvate reductase plant physiol 2019 180 2 783 792 10 1104 pp 19 00256 30886114 pmc6548278 liberti mv locasale jw the warburg effect how does it benefit cancer cells trends biochem sci 2016 41 3 211 218 10 1016 j tibs 2015 12 001 26778478 pmc4783224 linka n weber ap intracellular metabolite transporters in plants mol plant 2010 3 1 21 53 10 1093 mp ssp108 20038549 livingston ak cruz ja kohzuma k dhingra a kramer dm an arabidopsis mutant with high cyclic electron flow around photosystem i hcef involving the nadph dehydrogenase complex plant cell 2010 22 1 221 10 1105 tpc 109 071084 20081115 pmc2828696 lu y gehan jp sharkey td daylength and circadian effects on starch degradation and maltose metabolism plant physiol 2005 138 4 2280 2291 10 1104 pp 105 061903 16055686 pmc1183414 lu y sharkey td the role of amylomaltase in maltose metabolism in the cytosol of photosynthetic cells planta 2004 218 3 466 473 10 1007 s00425 003 1127 z 14593480 ma f jazmin lj young jd allen dk isotopically nonstationary 13 c flux analysis of changes in arabidopsis thaliana leaf metabolism due to high light acclimation proc natl acad sci u s a 2014 111 47 16967 16972 10 1073 pnas 1319485111 25368168 pmc4250135 mahon jd fock h canvin dt changes in specific radioactivities of sunflower leaf metabolites during photosynthesis in 14 co 2 and 12 c0 2 at normal and low oxygen planta 1974 120 2 125 134 10 1007 bf00384922 24442651 mengin v pyl e t alexandre moraes t sulpice r krohn n encke b stitt m photosynthate partitioning to starch in arabidopsis thaliana is insensitive to light intensity but sensitive to photoperiod due to a restriction on growth in the light in short photoperiods plant cell environ 2017 40 11 2608 2627 10 1111 pce 13000 28628949 mullen ja koller hr daytime and nighttime carbon balance and assimilate export in soybean leaves at different photon flux densities plant physiol 1988 86 3 880 884 10 1104 pp 86 3 880 16666003 pmc1054587 née g aumont nicaise m zaffagnini m nessler s valerio lepiniec m issakidis bourguet e redox regulation of chloroplastic g6pdh activity by thioredoxin occurs through structural changes modifying substrate accessibility and cofactor binding biochem j 2014 457 1 117 125 10 1042 bj20130337 24079807 née g zaffagnini m trost p issakidis bourguet e redox regulation of chloroplastic glucose 6 phosphate dehydrogenase a new role for f type thioredoxin febs lett 2009 583 17 2827 2832 10 1016 j febslet 2009 07 035 19631646 nickelsen k the path of carbon in photosynthesis how to discover a biochemical pathway ambix 2012 59 3 266 293 10 1179 174582312x13457672281867 niittylä t messerli g trevisan m chen j smith am zeeman sc a previously unknown maltose transporter essential for starch degradation in leaves science 2004 303 5654 87 89 10 1126 science 1091811 14704427 ogren wl bowes g ribulose diphosphate carboxylase regulates soybean photorespiration nat new biol 1971 230 13 159 160 10 1038 newbio230159a0 5279476 peixoto b moraes ta mengin v margalha l vicente r feil r höhne m sousa agg lilue j stitt m et al impact of the snrk1 protein kinase on sucrose homeostasis and the transcriptome during the diel cycle plant physiol 2021 187 3 1357 1373 10 1093 plphys kiab350 34618060 pmc8566312 peterhänsel c krause k braun hp espie gs fernie ar hanson dt keech o maurino vg mielewczik m sage rf engineering photorespiration current state and future possibilities plant biol stuttg 2013 15 4 754 758 10 1111 j 1438 8677 2012 00681 x 23121076 peterhänsel c maurino vg photorespiration redesigned plant physiol 2011 155 1 49 55 10 1104 pp 110 165019 20940347 pmc3075789 pokhilko a flis a sulpice r stitt m ebenhoh o adjustment of carbon fluxes to light conditions regulates the daily turnover of starch in plants a computational model mol biosyst 2014 10 3 613 627 10 1039 c3mb70459a 24413396 pollock cj lloyd ej the effect of low temperature upon starch sucrose and fructan synthesis in leaves ann bot 1987 60 2 231 235 10 1093 oxfordjournals aob a087441 portis ar jr parry ma discoveries in rubisco ribulose 1 5 bisphosphate carboxylase oxygenase a historical perspective photosyn res 2007 94 1 121 143 10 1007 s11120 007 9225 6 17665149 preiser al banerjee a weise se renna l brandizzi f sharkey td phosphoglucoisomerase is an important regulatory enzyme in partitioning carbon out of the calvin benson cycle front plant sci 2020 11 580726 10 3389 fpls 2020 580726 33362810 pmc7758399 preiser al fisher n banerjee a sharkey td plastidic glucose 6 phosphate dehydrogenases are regulated to maintain activity in the light biochem j 2019 476 10 1539 1551 10 1042 bcj20190234 31092702 pmc6626494 rabinowitch ei photosynthesis and related processes new york interscience publishers inc 1945 rachmilevitch s cousins ab bloom aj nitrate assimilation in plant shoots depends on photorespiration proc natl acad sci u s a 2004 101 31 11506 11510 10 1073 pnas 0404388101 15272076 pmc509230 raines ca increasing photosynthetic carbon assimilation in c 3 plants to improve crop yield current and future strategies plant physiol 2011 155 1 36 42 10 1104 pp 110 168559 21071599 pmc3075778 raines ca improving plant productivity by re tuning the regeneration of rubp in the calvin benson bassham cycle new phytol 2022 236 2 350 356 10 1111 nph 18394 35860861 pmc9833393 ritte g lloyd jr eckermann n rottmann a kossmann j steup m the starch related r1 protein is an alpha glucan water dikinase proc natl acad sci u s a 2002 99 10 7166 7171 10 1073 pnas 062053099 12011472 pmc124546 rosenthal dm locke am khozaei m raines ca long sp ort dr over expressing the c 3 photosynthesis cycle enzyme sedoheptulose 1 7 bisphosphatase improves photosynthetic carbon gain and yield under fully open air co 2 fumigation face bmc plant biol 2011 11 1 123 10 1186 1471 2229 11 123 21884586 pmc3185276 ruben s kamen md radioactive carbon of long half life phys rev 1940 57 6 549 549 10 1103 physrev 57 549 ryabova la robaglia c meyer c target of rapamycin kinase central regulatory hub for plant growth and metabolism j exp bot 2019 70 8 2211 2216 10 1093 jxb erz108 30984977 pmc6463030 salerno gl curatti l origin of sucrose metabolism in higher plants when how and why trends plant sci 2003 8 2 63 69 10 1016 s1360 1385 02 00029 8 12597872 scheibe r geissler a fickenscher k chloroplast glucose 6 phosphate dehydrogenase k m shift upon light modulation and reduction arch biochem biophys 1989 274 1 290 297 10 1016 0003 9861 89 90441 4 2774577 schleucher j vanderveer p markley jl sharkey td intramolecular deuterium distributions reveal disequilibrium of chloroplast phosphoglucose isomerase plant cell environ 1999 22 5 525 533 10 1046 j 1365 3040 1999 00440 x schleucher j vanderveer pj sharkey td export of carbon from chloroplasts at night plant physiol 1998 118 4 1439 1445 10 1104 pp 118 4 1439 9847119 pmc34761 schmiege sc sharkey td walker b hammer j way da laisk measurements in the nonsteady state tests in plants exposed to warming and variable co 2 concentrations plant physiol 2023 193 2 1045 1057 10 1093 plphys kiad305 37232396 pmc10517191 schulze siebert d heintze a schultz g substrate flow from photosynthetic carbon metabolism to chloroplast isoprenoid synthesis in spinach evidence for a plastidic phosphoglycerate mutase z naturforsch c 1987 42 5 570 580 10 1515 znc 1987 0513 scialdone a mugford st feike d skeffington a borrill p graf a smith am howard m arabidopsis plants perform arithmetic division to prevent starvation at night elife 2013 2 e00669 10 7554 elife 00669 23805380 pmc3691572 sharkey td o 2 insensitive photosynthesis in c 3 plants its occurrence and a possible explanation plant physiol 1985 78 1 71 75 10 1104 pp 78 1 71 16664211 pmc1064678 sharkey td feedback limitation of photosynthesis and the physiological role of ribulose bisphosphate carboxylase carbamylation botanical magazine tokyo special issue 1990 2 87 105 sharkey td discovery of the canonical calvin benson cycle photosynth res 2019 140 2 235 252 10 1007 s11120 018 0600 2 30374727 sharkey td pentose phosphate pathway reactions in photosynthesizing cells cells 2021 10 6 1547 10 3390 cells10061547 34207480 pmc8234502 sharkey td the discovery of rubisco j exp bot 2022 74 2 510 519 10 1093 jxb erac254 35689795 sharkey td berry ja raschke k starch and sucrose synthesis in phaseolus vulgaris as affected by light co2 and abscisic acid plant physiol 1985 77 3 617 620 10 1104 pp 77 3 617 16664108 pmc1064574 sharkey td preiser al weraduwage sm gog l source of 12 c in calvin benson cycle intermediates and isoprene emitted from plant leaves fed with 13 co 2 biochem j 2020 477 17 3237 3252 10 1042 bcj20200480 32815532 pmc7666771 sharkey td vassey tl low oxygen inhibition of photosynthesis is caused by inhibition of starch synthesis plant physiol 1989 90 2 385 387 10 1104 pp 90 2 385 16666779 pmc1061732 sharma m sharma m jamsheer k m laxmi a jasmonic acid coordinates with light glucose and auxin signalling in regulating branching angle of arabidopsis lateral roots plant cell environ 2022 45 5 1554 1572 10 1111 pce 14290 35147228 simkin aj lopez calcagno pe davey pa headland lr lawson t timm s bauwe h raines ca simultaneous stimulation of sedoheptulose 1 7 bisphosphatase fructose 1 6 bisphophate aldolase and the photorespiratory glycine decarboxylase h protein increases co 2 assimilation vegetative biomass and seed yield in arabidopsis plant biotechnol j 2017 15 7 805 816 10 1111 pbi 12676 27936496 pmc5466442 south pf cavanagh ap liu hw ort dr synthetic glycolate metabolism pathways stimulate crop growth and productivity in the field science 2019 363 6422 eaat9077 10 1126 science aat9077 30606819 pmc7745124 steichen jm petty rv sharkey td domain characterization of a 4 α glucanotransferase essential for maltose metabolism in photosynthetic leaves j biol chem 2008 283 30 20797 20804 10 1074 jbc m803051200 18499663 pmc3258926 stitt m fructose 2 6 bisphosphate as a regulatory molecule in plants annu rev plant physiol plant mol biol 1990 41 1 153 185 10 1146 annurev pp 41 060190 001101 stitt m ap rees t capacities of pea chloroplasts to catalyse the oxidative pentose phosphate pathway and glycolysis phytochemistry 1979 18 12 1905 1911 10 1016 s0031 9422 00 82700 4 sulpice r flis a ivakov aa apelt f krohn n encke b abel c feil r lunn je stitt m arabidopsis coordinates the diurnal regulation of carbon allocation and growth across a wide range of photoperiods mol plant 2014 7 1 137 155 10 1093 mp sst127 24121291 szecowka m heise r tohge t nunes nesi a vosloh d huege j feil r lunn j nikoloski z stitt m et al metabolic fluxes in an illuminated arabidopsis rosette plant cell 2013 25 2 694 714 10 1105 tpc 112 106989 23444331 pmc3608787 tcherkez g gauthier p buckley tn busch fa barbour mm bruhn d heskel ma gong xy crous ky griffin k et al leaf day respiration low co 2 flux but high significance for metabolism and carbon balance new phytol 2017 216 4 986 1001 10 1111 nph 14816 28967668 tolbert n microbodies peroxisomes and glyoxysomes annu rev plant physiol 1971 22 1 45 74 10 1146 annurev pp 22 060171 000401 voll l hausler re hecker r weber a weissenbock g fiene g waffenschmidt s flugge u i the phenotype of the arabidopsis cue1 mutant is not simply caused by a general restriction of the shikimate pathway plant j 2003 36 3 301 317 10 1046 j 1365 313x 2003 01889 x 14617088 walker da herold a can the chloroplast support photosynthesis unaided plant cell physiol 1977 si 295 310 weber ap linka m bhattacharya d single ancient origin of a plastid metabolite translocator family in plantae from an endomembrane derived ancestor eukaryot cell 2006 5 3 609 612 10 1128 ec 5 3 609 612 2006 16524915 pmc1398072 weber a servaites jc geiger dr kofler h hille d gröner f hebbeker u flügge ui identification purification and molecular cloning of a putative plastidic glucose translocator plant cell 2000 12 5 787 801 10 1105 tpc 12 5 787 10810150 pmc139927 weise se kim ks stewart rp sharkey td β maltose is the metabolically active anomer of maltose during transitory starch degradation plant physiol 2005 137 2 756 761 10 1104 pp 104 055996 15665241 pmc1065375 weise se weber ap sharkey td maltose is the major form of carbon exported from the chloroplast at night planta 2004 218 3 474 482 10 1007 s00425 003 1128 y 14566561 wenderoth i scheibe r von schaewen a identification of the cysteine residues involved in redox modification of plant plastidic glucose 6 phosphate dehydrogenase j biol chem 1997 272 43 26985 26990 10 1074 jbc 272 43 26985 9341136 wieloch t augusti a schleucher j anaplerotic flux into the calvin benson cycle hydrogen isotope evidence for in vivo occurrence in c3 metabolism new phytol 2022 234 2 405 411 10 1111 nph 17957 35020197 pmc9305100 wilson at calvin m the photosynthetic cycle co 2 dependent transients j am chem soc 1955 77 22 5948 5957 10 1021 ja01627a050 xin c p tholen d devloo v zhu x g the benefits of photorespiratory bypasses how can they work plant physiol 2015 167 2 574 585 10 1104 pp 114 248013 25516604 pmc4326737 xu y fu x sharkey td shachar hill y walker abj the metabolic origins of non photorespiratory co 2 release during photosynthesis a metabolic flux analysis plant physiol 2021 186 1 297 314 10 1093 plphys kiab076 33591309 pmc8154043 xu y koroma aa weise se fu x sharkey td shachar hill y daylength variation affects growth photosynthesis leaf metabolism partitioning and metabolic fluxes plant physiol 2024 194 1 475 490 10 1093 plphys kiad507 pmc10756764 37726946 xu y wieloch t kaste jam shachar hill y sharkey td reimport of carbon from cytosolic and vacuolar sugar pools into the calvin benson cycle explains photosynthesis labeling anomalies proc natl acad sci u s a 2022 119 11 e2121531119 10 1073 pnas 2121531119 35259011 pmc8931376 yang y steup m polysaccharide fraction from higher plants which strongly interacts with the cytosolic phosphorylase isozyme plant physiol 1990 94 3 960 969 10 1104 pp 94 3 960 16667877 pmc1077328 yoshida k uchikoshi e hara s hisabori t thioredoxin like2 2 cys peroxiredoxin redox cascade acts as oxidative activator of glucose 6 phosphate dehydrogenase in chloroplasts biochem j 2019 476 12 1781 1790 10 1042 bcj20190336 31171656 zhu x g de sturler e long sp optimizing the distribution of resources between enzymes of carbon metabolism can dramatically increase photosynthetic rate a numerical simulation using an evolutionary algorithm plant physiol 2007 145 2 513 526 10 1104 pp 107 103713 17720759 pmc2048738"
+  },
+  "entity_admission_report": {
+    "schema_version": 1,
+    "removed": [],
+    "demoted": [
+      {
+        "phase": "cofactor_policy_advisory",
+        "rule": "currency_not_subject_of_the_requested_pathway",
+        "kind": "compound",
+        "entity": "inorganic phosphate",
+        "evidence": "currency_spelling_reconciled_from_hub_list"
+      },
+      {
+        "phase": "cofactor_policy_advisory",
+        "rule": "currency_not_subject_of_the_requested_pathway",
+        "kind": "compound",
+        "entity": "inorganic phosphate",
+        "evidence": "currency_spelling_reconciled_from_hub_list"
+      }
+    ],
+    "counts": {
+      "removed": 0,
+      "demoted": 2,
+      "admitted": 0
+    },
+    "review_required": false,
+    "review_reasons": [],
+    "source_index": {
+      "schema_version": 1,
+      "status": "written",
+      "length": 65932
+    }
+  },
+  "quarantined_locked_reactions": [
+    {
+      "reaction_name": "triose phosphate transport",
+      "reason": "coarse_grained_same_entity_transformation",
+      "action": "quarantined_from_active_reactions",
+      "json_pointer": "/processes/reactions/2",
+      "original_reaction": {
+        "inputs": [
+          "triose phosphate",
+          "Pi"
+        ],
+        "outputs": [
+          "triose phosphate",
+          "Pi"
+        ],
+        "name": "triose phosphate transport",
+        "enzymes": [
+          {
+            "entity": "triose phosphate/phosphate antiporter",
+            "entity_type": "protein",
+            "role": "catalyst",
+            "confidence": 0.9,
+            "provenance": "inferred",
+            "evidence": "a member of a family of related phosphate antiporters"
+          }
+        ],
+        "biological_state": "chloroplastic state",
+        "evidence": "The export of triose phosphate supports the synthesis of sucrose in the cytosol of plant cells",
+        "spontaneous": false,
+        "modifiers": [
+          {
+            "entity": "triose phosphate/phosphate antiporter",
+            "entity_type": "protein",
+            "role": "catalyst",
+            "evidence": "a member of a family of related phosphate antiporters",
+            "confidence": 0.9,
+            "provenance": "inferred"
+          }
+        ]
+      }
+    }
+  ],
+  "locked_reaction_filter_report": {
+    "locked_reactions_found": 2,
+    "exported_locked_reactions": 2,
+    "quarantined_locked_reactions": 0,
+    "unaccounted_locked_reactions": 0
+  },
+  "protein_export_policy": {
+    "stage": "post_mapping",
+    "summary": {
+      "verified_real_proteins": 2,
+      "unknown_backed_functional_complexes": 0,
+      "ambiguous_real_candidates_rejected": 0,
+      "unused_proteins_quarantined": 0,
+      "false_protein_promotions_blocked": 0,
+      "bare_unresolved_proteins_remaining": 1,
+      "unused_proteins_flagged_for_review": 0
+    },
+    "minimum_score": 0.5,
+    "minimum_margin": 0.1
+  },
+  "reaction_order": [
+    "sucrose 6-phosphate synthesis",
+    "sucrose synthesis"
+  ],
+  "final_payload_fill": {
+    "schema": 1,
+    "date": "2026-12-14",
+    "written": 2,
+    "by_field": {
+      "compound.drugbank_id": 2
+    },
+    "entries": [
+      {
+        "kind": "compound",
+        "entity": "sucrose",
+        "field": "drugbank_id",
+        "accession": "DB02772",
+        "source": "ChEBI",
+        "match_type": "cross_reference",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "kind": "compound",
+        "entity": "fructose 6-phosphate",
+        "field": "drugbank_id",
+        "accession": "DB04493",
+        "source": "ChEBI",
+        "match_type": "cross_reference",
+        "retrieved": "2026-12-14"
+      }
+    ]
+  },
+  "final_payload_pathway": {
+    "schema": 1,
+    "date": "2026-12-14",
+    "title": {
+      "value": "The end game(s) of photosynthetic carbon metabolism.",
+      "source": "NCBI",
+      "match_type": "accession",
+      "retrieved": "2026-12-14"
+    },
+    "pmid": {
+      "value": "38163636",
+      "source": "run input",
+      "match_type": "paper",
+      "retrieved": null
+    },
+    "pmcid": {
+      "value": "pmc-id: PMC11060661;",
+      "source": "NCBI",
+      "match_type": "accession",
+      "retrieved": "2026-12-14"
+    },
+    "doi": {
+      "value": "10.1093/plphys/kiad601",
+      "source": "NCBI",
+      "match_type": "accession",
+      "retrieved": "2026-12-14"
+    },
+    "year": {
+      "value": 2024,
+      "source": "NCBI",
+      "match_type": "accession",
+      "retrieved": "2026-12-14"
+    },
+    "authors": {
+      "value": [
+        "Sharkey TD"
+      ],
+      "source": "NCBI",
+      "match_type": "accession",
+      "retrieved": "2026-12-14"
+    },
+    "reference": {
+      "pubmed_id": "38163636",
+      "text": "Sharkey TD: The end game(s) of photosynthetic carbon metabolism. 2024. doi: 10.1093/plphys/kiad601. PMID: 38163636."
+    }
+  },
+  "final_payload_merge": {
+    "schema": 1,
+    "states": [
+      {
+        "state": "chloroplast state",
+        "row": 2,
+        "into": "chloroplastic state",
+        "into_row": 1,
+        "placeholder": false,
+        "location": "chloroplast",
+        "into_location": "chloroplast",
+        "species": "Arabidopsis thaliana",
+        "into_species": "Arabidopsis thaliana",
+        "original": {
+          "name": "chloroplast state",
+          "species": "Arabidopsis thaliana",
+          "subcellular_location": "chloroplast",
+          "evidence": "production of sucrose provided by an endosymbiont (the chloroplast)"
+        }
+      },
+      {
+        "state": "cytosolic state",
+        "row": 3,
+        "into": "cytosolic state",
+        "into_row": 0,
+        "placeholder": false,
+        "location": "cytosol",
+        "into_location": "cytosol",
+        "species": "Arabidopsis thaliana",
+        "into_species": "Arabidopsis thaliana",
+        "original": {
+          "name": "cytosolic state",
+          "species": "Arabidopsis thaliana",
+          "subcellular_location": "cytosol",
+          "evidence": "cytosol"
+        }
+      },
+      {
+        "state": "chloroplastic state",
+        "row": 4,
+        "into": "chloroplastic state",
+        "into_row": 1,
+        "placeholder": false,
+        "location": "chloroplast",
+        "into_location": "chloroplast",
+        "species": "Arabidopsis thaliana",
+        "into_species": "Arabidopsis thaliana",
+        "original": {
+          "name": "chloroplastic state",
+          "species": "Arabidopsis thaliana",
+          "subcellular_location": "chloroplast",
+          "evidence": "chloroplast"
+        }
+      }
+    ],
+    "reactions": [],
+    "deferred": [],
+    "isozyme_groups": 0,
+    "eukaryote_cell_as_cytosol": [],
+    "state_references_repointed": 5,
+    "placeholder_references_estimated": 0,
+    "flagged": [],
+    "error": null,
+    "counts": {
+      "states_before": 6,
+      "states_after": 3,
+      "reactions_before": 2,
+      "reactions_after": 2
+    }
+  },
+  "final_payload_consolidation": {
+    "schema": 1,
+    "merged": [],
+    "removed": [],
+    "flagged": [],
+    "enzymes": {
+      "dropped": [],
+      "mismatch": [],
+      "alternatives": [],
+      "all_unnamed": [],
+      "kept_as_alternative": [],
+      "kept_unnamed": []
+    },
+    "participants_flagged": [],
+    "transports_merged": [
+      {
+        "transport": "triose phosphate and phosphate exchange",
+        "row": 1,
+        "into": "triose phosphate and phosphate exchange",
+        "cargo": "triose phosphate",
+        "from": "chloroplastic state",
+        "to": "cytosolic state",
+        "reason": "same cargo, from-place and to-place",
+        "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)",
+        "original": {
+          "name": "triose phosphate and phosphate exchange",
+          "cargo": "triose phosphate",
+          "from_biological_state": "chloroplastic state",
+          "to_biological_state": "cytosolic state",
+          "transporters": [
+            {
+              "evidence": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)",
+              "entity": "triose phosphate/phosphate antiporter",
+              "entity_type": "protein",
+              "protein": "triose phosphate/phosphate antiporter"
+            }
+          ],
+          "elements_with_states": [
+            {
+              "element": "triose phosphate",
+              "side": "left",
+              "biological_state": "chloroplastic state",
+              "evidence": "export of triose phosphate"
+            },
+            {
+              "element": "triose phosphate",
+              "side": "right",
+              "biological_state": "cytosolic state",
+              "evidence": "export of triose phosphate supports the synthesis of sucrose in the cytosol"
+            }
+          ],
+          "evidence": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)",
+          "provenance_lineage": [
+            {
+              "stage": "paper_extraction",
+              "origin": "paper_stated",
+              "support": "unsupported",
+              "paper_explicit": "explicit",
+              "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+              "review_required": false,
+              "uncertainty": "",
+              "sources": []
+            }
+          ]
+        }
+      }
+    ],
+    "counts": {
+      "reactions_after": 2,
+      "transports_after": 1
+    }
+  },
+  "prefreeze_db_resolution": {
+    "available": true
+  },
+  "withheld_interactions": [
+    {
+      "name": "SPS protein phosphatase dephosphorylates SPS",
+      "pointer": "/processes/interactions/0",
+      "reason": "protein_missing_external_identity",
+      "endpoint": "SPS protein phosphatase",
+      "slot": "entity_1",
+      "gate": "required_field_gate",
+      "row": {
+        "entity_1": "SPS protein phosphatase",
+        "entity_2": "sucrose-phosphate synthase",
+        "name": "SPS protein phosphatase dephosphorylates SPS",
+        "relationship": "interaction",
+        "biological_state": "cytosolic state",
+        "evidence": "it is dephosphorylated by SPS protein phosphatase",
+        "provenance_lineage": [
+          {
+            "stage": "paper_extraction",
+            "origin": "paper_stated",
+            "support": "unsupported",
+            "paper_explicit": "explicit",
+            "reason": "present in the Stage-1 extraction payload when it reached the Stage-1 to Stage-2 boundary",
+            "review_required": false,
+            "uncertainty": "",
+            "sources": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "SPS protein phosphatase dephosphorylates sucrose-phosphate synthase",
+      "pointer": "/processes/interactions/1",
+      "reason": "protein_missing_external_identity",
+      "endpoint": "SPS protein phosphatase",
+      "slot": "entity_1",
+      "gate": "required_field_gate",
+      "row": {
+        "entity_1": "SPS protein phosphatase",
+        "entity_2": "sucrose-phosphate synthase",
+        "name": "SPS protein phosphatase dephosphorylates sucrose-phosphate synthase",
+        "relationship": "inhibitor",
+        "biological_state": "cytosolic state",
+        "evidence": "it is dephosphorylated by SPS protein phosphatase, a type 2A protein phosphatase"
+      }
+    },
+    {
+      "name": "SPS protein phosphatase regulation of SPS",
+      "pointer": "/processes/interactions/2",
+      "reason": "protein_missing_external_identity",
+      "endpoint": "SPS protein phosphatase",
+      "slot": "entity_1",
+      "gate": "required_field_gate",
+      "row": {
+        "entity_1": "SPS protein phosphatase",
+        "entity_2": "sucrose-phosphate synthase",
+        "name": "SPS protein phosphatase regulation of SPS",
+        "relationship": "activator",
+        "biological_state": "cytosolic state",
+        "evidence": "it is dephosphorylated by SPS protein phosphatase, a type 2A protein phosphatase"
+      }
+    }
+  ]
+}

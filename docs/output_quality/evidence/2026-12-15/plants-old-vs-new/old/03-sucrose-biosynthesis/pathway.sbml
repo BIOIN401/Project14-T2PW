@@ -1,0 +1,895 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t2pw:clean-model:1" xmlns:layout="http://www.sbml.org/sbml/level3/version1/layout/version1" xmlns:render="http://www.sbml.org/sbml/level3/version1/render/version1" level="3" version="2" layout:required="false" render:required="false">
+  <model id="t2pw_model" metaid="m_model" name="The end game(s) of photosynthetic carbon metabolism." substanceUnits="mole" timeUnits="second" volumeUnits="litre" areaUnits="u_metre2" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Exported from the T2PW clean model. Values the paper did not state are omitted or marked unstated, never filled with defaults.</p>
+        <p>No initial amount or concentration is given: the paper states none.</p>
+        <p>Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.</p>
+        <p>Reaction direction: reversible="false" is the SBML-required placeholder unless t2pw:directionStated is true, or the payload gives an unquoted two-way direction the drawing shows (then reversible="true", directionStated=false and a reversibleNote says so).</p>
+        <p>Direction stated for 0 of 3 reactions and transports; stoichiometry stated for 0 of 7 participant references, taken from a database record for 0 more. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible="false" and flagged t2pw:directionStated=false.</p>
+        <p>A coefficient or a molecule that a database record gave is labelled db with the record's accession (t2pw:stoichiometry, t2pw:dbAdded); the rest is the paper's or unstated.</p>
+        <p>Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses a written reaction is also written as an inhibitor or stimulator modifier on each such reaction where the paper states that catalyst (never where it is only inferred, never on a transport).</p>
+        <p>No database attribution lines are recorded in the model.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#m_model">
+          <bqmodel:isDescribedBy>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/pubmed/38163636"/>
+              <rdf:li rdf:resource="https://identifiers.org/doi/10.1093/plphys/kiad601"/>
+            </rdf:Bag>
+          </bqmodel:isDescribedBy>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+      <t2pw:info>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="title">The end game(s) of photosynthetic carbon metabolism.</t2pw:meta>
+        <t2pw:meta label="paper" source="run folder" key="pmid">38163636</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="doi">10.1093/plphys/kiad601</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="authors">Sharkey TD</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="year">2024</t2pw:meta>
+        <t2pw:meta label="paper" key="organism">Arabidopsis thaliana</t2pw:meta>
+        <t2pw:meta label="db" key="taxonId">3702</t2pw:meta>
+        <t2pw:meta label="default" key="tool">t2pw</t2pw:meta>
+        <t2pw:statedCounts reactions="3" directionStated="0" speciesReferences="7" stoichiometryStated="0" stoichiometryFromDatabase="0"/>
+        <t2pw:omissions count="17">
+          <t2pw:omission kind="reaction" name="triose phosphate transport" reason="coarse_grained_same_entity_transformation" source="payload.quarantined_locked_reactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase dephosphorylates SPS" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase dephosphorylates sucrose-phosphate synthase" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase regulation of SPS" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase dephosphorylates SPS" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase dephosphorylates sucrose-phosphate synthase" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="interaction" name="SPS protein phosphatase regulation of SPS" reason="protein_missing_external_identity" source="payload.withheld_interactions"/>
+          <t2pw:omission kind="demoted" name="inorganic phosphate" reason="currency_not_subject_of_the_requested_pathway" source="payload.entity_admission_report.demoted"/>
+          <t2pw:omission kind="demoted" name="inorganic phosphate" reason="currency_not_subject_of_the_requested_pathway" source="payload.entity_admission_report.demoted"/>
+          <t2pw:omission kind="entity" name="Pi" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="SPS protein phosphatase" reason="protein_missing_external_identity" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="location" name="inorganic phosphate" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="Pi" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="SPS protein phosphatase" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="protein" name="Probable sucrose-phosphate synthase 3" reason="row is a complex that only wraps this protein (its one component); the rows are one entity and the first is kept" source="sbml_export"/>
+          <t2pw:omission kind="location" name="stroma" reason="nothing is in this place (no step, transport or link uses it), so it is not a compartment" source="sbml_export"/>
+          <t2pw:omission kind="location" name="cell" reason="nothing is in this place (no step, transport or link uses it), so it is not a compartment" source="sbml_export"/>
+        </t2pw:omissions>
+        <t2pw:interactions count="0" note="SBML core has no interaction object; a signed link whose target catalyses a written reaction is also a modifier on each such reaction where the paper states that catalyst (modifierOn; notOn lists the reactions where the catalyst is only inferred), never on a transport; these are not reactions"/>
+        <t2pw:mentionedNotPlaced count="1" note="named by the paper, assigned to no step; not written as species">
+          <t2pw:mentioned name="Pi" kind="compound" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+        </t2pw:mentionedNotPlaced>
+      </t2pw:info>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="u_metre2" name="square metre">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="c_chloroplast" metaid="m_c_chloroplast" name="chloroplast" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: chloroplast.</p>
+            <p>Evidence: "carbon export from chloroplasts"</p>
+            <p>Context stated for this location: Arabidopsis thaliana.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_cytosol" metaid="m_c_cytosol" name="cytosol" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: cytosol.</p>
+            <p>Evidence: "synthesis of sucrose in the cytosol"</p>
+            <p>Context stated for this location: Arabidopsis thaliana.</p>
+          </body>
+        </notes>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="s_1_cytosol" metaid="m_s_1_cytosol" name="fructose 6-phosphate" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: fructose 6-phosphate (provenance of the name: paper).</p>
+            <p>Synonyms: D-Fructose 6-phosphate, D-Fructose 6-phosphoric acid, Neuberg ester.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_1_cytosol">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:15946"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00085"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0000124"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/69507"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/643-13-0"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB04493"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:15946"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00085"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0000124"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="69507"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="643-13-0"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB04493"/>
+            <t2pw:entity entityId="e_1" kind="compound" label="paper"/>
+            <t2pw:synonym>D-Fructose 6-phosphate</t2pw:synonym>
+            <t2pw:synonym>D-Fructose 6-phosphoric acid</t2pw:synonym>
+            <t2pw:synonym>Neuberg ester</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_cytosol" metaid="m_s_2_cytosol" name="sucrose" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: sucrose (provenance of the name: paper).</p>
+            <p>Synonyms: Sucrose, Cane sugar, Saccharose, 1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_2_cytosol">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:17992"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00089"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0000258"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/5988"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/57-50-1"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB02772"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:17992"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00089"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0000258"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="5988"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="57-50-1"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB02772"/>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:synonym>Sucrose</t2pw:synonym>
+            <t2pw:synonym>Cane sugar</t2pw:synonym>
+            <t2pw:synonym>Saccharose</t2pw:synonym>
+            <t2pw:synonym>1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_3_cytosol" metaid="m_s_3_cytosol" name="sucrose 6-phosphate" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: sucrose 6-phosphate (provenance of the name: paper).</p>
+            <p>Synonyms: Sucrose 6'-phosphate, Sucrose 6F-phosphate.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_3_cytosol">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:16308"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C02591"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:16308"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C02591"/>
+            <t2pw:entity entityId="e_3" kind="compound" label="paper"/>
+            <t2pw:synonym>Sucrose 6'-phosphate</t2pw:synonym>
+            <t2pw:synonym>Sucrose 6F-phosphate</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_4_chloroplast" metaid="m_s_4_chloroplast" name="triose phosphate" compartment="c_chloroplast" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: triose phosphate (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_4" kind="compound" label="paper"/>
+            <t2pw:noDatabaseId>no ChEBI id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_4_cytosol" metaid="m_s_4_cytosol" name="triose phosphate" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: triose phosphate (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_4" kind="compound" label="paper"/>
+            <t2pw:noDatabaseId>no ChEBI id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_5_cytosol" metaid="m_s_5_cytosol" name="UDP-glucose" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: UDP-glucose (provenance of the name: paper).</p>
+            <p>Synonyms: UDP-glucose, UDPglucose, UDP-D-glucose, Uridine diphosphate glucose, UDP-alpha-D-glucose.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_5_cytosol">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:167608"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00029"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0000286"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/53477679"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/133-89-1"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB01861"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:167608"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00029"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0000286"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="53477679"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="133-89-1"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB01861"/>
+            <t2pw:entity entityId="e_5" kind="compound" label="paper"/>
+            <t2pw:synonym>UDP-glucose</t2pw:synonym>
+            <t2pw:synonym>UDPglucose</t2pw:synonym>
+            <t2pw:synonym>UDP-D-glucose</t2pw:synonym>
+            <t2pw:synonym>Uridine diphosphate glucose</t2pw:synonym>
+            <t2pw:synonym>UDP-alpha-D-glucose</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_6_cytosol" metaid="m_s_6_cytosol" name="sucrose-phosphate synthase" compartment="c_cytosol" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: sucrose-phosphate synthase (provenance of the name: paper).</p>
+            <p>Gene name: SPS3.</p>
+            <p>Synonyms: Sucrose phosphate synthase 3F, UDP-glucose-fructose-phosphate glucosyltransferase, SPS3, SPSB, Probable sucrose-phosphate synthase 3.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_6_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/Q8RY24"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code/2.4.1.14"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:hasTaxon>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+                </rdf:Bag>
+              </bqbiol:hasTaxon>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="Q8RY24"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.4.1.14"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+            <t2pw:entity entityId="e_6" kind="protein" label="paper"/>
+            <t2pw:geneName>SPS3</t2pw:geneName>
+            <t2pw:synonym>Sucrose phosphate synthase 3F</t2pw:synonym>
+            <t2pw:synonym>UDP-glucose-fructose-phosphate glucosyltransferase</t2pw:synonym>
+            <t2pw:synonym>SPS3</t2pw:synonym>
+            <t2pw:synonym>SPSB</t2pw:synonym>
+            <t2pw:synonym>Probable sucrose-phosphate synthase 3</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_7_chloroplast" metaid="m_s_7_chloroplast" name="triose phosphate/phosphate antiporter" compartment="c_chloroplast" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: triose phosphate/phosphate antiporter (provenance of the name: paper).</p>
+            <p>Gene name: TPT.</p>
+            <p>Synonyms: Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2, TPT, APE2, Triose phosphate/phosphate translocator TPT, chloroplastic.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_7_chloroplast">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/Q9ZSR7"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:hasTaxon>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+                </rdf:Bag>
+              </bqbiol:hasTaxon>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_alias_candidate" qualifier="bqbiol:is" db="uniprot" id="Q9ZSR7"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_alias_candidate" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+            <t2pw:entity entityId="e_7" kind="protein" label="paper"/>
+            <t2pw:geneName>TPT</t2pw:geneName>
+            <t2pw:synonym>Protein ACCLIMATION OF PHOTOSYNTHESIS TO ENVIRONMENT 2</t2pw:synonym>
+            <t2pw:synonym>TPT</t2pw:synonym>
+            <t2pw:synonym>APE2</t2pw:synonym>
+            <t2pw:synonym>Triose phosphate/phosphate translocator TPT, chloroplastic</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction id="r_1" metaid="m_r_1" name="sucrose 6-phosphate synthesis" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS)"</p>
+            <p>Location (from the paper's biological state cytosolic state): cytosol.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:placeBasis basis="stated">biological state cytosolic state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'fructose 6-phosphate' is not a participant of the record</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">0</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_1_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+          <speciesReference species="s_5_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_3_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_6_cytosol" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="paper"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_2" metaid="m_r_2" name="sucrose synthesis" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "The sucrose phosphate is readily broken down to sucrose by SPS"</p>
+            <p>Location (from the paper's biological state cytosolic state): cytosol.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:placeBasis basis="stated">biological state cytosolic state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main output 'sucrose' is not a participant of the record</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">1</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_3_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_2_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_6_cytosol" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="paper"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="t_1" metaid="m_t_1" name="triose phosphate and phosphate exchange" reversible="false" sboTerm="SBO:0000655">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT)"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:provenance label="paper"/>
+            <t2pw:placeBasis side="from" basis="stated">biological state chloroplastic state</t2pw:placeBasis>
+            <t2pw:placeBasis side="to" basis="stated">biological state cytosolic state</t2pw:placeBasis>
+            <t2pw:placeBasis side="transporter" entity="triose phosphate/phosphate antiporter" basis="stated">the one place the payload locates the transporter in</t2pw:placeBasis>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_4_chloroplast" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_4_cytosol" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_7_chloroplast" sboTerm="SBO:0000019">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="unknown"/>
+                <t2pw:role>transporter</t2pw:role>
+                <t2pw:transporter/>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+    <layout:listOfLayouts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <layout:layout layout:id="g_layout" layout:name="T2PW drawing (cell style)">
+        <layout:dimensions layout:width="934.7" layout:height="878.0"/>
+        <layout:listOfCompartmentGlyphs>
+          <layout:compartmentGlyph layout:id="g_c_1" layout:compartment="c_cytosol" render:objectRole="compartment-cytosol">
+            <layout:boundingBox>
+              <layout:position layout:x="30.0" layout:y="96.0"/>
+              <layout:dimensions layout:width="858.7" layout:height="266.0"/>
+            </layout:boundingBox>
+          </layout:compartmentGlyph>
+          <layout:compartmentGlyph layout:id="g_c_2" layout:compartment="c_chloroplast" render:objectRole="compartment-organelle">
+            <layout:boundingBox>
+              <layout:position layout:x="370.1" layout:y="572.0"/>
+              <layout:dimensions layout:width="178.5" layout:height="140.0"/>
+            </layout:boundingBox>
+          </layout:compartmentGlyph>
+        </layout:listOfCompartmentGlyphs>
+        <layout:listOfSpeciesGlyphs>
+          <layout:speciesGlyph layout:id="g_s_1" layout:species="s_1_cytosol" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="62.8" layout:y="211.0"/>
+              <layout:dimensions layout:width="144.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_2" layout:species="s_5_cytosol" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="266.5" layout:y="291.0"/>
+              <layout:dimensions layout:width="97.0" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_3" layout:species="s_3_cytosol" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="424.2" layout:y="211.0"/>
+              <layout:dimensions layout:width="141.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_4" layout:species="s_6_cytosol" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="252.4" layout:y="134.0"/>
+              <layout:dimensions layout:width="125.2" layout:height="42.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_5" layout:species="s_2_cytosol" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="791.8" layout:y="211.0"/>
+              <layout:dimensions layout:width="66.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_6" layout:species="s_6_cytosol" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="612.4" layout:y="134.0"/>
+              <layout:dimensions layout:width="125.2" layout:height="42.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_7" layout:species="s_4_chloroplast" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="395.8" layout:y="631.0"/>
+              <layout:dimensions layout:width="118.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_8" layout:species="s_4_cytosol" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="75.8" layout:y="291.0"/>
+              <layout:dimensions layout:width="118.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_9" layout:species="s_7_chloroplast" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="63.8" layout:y="387.0"/>
+              <layout:dimensions layout:width="142.3" layout:height="56.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+        </layout:listOfSpeciesGlyphs>
+        <layout:listOfReactionGlyphs>
+          <layout:reactionGlyph layout:id="g_r_1" layout:reaction="r_1" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="300.0" layout:y="215.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_1" layout:speciesGlyph="g_s_1" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="208.2" layout:y="225.0"/>
+                      <layout:end layout:x="299.0" layout:y="225.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_2" layout:speciesGlyph="g_s_2" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="315.0" layout:y="290.0"/>
+                      <layout:end layout:x="315.0" layout:y="236.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_3" layout:speciesGlyph="g_s_3" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="331.0" layout:y="225.0"/>
+                      <layout:end layout:x="421.2" layout:y="225.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_4" layout:speciesGlyph="g_s_4" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="315.0" layout:y="177.0"/>
+                      <layout:end layout:x="315.0" layout:y="214.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_2" layout:reaction="r_2" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="660.0" layout:y="215.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_5" layout:speciesGlyph="g_s_3" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="566.8" layout:y="225.0"/>
+                      <layout:end layout:x="659.0" layout:y="225.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_6" layout:speciesGlyph="g_s_5" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="691.0" layout:y="225.0"/>
+                      <layout:end layout:x="788.8" layout:y="225.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_7" layout:speciesGlyph="g_s_6" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="675.0" layout:y="177.0"/>
+                      <layout:end layout:x="675.0" layout:y="214.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_3" layout:reaction="t_1" render:objectRole="transport">
+            <layout:boundingBox>
+              <layout:position layout:x="120.0" layout:y="485.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_8" layout:speciesGlyph="g_s_7" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="394.8" layout:y="645.0"/>
+                      <layout:end layout:x="144.0" layout:y="645.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="144.0" layout:y="645.0"/>
+                      <layout:end layout:x="135.0" layout:y="636.0"/>
+                      <layout:basePoint1 layout:x="138.0" layout:y="645.0"/>
+                      <layout:basePoint2 layout:x="135.0" layout:y="642.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="135.0" layout:y="636.0"/>
+                      <layout:end layout:x="135.0" layout:y="506.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_9" layout:speciesGlyph="g_s_8" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="119.0" layout:y="495.0"/>
+                      <layout:end layout:x="54.0" layout:y="495.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="54.0" layout:y="495.0"/>
+                      <layout:end layout:x="45.0" layout:y="486.0"/>
+                      <layout:basePoint1 layout:x="48.0" layout:y="495.0"/>
+                      <layout:basePoint2 layout:x="45.0" layout:y="492.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="45.0" layout:y="486.0"/>
+                      <layout:end layout:x="45.0" layout:y="314.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="45.0" layout:y="314.0"/>
+                      <layout:end layout:x="54.0" layout:y="305.0"/>
+                      <layout:basePoint1 layout:x="45.0" layout:y="308.0"/>
+                      <layout:basePoint2 layout:x="48.0" layout:y="305.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="54.0" layout:y="305.0"/>
+                      <layout:end layout:x="72.8" layout:y="305.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_10" layout:speciesGlyph="g_s_9" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="135.0" layout:y="444.0"/>
+                      <layout:end layout:x="135.0" layout:y="484.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+        </layout:listOfReactionGlyphs>
+        <layout:listOfTextGlyphs>
+          <layout:textGlyph layout:id="g_t_1" layout:graphicalObject="g_c_1" layout:text="cytosol" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="38.0" layout:y="100.0"/>
+              <layout:dimensions layout:width="240.0" layout:height="18.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_2" layout:graphicalObject="g_c_2" layout:text="chloroplast" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="378.1" layout:y="576.0"/>
+              <layout:dimensions layout:width="162.5" layout:height="18.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_3" layout:graphicalObject="g_s_1" layout:text="fructose 6-phosphate" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="62.8" layout:y="211.0"/>
+              <layout:dimensions layout:width="144.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_4" layout:graphicalObject="g_s_2" layout:text="UDP-glucose" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="266.5" layout:y="291.0"/>
+              <layout:dimensions layout:width="97.0" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_5" layout:graphicalObject="g_s_3" layout:text="sucrose 6-phosphate" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="424.2" layout:y="211.0"/>
+              <layout:dimensions layout:width="141.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_6" layout:graphicalObject="g_s_4" layout:text="sucrose-phosphate synthase" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="252.4" layout:y="134.0"/>
+              <layout:dimensions layout:width="125.2" layout:height="42.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_7" layout:graphicalObject="g_s_5" layout:text="sucrose" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="791.8" layout:y="211.0"/>
+              <layout:dimensions layout:width="66.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_8" layout:graphicalObject="g_s_6" layout:text="sucrose-phosphate synthase" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="612.4" layout:y="134.0"/>
+              <layout:dimensions layout:width="125.2" layout:height="42.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_9" layout:graphicalObject="g_s_7" layout:text="triose phosphate" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="395.8" layout:y="631.0"/>
+              <layout:dimensions layout:width="118.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_10" layout:graphicalObject="g_s_8" layout:text="triose phosphate" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="75.8" layout:y="291.0"/>
+              <layout:dimensions layout:width="118.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_11" layout:graphicalObject="g_s_9" layout:text="triose phosphate/phosphate antiporter" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="63.8" layout:y="387.0"/>
+              <layout:dimensions layout:width="142.3" layout:height="56.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_12" layout:graphicalObject="g_r_1" layout:text="R1" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="300.0" layout:y="215.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_13" layout:graphicalObject="g_r_2" layout:text="R2" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="660.0" layout:y="215.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_14" layout:graphicalObject="g_r_3" layout:text="T1" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="120.0" layout:y="485.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+        </layout:listOfTextGlyphs>
+        <render:listOfRenderInformation>
+          <render:renderInformation render:id="g_render" render:name="T2PW drawing palette" render:programName="T2PW" render:backgroundColor="g_col_canvas">
+            <render:listOfColorDefinitions>
+              <render:colorDefinition render:id="g_col_sepline" render:value="#C9D0D9"/>
+              <render:colorDefinition render:id="g_col_r_extra" render:value="#E5EFF8"/>
+              <render:colorDefinition render:id="g_col_r_membrane" render:value="#F1E6D2"/>
+              <render:colorDefinition render:id="g_col_r_cytosol" render:value="#EBF4EA"/>
+              <render:colorDefinition render:id="g_col_r_organelle" render:value="#EFE9F5"/>
+              <render:colorDefinition render:id="g_col_r_auto" render:value="#ECEDEF"/>
+              <render:colorDefinition render:id="g_col_r_cell" render:value="#EEF3E8"/>
+              <render:colorDefinition render:id="g_col_r_periplasm" render:value="#E9F0F4"/>
+              <render:colorDefinition render:id="g_col_r_iface" render:value="#F7F2E8"/>
+              <render:colorDefinition render:id="g_col_cellline" render:value="#6A7F57"/>
+              <render:colorDefinition render:id="g_col_c_line" render:value="#9A6A12"/>
+              <render:colorDefinition render:id="g_col_c_fill" render:value="#FCE9C4"/>
+              <render:colorDefinition render:id="g_col_node_bg" render:value="#FFFFFF"/>
+              <render:colorDefinition render:id="g_col_p_line" render:value="#2F5F96"/>
+              <render:colorDefinition render:id="g_col_p_fill" render:value="#D7E6F6"/>
+              <render:colorDefinition render:id="g_col_x_line" render:value="#25765D"/>
+              <render:colorDefinition render:id="g_col_x_fill" render:value="#D3EEE3"/>
+              <render:colorDefinition render:id="g_col_n_line" render:value="#6D4F9C"/>
+              <render:colorDefinition render:id="g_col_n_fill" render:value="#E7DDF3"/>
+              <render:colorDefinition render:id="g_col_jn_line" render:value="#35424F"/>
+              <render:colorDefinition render:id="g_col_jn_fill" render:value="#FFFFFF"/>
+              <render:colorDefinition render:id="g_col_edge" render:value="#35424F"/>
+              <render:colorDefinition render:id="g_col_ink" render:value="#1B2631"/>
+              <render:colorDefinition render:id="g_col_canvas" render:value="#FBFCFD"/>
+            </render:listOfColorDefinitions>
+            <render:listOfLineEndings>
+              <render:lineEnding render:id="g_le_arrow" render:enableRotationalMapping="true">
+                <layout:boundingBox>
+                  <layout:position layout:x="-8.0" layout:y="-4.0"/>
+                  <layout:dimensions layout:width="8.0" layout:height="8.0"/>
+                </layout:boundingBox>
+                <render:g render:stroke="g_col_edge" render:fill="g_col_edge">
+                  <render:polygon>
+                    <render:listOfElements>
+                      <render:element xsi:type="RenderPoint" render:x="0" render:y="0"/>
+                      <render:element xsi:type="RenderPoint" render:x="8" render:y="4"/>
+                      <render:element xsi:type="RenderPoint" render:x="0" render:y="8"/>
+                    </render:listOfElements>
+                  </render:polygon>
+                </render:g>
+              </render:lineEnding>
+              <render:lineEnding render:id="g_le_dot" render:enableRotationalMapping="true">
+                <layout:boundingBox>
+                  <layout:position layout:x="-4.0" layout:y="-4.0"/>
+                  <layout:dimensions layout:width="8.0" layout:height="8.0"/>
+                </layout:boundingBox>
+                <render:g render:stroke="g_col_edge" render:fill="g_col_edge">
+                  <render:ellipse render:cx="50%" render:cy="50%" render:rx="50%" render:ry="50%"/>
+                </render:g>
+              </render:lineEnding>
+            </render:listOfLineEndings>
+            <render:listOfStyles>
+              <render:style render:id="g_st_comp_cytosol" render:roleList="compartment-cytosol" render:typeList="COMPARTMENTGLYPH" render:idList="g_c_1">
+                <render:g render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_cytosol">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="2%" render:ry="2%" render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_cytosol"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_comp_organelle" render:roleList="compartment-organelle" render:typeList="COMPARTMENTGLYPH" render:idList="g_c_2">
+                <render:g render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_organelle">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="2%" render:ry="2%" render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_organelle"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_sp_compound" render:roleList="compound" render:typeList="SPECIESGLYPH" render:idList="g_s_1 g_s_2 g_s_3 g_s_5 g_s_7 g_s_8">
+                <render:g render:stroke="g_col_c_line" render:stroke-width="1.4" render:fill="g_col_c_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="50%" render:ry="50%" render:stroke="g_col_c_line" render:stroke-width="1.4" render:fill="g_col_c_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_sp_protein" render:roleList="protein" render:typeList="SPECIESGLYPH" render:idList="g_s_4 g_s_6 g_s_9">
+                <render:g render:stroke="g_col_p_line" render:stroke-width="1.6" render:fill="g_col_p_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="6%" render:ry="6%" render:stroke="g_col_p_line" render:stroke-width="1.6" render:fill="g_col_p_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_rx_reaction" render:roleList="reaction" render:typeList="REACTIONGLYPH" render:idList="g_r_1 g_r_2">
+                <render:g render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="20%" render:ry="20%" render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_rx_transport" render:roleList="transport" render:typeList="REACTIONGLYPH" render:idList="g_r_3">
+                <render:g render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="20%" render:ry="20%" render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_ref_substrate" render:roleList="substrate" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_1 g_x_2 g_x_5 g_x_8">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.5"/>
+              </render:style>
+              <render:style render:id="g_st_ref_product" render:roleList="product" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_3 g_x_6 g_x_9">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.5" render:endHead="g_le_arrow"/>
+              </render:style>
+              <render:style render:id="g_st_ref_catalyst" render:roleList="catalyst" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_4 g_x_7 g_x_10">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.2" render:endHead="g_le_dot"/>
+              </render:style>
+              <render:style render:id="g_st_text" render:typeList="TEXTGLYPH">
+                <render:g render:stroke="g_col_ink" render:font-size="11" render:text-anchor="middle" render:vtext-anchor="middle"/>
+              </render:style>
+            </render:listOfStyles>
+          </render:renderInformation>
+        </render:listOfRenderInformation>
+      </layout:layout>
+    </layout:listOfLayouts>
+  </model>
+</sbml>

@@ -1,0 +1,1429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" xmlns:t2pw="urn:t2pw:clean-model:1" xmlns:layout="http://www.sbml.org/sbml/level3/version1/layout/version1" xmlns:render="http://www.sbml.org/sbml/level3/version1/render/version1" level="3" version="2" layout:required="false" render:required="false">
+  <model id="t2pw_model" metaid="m_model" name="Plant Unsaturated Fatty Acids: Biosynthesis and Regulation." substanceUnits="mole" timeUnits="second" volumeUnits="litre" areaUnits="u_metre2" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Exported from the T2PW clean model. Values the paper did not state are omitted or marked unstated, never filled with defaults.</p>
+        <p>No initial amount or concentration is given: the paper states none.</p>
+        <p>Units: substance and extent in mole, time in second, volume in litre, area in square metre are declared so the model is unit-consistent; no compartment size or amount is stated.</p>
+        <p>2 entities are listed under t2pw:unusedEntities in the model annotation, not declared as species: the paper names them but no reaction or transport uses them (or, if hasSpecies is true, not in the listed compartments).</p>
+        <p>Reaction direction: reversible="false" is the SBML-required placeholder unless t2pw:directionStated is true, or the payload gives an unquoted two-way direction the drawing shows (then reversible="true", directionStated=false and a reversibleNote says so).</p>
+        <p>Direction stated for 0 of 6 reactions and transports; stoichiometry stated for 0 of 14 participant references, taken from a database record for 0 more. Unstated stoichiometry is omitted (legal in SBML L3V2); unstated direction is written as the required placeholder reversible="false" and flagged t2pw:directionStated=false.</p>
+        <p>A coefficient or a molecule that a database record gave is labelled db with the record's accession (t2pw:stoichiometry, t2pw:dbAdded); the rest is the paper's or unstated.</p>
+        <p>Interactions are listed in the t2pw annotation of this model because SBML core has no interaction object; a signed link whose target catalyses a written reaction is also written as an inhibitor or stimulator modifier on each such reaction where the paper states that catalyst (never where it is only inferred, never on a transport).</p>
+        <p>No database attribution lines are recorded in the model.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#m_model">
+          <bqmodel:isDescribedBy>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/pubmed/32425958"/>
+              <rdf:li rdf:resource="https://identifiers.org/doi/10.3389/fpls.2020.00390"/>
+            </rdf:Bag>
+          </bqmodel:isDescribedBy>
+          <bqbiol:hasTaxon>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+            </rdf:Bag>
+          </bqbiol:hasTaxon>
+        </rdf:Description>
+      </rdf:RDF>
+      <t2pw:info>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="title">Plant Unsaturated Fatty Acids: Biosynthesis and Regulation.</t2pw:meta>
+        <t2pw:meta label="paper" source="run folder" key="pmid">32425958</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="doi">10.3389/fpls.2020.00390</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="authors">He M; Qin CX; Wang X; Ding NZ</t2pw:meta>
+        <t2pw:meta label="db" source="final_payload_pathway: NCBI" matchType="accession" retrieved="2026-12-14" key="year">2020</t2pw:meta>
+        <t2pw:meta label="paper" key="organism">Arabidopsis thaliana</t2pw:meta>
+        <t2pw:meta label="db" key="taxonId">3702</t2pw:meta>
+        <t2pw:meta label="default" key="tool">t2pw</t2pw:meta>
+        <t2pw:statedCounts reactions="6" directionStated="0" speciesReferences="14" stoichiometryStated="0" stoichiometryFromDatabase="0"/>
+        <t2pw:omissions count="24">
+          <t2pw:omission kind="protein" name="FAS" reason="not_referenced_by_any_surviving_process" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="SAD" reason="reaction_enzyme_protein_dropped_no_external_id" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="protein" name="SAD" reason="reaction_enzyme_protein_dropped_no_external_id" source="payload.quarantined_proteins"/>
+          <t2pw:omission kind="reaction_actor" name="SAD" reason="reaction_enzyme_must_be_protein_complex" source="payload.withheld_reaction_actors"/>
+          <t2pw:omission kind="reaction_actor" name="SAD" reason="reaction_enzyme_must_be_protein_complex" source="payload.withheld_reaction_actors"/>
+          <t2pw:omission kind="demoted" name="ATP" reason="currency_not_subject_of_the_requested_pathway" source="payload.entity_admission_report.demoted"/>
+          <t2pw:omission kind="entity" name="octadecanoic acid" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="18:1-CoA" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="NADPH" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="Magnesium" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="ACP" reason="unreferenced_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="entity" name="SAD" reason="degree_zero_after_quarantine" source="removed_entity_report.removed_entities"/>
+          <t2pw:omission kind="location" name="octadecanoic acid" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="18:1-CoA" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="NADPH" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="Magnesium" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="ACP" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="location" name="SAD" reason="location_entity_removed" source="removed_entity_report.removed_locations"/>
+          <t2pw:omission kind="biological_state" name="plastid stroma state" reason="state_unreferenced_after_quarantine" source="removed_entity_report.removed_biological_states"/>
+          <t2pw:omission kind="biological_state" name="AutoState_arabidopsis_thalianamitochondrial_membrane" reason="state_unreferenced_after_quarantine" source="removed_entity_report.removed_biological_states"/>
+          <t2pw:omission kind="protein" name="3-oxoacyl-[acyl-carrier-protein] synthase" reason="row is a complex that only wraps this protein (its one component); the rows are one entity and the first is kept" source="sbml_export"/>
+          <t2pw:omission kind="location" name="endoplasmic reticulum" reason="nothing is in this place (no step, transport or link uses it), so it is not a compartment" source="sbml_export"/>
+          <t2pw:omission kind="location" name="cytoplasm" reason="nothing is in this place (no step, transport or link uses it), so it is not a compartment" source="sbml_export"/>
+          <t2pw:omission kind="location" name="cell" reason="nothing is in this place (no step, transport or link uses it), so it is not a compartment" source="sbml_export"/>
+        </t2pw:omissions>
+        <t2pw:interactions count="0" note="SBML core has no interaction object; a signed link whose target catalyses a written reaction is also a modifier on each such reaction where the paper states that catalyst (modifierOn; notOn lists the reactions where the catalyst is only inferred), never on a transport; these are not reactions"/>
+        <t2pw:mentionedNotPlaced count="6" note="named by the paper, assigned to no step; not written as species">
+          <t2pw:mentioned name="FAS" kind="protein" reason="not_referenced_by_any_surviving_process" source="drop_process_orphan_proteins" evidenceNote="the paper text is not in the run folder"/>
+          <t2pw:mentioned name="octadecanoic acid" kind="compound" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+          <t2pw:mentioned name="18:1-CoA" kind="compound" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+          <t2pw:mentioned name="NADPH" kind="compound" role="cofactor" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+          <t2pw:mentioned name="Magnesium" kind="compound" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+          <t2pw:mentioned name="ACP" kind="compound" role="cofactor" reason="unreferenced_after_quarantine" source="pre_export_strict_quarantine" evidenceNote="the paper text is not in the run folder"/>
+        </t2pw:mentionedNotPlaced>
+        <t2pw:unusedEntities count="2" note="entities no reaction or transport uses as a species; not declared as SBML species">
+          <t2pw:entity name="FAB2" kind="protein" entityId="e_8" hasSpecies="false" unusedIn="location not stated">
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:is" db="uniprot" id="O22832"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.19.2"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+          </t2pw:entity>
+          <t2pw:entity name="KASI" kind="protein" entityId="e_9" hasSpecies="true" unusedIn="Chloroplast">
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P52410"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.3.1.41"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+          </t2pw:entity>
+        </t2pw:unusedEntities>
+      </t2pw:info>
+    </annotation>
+    <listOfUnitDefinitions>
+      <unitDefinition id="u_metre2" name="square metre">
+        <listOfUnits>
+          <unit kind="metre" exponent="2" scale="0" multiplier="1"/>
+        </listOfUnits>
+      </unitDefinition>
+    </listOfUnitDefinitions>
+    <listOfCompartments>
+      <compartment id="c_plastid" metaid="m_c_plastid" name="plastid" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: plastid.</p>
+            <p>Evidence: "in plastids, FAs are synthesized de novo"</p>
+            <p>Context stated for this location: Arabidopsis thaliana.</p>
+          </body>
+        </notes>
+      </compartment>
+      <compartment id="c_stroma" metaid="m_c_stroma" name="stroma" constant="true" sboTerm="SBO:0000290" spatialDimensions="3">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Location name as written in the paper: stroma.</p>
+            <p>Evidence: "localized in the stroma"</p>
+            <p>Context stated for this location: Arabidopsis thaliana.</p>
+          </body>
+        </notes>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species id="s_1_plastid" metaid="m_s_1_plastid" name="16:0-ACP" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: 16:0-ACP (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_1" kind="compound" label="paper"/>
+            <t2pw:noDatabaseId>no ChEBI id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_2_plastid" metaid="m_s_2_plastid" name="18:0-ACP" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: 18:0-ACP (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_2" kind="compound" label="paper"/>
+            <t2pw:noDatabaseId>no ChEBI id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_3_plastid" metaid="m_s_3_plastid" name="18:1-ACP" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: 18:1-ACP (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_3" kind="compound" label="paper"/>
+            <t2pw:noDatabaseId>no ChEBI id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_4_plastid" metaid="m_s_4_plastid" name="Acetyl-CoA" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: Acetyl-CoA (provenance of the name: paper).</p>
+            <p>Synonyms: Acetyl-CoA, Acetyl coenzyme A.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_4_plastid">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:15351"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00024"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0001206"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/444493"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/72-89-9"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:15351"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00024"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0001206"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="444493"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="72-89-9"/>
+            <t2pw:entity entityId="e_4" kind="compound" label="paper"/>
+            <t2pw:synonym>Acetyl-CoA</t2pw:synonym>
+            <t2pw:synonym>Acetyl coenzyme A</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_4_stroma" metaid="m_s_4_stroma" name="Acetyl-CoA" compartment="c_stroma" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: Acetyl-CoA (provenance of the name: paper).</p>
+            <p>Synonyms: Acetyl-CoA, Acetyl coenzyme A.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_4_stroma">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:15351"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00024"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0001206"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/444493"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/72-89-9"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:15351"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00024"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0001206"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="444493"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="72-89-9"/>
+            <t2pw:entity entityId="e_4" kind="compound" label="paper"/>
+            <t2pw:synonym>Acetyl-CoA</t2pw:synonym>
+            <t2pw:synonym>Acetyl coenzyme A</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_5_stroma" metaid="m_s_5_stroma" name="ATP" compartment="c_stroma" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: ATP (provenance of the name: paper).</p>
+            <p>Database name: Adenosine triphosphate.</p>
+            <p>Synonyms: ATP, Adenosine 5'-triphosphate.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_5_stroma">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:15422"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C00002"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb/HMDB0000538"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound/5957"/>
+                  <rdf:li rdf:resource="https://identifiers.org/cas/56-65-5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank/DB00171"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:15422"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C00002"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="hmdb" id="HMDB0000538"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="pubchem.compound" id="5957"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="cas" id="56-65-5"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="drugbank" id="DB00171"/>
+            <t2pw:entity entityId="e_5" kind="compound" label="paper"/>
+            <t2pw:databaseName>Adenosine triphosphate</t2pw:databaseName>
+            <t2pw:synonym>ATP</t2pw:synonym>
+            <t2pw:synonym>Adenosine 5'-triphosphate</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_6_plastid" metaid="m_s_6_plastid" name="malonyl-ACP" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: malonyl-ACP (provenance of the name: paper).</p>
+            <p>Synonyms: Malonyl-[acyl-carrier protein], Malonyl-[acp].</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_6_plastid">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:17330"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C01209"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:17330"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C01209"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" db="cas" id="C01209" valid="false" usage="not written as an identifier"/>
+            <t2pw:entity entityId="e_6" kind="compound" label="paper"/>
+            <t2pw:synonym>Malonyl-[acyl-carrier protein]</t2pw:synonym>
+            <t2pw:synonym>Malonyl-[acp]</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_6_stroma" metaid="m_s_6_stroma" name="malonyl-ACP" compartment="c_stroma" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000247">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>compound: malonyl-ACP (provenance of the name: paper).</p>
+            <p>Synonyms: Malonyl-[acyl-carrier protein], Malonyl-[acp].</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_6_stroma">
+              <bqbiol:isRelatedTo>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/chebi/CHEBI:17330"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound/C01209"/>
+                </rdf:Bag>
+              </bqbiol:isRelatedTo>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="chebi" id="CHEBI:17330"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" qualifier="bqbiol:isRelatedTo" db="kegg.compound" id="C01209"/>
+            <t2pw:id label="db" source="db" matchType="legacy_pathwhiz_id_unverified" db="cas" id="C01209" valid="false" usage="not written as an identifier"/>
+            <t2pw:entity entityId="e_6" kind="compound" label="paper"/>
+            <t2pw:synonym>Malonyl-[acyl-carrier protein]</t2pw:synonym>
+            <t2pw:synonym>Malonyl-[acp]</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_7_plastid" metaid="m_s_7_plastid" name="ACC" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: ACC (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_7" kind="protein" label="paper"/>
+            <t2pw:noDatabaseId>no UniProt id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_7_stroma" metaid="m_s_7_stroma" name="ACC" compartment="c_stroma" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: ACC (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_7" kind="protein" label="paper"/>
+            <t2pw:noDatabaseId>no UniProt id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_9_plastid" metaid="m_s_9_plastid" name="KASI" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: KASI (provenance of the name: paper).</p>
+            <p>Known place: Chloroplast (from database).</p>
+            <p>Gene name: KASI.</p>
+            <p>Synonyms: Beta-ketoacyl-ACP synthase I, KAS1, 3-oxoacyl-[acyl-carrier-protein] synthase I, chloroplastic.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_9_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/P52410"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code/2.3.1.41"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:hasTaxon>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+                </rdf:Bag>
+              </bqbiol:hasTaxon>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:is" db="uniprot" id="P52410"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.3.1.41"/>
+            <t2pw:id label="db" source="PathBankDB" matchType="pathbank_protein_id" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+            <t2pw:entity entityId="e_9" kind="protein" label="paper"/>
+            <t2pw:knownPlace>Chloroplast (from database)</t2pw:knownPlace>
+            <t2pw:geneName>KASI</t2pw:geneName>
+            <t2pw:synonym>Beta-ketoacyl-ACP synthase I</t2pw:synonym>
+            <t2pw:synonym>KAS1</t2pw:synonym>
+            <t2pw:synonym>3-oxoacyl-[acyl-carrier-protein] synthase I, chloroplastic</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_10_plastid" metaid="m_s_10_plastid" name="KASII" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: KASII (provenance of the name: paper).</p>
+            <p>Gene name: KAS2.</p>
+            <p>Synonyms: Beta-ketoacyl-acyl-carrier-protein synthase II, Protein FATTY ACID BIOSYNTHESIS 1, KAS2, FAB1, 3-oxoacyl-[acyl-carrier-protein] synthase II, chloroplastic.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_10_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/Q9C9P4"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code/2.3.1.41"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:hasTaxon>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+                </rdf:Bag>
+              </bqbiol:hasTaxon>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_alias_candidate" qualifier="bqbiol:is" db="uniprot" id="Q9C9P4"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_alias_candidate" qualifier="bqbiol:isVersionOf" db="ec-code" id="2.3.1.41"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_alias_candidate" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+            <t2pw:entity entityId="e_10" kind="protein" label="paper"/>
+            <t2pw:geneName>KAS2</t2pw:geneName>
+            <t2pw:synonym>Beta-ketoacyl-acyl-carrier-protein synthase II</t2pw:synonym>
+            <t2pw:synonym>Protein FATTY ACID BIOSYNTHESIS 1</t2pw:synonym>
+            <t2pw:synonym>KAS2</t2pw:synonym>
+            <t2pw:synonym>FAB1</t2pw:synonym>
+            <t2pw:synonym>3-oxoacyl-[acyl-carrier-protein] synthase II, chloroplastic</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_11_plastid" metaid="m_s_11_plastid" name="KASIII" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: KASIII (provenance of the name: paper).</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:entity entityId="e_11" kind="protein" label="paper"/>
+            <t2pw:noDatabaseId>no UniProt id in the data</t2pw:noDatabaseId>
+          </t2pw:info>
+        </annotation>
+      </species>
+      <species id="s_12_plastid" metaid="m_s_12_plastid" name="SSI2" compartment="c_plastid" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false" sboTerm="SBO:0000252">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>protein: SSI2 (provenance of the name: paper).</p>
+            <p>Gene name: FAB2.</p>
+            <p>Synonyms: Acyl-[acyl-carrier-protein] desaturase 7, Protein FATTY ACID BIOSYNTHESIS 2, Protein SUPPRESSOR OF SA INSENSITIVITY 2, FAB2, SSI2, Stearoyl-[acyl-carrier-protein] 9-desaturase 7, chloroplastic.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#m_s_12_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot/O22832"/>
+                </rdf:Bag>
+              </bqbiol:is>
+              <bqbiol:isVersionOf>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code/1.14.19.2"/>
+                </rdf:Bag>
+              </bqbiol:isVersionOf>
+              <bqbiol:hasTaxon>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/taxonomy/3702"/>
+                </rdf:Bag>
+              </bqbiol:hasTaxon>
+            </rdf:Description>
+          </rdf:RDF>
+          <t2pw:info>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:is" db="uniprot" id="O22832"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:isVersionOf" db="ec-code" id="1.14.19.2"/>
+            <t2pw:id label="db" source="UniProt" matchType="top_unique_candidate" qualifier="bqbiol:hasTaxon" db="taxonomy" id="3702"/>
+            <t2pw:entity entityId="e_12" kind="protein" label="paper"/>
+            <t2pw:geneName>FAB2</t2pw:geneName>
+            <t2pw:synonym>Acyl-[acyl-carrier-protein] desaturase 7</t2pw:synonym>
+            <t2pw:synonym>Protein FATTY ACID BIOSYNTHESIS 2</t2pw:synonym>
+            <t2pw:synonym>Protein SUPPRESSOR OF SA INSENSITIVITY 2</t2pw:synonym>
+            <t2pw:synonym>FAB2</t2pw:synonym>
+            <t2pw:synonym>SSI2</t2pw:synonym>
+            <t2pw:synonym>Stearoyl-[acyl-carrier-protein] 9-desaturase 7, chloroplastic</t2pw:synonym>
+          </t2pw:info>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction id="r_1" metaid="m_r_1" name="KASIII reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "KASIII for initial combination between acetyl-CoA and malonyl-ACP"</p>
+            <p>Location (from the paper's biological state plastid state): plastid.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:placeBasis basis="stated">biological state plastid state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_candidate_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>Rhea has no record with these molecules</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">1</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_4_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+          <speciesReference species="s_6_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_2_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_11_plastid" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="paper"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_2" metaid="m_r_2" name="SAD reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "18:1-ACP is rapidly created by stearoyl-ACP desaturase (SAD)"</p>
+            <p>Location (from the paper's biological state plastid state): plastid.</p>
+            <p>Evidence for SSI2: "SSI2/FAB2 is likely the predominant one engaged in the committed step of C18 unsaturation"</p>
+            <p>Evidence for SSI2: "SSI2/FAB2 is likely the predominant one engaged in the committed step of C18 unsaturation"</p>
+            <p>Evidence for SSI2: "SSI2/FAB2 is likely the predominant one engaged in the committed step of C18 unsaturation"</p>
+            <p>Evidence for SSI2: "SSI2/FAB2 is likely the predominant one engaged in the committed step of C18 unsaturation"</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="paper"/>
+            <t2pw:placeBasis basis="stated">biological state plastid state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '18:0-ACP' is not a participant of the record</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">4</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_2_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_3_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_12_plastid" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="inferred"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_3" metaid="m_r_3" name="ACC reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "ACC, which catalyzes the committed and rate-limiting step of de novo FA synthesis"</p>
+            <p>Location (from the paper's biological state plastid state): plastid.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="unknown"/>
+            <t2pw:placeBasis basis="stated">biological state plastid state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="direction_not_evidenced" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">0</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_4_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_6_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_7_plastid" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="inferred"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_4" metaid="m_r_4" name="ACC reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "ACC, which catalyzes the committed and rate-limiting step of de novo FA synthesis"</p>
+            <p>Location (from the paper's biological state stroma state): stroma.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="unknown"/>
+            <t2pw:placeBasis basis="stated">biological state stroma state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="direction_not_evidenced" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>nothing in the paper's evidence backs this step's substrates and products (evidence_names_no_participant): a Rhea record could only copy the extractor's direction</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">0</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_4_stroma" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+          <speciesReference species="s_5_stroma" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_6_stroma" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_7_stroma" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="inferred"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_5" metaid="m_r_5" name="KASI reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "KASI for sequential elongation till 16:0-ACP"</p>
+            <p>Location (from the paper's biological state plastid state): plastid.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="unknown"/>
+            <t2pw:placeBasis basis="stated">biological state plastid state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input 'malonyl-ACP' is not a participant of the record</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">2</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_6_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_1_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_9_plastid" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="inferred"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+      <reaction id="r_6" metaid="m_r_6" name="KASII reaction" reversible="false" sboTerm="SBO:0000176">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Evidence: "KASII (or FAB1) for additional extension to 18:0-ACP"</p>
+            <p>Location (from the paper's biological state plastid state): plastid.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:info>
+            <t2pw:directionStated>false</t2pw:directionStated>
+            <t2pw:spontaneous>unstated</t2pw:spontaneous>
+            <t2pw:provenance label="unknown"/>
+            <t2pw:placeBasis basis="stated">biological state plastid state</t2pw:placeBasis>
+            <t2pw:reversibleNote>reversible=false is the required SBML placeholder; the paper did not state a direction</t2pw:reversibleNote>
+            <t2pw:completion source="none" reason="no_fitting_record" note="no database record completes this step: it has the participants the paper states and no coefficient from a record">
+              <t2pw:detail>1 Rhea record(s) looked at; none fits the stated substrate, product and enzyme; e.g. main input '16:0-ACP' is not a participant of the record</t2pw:detail>
+            </t2pw:completion>
+            <t2pw:stepIndex label="inferred" source="payload.reaction_order">3</t2pw:stepIndex>
+          </t2pw:info>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="s_1_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="s_2_plastid" constant="true">
+            <annotation>
+              <t2pw:stoichiometry state="unstated" participantLabel="paper"/>
+            </annotation>
+          </speciesReference>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference species="s_10_plastid" sboTerm="SBO:0000013">
+            <annotation>
+              <t2pw:info>
+                <t2pw:provenance label="inferred"/>
+                <t2pw:role>catalyst</t2pw:role>
+              </t2pw:info>
+            </annotation>
+          </modifierSpeciesReference>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+    <layout:listOfLayouts xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+      <layout:layout layout:id="g_layout" layout:name="T2PW drawing (bands style)">
+        <layout:dimensions layout:width="1214.0" layout:height="579.0"/>
+        <layout:listOfCompartmentGlyphs>
+          <layout:compartmentGlyph layout:id="g_c_1" layout:compartment="c_plastid" render:objectRole="compartment-organelle">
+            <layout:boundingBox>
+              <layout:position layout:x="0.0" layout:y="20.0"/>
+              <layout:dimensions layout:width="1214.0" layout:height="260.0"/>
+            </layout:boundingBox>
+          </layout:compartmentGlyph>
+          <layout:compartmentGlyph layout:id="g_c_2" layout:compartment="c_stroma" render:objectRole="compartment-organelle">
+            <layout:boundingBox>
+              <layout:position layout:x="0.0" layout:y="280.0"/>
+              <layout:dimensions layout:width="1214.0" layout:height="173.0"/>
+            </layout:boundingBox>
+          </layout:compartmentGlyph>
+        </layout:listOfCompartmentGlyphs>
+        <layout:listOfSpeciesGlyphs>
+          <layout:speciesGlyph layout:id="g_s_1" layout:species="s_4_plastid" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="241.5" layout:y="111.0"/>
+              <layout:dimensions layout:width="86.9" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_2" layout:species="s_6_plastid" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="446.8" layout:y="111.0"/>
+              <layout:dimensions layout:width="96.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_3" layout:species="s_2_plastid" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="877.3" layout:y="111.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_4" layout:species="s_11_plastid" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="579.8" layout:y="51.0"/>
+              <layout:dimensions layout:width="50.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_5" layout:species="s_3_plastid" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="1077.3" layout:y="111.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_6" layout:species="s_12_plastid" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="994.1" layout:y="51.0"/>
+              <layout:dimensions layout:width="41.8" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_7" layout:species="s_7_plastid" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="364.3" layout:y="51.0"/>
+              <layout:dimensions layout:width="41.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_8" layout:species="s_4_stroma" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="241.5" layout:y="371.0"/>
+              <layout:dimensions layout:width="86.9" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_9" layout:species="s_5_stroma" render:objectRole="compound-side">
+            <layout:boundingBox>
+              <layout:position layout:x="369.2" layout:y="404.0"/>
+              <layout:dimensions layout:width="31.6" layout:height="22.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_10" layout:species="s_6_stroma" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="446.8" layout:y="371.0"/>
+              <layout:dimensions layout:width="96.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_11" layout:species="s_7_stroma" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="364.3" layout:y="311.0"/>
+              <layout:dimensions layout:width="41.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_12" layout:species="s_1_plastid" render:objectRole="compound">
+            <layout:boundingBox>
+              <layout:position layout:x="667.3" layout:y="161.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_13" layout:species="s_9_plastid" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="583.1" layout:y="221.0"/>
+              <layout:dimensions layout:width="43.7" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+          <layout:speciesGlyph layout:id="g_s_14" layout:species="s_10_plastid" render:objectRole="protein">
+            <layout:boundingBox>
+              <layout:position layout:x="781.4" layout:y="111.0"/>
+              <layout:dimensions layout:width="47.1" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:speciesGlyph>
+        </layout:listOfSpeciesGlyphs>
+        <layout:listOfReactionGlyphs>
+          <layout:reactionGlyph layout:id="g_r_1" layout:reaction="r_1" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="590.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_1" layout:speciesGlyph="g_s_1" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="285.0" layout:y="140.0"/>
+                      <layout:end layout:x="285.0" layout:y="147.5"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="285.0" layout:y="147.5"/>
+                      <layout:end layout:x="292.5" layout:y="155.0"/>
+                      <layout:basePoint1 layout:x="285.0" layout:y="152.5"/>
+                      <layout:basePoint2 layout:x="287.5" layout:y="155.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="292.5" layout:y="155.0"/>
+                      <layout:end layout:x="596.0" layout:y="155.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="596.0" layout:y="155.0"/>
+                      <layout:end layout:x="605.0" layout:y="146.0"/>
+                      <layout:basePoint1 layout:x="602.0" layout:y="155.0"/>
+                      <layout:basePoint2 layout:x="605.0" layout:y="152.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="605.0" layout:y="146.0"/>
+                      <layout:end layout:x="605.0" layout:y="136.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_2" layout:speciesGlyph="g_s_2" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="544.2" layout:y="125.0"/>
+                      <layout:end layout:x="589.0" layout:y="125.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_3" layout:speciesGlyph="g_s_3" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="621.0" layout:y="125.0"/>
+                      <layout:end layout:x="756.0" layout:y="125.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="756.0" layout:y="125.0"/>
+                      <layout:end layout:x="765.0" layout:y="116.0"/>
+                      <layout:basePoint1 layout:x="762.0" layout:y="125.0"/>
+                      <layout:basePoint2 layout:x="765.0" layout:y="122.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="765.0" layout:y="116.0"/>
+                      <layout:end layout:x="765.0" layout:y="104.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="765.0" layout:y="104.0"/>
+                      <layout:end layout:x="774.0" layout:y="95.0"/>
+                      <layout:basePoint1 layout:x="765.0" layout:y="98.0"/>
+                      <layout:basePoint2 layout:x="768.0" layout:y="95.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="774.0" layout:y="95.0"/>
+                      <layout:end layout:x="898.5" layout:y="95.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="898.5" layout:y="95.0"/>
+                      <layout:end layout:x="905.0" layout:y="101.5"/>
+                      <layout:basePoint1 layout:x="902.8" layout:y="95.0"/>
+                      <layout:basePoint2 layout:x="905.0" layout:y="97.2"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="905.0" layout:y="101.5"/>
+                      <layout:end layout:x="905.0" layout:y="108.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_4" layout:speciesGlyph="g_s_4" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="605.0" layout:y="80.0"/>
+                      <layout:end layout:x="605.0" layout:y="114.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_2" layout:reaction="r_2" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="1000.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_5" layout:speciesGlyph="g_s_3" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="953.7" layout:y="125.0"/>
+                      <layout:end layout:x="999.0" layout:y="125.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_6" layout:speciesGlyph="g_s_5" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="1031.0" layout:y="125.0"/>
+                      <layout:end layout:x="1074.3" layout:y="125.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_7" layout:speciesGlyph="g_s_6" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="1015.0" layout:y="80.0"/>
+                      <layout:end layout:x="1015.0" layout:y="114.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_3" layout:reaction="r_3" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="370.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_8" layout:speciesGlyph="g_s_1" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="329.5" layout:y="125.0"/>
+                      <layout:end layout:x="369.0" layout:y="125.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_9" layout:speciesGlyph="g_s_2" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="401.0" layout:y="125.0"/>
+                      <layout:end layout:x="443.8" layout:y="125.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_10" layout:speciesGlyph="g_s_7" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="385.0" layout:y="80.0"/>
+                      <layout:end layout:x="385.0" layout:y="114.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_4" layout:reaction="r_4" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="370.0" layout:y="375.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_11" layout:speciesGlyph="g_s_8" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="329.5" layout:y="385.0"/>
+                      <layout:end layout:x="369.0" layout:y="385.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_12" layout:speciesGlyph="g_s_9" layout:role="sidesubstrate" render:objectRole="sidesubstrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="385.0" layout:y="403.0"/>
+                      <layout:end layout:x="385.0" layout:y="395.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_13" layout:speciesGlyph="g_s_10" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="401.0" layout:y="385.0"/>
+                      <layout:end layout:x="443.8" layout:y="385.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_14" layout:speciesGlyph="g_s_11" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="385.0" layout:y="340.0"/>
+                      <layout:end layout:x="385.0" layout:y="374.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_5" layout:reaction="r_5" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="590.0" layout:y="165.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_15" layout:speciesGlyph="g_s_2" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="495.0" layout:y="140.0"/>
+                      <layout:end layout:x="495.0" layout:y="166.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="495.0" layout:y="166.0"/>
+                      <layout:end layout:x="504.0" layout:y="175.0"/>
+                      <layout:basePoint1 layout:x="495.0" layout:y="172.0"/>
+                      <layout:basePoint2 layout:x="498.0" layout:y="175.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="504.0" layout:y="175.0"/>
+                      <layout:end layout:x="589.0" layout:y="175.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_16" layout:speciesGlyph="g_s_12" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="621.0" layout:y="175.0"/>
+                      <layout:end layout:x="664.3" layout:y="175.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_17" layout:speciesGlyph="g_s_13" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="605.0" layout:y="220.0"/>
+                      <layout:end layout:x="605.0" layout:y="186.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+          <layout:reactionGlyph layout:id="g_r_6" layout:reaction="r_6" render:objectRole="reaction">
+            <layout:boundingBox>
+              <layout:position layout:x="790.0" layout:y="165.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+            <layout:listOfSpeciesReferenceGlyphs>
+              <layout:speciesReferenceGlyph layout:id="g_x_18" layout:speciesGlyph="g_s_12" layout:role="substrate" render:objectRole="substrate">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="743.7" layout:y="175.0"/>
+                      <layout:end layout:x="789.0" layout:y="175.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_19" layout:speciesGlyph="g_s_3" layout:role="product" render:objectRole="product">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="821.0" layout:y="175.0"/>
+                      <layout:end layout:x="896.0" layout:y="175.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="CubicBezier">
+                      <layout:start layout:x="896.0" layout:y="175.0"/>
+                      <layout:end layout:x="905.0" layout:y="166.0"/>
+                      <layout:basePoint1 layout:x="902.0" layout:y="175.0"/>
+                      <layout:basePoint2 layout:x="905.0" layout:y="172.0"/>
+                    </layout:curveSegment>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="905.0" layout:y="166.0"/>
+                      <layout:end layout:x="905.0" layout:y="142.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+              <layout:speciesReferenceGlyph layout:id="g_x_20" layout:speciesGlyph="g_s_14" layout:role="modifier" render:objectRole="catalyst">
+                <layout:curve>
+                  <layout:listOfCurveSegments>
+                    <layout:curveSegment xsi:type="LineSegment">
+                      <layout:start layout:x="805.0" layout:y="140.0"/>
+                      <layout:end layout:x="805.0" layout:y="164.0"/>
+                    </layout:curveSegment>
+                  </layout:listOfCurveSegments>
+                </layout:curve>
+              </layout:speciesReferenceGlyph>
+            </layout:listOfSpeciesReferenceGlyphs>
+          </layout:reactionGlyph>
+        </layout:listOfReactionGlyphs>
+        <layout:listOfTextGlyphs>
+          <layout:textGlyph layout:id="g_t_1" layout:graphicalObject="g_c_1" layout:text="plastid" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="8.0" layout:y="24.0"/>
+              <layout:dimensions layout:width="240.0" layout:height="18.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_2" layout:graphicalObject="g_c_2" layout:text="stroma" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="8.0" layout:y="284.0"/>
+              <layout:dimensions layout:width="240.0" layout:height="18.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_3" layout:graphicalObject="g_s_1" layout:text="Acetyl-CoA" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="241.5" layout:y="111.0"/>
+              <layout:dimensions layout:width="86.9" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_4" layout:graphicalObject="g_s_2" layout:text="malonyl-ACP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="446.8" layout:y="111.0"/>
+              <layout:dimensions layout:width="96.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_5" layout:graphicalObject="g_s_3" layout:text="18:0-ACP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="877.3" layout:y="111.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_6" layout:graphicalObject="g_s_4" layout:text="KASIII" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="579.8" layout:y="51.0"/>
+              <layout:dimensions layout:width="50.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_7" layout:graphicalObject="g_s_5" layout:text="18:1-ACP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="1077.3" layout:y="111.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_8" layout:graphicalObject="g_s_6" layout:text="SSI2" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="994.1" layout:y="51.0"/>
+              <layout:dimensions layout:width="41.8" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_9" layout:graphicalObject="g_s_7" layout:text="ACC" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="364.3" layout:y="51.0"/>
+              <layout:dimensions layout:width="41.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_10" layout:graphicalObject="g_s_8" layout:text="Acetyl-CoA" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="241.5" layout:y="371.0"/>
+              <layout:dimensions layout:width="86.9" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_11" layout:graphicalObject="g_s_9" layout:text="ATP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="369.2" layout:y="404.0"/>
+              <layout:dimensions layout:width="31.6" layout:height="22.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_12" layout:graphicalObject="g_s_10" layout:text="malonyl-ACP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="446.8" layout:y="371.0"/>
+              <layout:dimensions layout:width="96.5" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_13" layout:graphicalObject="g_s_11" layout:text="ACC" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="364.3" layout:y="311.0"/>
+              <layout:dimensions layout:width="41.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_14" layout:graphicalObject="g_s_12" layout:text="16:0-ACP" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="667.3" layout:y="161.0"/>
+              <layout:dimensions layout:width="75.4" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_15" layout:graphicalObject="g_s_13" layout:text="KASI" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="583.1" layout:y="221.0"/>
+              <layout:dimensions layout:width="43.7" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_16" layout:graphicalObject="g_s_14" layout:text="KASII" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="781.4" layout:y="111.0"/>
+              <layout:dimensions layout:width="47.1" layout:height="28.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_17" layout:graphicalObject="g_r_1" layout:text="R1" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="590.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_18" layout:graphicalObject="g_r_2" layout:text="R2" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="1000.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_19" layout:graphicalObject="g_r_3" layout:text="R3" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="370.0" layout:y="115.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_20" layout:graphicalObject="g_r_4" layout:text="R4" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="370.0" layout:y="375.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_21" layout:graphicalObject="g_r_5" layout:text="R5" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="590.0" layout:y="165.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+          <layout:textGlyph layout:id="g_t_22" layout:graphicalObject="g_r_6" layout:text="R6" render:objectRole="label">
+            <layout:boundingBox>
+              <layout:position layout:x="790.0" layout:y="165.0"/>
+              <layout:dimensions layout:width="30.0" layout:height="20.0"/>
+            </layout:boundingBox>
+          </layout:textGlyph>
+        </layout:listOfTextGlyphs>
+        <render:listOfRenderInformation>
+          <render:renderInformation render:id="g_render" render:name="T2PW drawing palette" render:programName="T2PW" render:backgroundColor="g_col_canvas">
+            <render:listOfColorDefinitions>
+              <render:colorDefinition render:id="g_col_sepline" render:value="#C9D0D9"/>
+              <render:colorDefinition render:id="g_col_r_extra" render:value="#E5EFF8"/>
+              <render:colorDefinition render:id="g_col_r_membrane" render:value="#F1E6D2"/>
+              <render:colorDefinition render:id="g_col_r_cytosol" render:value="#EBF4EA"/>
+              <render:colorDefinition render:id="g_col_r_organelle" render:value="#EFE9F5"/>
+              <render:colorDefinition render:id="g_col_r_auto" render:value="#ECEDEF"/>
+              <render:colorDefinition render:id="g_col_r_cell" render:value="#EEF3E8"/>
+              <render:colorDefinition render:id="g_col_r_periplasm" render:value="#E9F0F4"/>
+              <render:colorDefinition render:id="g_col_r_iface" render:value="#F7F2E8"/>
+              <render:colorDefinition render:id="g_col_cellline" render:value="#6A7F57"/>
+              <render:colorDefinition render:id="g_col_c_line" render:value="#9A6A12"/>
+              <render:colorDefinition render:id="g_col_c_fill" render:value="#FCE9C4"/>
+              <render:colorDefinition render:id="g_col_node_bg" render:value="#FFFFFF"/>
+              <render:colorDefinition render:id="g_col_p_line" render:value="#2F5F96"/>
+              <render:colorDefinition render:id="g_col_p_fill" render:value="#D7E6F6"/>
+              <render:colorDefinition render:id="g_col_x_line" render:value="#25765D"/>
+              <render:colorDefinition render:id="g_col_x_fill" render:value="#D3EEE3"/>
+              <render:colorDefinition render:id="g_col_n_line" render:value="#6D4F9C"/>
+              <render:colorDefinition render:id="g_col_n_fill" render:value="#E7DDF3"/>
+              <render:colorDefinition render:id="g_col_jn_line" render:value="#35424F"/>
+              <render:colorDefinition render:id="g_col_jn_fill" render:value="#FFFFFF"/>
+              <render:colorDefinition render:id="g_col_edge" render:value="#35424F"/>
+              <render:colorDefinition render:id="g_col_ink" render:value="#1B2631"/>
+              <render:colorDefinition render:id="g_col_canvas" render:value="#FBFCFD"/>
+            </render:listOfColorDefinitions>
+            <render:listOfLineEndings>
+              <render:lineEnding render:id="g_le_arrow" render:enableRotationalMapping="true">
+                <layout:boundingBox>
+                  <layout:position layout:x="-8.0" layout:y="-4.0"/>
+                  <layout:dimensions layout:width="8.0" layout:height="8.0"/>
+                </layout:boundingBox>
+                <render:g render:stroke="g_col_edge" render:fill="g_col_edge">
+                  <render:polygon>
+                    <render:listOfElements>
+                      <render:element xsi:type="RenderPoint" render:x="0" render:y="0"/>
+                      <render:element xsi:type="RenderPoint" render:x="8" render:y="4"/>
+                      <render:element xsi:type="RenderPoint" render:x="0" render:y="8"/>
+                    </render:listOfElements>
+                  </render:polygon>
+                </render:g>
+              </render:lineEnding>
+              <render:lineEnding render:id="g_le_dot" render:enableRotationalMapping="true">
+                <layout:boundingBox>
+                  <layout:position layout:x="-4.0" layout:y="-4.0"/>
+                  <layout:dimensions layout:width="8.0" layout:height="8.0"/>
+                </layout:boundingBox>
+                <render:g render:stroke="g_col_edge" render:fill="g_col_edge">
+                  <render:ellipse render:cx="50%" render:cy="50%" render:rx="50%" render:ry="50%"/>
+                </render:g>
+              </render:lineEnding>
+            </render:listOfLineEndings>
+            <render:listOfStyles>
+              <render:style render:id="g_st_comp_organelle" render:roleList="compartment-organelle" render:typeList="COMPARTMENTGLYPH" render:idList="g_c_1 g_c_2">
+                <render:g render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_organelle">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="2%" render:ry="2%" render:stroke="g_col_sepline" render:stroke-width="1" render:fill="g_col_r_organelle"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_sp_compound" render:roleList="compound" render:typeList="SPECIESGLYPH" render:idList="g_s_1 g_s_2 g_s_3 g_s_5 g_s_8 g_s_10 g_s_12">
+                <render:g render:stroke="g_col_c_line" render:stroke-width="1.4" render:fill="g_col_c_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="50%" render:ry="50%" render:stroke="g_col_c_line" render:stroke-width="1.4" render:fill="g_col_c_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_sp_compound_side" render:roleList="compound-side" render:typeList="SPECIESGLYPH" render:idList="g_s_9">
+                <render:g render:stroke="g_col_c_line" render:stroke-width="1.6" render:fill="g_col_node_bg">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="50%" render:ry="50%" render:stroke="g_col_c_line" render:stroke-width="1.6" render:fill="g_col_node_bg"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_sp_protein" render:roleList="protein" render:typeList="SPECIESGLYPH" render:idList="g_s_4 g_s_6 g_s_7 g_s_11 g_s_13 g_s_14">
+                <render:g render:stroke="g_col_p_line" render:stroke-width="1.6" render:fill="g_col_p_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="6%" render:ry="6%" render:stroke="g_col_p_line" render:stroke-width="1.6" render:fill="g_col_p_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_rx_reaction" render:roleList="reaction" render:typeList="REACTIONGLYPH" render:idList="g_r_1 g_r_2 g_r_3 g_r_4 g_r_5 g_r_6">
+                <render:g render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill">
+                  <render:rectangle render:x="0%" render:y="0%" render:width="100%" render:height="100%" render:rx="20%" render:ry="20%" render:stroke="g_col_jn_line" render:stroke-width="1.5" render:fill="g_col_jn_fill"/>
+                </render:g>
+              </render:style>
+              <render:style render:id="g_st_ref_substrate" render:roleList="substrate" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_1 g_x_2 g_x_5 g_x_8 g_x_11 g_x_15 g_x_18">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.5"/>
+              </render:style>
+              <render:style render:id="g_st_ref_sidesubstrate" render:roleList="sidesubstrate" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_12">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.5"/>
+              </render:style>
+              <render:style render:id="g_st_ref_product" render:roleList="product" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_3 g_x_6 g_x_9 g_x_13 g_x_16 g_x_19">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.5" render:endHead="g_le_arrow"/>
+              </render:style>
+              <render:style render:id="g_st_ref_catalyst" render:roleList="catalyst" render:typeList="SPECIESREFERENCEGLYPH" render:idList="g_x_4 g_x_7 g_x_10 g_x_14 g_x_17 g_x_20">
+                <render:g render:stroke="g_col_edge" render:stroke-width="1.2" render:endHead="g_le_dot"/>
+              </render:style>
+              <render:style render:id="g_st_text" render:typeList="TEXTGLYPH">
+                <render:g render:stroke="g_col_ink" render:font-size="11" render:text-anchor="middle" render:vtext-anchor="middle"/>
+              </render:style>
+            </render:listOfStyles>
+          </render:renderInformation>
+        </render:listOfRenderInformation>
+      </layout:layout>
+    </layout:listOfLayouts>
+  </model>
+</sbml>
