@@ -71,15 +71,18 @@ def _notes(sbase, lines: list[str]) -> None:
         sbase.setNotes(f'<body xmlns="http://www.w3.org/1999/xhtml">{body}</body>')
 
 
-def _check_ann(libsbml, sbase, checks) -> None:
+def _check_ann(libsbml, sbase, checks, scope: str = "core") -> None:
+    """Flagged checks as <t2pw:checks>; a neighbour step also carries scope="neighbour" on that one element (SBML
+    allows one top-level annotation element per namespace)."""
     flagged = [c for c in checks if c.verdict == "flag"]
-    if not flagged:
+    if not flagged and scope != "neighbour":
         return
     inner = "".join(f'<t2pw:check name="{html.escape(c.name)}" verdict="flag" source="{html.escape(c.source)}">'
                     f"{html.escape(c.detail)}</t2pw:check>" for c in flagged)
+    attr = ' scope="neighbour"' if scope == "neighbour" else ""
     if not sbase.isSetMetaId():
         sbase.setMetaId("meta_" + sbase.getId())
-    sbase.appendAnnotation(f'<annotation><t2pw:checks xmlns:t2pw="{NS}">{inner}</t2pw:checks></annotation>')
+    sbase.appendAnnotation(f'<annotation><t2pw:checks xmlns:t2pw="{NS}"{attr}>{inner}</t2pw:checks></annotation>')
 
 
 def write_sbml(pw: Pathway, path: Path) -> list[str]:
@@ -196,10 +199,12 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             [f"https://identifiers.org/ec-code:{e}" for e in r.ec]
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
+        if r.scope == "neighbour":
+            lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if any(p.coef is None for p in r.inputs + r.outputs):
             lines.append("Stoichiometry 1 is written where the paper and Rhea gave none.")
         _notes(re_, lines)
-        _check_ann(libsbml, re_, checks_by.get(r.id, []))
+        _check_ann(libsbml, re_, checks_by.get(r.id, []), r.scope)
 
     for t in tx:
         re_ = model.createReaction()
@@ -220,7 +225,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             m = re_.createModifier()
             m.setSpecies(sp(x, t.from_place))
             m.setSBOTerm(sbo.MODIFIER)
-        _check_ann(libsbml, re_, checks_by.get(t.id, []))
+        if t.scope == "neighbour":
+            _notes(re_, ["Neighbour step: stated in the paper, but part of another pathway the paper also describes."])
+        _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 
     problems = []
     doc.setConsistencyChecks(libsbml.LIBSBML_CAT_UNITS_CONSISTENCY, False)

@@ -61,7 +61,8 @@ def transport_size(ctx: Ctx) -> None:
         made = []
         for chunk in chunks[1:]:
             nt = Transport(id=pw.next_id("t"), cargo=chunk, from_place=t.from_place, to_place=t.to_place,
-                           transporters=list(t.transporters), status=t.status, evidence=copy.deepcopy(t.evidence))
+                           transporters=list(t.transporters), status=t.status, evidence=copy.deepcopy(t.evidence),
+                           scope=t.scope)
             pw.transports.append(nt)
             made.append(nt.id)
         ctx.record(t.id, "split", "cargo", before, [chunks[0]] + chunks[1:],

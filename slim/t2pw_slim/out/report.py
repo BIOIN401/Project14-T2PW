@@ -67,6 +67,7 @@ def summary(pw: Optional[Pathway], status: str, stage: str, message: str, timing
             "reactions": len([r for r in pw.reactions if r.status != "possible"]),
             "transports": len([t for t in pw.transports if t.status != "possible"]),
             "possible_steps": len([s for s in pw.reactions + pw.transports if s.status == "possible"]),
+            "neighbour_steps": len([s for s in pw.reactions + pw.transports if s.scope == "neighbour"]),
             "regulations": len(pw.regulations), "notes": len(pw.notes),
             "compounds_with_chebi": len([c for c in pw.compounds if c.chebi]),
             "proteins_with_uniprot": len([p for p in pw.proteins if p.uniprot]),

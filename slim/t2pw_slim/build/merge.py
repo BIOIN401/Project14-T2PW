@@ -130,7 +130,8 @@ class Merger:
         if st.kind == "transport":
             cargo = [self.compound(n, ev).id for n in st.cargo]
             t = Transport(id=self.pw.next_id("t"), cargo=_uniq(cargo), from_place=self.place(st.from_place, ev),
-                          to_place=self.place(st.to_place, ev), transporters=_uniq(enz), status=status, evidence=[ev])
+                          to_place=self.place(st.to_place, ev), transporters=_uniq(enz), status=status, evidence=[ev],
+                          scope=st.scope)
             dup = self._same_transport(t)
             if dup is None:
                 self.pw.transports.append(t)
@@ -139,11 +140,14 @@ class Merger:
                 _add_ev(dup.evidence, ev)
                 if status == "stated":
                     dup.status = "stated"
+                if st.scope == "core":
+                    dup.scope = "core"  # one copy read as part of the pathway is enough
             return
         ins = self._parts(st.inputs, ev)
         outs = self._parts(st.outputs, ev)
         r = Reaction(id=self.pw.next_id("r"), inputs=ins, outputs=outs, enzymes=_uniq(enz),
-                     place=self.place(st.place, ev), reversible=st.reversible, status=status, evidence=[ev])
+                     place=self.place(st.place, ev), reversible=st.reversible, status=status, evidence=[ev],
+                     scope=st.scope)
         for e in st.enzymes:
             if e.ec and e.ec not in r.ec and re.fullmatch(r"\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", e.ec.strip()):
                 r.ec.append(e.ec.strip())
@@ -164,6 +168,8 @@ class Merger:
             dup.reversible = r.reversible
         if status == "stated":
             dup.status = "stated"
+        if st.scope == "core":
+            dup.scope = "core"
         _add_ev(dup.evidence, ev)
 
     def _parts(self, parts, ev: Evidence) -> list[Participant]:

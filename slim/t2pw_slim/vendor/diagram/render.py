@@ -178,6 +178,7 @@ class Edge:
         self.a, self.b, self.kind, self.tip, self.badge, self.withheld, self.rev = a, b, kind, tip, badge, withheld, rev
         self.pts = None
         self.poss = False    # the paper calls this step possible / unclear: drawn dashed
+        self.nb = False      # slim: a neighbour step (another pathway the paper describes): drawn paler
         self.nofwd = False   # OQ-60: a step that runs backward has its arrowhead at the substrate end only
         self.coef = self.coef_src = self.added = None  # OQ-60: coefficient (and who gave it) and database-added info of this participant
         self.cpill = None    # OQ-60: (text, css class) of a small pill drawn on the line: a coefficient, or "or" between alternative enzymes
@@ -1207,6 +1208,18 @@ def layout(m, style, tiers=1, order="flow"):
                 ce = Edge(pn, n, "cat")
                 ce.prov = pn.prov
                 m.edges.append(ce)
+    # slim: a neighbour step (another pathway the paper describes) is drawn faded: its junction when every copy is a
+    # neighbour, every line on that junction, and every node whose lines all belong to neighbour steps
+    for n in m.nodes.values():
+        n.nb = n.kind == "junction" and bool(getattr(n, "merged", None)) and all(x.get("neighbour") for x in n.merged)
+    lines = defaultdict(list)
+    for e in m.edges:
+        e.nb = any(getattr(x, "nb", False) for x in (e.a, e.b) if x.kind == "junction")
+        lines[id(e.a)].append(e.nb)
+        lines[id(e.b)].append(e.nb)
+    for n in m.nodes.values():
+        if n.kind != "junction" and lines.get(id(n)) and all(lines[id(n)]):
+            n.nb = True
     assign_layers(m, style)
     # transporter pills share the layer of their junction
     for n in m.nodes.values():
@@ -3186,7 +3199,7 @@ def draw_view(m, lay, vcls):
     for e in m.edges:
         if not e.pts or len(e.pts) < 2:
             continue
-        cls = (f"e {e.kind}" + (" wh" if e.withheld else "") + (" pair" if getattr(e, "pairleg", False) else "")
+        cls = (f"e {e.kind}" + (" wh" if e.withheld else "") + (" nb" if getattr(e, "nb", False) else "") + (" pair" if getattr(e, "pairleg", False) else "")
                + (" dbadd" if e.dbadd else "") + (f" prov-{e.prov}" if e.prov else "") + (" alt" if getattr(e, "altg", False) else ""))
         mk = ""
         if e.kind == "prod" and e.nofwd:
@@ -3245,7 +3258,7 @@ def draw_view(m, lay, vcls):
     place_captions(nodes, m.edges, W)
     out.append('<g class="nodes">')
     for n in nodes:
-        out.append(node_svg(n, style, m))
+        out.append(f'<g class="nbwrap">{node_svg(n, style, m)}</g>' if getattr(n, "nb", False) else node_svg(n, style, m))
     out.append("</g>")
     out.append(legend_svg(m, lay))
     out.append("</g>")
@@ -3636,6 +3649,7 @@ def _sym(kind, x, y):
     cls, mk, extra = {
         "flow": ("e prod", "arr", ""), "cat": ("e cat", "cat", ""), "act": ("e act", "act", ""), "inh": ("e inh", "inh", ""),
         "poss": ("e prod", "arr", ' stroke-dasharray="6 4"'), "assoc": ("e assoc", "dot", ""), "dir": ("e assoc dir", "arrd", ""), "wh": ("e assoc wh", "", ""),
+        "nb": ("e prod nb", "arr", ""),
     }[kind]
     mm = f' marker-end="url(#{mk})"' + (' marker-start="url(#dot)"' if mk == "dot" else "") if mk else ""
     return f'<path class="{cls}" d="M{x},{y} h{SYM_W - 4}"{mm}{extra}/>'
@@ -3706,6 +3720,8 @@ def legend_plan(m, lay):
         items.append(("poss", "possible step: the paper calls it unclear or proposed"))
     if any(e.withheld for e in m.edges):
         items.append(("wh", "paler = in the text, withheld from the export"))
+    if any(getattr(e, "nb", False) for e in m.edges):
+        items.append(("nb", "faded = neighbour step: stated, but part of another pathway"))
     if any(getattr(n, "merge_note", "") for n in m.nodes.values()):
         items.append(("merged", "×N in data = N identical steps drawn once"))
     if any(n.note for n in m.nodes.values() if n.kind == "junction") or any(e.badge for e in m.edges if not getattr(e, "onstep", False)):

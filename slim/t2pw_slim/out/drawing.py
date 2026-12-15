@@ -91,6 +91,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                "spontaneous": False}
         if r.status == "possible":
             rec["possible"] = True
+        if r.scope == "neighbour":
+            rec["neighbour"] = True
         if r.rhea:
             rec["completion"] = {"source": "rhea", "rhea_id": r.rhea, "ec": ", ".join(r.ec) or None}
         elif filled:
@@ -123,6 +125,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                                            right_place_basis="stated" if t.to_place else "not_stated")
                                       for c in t.cargo],
                "transporters": [dict(ref(x), biological_state_key=a, place_basis="stated") for x in t.transporters]}
+        if t.scope == "neighbour":
+            rec["neighbour"] = True
         if t.status == "possible":
             rec["provenance"] = "possible"
             rec["basis"] = "possible: the paper does not state this transport plainly"

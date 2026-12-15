@@ -128,6 +128,7 @@ class Reaction:
     rhea: Optional[str] = None
     ec: list[str] = field(default_factory=list)
     evidence: list[Evidence] = field(default_factory=list)
+    scope: str = "core"  # "neighbour": stated, but part of another pathway the paper also describes
 
 
 @dataclass
@@ -139,6 +140,7 @@ class Transport:
     transporters: list[str] = field(default_factory=list)
     status: StepStatus = "stated"
     evidence: list[Evidence] = field(default_factory=list)
+    scope: str = "core"
 
 
 @dataclass

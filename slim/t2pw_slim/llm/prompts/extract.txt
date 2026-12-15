@@ -1,4 +1,4 @@
-# prompt version: extract-1
+# prompt version: extract-2
 You read part of a scientific paper about the {pathway} pathway in {organism}.
 Your job is to list every biochemical step the text states.
 
@@ -14,7 +14,11 @@ Your job is to list every biochemical step the text states.
    unclear, hypothesized or not yet shown. Otherwise "stated".
 6. Give "coef" only when the paper states a number for that participant. Otherwise null.
    Do not add water, protons, ATP or other side molecules unless the text names them.
-7. Output one JSON object and nothing else. No markdown, no code fences, no comments.
+7. Set "scope" to "core" when the step is part of the {pathway} pathway as named, including its own
+   branches. Set it to "neighbour" when the step belongs to a different pathway the text also describes,
+   for example one that feeds it, competes with it, or is named only as background. List neighbour steps
+   in full, exactly like core steps; the label is the only difference. When unsure, use "core".
+8. Output one JSON object and nothing else. No markdown, no code fences, no comments.
 
 Only list what the text states. Do not add steps from your own knowledge. If the text states no
 steps, return {"steps": [], "regulations": [], "synonyms": [], "organism_in_text": null}.
@@ -32,6 +36,7 @@ The JSON object has exactly these keys:
       "from_place": null, "to_place": null, "cargo": [],
       "reversible": null,
       "certainty": "stated",
+      "scope": "core",
       "quote": "Shikimate kinase (SK) phosphorylates shikimate to shikimate 3-phosphate"
     }
   ],

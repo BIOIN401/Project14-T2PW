@@ -75,6 +75,7 @@ class Step:
     certainty: str
     quote: str
     paper: str = ""   # set by extract.py
+    scope: str = "core"  # "core" or "neighbour" (a step of another pathway the text also describes)
     chunk: int = 0
 
 
@@ -132,7 +133,8 @@ def step_from(raw: Any) -> tuple[Optional[Step], str]:
     st = Step(kind=kind, inputs=ins, outputs=outs, enzymes=_enzymes(raw.get("enzymes")), place=_s(raw.get("place")),
               from_place=_s(raw.get("from_place")), to_place=_s(raw.get("to_place")), cargo=cargo,
               reversible=_bool(raw.get("reversible")), certainty="possible" if cert == "possible" else "stated",
-              quote=quote)
+              quote=quote, scope="neighbour" if str(raw.get("scope") or "").strip().lower() in {"neighbour", "neighbor"}
+              else "core")
     if kind == "reaction":
         if not ins or not outs:
             # a transport written as a reaction with the same compound on both sides is still a transport
