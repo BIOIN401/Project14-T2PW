@@ -1,0 +1,3887 @@
+{
+  "name": "Serine biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:28615699",
+      "title": "Novel regulatory mechanism of serine biosynthesis associated with 3-phosphoglycerate dehydrogenase in Arabidopsis thaliana.",
+      "year": 2017,
+      "journal": "Sci Rep",
+      "authors": [
+        "Okamura E",
+        "Hirai MY"
+      ],
+      "pmcid": "PMC5471267",
+      "doi": "10.1038/s41598-017-03807-5",
+      "text_source": "europepmc_fulltext",
+      "chars": 41956,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "plastid",
+      "name": "Plastid",
+      "kind": "compartment",
+      "go": "GO:0009536",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": null,
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0009536",
+          "note": "exact_label"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "3-phosphoglycerate",
+      "synonyms": [
+        "3-PGA"
+      ],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "724",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000644",
+      "formula": "C3H7O7P",
+      "charge": null,
+      "inchikey": "OSJPPGNTCRNQQC-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:132960",
+        "CHEBI:57998",
+        "CHEBI:17050",
+        "CHEBI:17794"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "ribulose 1,5-bisphosphate carboxylase/oxygenase (Rubisco) is a key enzyme for carbon fixation via the Calvin cycle and forms 3-PGA by reacting with carbon dioxide (CO2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "724",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000644",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "NAD+",
+      "synonyms": [
+        "NAD<small><sup>+</small></sup>",
+        "Diphosphopyridine nucleotide",
+        "DPN",
+        "NAD",
+        "Nadide",
+        "Nicotinamide adenine dinucleotide",
+        "β-NAD"
+      ],
+      "chebi": "CHEBI:15846",
+      "kegg": "C00003",
+      "hmdb": "HMDB0000902",
+      "pubchem": null,
+      "cas": "53-84-9",
+      "drugbank": "DB01907",
+      "pathbank": "PW_C000721",
+      "formula": "C21H28N7O14P2",
+      "charge": 1,
+      "inchikey": "BAWFJGJZGIEFAR-NNYOXOHSSA-O",
+      "smiles": "NC(=O)c1ccc[n+]([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)c1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15846",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15846",
+          "note": "kegg C00003 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15846",
+          "note": "hmdb HMDB0000902 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15846",
+          "note": "cas 53-84-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15846",
+          "note": "drugbank DB01907 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000721",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "3-phosphohydroxypyruvate",
+      "synonyms": [
+        "3-phosphonatooxypyruvate(3−)",
+        "3-Phosphohydroxypyruvate",
+        "3-Phosphonooxypyruvate",
+        "phosphohydroxypyruvate",
+        "3-phosphooxypyruvate"
+      ],
+      "chebi": "CHEBI:18110",
+      "kegg": "C03232",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000810",
+      "formula": "C3H2O7P",
+      "charge": -3,
+      "inchikey": "LFLUCDOSQPJJBE-UHFFFAOYSA-K",
+      "smiles": "O=C([O-])C(=O)COP(=O)([O-])[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18110",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18110",
+          "note": "kegg C03232 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000810",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "NADH",
+      "synonyms": [
+        "1,4-DIHYDRONICOTINAMIDE ADENINE DINUCLEOTIDE",
+        "DPNH",
+        "nicotinamide adenine dinucleotide (reduced)",
+        "Reduced nicotinamide adenine dinucleotide"
+      ],
+      "chebi": "CHEBI:16908",
+      "kegg": "C00004",
+      "hmdb": "HMDB0001487",
+      "pubchem": "439153",
+      "cas": "58-68-4",
+      "drugbank": "DB00157",
+      "pathbank": "PW_C001144",
+      "formula": "C21H29N7O14P2",
+      "charge": 0,
+      "inchikey": "BOPGDPNILDQYTO-NNYOXOHSSA-N",
+      "smiles": "NC(=O)C1=CN([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)C=CC1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16908",
+        "CHEBI:57945"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "PubChem lists CHEBI:16908"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "kegg C00004 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "hmdb HMDB0001487 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "cas 58-68-4 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "drugbank DB00157 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001144",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "l-glutamate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "33032",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000095",
+      "formula": "C5H9NO4",
+      "charge": null,
+      "inchikey": "WHUUTDBJXJRKMK-VKHMYHEASA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:29985",
+        "CHEBI:29988"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "33032",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000095",
+          "note": "by pubchem 33032"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "3-phosphoserine",
+      "synonyms": [
+        "<em>O</em>-phospho-<small>L</small>-serine",
+        "(2<i>S</i>)-2-amino-3-(phosphonooxy)propanoic acid",
+        "3-Phosphoserine",
+        "dexfosfoserine",
+        "Dexfosfoserine",
+        "Dl-phosphoserine",
+        "<em>O</em>-phosphoserine",
+        "GNF-PF-1028",
+        "L-O-Phosphoserine",
+        "NSC-760136",
+        "NSC-90791"
+      ],
+      "chebi": "CHEBI:15811",
+      "kegg": "C01005",
+      "hmdb": "HMDB0000272",
+      "pubchem": null,
+      "cas": "407-41-0",
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "C3H8NO6P",
+      "charge": 0,
+      "inchikey": "BZQFBWGGLXLEPQ-REOHCLBHSA-N",
+      "smiles": "N[C@@H](COP(=O)(O)O)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "PW_C001214",
+        "PW_C000186",
+        "PW_C247728"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15811",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15811",
+          "note": "kegg C01005 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15811",
+          "note": "hmdb HMDB0000272 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15811",
+          "note": "cas 407-41-0 from ChEBI cross-reference"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "2-oxoglutarate",
+      "synonyms": [
+        "2-oxoglutarate(2−)",
+        "2-ketoglutarate",
+        "2-oxopentanedioic acid, ion(2−)",
+        "α-ketoglutarate"
+      ],
+      "chebi": "CHEBI:16810",
+      "kegg": "C00026",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "64-15-3",
+      "drugbank": null,
+      "pathbank": "PW_C000134",
+      "formula": "C5H4O5",
+      "charge": -2,
+      "inchikey": "KPGXRSRHYNQIFN-UHFFFAOYSA-L",
+      "smiles": "O=C([O-])CCC(=O)C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "kegg C00026 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "cas 64-15-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000134",
+          "note": "by kegg C00026"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "l-serine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5951",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000120",
+      "formula": "C3H7NO3",
+      "charge": null,
+      "inchikey": "MTCFGRXMJLQNBG-REOHCLBHSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17115",
+        "CHEBI:29999",
+        "CHEBI:33384"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine... These two reactions are catalyzed by serine acetyltransferase and O-acetylserine (thiol) lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine inhibited AtPGDH1 and AtPGDH3 by 32% and 55%, respectively",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5951",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000120",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "inorganic phosphate",
+      "synonyms": [
+        "inorganic phosphates"
+      ],
+      "chebi": "CHEBI:24838",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:24838",
+          "note": "exact_label"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "O-acetyl-l-serine",
+      "synonyms": [
+        "<em>O</em>-acetyl-<small>L</small>-serine",
+        "L-Serine, acetate (ester)",
+        "O3-acetyl-L-serine",
+        "O3-Acetyl-L-serine",
+        "O-acetyl-L-serine",
+        "O-Acetyl-L-serine"
+      ],
+      "chebi": "CHEBI:17981",
+      "kegg": "C00979",
+      "hmdb": "HMDB0003011",
+      "pubchem": "99478",
+      "cas": "5147-00-2",
+      "drugbank": "DB01837",
+      "pathbank": "PW_C001755",
+      "formula": "C5H9NO4",
+      "charge": 0,
+      "inchikey": "VZXPDPZARILFQX-BYPYZUCNSA-N",
+      "smiles": "CC(=O)OC[C@H](N)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17981",
+        "CHEBI:58340"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine... These two reactions are catalyzed by serine acetyltransferase and O-acetylserine (thiol) lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine and then reacts with sulfide to form l-cysteine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "99478",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "99478",
+          "note": "PubChem lists CHEBI:17981"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17981",
+          "note": "kegg C00979 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17981",
+          "note": "hmdb HMDB0003011 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17981",
+          "note": "cas 5147-00-2 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17981",
+          "note": "drugbank DB01837 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001755",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "sulfide",
+      "synonyms": [
+        "sulfide(2−)",
+        "S<small><sup>2−</small></sup>",
+        "Sulfide",
+        "sulphide"
+      ],
+      "chebi": "CHEBI:15138",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "29109",
+      "cas": "18496-25-8",
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "S-2",
+      "charge": -2,
+      "inchikey": "UCKMPCXJQFINFW-UHFFFAOYSA-N",
+      "smiles": "[S-2]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:26822",
+        "CHEBI:16136",
+        "CHEBI:16385",
+        "CHEBI:15138",
+        "PW_C112814",
+        "PW_C001827",
+        "PW_C000465"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine and then reacts with sulfide to form l-cysteine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "29109",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "29109",
+          "note": "PubChem lists CHEBI:15138"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15138",
+          "note": "cas 18496-25-8 from ChEBI cross-reference"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "l-cysteine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5862",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000448",
+      "formula": "C3H7NO2S",
+      "charge": null,
+      "inchikey": "XUJNEKJLAYXESH-REOHCLBHSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17561",
+        "CHEBI:29950",
+        "CHEBI:35235"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine and then reacts with sulfide to form l-cysteine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-cysteine activated AtPGDH1 and AtPGDH3 at higher concentrations",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5862",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000448",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "l-homocysteine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "91552",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000590",
+      "formula": "C4H9NO2S",
+      "charge": null,
+      "inchikey": "FFFHZYDWPBMWHY-VKHMYHEASA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17588",
+        "CHEBI:58199"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The conversion of l-homocysteine to l-methionine is associated with folate-mediated one-carbon metabolism",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "AdoMet is converted into S-adenosyl-l-homocysteine and then into l-homocysteine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "91552",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000590",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "l-methionine",
+      "synonyms": [
+        "<small>L</small>-methionine",
+        "(2<i>S</i>)-2-amino-4-(methylsulfanyl)butanoic acid",
+        "(<i>S</i>)-2-amino-4-(methylthio)butanoic acid",
+        "(<i>S</i>)-2-amino-4-(methylthio)butyric acid",
+        "(<i>S</i>)-methionine",
+        "L-Methionine",
+        "M",
+        "Met",
+        "Methionine",
+        "METHIONINE",
+        "<small>L</small>-Methionin"
+      ],
+      "chebi": "CHEBI:16643",
+      "kegg": "C00073",
+      "hmdb": "HMDB0000696",
+      "pubchem": "6137",
+      "cas": "63-68-3",
+      "drugbank": "DB00134",
+      "pathbank": "PW_C000548",
+      "formula": "C5H11NO2S",
+      "charge": 0,
+      "inchikey": "FFEARJCKVFRZRR-BYPYZUCNSA-N",
+      "smiles": "CSCC[C@H](N)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16643",
+        "CHEBI:16044",
+        "CHEBI:57844",
+        "CHEBI:49037",
+        "CHEBI:49038",
+        "PW_C015009",
+        "PW_C043016",
+        "PW_C000548"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The conversion of l-homocysteine to l-methionine is associated with folate-mediated one-carbon metabolism",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homocysteine is converted into AdoMet via l-methionine in the S-adenosyl-l-methionine cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6137",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6137",
+          "note": "PubChem lists CHEBI:16643"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16643",
+          "note": "kegg C00073 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16643",
+          "note": "hmdb HMDB0000696 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16643",
+          "note": "cas 63-68-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16643",
+          "note": "drugbank DB00134 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000548",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "AdoMet",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "10153079",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000921",
+      "formula": "C22H30N6O8S2",
+      "charge": null,
+      "inchikey": "VHPOFDUCFKOUHV-XKGORWRGSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:15414",
+        "CHEBI:67040"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homocysteine is converted into AdoMet via l-methionine in the S-adenosyl-l-methionine cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "AdoMet is converted into S-adenosyl-l-homocysteine and then into l-homocysteine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "10153079",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000921",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "S-adenosyl-l-homocysteine",
+      "synonyms": [
+        "<em>S</em>-adenosyl-<small>L</small>-homocysteine",
+        "(2S)-2-amino-4-({[(2S,3S,4R,5R)-5-(6-amino-9H-purin-9-yl)-3,4-dihydroxytetrahydrofuran-2-yl]methyl}sulfanyl)butanoic acid",
+        "2-S-adenosyl-L-homocysteine",
+        "adenosylhomocysteine",
+        "Adenosyl-L-homocysteine",
+        "AdoHcy",
+        "<em>S</em>-[1-(adenin-9-yl)-1,5-dideoxy-β-<small>D</small>-ribofuranos-5-yl]-<small>L</small>-homocysteine",
+        "<em>S</em>-(5'-adenosyl)-<small>L</small>-homocysteine",
+        "S-(5'-adenosyl)-L-homocysteine",
+        "S-Adenosylhomocysteine",
+        "S-Adenosyl-L-homocysteine"
+      ],
+      "chebi": "CHEBI:16680",
+      "kegg": "C00021",
+      "hmdb": "HMDB0000939",
+      "pubchem": "439155",
+      "cas": "979-92-0",
+      "drugbank": "DB01752",
+      "pathbank": "PW_C000749",
+      "formula": "C14H20N6O5S",
+      "charge": 0,
+      "inchikey": "ZJUKTBDSGOFHSH-WFMPWKQPSA-N",
+      "smiles": "Nc1ncnc2c1ncn2[C@@H]1O[C@H](CSCC[C@H](N)C(=O)O)[C@@H](O)[C@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16680",
+        "CHEBI:57856"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "AdoMet is converted into S-adenosyl-l-homocysteine and then into l-homocysteine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439155",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439155",
+          "note": "PubChem lists CHEBI:16680"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16680",
+          "note": "kegg C00021 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16680",
+          "note": "hmdb HMDB0000939 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16680",
+          "note": "cas 979-92-0 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16680",
+          "note": "drugbank DB01752 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000749",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "name": "ribulose 1,5-bisphosphate",
+      "synonyms": [
+        "<small>D</small>-ribulose 1,5-bisphosphate",
+        "D-Ribulose 1,5-bisphosphate",
+        "RIBULOSE-1,5-DIPHOSPHATE"
+      ],
+      "chebi": "CHEBI:16710",
+      "kegg": "C01182",
+      "hmdb": null,
+      "pubchem": "123658",
+      "cas": "24218-00-6",
+      "drugbank": null,
+      "pathbank": "PW_C016754",
+      "formula": "C5H12O11P2",
+      "charge": 0,
+      "inchikey": "YAHZABJORDUQGO-NQXXGFSBSA-N",
+      "smiles": "O=C(COP(=O)(O)O)[C@H](O)[C@H](O)COP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "ribulose 1,5-bisphosphate carboxylase/oxygenase (Rubisco) is a key enzyme for carbon fixation via the Calvin cycle and forms 3-PGA by reacting with carbon dioxide (CO2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "Photorespiration is initiated by binding of oxygen to Rubisco as a substrate instead of CO2, resulting in glycolate formation.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "123658",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "123658",
+          "note": "PubChem lists CHEBI:16710"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16710",
+          "note": "kegg C01182 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16710",
+          "note": "cas 24218-00-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C016754",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "name": "carbon dioxide",
+      "synonyms": [
+        "Carbon dioxide",
+        "CARBON DIOXIDE",
+        "carbonic anhydride",
+        "CO2",
+        "[CO<small><sub>2</sub></small>]",
+        "Dry ice (solid form)",
+        "E 290",
+        "E-290",
+        "E290",
+        "INS-290"
+      ],
+      "chebi": "CHEBI:16526",
+      "kegg": "C00011",
+      "hmdb": "HMDB0001967",
+      "pubchem": null,
+      "cas": "124-38-9",
+      "drugbank": null,
+      "pathbank": "PW_C001316",
+      "formula": "CO2",
+      "charge": 0,
+      "inchikey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+      "smiles": "O=C=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "ribulose 1,5-bisphosphate carboxylase/oxygenase (Rubisco) is a key enzyme for carbon fixation via the Calvin cycle and forms 3-PGA by reacting with carbon dioxide (CO2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "kegg C00011 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "hmdb HMDB0001967 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "cas 124-38-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001316",
+          "note": "by chebi CHEBI:16526"
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "name": "oxygen",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "977",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C001065",
+      "formula": "O2",
+      "charge": null,
+      "inchikey": "MYMOFIZGZYHOMD-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:26689",
+        "CHEBI:25805",
+        "CHEBI:15379"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "Photorespiration is initiated by binding of oxygen to Rubisco as a substrate instead of CO2, resulting in glycolate formation.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "977",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001065",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "name": "glycolate",
+      "synonyms": [],
+      "chebi": "CHEBI:29805",
+      "kegg": "C00160",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "666-14-8",
+      "drugbank": "DB03085",
+      "pathbank": "PW_C000073",
+      "formula": "C2H3O3",
+      "charge": -1,
+      "inchikey": "AEMRFAOFKBGASW-UHFFFAOYSA-M",
+      "smiles": "O=C([O-])CO",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "Photorespiration is initiated by binding of oxygen to Rubisco as a substrate instead of CO2, resulting in glycolate formation.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29805",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29805",
+          "note": "kegg C00160 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29805",
+          "note": "cas 666-14-8 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29805",
+          "note": "drugbank DB03085 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000073",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "name": "l-alanine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5950",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000105",
+      "formula": "C3H7NO2",
+      "charge": null,
+      "inchikey": "QNAYBMKLOCPYGJ-REOHCLBHSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16977",
+        "CHEBI:46217",
+        "CHEBI:57972"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5950",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000105",
+          "note": "by pubchem 5950"
+        }
+      ]
+    },
+    {
+      "id": "c22",
+      "name": "l-valine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6287",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000704",
+      "formula": "C5H11NO2",
+      "charge": null,
+      "inchikey": "KZSNJWFQEVHDMF-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16414",
+        "CHEBI:30015",
+        "CHEBI:57762"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6287",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000704",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "name": "l-homoserine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "12647",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000570",
+      "formula": "C4H9NO3",
+      "charge": null,
+      "inchikey": "UKAUYVFTDYCKQA-VKHMYHEASA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:15699",
+        "CHEBI:57476"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "12647",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000570",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "name": "chloride ions",
+      "synonyms": [
+        "chloride",
+        "Chloride",
+        "Chloride(1-)",
+        "Chloride ion",
+        "CHLORIDE ION",
+        "Chlorine anion",
+        "Cl-",
+        "Cl<small><sup>−</small></sup>"
+      ],
+      "chebi": "CHEBI:17996",
+      "kegg": "C00698",
+      "hmdb": "HMDB0000492",
+      "pubchem": "312",
+      "cas": "16887-00-6",
+      "drugbank": null,
+      "pathbank": "PW_C000374",
+      "formula": "Cl-",
+      "charge": -1,
+      "inchikey": "VEXZGXHMUGYJMC-UHFFFAOYSA-M",
+      "smiles": "[Cl-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "all of the present AtPGDH isoforms were activated by chloride ions",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "312",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "312",
+          "note": "PubChem lists CHEBI:17996"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17996",
+          "note": "kegg C00698 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17996",
+          "note": "hmdb HMDB0000492 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17996",
+          "note": "cas 16887-00-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000374",
+          "note": "by chebi CHEBI:17996"
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "3-phosphoglycerate dehydrogenase",
+      "gene": "PGDH",
+      "uniprot": "O04130",
+      "drugbank": null,
+      "ncbi_gene": "838352",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.1.1.95"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O04130",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O04130",
+          "note": "also called D-3-phosphoglycerate dehydrogenase 2, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "phosphoserine aminotransferase",
+      "gene": "PSAT",
+      "uniprot": "Q4VCM1",
+      "drugbank": null,
+      "ncbi_gene": "839335",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.3.1.-"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q4VCM1",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q4VCM1",
+          "note": "also called Phospholipid--sterol O-acyltransferase"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "phosphoserine phosphatase",
+      "gene": "PSP",
+      "uniprot": "O82796",
+      "drugbank": null,
+      "ncbi_gene": "838445",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "3.1.3.3"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O82796",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O82796",
+          "note": "also called Phosphoserine phosphatase, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "serine acetyltransferase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q8S895",
+        "Q8W2B8",
+        "Q42538",
+        "Q39218",
+        "Q42588"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine... These two reactions are catalyzed by serine acetyltransferase and O-acetylserine (thiol) lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "O-acetylserine (thiol) lyase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q43725",
+        "F4K5T2",
+        "P47999",
+        "Q9SXS7",
+        "Q9S6Z7"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine and then reacts with sulfide to form l-cysteine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "ribulose 1,5-bisphosphate carboxylase/oxygenase",
+      "gene": "Rubisco",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "F4IVZ7",
+        "B3H5S2",
+        "F4KA76",
+        "O03042",
+        "P10896"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "ribulose 1,5-bisphosphate carboxylase/oxygenase (Rubisco) is a key enzyme for carbon fixation via the Calvin cycle and forms 3-PGA by reacting with carbon dioxide (CO2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "Photorespiration is initiated by binding of oxygen to Rubisco as a substrate instead of CO2, resulting in glycolate formation.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "AtPGDH1",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine inhibited AtPGDH1 and AtPGDH3 by 32% and 55%, respectively",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "AtPGDH3",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine inhibited AtPGDH1 and AtPGDH3 by 32% and 55%, respectively",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "AtPGDH",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "all of the present AtPGDH isoforms were activated by chloride ions",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        },
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        },
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": "plastid",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The first committed enzyme PGDH oxidizes 3-phosphoglycerate (3-PGA), which originates from glycolysis and the Calvin cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        },
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        },
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": "plastid",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        },
+        {
+          "ref": "c9",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": "plastid",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The phosphorylated pathway... comprises reactions of 3-phosphoglycerate dehydrogenase (PGDH), phosphoserine aminotransferase, and phosphoserine phosphatase, and occurs in plastids.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c10",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine... These two reactions are catalyzed by serine acetyltransferase and O-acetylserine (thiol) lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c10",
+          "coef": null
+        },
+        {
+          "ref": "c11",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c12",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine is also a precursor for sulfur-containing amino acids, and is converted into O-acetyl-l-serine and then reacts with sulfide to form l-cysteine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c13",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c14",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "The conversion of l-homocysteine to l-methionine is associated with folate-mediated one-carbon metabolism",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c14",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homocysteine is converted into AdoMet via l-methionine in the S-adenosyl-l-methionine cycle",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "AdoMet is converted into S-adenosyl-l-homocysteine and then into l-homocysteine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "inputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c13",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "AdoMet is converted into S-adenosyl-l-homocysteine and then into l-homocysteine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        },
+        {
+          "ref": "c18",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p6"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "ribulose 1,5-bisphosphate carboxylase/oxygenase (Rubisco) is a key enzyme for carbon fixation via the Calvin cycle and forms 3-PGA by reacting with carbon dioxide (CO2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        },
+        {
+          "ref": "c19",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c20",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p6"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "Photorespiration is initiated by binding of oxygen to Rubisco as a substrate instead of CO2, resulting in glycolate formation.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c8",
+      "target": "p7",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine inhibited AtPGDH1 and AtPGDH3 by 32% and 55%, respectively",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "regulator": "c8",
+      "target": "p8",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-serine inhibited AtPGDH1 and AtPGDH3 by 32% and 55%, respectively",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "regulator": "c21",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "regulator": "c21",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "regulator": "c22",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "regulator": "c22",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-alanine and l-valine, which are derived from pyruvate, significantly activated AtPGDH1 and AtPGDH3 (p < 0.001) by 140–170%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "regulator": "c23",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g8",
+      "regulator": "c23",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g9",
+      "regulator": "c13",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g10",
+      "regulator": "c13",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g11",
+      "regulator": "c14",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g12",
+      "regulator": "c14",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-homoserine, l-homocysteine and l-methionine, which are derived from l-aspartate, also significantly activated these isoforms by 130–200%.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g13",
+      "regulator": "c12",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-cysteine activated AtPGDH1 and AtPGDH3 at higher concentrations",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g14",
+      "regulator": "c12",
+      "target": "p8",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "l-cysteine activated AtPGDH1 and AtPGDH3 at higher concentrations",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g15",
+      "regulator": "c24",
+      "target": "p9",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:28615699",
+          "quote": "all of the present AtPGDH isoforms were activated by chloride ions",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c1",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c24",
+      "verdict": "flag",
+      "source": "chebi",
+      "detail": "ChEBI calls CHEBI:17996 \"chloride\", which does not match \"chloride ions\"",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c10",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c11",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c14",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c16",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c17",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c24",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c21",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input, output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input, output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p6",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p7",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p9",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r11",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "c1",
+      "level": "info",
+      "text": "\"3-phosphoglycerate\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c4",
+      "level": "info",
+      "text": "\"NADH\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c5",
+      "level": "info",
+      "text": "\"l-glutamate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c8",
+      "level": "info",
+      "text": "\"l-serine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c10",
+      "level": "info",
+      "text": "\"O-acetyl-l-serine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c11",
+      "level": "info",
+      "text": "\"sulfide\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c12",
+      "level": "info",
+      "text": "\"l-cysteine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c13",
+      "level": "info",
+      "text": "\"l-homocysteine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c14",
+      "level": "info",
+      "text": "\"l-methionine\" matches 5 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c15",
+      "level": "info",
+      "text": "\"AdoMet\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c16",
+      "level": "info",
+      "text": "\"S-adenosyl-l-homocysteine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c19",
+      "level": "info",
+      "text": "\"oxygen\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c21",
+      "level": "info",
+      "text": "\"l-alanine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c22",
+      "level": "info",
+      "text": "\"l-valine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c23",
+      "level": "info",
+      "text": "\"l-homoserine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p4",
+      "level": "info",
+      "text": "UniProt has several close matches for \"serine acetyltransferase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p5",
+      "level": "info",
+      "text": "UniProt has several close matches for \"O-acetylserine (thiol) lyase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p6",
+      "level": "info",
+      "text": "UniProt has several close matches for \"ribulose 1,5-bisphosphate carboxylase/oxygenase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p7",
+      "level": "info",
+      "text": "No UniProt entry was found for \"AtPGDH1\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "No UniProt entry was found for \"AtPGDH3\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p9",
+      "level": "info",
+      "text": "No UniProt entry was found for \"AtPGDH\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    },
+    {
+      "about": "r3",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r4",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r6",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r7",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r8",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r9",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r10",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r11",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:45:56",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "28615699"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Serine biosynthesis"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=OSJPPGNTCRNQQC-UHFFFAOYSA-N&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "ModelRun"
+    ],
+    "chebi_families": {
+      "15846": [
+        "44215",
+        "57540"
+      ],
+      "18110": [
+        "30933"
+      ],
+      "16908": [
+        "57945"
+      ],
+      "15811": [
+        "57524"
+      ],
+      "16810": [
+        "30916"
+      ],
+      "17981": [
+        "58340"
+      ],
+      "15138": [
+        "29919"
+      ],
+      "16643": [
+        "32631",
+        "32632",
+        "57844"
+      ],
+      "16680": [
+        "57856",
+        "67009"
+      ],
+      "16710": [
+        "57870"
+      ],
+      "29805": [
+        "17497"
+      ],
+      "17996": [
+        "17883"
+      ]
+    },
+    "rhea_tried": [
+      "r1",
+      "r2",
+      "r3",
+      "r11"
+    ],
+    "rhea_added": {},
+    "check_counts": {
+      "pass": 55,
+      "flag": 26,
+      "unknown": 18
+    }
+  }
+}

@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model metaid="meta_pathway_Benzaldehyde_biosynthesis" id="pathway_Benzaldehyde_biosynthesis" name="Benzaldehyde biosynthesis" substanceUnits="mole" timeUnits="second" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Organism: Petunia x hybrida</p>
+        <p>Papers: PMID:35292635</p>
+        <p>Made by t2pw_slim from pathway.json.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_pathway_Benzaldehyde_biosynthesis">
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:4102"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfCompartments>
+      <compartment metaid="meta_comp_peroxisome" sboTerm="SBO:0000290" id="comp_peroxisome" name="Peroxisome" spatialDimensions="3" size="1" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_comp_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005777"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment sboTerm="SBO:0000290" id="comp_not_stated" name="place not stated" spatialDimensions="3" size="1" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_c1_not_stated" sboTerm="SBO:0000247" id="c1_not_stated" name="phenylalanine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Formula: C9H11NO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="shared_id" verdict="flag" source="rule">PW_C000104 is on 2 elements: phenylalanine, Phe</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:6140"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:COLNVLDHVKWLRT-QMMMGPOBSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_not_stated" sboTerm="SBO:0000247" id="c2_not_stated" name="trans-cinnamic acid" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: &lt;i&gt;trans&lt;/i&gt;-cinnamic acid, (2&lt;i&gt;E&lt;/i&gt;)-3-phenyl-2-propenoic acid, (2&lt;i&gt;E&lt;/i&gt;)-3-phenylacrylic acid, Benzeneacrylic acid, (E)-Cinnamate, (&lt;i&gt;E&lt;/i&gt;)-3-phenyl-2-propenoic acid, (&lt;i&gt;E&lt;/i&gt;)-cinnamic acid, &lt;i&gt;trans&lt;/i&gt;-3-phenylacrylic acid</p>
+            <p>Formula: C9H8O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:35697"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00423"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000930"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WBYWAXJHAXSJNI-VOTSOKGWSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p1_not_stated" sboTerm="SBO:0000252" id="p1_not_stated" name="phenylalanine ammonia lyase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q50EX7"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.3.1.24"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_peroxisome" sboTerm="SBO:0000247" id="c2_peroxisome" name="trans-cinnamic acid" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: &lt;i&gt;trans&lt;/i&gt;-cinnamic acid, (2&lt;i&gt;E&lt;/i&gt;)-3-phenyl-2-propenoic acid, (2&lt;i&gt;E&lt;/i&gt;)-3-phenylacrylic acid, Benzeneacrylic acid, (E)-Cinnamate, (&lt;i&gt;E&lt;/i&gt;)-3-phenyl-2-propenoic acid, (&lt;i&gt;E&lt;/i&gt;)-cinnamic acid, &lt;i&gt;trans&lt;/i&gt;-3-phenylacrylic acid</p>
+            <p>Formula: C9H8O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:35697"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00423"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000930"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WBYWAXJHAXSJNI-VOTSOKGWSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_peroxisome" sboTerm="SBO:0000247" id="c3_peroxisome" name="cinnamoyl-CoA" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-phenylacryloyl-CoA, 3-phenylacryloyl-coenzyme A, 3-phenylprop-2-enoyl-coenzyme A, benzylideneacetyl-CoA, benzylideneacetyl-coenzyme A, Cinnamoyl-CoA, cinnamoyl-coenzyme A, β-phenylacryloyl-CoA</p>
+            <p>Formula: C30H42N7O17P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c3_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15463"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00540"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JVNVHNHITFVWIX-FUEUKBNZSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p2_peroxisome" sboTerm="SBO:0000252" id="p2_peroxisome" name="cinnamate-CoA ligase" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p2_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:I3PB36"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.2.1.-"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.2.1.12"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c5_peroxisome" sboTerm="SBO:0000247" id="c5_peroxisome" name="benzoyl-CoA" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Benzoyl-CoA, benzoyl coenzyme A, benzoyl-coenzyme A, benzoyl-&lt;em&gt;S&lt;/em&gt;-coenzyme A, &lt;em&gt;S&lt;/em&gt;-benzoyl-coenzyme A, S-Benzoate coenzyme A</p>
+            <p>Formula: C28H40N7O17P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c5_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15515"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00512"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0002252"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:9543169"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:VEVJTUNLALKRNO-TYHXJLICSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c6_peroxisome" sboTerm="SBO:0000247" id="c6_peroxisome" name="NADPH" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: dihydronicotinamide-adenine dinucleotide phosphate, NADPH DIHYDRO-NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE, reduced nicotinamide-adenine dinucleotide phosphate, Reduced nicotinamide adenine dinucleotide phosphate, TPNH</p>
+            <p>Formula: C21H30N7O17P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c6_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16474"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00005"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000221"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:5884"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ACFIXJIJDZMPPO-NNYOXOHSSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c4_peroxisome" sboTerm="SBO:0000247" id="c4_peroxisome" name="benzaldehyde" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Artificial almond oil, Benzaldehyde, Benzanoaldehyde, Benzene carbaldehyde, Benzenecarbonal, Benzene carboxaldehyde, Benzenecarboxaldehyde, Benzenemethylal</p>
+            <p>Formula: C7H6O</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c4_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17169"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00193"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0006115"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HUMNYLRZRPPJDN-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p6_peroxisome" sboTerm="SBO:0000252" id="p6_peroxisome" name="benzaldehyde synthase" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c17_peroxisome" sboTerm="SBO:0000247" id="c17_peroxisome" name="AMP" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c17_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:456215"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c18_peroxisome" sboTerm="SBO:0000247" id="c18_peroxisome" name="diphosphate" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c18_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:33019"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c7_peroxisome" sboTerm="SBO:0000247" id="c7_peroxisome" name="benzoic acid" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: acide benzoïque, Acidum benzoicum, Aromatic carboxylic acid, Benzenecarboxylic acid, Benzeneformic acid, Benzenemethanoic acid, Benzoesäure, Benzoic acid</p>
+            <p>Formula: C7H6O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c7_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:30746"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00180"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001870"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03793"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WPYMKLBDIGXBTP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c19_peroxisome" sboTerm="SBO:0000247" id="c19_peroxisome" name="ATP" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c19_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:30616"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c20_peroxisome" sboTerm="SBO:0000247" id="c20_peroxisome" name="CoA" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c20_peroxisome">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:57287"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p7_peroxisome" sboTerm="SBO:0000252" id="p7_peroxisome" name="PhTE1" compartment="comp_peroxisome" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c4_not_stated" sboTerm="SBO:0000247" id="c4_not_stated" name="benzaldehyde" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Artificial almond oil, Benzaldehyde, Benzanoaldehyde, Benzene carbaldehyde, Benzenecarbonal, Benzene carboxaldehyde, Benzenecarboxaldehyde, Benzenemethylal</p>
+            <p>Formula: C7H6O</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c4_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17169"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00193"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0006115"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HUMNYLRZRPPJDN-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c8_not_stated" sboTerm="SBO:0000247" id="c8_not_stated" name="benzylalcohol" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Formula: C7H8O</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c8_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:244"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WVDDGKGOMKODPV-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c5_not_stated" sboTerm="SBO:0000247" id="c5_not_stated" name="benzoyl-CoA" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Benzoyl-CoA, benzoyl coenzyme A, benzoyl-coenzyme A, benzoyl-&lt;em&gt;S&lt;/em&gt;-coenzyme A, &lt;em&gt;S&lt;/em&gt;-benzoyl-coenzyme A, S-Benzoate coenzyme A</p>
+            <p>Formula: C28H40N7O17P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c5_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15515"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00512"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0002252"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:9543169"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:VEVJTUNLALKRNO-TYHXJLICSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c9_not_stated" sboTerm="SBO:0000247" id="c9_not_stated" name="benzylbenzoate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: benzyl benzoate, Benylate, benzoic acid, benzyl ester, benzoic acid, phenylmethyl ester, BENZOIC ACID PHENYLMETHYLESTER, Benzylis benzoas, FEMA NO. 2138, NSC-8081</p>
+            <p>Formula: C14H12O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c9_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:41237"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0014814"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:2345"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00676"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:SESFRYSPDFLNCH-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c20_not_stated" sboTerm="SBO:0000247" id="c20_not_stated" name="CoA" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c20_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:57287"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p9_not_stated" sboTerm="SBO:0000252" id="p9_not_stated" name="benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p9_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q6E593"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.3.1.196"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.3.1.-"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.3.1.224"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c14_not_stated" sboTerm="SBO:0000247" id="c14_not_stated" name="ferulic acid" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Formula: C10H10O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c14_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:445858"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KSEBMYQBYZTDHS-HWKANZROSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c15_not_stated" sboTerm="SBO:0000247" id="c15_not_stated" name="vanillin" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-methoxy-4-hydroxybenzaldehyde, 4-formyl-2-methoxyphenol, 4-hydroxy-3-methoxybenzaldehyde, 4-Hydroxy-3-methoxy-benzaldehyde, 4-Hydroxy-3-methoxybenzaldehyde, 4-hydroxy-&lt;em&gt;m&lt;/em&gt;-anisaldehyde, &lt;em&gt;p&lt;/em&gt;-hydroxy-&lt;em&gt;m&lt;/em&gt;-methoxybenzaldehyde, &lt;em&gt;p&lt;/em&gt;-vanillin</p>
+            <p>Formula: C8H8O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c15_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18346"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00755"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0012308"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MWOOGOJBHIARFG-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c16_not_stated" sboTerm="SBO:0000247" id="c16_not_stated" name="glyoxylic acid" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: formylformic acid, Glyoxalate, Glyoxalsäure, Glyoxylate, Glyoxylic acid, GLYOXYLIC ACID, Glyoxylsäure, oxalaldehydic acid</p>
+            <p>Formula: C2H2O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c16_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16891"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00048"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000119"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB04343"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:HHLFWLYXYJOTON-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p14_not_stated" sboTerm="SBO:0000252" id="p14_not_stated" name="phenylpropanoid 2,3-dioxygenase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c10_not_stated" sboTerm="SBO:0000247" id="c10_not_stated" name="cinnamic acid" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-phenyl-2-propenoic acid, 3-phenylacrylic acid, 3-phenylpropenoic acid, benzenepropenoic acid, benzylideneacetic acid, Cinnamic acid, PhCH=CHCO&lt;small&gt;&lt;sub&gt;2&lt;/sub&gt;&lt;/small&gt;H, phenylacrylic acid</p>
+            <p>Formula: C9H8O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c10_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:27386"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C10438"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000567"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WBYWAXJHAXSJNI-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_not_stated" sboTerm="SBO:0000247" id="c3_not_stated" name="cinnamoyl-CoA" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-phenylacryloyl-CoA, 3-phenylacryloyl-coenzyme A, 3-phenylprop-2-enoyl-coenzyme A, benzylideneacetyl-CoA, benzylideneacetyl-coenzyme A, Cinnamoyl-CoA, cinnamoyl-coenzyme A, β-phenylacryloyl-CoA</p>
+            <p>Formula: C30H42N7O17P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c3_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15463"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00540"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JVNVHNHITFVWIX-FUEUKBNZSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p10_not_stated" sboTerm="SBO:0000252" id="p10_not_stated" name="peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c11_not_stated" sboTerm="SBO:0000247" id="c11_not_stated" name="Phe" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Formula: C9H11NO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="shared_id" verdict="flag" source="rule">PW_C000104 is on 2 elements: phenylalanine, Phe</t2pw:check>
+            <t2pw:check name="db_match_rule" verdict="flag" source="rule">&quot;Phe&quot; is a short abbreviation matched by name</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c11_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:6140"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:COLNVLDHVKWLRT-QMMMGPOBSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p11_not_stated" sboTerm="SBO:0000252" id="p11_not_stated" name="plastidial cationic amino acid transporter" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction metaid="meta_r1" sboTerm="SBO:0000176" id="r1" name="phenylalanine -&gt; trans-cinnamic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: benzaldehyde biosynthesis begins with the deamination of phenylalanine to trans-cinnamic acid by the well-known enzyme phenylalanine ammonia lyase</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c1_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p1_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r2" sboTerm="SBO:0000176" id="r2" name="trans-cinnamic acid -&gt; cinnamoyl-CoA" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_reaction" verdict="flag" source="paper">the kept sentence does not name the main input</t2pw:check>
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c2_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c3_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p2_peroxisome"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r5" sboTerm="SBO:0000176" id="r5" name="benzoyl-CoA + NADPH -&gt; benzaldehyde" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c5_peroxisome" stoichiometry="1" constant="true"/>
+          <speciesReference species="c6_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c4_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p6_peroxisome"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r6" sboTerm="SBO:0000176" id="r6" name="benzoyl-CoA + AMP + diphosphate -&gt; benzoic acid + ATP + CoA" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_enzyme" verdict="flag" source="rhea">found through the compounds only; Rhea does not link it to the named enzyme</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r6">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:10132"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c5_peroxisome" stoichiometry="1" constant="true"/>
+          <speciesReference species="c17_peroxisome" stoichiometry="1" constant="true"/>
+          <speciesReference species="c18_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c7_peroxisome" stoichiometry="1" constant="true"/>
+          <speciesReference species="c19_peroxisome" stoichiometry="1" constant="true"/>
+          <speciesReference species="c20_peroxisome" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p7_peroxisome"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="r8" name="benzaldehyde -&gt; benzylalcohol" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: part of the produced benzaldehyde was reduced to benzylalcohol</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="c4_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction metaid="meta_r9" sboTerm="SBO:0000176" id="r9" name="benzylalcohol + benzoyl-CoA -&gt; benzylbenzoate + CoA" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r9">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:30411"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c5_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c9_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c20_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p9_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction sboTerm="SBO:0000176" id="r12" name="ferulic acid -&gt; vanillin + glyoxylic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:35292635: Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <listOfReactants>
+          <speciesReference species="c14_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c15_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c16_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p14_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_t1" sboTerm="SBO:0000655" id="t1" name="transport of cinnamic acid, cinnamoyl-CoA" reversible="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="transport_sides" verdict="flag" source="rule">a side is missing</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c10_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c10_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000019" species="p10_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_t2" sboTerm="SBO:0000655" id="t2" name="transport of Phe" reversible="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="transport_sides" verdict="flag" source="rule">a side is missing</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000019" species="p11_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

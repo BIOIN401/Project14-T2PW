@@ -1,0 +1,2629 @@
+{
+  "name": "Ethanol fermentation",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:30861072",
+      "title": "Conservation of ethanol fermentation and its regulation in land plants.",
+      "year": 2019,
+      "journal": "J Exp Bot",
+      "authors": [
+        "Bui LT",
+        "Novi G",
+        "Lombardi L",
+        "Iannuzzi C",
+        "Rossi J",
+        "Santaniello A",
+        "Mensuali A",
+        "Corbineau F",
+        "Giuntoli B",
+        "Perata P",
+        "Zaffagnini M",
+        "Licausi F"
+      ],
+      "pmcid": "PMC6436157",
+      "doi": "10.1093/jxb/erz052",
+      "text_source": "europepmc_fulltext",
+      "chars": 46491,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "cytosol",
+      "name": "Cytosol",
+      "kind": "compartment",
+      "go": "GO:0005829",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "1",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "includes a single reaction to reduce pyruvate to lactic acid via lactate dehydrogenase (LDH; EC 1.1.1.27)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005829",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "1",
+          "note": "location name"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "pyruvate",
+      "synonyms": [
+        "2-oxopropanoate",
+        "2-oxopropanoic acid, ion(1−)"
+      ],
+      "chebi": "CHEBI:15361",
+      "kegg": "C00022",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "57-60-3",
+      "drugbank": null,
+      "pathbank": "PW_C000164",
+      "formula": "C3H3O3",
+      "charge": -1,
+      "inchikey": "LCTONWCANYUPML-UHFFFAOYSA-M",
+      "smiles": "CC(=O)C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "includes a single reaction to reduce pyruvate to lactic acid via lactate dehydrogenase (LDH; EC 1.1.1.27)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "catalyse the decarboxylation of pyruvate to acetaldehyde",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "kegg C00022 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "cas 57-60-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000164",
+          "note": "by kegg C00022"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:45484",
+          "note": "coefficient 1 in r2"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "lactic acid",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "612",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C118823",
+      "formula": "C3H6O3",
+      "charge": null,
+      "inchikey": "JVTAAEKCZFNVCJ-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:749277",
+        "CHEBI:42111",
+        "CHEBI:28358",
+        "CHEBI:78320",
+        "PW_C001010",
+        "PW_C113073",
+        "PW_C118823",
+        "PW_C000122"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "includes a single reaction to reduce pyruvate to lactic acid via lactate dehydrogenase (LDH; EC 1.1.1.27)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "612",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C118823",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "acetaldehyde",
+      "synonyms": [
+        "Acetaldehyd",
+        "Acetaldehyde",
+        "ACETALDEHYDE",
+        "acetaldehydes",
+        "acetic aldehyde",
+        "Azetaldehyd",
+        "Ethanal",
+        "ethyl aldehyde"
+      ],
+      "chebi": "CHEBI:15343",
+      "kegg": "C00084",
+      "hmdb": "HMDB0000990",
+      "pubchem": null,
+      "cas": "75-07-0",
+      "drugbank": null,
+      "pathbank": "PW_C000784",
+      "formula": "C2H4O",
+      "charge": 0,
+      "inchikey": "IKHGUXGNUITLKF-UHFFFAOYSA-N",
+      "smiles": "[H]C(C)=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "catalyse the decarboxylation of pyruvate to acetaldehyde",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "acetaldehyde is expected to be rapidly reduced to ethanol using NADH as an electron donor (). This last step is catalysed by plant-specific medium-chain alcohol dehydrogenases (ADH-P; EC 1.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The same enzyme has also been proposed to catalyse the reverse reaction, once aerobic conditions are restored, to recover carbon from ethanol",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "convert it into acetic acid via aldehyde dehydrogenase (AlDH; 1.2.1.3)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15343",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15343",
+          "note": "kegg C00084 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15343",
+          "note": "hmdb HMDB0000990 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15343",
+          "note": "cas 75-07-0 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000784",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:45484",
+          "note": "coefficient 1 in r2"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25290",
+          "note": "coefficient 1 in r3"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25294",
+          "note": "coefficient 1 in r5"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "NADH",
+      "synonyms": [
+        "1,4-DIHYDRONICOTINAMIDE ADENINE DINUCLEOTIDE",
+        "DPNH",
+        "nicotinamide adenine dinucleotide (reduced)",
+        "Reduced nicotinamide adenine dinucleotide"
+      ],
+      "chebi": "CHEBI:16908",
+      "kegg": "C00004",
+      "hmdb": "HMDB0001487",
+      "pubchem": "439153",
+      "cas": "58-68-4",
+      "drugbank": "DB00157",
+      "pathbank": "PW_C001144",
+      "formula": "C21H29N7O14P2",
+      "charge": 0,
+      "inchikey": "BOPGDPNILDQYTO-NNYOXOHSSA-N",
+      "smiles": "NC(=O)C1=CN([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)C=CC1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16908",
+        "CHEBI:57945"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "acetaldehyde is expected to be rapidly reduced to ethanol using NADH as an electron donor (). This last step is catalysed by plant-specific medium-chain alcohol dehydrogenases (ADH-P; EC 1.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "PubChem lists CHEBI:16908"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "kegg C00004 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "hmdb HMDB0001487 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "cas 58-68-4 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "drugbank DB00157 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001144",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25290",
+          "note": "coefficient 1 in r3"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "ethanol",
+      "synonyms": [
+        "1-hydroxyethane",
+        "alcohol",
+        "alcohol etílico",
+        "alcool éthylique",
+        "Alkohol",
+        "Äthanol",
+        "Äthylalkohol",
+        "[CH<small><sub>2</sub></small>Me(OH)]",
+        "C<small><sub>2</sub></small>H<small><sub>5</sub></small>OH",
+        "etanol"
+      ],
+      "chebi": "CHEBI:16236",
+      "kegg": "C00469",
+      "hmdb": "HMDB0000108",
+      "pubchem": null,
+      "cas": "64-17-5",
+      "drugbank": "DB00898",
+      "pathbank": "PW_C000070",
+      "formula": "C2H6O",
+      "charge": 0,
+      "inchikey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+      "smiles": "CCO",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "acetaldehyde is expected to be rapidly reduced to ethanol using NADH as an electron donor (). This last step is catalysed by plant-specific medium-chain alcohol dehydrogenases (ADH-P; EC 1.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The same enzyme has also been proposed to catalyse the reverse reaction, once aerobic conditions are restored, to recover carbon from ethanol",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16236",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16236",
+          "note": "kegg C00469 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16236",
+          "note": "hmdb HMDB0000108 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16236",
+          "note": "cas 64-17-5 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16236",
+          "note": "drugbank DB00898 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000070",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25290",
+          "note": "coefficient 1 in r3"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "acetic acid",
+      "synonyms": [
+        "Acetasol",
+        "Acetic acid component of acetasol hc  , glacial",
+        "Acetic acid component of orlex hc  , glacial",
+        "Acetic acid component of tridesilon  , glacial",
+        "Acetic acid component of vosol hc  , glacial",
+        "Acetic acid, glacial component of tridesilon",
+        "Aci-jel",
+        "Earcalm",
+        "Orlex",
+        "Vosol"
+      ],
+      "chebi": "CHEBI:15366",
+      "kegg": "C00033",
+      "hmdb": "HMDB0000042",
+      "pubchem": null,
+      "cas": "64-19-7",
+      "drugbank": null,
+      "pathbank": "PW_C009770",
+      "formula": "C2H4O2",
+      "charge": 0,
+      "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
+      "smiles": "CC(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "convert it into acetic acid via aldehyde dehydrogenase (AlDH; 1.2.1.3)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15366",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15366",
+          "note": "kegg C00033 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15366",
+          "note": "hmdb HMDB0000042 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15366",
+          "note": "cas 64-19-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C009770",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25294",
+          "note": "coefficient 1 in r5"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "oxaloacetate",
+      "synonyms": [
+        "oxaloacetate(2−)",
+        "oxalacetate",
+        "oxaloacetate dianion",
+        "oxobutanedioate",
+        "oxobutanedioic acid, ion(2−)",
+        "oxosuccinate"
+      ],
+      "chebi": "CHEBI:16452",
+      "kegg": "C00036",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "149-63-3",
+      "drugbank": null,
+      "pathbank": "PW_C000148",
+      "formula": "C4H2O5",
+      "charge": -2,
+      "inchikey": "KHPXUQMNIQBQEV-UHFFFAOYSA-L",
+      "smiles": "O=C([O-])CC(=O)C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "oxaloacetate reduction to malate by malate dehydrogenase by inverting the TCA cycle directionality at this step ()",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16452",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16452",
+          "note": "kegg C00036 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16452",
+          "note": "cas 149-63-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000148",
+          "note": "by kegg C00036"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "malate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C108868",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:25115",
+        "CHEBI:15595",
+        "CHEBI:30797",
+        "PUBCHEM:525",
+        "PUBCHEM:160434",
+        "PW_C000101",
+        "PW_C108868",
+        "PW_C012700",
+        "PW_C000592"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "oxaloacetate reduction to malate by malate dehydrogenase by inverting the TCA cycle directionality at this step ()",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C108868",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "oxygen deprivation",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The first is rapidly activated as a consequence of pyruvate dehydrogenase (PDH; EC 1.2.4.1) inhibition under oxygen deprivation",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "cytoplasmic pH",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The drop in cytoplasmic pH, in turn, inhibits LDH activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The drop in cytoplasmic pH, in turn, inhibits LDH activity and stimulates that of pyruvate decarboxylase (PDC; 4.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "ERF-VII proteins",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "these two enzymes have been shown to be transcriptionally activated and sustained by ERF-VII proteins",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "Hypoxia Responsive Attenuator 1",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "Hypoxia Responsive Attenuator 1 is instead responsible for tuning down the induction of fermentative genes, by repressing ERF-VII activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "pyruvate accumulation",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "We speculate that this may be induced by pyruvate accumulation in the mutant",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "H+",
+      "synonyms": [],
+      "chebi": "CHEBI:15378",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:15378",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "CO2",
+      "synonyms": [],
+      "chebi": "CHEBI:16526",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:16526",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "NAD+",
+      "synonyms": [],
+      "chebi": "CHEBI:57540",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:57540",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "name": "H2O",
+      "synonyms": [],
+      "chebi": "CHEBI:15377",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:15377",
+          "note": "added from a Rhea record"
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "lactate dehydrogenase",
+      "gene": "LDH",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [
+        "1.1.1.27"
+      ],
+      "members": [],
+      "suggestions": [
+        "O23569",
+        "Q0D246",
+        "Q0WWW4",
+        "Q8LBD5",
+        "Q94AX4"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "includes a single reaction to reduce pyruvate to lactic acid via lactate dehydrogenase (LDH; EC 1.1.1.27)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "pyruvate decarboxylase",
+      "gene": "PDC",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [
+        "4.1.1.1"
+      ],
+      "members": [],
+      "suggestions": [
+        "Q56Y83",
+        "Q8RWS2",
+        "O82647",
+        "Q9FFT4",
+        "Q9M040"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "catalyse the decarboxylation of pyruvate to acetaldehyde",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "medium-chain alcohol dehydrogenases",
+      "gene": "ADH-P",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [
+        "1.1.1.1"
+      ],
+      "members": [],
+      "suggestions": [
+        "Q02972",
+        "Q02971",
+        "Q9SJ25",
+        "Q9SJ10",
+        "P48523"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "acetaldehyde is expected to be rapidly reduced to ethanol using NADH as an electron donor (). This last step is catalysed by plant-specific medium-chain alcohol dehydrogenases (ADH-P; EC 1.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The same enzyme has also been proposed to catalyse the reverse reaction, once aerobic conditions are restored, to recover carbon from ethanol",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "aldehyde dehydrogenase",
+      "gene": "AlDH",
+      "uniprot": "Q0WSF1",
+      "drugbank": null,
+      "ncbi_gene": "819849",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.2.1.3"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "convert it into acetic acid via aldehyde dehydrogenase (AlDH; 1.2.1.3)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q0WSF1",
+          "note": "name search, score 0.898"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q0WSF1",
+          "note": "also called Aldehyde dehydrogenase 22A1"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "malate dehydrogenase",
+      "gene": "NADP-MDH",
+      "uniprot": "F4KEX3",
+      "drugbank": null,
+      "ncbi_gene": "835945",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.1.1.37"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "oxaloacetate reduction to malate by malate dehydrogenase by inverting the TCA cycle directionality at this step ()",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "F4KEX3",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "F4KEX3",
+          "note": "also called Malate dehydrogenase"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "pyruvate dehydrogenase",
+      "gene": "PDK",
+      "uniprot": "Q9SBJ1",
+      "drugbank": null,
+      "ncbi_gene": "819826",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.7.11.2"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The first is rapidly activated as a consequence of pyruvate dehydrogenase (PDH; EC 1.2.4.1) inhibition under oxygen deprivation",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SBJ1",
+          "note": "name search, score 0.8627"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SBJ1",
+          "note": "also called [Pyruvate dehydrogenase (acetyl-transferring)] kinase, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "ADH",
+      "gene": "ADH1",
+      "uniprot": "P06525",
+      "drugbank": null,
+      "ncbi_gene": "844047",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.1.1.1"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "these two enzymes have been shown to be transcriptionally activated and sustained by ERF-VII proteins",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P06525",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P06525",
+          "note": "also called Alcohol dehydrogenase class-P"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "ERF-VII proteins",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "Hypoxia Responsive Attenuator 1 is instead responsible for tuning down the induction of fermentative genes, by repressing ERF-VII activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [
+        "1.1.1.27"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "includes a single reaction to reduce pyruvate to lactic acid via lactate dehydrogenase (LDH; EC 1.1.1.27)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": 1.0
+        },
+        {
+          "ref": "c14",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": 1.0
+        },
+        {
+          "ref": "c15",
+          "coef": 1.0
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:45484",
+      "ec": [
+        "4.1.1.1"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "catalyse the decarboxylation of pyruvate to acetaldehyde",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:45484",
+          "note": "ec:4.1.1.1"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": 1.0
+        },
+        {
+          "ref": "c4",
+          "coef": 1.0
+        },
+        {
+          "ref": "c14",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": 1.0
+        },
+        {
+          "ref": "c16",
+          "coef": 1.0
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:25290",
+      "ec": [
+        "1.1.1.1"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "acetaldehyde is expected to be rapidly reduced to ethanol using NADH as an electron donor (). This last step is catalysed by plant-specific medium-chain alcohol dehydrogenases (ADH-P; EC 1.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25290",
+          "note": "ec:1.1.1.1"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [
+        "1.1.1.1"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The same enzyme has also been proposed to catalyse the reverse reaction, once aerobic conditions are restored, to recover carbon from ethanol",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": 1.0
+        },
+        {
+          "ref": "c16",
+          "coef": 1.0
+        },
+        {
+          "ref": "c17",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c6",
+          "coef": 1.0
+        },
+        {
+          "ref": "c4",
+          "coef": 1.0
+        },
+        {
+          "ref": "c14",
+          "coef": 2.0
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:25294",
+      "ec": [
+        "1.2.1.3"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "convert it into acetic acid via aldehyde dehydrogenase (AlDH; 1.2.1.3)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:25294",
+          "note": "ec:1.2.1.3"
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "oxaloacetate reduction to malate by malate dehydrogenase by inverting the TCA cycle directionality at this step ()",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c9",
+      "target": "p6",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The first is rapidly activated as a consequence of pyruvate dehydrogenase (PDH; EC 1.2.4.1) inhibition under oxygen deprivation",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "regulator": "c10",
+      "target": "r1",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The drop in cytoplasmic pH, in turn, inhibits LDH activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "regulator": "c10",
+      "target": "r2",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "The drop in cytoplasmic pH, in turn, inhibits LDH activity and stimulates that of pyruvate decarboxylase (PDC; 4.1.1.1)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "regulator": "c11",
+      "target": "r2",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "these two enzymes have been shown to be transcriptionally activated and sustained by ERF-VII proteins",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "regulator": "c11",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "these two enzymes have been shown to be transcriptionally activated and sustained by ERF-VII proteins",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g6",
+      "regulator": "c12",
+      "target": "p8",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "Hypoxia Responsive Attenuator 1 is instead responsible for tuning down the induction of fermentative genes, by repressing ERF-VII activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g7",
+      "regulator": "c13",
+      "target": "p7",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:30861072",
+          "quote": "We speculate that this may be induced by pyruvate accumulation in the mutant",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c1",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c16",
+      "verdict": "flag",
+      "source": "chebi",
+      "detail": "ChEBI calls CHEBI:57540 \"NAD(1−)\", which does not match \"NAD+\"",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:45484 fits: pyruvate + H(+) = acetaldehyde + CO2",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation forward",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "found through the enzyme (ec:4.1.1.1)",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:25290 fits: ethanol + NAD(+) = acetaldehyde + NADH + H(+)",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation reverse",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "found through the enzyme (ec:1.1.1.1)",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:25294 fits: acetaldehyde + NAD(+) + H2O = acetate + NADH + 2 H(+)",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation forward",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "found through the enzyme (ec:1.2.1.3)",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c9",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c12",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c13",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:30861072 part 1: one step was dropped because it was malformed: reaction without an input or an output: class III ADHs (EC 1.2.1.1), able to carry out glutathione-dependent oxidation of formaldehyde"
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:30861072 part 1: one step was dropped because it was malformed: reaction without an input or an output: cinnamyl alcohol dehydrogenases (CAD; EC 1.1.1.195), involved in the reduction of aromatic aldehydes"
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:30861072 part 1: one step was dropped because it was malformed: reaction without an input or an output: the only class III ADH, named ADH2, is dedicated to the reduction of nitrosylated glutathione (GSNO) and thereby is also referred to as nitrosoglutathione reductase (GSNOR)"
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "\"ERF-VII proteins\" is used both as a compound and as a protein; kept as two elements"
+    },
+    {
+      "about": "c2",
+      "level": "info",
+      "text": "\"lactic acid\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c4",
+      "level": "info",
+      "text": "\"NADH\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c8",
+      "level": "info",
+      "text": "\"malate\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p1",
+      "level": "info",
+      "text": "UniProt has several close matches for \"lactate dehydrogenase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p2",
+      "level": "info",
+      "text": "UniProt has several close matches for \"pyruvate decarboxylase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p3",
+      "level": "info",
+      "text": "UniProt has several close matches for \"medium-chain alcohol dehydrogenases\"; they are kept as suggestions."
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "No UniProt entry was found for \"ERF-VII proteins\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:44:29",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "30861072"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Ethanol fermentation"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=LCTONWCANYUPML-UHFFFAOYSA-M&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "Crusoe"
+    ],
+    "chebi_families": {
+      "15361": [
+        "32816"
+      ],
+      "16908": [
+        "57945"
+      ],
+      "16236": [
+        "52092"
+      ],
+      "15366": [
+        "30089"
+      ],
+      "16452": [
+        "30744"
+      ]
+    },
+    "rhea_tried": [
+      "r1",
+      "r2",
+      "r3",
+      "r5"
+    ],
+    "rhea_added": {
+      "r2": [
+        "c14",
+        "c15"
+      ],
+      "r3": [
+        "c14",
+        "c16"
+      ],
+      "r5": [
+        "c16",
+        "c17",
+        "c4",
+        "c14"
+      ]
+    },
+    "rhea_matches": {
+      "r2": {
+        "rhea_id": "RHEA:45484",
+        "equation": "pyruvate + H(+) = acetaldehyde + CO2",
+        "orientation": "forward",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "pyruvate",
+            "molid": "chebi:15361",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "H+",
+            "molid": "chebi:15378",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "acetaldehyde",
+            "molid": "chebi:15343",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "CO2",
+            "molid": "chebi:16526",
+            "location": ""
+          }
+        ],
+        "query": "ec:4.1.1.1"
+      },
+      "r3": {
+        "rhea_id": "RHEA:25290",
+        "equation": "ethanol + NAD(+) = acetaldehyde + NADH + H(+)",
+        "orientation": "reverse",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "acetaldehyde",
+            "molid": "chebi:15343",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "NADH",
+            "molid": "chebi:57945",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "H+",
+            "molid": "chebi:15378",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "ethanol",
+            "molid": "chebi:16236",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "NAD+",
+            "molid": "chebi:57540",
+            "location": ""
+          }
+        ],
+        "query": "ec:1.1.1.1"
+      },
+      "r5": {
+        "rhea_id": "RHEA:25294",
+        "equation": "acetaldehyde + NAD(+) + H2O = acetate + NADH + 2 H(+)",
+        "orientation": "forward",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "acetaldehyde",
+            "molid": "chebi:15343",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "NAD+",
+            "molid": "chebi:57540",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "H2O",
+            "molid": "chebi:15377",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "acetate",
+            "molid": "chebi:30089",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "NADH",
+            "molid": "chebi:57945",
+            "location": ""
+          },
+          {
+            "coef": 2,
+            "name": "H+",
+            "molid": "chebi:15378",
+            "location": ""
+          }
+        ],
+        "query": "ec:1.2.1.3"
+      }
+    },
+    "check_counts": {
+      "pass": 52,
+      "flag": 17,
+      "unknown": 4
+    }
+  }
+}

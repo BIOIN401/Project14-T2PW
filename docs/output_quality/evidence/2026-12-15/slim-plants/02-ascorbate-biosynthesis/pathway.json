@@ -1,0 +1,2078 @@
+{
+  "name": "Ascorbate biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:38300237",
+      "title": "The ascorbate biosynthesis pathway in plants is known, but there is a way to go with understanding control and functions.",
+      "year": 2024,
+      "journal": "J Exp Bot",
+      "authors": [
+        "Smirnoff N",
+        "Wheeler GL"
+      ],
+      "pmcid": "PMC11066809",
+      "doi": "10.1093/jxb/erad505",
+      "text_source": "europepmc_fulltext",
+      "chars": 89907,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "cell_wall",
+      "name": "Cell wall",
+      "kind": "compartment",
+      "go": "GO:0005618",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": null,
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "apoplastic Cu-containing ascorbate oxidases (AOs) catalyse oxidation to water and MDHA",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plasma membrane has a carrier-mediated ascorbate–DHA exchanger: DHA is taken up from the apoplast in exchange for ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005618",
+          "note": "exact_label"
+        }
+      ]
+    },
+    {
+      "key": "mitochondrion",
+      "name": "Mitochondrion",
+      "kind": "compartment",
+      "go": "GO:0005739",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "2",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plant enzyme converting l-GalL to ascorbate was identified as mitochondrial l-GalL dehydrogenase (l-GalLDH)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005739",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "2",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "chloroplast",
+      "name": "Chloroplast",
+      "kind": "compartment",
+      "go": "GO:0009507",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "35",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Chloroplasts take up ascorbate in a carrier-dependent manner () using a Δψ-dependent transporter (AtPHT4;4)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0009507",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "35",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "vacuole",
+      "name": "Vacuole",
+      "kind": "compartment",
+      "go": "GO:0005773",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": null,
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "a tonoplast-localized ascorbate transporter AtDTX25... is active in ascorbate transport",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005773",
+          "note": "exact_label"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "ascorbate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "54679076",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000031",
+      "formula": "C6H7O6-",
+      "charge": null,
+      "inchikey": "CIWBSHSKHKDKBQ-JLAZNSOCSA-M",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:22651",
+        "CHEBI:38290"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "apoplastic Cu-containing ascorbate oxidases (AOs) catalyse oxidation to water and MDHA",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "MDHA disproportionates to form DHA... plus ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "or is reduced to ascorbate by pyridine nucleotide-dependent MDHA reductases (MDHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA... is readily reduced by thiols such as glutathione (GSH), catalysed by DHA reductases (DHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "high reactivity with singlet oxygen (3 × 108 M–1 s–1), forming hydrogen peroxide (H2O2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plant enzyme converting l-GalL to ascorbate was identified as mitochondrial l-GalL dehydrogenase (l-GalLDH)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Another possibility is oxidation of l-GulL by plant l-GulLO-like enzymes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Chloroplasts take up ascorbate in a carrier-dependent manner () using a Δψ-dependent transporter (AtPHT4;4)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "a tonoplast-localized ascorbate transporter AtDTX25... is active in ascorbate transport",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "it is necessary to include feedback inhibition of GGP by ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "54679076",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000031",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "MDHA",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "apoplastic Cu-containing ascorbate oxidases (AOs) catalyse oxidation to water and MDHA",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "MDHA disproportionates to form DHA... plus ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "or is reduced to ascorbate by pyridine nucleotide-dependent MDHA reductases (MDHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "DHA",
+      "synonyms": [
+        "3-Deoxy-lyxo-heptulosaric acid"
+      ],
+      "chebi": "CHEBI:190722",
+      "kegg": "C21044",
+      "hmdb": null,
+      "pubchem": "15608515",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C001472",
+      "formula": "C7H10O8",
+      "charge": 0,
+      "inchikey": "ZJDMTWUYUXJUEE-BMJXUZCVSA-N",
+      "smiles": "O=C(O)[C@H]1OC(O)(C(=O)O)C[C@@H](O)[C@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:28125",
+        "CHEBI:16016",
+        "CHEBI:28689",
+        "CHEBI:36005"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "MDHA disproportionates to form DHA... plus ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA... is readily reduced by thiols such as glutathione (GSH), catalysed by DHA reductases (DHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA gives rise to oxalate and threonate, with 4-O-oxalyl-l-threonate as an intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plasma membrane has a carrier-mediated ascorbate–DHA exchanger: DHA is taken up from the apoplast in exchange for ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "15608515",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "15608515",
+          "note": "PubChem lists CHEBI:190722"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:190722",
+          "note": "kegg C21044 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001472",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "glutathione",
+      "synonyms": [
+        "5-L-Glutamyl-L-cysteinylglycine",
+        "gamma-L-Glutamyl-L-cysteinyl-glycine",
+        "Glutathione",
+        "Glutathione-SH",
+        "GSH",
+        "N-(N-gamma-L-Glutamyl-L-cysteinyl)glycine",
+        "Reduced glutathione"
+      ],
+      "chebi": "CHEBI:16856",
+      "kegg": "C00051",
+      "hmdb": "HMDB0000125",
+      "pubchem": "124886",
+      "cas": "70-18-8",
+      "drugbank": "DB00143",
+      "pathbank": "PW_C000080",
+      "formula": "C10H17N3O6S",
+      "charge": 0,
+      "inchikey": "RWSXRVCMGQZWBV-WDSKDSINSA-N",
+      "smiles": "N[C@@H](CCC(=O)N[C@@H](CS)C(=O)NCC(=O)O)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16856",
+        "CHEBI:57925"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA... is readily reduced by thiols such as glutathione (GSH), catalysed by DHA reductases (DHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "124886",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "124886",
+          "note": "PubChem lists CHEBI:16856"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16856",
+          "note": "kegg C00051 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16856",
+          "note": "hmdb HMDB0000125 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16856",
+          "note": "cas 70-18-8 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16856",
+          "note": "drugbank DB00143 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000080",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "H2O2",
+      "synonyms": [
+        "hydrogen peroxide",
+        "dihydrogen dioxide",
+        "HOOH",
+        "Hydrogen peroxide",
+        "HYDROGEN PEROXIDE",
+        "[OH(OH)]",
+        "Oxydol",
+        "perhydrol",
+        "H<small><sub>2</sub></small>O<small><sub>2</sub></small>"
+      ],
+      "chebi": "CHEBI:16240",
+      "kegg": "C00027",
+      "hmdb": "HMDB0003125",
+      "pubchem": null,
+      "cas": "7722-84-1",
+      "drugbank": null,
+      "pathbank": "PW_C001783",
+      "formula": "H2O2",
+      "charge": 0,
+      "inchikey": "MHAJPDPJQMAIIY-UHFFFAOYSA-N",
+      "smiles": "[H]OO[H]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "high reactivity with singlet oxygen (3 × 108 M–1 s–1), forming hydrogen peroxide (H2O2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16240",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16240",
+          "note": "kegg C00027 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16240",
+          "note": "hmdb HMDB0003125 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16240",
+          "note": "cas 7722-84-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001783",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "oxalate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "71081",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C042641",
+      "formula": "C2O4-2",
+      "charge": null,
+      "inchikey": "MUBZPKHOEPUJKR-UHFFFAOYSA-L",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:132952",
+        "CHEBI:30623",
+        "PW_C001568",
+        "PW_C021021",
+        "PW_C042641"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA gives rise to oxalate and threonate, with 4-O-oxalyl-l-threonate as an intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "71081",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C042641",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "threonate",
+      "synonyms": [],
+      "chebi": "CHEBI:15243",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000753",
+      "formula": "C4H7O5",
+      "charge": -1,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA gives rise to oxalate and threonate, with 4-O-oxalyl-l-threonate as an intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15243",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000753",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "l-GalL",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plant enzyme converting l-GalL to ascorbate was identified as mitochondrial l-GalL dehydrogenase (l-GalLDH)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "l-GulL",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Another possibility is oxidation of l-GulL by plant l-GulLO-like enzymes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "ascorbate oxidase",
+      "gene": "AO",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q8LPL3",
+        "Q94AY1",
+        "O65670",
+        "Q5XET1",
+        "A0A1P8B4M6",
+        "F4K6Z5",
+        "O04947",
+        "A0A1P8B4N8"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "apoplastic Cu-containing ascorbate oxidases (AOs) catalyse oxidation to water and MDHA",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "MDHA reductases",
+      "gene": "MDHARs",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "or is reduced to ascorbate by pyridine nucleotide-dependent MDHA reductases (MDHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "DHA reductases",
+      "gene": "DHARs",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA... is readily reduced by thiols such as glutathione (GSH), catalysed by DHA reductases (DHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "l-galactonolactone dehydrogenase",
+      "gene": "l-GalLDH",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plant enzyme converting l-GalL to ascorbate was identified as mitochondrial l-GalL dehydrogenase (l-GalLDH)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "l-GulLO-like enzymes",
+      "gene": "l-GulLO2, 3, and 5",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Another possibility is oxidation of l-GulL by plant l-GulLO-like enzymes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "AtPHT4;4",
+      "gene": "PHT4",
+      "uniprot": "Q96303",
+      "drugbank": null,
+      "ncbi_gene": "818479",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Chloroplasts take up ascorbate in a carrier-dependent manner () using a Δψ-dependent transporter (AtPHT4;4)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q96303",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q96303",
+          "note": "also called Inorganic phosphate transporter 1-4"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "AtDTX25",
+      "gene": "DTX25",
+      "uniprot": "Q8L616",
+      "drugbank": null,
+      "ncbi_gene": "831637",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "a tonoplast-localized ascorbate transporter AtDTX25... is active in ascorbate transport",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8L616",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8L616",
+          "note": "also called Protein DETOXIFICATION 25"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "GGP",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q9M0A7",
+        "Q9M0A5",
+        "Q9M0A6",
+        "F4INN2",
+        "O82225"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "it is necessary to include feedback inhibition of GGP by ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": "cell_wall",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "apoplastic Cu-containing ascorbate oxidases (AOs) catalyse oxidation to water and MDHA",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        },
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "MDHA disproportionates to form DHA... plus ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "or is reduced to ascorbate by pyridine nucleotide-dependent MDHA reductases (MDHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        },
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA... is readily reduced by thiols such as glutathione (GSH), catalysed by DHA reductases (DHARs)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "high reactivity with singlet oxygen (3 × 108 M–1 s–1), forming hydrogen peroxide (H2O2)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        },
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "DHA gives rise to oxalate and threonate, with 4-O-oxalyl-l-threonate as an intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plant enzyme converting l-GalL to ascorbate was identified as mitochondrial l-GalL dehydrogenase (l-GalLDH)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c9",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Another possibility is oxidation of l-GulL by plant l-GulLO-like enzymes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [
+    {
+      "id": "t1",
+      "cargo": [
+        "c3"
+      ],
+      "from_place": "cell_wall",
+      "to_place": null,
+      "transporters": [],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "The plasma membrane has a carrier-mediated ascorbate–DHA exchanger: DHA is taken up from the apoplast in exchange for ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "cargo": [
+        "c1"
+      ],
+      "from_place": null,
+      "to_place": "chloroplast",
+      "transporters": [
+        "p6"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "Chloroplasts take up ascorbate in a carrier-dependent manner () using a Δψ-dependent transporter (AtPHT4;4)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "cargo": [
+        "c1"
+      ],
+      "from_place": null,
+      "to_place": "vacuole",
+      "transporters": [
+        "p7"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "a tonoplast-localized ascorbate transporter AtDTX25... is active in ascorbate transport",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c1",
+      "target": "p8",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38300237",
+          "quote": "it is necessary to include feedback inhibition of GGP by ascorbate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c1",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c3",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"DHA\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"H2O2\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r4",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "a side is missing",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "a side is missing",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "a side is missing",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c9",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:38300237 part 1: one step was dropped because it was malformed: reaction without an input or an output: Reaction with the non-radical oxidant H2O2 is very slow... unless catalysed by a specialized family of ascorbate peroxidases (APXs)"
+    },
+    {
+      "about": "c1",
+      "level": "info",
+      "text": "\"ascorbate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c3",
+      "level": "info",
+      "text": "\"DHA\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c4",
+      "level": "info",
+      "text": "\"glutathione\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c6",
+      "level": "info",
+      "text": "\"oxalate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p1",
+      "level": "info",
+      "text": "UniProt has several close matches for \"ascorbate oxidase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p2",
+      "level": "info",
+      "text": "No UniProt entry was found for \"MDHA reductases\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p3",
+      "level": "info",
+      "text": "No UniProt entry was found for \"DHA reductases\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p4",
+      "level": "info",
+      "text": "No UniProt entry was found for \"l-galactonolactone dehydrogenase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p5",
+      "level": "info",
+      "text": "No UniProt entry was found for \"l-GulLO-like enzymes\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "UniProt has several close matches for \"GGP\"; they are kept as suggestions."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r3",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r4",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r6",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    },
+    {
+      "about": "r7",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:29:34",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "38300237"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Ascorbate biosynthesis"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=CIWBSHSKHKDKBQ-JLAZNSOCSA-M&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "ModelRun"
+    ],
+    "chebi_families": {
+      "16856": [
+        "57925"
+      ],
+      "16240": [
+        "29192"
+      ],
+      "15243": [
+        "26984"
+      ]
+    },
+    "rhea_tried": [
+      "r6"
+    ],
+    "rhea_added": {},
+    "check_counts": {
+      "pass": 27,
+      "flag": 23,
+      "unknown": 13
+    }
+  }
+}

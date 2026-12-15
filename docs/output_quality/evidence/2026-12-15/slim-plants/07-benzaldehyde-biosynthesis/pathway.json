@@ -1,0 +1,3723 @@
+{
+  "name": "Benzaldehyde biosynthesis",
+  "organism": "Petunia x hybrida",
+  "taxon": 4102,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; asterids; lamiids; Solanales; Solanaceae; Petunioideae; Petunia",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:35292635",
+      "title": "A peroxisomal heterodimeric enzyme is involved in benzaldehyde synthesis in plants.",
+      "year": 2022,
+      "journal": "Nat Commun",
+      "authors": [
+        "Huang XQ",
+        "Li R",
+        "Fu J",
+        "Dudareva N"
+      ],
+      "pmcid": "PMC8924275",
+      "doi": "10.1038/s41467-022-28978-2",
+      "text_source": "europepmc_fulltext",
+      "chars": 71975,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "peroxisome",
+      "name": "Peroxisome",
+      "kind": "compartment",
+      "go": "GO:0005777",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "4",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005777",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "4",
+          "note": "location name"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "phenylalanine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6140",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000104",
+      "formula": "C9H11NO2",
+      "charge": null,
+      "inchikey": "COLNVLDHVKWLRT-QMMMGPOBSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:28044",
+        "CHEBI:17295",
+        "CHEBI:58095",
+        "PW_C000104",
+        "PW_C042923"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis begins with the deamination of phenylalanine to trans-cinnamic acid by the well-known enzyme phenylalanine ammonia lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6140",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000104",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "trans-cinnamic acid",
+      "synonyms": [
+        "<i>trans</i>-cinnamic acid",
+        "(2<i>E</i>)-3-phenyl-2-propenoic acid",
+        "(2<i>E</i>)-3-phenylacrylic acid",
+        "Benzeneacrylic acid",
+        "(E)-Cinnamate",
+        "(<i>E</i>)-3-phenyl-2-propenoic acid",
+        "(<i>E</i>)-cinnamic acid",
+        "<i>trans</i>-3-phenylacrylic acid",
+        "<i>trans</i>-Zimtsäure",
+        "<i>trans</i>-β-carboxystyrene",
+        "PHENYLETHYLENECARBOXYLIC ACID"
+      ],
+      "chebi": "CHEBI:35697",
+      "kegg": "C00423",
+      "hmdb": "HMDB0000930",
+      "pubchem": null,
+      "cas": "140-10-3",
+      "drugbank": null,
+      "pathbank": "PW_C000742",
+      "formula": "C9H8O2",
+      "charge": 0,
+      "inchikey": "WBYWAXJHAXSJNI-VOTSOKGWSA-N",
+      "smiles": "O=C(O)/C=C/c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis begins with the deamination of phenylalanine to trans-cinnamic acid by the well-known enzyme phenylalanine ammonia lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:35697",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:35697",
+          "note": "kegg C00423 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:35697",
+          "note": "hmdb HMDB0000930 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:35697",
+          "note": "cas 140-10-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000742",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "cinnamoyl-CoA",
+      "synonyms": [
+        "3-phenylacryloyl-CoA",
+        "3-phenylacryloyl-coenzyme A",
+        "3-phenylprop-2-enoyl-coenzyme A",
+        "benzylideneacetyl-CoA",
+        "benzylideneacetyl-coenzyme A",
+        "Cinnamoyl-CoA",
+        "cinnamoyl-coenzyme A",
+        "β-phenylacryloyl-CoA",
+        "β-phenylacryloyl-coenzyme A"
+      ],
+      "chebi": "CHEBI:15463",
+      "kegg": "C00540",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C096925",
+      "formula": "C30H42N7O17P3S",
+      "charge": 0,
+      "inchikey": "JVNVHNHITFVWIX-FUEUKBNZSA-N",
+      "smiles": "[H]C(=CC(=O)SCCNC(=O)CCNC(=O)[C@H](O)C(C)(C)COP(=O)(O)OP(=O)(O)OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)(O)O)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Cinnamoyl-CoA could be converted directly to benzaldehyde by an enoyl-CoA hydratase/lyase (Fig. 1, Route III)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "CTS peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15463",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15463",
+          "note": "kegg C00540 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C096925",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "benzaldehyde",
+      "synonyms": [
+        "Artificial almond oil",
+        "Benzaldehyde",
+        "Benzanoaldehyde",
+        "Benzene carbaldehyde",
+        "Benzenecarbonal",
+        "Benzene carboxaldehyde",
+        "Benzenecarboxaldehyde",
+        "Benzenemethylal",
+        "Benzoic acid aldehyde",
+        "Benzoic aldehyde"
+      ],
+      "chebi": "CHEBI:17169",
+      "kegg": "C00193",
+      "hmdb": "HMDB0006115",
+      "pubchem": null,
+      "cas": "100-52-7",
+      "drugbank": null,
+      "pathbank": "PW_C002654",
+      "formula": "C7H6O",
+      "charge": 0,
+      "inchikey": "HUMNYLRZRPPJDN-UHFFFAOYSA-N",
+      "smiles": "[H]C(=O)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Cinnamoyl-CoA could be converted directly to benzaldehyde by an enoyl-CoA hydratase/lyase (Fig. 1, Route III)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "part of the produced benzaldehyde was reduced to benzylalcohol",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "before the cleavage by a hydratase/lyase-type enzyme yielding benzaldehyde and acetate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17169",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17169",
+          "note": "kegg C00193 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17169",
+          "note": "hmdb HMDB0006115 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17169",
+          "note": "cas 100-52-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C002654",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "benzoyl-CoA",
+      "synonyms": [
+        "Benzoyl-CoA",
+        "benzoyl coenzyme A",
+        "benzoyl-coenzyme A",
+        "benzoyl-<em>S</em>-coenzyme A",
+        "<em>S</em>-benzoyl-coenzyme A",
+        "S-Benzoate coenzyme A"
+      ],
+      "chebi": "CHEBI:15515",
+      "kegg": "C00512",
+      "hmdb": "HMDB0002252",
+      "pubchem": "9543169",
+      "cas": "6756-74-7",
+      "drugbank": null,
+      "pathbank": "PW_C001522",
+      "formula": "C28H40N7O17P3S",
+      "charge": 0,
+      "inchikey": "VEVJTUNLALKRNO-TYHXJLICSA-N",
+      "smiles": "CC(C)(COP(=O)(O)OP(=O)(O)OC[C@H]1O[C@@H](n2cnc3c(N)ncnc32)[C@H](O)[C@@H]1OP(=O)(O)O)[C@@H](O)C(=O)NCCC(=O)NCCSC(=O)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:15515",
+        "CHEBI:57369"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Benzoic acid can be activated to benzoyl-CoA by cinnamate:CoA ligases-like enzymes",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "9543169",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "9543169",
+          "note": "PubChem lists CHEBI:15515"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15515",
+          "note": "kegg C00512 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15515",
+          "note": "hmdb HMDB0002252 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15515",
+          "note": "cas 6756-74-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001522",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:10132",
+          "note": "coefficient 1 in r6"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:30411",
+          "note": "coefficient 1 in r9"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "NADPH",
+      "synonyms": [
+        "dihydronicotinamide-adenine dinucleotide phosphate",
+        "NADPH DIHYDRO-NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+        "reduced nicotinamide-adenine dinucleotide phosphate",
+        "Reduced nicotinamide adenine dinucleotide phosphate",
+        "TPNH"
+      ],
+      "chebi": "CHEBI:16474",
+      "kegg": "C00005",
+      "hmdb": "HMDB0000221",
+      "pubchem": "5884",
+      "cas": "53-57-6",
+      "drugbank": null,
+      "pathbank": "PW_C000146",
+      "formula": "C21H30N7O17P3",
+      "charge": 0,
+      "inchikey": "ACFIXJIJDZMPPO-NNYOXOHSSA-N",
+      "smiles": "NC(=O)C1=CN([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](OP(=O)(O)O)[C@@H]3O)[C@@H](O)[C@H]2O)C=CC1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16474",
+        "CHEBI:57783"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5884",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5884",
+          "note": "PubChem lists CHEBI:16474"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16474",
+          "note": "kegg C00005 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16474",
+          "note": "hmdb HMDB0000221 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16474",
+          "note": "cas 53-57-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000146",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "benzoic acid",
+      "synonyms": [
+        "acide benzoïque",
+        "Acidum benzoicum",
+        "Aromatic carboxylic acid",
+        "Benzenecarboxylic acid",
+        "Benzeneformic acid",
+        "Benzenemethanoic acid",
+        "Benzoesäure",
+        "Benzoic acid",
+        "BENZOIC ACID",
+        "Benzoic acid (e 210)"
+      ],
+      "chebi": "CHEBI:30746",
+      "kegg": "C00180",
+      "hmdb": "HMDB0001870",
+      "pubchem": null,
+      "cas": "65-85-0",
+      "drugbank": "DB03793",
+      "pathbank": "PW_C001243",
+      "formula": "C7H6O2",
+      "charge": 0,
+      "inchikey": "WPYMKLBDIGXBTP-UHFFFAOYSA-N",
+      "smiles": "O=C(O)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Benzoic acid can be activated to benzoyl-CoA by cinnamate:CoA ligases-like enzymes",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30746",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30746",
+          "note": "kegg C00180 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30746",
+          "note": "hmdb HMDB0001870 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30746",
+          "note": "cas 65-85-0 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30746",
+          "note": "drugbank DB03793 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001243",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:10132",
+          "note": "coefficient 1 in r6"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "benzylalcohol",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "244",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C001782",
+      "formula": "C7H8O",
+      "charge": null,
+      "inchikey": "WVDDGKGOMKODPV-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "PW_C001782",
+        "PW_C042910"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "part of the produced benzaldehyde was reduced to benzylalcohol",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "244",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C001782",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "benzylbenzoate",
+      "synonyms": [
+        "benzyl benzoate",
+        "Benylate",
+        "benzoic acid, benzyl ester",
+        "benzoic acid, phenylmethyl ester",
+        "BENZOIC ACID PHENYLMETHYLESTER",
+        "Benzylis benzoas",
+        "FEMA NO. 2138",
+        "NSC-8081",
+        "phenylmethyl benzoate",
+        "Scabiozon",
+        "Venzonate"
+      ],
+      "chebi": "CHEBI:41237",
+      "kegg": null,
+      "hmdb": "HMDB0014814",
+      "pubchem": "2345",
+      "cas": "120-51-4",
+      "drugbank": "DB00676",
+      "pathbank": "PW_C009154",
+      "formula": "C14H12O2",
+      "charge": 0,
+      "inchikey": "SESFRYSPDFLNCH-UHFFFAOYSA-N",
+      "smiles": "O=C(OCc1ccccc1)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "2345",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "2345",
+          "note": "PubChem lists CHEBI:41237"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:41237",
+          "note": "hmdb HMDB0014814 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:41237",
+          "note": "cas 120-51-4 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:41237",
+          "note": "drugbank DB00676 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C009154",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:30411",
+          "note": "coefficient 1 in r9"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "cinnamic acid",
+      "synonyms": [
+        "3-phenyl-2-propenoic acid",
+        "3-phenylacrylic acid",
+        "3-phenylpropenoic acid",
+        "benzenepropenoic acid",
+        "benzylideneacetic acid",
+        "Cinnamic acid",
+        "PhCH=CHCO<small><sub>2</sub></small>H",
+        "phenylacrylic acid",
+        "Zimtsäure",
+        "β-phenylacrylic acid"
+      ],
+      "chebi": "CHEBI:27386",
+      "kegg": "C10438",
+      "hmdb": "HMDB0000567",
+      "pubchem": null,
+      "cas": "621-82-9",
+      "drugbank": null,
+      "pathbank": "PW_C000442",
+      "formula": "C9H8O2",
+      "charge": 0,
+      "inchikey": "WBYWAXJHAXSJNI-UHFFFAOYSA-N",
+      "smiles": "[H]C(=Cc1ccccc1)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "CTS peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "the double bond in the side chain of cinnamic acid may undergo hydration to form 3-hydroxy-3-phenylpropanoic acid intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:27386",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:27386",
+          "note": "kegg C10438 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:27386",
+          "note": "hmdb HMDB0000567 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:27386",
+          "note": "cas 621-82-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000442",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "Phe",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6140",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000104",
+      "formula": "C9H11NO2",
+      "charge": null,
+      "inchikey": "COLNVLDHVKWLRT-QMMMGPOBSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:29997",
+        "CHEBI:17295",
+        "CHEBI:28044"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "pCAT plastidial cationic amino acid transporter, Phe phenylalanine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6140",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000104",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "3-hydroxy-3-phenylpropanoic acid",
+      "synonyms": [
+        "3-hydroxy-3-phenylpropionic acid"
+      ],
+      "chebi": "CHEBI:19929",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "C9H10O3",
+      "charge": 0,
+      "inchikey": "AYOLELPCNDVZKZ-UHFFFAOYSA-N",
+      "smiles": "O=C(O)CC(O)c1ccccc1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "the double bond in the side chain of cinnamic acid may undergo hydration to form 3-hydroxy-3-phenylpropanoic acid intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "before the cleavage by a hydratase/lyase-type enzyme yielding benzaldehyde and acetate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:19929",
+          "note": "exact_synonym"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "acetate",
+      "synonyms": [
+        "ACETATE ION",
+        "acetic acid, ion(1−)",
+        "Azetat",
+        "CH<small><sub>3</sub></small>‒COO<small><sup>−</small></sup>",
+        "Ethanoat",
+        "ethanoate",
+        "MeCO<small><sub>2</sub></small> anion"
+      ],
+      "chebi": "CHEBI:30089",
+      "kegg": "C00033",
+      "hmdb": null,
+      "pubchem": "175",
+      "cas": "71-50-1",
+      "drugbank": "DB03166",
+      "pathbank": "PW_C000029",
+      "formula": "C2H3O2-",
+      "charge": -1,
+      "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-M",
+      "smiles": "CC(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:30089",
+        "CHEBI:47622"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "before the cleavage by a hydratase/lyase-type enzyme yielding benzaldehyde and acetate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "175",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "175",
+          "note": "PubChem lists CHEBI:30089"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "kegg C00033 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "cas 71-50-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "drugbank DB03166 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000029",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "ferulic acid",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "445858",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C057841",
+      "formula": "C10H10O4",
+      "charge": null,
+      "inchikey": "KSEBMYQBYZTDHS-HWKANZROSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:193350",
+        "CHEBI:17620",
+        "PW_C057841",
+        "PW_C000761"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "445858",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C057841",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "vanillin",
+      "synonyms": [
+        "3-methoxy-4-hydroxybenzaldehyde",
+        "4-formyl-2-methoxyphenol",
+        "4-hydroxy-3-methoxybenzaldehyde",
+        "4-Hydroxy-3-methoxy-benzaldehyde",
+        "4-Hydroxy-3-methoxybenzaldehyde",
+        "4-hydroxy-<em>m</em>-anisaldehyde",
+        "<em>p</em>-hydroxy-<em>m</em>-methoxybenzaldehyde",
+        "<em>p</em>-vanillin",
+        "methylprotocatechuic aldehyde",
+        "vaniline"
+      ],
+      "chebi": "CHEBI:18346",
+      "kegg": "C00755",
+      "hmdb": "HMDB0012308",
+      "pubchem": null,
+      "cas": "121-33-5",
+      "drugbank": null,
+      "pathbank": "PW_C007840",
+      "formula": "C8H8O3",
+      "charge": 0,
+      "inchikey": "MWOOGOJBHIARFG-UHFFFAOYSA-N",
+      "smiles": "[H]C(=O)c1ccc(O)c(OC)c1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18346",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18346",
+          "note": "kegg C00755 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18346",
+          "note": "hmdb HMDB0012308 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18346",
+          "note": "cas 121-33-5 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C007840",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "glyoxylic acid",
+      "synonyms": [
+        "formylformic acid",
+        "Glyoxalate",
+        "Glyoxalsäure",
+        "Glyoxylate",
+        "Glyoxylic acid",
+        "GLYOXYLIC ACID",
+        "Glyoxylsäure",
+        "oxalaldehydic acid",
+        "oxoethanoic acid",
+        "α-ketoacetic acid"
+      ],
+      "chebi": "CHEBI:16891",
+      "kegg": "C00048",
+      "hmdb": "HMDB0000119",
+      "pubchem": null,
+      "cas": "298-12-4",
+      "drugbank": "DB04343",
+      "pathbank": "PW_C000075",
+      "formula": "C2H2O3",
+      "charge": 0,
+      "inchikey": "HHLFWLYXYJOTON-UHFFFAOYSA-N",
+      "smiles": "[H]C(=O)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16891",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16891",
+          "note": "kegg C00048 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16891",
+          "note": "hmdb HMDB0000119 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16891",
+          "note": "cas 298-12-4 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16891",
+          "note": "drugbank DB04343 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000075",
+          "note": "by chebi CHEBI:16891"
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "name": "AMP",
+      "synonyms": [],
+      "chebi": "CHEBI:456215",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:456215",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "name": "diphosphate",
+      "synonyms": [],
+      "chebi": "CHEBI:33019",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:33019",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "name": "ATP",
+      "synonyms": [],
+      "chebi": "CHEBI:30616",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:30616",
+          "note": "added from a Rhea record"
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "name": "CoA",
+      "synonyms": [],
+      "chebi": "CHEBI:57287",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:57287",
+          "note": "added from a Rhea record"
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "phenylalanine ammonia lyase",
+      "gene": "PAL",
+      "uniprot": "Q50EX7",
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": 4102,
+      "ec": [
+        "4.3.1.24"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis begins with the deamination of phenylalanine to trans-cinnamic acid by the well-known enzyme phenylalanine ammonia lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q50EX7",
+          "note": "name search, score 0.9643"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q50EX7",
+          "note": "also called Phenylalanine ammonia-lyase 1"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "cinnamate-CoA ligase",
+      "gene": "CNL",
+      "uniprot": "I3PB36",
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": 4102,
+      "ec": [
+        "6.2.1.-",
+        "6.2.1.12"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "I3PB36",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "I3PB36",
+          "note": "also called Trans-cinnamate:CoA ligase, peroxisomal"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "enoyl-CoA hydratase/lyase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Cinnamoyl-CoA could be converted directly to benzaldehyde by an enoyl-CoA hydratase/lyase (Fig. 1, Route III)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "cinnamoyl-CoA hydratase/dehydrogenase",
+      "gene": "CHD",
+      "uniprot": "J9YIZ4",
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": 4102,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "J9YIZ4",
+          "note": "gene symbol in organism"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "3-ketoacyl-CoA thiolase",
+      "gene": "KAT",
+      "uniprot": "C8YNG6",
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": 4102,
+      "ec": [
+        "2.3.1.16"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "C8YNG6",
+          "note": "name search, score 0.7667"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "C8YNG6",
+          "note": "also called 3-ketoacyl CoA thiolase 1, peroxisomal"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "benzaldehyde synthase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "PhTE1",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "cinnamate:CoA ligases-like enzymes",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Benzoic acid can be activated to benzoyl-CoA by cinnamate:CoA ligases-like enzymes",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase",
+      "gene": "BPBT",
+      "uniprot": "Q6E593",
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": 4102,
+      "ec": [
+        "2.3.1.196",
+        "2.3.1.-",
+        "2.3.1.224"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q6E593",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q6E593",
+          "note": "also called Benzyl alcohol O-benzoyltransferase"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE",
+      "gene": "CTS",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "CTS peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "name": "plastidial cationic amino acid transporter",
+      "gene": "pCAT",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "pCAT plastidial cationic amino acid transporter, Phe phenylalanine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "hydratase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "the double bond in the side chain of cinnamic acid may undergo hydration to form 3-hydroxy-3-phenylpropanoic acid intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "lyase-type enzyme",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "before the cleavage by a hydratase/lyase-type enzyme yielding benzaldehyde and acetate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "phenylpropanoid 2,3-dioxygenase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis begins with the deamination of phenylalanine to trans-cinnamic acid by the well-known enzyme phenylalanine ammonia lyase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": "peroxisome",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzaldehyde biosynthesis in plants depends on a cinnamoyl-CoA intermediate produced by peroxisomal cinnamate-CoA ligase (CNL)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Cinnamoyl-CoA could be converted directly to benzaldehyde by an enoyl-CoA hydratase/lyase (Fig. 1, Route III)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4",
+        "p5"
+      ],
+      "place": "peroxisome",
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "In the proposed β-oxidative route, cinnamoyl-CoA in peroxisomes is first converted to benzoyl-CoA by cinnamoyl-CoA hydratase/dehydrogenase (CHD) and 3-ketoacyl-CoA thiolase (KAT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        },
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p6"
+      ],
+      "place": "peroxisome",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "a putative benzaldehyde synthase catalyzes the NADPH-dependent reduction of benzoyl-CoA to the corresponding aldehyde.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c5",
+          "coef": 1.0
+        },
+        {
+          "ref": "c17",
+          "coef": 1.0
+        },
+        {
+          "ref": "c18",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c7",
+          "coef": 1.0
+        },
+        {
+          "ref": "c19",
+          "coef": 1.0
+        },
+        {
+          "ref": "c20",
+          "coef": 1.0
+        }
+      ],
+      "enzymes": [
+        "p7"
+      ],
+      "place": "peroxisome",
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:10132",
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "PhTE1, a thioesterase that catalyzes the hydrolysis of benzoyl-CoA to benzoic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:10132",
+          "note": "chebi:15515 chebi:30746"
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p8"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Benzoic acid can be activated to benzoyl-CoA by cinnamate:CoA ligases-like enzymes",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "part of the produced benzaldehyde was reduced to benzylalcohol",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "inputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        },
+        {
+          "ref": "c5",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c9",
+          "coef": 1.0
+        },
+        {
+          "ref": "c20",
+          "coef": 1.0
+        }
+      ],
+      "enzymes": [
+        "p9"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:30411",
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "benzylalcohol, which was then rapidly converted to benzylbenzoate in the presence of excessive benzoyl-CoA amount through the action of benzoyl-CoA:benzylalcohol/2-phenylethanol benzoyltransferase (BPBT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:30411",
+          "note": "uniprot:Q6E593"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "inputs": [
+        {
+          "ref": "c10",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c12",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p12"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "the double bond in the side chain of cinnamic acid may undergo hydration to form 3-hydroxy-3-phenylpropanoic acid intermediate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "inputs": [
+        {
+          "ref": "c12",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        },
+        {
+          "ref": "c13",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p13"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "before the cleavage by a hydratase/lyase-type enzyme yielding benzaldehyde and acetate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "inputs": [
+        {
+          "ref": "c14",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c15",
+          "coef": null
+        },
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p14"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "Vanilla planifolia phenylpropanoid 2,3-dioxygenase, which produces an aldehyde vanillin and glyoxylic acid from ferulic acid",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [
+    {
+      "id": "t1",
+      "cargo": [
+        "c10",
+        "c3"
+      ],
+      "from_place": null,
+      "to_place": null,
+      "transporters": [
+        "p10"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "CTS peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "cargo": [
+        "c11"
+      ],
+      "from_place": null,
+      "to_place": null,
+      "transporters": [
+        "p11"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:35292635",
+          "quote": "pCAT plastidial cationic amino acid transporter, Phe phenylalanine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "regulations": [],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c1",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "shared_id",
+      "about": "c1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "PW_C000104 is on 2 elements: phenylalanine, Phe",
+      "field": "pathbank"
+    },
+    {
+      "name": "shared_id",
+      "about": "c11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "PW_C000104 is on 2 elements: phenylalanine, Phe",
+      "field": "pathbank"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c5",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c6",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c9",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"Phe\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c13",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "a side is missing",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "a side is missing",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:10132 fits: benzoate + ATP + CoA = benzoyl-CoA + AMP + diphosphate",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation reverse",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "found through the compounds only; Rhea does not link it to the named enzyme",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:30411 fits: benzyl alcohol + benzoyl-CoA = benzyl benzoate + CoA",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation forward",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "found through the enzyme (uniprot:Q6E593)",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r12",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p6",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p7",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p12",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p13",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p14",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r12",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "c1",
+      "level": "info",
+      "text": "\"phenylalanine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c2",
+      "level": "info",
+      "text": "ChEBI lists 2 kegg ids for trans-cinnamic acid; the first (C00423) is used."
+    },
+    {
+      "about": "c2",
+      "level": "info",
+      "text": "ChEBI lists 2 cas ids for trans-cinnamic acid; the first (140-10-3) is used."
+    },
+    {
+      "about": "c4",
+      "level": "info",
+      "text": "ChEBI lists 2 kegg ids for benzaldehyde; the first (C00193) is used."
+    },
+    {
+      "about": "c5",
+      "level": "info",
+      "text": "\"benzoyl-CoA\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c6",
+      "level": "info",
+      "text": "\"NADPH\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c7",
+      "level": "info",
+      "text": "ChEBI lists 2 kegg ids for benzoic acid; the first (C00180) is used."
+    },
+    {
+      "about": "c11",
+      "level": "info",
+      "text": "\"Phe\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c13",
+      "level": "info",
+      "text": "\"acetate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c14",
+      "level": "info",
+      "text": "\"ferulic acid\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p3",
+      "level": "info",
+      "text": "No UniProt entry was found for \"enoyl-CoA hydratase/lyase\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p6",
+      "level": "info",
+      "text": "No UniProt entry was found for \"benzaldehyde synthase\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p7",
+      "level": "info",
+      "text": "No UniProt entry was found for \"PhTE1\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "No UniProt entry was found for \"cinnamate:CoA ligases-like enzymes\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p10",
+      "level": "info",
+      "text": "No UniProt entry was found for \"peroxisomal cinnamic acid/cinnamoyl-CoA transporter COMATOSE\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p11",
+      "level": "info",
+      "text": "No UniProt entry was found for \"plastidial cationic amino acid transporter\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p12",
+      "level": "info",
+      "text": "No UniProt entry was found for \"hydratase\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p13",
+      "level": "info",
+      "text": "No UniProt entry was found for \"lyase-type enzyme\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "p14",
+      "level": "info",
+      "text": "No UniProt entry was found for \"phenylpropanoid 2,3-dioxygenase\" in taxon 4102. It is kept by name."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "No Rhea record fits this step (3 records looked at)."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    },
+    {
+      "about": "r8",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r9",
+      "level": "info",
+      "text": "RHEA:30411 also has \"benzyl alcohol\" on this side; it was not added because it is not a common side molecule."
+    },
+    {
+      "about": "r12",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:42:23",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "35292635"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Benzaldehyde biosynthesis"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=COLNVLDHVKWLRT-QMMMGPOBSA-N&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "Friendli"
+    ],
+    "chebi_families": {
+      "35697": [
+        "15669"
+      ],
+      "15463": [
+        "57324"
+      ],
+      "15515": [
+        "57369"
+      ],
+      "16474": [
+        "57783"
+      ],
+      "30746": [
+        "16150"
+      ],
+      "27386": [
+        "23248"
+      ],
+      "19929": [
+        "63469"
+      ],
+      "30089": [
+        "15366"
+      ],
+      "16891": [
+        "36655"
+      ]
+    },
+    "rhea_tried": [
+      "r1",
+      "r2",
+      "r5",
+      "r6",
+      "r9"
+    ],
+    "rhea_added": {
+      "r6": [
+        "c17",
+        "c18",
+        "c19",
+        "c20"
+      ],
+      "r9": [
+        "c20"
+      ]
+    },
+    "rhea_matches": {
+      "r6": {
+        "rhea_id": "RHEA:10132",
+        "equation": "benzoate + ATP + CoA = benzoyl-CoA + AMP + diphosphate",
+        "orientation": "reverse",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "benzoyl-CoA",
+            "molid": "chebi:57369",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "AMP",
+            "molid": "chebi:456215",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "diphosphate",
+            "molid": "chebi:33019",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "benzoate",
+            "molid": "chebi:16150",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "ATP",
+            "molid": "chebi:30616",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "CoA",
+            "molid": "chebi:57287",
+            "location": ""
+          }
+        ],
+        "query": "chebi:15515 chebi:30746"
+      },
+      "r9": {
+        "rhea_id": "RHEA:30411",
+        "equation": "benzyl alcohol + benzoyl-CoA = benzyl benzoate + CoA",
+        "orientation": "forward",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "benzyl alcohol",
+            "molid": "chebi:17987",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "benzoyl-CoA",
+            "molid": "chebi:57369",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "benzyl benzoate",
+            "molid": "chebi:41237",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "CoA",
+            "molid": "chebi:57287",
+            "location": ""
+          }
+        ],
+        "query": "uniprot:Q6E593"
+      }
+    },
+    "check_counts": {
+      "pass": 68,
+      "flag": 30,
+      "unknown": 9
+    }
+  }
+}

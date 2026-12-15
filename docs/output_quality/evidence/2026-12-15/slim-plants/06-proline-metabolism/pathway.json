@@ -1,0 +1,2362 @@
+{
+  "name": "Proline metabolism",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:31872123",
+      "title": "Regulation of L-proline biosynthesis, signal transduction, transport, accumulation and its vital role in plants during variable environmental conditions.",
+      "year": 2019,
+      "journal": "Heliyon",
+      "authors": [
+        "Meena M",
+        "Divyanshu K",
+        "Kumar S",
+        "Swapnil P",
+        "Zehra A",
+        "Shukla V",
+        "Yadav M",
+        "Upadhyay RS"
+      ],
+      "pmcid": "PMC6909094",
+      "doi": "10.1016/j.heliyon.2019.e02952",
+      "text_source": "europepmc_fulltext",
+      "chars": 66961,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "chloroplast_or_cytoplasm",
+      "name": "Chloroplast or cytoplasm",
+      "kind": "compartment",
+      "go": null,
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": null,
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Firstly, glutamate is phosphorylated and converted into γ-glutamyl phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "then P5CS converts the γ-glutamyl phosphate into the intermediate compound glutamic semialdehyde (GSA)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "glutamic semialdehyde (GSA) which converts into Δ1-pyrroline-5-carboxlyate (P5C)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "P5C is then reduced to L-proline by P5C reductase (P5CR) in both prokaryotes and eukaryotes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "key": "mitochondrion",
+      "name": "Mitochondrion",
+      "kind": "compartment",
+      "go": "GO:0005739",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "2",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-Proline is oxidized to P5C by L-proline dehydrogenase enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "now P5C is converted back to the glutamate catalyzed by enzyme P5C dehydrogenase.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005739",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "2",
+          "note": "location name"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "glutamate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C109119",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16015",
+        "CHEBI:14321",
+        "CHEBI:18237",
+        "CHEBI:29987",
+        "PUBCHEM:33032",
+        "PUBCHEM:611",
+        "PUBCHEM:14598502",
+        "PUBCHEM:4525487",
+        "PUBCHEM:5128032",
+        "PW_C108871",
+        "PW_C108875",
+        "PW_C109119",
+        "PW_C001849",
+        "PW_C287275"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Firstly, glutamate is phosphorylated and converted into γ-glutamyl phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "now P5C is converted back to the glutamate catalyzed by enzyme P5C dehydrogenase.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C109119",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "L-proline",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "145742",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000106",
+      "formula": "C5H9NO2",
+      "charge": null,
+      "inchikey": "ONIBWKKTOPOVIA-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17203",
+        "CHEBI:50342",
+        "CHEBI:60039"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "P5C is then reduced to L-proline by P5C reductase (P5CR) in both prokaryotes and eukaryotes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "and converted to L-proline through P5C enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-Proline is oxidized to P5C by L-proline dehydrogenase enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "145742",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000106",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "ornithine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6262",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "C5H12N2O2",
+      "charge": null,
+      "inchikey": "AHLPHDHHMVZTML-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:18257",
+        "CHEBI:44667",
+        "PW_C108676",
+        "PW_C013585",
+        "PW_C000140",
+        "PW_C001864"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-proline is synthesized from ornithine by ornithine-δ-aminotransferase (OAT), where Δ1-pyrroline-5-carboxylate (P5C) is delivered.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Ornithine transamination into glutamic-5-semialdehyde (GSA) is catalyzed by ornithine δ-aminotransferase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6262",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "Δ1-pyrroline-5-carboxylate",
+      "synonyms": [
+        "P5C"
+      ],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C001003",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-proline is synthesized from ornithine by ornithine-δ-aminotransferase (OAT), where Δ1-pyrroline-5-carboxylate (P5C) is delivered.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-Proline is oxidized to P5C by L-proline dehydrogenase enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "now P5C is converted back to the glutamate catalyzed by enzyme P5C dehydrogenase.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001003",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "γ-glutamyl phosphate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Firstly, glutamate is phosphorylated and converted into γ-glutamyl phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "then P5CS converts the γ-glutamyl phosphate into the intermediate compound glutamic semialdehyde (GSA)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "glutamic semialdehyde",
+      "synonyms": [
+        "glutamic semialdehydes"
+      ],
+      "chebi": "CHEBI:24313",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "then P5CS converts the γ-glutamyl phosphate into the intermediate compound glutamic semialdehyde (GSA)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "glutamic semialdehyde (GSA) which converts into Δ1-pyrroline-5-carboxlyate (P5C)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:24313",
+          "note": "exact_label"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "Δ1-pyrroline-5-carboxlyate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "glutamic semialdehyde (GSA) which converts into Δ1-pyrroline-5-carboxlyate (P5C)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "P5C is then reduced to L-proline by P5C reductase (P5CR) in both prokaryotes and eukaryotes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "glutamic-5-semialdehyde",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PathBank compound row 269295",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Ornithine transamination into glutamic-5-semialdehyde (GSA) is catalyzed by ornithine δ-aminotransferase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "and converted to L-proline through P5C enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PathBank compound row 269295",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "brassinosteroid",
+      "synonyms": [
+        "brassinosteroids"
+      ],
+      "chebi": "CHEBI:22921",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Treatment of brassinosteroid is known to decrease the activity of P5CS1",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:22921",
+          "note": "exact_label"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "light intensity",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Activity of P5CS is enhanced by light intensity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "nitric oxide",
+      "synonyms": [
+        "Amidogen, oxo-",
+        "EDRF",
+        "endothelium-derived relaxing factor",
+        "Inovent",
+        "mononitrogen monoxide",
+        "monóxido de nitrógeno",
+        "monoxyde d'azote",
+        "Nitric oxide",
+        "Nitric oxide trimer",
+        "nitrogen monooxide"
+      ],
+      "chebi": "CHEBI:16480",
+      "kegg": "C00533",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "10102-43-9",
+      "drugbank": "DB00435",
+      "pathbank": "PW_C001867",
+      "formula": "NO",
+      "charge": 0,
+      "inchikey": "MWUXSHHQAYIFBG-UHFFFAOYSA-N",
+      "smiles": "[N]=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Activity of P5CS is enhanced by... nitric oxide",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16480",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16480",
+          "note": "kegg C00533 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16480",
+          "note": "cas 10102-43-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16480",
+          "note": "drugbank DB00435 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001867",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "Phospholipase D (PLD)",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Phospholipase D (PLD) is known to act as inhibitor of L-proline biosynthesis in Arabidopsis",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "PI3K enzyme",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "PI3K enzyme inhibits the PRODH2 activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "Δ1-γ-glutamyl kinase",
+      "gene": "At2g39800",
+      "uniprot": "P54887",
+      "drugbank": null,
+      "ncbi_gene": "818566",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.7.2.11"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P54887",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P54887",
+          "note": "also called Delta-1-pyrroline-5-carboxylate synthase A"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "glutamic-γ-semialdehyde dehydrogenase",
+      "gene": "P5CS",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [
+        "1.2.1.41"
+      ],
+      "members": [],
+      "suggestions": [
+        "P54888",
+        "P54887"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Firstly, glutamate is phosphorylated and converted into γ-glutamyl phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "then P5CS converts the γ-glutamyl phosphate into the intermediate compound glutamic semialdehyde (GSA)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "Δ1-pyrroline-5-carboxylate reductase",
+      "gene": "P5CR",
+      "uniprot": "F4K884",
+      "drugbank": null,
+      "ncbi_gene": "831332",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.5.1.2"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "P5C is then reduced to L-proline by P5C reductase (P5CR) in both prokaryotes and eukaryotes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "F4K884",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "F4K884",
+          "note": "also called AT-P5C1"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "ornithine-δ-aminotransferase",
+      "gene": "OAT",
+      "uniprot": "Q9FNK4",
+      "drugbank": null,
+      "ncbi_gene": "834660",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.6.1.13"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-proline is synthesized from ornithine by ornithine-δ-aminotransferase (OAT), where Δ1-pyrroline-5-carboxylate (P5C) is delivered.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Ornithine transamination into glutamic-5-semialdehyde (GSA) is catalyzed by ornithine δ-aminotransferase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9FNK4",
+          "note": "name search, score 0.8966"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9FNK4",
+          "note": "also called Ornithine aminotransferase, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "P5C enzyme",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "and converted to L-proline through P5C enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "L-proline dehydrogenase",
+      "gene": "ERD5",
+      "uniprot": "P92983",
+      "drugbank": null,
+      "ncbi_gene": "822833",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.5.5.2"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-Proline is oxidized to P5C by L-proline dehydrogenase enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P92983",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P92983",
+          "note": "also called Proline dehydrogenase 1, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "P5C dehydrogenase",
+      "gene": "ALDH12A1",
+      "uniprot": "Q8VZC3",
+      "drugbank": null,
+      "ncbi_gene": "836373",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.2.1.88"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "now P5C is converted back to the glutamate catalyzed by enzyme P5C dehydrogenase.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8VZC3",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8VZC3",
+          "note": "also called Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "P5CS1",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "P54887",
+        "F4IFZ9",
+        "B9DFG0",
+        "F4IG02"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Treatment of brassinosteroid is known to decrease the activity of P5CS1",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "PRODH2",
+      "gene": "POX2",
+      "uniprot": "Q6NKX1",
+      "drugbank": null,
+      "ncbi_gene": "833862",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.5.5.2"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "PI3K enzyme inhibits the PRODH2 activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q6NKX1",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q6NKX1",
+          "note": "also called Proline dehydrogenase 2, mitochondrial"
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [
+        "2.7.2.11",
+        "1.2.1.41",
+        "1.5.1.2"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Three enzymatic activities... convert glutamate to L-proline in three exergonic responses devouring 1 ATP and 2 NADPH per L-proline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-proline is synthesized from ornithine by ornithine-δ-aminotransferase (OAT), where Δ1-pyrroline-5-carboxylate (P5C) is delivered.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": "chloroplast_or_cytoplasm",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Firstly, glutamate is phosphorylated and converted into γ-glutamyl phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": "chloroplast_or_cytoplasm",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "then P5CS converts the γ-glutamyl phosphate into the intermediate compound glutamic semialdehyde (GSA)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": "chloroplast_or_cytoplasm",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "glutamic semialdehyde (GSA) which converts into Δ1-pyrroline-5-carboxlyate (P5C)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": "chloroplast_or_cytoplasm",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "P5C is then reduced to L-proline by P5C reductase (P5CR) in both prokaryotes and eukaryotes.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Ornithine transamination into glutamic-5-semialdehyde (GSA) is catalyzed by ornithine δ-aminotransferase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "and converted to L-proline through P5C enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "inputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p6"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "L-Proline is oxidized to P5C by L-proline dehydrogenase enzyme",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "inputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p7"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "now P5C is converted back to the glutamate catalyzed by enzyme P5C dehydrogenase.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c9",
+      "target": "p8",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Treatment of brassinosteroid is known to decrease the activity of P5CS1",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "regulator": "c10",
+      "target": "p2",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Activity of P5CS is enhanced by light intensity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "regulator": "c11",
+      "target": "p2",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Activity of P5CS is enhanced by... nitric oxide",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "regulator": "c12",
+      "target": "p8",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "Phospholipase D (PLD) is known to act as inhibitor of L-proline biosynthesis in Arabidopsis",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "regulator": "c13",
+      "target": "p9",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:31872123",
+          "quote": "PI3K enzyme inhibits the PRODH2 activity",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c2",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r4",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r8",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r9",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r10",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r4",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r9",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r10",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c7",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c12",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c13",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p8",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: used in chloroplast_or_cytoplasm, mitochondrion with no transport between them",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c2",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: used in chloroplast_or_cytoplasm, mitochondrion with no transport between them",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:31872123 part 1: one step was dropped because it was malformed: transport without cargo: A ProT1 transporter was found in various organs of plants and its main role is found in L-proline transport to the pollen grain"
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:31872123 part 1: one step was dropped because it was malformed: transport without cargo: In mitochondria, L-proline uptake is an active transport because L-proline transport is achieved through many transporters"
+    },
+    {
+      "about": "c1",
+      "level": "info",
+      "text": "\"glutamate\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c2",
+      "level": "info",
+      "text": "\"L-proline\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c3",
+      "level": "info",
+      "text": "\"ornithine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p2",
+      "level": "info",
+      "text": "UniProt has several close matches for \"P5CS\"; they are kept as suggestions."
+    },
+    {
+      "about": "p5",
+      "level": "info",
+      "text": "No UniProt entry was found for \"P5C enzyme\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p8",
+      "level": "info",
+      "text": "UniProt has several close matches for \"P5CS1\"; they are kept as suggestions."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "No Rhea record fits this step (4 records looked at)."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r3",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r4",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r6",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r7",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r8",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r9",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r10",
+      "level": "info",
+      "text": "No Rhea record fits this step (5 records looked at)."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:40:50",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "31872123"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Proline metabolism"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=ONIBWKKTOPOVIA-BYPYZUCNSA-N&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "PrimeIntellect"
+    ],
+    "chebi_families": {},
+    "rhea_tried": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r6",
+      "r7",
+      "r9",
+      "r10"
+    ],
+    "rhea_added": {},
+    "check_counts": {
+      "pass": 37,
+      "flag": 28,
+      "unknown": 12
+    }
+  }
+}

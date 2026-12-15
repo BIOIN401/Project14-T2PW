@@ -1,0 +1,6072 @@
+{
+  "name": "Arginine biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:26284079",
+      "title": "Physiological implications of arginine metabolism in plants.",
+      "year": 2015,
+      "journal": "Front Plant Sci",
+      "authors": [
+        "Winter G",
+        "Todd CD",
+        "Trovato M",
+        "Forlani G",
+        "Funck D"
+      ],
+      "pmcid": "PMC4520006",
+      "doi": "10.3389/fpls.2015.00534",
+      "text_source": "europepmc_fulltext",
+      "chars": 42934,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "mitochondrion",
+      "name": "Mitochondrion",
+      "kind": "compartment",
+      "go": "GO:0005739",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "2",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "GSA/P5C is subsequently converted to a second molecule of glutamate by P5C dehydrogenase (P5CDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005739",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "2",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "cytosol",
+      "name": "Cytosol",
+      "kind": "compartment",
+      "go": "GO:0005829",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "1",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Urea is exported to the cytosol, where it is further degraded to ammonia by urease",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005829",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "1",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "chloroplast",
+      "name": "Chloroplast",
+      "kind": "compartment",
+      "go": "GO:0009507",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "35",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "polyamine biosynthesis in Arabidopsis begins with arginine, which is converted by arginine decarboxylase (ADC1: At2g16500 and ADC2: At4g34710) to agmatine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0009507",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "35",
+          "note": "location name"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "glutamate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C109119",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16015",
+        "CHEBI:14321",
+        "CHEBI:18237",
+        "CHEBI:29987",
+        "PUBCHEM:33032",
+        "PUBCHEM:611",
+        "PUBCHEM:14598502",
+        "PUBCHEM:4525487",
+        "PUBCHEM:5128032",
+        "PW_C108871",
+        "PW_C108875",
+        "PW_C109119",
+        "PW_C001849",
+        "PW_C287275"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate synthase (NAGS) uses acetyl-coenzyme A (Acetyl-CoA) to transfer an acetyl moiety to glutamate forming N-acetylglutamate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "an amino group is transferred from a second glutamate molecule to N-acetylglutamate-5-semialdehyde by N2-acetylornithine aminotransferase (NAOAT), yielding N2-acetylornithine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "GSA/P5C is subsequently converted to a second molecule of glutamate by P5C dehydrogenase (P5CDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C109119",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "acetyl-coenzyme A",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6302",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000940",
+      "formula": "C23H38N7O17P3S",
+      "charge": null,
+      "inchikey": "ZSLZBFCDCINBPY-KMYLAXNMSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "PW_C104583",
+        "PW_C000940"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate synthase (NAGS) uses acetyl-coenzyme A (Acetyl-CoA) to transfer an acetyl moiety to glutamate forming N-acetylglutamate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6302",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000940",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "N-acetylglutamate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "21880553",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000888",
+      "formula": "C7H9NO5-2",
+      "charge": null,
+      "inchikey": "RFMMMVDNIPUKGG-UHFFFAOYSA-L",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate synthase (NAGS) uses acetyl-coenzyme A (Acetyl-CoA) to transfer an acetyl moiety to glutamate forming N-acetylglutamate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate is then phosphorylated at the C5 position by N-acetylglutamate kinase (NAGK).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "21880553",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000888",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "N-acetylglutamate-5-phosphate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate is then phosphorylated at the C5 position by N-acetylglutamate kinase (NAGK).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The next step, the formation of N-acetylglutamate-5-semialdehyde (NAcGSA), is catalyzed by N-acetylglutamate-5-P reductase (NAGPR).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "N-acetylglutamate-5-semialdehyde",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The next step, the formation of N-acetylglutamate-5-semialdehyde (NAcGSA), is catalyzed by N-acetylglutamate-5-P reductase (NAGPR).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "an amino group is transferred from a second glutamate molecule to N-acetylglutamate-5-semialdehyde by N2-acetylornithine aminotransferase (NAOAT), yielding N2-acetylornithine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "N2-acetylornithine",
+      "synonyms": [
+        "<em>N</em><small><sup>2</small></sup>-acetyl-<small>L</small>-ornithine",
+        "N2-Acetyl-L-ornithine",
+        "N-Acetylornithine",
+        "N-acetylornithine"
+      ],
+      "chebi": "CHEBI:16543",
+      "kegg": "C00437",
+      "hmdb": "HMDB0003357",
+      "pubchem": "439232",
+      "cas": "6205-08-9",
+      "drugbank": null,
+      "pathbank": "PW_C001856",
+      "formula": "C7H14N2O3",
+      "charge": 0,
+      "inchikey": "JRLGPAXAGHMNOL-LURJTMIESA-N",
+      "smiles": "CC(=O)N[C@@H](CCCN)C(=O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "an amino group is transferred from a second glutamate molecule to N-acetylglutamate-5-semialdehyde by N2-acetylornithine aminotransferase (NAOAT), yielding N2-acetylornithine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439232",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439232",
+          "note": "PubChem lists CHEBI:16543"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "kegg C00437 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "hmdb HMDB0003357 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "cas 6205-08-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylornithine deacetylase (NAOD), which hydrolyses N-acetylornithine to ornithine and acetate as the final step",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "kegg C00437 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "hmdb HMDB0003357 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16543",
+          "note": "cas 6205-08-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001856",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "ornithine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6262",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "C5H12N2O2",
+      "charge": null,
+      "inchikey": "AHLPHDHHMVZTML-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:18257",
+        "CHEBI:44667",
+        "PW_C108676",
+        "PW_C013585",
+        "PW_C000140",
+        "PW_C001864"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylornithine deacetylase (NAOD), which hydrolyses N-acetylornithine to ornithine and acetate as the final step",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine transcarbamoylase (OTC) delivers the third N-atom by carbamoylation of the δ-amino group of ornithine, forming citrulline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6262",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "acetate",
+      "synonyms": [
+        "ACETATE ION",
+        "acetic acid, ion(1−)",
+        "Azetat",
+        "CH<small><sub>3</sub></small>‒COO<small><sup>−</small></sup>",
+        "Ethanoat",
+        "ethanoate",
+        "MeCO<small><sub>2</sub></small> anion"
+      ],
+      "chebi": "CHEBI:30089",
+      "kegg": "C00033",
+      "hmdb": null,
+      "pubchem": "175",
+      "cas": "71-50-1",
+      "drugbank": "DB03166",
+      "pathbank": "PW_C000029",
+      "formula": "C2H3O2-",
+      "charge": -1,
+      "inchikey": "QTBSBXVTEAMEQO-UHFFFAOYSA-M",
+      "smiles": "CC(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:30089",
+        "CHEBI:47622"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylornithine deacetylase (NAOD), which hydrolyses N-acetylornithine to ornithine and acetate as the final step",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "175",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "175",
+          "note": "PubChem lists CHEBI:30089"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "kegg C00033 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "cas 71-50-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:30089",
+          "note": "drugbank DB03166 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000029",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "carbamoyl phosphate",
+      "synonyms": [
+        "aminocarbonyl dihydrogen phosphate",
+        "carbamic phosphoric monoanhydride",
+        "Carbamoyl phosphate",
+        "Carbamyl phosphate",
+        "monocarbamoyl phosphate",
+        "PHOSPHORIC ACID MONO(FORMAMIDE)ESTER"
+      ],
+      "chebi": "CHEBI:17672",
+      "kegg": "C00169",
+      "hmdb": null,
+      "pubchem": "278",
+      "cas": "590-55-6",
+      "drugbank": null,
+      "pathbank": "PW_C000862",
+      "formula": "CH4NO5P",
+      "charge": 0,
+      "inchikey": "FFQKYPRQEYGKAF-UHFFFAOYSA-N",
+      "smiles": "NC(=O)OP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17672",
+        "CHEBI:58228"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine transcarbamoylase (OTC) delivers the third N-atom by carbamoylation of the δ-amino group of ornithine, forming citrulline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "278",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "278",
+          "note": "PubChem lists CHEBI:17672"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17672",
+          "note": "kegg C00169 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17672",
+          "note": "cas 590-55-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000862",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "citrulline",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "9750",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000723",
+      "formula": "C6H13N3O3",
+      "charge": null,
+      "inchikey": "RHGKLRLOHDJJDR-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:18211",
+        "CHEBI:16349",
+        "PW_C000723",
+        "PW_C096984",
+        "PW_C096985"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine transcarbamoylase (OTC) delivers the third N-atom by carbamoylation of the δ-amino group of ornithine, forming citrulline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The fourth N-atom of arginine is derived from aspartate, which is ligated to citrulline by argininosuccinate synthase (ASSY).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "support the existence of NOS-like enzymes in plants, converting arginine into NO and citrulline",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "9750",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000723",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "ATP",
+      "synonyms": [
+        "Adenosine 5'-triphosphate",
+        "ADENOSINE-5'-TRIPHOSPHATE",
+        "Adenosine triphosphate",
+        "H<small><sub>4</sub></small>atp",
+        "Adephos",
+        "Adetol",
+        "Adynol",
+        "Atipi",
+        "Atriphos"
+      ],
+      "chebi": "CHEBI:15422",
+      "kegg": "C00002",
+      "hmdb": "HMDB0000538",
+      "pubchem": "5957",
+      "cas": "56-65-5",
+      "drugbank": "DB00171",
+      "pathbank": "PW_C000414",
+      "formula": "C10H16N5O13P3",
+      "charge": 0,
+      "inchikey": "ZKHQWZAMYRWXGA-KQYNXXCUSA-N",
+      "smiles": "Nc1ncnc2c1ncn2[C@@H]1O[C@H](COP(=O)(O)OP(=O)(O)OP(=O)(O)O)[C@@H](O)[C@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:15422",
+        "CHEBI:30616"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5957",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5957",
+          "note": "PubChem lists CHEBI:15422"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15422",
+          "note": "kegg C00002 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15422",
+          "note": "hmdb HMDB0000538 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15422",
+          "note": "cas 56-65-5 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15422",
+          "note": "drugbank DB00171 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000414",
+          "note": "by chebi CHEBI:15422"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "bicarbonate",
+      "synonyms": [
+        "hydrogencarbonate",
+        "Acid carbonate",
+        "Bicarbonate",
+        "BICARBONATE ION",
+        "[CO<small><sub>2</sub></small>(OH)]<small><sup>−</small></sup>",
+        "HCO3-",
+        "HCO<small><sub>3</sub></small><small><sup>−</small></sup>",
+        "hydrogen carbonate",
+        "Hydrogencarbonate"
+      ],
+      "chebi": "CHEBI:17544",
+      "kegg": "C00288",
+      "hmdb": "HMDB0000595",
+      "pubchem": "769",
+      "cas": "71-52-3",
+      "drugbank": null,
+      "pathbank": "PW_C000463",
+      "formula": "CHO3-",
+      "charge": -1,
+      "inchikey": "BVKZGUZCCUSVTD-UHFFFAOYSA-M",
+      "smiles": "O=C([O-])O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17544",
+        "CHEBI:28976"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "769",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "769",
+          "note": "PubChem lists CHEBI:17544"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17544",
+          "note": "kegg C00288 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17544",
+          "note": "hmdb HMDB0000595 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17544",
+          "note": "cas 71-52-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000463",
+          "note": "by chebi CHEBI:17544"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "glutamine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5961",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000500",
+      "formula": "C5H10N2O3",
+      "charge": null,
+      "inchikey": "ZDXPYRJPNDTMRX-VKHMYHEASA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:28300",
+        "CHEBI:18050",
+        "PW_C001885",
+        "PW_C040827",
+        "PW_C000500"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Glutamine binding alters PII conformation, promoting the interaction with and activation of NAGK.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5961",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000500",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "aspartate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:132943",
+        "CHEBI:29995",
+        "CHEBI:72314",
+        "PUBCHEM:5960",
+        "PUBCHEM:5460541",
+        "PUBCHEM:5460294",
+        "PW_C108872",
+        "PW_C108874",
+        "PW_C000123",
+        "PW_C002766"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The fourth N-atom of arginine is derived from aspartate, which is ligated to citrulline by argininosuccinate synthase (ASSY).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "argininosuccinate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "828",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000036",
+      "formula": "C10H18N4O6",
+      "charge": null,
+      "inchikey": "KDZOASGQNOPSCU-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The fourth N-atom of arginine is derived from aspartate, which is ligated to citrulline by argininosuccinate synthase (ASSY).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Finally, argininosuccinate lyase (ASL) splits off fumarate, generating the final product arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "828",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000036",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "name": "arginine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "6322",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PathBank compound row 281137",
+      "formula": "C6H14N4O2",
+      "charge": null,
+      "inchikey": "ODKSFYDXXFIFQN-BYPYZUCNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:29016",
+        "CHEBI:16467",
+        "CHEBI:32696",
+        "PW_C001880",
+        "PathBank compound row 281137",
+        "PW_C000396",
+        "PW_C040775"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Finally, argininosuccinate lyase (ASL) splits off fumarate, generating the final product arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "polyamine biosynthesis in Arabidopsis begins with arginine, which is converted by arginine decarboxylase (ADC1: At2g16500 and ADC2: At4g34710) to agmatine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "support the existence of NOS-like enzymes in plants, converting arginine into NO and citrulline",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "NAGS activity is a target of feedback regulation by arginine in prokaryotes and a similar mechanism is proposed for plant NAGS",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "6322",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PathBank compound row 281137",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "name": "fumarate",
+      "synonyms": [
+        "fumarate(2−)",
+        "(2<i>E</i>)-but-2-enedioate",
+        "FUMARATE",
+        "(<i>E</i>)-2-butenedioic acid, ion(2−)"
+      ],
+      "chebi": "CHEBI:29806",
+      "kegg": "C00122",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "142-42-7",
+      "drugbank": "DB01677",
+      "pathbank": "PW_C000088",
+      "formula": "C4H2O4",
+      "charge": -2,
+      "inchikey": "VZCYOOQTPOCHFL-OWOJBTEDSA-L",
+      "smiles": "O=C([O-])/C=C/C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Finally, argininosuccinate lyase (ASL) splits off fumarate, generating the final product arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29806",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29806",
+          "note": "kegg C00122 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29806",
+          "note": "cas 142-42-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29806",
+          "note": "drugbank DB01677 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000088",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "name": "urea",
+      "synonyms": [
+        "1728",
+        "Azodicarboxylic acid-diamide",
+        "Carbamide",
+        "carbonyldiamide",
+        "E-927A",
+        "E927b",
+        "Harnstoff",
+        "H<small><sub>2</sub></small>NC(O)NH<small><sub>2</sub></small>",
+        "INS-927A",
+        "INS NO.927A"
+      ],
+      "chebi": "CHEBI:16199",
+      "kegg": "C00086",
+      "hmdb": "HMDB0000294",
+      "pubchem": null,
+      "cas": "57-13-6",
+      "drugbank": "DB03904",
+      "pathbank": "PW_C000200",
+      "formula": "CH4N2O",
+      "charge": 0,
+      "inchikey": "XSQUKJJJFZCRTK-UHFFFAOYSA-N",
+      "smiles": "NC(N)=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Urea is exported to the cytosol, where it is further degraded to ammonia by urease",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16199",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16199",
+          "note": "kegg C00086 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16199",
+          "note": "hmdb HMDB0000294 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16199",
+          "note": "cas 57-13-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16199",
+          "note": "drugbank DB03904 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000200",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "name": "ammonia",
+      "synonyms": [
+        "Ammonia",
+        "AMMONIA",
+        "ammoniac",
+        "Ammoniak",
+        "amoníaco",
+        "NH3",
+        "[NH<small><sub>3</sub></small>]",
+        "NH<small><sub>3</sub></small>",
+        "R-717",
+        "spirit of hartshorn"
+      ],
+      "chebi": "CHEBI:16134",
+      "kegg": "C00014",
+      "hmdb": "HMDB0000051",
+      "pubchem": null,
+      "cas": "7664-41-7",
+      "drugbank": null,
+      "pathbank": "PW_C000035",
+      "formula": "H3N",
+      "charge": 0,
+      "inchikey": "QGZKDVFQNNGYKY-UHFFFAOYSA-N",
+      "smiles": "[H]N([H])[H]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Urea is exported to the cytosol, where it is further degraded to ammonia by urease",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16134",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16134",
+          "note": "kegg C00014 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16134",
+          "note": "hmdb HMDB0000051 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16134",
+          "note": "cas 7664-41-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000035",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "name": "alpha-ketoglutarate",
+      "synonyms": [
+        "2-oxoglutarate(2−)",
+        "2-ketoglutarate",
+        "2-oxopentanedioic acid, ion(2−)",
+        "α-ketoglutarate",
+        "2-oxoglutarate"
+      ],
+      "chebi": "CHEBI:16810",
+      "kegg": "C00026",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "64-15-3",
+      "drugbank": null,
+      "pathbank": "PW_C000134",
+      "formula": "C5H4O5",
+      "charge": -2,
+      "inchikey": "KPGXRSRHYNQIFN-UHFFFAOYSA-L",
+      "smiles": "O=C([O-])CCC(=O)C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "exact_synonym (charged form)"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "kegg C00026 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16810",
+          "note": "cas 64-15-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000134",
+          "note": "by kegg C00026"
+        }
+      ]
+    },
+    {
+      "id": "c22",
+      "name": "GSA/P5C",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "GSA/P5C is subsequently converted to a second molecule of glutamate by P5C dehydrogenase (P5CDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "name": "ammonium",
+      "synonyms": [
+        "Ammonium(1+)",
+        "ammonium cation",
+        "ammonium ion",
+        "NH4+",
+        "[NH<small><sub>4</sub></small>]<small><sup>+</small></sup>",
+        "NH<small><sub>4</sub></small><small><sup>+</small></sup>"
+      ],
+      "chebi": "CHEBI:28938",
+      "kegg": "C01342",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "14798-03-9",
+      "drugbank": null,
+      "pathbank": "PW_C022608",
+      "formula": "H4N",
+      "charge": 1,
+      "inchikey": "QGZKDVFQNNGYKY-UHFFFAOYSA-O",
+      "smiles": "[H][N+]([H])([H])[H]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28938",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28938",
+          "note": "kegg C01342 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28938",
+          "note": "cas 14798-03-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C022608",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "name": "NADH",
+      "synonyms": [
+        "1,4-DIHYDRONICOTINAMIDE ADENINE DINUCLEOTIDE",
+        "DPNH",
+        "nicotinamide adenine dinucleotide (reduced)",
+        "Reduced nicotinamide adenine dinucleotide"
+      ],
+      "chebi": "CHEBI:16908",
+      "kegg": "C00004",
+      "hmdb": "HMDB0001487",
+      "pubchem": "439153",
+      "cas": "58-68-4",
+      "drugbank": "DB00157",
+      "pathbank": "PW_C001144",
+      "formula": "C21H29N7O14P2",
+      "charge": 0,
+      "inchikey": "BOPGDPNILDQYTO-NNYOXOHSSA-N",
+      "smiles": "NC(=O)C1=CN([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC[C@H]3O[C@@H](n4cnc5c(N)ncnc54)[C@H](O)[C@@H]3O)[C@@H](O)[C@H]2O)C=CC1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16908",
+        "CHEBI:57945"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439153",
+          "note": "PubChem lists CHEBI:16908"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "kegg C00004 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "hmdb HMDB0001487 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "cas 58-68-4 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16908",
+          "note": "drugbank DB00157 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001144",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c25",
+      "name": "agmatine",
+      "synonyms": [
+        "(4-aminobutyl)guanidine",
+        "(4-Aminobutyl) guanidine",
+        "Agmatine",
+        "<em>N</em>-(4-aminobutyl)guanidine"
+      ],
+      "chebi": "CHEBI:17431",
+      "kegg": "C00179",
+      "hmdb": null,
+      "pubchem": "199",
+      "cas": "306-60-5",
+      "drugbank": null,
+      "pathbank": "PW_C001107",
+      "formula": "C5H14N4",
+      "charge": 0,
+      "inchikey": "QYPPJABKJHAVHS-UHFFFAOYSA-N",
+      "smiles": "N=C(N)NCCCCN",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17431",
+        "CHEBI:58145"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "polyamine biosynthesis in Arabidopsis begins with arginine, which is converted by arginine decarboxylase (ADC1: At2g16500 and ADC2: At4g34710) to agmatine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The enzymatic reaction of ADC is followed by agmatine iminohydrolase (AIH, At5g08170, ) and N-carbamoylputrescine amidase (NLP, At2g27450, ) producing putrescine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "199",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "199",
+          "note": "PubChem lists CHEBI:17431"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17431",
+          "note": "kegg C00179 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17431",
+          "note": "cas 306-60-5 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001107",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c26",
+      "name": "putrescine",
+      "synonyms": [
+        "1,4-Butanediamine",
+        "1,4-butylenediamine",
+        "1,4-DIAMINOBUTANE",
+        "1,4-tetramethylenediamine",
+        "Butane-1,4-diamine",
+        "butylenediamine",
+        "H<small><sub>2</sub></small>N(CH<small><sub>2</sub></small>)<small><sub>4</sub></small>NH<small><sub>2</sub></small>",
+        "NSC-60545",
+        "Putrescin",
+        "putrescina"
+      ],
+      "chebi": "CHEBI:17148",
+      "kegg": "C00134",
+      "hmdb": "HMDB0001414",
+      "pubchem": "1045",
+      "cas": "110-60-1",
+      "drugbank": "DB01917",
+      "pathbank": "PW_C001092",
+      "formula": "C4H12N2",
+      "charge": 0,
+      "inchikey": "KIDHWZJUCRJVML-UHFFFAOYSA-N",
+      "smiles": "NCCCCN",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17148",
+        "CHEBI:326268"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The enzymatic reaction of ADC is followed by agmatine iminohydrolase (AIH, At5g08170, ) and N-carbamoylputrescine amidase (NLP, At2g27450, ) producing putrescine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, spermidine synthase (SPDS, At1g23820, At1g70310)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, ... spermine synthase (SPMS, At1g23820, At1g70310, At5g53120)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1045",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1045",
+          "note": "PubChem lists CHEBI:17148"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17148",
+          "note": "kegg C00134 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17148",
+          "note": "hmdb HMDB0001414 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17148",
+          "note": "cas 110-60-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17148",
+          "note": "drugbank DB01917 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001092",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:12721",
+          "note": "coefficient 1 in r18"
+        }
+      ]
+    },
+    {
+      "id": "c27",
+      "name": "spermidine",
+      "synonyms": [
+        "1,5,10-triazadecane",
+        "4-azaoctamethylenediamine",
+        "4-azaoctane-1,8-diamine",
+        "N-(3-Aminopropyl)-1,4-butane-diamine",
+        "Spermidin",
+        "Spermidine",
+        "SPERMIDINE"
+      ],
+      "chebi": "CHEBI:16610",
+      "kegg": "C00315",
+      "hmdb": "HMDB0001257",
+      "pubchem": "1102",
+      "cas": "124-20-9",
+      "drugbank": "DB03566",
+      "pathbank": "PW_C000971",
+      "formula": "C7H19N3",
+      "charge": 0,
+      "inchikey": "ATHGHQPFGPMSJY-UHFFFAOYSA-N",
+      "smiles": "NCCCCNCCCN",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16610",
+        "CHEBI:57834"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, spermidine synthase (SPDS, At1g23820, At1g70310)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1102",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1102",
+          "note": "PubChem lists CHEBI:16610"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16610",
+          "note": "kegg C00315 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16610",
+          "note": "hmdb HMDB0001257 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16610",
+          "note": "cas 124-20-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16610",
+          "note": "drugbank DB03566 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000971",
+          "note": "by name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:12721",
+          "note": "coefficient 1 in r18"
+        }
+      ]
+    },
+    {
+      "id": "c28",
+      "name": "spermine",
+      "synonyms": [
+        "4,9-diaza-1,12-dodecanediamine",
+        "4,9-diazadodecane-1,12-diamine",
+        "Actilip sp-91",
+        "Gerotine",
+        "N,N'-Bis(3-aminopropyl)-1,4-butanediamine",
+        "NSC-268508",
+        "Spermine",
+        "SPERMINE"
+      ],
+      "chebi": "CHEBI:15746",
+      "kegg": "C00750",
+      "hmdb": "HMDB0001256",
+      "pubchem": "1103",
+      "cas": "71-44-3",
+      "drugbank": "DB00127",
+      "pathbank": "PW_C000970",
+      "formula": "C10H26N4",
+      "charge": 0,
+      "inchikey": "PFNFFQXMRSDOHW-UHFFFAOYSA-N",
+      "smiles": "NCCCNCCCCNCCCN",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:15746",
+        "CHEBI:45725"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, ... spermine synthase (SPMS, At1g23820, At1g70310, At5g53120)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1103",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1103",
+          "note": "PubChem lists CHEBI:15746"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15746",
+          "note": "kegg C00750 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15746",
+          "note": "hmdb HMDB0001256 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15746",
+          "note": "cas 71-44-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15746",
+          "note": "drugbank DB00127 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000970",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c29",
+      "name": "NO",
+      "synonyms": [
+        "nobelium atom",
+        "No",
+        "nobelio",
+        "Nobelium",
+        "nobélium",
+        "<small><sub>102</sub></small>No",
+        "Unb",
+        "unnilbium"
+      ],
+      "chebi": "CHEBI:33396",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "24822",
+      "cas": "10028-14-5",
+      "drugbank": null,
+      "pathbank": "PW_C001867",
+      "formula": "No",
+      "charge": 0,
+      "inchikey": "ORQBXQOJMQIAOY-UHFFFAOYSA-N",
+      "smiles": "[No]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:16480",
+        "CHEBI:33396"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "support the existence of NOS-like enzymes in plants, converting arginine into NO and citrulline",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "24822",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "24822",
+          "note": "PubChem lists CHEBI:33396"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:33396",
+          "note": "cas 10028-14-5 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001867",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c30",
+      "name": "PII protein",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The PII protein has been shown to interact tightly with NAGK, inducing a conformational change of its T-loop and leading to decreased feedback inhibition of the enzyme complex by arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c31",
+      "name": "alpha-ketoglutarate/2-oxoglutarate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "demonstrated that the interaction of NAGK and the PII protein was counteracted by α-ketoglutarate/2-oxoglutarate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c32",
+      "name": "polyamines",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:51349",
+        "CHEBI:88061"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Polyamines were found to be non-competitive inhibitors for δOAT () in Pisum sativum.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c33",
+      "name": "H+",
+      "synonyms": [],
+      "chebi": "CHEBI:15378",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "CHEBI:15378",
+          "note": "added from a Rhea record"
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "N-acetylglutamate synthase",
+      "gene": "NAGS",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "B5X4Z4",
+        "Q84JF4"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate synthase (NAGS) uses acetyl-coenzyme A (Acetyl-CoA) to transfer an acetyl moiety to glutamate forming N-acetylglutamate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "N-acetylglutamate kinase",
+      "gene": "NAGK",
+      "uniprot": "Q9SCL7",
+      "drugbank": null,
+      "ncbi_gene": "824923",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.7.2.8"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate is then phosphorylated at the C5 position by N-acetylglutamate kinase (NAGK).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SCL7",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SCL7",
+          "note": "also called Acetylglutamate kinase, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "N-acetylglutamate-5-P reductase",
+      "gene": "NAGPR",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The next step, the formation of N-acetylglutamate-5-semialdehyde (NAcGSA), is catalyzed by N-acetylglutamate-5-P reductase (NAGPR).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "N2-acetylornithine aminotransferase",
+      "gene": "NAOAT",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "an amino group is transferred from a second glutamate molecule to N-acetylglutamate-5-semialdehyde by N2-acetylornithine aminotransferase (NAOAT), yielding N2-acetylornithine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "N-acetylornithine:N-acetylglutamate acetyltransferase",
+      "gene": "NAOGAcT",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "N-acetylornithine deacetylase",
+      "gene": "NAOD",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylornithine deacetylase (NAOD), which hydrolyses N-acetylornithine to ornithine and acetate as the final step",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "Ornithine transcarbamoylase",
+      "gene": "OTC",
+      "uniprot": "O50039",
+      "drugbank": null,
+      "ncbi_gene": "843869",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.1.3.3"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine transcarbamoylase (OTC) delivers the third N-atom by carbamoylation of the δ-amino group of ornithine, forming citrulline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O50039",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O50039",
+          "note": "also called Ornithine transcarbamylase, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "carbamoyl phosphate synthetase",
+      "gene": "CPS",
+      "uniprot": "Q38802",
+      "drugbank": null,
+      "ncbi_gene": "828182",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "5.5.1.13"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q38802",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q38802",
+          "note": "also called Ent-copalyl diphosphate synthase, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "argininosuccinate synthase",
+      "gene": "ASSY",
+      "uniprot": "B3H778",
+      "drugbank": null,
+      "ncbi_gene": "828586",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "6.3.4.5"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The fourth N-atom of arginine is derived from aspartate, which is ligated to citrulline by argininosuccinate synthase (ASSY).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "B3H778",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "B3H778",
+          "note": "also called Citrulline--aspartate ligase"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "argininosuccinate lyase",
+      "gene": "ASL",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "F4KCF7",
+        "A0A1P8BA86",
+        "Q8LE39",
+        "F4KCF8",
+        "Q9LEU8"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Finally, argininosuccinate lyase (ASL) splits off fumarate, generating the final product arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "name": "arginase",
+      "gene": "ARGAH1",
+      "uniprot": "P46637",
+      "drugbank": null,
+      "ncbi_gene": "826468",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "3.5.3.1",
+        "3.5.3.11"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P46637",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P46637",
+          "note": "also called Arginase 1, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "urease",
+      "gene": "At1g67550",
+      "uniprot": "Q9SR52",
+      "drugbank": null,
+      "ncbi_gene": "843076",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "3.5.1.5"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Urea is exported to the cytosol, where it is further degraded to ammonia by urease",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SR52",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SR52",
+          "note": "also called Urease"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "ornithine delta-aminotransferase",
+      "gene": "At5g46180",
+      "uniprot": "Q9FNK4",
+      "drugbank": null,
+      "ncbi_gene": "834660",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.6.1.13"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9FNK4",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9FNK4",
+          "note": "also called Ornithine aminotransferase, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "P5C dehydrogenase",
+      "gene": "At5g62530",
+      "uniprot": "Q8VZC3",
+      "drugbank": null,
+      "ncbi_gene": "836373",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.2.1.88"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "GSA/P5C is subsequently converted to a second molecule of glutamate by P5C dehydrogenase (P5CDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8VZC3",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8VZC3",
+          "note": "also called Delta-1-pyrroline-5-carboxylate dehydrogenase 12A1, mitochondrial"
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "name": "glutamate dehydrogenase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "A0A1I9LNF1",
+        "Q1H5A3",
+        "Q38946",
+        "Q43314",
+        "F4K6P9"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "name": "arginine decarboxylase",
+      "gene": "ADC1",
+      "uniprot": "Q9SI64",
+      "drugbank": null,
+      "ncbi_gene": "816149",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "4.1.1.19"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "polyamine biosynthesis in Arabidopsis begins with arginine, which is converted by arginine decarboxylase (ADC1: At2g16500 and ADC2: At4g34710) to agmatine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SI64",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SI64",
+          "note": "also called Arginine decarboxylase 1, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "name": "agmatine iminohydrolase",
+      "gene": "AIH",
+      "uniprot": "Q8GWW7",
+      "drugbank": null,
+      "ncbi_gene": "830713",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "3.5.3.12"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The enzymatic reaction of ADC is followed by agmatine iminohydrolase (AIH, At5g08170, ) and N-carbamoylputrescine amidase (NLP, At2g27450, ) producing putrescine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8GWW7",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8GWW7",
+          "note": "also called Agmatine deiminase"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "name": "N-carbamoylputrescine amidase",
+      "gene": "NLP",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q8VYF5",
+        "B9DGV9"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The enzymatic reaction of ADC is followed by agmatine iminohydrolase (AIH, At5g08170, ) and N-carbamoylputrescine amidase (NLP, At2g27450, ) producing putrescine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "name": "spermidine synthase",
+      "gene": "SPDS",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q5PNT7",
+        "Q0WS68",
+        "A0A1P8AZY3",
+        "Q9ZUB3",
+        "O48661"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, spermidine synthase (SPDS, At1g23820, At1g70310)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "name": "spermine synthase",
+      "gene": "SPMS",
+      "uniprot": "Q94BN2",
+      "drugbank": null,
+      "ncbi_gene": "835392",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.5.1.22"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, ... spermine synthase (SPMS, At1g23820, At1g70310, At5g53120)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q94BN2",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q94BN2",
+          "note": "also called Spermine synthase"
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "name": "NOS-like enzymes",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "support the existence of NOS-like enzymes in plants, converting arginine into NO and citrulline",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "name": "deltaOAT",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Polyamines were found to be non-competitive inhibitors for δOAT () in Pisum sativum.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        },
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate synthase (NAGS) uses acetyl-coenzyme A (Acetyl-CoA) to transfer an acetyl moiety to glutamate forming N-acetylglutamate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p2"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylglutamate is then phosphorylated at the C5 position by N-acetylglutamate kinase (NAGK).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c4",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The next step, the formation of N-acetylglutamate-5-semialdehyde (NAcGSA), is catalyzed by N-acetylglutamate-5-P reductase (NAGPR).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c5",
+          "coef": null
+        },
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "an amino group is transferred from a second glutamate molecule to N-acetylglutamate-5-semialdehyde by N2-acetylornithine aminotransferase (NAOAT), yielding N2-acetylornithine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        },
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        },
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "ornithine is released by transferring the acetyl residue to glutamate by N-acetylornithine:N-acetylglutamate acetyltransferase (NAOGAcT)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        },
+        {
+          "ref": "c9",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p6"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "N-acetylornithine deacetylase (NAOD), which hydrolyses N-acetylornithine to ornithine and acetate as the final step",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        },
+        {
+          "ref": "c10",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c11",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p7"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine transcarbamoylase (OTC) delivers the third N-atom by carbamoylation of the δ-amino group of ornithine, forming citrulline.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c12",
+          "coef": null
+        },
+        {
+          "ref": "c13",
+          "coef": null
+        },
+        {
+          "ref": "c14",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c10",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p8"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "carbamoyl phosphate, which is generated from ATP, bicarbonate and the δ-amino group of glutamine by carbamoyl phosphate synthetase (CPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "inputs": [
+        {
+          "ref": "c11",
+          "coef": null
+        },
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p9"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The fourth N-atom of arginine is derived from aspartate, which is ligated to citrulline by argininosuccinate synthase (ASSY).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "inputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        },
+        {
+          "ref": "c18",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p10"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Finally, argininosuccinate lyase (ASL) splits off fumarate, generating the final product arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        },
+        {
+          "ref": "c19",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p11"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "arginine catabolism starts with degradation of arginine to ornithine and urea by arginase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "inputs": [
+        {
+          "ref": "c19",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c20",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p12"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Urea is exported to the cytosol, where it is further degraded to ammonia by urease",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "inputs": [
+        {
+          "ref": "c7",
+          "coef": null
+        },
+        {
+          "ref": "c21",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c22",
+          "coef": null
+        },
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p13"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Ornithine degradation proceeds by transfer of the δ-amino group to α-ketoglutarate, catalyzed by ornithine δ-aminotransferase (δOAT), yielding GSA/P5C, and glutamate.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "inputs": [
+        {
+          "ref": "c22",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p14"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "GSA/P5C is subsequently converted to a second molecule of glutamate by P5C dehydrogenase (P5CDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c21",
+          "coef": null
+        },
+        {
+          "ref": "c23",
+          "coef": null
+        },
+        {
+          "ref": "c24",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p15"
+      ],
+      "place": "mitochondrion",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "or it is further degraded inside mitochondria to α-ketoglutarate, ammonium and NADH by glutamate dehydrogenase (GDH).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p16"
+      ],
+      "place": "chloroplast",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "polyamine biosynthesis in Arabidopsis begins with arginine, which is converted by arginine decarboxylase (ADC1: At2g16500 and ADC2: At4g34710) to agmatine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "inputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c26",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p17",
+        "p18"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The enzymatic reaction of ADC is followed by agmatine iminohydrolase (AIH, At5g08170, ) and N-carbamoylputrescine amidase (NLP, At2g27450, ) producing putrescine.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "inputs": [
+        {
+          "ref": "c26",
+          "coef": 1.0
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c27",
+          "coef": 1.0
+        },
+        {
+          "ref": "c33",
+          "coef": 1.0
+        }
+      ],
+      "enzymes": [
+        "p19"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": "RHEA:12721",
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, spermidine synthase (SPDS, At1g23820, At1g70310)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "Rhea",
+          "accession": "RHEA:12721",
+          "note": "chebi:17148 chebi:16610"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "inputs": [
+        {
+          "ref": "c26",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c28",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p20"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Subsequently spermidine and spermine are formed by two different aminopropyltransferases, ... spermine synthase (SPMS, At1g23820, At1g70310, At5g53120)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c29",
+          "coef": null
+        },
+        {
+          "ref": "c11",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p21"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "support the existence of NOS-like enzymes in plants, converting arginine into NO and citrulline",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c17",
+      "target": "r1",
+      "effect": "other",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "NAGS activity is a target of feedback regulation by arginine in prokaryotes and a similar mechanism is proposed for plant NAGS",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "regulator": "c30",
+      "target": "r2",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "The PII protein has been shown to interact tightly with NAGK, inducing a conformational change of its T-loop and leading to decreased feedback inhibition of the enzyme complex by arginine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "regulator": "c31",
+      "target": "r2",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "demonstrated that the interaction of NAGK and the PII protein was counteracted by α-ketoglutarate/2-oxoglutarate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "regulator": "c14",
+      "target": "r2",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Glutamine binding alters PII conformation, promoting the interaction with and activation of NAGK.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "regulator": "c32",
+      "target": "p22",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:26284079",
+          "quote": "Polyamines were found to be non-competitive inhibitors for δOAT () in Pisum sativum.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c2",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c25",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c26",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c27",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c28",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c21",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c25",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c26",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c27",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c28",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c33",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c6",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c9",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c10",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c12",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c13",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c19",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"urea\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c24",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c25",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c26",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c27",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c28",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c29",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c29",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"NO\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p11",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p12",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p13",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p14",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p16",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p17",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p20",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "neither the name nor a synonym appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c21",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c25",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c26",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c27",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c28",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c30",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c31",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "neither the name nor a synonym appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c32",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p18",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p19",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p20",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p21",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p22",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "neither the name nor a synonym appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names the place",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r13",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r13",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r14",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r15",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r16",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r18",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r19",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r8",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r9",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r12",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r13",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r14",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r15",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r16",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r17",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r18",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "RHEA:RHEA:12721 fits: S-adenosyl 3-(methylsulfanyl)propylamine + putrescine = S-methyl-5'-thioadenosine + spermidine + H(+)",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_balance",
+      "about": "r18",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "Rhea marks the reaction balanced",
+      "field": "rhea"
+    },
+    {
+      "name": "rhea_direction",
+      "about": "r18",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "orientation forward",
+      "field": null
+    },
+    {
+      "name": "rhea_enzyme",
+      "about": "r18",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "found through the compounds only; Rhea does not link it to the named enzyme",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r19",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c15",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c22",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c30",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c31",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c32",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p3",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p5",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p6",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p15",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p18",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p19",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p21",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p22",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r12",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "pathway",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_step: 4 main inputs are not made by any step, so the chain may be broken",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r17",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r18",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r19",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r20",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c17",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: used in chloroplast, mitochondrion with no transport between them",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c19",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: used in cytosol, mitochondrion with no transport between them",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r11",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r13",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r14",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r15",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r16",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c33",
+      "verdict": "pass",
+      "source": "rhea",
+      "detail": "filled from Rhea; the paper does not name it",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:26284079 part 1: one step was dropped because it was malformed: transport without cargo: Long distance transport of arginine to nitrogen storing organs or seeds occurs probably in the vascular tissue and is presumably dependent on amino acid transporters of the AAP family"
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:26284079 part 1: one step was dropped because it was malformed: transport without cargo: suggesting that BAT1 may function in amino acid export from the phloem into sink tissues"
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "PMID:26284079 part 1: one step was dropped because it was malformed: transport without cargo: Two members of the MCF were identified as basic amino acid transporters (BAC1 and BAC2) which mediate the transport of arginine, ornithine and lysine"
+    },
+    {
+      "about": "c1",
+      "level": "info",
+      "text": "\"glutamate\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c7",
+      "level": "info",
+      "text": "\"ornithine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c9",
+      "level": "info",
+      "text": "\"acetate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c10",
+      "level": "info",
+      "text": "\"carbamoyl phosphate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c11",
+      "level": "info",
+      "text": "\"citrulline\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c12",
+      "level": "info",
+      "text": "\"ATP\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c13",
+      "level": "info",
+      "text": "\"bicarbonate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c14",
+      "level": "info",
+      "text": "\"glutamine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c15",
+      "level": "info",
+      "text": "\"aspartate\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c17",
+      "level": "info",
+      "text": "\"arginine\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c24",
+      "level": "info",
+      "text": "\"NADH\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c25",
+      "level": "info",
+      "text": "\"agmatine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c26",
+      "level": "info",
+      "text": "\"putrescine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c27",
+      "level": "info",
+      "text": "\"spermidine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c28",
+      "level": "info",
+      "text": "\"spermine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c29",
+      "level": "info",
+      "text": "\"NO\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c32",
+      "level": "info",
+      "text": "\"polyamines\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c6",
+      "level": "info",
+      "text": "\"N-acetylornithine\" and \"N2-acetylornithine\" have the same ChEBI id and were joined."
+    },
+    {
+      "about": "p1",
+      "level": "info",
+      "text": "UniProt has several close matches for \"N-acetylglutamate synthase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p3",
+      "level": "info",
+      "text": "No UniProt entry was found for \"N-acetylglutamate-5-P reductase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p4",
+      "level": "info",
+      "text": "No UniProt entry was found for \"N2-acetylornithine aminotransferase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p5",
+      "level": "info",
+      "text": "No UniProt entry was found for \"N-acetylornithine:N-acetylglutamate acetyltransferase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p6",
+      "level": "info",
+      "text": "No UniProt entry was found for \"N-acetylornithine deacetylase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p10",
+      "level": "info",
+      "text": "UniProt has several close matches for \"argininosuccinate lyase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p15",
+      "level": "info",
+      "text": "UniProt has several close matches for \"glutamate dehydrogenase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p18",
+      "level": "info",
+      "text": "UniProt has several close matches for \"N-carbamoylputrescine amidase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p19",
+      "level": "info",
+      "text": "UniProt has several close matches for \"spermidine synthase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p21",
+      "level": "info",
+      "text": "No UniProt entry was found for \"NOS-like enzymes\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p22",
+      "level": "info",
+      "text": "No UniProt entry was found for \"deltaOAT\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r3",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r4",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r7",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r8",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r9",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r10",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r11",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r12",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r13",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r14",
+      "level": "info",
+      "text": "No Rhea record fits this step (5 records looked at)."
+    },
+    {
+      "about": "r15",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r16",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r17",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r18",
+      "level": "info",
+      "text": "RHEA:12721 was picked from 2 equal Rhea records; the others: RHEA:25808"
+    },
+    {
+      "about": "r18",
+      "level": "info",
+      "text": "RHEA:12721 also has \"S-adenosyl 3-(methylsulfanyl)propylamine\" on this side; it was not added because it is not a common side molecule."
+    },
+    {
+      "about": "r18",
+      "level": "info",
+      "text": "RHEA:12721 also has \"S-methyl-5'-thioadenosine\" on this side; it was not added because it is not a common side molecule."
+    },
+    {
+      "about": "r19",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:37:31",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "26284079"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Arginine biosynthesis"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=ZSLZBFCDCINBPY-KMYLAXNMSA-N&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "ModelRun"
+    ],
+    "chebi_families": {
+      "16543": [
+        "57805"
+      ],
+      "30089": [
+        "15366"
+      ],
+      "17672": [
+        "58228"
+      ],
+      "15422": [
+        "57299"
+      ],
+      "17544": [
+        "28976",
+        "41609"
+      ],
+      "29806": [
+        "37154"
+      ],
+      "16199": [
+        "48376"
+      ],
+      "16134": [
+        "28938",
+        "29337"
+      ],
+      "16810": [
+        "30916"
+      ],
+      "28938": [
+        "16134"
+      ],
+      "16908": [
+        "57945"
+      ],
+      "17431": [
+        "58145"
+      ],
+      "17148": [
+        "326268"
+      ],
+      "16610": [
+        "57834"
+      ],
+      "15746": [
+        "45725"
+      ]
+    },
+    "compounds_joined_by_id": 1,
+    "rhea_tried": [
+      "r2",
+      "r7",
+      "r8",
+      "r9",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r16",
+      "r17",
+      "r18",
+      "r19"
+    ],
+    "rhea_added": {
+      "r18": [
+        "c33"
+      ]
+    },
+    "rhea_matches": {
+      "r18": {
+        "rhea_id": "RHEA:12721",
+        "equation": "S-adenosyl 3-(methylsulfanyl)propylamine + putrescine = S-methyl-5'-thioadenosine + spermidine + H(+)",
+        "orientation": "forward",
+        "balanced": true,
+        "in_side": [
+          {
+            "coef": 1,
+            "name": "S-adenosyl 3-(methylsulfanyl)propylamine",
+            "molid": "chebi:57443",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "putrescine",
+            "molid": "chebi:326268",
+            "location": ""
+          }
+        ],
+        "out_side": [
+          {
+            "coef": 1,
+            "name": "S-methyl-5'-thioadenosine",
+            "molid": "chebi:17509",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "spermidine",
+            "molid": "chebi:57834",
+            "location": ""
+          },
+          {
+            "coef": 1,
+            "name": "H+",
+            "molid": "chebi:15378",
+            "location": ""
+          }
+        ],
+        "query": "chebi:17148 chebi:16610"
+      }
+    },
+    "check_counts": {
+      "pass": 96,
+      "flag": 61,
+      "unknown": 24
+    }
+  }
+}

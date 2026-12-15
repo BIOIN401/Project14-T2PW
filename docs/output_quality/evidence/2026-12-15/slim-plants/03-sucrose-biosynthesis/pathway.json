@@ -1,0 +1,5633 @@
+{
+  "name": "Sucrose biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "taxon": 3702,
+  "lineage": "cellular organisms; Eukaryota; Viridiplantae; Streptophyta; Streptophytina; Embryophyta; Tracheophyta; Euphyllophyta; Spermatophyta; Magnoliopsida; Mesangiospermae; eudicotyledons; Gunneridae; Pentapetalae; rosids; malvids; Brassicales; Brassicaceae; Camelineae; Arabidopsis",
+  "pathbank": null,
+  "papers": [
+    {
+      "id": "PMID:38163636",
+      "title": "The end game(s) of photosynthetic carbon metabolism.",
+      "year": 2024,
+      "journal": "Plant Physiol",
+      "authors": [
+        "Sharkey TD"
+      ],
+      "pmcid": "PMC11060661",
+      "doi": "10.1093/plphys/kiad601",
+      "text_source": "europepmc_fulltext",
+      "chars": 28960,
+      "found_by": "user"
+    }
+  ],
+  "places": [
+    {
+      "key": "chloroplast",
+      "name": "Chloroplast",
+      "kind": "compartment",
+      "go": "GO:0009507",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "35",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "β-amylase cleaves 2 glucose residues from α-1,4 maltodextrins (glucose chains) to generate β-maltose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Glucose in the chloroplast can exit through a glucose transporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A maltose transporter was discovered soon after",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The reaction from PEP to pyruvate catalyzed by pyruvate kinase is not easily reversed",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "pyruvate could be transported by the BASS2 importer",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The ability of rubisco to make pyruvate has been reported once but needs to be independently verified",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "its reimport through an inducible G6P transporter called GPT2",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0009507",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "35",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "cytosol",
+      "name": "Cytosol",
+      "kind": "compartment",
+      "go": "GO:0005829",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": "1",
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The sucrose phosphate is readily broken down to sucrose by SPS.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Glucose in the chloroplast can exit through a glucose transporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A maltose transporter was discovered soon after",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Starch phosphorylase 2 (PHS2) removes a glucose from the SHG to produce G1P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the energy in the glucose–glucose bond of maltose can be conserved in glucose 1-phosphate (G1P), which can be isomerized to glucose 6-phosphate (G6P)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The glucose is acted on by hexokinase to make G6P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase (GAPN) that converts GAP to PGA is present and can provide NADPH in the cytosol. This reaction is irreversible.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "pyruvate could be transported by the BASS2 importer",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "One source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "its reimport through an inducible G6P transporter called GPT2",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0005829",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "1",
+          "note": "location name"
+        }
+      ]
+    },
+    {
+      "key": "chloroplast_stroma",
+      "name": "Chloroplast stroma",
+      "kind": "compartment",
+      "go": "GO:0009570",
+      "cl": null,
+      "bto": null,
+      "cellosaurus": null,
+      "pathbank": null,
+      "inferred": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the PPDK reaction is energetically favorable because it, in essence, uses the energy of 2 ATPs.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The G6P shunt also releases moderately labeled CO2... stimulating the futile G6P shunt in the stroma.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "OLS4",
+          "accession": "GO:0009570",
+          "note": "exact_label"
+        }
+      ]
+    }
+  ],
+  "compounds": [
+    {
+      "id": "c1",
+      "name": "RuBP",
+      "synonyms": [
+        "<small>D</small>-ribulose 1,5-bisphosphate",
+        "D-Ribulose 1,5-bisphosphate",
+        "RIBULOSE-1,5-DIPHOSPHATE"
+      ],
+      "chebi": "CHEBI:16710",
+      "kegg": "C01182",
+      "hmdb": null,
+      "pubchem": "123658",
+      "cas": "24218-00-6",
+      "drugbank": null,
+      "pathbank": "PW_C016754",
+      "formula": "C5H12O11P2",
+      "charge": 0,
+      "inchikey": "YAHZABJORDUQGO-NQXXGFSBSA-N",
+      "smiles": "O=C(COP(=O)(O)O)[C@H](O)[C@H](O)COP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "a pentose (now called RuBP) is carboxylated to generate 3-phosphoglycerate (3-PGA). The carboxylase eventually became known as rubisco",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the CO2-fixing enzyme rubisco also fixes O2... The 2-phosphoglycolate formed in this reaction",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The ability of rubisco to make pyruvate has been reported once but needs to be independently verified",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "123658",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "123658",
+          "note": "PubChem lists CHEBI:16710"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16710",
+          "note": "kegg C01182 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16710",
+          "note": "cas 24218-00-6 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C016754",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": "CO2",
+      "synonyms": [
+        "carbon dioxide",
+        "Carbon dioxide",
+        "CARBON DIOXIDE",
+        "carbonic anhydride",
+        "[CO<small><sub>2</sub></small>]",
+        "Dry ice (solid form)",
+        "E 290",
+        "E-290",
+        "E290",
+        "INS-290"
+      ],
+      "chebi": "CHEBI:16526",
+      "kegg": "C00011",
+      "hmdb": "HMDB0001967",
+      "pubchem": null,
+      "cas": "124-38-9",
+      "drugbank": null,
+      "pathbank": "PW_C001316",
+      "formula": "CO2",
+      "charge": 0,
+      "inchikey": "CURLTUGMZLYLDI-UHFFFAOYSA-N",
+      "smiles": "O=C=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "a pentose (now called RuBP) is carboxylated to generate 3-phosphoglycerate (3-PGA). The carboxylase eventually became known as rubisco",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The G6P shunt also releases moderately labeled CO2... stimulating the futile G6P shunt in the stroma.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "kegg C00011 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "hmdb HMDB0001967 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16526",
+          "note": "cas 124-38-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001316",
+          "note": "by chebi CHEBI:16526"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "name": "3-phosphoglycerate",
+      "synonyms": [
+        "PGA"
+      ],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "724",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000644",
+      "formula": "C3H7O7P",
+      "charge": null,
+      "inchikey": "OSJPPGNTCRNQQC-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:132960",
+        "CHEBI:57998",
+        "CHEBI:17050",
+        "CHEBI:17794"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "a pentose (now called RuBP) is carboxylated to generate 3-phosphoglycerate (3-PGA). The carboxylase eventually became known as rubisco",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase (GAPN) that converts GAP to PGA is present and can provide NADPH in the cytosol. This reaction is irreversible.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "724",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000644",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "name": "triose phosphate",
+      "synonyms": [
+        "<small>D</small>-glyceraldehyde 3-phosphate",
+        "(2R)-2-Hydroxy-3-(phosphonooxy)-propanal",
+        "D-Glyceraldehyde 3-phosphate",
+        "Glyceraldehyde 3-phosphate"
+      ],
+      "chebi": "CHEBI:29052",
+      "kegg": "C00118",
+      "hmdb": null,
+      "pubchem": "439168",
+      "cas": "591-57-1",
+      "drugbank": null,
+      "pathbank": "PW_C096970",
+      "formula": "C3H7O6P",
+      "charge": 0,
+      "inchikey": "LXJXRIRHZLFYRP-VKHMYHEASA-N",
+      "smiles": "[H]C(=O)[C@H](O)COP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439168",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439168",
+          "note": "PubChem lists CHEBI:29052"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29052",
+          "note": "kegg C00118 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:29052",
+          "note": "cas 591-57-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C096970",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "name": "inorganic phosphate",
+      "synonyms": [
+        "inorganic phosphates"
+      ],
+      "chebi": "CHEBI:24838",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:24838",
+          "note": "exact_label"
+        }
+      ]
+    },
+    {
+      "id": "c6",
+      "name": "fructose 6-phosphate",
+      "synonyms": [],
+      "chebi": "CHEBI:88003",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000079",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "PW_C002021",
+        "PW_C040941",
+        "PW_C000079"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:88003",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000079",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c7",
+      "name": "UDP-glucose",
+      "synonyms": [
+        "UDP-<small>D</small>-glucose",
+        "UDP-D-glucose",
+        "UDP-Glc",
+        "UDPglucose",
+        "Uridine 5'-(trihydrogen diphosphate), mono-alpha-d-glucopyranosyl ester",
+        "Uridine 5'-(trihydrogen diphosphate), P'-alpha-D-glucopyranosyl ester",
+        "Uridine diphosphate glucose",
+        "uridinediphosphoglucose"
+      ],
+      "chebi": "CHEBI:18066",
+      "kegg": "C00029",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "133-89-1",
+      "drugbank": null,
+      "pathbank": "PW_C000193",
+      "formula": "C15H24N2O17P2",
+      "charge": 0,
+      "inchikey": "HSCJRCZFDFQWRP-RDKQLNKOSA-N",
+      "smiles": "O=c1ccn([C@@H]2O[C@H](COP(=O)(O)OP(=O)(O)OC3O[C@H](CO)[C@@H](O)[C@H](O)[C@H]3O)[C@@H](O)[C@H]2O)c(=O)n1",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18066",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18066",
+          "note": "kegg C00029 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:18066",
+          "note": "cas 133-89-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000193",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c8",
+      "name": "sucrose 6-phosphate",
+      "synonyms": [
+        "sucrose 6<small><sup>G</small></sup>-phosphate",
+        "6-O-Phosphonosucrose",
+        "6-Phosphosucrose",
+        "beta-D-Fructofuranosyl-6-O-phosphono-alpha-D-glucopyranoside",
+        "Sucrose 6-phosphate",
+        "Sucrose-6-phosphate",
+        "α-<small>D</small>-glucopyranosyl-(1↔2)-β-<small>D</small>-fructofuranoside 6-phosphate",
+        "β-<small>D</small>-fructofuranosyl-(1↔2)-α-<small>D</small>-glucopyranoside 6-phosphate"
+      ],
+      "chebi": "CHEBI:131603",
+      "kegg": "C16688",
+      "hmdb": null,
+      "pubchem": "644101",
+      "cas": "22372-29-8",
+      "drugbank": null,
+      "pathbank": "PathBank compound row 109297",
+      "formula": "C12H23O14P",
+      "charge": 0,
+      "inchikey": "WQQSIXKPRAUZJL-UGDNZRGBSA-N",
+      "smiles": "O=P(O)(O)OC[C@H]1O[C@H](O[C@]2(CO)O[C@H](CO)[C@@H](O)[C@@H]2O)[C@H](O)[C@@H](O)[C@@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:131603",
+        "CHEBI:16308",
+        "PathBank compound row 109297",
+        "PW_C041038"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The sucrose phosphate is readily broken down to sucrose by SPS.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "644101",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "644101",
+          "note": "PubChem lists CHEBI:131603"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:131603",
+          "note": "kegg C16688 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:131603",
+          "note": "cas 22372-29-8 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PathBank compound row 109297",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c9",
+      "name": "sucrose",
+      "synonyms": [
+        "1-alpha-D-Glucopyranosyl-2-beta-D-fructofuranoside",
+        "Cane sugar",
+        "GNE-410",
+        "NSC-406942",
+        "S-67F",
+        "sacarosa",
+        "Saccharose",
+        "Sacharose",
+        "Sucrose",
+        "SUCROSE"
+      ],
+      "chebi": "CHEBI:17992",
+      "kegg": "C00089",
+      "hmdb": "HMDB0000258",
+      "pubchem": null,
+      "cas": "57-50-1",
+      "drugbank": "DB02772",
+      "pathbank": "PW_C000177",
+      "formula": "C12H22O11",
+      "charge": 0,
+      "inchikey": "CZMRCDWAGMRECN-UGDNZRGBSA-N",
+      "smiles": "OC[C@H]1O[C@@](CO)(O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@@H](O)[C@@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The sucrose phosphate is readily broken down to sucrose by SPS.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17992",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17992",
+          "note": "kegg C00089 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17992",
+          "note": "hmdb HMDB0000258 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17992",
+          "note": "cas 57-50-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17992",
+          "note": "drugbank DB02772 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000177",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "name": "α-1,4 maltodextrins",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "β-amylase cleaves 2 glucose residues from α-1,4 maltodextrins (glucose chains) to generate β-maltose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "name": "β-maltose",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "β-amylase cleaves 2 glucose residues from α-1,4 maltodextrins (glucose chains) to generate β-maltose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "name": "maltotriose",
+      "synonyms": [
+        "Amylotriose",
+        "<small>D</small>-maltotriose",
+        "α-<small>D</small>-Glc<em>p</em>-(1→4)-α-<small>D</small>-Glc<em>p</em>-(1→4)-<small>D</small>-Glc"
+      ],
+      "chebi": "CHEBI:61993",
+      "kegg": "C01835",
+      "hmdb": null,
+      "pubchem": "92146",
+      "cas": "1109-28-0",
+      "drugbank": null,
+      "pathbank": "PW_C000975",
+      "formula": "C18H32O16",
+      "charge": 0,
+      "inchikey": "RXVWSYJTUUKTEA-CGQAXDJHSA-N",
+      "smiles": "O=C[C@H](O)[C@@H](O)[C@H](O[C@H]1O[C@H](CO)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O)[C@H](O)CO",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:61993",
+        "CHEBI:27931",
+        "CHEBI:140999"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "92146",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "92146",
+          "note": "PubChem lists CHEBI:61993"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:61993",
+          "note": "kegg C01835 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:61993",
+          "note": "cas 1109-28-0 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000975",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "name": "maltopentaose",
+      "synonyms": [
+        "α-<small>D</small>-Glc<em>p</em>-(1→4)-α-<small>D</small>-Glc<em>p</em>-(1→4)-α-<small>D</small>-Glc<em>p</em>-(1→4)-α-<small>D</small>-Glc<em>p</em>-(1→4)-<small>D</small>-Glc"
+      ],
+      "chebi": "CHEBI:62006",
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "34620-76-3",
+      "drugbank": null,
+      "pathbank": "PW_C007799",
+      "formula": "C30H52O26",
+      "charge": 0,
+      "inchikey": "FJCUPROCOFFUSR-GMMZZHHDSA-N",
+      "smiles": "O=C[C@H](O)[C@@H](O)[C@H](O[C@H]1O[C@H](CO)[C@@H](O[C@H]2O[C@H](CO)[C@@H](O[C@H]3O[C@H](CO)[C@@H](O[C@H]4O[C@H](CO)[C@@H](O)[C@H](O)[C@H]4O)[C@H](O)[C@H]3O)[C@H](O)[C@H]2O)[C@H](O)[C@H]1O)[C@H](O)CO",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:62006",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:62006",
+          "note": "cas 34620-76-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C007799",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "name": "maltose",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "439186",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PathBank compound row 108811",
+      "formula": "C12H22O11",
+      "charge": null,
+      "inchikey": "GUBGYTABKSRVRQ-PICCSMPSSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17306",
+        "CHEBI:18167",
+        "PW_C000107",
+        "PathBank compound row 108811",
+        "PW_C018019"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A maltose transporter was discovered soon after",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439186",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PathBank compound row 108811",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "name": "glucose",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5793",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": "C6H12O6",
+      "charge": null,
+      "inchikey": "WQZGKKKJIJFFOK-GASJEMHNSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17234",
+        "CHEBI:4167",
+        "CHEBI:42758",
+        "PW_C104706",
+        "PW_C113315",
+        "PW_C113409",
+        "PW_C000395",
+        "PW_C045279"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Glucose in the chloroplast can exit through a glucose transporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The glucose is acted on by hexokinase to make G6P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5793",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "name": "soluble heteroglycan",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Starch phosphorylase 2 (PHS2) removes a glucose from the SHG to produce G1P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "name": "glucose 1-phosphate",
+      "synonyms": [
+        "<small>D</small>-glucopyranose 1-phosphate",
+        "1-<em>O</em>-phosphono-<small>D</small>-glucopyranose",
+        "Cori ester",
+        "D-Glucose 1-phosphate",
+        "Glc-1-P"
+      ],
+      "chebi": "CHEBI:16077",
+      "kegg": null,
+      "hmdb": "HMDB0001586",
+      "pubchem": "439165",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C001207",
+      "formula": "C6H13O9P",
+      "charge": 0,
+      "inchikey": "HXXFSFRBOHSIMQ-GASJEMHNSA-N",
+      "smiles": "O=P(O)(O)OC1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Starch phosphorylase 2 (PHS2) removes a glucose from the SHG to produce G1P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the energy in the glucose–glucose bond of maltose can be conserved in glucose 1-phosphate (G1P), which can be isomerized to glucose 6-phosphate (G6P)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439165",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "439165",
+          "note": "PubChem lists CHEBI:16077"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:16077",
+          "note": "hmdb HMDB0001586 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001207",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "name": "glucose 6-phosphate",
+      "synonyms": [
+        "G6P",
+        "<small>D</small>-glucopyranose 6-phosphate",
+        "6-<em>O</em>-phosphono-<small>D</small>-glucopyranose",
+        "D-Glucose 6-phosphate",
+        "Glc6P",
+        "Robison ester"
+      ],
+      "chebi": "CHEBI:4170",
+      "kegg": "C00092",
+      "hmdb": "HMDB0001401",
+      "pubchem": "5958",
+      "cas": "299-31-0",
+      "drugbank": "DB03581",
+      "pathbank": "PW_C001083",
+      "formula": "C6H13O9P",
+      "charge": 0,
+      "inchikey": "NBSCHQHZLSJFNQ-GASJEMHNSA-N",
+      "smiles": "O=P(O)(O)OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the energy in the glucose–glucose bond of maltose can be conserved in glucose 1-phosphate (G1P), which can be isomerized to glucose 6-phosphate (G6P)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The glucose is acted on by hexokinase to make G6P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "its reimport through an inducible G6P transporter called GPT2",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The G6P shunt also releases moderately labeled CO2... stimulating the futile G6P shunt in the stroma.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5958",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5958",
+          "note": "PubChem lists CHEBI:4170"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:4170",
+          "note": "kegg C00092 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:4170",
+          "note": "hmdb HMDB0001401 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:4170",
+          "note": "cas 299-31-0 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:4170",
+          "note": "drugbank DB03581 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001083",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "name": "O2",
+      "synonyms": [
+        "dioxygen",
+        "dioxygène",
+        "Disauerstoff",
+        "E 948",
+        "E-948",
+        "E948",
+        "molecular oxygen",
+        "[OO]",
+        "O<small><sub>2</sub></small>",
+        "Oxygen"
+      ],
+      "chebi": "CHEBI:15379",
+      "kegg": "C00007",
+      "hmdb": "HMDB0001377",
+      "pubchem": null,
+      "cas": "7782-44-7",
+      "drugbank": null,
+      "pathbank": "PW_C001065",
+      "formula": "O2",
+      "charge": 0,
+      "inchikey": "MYMOFIZGZYHOMD-UHFFFAOYSA-N",
+      "smiles": "O=O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the CO2-fixing enzyme rubisco also fixes O2... The 2-phosphoglycolate formed in this reaction",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15379",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15379",
+          "note": "kegg C00007 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15379",
+          "note": "hmdb HMDB0001377 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15379",
+          "note": "cas 7782-44-7 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001065",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "name": "2-phosphoglycolate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000652",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:19763",
+        "CHEBI:17150",
+        "CHEBI:58033",
+        "PUBCHEM:529",
+        "PUBCHEM:24916760"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the CO2-fixing enzyme rubisco also fixes O2... The 2-phosphoglycolate formed in this reaction",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "it was recently hypothesized that photorespiration can provide some capacity for end-product synthesis in the form of glycine and serine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000652",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "name": "serine",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "5951",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000120",
+      "formula": "C3H7NO3",
+      "charge": null,
+      "inchikey": "MTCFGRXMJLQNBG-REOHCLBHSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:17822",
+        "CHEBI:17115",
+        "PW_C000120",
+        "PW_C001875"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "it was recently hypothesized that photorespiration can provide some capacity for end-product synthesis in the form of glycine and serine",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "5951",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C000120",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c22",
+      "name": "GAP",
+      "synonyms": [
+        "glyceraldehyde 3-phosphate",
+        "2-hydroxy-3-(phosphonooxy)propanal",
+        "3-phosphoglyceraldehyde",
+        "DL-Glyceraldehyde 3-phosphate",
+        "gliceraldehído-3-fosfato",
+        "glyceraldehyde 3-(dihydrogen phosphate)",
+        "Glyceraldehyde 3-phosphate",
+        "glycéraldéhyde-3-phosphate",
+        "Glycerinaldehyd-3-phosphat",
+        "Glyzerinaldehyd-3-phosphat"
+      ],
+      "chebi": "CHEBI:17138",
+      "kegg": "C00661",
+      "hmdb": "HMDB0001112",
+      "pubchem": null,
+      "cas": "142-10-9",
+      "drugbank": "DB02263",
+      "pathbank": "PW_C000869",
+      "formula": "C3H7O6P",
+      "charge": 0,
+      "inchikey": "LXJXRIRHZLFYRP-UHFFFAOYSA-N",
+      "smiles": "[H]C(=O)C(O)COP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase (GAPN) that converts GAP to PGA is present and can provide NADPH in the cytosol. This reaction is irreversible.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17138",
+          "note": "exact_synonym"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17138",
+          "note": "kegg C00661 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17138",
+          "note": "hmdb HMDB0001112 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17138",
+          "note": "cas 142-10-9 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:17138",
+          "note": "drugbank DB02263 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000869",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "name": "PEP",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": "1005",
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C000180",
+      "formula": "C3H5O6P",
+      "charge": null,
+      "inchikey": "DTBNBXWJWCWCIK-UHFFFAOYSA-N",
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:18021",
+        "CHEBI:44897"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The reaction from PEP to pyruvate catalyzed by pyruvate kinase is not easily reversed",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the PPDK reaction is energetically favorable because it, in essence, uses the energy of 2 ATPs.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "1005",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000180",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "name": "Pi",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C109260",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:28874",
+        "CHEBI:35780",
+        "CHEBI:53806",
+        "CHEBI:61484",
+        "CHEBI:74790",
+        "PW_C109260",
+        "PW_C001104"
+      ],
+      "side": true,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C109260",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c25",
+      "name": "pyruvate",
+      "synonyms": [
+        "2-oxopropanoate",
+        "2-oxopropanoic acid, ion(1−)"
+      ],
+      "chebi": "CHEBI:15361",
+      "kegg": "C00022",
+      "hmdb": null,
+      "pubchem": null,
+      "cas": "57-60-3",
+      "drugbank": null,
+      "pathbank": "PW_C000164",
+      "formula": "C3H3O3",
+      "charge": -1,
+      "inchikey": "LCTONWCANYUPML-UHFFFAOYSA-M",
+      "smiles": "CC(=O)C(=O)[O-]",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The reaction from PEP to pyruvate catalyzed by pyruvate kinase is not easily reversed",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the PPDK reaction is energetically favorable because it, in essence, uses the energy of 2 ATPs.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "pyruvate could be transported by the BASS2 importer",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "One source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The ability of rubisco to make pyruvate has been reported once but needs to be independently verified",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "exact_label"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "kegg C00022 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:15361",
+          "note": "cas 57-60-3 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000164",
+          "note": "by kegg C00022"
+        }
+      ]
+    },
+    {
+      "id": "c26",
+      "name": "malate",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": "PW_C108868",
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [
+        "CHEBI:25115",
+        "CHEBI:15595",
+        "CHEBI:30797",
+        "PUBCHEM:525",
+        "PUBCHEM:160434",
+        "PW_C000101",
+        "PW_C108868",
+        "PW_C012700",
+        "PW_C000592"
+      ],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "One source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank database",
+          "accession": "PW_C108868",
+          "note": "exact name"
+        }
+      ]
+    },
+    {
+      "id": "c27",
+      "name": "phosphorylation",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose-phosphate synthase is highly regulated, especially by phosphorylation",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c28",
+      "name": "SPS protein phosphatase",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "it is dephosphorylated by SPS protein phosphatase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "c29",
+      "name": "fructose 2,6-bisphosphate",
+      "synonyms": [
+        "β-<small>D</small>-fructofuranose 2,6-bisphosphate",
+        "2,6-di-<em>O</em>-phosphono-β-<small>D</small>-fructofuranose",
+        "D-Fructose 2,6-bisphosphate"
+      ],
+      "chebi": "CHEBI:28602",
+      "kegg": "C00665",
+      "hmdb": "HMDB0001047",
+      "pubchem": "105021",
+      "cas": "79082-92-1",
+      "drugbank": null,
+      "pathbank": "PW_C000825",
+      "formula": "C6H14O12P2",
+      "charge": 0,
+      "inchikey": "YXWOAJXNVLXPMU-ZXXMMSQZSA-N",
+      "smiles": "O=P(O)(O)OC[C@H]1O[C@@](CO)(OP(=O)(O)O)[C@@H](O)[C@@H]1O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "In the cytosol, FBPase activity is regulated by fructose 2,6-bisphosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "105021",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "105021",
+          "note": "PubChem lists CHEBI:28602"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28602",
+          "note": "kegg C00665 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28602",
+          "note": "hmdb HMDB0001047 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:28602",
+          "note": "cas 79082-92-1 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C000825",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c30",
+      "name": "erythrose 4-phosphate",
+      "synonyms": [
+        "<small>D</small>-erythrose 4-phosphate",
+        "4-<em>O</em>-phosphono-<small>D</small>-erythrose",
+        "D-Erythrose 4-phosphate",
+        "ERYTHOSE-4-PHOSPHATE"
+      ],
+      "chebi": "CHEBI:48153",
+      "kegg": "C00279",
+      "hmdb": null,
+      "pubchem": "122357",
+      "cas": "585-18-2",
+      "drugbank": "DB03937",
+      "pathbank": "PW_C001019",
+      "formula": "C4H9O7P",
+      "charge": 0,
+      "inchikey": "NGHMDNPXVRFFGS-IUYQGCFVSA-N",
+      "smiles": "[H]C(=O)[C@H](O)[C@H](O)COP(=O)(O)O",
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "This enzyme is known to be out of equilibrium in the stroma... and can be inhibited by some Calvin–Benson cycle intermediates, especially erythrose 4-phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "122357",
+          "note": "exact name"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PubChem",
+          "accession": "122357",
+          "note": "PubChem lists CHEBI:48153"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:48153",
+          "note": "kegg C00279 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:48153",
+          "note": "cas 585-18-2 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "ChEBI",
+          "accession": "CHEBI:48153",
+          "note": "drugbank DB03937 from ChEBI cross-reference"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "PathBank files",
+          "accession": "PW_C001019",
+          "note": "by name"
+        }
+      ]
+    },
+    {
+      "id": "c31",
+      "name": "thioredoxin-dependent reduction",
+      "synonyms": [],
+      "chebi": null,
+      "kegg": null,
+      "hmdb": null,
+      "pubchem": null,
+      "cas": null,
+      "drugbank": null,
+      "pathbank": null,
+      "formula": null,
+      "charge": null,
+      "inchikey": null,
+      "smiles": null,
+      "nucleic": null,
+      "is_class": false,
+      "suggestions": [],
+      "side": false,
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The stromal G6PD is normally inactive during the day due to the thioredoxin-dependent reduction of a disulfide bridge",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "proteins": [
+    {
+      "id": "p1",
+      "name": "rubisco",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "a pentose (now called RuBP) is carboxylated to generate 3-phosphoglycerate (3-PGA). The carboxylase eventually became known as rubisco",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the CO2-fixing enzyme rubisco also fixes O2... The 2-phosphoglycolate formed in this reaction",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The ability of rubisco to make pyruvate has been reported once but needs to be independently verified",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "name": "triose phosphate/phosphate antiporter",
+      "gene": "TPT",
+      "uniprot": "Q9ZSR7",
+      "drugbank": null,
+      "ncbi_gene": "834652",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9ZSR7",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9ZSR7",
+          "note": "also called Triose phosphate/phosphate translocator TPT, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "name": "sucrose-phosphate synthase",
+      "gene": "SPS",
+      "uniprot": "Q8S948",
+      "drugbank": null,
+      "ncbi_gene": "844187",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.5.1.85",
+        "2.5.1.29"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The sucrose phosphate is readily broken down to sucrose by SPS.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8S948",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8S948",
+          "note": "also called Solanesyl diphosphate synthase 1, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "name": "β-amylase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "β-amylase cleaves 2 glucose residues from α-1,4 maltodextrins (glucose chains) to generate β-maltose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "name": "disproportionating enzyme 1",
+      "gene": "DPE1",
+      "uniprot": "Q9LV91",
+      "drugbank": null,
+      "ncbi_gene": "836609",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.4.1.25"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9LV91",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9LV91",
+          "note": "also called 4-alpha-glucanotransferase DPE1, chloroplastic/amyloplastic"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "glucose transporter",
+      "gene": "STP1",
+      "uniprot": "P23586",
+      "drugbank": null,
+      "ncbi_gene": "837667",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Glucose in the chloroplast can exit through a glucose transporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P23586",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "P23586",
+          "note": "also called Sugar transport protein 1"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "name": "maltose transporter",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A maltose transporter was discovered soon after",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "name": "disproportionating enzyme 2",
+      "gene": "DPE2",
+      "uniprot": "Q8RXD9",
+      "drugbank": null,
+      "ncbi_gene": "818682",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.4.1.25"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8RXD9",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q8RXD9",
+          "note": "also called 4-alpha-glucanotransferase DPE2"
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "name": "starch phosphorylase 2",
+      "gene": "PHS2",
+      "uniprot": "Q9SD76",
+      "drugbank": null,
+      "ncbi_gene": "823850",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.4.1.1"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Starch phosphorylase 2 (PHS2) removes a glucose from the SHG to produce G1P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SD76",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9SD76",
+          "note": "also called Alpha-glucan phosphorylase 2, cytosolic"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "name": "hexokinase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q9LPS1",
+        "Q56XE8",
+        "P93834",
+        "Q42525",
+        "A8MRW9"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The glucose is acted on by hexokinase to make G6P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "name": "nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase",
+      "gene": "GAPN",
+      "uniprot": "Q1WIQ6",
+      "drugbank": null,
+      "ncbi_gene": "816962",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "1.2.1.9"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase (GAPN) that converts GAP to PGA is present and can provide NADPH in the cytosol. This reaction is irreversible.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q1WIQ6",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q1WIQ6",
+          "note": "also called NADP-dependent glyceraldehyde-3-phosphate dehydrogenase"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "PEP/Pi antiporter",
+      "gene": "PPT",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "F4J6B0",
+        "A0ACS0ZZF6",
+        "A0A1I9LLP2",
+        "A0ACS0ZX51",
+        "Q8VYK1",
+        "A0A1I9LLP3",
+        "A0A1I9LLP4"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "name": "pyruvate kinase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q9FNN1",
+        "Q9M057",
+        "Q9FM97",
+        "Q9SQQ7",
+        "Q9M044"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The reaction from PEP to pyruvate catalyzed by pyruvate kinase is not easily reversed",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "name": "pyruvate phosphate dikinase",
+      "gene": "PPDK",
+      "uniprot": "O23404",
+      "drugbank": null,
+      "ncbi_gene": "827226",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "2.7.9.1"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the PPDK reaction is energetically favorable because it, in essence, uses the energy of 2 ATPs.",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O23404",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "O23404",
+          "note": "also called Pyruvate, phosphate dikinase 1, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "name": "BASS2 importer",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "pyruvate could be transported by the BASS2 importer",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "name": "malic enzyme",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "A0A1P8BDF1",
+        "A0A1P8BDG6",
+        "A0A1P8B1I3",
+        "Q9SIU0",
+        "Q8L7K9"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "One source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "name": "G6P transporter",
+      "gene": "GPT2",
+      "uniprot": "Q94B38",
+      "drugbank": null,
+      "ncbi_gene": "842477",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "its reimport through an inducible G6P transporter called GPT2",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q94B38",
+          "note": "gene symbol in organism"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q94B38",
+          "note": "also called Glucose-6-phosphate/phosphate translocator 2, chloroplastic"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "name": "G6P dehydrogenase",
+      "gene": "G6PD",
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [
+        "Q43727",
+        "Q9FJI5",
+        "Q9LK23",
+        "Q8L743",
+        "Q9FY99"
+      ],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The G6P shunt also releases moderately labeled CO2... stimulating the futile G6P shunt in the stroma.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "name": "FBPase",
+      "gene": "CYFBP",
+      "uniprot": "Q9MA79",
+      "drugbank": null,
+      "ncbi_gene": "840953",
+      "pathbank": null,
+      "taxon": 3702,
+      "ec": [
+        "3.1.3.11"
+      ],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "In the cytosol, FBPase activity is regulated by fructose 2,6-bisphosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9MA79",
+          "note": "name search, score 1.0"
+        },
+        {
+          "kind": "db",
+          "paper": null,
+          "quote": null,
+          "db": "UniProt",
+          "accession": "Q9MA79",
+          "note": "also called Fructose-1,6-bisphosphatase, cytosolic"
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "name": "phosphoglucoisomerase",
+      "gene": null,
+      "uniprot": null,
+      "drugbank": null,
+      "ncbi_gene": null,
+      "pathbank": null,
+      "taxon": null,
+      "ec": [],
+      "members": [],
+      "suggestions": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "This enzyme is known to be out of equilibrium in the stroma... and can be inhibited by some Calvin–Benson cycle intermediates, especially erythrose 4-phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "r1",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        },
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "a pentose (now called RuBP) is carboxylated to generate 3-phosphoglycerate (3-PGA). The carboxylase eventually became known as rubisco",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "inputs": [
+        {
+          "ref": "c6",
+          "coef": null
+        },
+        {
+          "ref": "c7",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose synthesis involves the formation of sucrose 6-phosphate from fructose 6-phosphate (F6P) and uridine diphosphate (UDP)-glucose by the enzyme sucrose-phosphate synthase (SPS).",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "inputs": [
+        {
+          "ref": "c8",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c9",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p3"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The sucrose phosphate is readily broken down to sucrose by SPS.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "inputs": [
+        {
+          "ref": "c10",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c11",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p4"
+      ],
+      "place": "chloroplast",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "β-amylase cleaves 2 glucose residues from α-1,4 maltodextrins (glucose chains) to generate β-maltose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "inputs": [
+        {
+          "ref": "c12",
+          "coef": null
+        },
+        {
+          "ref": "c13",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c14",
+          "coef": null
+        },
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p5"
+      ],
+      "place": "chloroplast",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "an enzyme called disproportionating enzyme 1 (DPE1) (1 for the plastidial form) uses maltotriose in this reaction: where Glu3 is maltotriose and Glu5 is maltopentaose.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "inputs": [
+        {
+          "ref": "c14",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        },
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p8"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Once in the cytosol, the maltose is acted on by DPE2... DPE2 transfers the nonreducing glucose to a soluble heteroglycan (SHG)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "inputs": [
+        {
+          "ref": "c16",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p9"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Starch phosphorylase 2 (PHS2) removes a glucose from the SHG to produce G1P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "inputs": [
+        {
+          "ref": "c17",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c18",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the energy in the glucose–glucose bond of maltose can be conserved in glucose 1-phosphate (G1P), which can be isomerized to glucose 6-phosphate (G6P)",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "inputs": [
+        {
+          "ref": "c15",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c18",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p10"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The glucose is acted on by hexokinase to make G6P.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        },
+        {
+          "ref": "c19",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c20",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": null,
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the CO2-fixing enzyme rubisco also fixes O2... The 2-phosphoglycolate formed in this reaction",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "inputs": [
+        {
+          "ref": "c20",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c21",
+          "coef": null
+        }
+      ],
+      "enzymes": [],
+      "place": null,
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "it was recently hypothesized that photorespiration can provide some capacity for end-product synthesis in the form of glycine and serine",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "inputs": [
+        {
+          "ref": "c22",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c3",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p11"
+      ],
+      "place": "cytosol",
+      "reversible": false,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A nonphosphorylating glyceraldehyde 3-phosphate dehydrogenase (GAPN) that converts GAP to PGA is present and can provide NADPH in the cytosol. This reaction is irreversible.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "inputs": [
+        {
+          "ref": "c23",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p13"
+      ],
+      "place": "chloroplast",
+      "reversible": false,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The reaction from PEP to pyruvate catalyzed by pyruvate kinase is not easily reversed",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "inputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c23",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p14"
+      ],
+      "place": "chloroplast_stroma",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "the PPDK reaction is energetically favorable because it, in essence, uses the energy of 2 ATPs.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "inputs": [
+        {
+          "ref": "c26",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p16"
+      ],
+      "place": "cytosol",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "One source of cytosolic pyruvate is malic enzyme acting on malate from the vacuole.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "inputs": [
+        {
+          "ref": "c1",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c25",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p1"
+      ],
+      "place": "chloroplast",
+      "reversible": null,
+      "status": "possible",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The ability of rubisco to make pyruvate has been reported once but needs to be independently verified",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "inputs": [
+        {
+          "ref": "c18",
+          "coef": null
+        }
+      ],
+      "outputs": [
+        {
+          "ref": "c2",
+          "coef": null
+        }
+      ],
+      "enzymes": [
+        "p18"
+      ],
+      "place": "chloroplast_stroma",
+      "reversible": null,
+      "status": "stated",
+      "rhea": null,
+      "ec": [],
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The G6P shunt also releases moderately labeled CO2... stimulating the futile G6P shunt in the stroma.",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "transports": [
+    {
+      "id": "t1",
+      "cargo": [
+        "c4",
+        "c5"
+      ],
+      "from_place": "chloroplast",
+      "to_place": "cytosol",
+      "transporters": [
+        "p2"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Phosphate and triose phosphate exchange occurs at a triose phosphate/phosphate antiporter (TPT), an abundant protein on the inner envelope of the chloroplast",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "cargo": [
+        "c15"
+      ],
+      "from_place": "chloroplast",
+      "to_place": "cytosol",
+      "transporters": [
+        "p6"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Glucose in the chloroplast can exit through a glucose transporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "cargo": [
+        "c14"
+      ],
+      "from_place": "chloroplast",
+      "to_place": "cytosol",
+      "transporters": [
+        "p7"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "A maltose transporter was discovered soon after",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "cargo": [
+        "c23",
+        "c24"
+      ],
+      "from_place": "cytosol",
+      "to_place": "chloroplast",
+      "transporters": [
+        "p12"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "PEP is imported from the cytosol by a PEP/Pi antiporter",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "cargo": [
+        "c25"
+      ],
+      "from_place": "cytosol",
+      "to_place": "chloroplast",
+      "transporters": [
+        "p15"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "pyruvate could be transported by the BASS2 importer",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "cargo": [
+        "c18"
+      ],
+      "from_place": "cytosol",
+      "to_place": "chloroplast",
+      "transporters": [
+        "p17"
+      ],
+      "status": "stated",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "its reimport through an inducible G6P transporter called GPT2",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "regulations": [
+    {
+      "id": "g1",
+      "regulator": "c27",
+      "target": "p3",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "Sucrose-phosphate synthase is highly regulated, especially by phosphorylation",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g2",
+      "regulator": "c28",
+      "target": "p3",
+      "effect": "activates",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "it is dephosphorylated by SPS protein phosphatase",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g3",
+      "regulator": "c29",
+      "target": "p19",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "In the cytosol, FBPase activity is regulated by fructose 2,6-bisphosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g4",
+      "regulator": "c30",
+      "target": "p20",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "This enzyme is known to be out of equilibrium in the stroma... and can be inhibited by some Calvin–Benson cycle intermediates, especially erythrose 4-phosphate",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    },
+    {
+      "id": "g5",
+      "regulator": "c31",
+      "target": "r17",
+      "effect": "inhibits",
+      "evidence": [
+        {
+          "kind": "paper",
+          "paper": "PMID:38163636",
+          "quote": "The stromal G6PD is normally inactive during the day due to the thioredoxin-dependent reduction of a disulfide bridge",
+          "db": null,
+          "accession": null,
+          "note": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "hmdb_lookup",
+      "about": "c1",
+      "verdict": "unknown",
+      "source": "hmdb",
+      "detail": "HMDB could not be reached",
+      "field": null
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c30",
+      "verdict": "pass",
+      "source": "pathbank_files",
+      "detail": "confirmed by a PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c21",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "pathbank_confirmed",
+      "about": "c26",
+      "verdict": "pass",
+      "source": "pathbank_db",
+      "detail": "exact PathBank name or synonym",
+      "field": "pathbank"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c25",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "chebi_agrees",
+      "about": "c30",
+      "verdict": "pass",
+      "source": "chebi",
+      "detail": "name or synonym agrees",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c1",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"RuBP\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c4",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c8",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c12",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c17",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c18",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c22",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"GAP\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c23",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "\"PEP\" is a short abbreviation matched by name",
+      "field": null
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c29",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "db_match_rule",
+      "about": "c30",
+      "verdict": "flag",
+      "source": "pubchem",
+      "detail": "ChEBI id came only through PubChem's synonym list",
+      "field": "chebi"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p11",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p14",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p17",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "uniprot_organism",
+      "about": "p19",
+      "verdict": "pass",
+      "source": "uniprot",
+      "detail": "same organism",
+      "field": "uniprot"
+    },
+    {
+      "name": "name_in_text",
+      "about": "c1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c18",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c19",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c20",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c21",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c22",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c23",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c24",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c25",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c26",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c27",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c28",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c29",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c30",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "c31",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p3",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p5",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p7",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p10",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p11",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p14",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p16",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p17",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p18",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p19",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "name_in_text",
+      "about": "p20",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the name appears in the paper text",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r1",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r2",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r4",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r4",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r6",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names the place",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input, output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r8",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r8",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r9",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r9",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r10",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r12",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names the place",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r13",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r13",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r14",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main input, output",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r14",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r15",
+      "verdict": "pass",
+      "source": "paper",
+      "detail": "the kept sentence names input, output and enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r15",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "paper_supports_reaction",
+      "about": "r17",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the kept sentence does not name the main enzyme",
+      "field": null
+    },
+    {
+      "name": "paper_supports_place",
+      "about": "r17",
+      "verdict": "flag",
+      "source": "paper",
+      "detail": "the place is not named in the kept sentence",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t1",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "chloroplast to cytosol",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t2",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "chloroplast to cytosol",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t3",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "chloroplast to cytosol",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t4",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "cytosol to chloroplast",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t5",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "cytosol to chloroplast",
+      "field": null
+    },
+    {
+      "name": "transport_sides",
+      "about": "t6",
+      "verdict": "pass",
+      "source": "rule",
+      "detail": "cytosol to chloroplast",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r2",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r3",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r5",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r6",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r7",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r8",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r12",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r13",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r14",
+      "verdict": "flag",
+      "source": "rhea",
+      "detail": "Rhea was searched and no entry fits this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r15",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "rhea_fit",
+      "about": "r17",
+      "verdict": "unknown",
+      "source": "rhea",
+      "detail": "Rhea was not searched for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c16",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c27",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c28",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "c31",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no database id found; kept because the paper states it",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p1",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p4",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p7",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p10",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p12",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p13",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p15",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p16",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p18",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "p20",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_id: no UniProt or gene id found",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r17",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r8",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "pathway",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_step: 8 main inputs are not made by any step, so the chain may be broken",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r1",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r10",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r11",
+      "verdict": "flag",
+      "source": "rule",
+      "detail": "missing_place: no place stated for this step",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r2",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r3",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r4",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r5",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r6",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r7",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r9",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r14",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    },
+    {
+      "name": "gaps",
+      "about": "r15",
+      "verdict": "unknown",
+      "source": "rule",
+      "detail": "missing_direction: the paper does not say if the step is reversible",
+      "field": null
+    }
+  ],
+  "notes": [
+    {
+      "about": "c3",
+      "level": "info",
+      "text": "\"3-phosphoglycerate\" matches 4 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c8",
+      "level": "info",
+      "text": "\"sucrose 6-phosphate\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c12",
+      "level": "info",
+      "text": "\"maltotriose\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c14",
+      "level": "info",
+      "text": "\"maltose\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c15",
+      "level": "info",
+      "text": "\"glucose\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c18",
+      "level": "info",
+      "text": "ChEBI lists 2 cas ids for glucose 6-phosphate; the first (299-31-0) is used."
+    },
+    {
+      "about": "c20",
+      "level": "info",
+      "text": "\"2-phosphoglycolate\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c21",
+      "level": "info",
+      "text": "\"serine\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c22",
+      "level": "info",
+      "text": "ChEBI lists 2 cas ids for GAP; the first (142-10-9) is used."
+    },
+    {
+      "about": "c23",
+      "level": "info",
+      "text": "\"PEP\" matches 2 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c24",
+      "level": "info",
+      "text": "\"Pi\" matches 5 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "c26",
+      "level": "info",
+      "text": "\"malate\" matches 3 ChEBI entries exactly; they are kept as suggestions and no id was set."
+    },
+    {
+      "about": "p1",
+      "level": "info",
+      "text": "No UniProt entry was found for \"rubisco\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p4",
+      "level": "info",
+      "text": "No UniProt entry was found for \"β-amylase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p7",
+      "level": "info",
+      "text": "No UniProt entry was found for \"maltose transporter\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p10",
+      "level": "info",
+      "text": "UniProt has several close matches for \"hexokinase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p12",
+      "level": "info",
+      "text": "UniProt has several close matches for \"PPT\"; they are kept as suggestions."
+    },
+    {
+      "about": "p13",
+      "level": "info",
+      "text": "UniProt has several close matches for \"pyruvate kinase\"; they are kept as suggestions."
+    },
+    {
+      "about": "p15",
+      "level": "info",
+      "text": "No UniProt entry was found for \"BASS2 importer\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "p16",
+      "level": "info",
+      "text": "UniProt has several close matches for \"malic enzyme\"; they are kept as suggestions."
+    },
+    {
+      "about": "p18",
+      "level": "info",
+      "text": "UniProt has several close matches for \"G6PD\"; they are kept as suggestions."
+    },
+    {
+      "about": "p20",
+      "level": "info",
+      "text": "No UniProt entry was found for \"phosphoglucoisomerase\" in taxon 3702. It is kept by name."
+    },
+    {
+      "about": "pathway",
+      "level": "warn",
+      "text": "These databases could not be reached, so their checks say unknown: hmdb"
+    },
+    {
+      "about": "r1",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r2",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r3",
+      "level": "info",
+      "text": "No Rhea record fits this step (2 records looked at)."
+    },
+    {
+      "about": "r4",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r5",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    },
+    {
+      "about": "r6",
+      "level": "info",
+      "text": "No Rhea record fits this step (0 records looked at)."
+    },
+    {
+      "about": "r7",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r8",
+      "level": "info",
+      "text": "No Rhea record fits this step (3 records looked at)."
+    },
+    {
+      "about": "r9",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r10",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r12",
+      "level": "info",
+      "text": "No Rhea record fits this step (1 records looked at)."
+    },
+    {
+      "about": "r13",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r14",
+      "level": "info",
+      "text": "No Rhea record fits this step (3 records looked at)."
+    },
+    {
+      "about": "r15",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    },
+    {
+      "about": "r17",
+      "level": "info",
+      "text": "Rhea was not asked: the step has no enzyme id, EC number, or ChEBI ids on both sides."
+    }
+  ],
+  "run": {
+    "started": "2026-12-14T22:31:22",
+    "model": "google/gemma-4-31b-it",
+    "settings": {
+      "model": "google/gemma-4-31b-it",
+      "temperature": "0.0",
+      "chunk_words": "12000",
+      "search_papers": "3",
+      "ncbi_email": "<redacted>",
+      "cache_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\.cache",
+      "out_dir": "C:\\Users\\Angad\\Desktop\\SummerBIOIN\\Project14-T2PW\\slim\\runs",
+      "rag": "True",
+      "rag_embedding_base_url": "http://127.0.0.1:1234/v1",
+      "rag_embedding_model": "text-embedding-nomic-embed-text-v1.5",
+      "verify": "False",
+      "extend": "False",
+      "pathbank_db_host": "<redacted>",
+      "pathbank_db_port": "<redacted>",
+      "pathbank_db_user": "<redacted>",
+      "pathbank_db_schema": "pathbank"
+    },
+    "request": {
+      "pmids": [
+        "38163636"
+      ],
+      "pdfs": [],
+      "texts": 0,
+      "pathway": "Sucrose biosynthesis"
+    },
+    "databases": {
+      "ncbi_taxonomy": "answered",
+      "ols4": "answered",
+      "chebi": "answered",
+      "pubchem": "answered",
+      "ncbi_gene": "answered",
+      "hmdb": "not reached: HTTP 403 for https://hmdb.ca/unearth/q?query=YAHZABJORDUQGO-NQXXGFSBSA-N&searcher=metabolites",
+      "uniprot": "answered",
+      "pathbank_files": "answered",
+      "pathbank_db": "answered",
+      "rhea": "answered"
+    },
+    "chunks": 1,
+    "empty_chunks": 0,
+    "providers": [
+      "Friendli"
+    ],
+    "chebi_families": {
+      "16710": [
+        "57870"
+      ],
+      "29052": [
+        "59776"
+      ],
+      "18066": [
+        "58367"
+      ],
+      "131603": [
+        "91002"
+      ],
+      "16077": [
+        "57629"
+      ],
+      "4170": [
+        "61548"
+      ],
+      "15379": [
+        "29793"
+      ],
+      "17138": [
+        "58027"
+      ],
+      "15361": [
+        "32816"
+      ],
+      "28602": [
+        "58579"
+      ],
+      "48153": [
+        "16897"
+      ]
+    },
+    "rhea_tried": [
+      "r2",
+      "r3",
+      "r5",
+      "r6",
+      "r7",
+      "r8",
+      "r12",
+      "r14"
+    ],
+    "rhea_added": {},
+    "check_counts": {
+      "pass": 95,
+      "flag": 54,
+      "unknown": 20
+    }
+  }
+}
