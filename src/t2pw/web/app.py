@@ -49,7 +49,17 @@ WEB_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = WEB_DIR / "templates"
 STATIC_DIR = WEB_DIR / "static"
 
-MODES = (("name", "Pathway name"), ("pmids", "PubMed IDs"), ("pdfs", "PDF files"))
+MODES = (
+    ("name", "Pathway name"),
+    ("pmids", "PubMed IDs"),
+    ("text", "Paste text"),
+    ("pdfs", "PDF files"),
+    ("text_pdfs", "Text + PDF"),
+)
+EXPORT_MODES = (
+    ("strict", "Strict PWML"),
+    ("research", "Research (relaxed)"),
+)
 #: Largest request body: the PDF total plus room for the text fields and multipart framing.
 MAX_BODY_BYTES = limits.MAX_TOTAL_PDF_BYTES + 1024 * 1024
 
@@ -182,6 +192,7 @@ def _page(request: Request, name: str, status: int = 200, headers: Optional[Dict
           **ctx: Any) -> HTMLResponse:
     ctx.setdefault("active_nav", "")
     ctx.setdefault("static_url", "/static")
+    ctx.setdefault("theme", "light")
     return request.app.state.templates.TemplateResponse(
         request, name, ctx, status_code=status, headers=headers)
 
@@ -210,7 +221,7 @@ def _limit_ctx() -> Dict[str, Any]:
 
 
 def _blank_rows(n: int = MAX_ITEMS_PER_SUBMISSION) -> List[Dict[str, Any]]:
-    return [dict(n=i, name="", organism="", pmids="", errors={}, open=i == 1) for i in range(1, n + 1)]
+    return [dict(n=i, name="", organism="", pmids="", text="", focus="", errors={}, open=i == 1) for i in range(1, n + 1)]
 
 
 def _visible_upto(rows: List[Dict[str, Any]]) -> int:
@@ -223,8 +234,9 @@ def _visible_upto(rows: List[Dict[str, Any]]) -> int:
 
 
 def _submit_ctx(**kw: Any) -> Dict[str, Any]:
-    ctx = dict(mode="name", rows=_blank_rows(), consent=True, email="", email_error="",
-               problems=[], modes=MODES, active_nav="submit", **_limit_ctx())
+    ctx = dict(mode="name", export_mode="strict", rows=_blank_rows(), consent=True, email="",
+               email_error="", problems=[], modes=MODES, export_modes=EXPORT_MODES,
+               active_nav="submit", theme="light", **_limit_ctx())
     ctx.update(kw)
     ctx["visible_upto"] = _visible_upto(ctx["rows"])
     return ctx
@@ -249,6 +261,8 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     costly upload save (W8 wiring note), so a typo never burns a daily slot."""
     mode = form.get("mode") if isinstance(form.get("mode"), str) else "name"
     mode = mode if mode in dict(MODES) else "name"
+    export_mode = form.get("export_mode") if isinstance(form.get("export_mode"), str) else "strict"
+    export_mode = export_mode if export_mode in dict(EXPORT_MODES) else "strict"
     consent = bool(form.get("consent"))
     email, long_email = _field(form, "email", 254)
     rows = _blank_rows()
@@ -262,9 +276,11 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
         name, name_long = _field(form, f"name_{i}", 200)
         organism, org_long = _field(form, f"organism_{i}", 200)
         pmids_text, pm_long = _field(form, f"pmids_{i}", 2000)
+        pasted_text, text_long = _field(form, f"text_{i}", 200_000)
+        focus_text, focus_long = _field(form, f"focus_{i}", 1000)
         files = [f for f in form.getlist(f"pdfs_{i}") if isinstance(f, UploadFile) and f.filename]
-        row.update(name=name, organism=organism, pmids=pmids_text)
-        if not (name or organism or files or pmids_text):
+        row.update(name=name, organism=organism, pmids=pmids_text, text=pasted_text, focus=focus_text)
+        if not (name or organism or files or pmids_text or pasted_text or focus_text):
             continue  # an empty row is simply not part of the submission
         row["open"] = True
         err = row["errors"]
@@ -272,6 +288,8 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
             err["name"] = "Use at most 200 characters."
         if org_long:
             err["organism"] = "Use at most 200 characters."
+        if focus_long:
+            err["focus"] = "Use at most 1,000 characters."
         org = organism_data.get_by_label(organism, app.state.organisms_path) if organism else None
         if not organism:
             err["organism"] = "Choose an organism."
@@ -281,6 +299,7 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
                 " Did you mean: " + "; ".join(o.label for o in near) + "?" if near else
                 " Start typing a species name and pick one of the suggestions."))
         ids: List[str] = []
+        texts: List[str] = []
         if not name:  # every mode (PO, Q-BR-1): the run uses the organism only with a name
             err["name"] = ("Enter the pathway name." if mode == "name" else
                            "Enter the pathway name these papers describe; it is needed to use the organism.")
@@ -293,9 +312,17 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
                     err["pmids"] = "Enter at least one PubMed ID."
                 elif bad:
                     err["pmids"] = "These are not PubMed IDs (digits only): " + ", ".join(bad[:5])
-        elif mode == "pdfs":
+        if mode in ("text", "text_pdfs"):
+            if text_long:
+                err["text"] = "Too long: paste up to 200,000 characters."
+            elif not pasted_text and mode == "text":
+                err["text"] = "Paste the pathway text to extract."
+            elif pasted_text:
+                texts = [pasted_text]
+        if mode in ("pdfs", "text_pdfs"):
             if not files:
-                err["pdfs"] = "Choose at least one PDF file."
+                if mode == "pdfs" or not pasted_text:
+                    err["pdfs"] = "Choose at least one PDF file."
             else:
                 for f in files:
                     if f.size is not None and (m := limits.check_pdf_bytes(f.size, views.scrub(f.filename, 80))):
@@ -304,8 +331,8 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
                     if m := _cheap_pdf_problem(f):  # before the rate slot: a typo costs nothing
                         err["pdfs"] = m
                         break
-        parsed[i] = dict(name=name, org=org, ids=ids)
-        pdf_rows[i] = files if mode == "pdfs" else []
+        parsed[i] = dict(name=name, org=org, ids=ids, texts=texts, focus=focus_text)
+        pdf_rows[i] = files if mode in ("pdfs", "text_pdfs") else []
 
     if long_email or (email and not is_valid_email(email)):
         email_error = "Enter a valid email address, or leave this blank."
@@ -323,8 +350,9 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
         problems.append(msg)
 
     def again(status: int, headers: Optional[Dict[str, str]] = None):
-        return ("form", status, _submit_ctx(mode=mode, rows=rows, consent=consent, email=email,
-                                            email_error=email_error, problems=problems), headers or {})
+        return ("form", status, _submit_ctx(mode=mode, export_mode=export_mode, rows=rows,
+                                            consent=consent, email=email, email_error=email_error,
+                                            problems=problems), headers or {})
 
     if problems or email_error or any(r["errors"] for r in rows):
         return again(400)
@@ -352,9 +380,13 @@ def _process_submission(app: FastAPI, form, remote: str, forwarded_for: Optional
     for i in active:
         mine = tuple(next(it).path for _ in pdf_rows[i])
         requests.append(PathwayRequest(
-            pmids=tuple(parsed[i]["ids"]), pdf_paths=mine,
+            texts=tuple(parsed[i]["texts"]),
+            pmids=tuple(parsed[i]["ids"]),
+            pdf_paths=mine,
             scope=RequestedScope(requested_pathway=parsed[i]["name"],
-                                 requested_organism=parsed[i]["org"].scope)))
+                                 requested_organism=parsed[i]["org"].scope),
+            extraction_focus=parsed[i]["focus"],
+            export_mode=export_mode))
     try:
         with _open_store(app) as store:
             sid = store.submit(requests, consent=consent, email=email or None)
@@ -419,7 +451,7 @@ def _cross_site(request: Request) -> bool:
 def _routes(app: FastAPI) -> None:
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request):
-        return _page(request, "landing.html", active_nav="")
+        return _page(request, "landing.html", active_nav="", theme="light")
 
     @app.get("/submit", response_class=HTMLResponse)
     def submit_form(request: Request):

@@ -129,7 +129,10 @@ def test_history_lists_jobs_from_this_browser_cookie(site):
 
 def test_submit_form_controls(site):
     html = site.client.get("/submit").text
-    assert html.count('name="mode"') == 3
+    assert html.count('name="mode"') == 5
+    assert html.count('name="export_mode"') == 2
+    assert 'name="text_1"' in html and 'name="focus_1"' in html
+    assert "Research (relaxed) mode" in html
     assert re.search(r'name="consent"[^>]*\schecked', html), "PathBank consent must be on by default"
     assert 'type="email"' in html and 'name="email"' in html
     assert html.count('list="organism-options"') == 5 and '<datalist id="organism-options">' in html

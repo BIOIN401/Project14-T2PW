@@ -1,6 +1,6 @@
 /* Submit form: reveal optional pathway rows; remove compact-renumbers remaining rows. */
 (function () {
-  var FIELD_BASES = ["name", "organism", "pmids", "pdfs"];
+  var FIELD_BASES = ["name", "organism", "pmids", "text", "pdfs", "focus"];
 
   function ready(fn) {
     if (document.readyState === "loading") {

@@ -18,11 +18,19 @@
           hint="Digits only, separated by commas, spaces or new lines. Only open-access full text can be read; if a paper has none, upload its PDF instead.",
           error=r.errors.get("pmids")) }}
   </div>
+  <div class="only-text">
+    {{ c.textarea_field("text_" ~ r.n, "Pathway text", value=r.text, rows=6,
+          hint="Paste the paper excerpt or pathway description to extract from.",
+          error=r.errors.get("text")) }}
+  </div>
   <div class="only-pdfs">
     {{ c.file_field("pdfs_" ~ r.n, "PDF files", accept="application/pdf,.pdf", multiple=True,
           hint="Up to " ~ max_pdf_mb ~ " MB and " ~ max_pdf_pages ~ " pages each. Re-select your files if the form is shown again.",
           error=r.errors.get("pdfs")) }}
   </div>
+  {{ c.textarea_field("focus_" ~ r.n, "Extraction focus (optional)", value=r.focus, rows=2,
+        hint="Optional instructions to narrow what reactions, compartments, or sub-pathways to prioritize.",
+        error=r.errors.get("focus"), placeholder="e.g. focus on mitochondrial steps and transporters") }}
 {% endmacro %}
 
 {% block scripts %}
@@ -73,6 +81,14 @@ get a private link to come back to, and can leave an email address to be told wh
     </button>
   </p>
   <p class="muted">Up to {{ max_items }} pathways per submission. Extra rows stay hidden until you add them; empty rows are ignored.</p>
+
+  {{ c.radio_group("export_mode", "Export mode", export_modes, selected=export_mode,
+        hint="Strict PWML enforces PathWhiz schema and release gates. Research (relaxed) keeps flagged items for review instead of aborting.") }}
+  <div class="only-research">
+    {% call c.alert("warning", title="Research (relaxed) mode") %}
+      <p>PathWhiz formatting and strict release gates are relaxed. Output is meant for exploration and manual review, not direct PathBank import.</p>
+    {% endcall %}
+  </div>
 
   {{ c.checkbox_field("consent", "OK to add this pathway to PathBank", checked=consent,
         hint="If ticked, a finished and release-ready result may be passed to PathBank curators for review. Nothing is added to PathBank automatically.") }}

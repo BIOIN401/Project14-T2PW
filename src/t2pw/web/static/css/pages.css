@@ -22,11 +22,21 @@
 .history-item__when { margin: 0; }
 
 /* Input-mode switch: hide the fields of the modes that are not selected.
+   Modes: 1=name, 2=pmids, 3=text, 4=pdfs, 5=text_pdfs.
    Browsers without :has() drop these rules and show every field (still correct). */
 .submit:has(#mode-1:checked) .only-pmids,
+.submit:has(#mode-1:checked) .only-text,
 .submit:has(#mode-1:checked) .only-pdfs,
+.submit:has(#mode-2:checked) .only-text,
 .submit:has(#mode-2:checked) .only-pdfs,
-.submit:has(#mode-3:checked) .only-pmids { display: none; }
+.submit:has(#mode-3:checked) .only-pmids,
+.submit:has(#mode-3:checked) .only-pdfs,
+.submit:has(#mode-4:checked) .only-pmids,
+.submit:has(#mode-4:checked) .only-text,
+.submit:has(#mode-5:checked) .only-pmids { display: none; }
+
+/* Export mode warning banner: only shown when Research (relaxed) is selected. */
+.submit:has(#export_mode-1:checked) .only-research { display: none; }
 
 .submit .choices { margin-bottom: var(--space-5); }
 .rows > * { margin-bottom: var(--space-4); }

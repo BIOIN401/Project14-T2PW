@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {#- T2PW public base layout (W5 + landing).
     Context, all optional:
-      theme       "light" | "dark" | "" (default: follow the system setting)
+      theme       "light" | "dark" | "" (default: light)
       static_url  prefix for static files (default "/static")
       active_nav  key of the current nav item: submit | history | tutorial | about | ""
       site_name   wordmark text (default "T2PW")
@@ -9,14 +9,14 @@
     footer, scripts.
 -#}
 {%- set static_url = static_url | default("/static") -%}
-{%- set theme = theme | default("") -%}
+{%- set theme = theme | default("light") -%}
 {%- set active_nav = active_nav | default("") -%}
 {%- set site_name = site_name | default("T2PW") -%}
 <html lang="en"{% if theme in ("light", "dark") %} data-theme="{{ theme }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}{{ site_name }}</title>
   <link rel="stylesheet" href="{{ static_url }}/css/tokens.css">
   <link rel="stylesheet" href="{{ static_url }}/css/site.css">

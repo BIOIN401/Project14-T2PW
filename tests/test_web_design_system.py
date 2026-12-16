@@ -77,7 +77,7 @@ def _theme_blocks() -> dict:
 def test_base_renders_with_defaults():
     html = _render("base.html")
     assert html.startswith("<!DOCTYPE html>")
-    assert '<html lang="en">' in html  # no data-theme: follow the system
+    assert '<html lang="en" data-theme="light">' in html  # public pages default to light
     assert '<main id="main"' in html and 'href="#main"' in html
     assert 'href="/static/css/tokens.css"' in html and 'href="/static/css/site.css"' in html
     nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', html, re.S).group(1)

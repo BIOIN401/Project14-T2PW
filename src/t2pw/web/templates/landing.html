@@ -5,7 +5,7 @@
 {% block title %}Home{% endblock %}
 {% block body_class %}landing{% endblock %}
 {% block page_head %}
-  <link rel="stylesheet" href="{{ static_url }}/css/landing.css">
+  <link rel="stylesheet" href="{{ static_url }}/css/landing.css?v=5">
 {% endblock %}
 
 {% block main %}
@@ -26,28 +26,22 @@
         ready for a person to review.
       </p>
     </div>
-    <div class="hero__actions" aria-label="Get started">
-      <a class="hero-cta hero-cta--primary" href="/submit">Submit a pathway →</a>
-      <a class="hero-cta hero-cta--tutorial" href="/help">Read the tutorial →</a>
-      <a class="hero-cta hero-cta--examples" href="/examples">Browse examples →</a>
-      <a class="hero-cta hero-cta--about" href="/about">About &amp; cite →</a>
-    </div>
   </div>
-  <a class="hero__scroll" href="#intro">Introduction</a>
+  <div class="hero__actions" aria-label="Get started">
+    <a class="hero-cta hero-cta--primary" href="/submit">Submit a pathway →</a>
+    <a class="hero-cta hero-cta--tutorial" href="/help">Read the tutorial →</a>
+    <a class="hero-cta hero-cta--examples" href="/examples">Browse examples →</a>
+    <a class="hero-cta hero-cta--about" href="/about">About &amp; cite →</a>
+  </div>
 </section>
 
 <section id="intro" class="intro">
   <div class="container intro__inner">
     <h2>About Text to Pathways</h2>
     <p class="intro__lead">
-      T2PW (Text to Pathways) reads scientific papers and drafts a metabolic or
-      signalling pathway in PWML, the file format PathWhiz uses. Give a pathway
-      name, PubMed IDs, or PDF files; the server returns a draft for a curator
-      to review.
-    </p>
-    <p>
-      [Placeholder: expand this introduction with the product story, scope, and
-      what a typical run produces. Copy to be provided.]
+      T2PW (Text to Pathways) reads scientific literature and drafts metabolic or
+      signalling pathways in PWML, the file format used by PathWhiz. Give a pathway name,
+       PubMed IDs, or PDF files; the server returns a draft for a curator to review.
     </p>
     <p class="btn-row">{{ c.button("Go to submissions", href="/submit") }}</p>
   </div>
