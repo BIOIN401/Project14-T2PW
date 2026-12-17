@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-from ..lookup.http import FetchError
+from ..lookup.http import FetchError, safe_url
 from . import ncbi, oa_pdf
 
 PUBLISHER_BLOCK = "The publisher of this article does not allow downloading of the full text in XML form"
@@ -251,6 +251,7 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
         blocked, down = blocked or pdf.blocked, down or pdf.down
         if pdf.text:
             out.text, out.text_source, out.fetch_url = pdf.text, pdf.source, pdf.url
+            out.problems.append(f"Full text read from the PDF at {safe_url(pdf.url)}")
     if not out.text:
         out.fetch_reason = "publisher_blocks" if blocked else "server_down" if down else "no_free_copy"
         out.problems.append(REASON_TEXT[out.fetch_reason])

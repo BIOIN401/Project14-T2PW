@@ -51,7 +51,7 @@ def _unpaywall(f: Any, settings: Any, doi: str) -> Any:
 def _openalex(f: Any, settings: Any, doi: str) -> Any:
     d = _d(f.get_json(OPENALEX + urllib.parse.quote(doi, safe="/")))
     locs = [d.get("best_oa_location")] + list(d.get("locations") or [])
-    return [_d(x).get("pdf_url") for x in locs] + [_d(d.get("open_access")).get("oa_url")]
+    return [_d(x).get("pdf_url") for x in locs]
 
 
 def _semscholar(f: Any, settings: Any, doi: str) -> Any:
@@ -113,10 +113,14 @@ def _download(f: Any, url: str, path: Path, res: PdfFound) -> bool:
         res.blocked = True
         res.problems.append(f"The PDF link gave a web page, not a PDF (a bot check or login): {safe_url(url)}")
         return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_bytes(body)
-    tmp.replace(path)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(body)
+        tmp.replace(path)
+    except OSError as e:
+        res.problems.append(f"The PDF from {safe_url(url)} could not be saved: {e.__class__.__name__}")
+        return False
     return True
 
 

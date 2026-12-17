@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 from sample import FakeFetcher, settings
 
-import t2pw_slim
 from t2pw_slim.inputs import oa_pdf, pubmed
 from t2pw_slim.inputs.pdf import PdfText
 from t2pw_slim.lookup.cache import Cache, CachedFetcher
@@ -32,10 +31,6 @@ def fake(extra=None, record=RECORD):
 
 def pdf_text(monkeypatch, text="x " * 400):
     monkeypatch.setattr(oa_pdf, "read_pdf", lambda p: PdfText(name=Path(p).name, text=text))
-
-
-def test_imports_from_this_worktree():
-    assert "wt1" in Path(t2pw_slim.__file__).as_posix()
 
 
 def test_histidine_publisher_blocks(tmp_path):
@@ -69,14 +64,14 @@ def test_pdf_found_is_read_and_kept(tmp_path, monkeypatch):
 def test_semanticscholar_429_does_not_stop_the_others(tmp_path, monkeypatch):
     pdf_text(monkeypatch)
     f = fake({"semanticscholar": FetchError("HTTP 429 after 4 tries", 429), "unpaywall": None,
-              "openalex": {"locations": [{"pdf_url": "https://oa.org/p.pdf"}], "open_access": {"oa_url": None}},
+              "openalex": {"locations": [{"pdf_url": "https://oa.org/p.pdf"}]},
               "oa.org": PDF})
     got = pubmed.fetch(f, settings(tmp_path), "1")
     assert got.text_source == "pdf_openalex" and got.fetch_reason == ""
     assert any("Semantic Scholar did not answer" in p for p in got.problems)
 
 
-def test_all_lookups_empty_is_no_free_copy_even_if_semantic_scholar_429s(tmp_path):
+def test_block_comment_wins_then_empty_lookups_with_a_429_give_no_free_copy(tmp_path):
     f = fake({"semanticscholar": FetchError("HTTP 429", 429), "unpaywall": {"is_oa": False}, "openalex": {"id": "W1"}})
     got = pubmed.fetch(f, settings(tmp_path), "1")
     assert got.fetch_reason == "publisher_blocks"  # NCBI's block comment is still the stronger fact
@@ -116,7 +111,7 @@ def test_pdf_host_500_is_server_down(tmp_path):
     assert pubmed.fetch(f, settings(tmp_path), "1").fetch_reason == "server_down"
 
 
-def test_no_email_skips_unpaywall_and_email_never_appears(tmp_path):
+def test_no_email_skips_unpaywall(tmp_path):
     f = fake({"openalex": {"best_oa_location": {"pdf_url": "https://h.org/x.pdf"}}, "h.org": b"<html/>"})
     got = pubmed.fetch(f, settings(tmp_path, NCBI_EMAIL=""), "1")
     assert any("Unpaywall was skipped" in p for p in got.problems)
@@ -141,6 +136,23 @@ def test_email_is_hidden_in_errors_and_cache_files(tmp_path):
         assert EMAIL not in p.read_text(encoding="utf-8")
 
 
+def test_cache_write_failure_goes_to_the_next_url(tmp_path, monkeypatch):
+    pdf_text(monkeypatch)
+    real = Path.write_bytes
+
+    def boom(self, data):
+        if not getattr(boom, "done", False):
+            boom.done = True
+            raise OSError("disk full")
+        return real(self, data)
+    monkeypatch.setattr(Path, "write_bytes", boom)
+    f = fake({"unpaywall": {"oa_locations": [{"url_for_pdf": "https://a.org/1.pdf"}, {"url_for_pdf": "https://b.org/2.pdf"}]},
+              "a.org": PDF, "b.org": PDF})
+    got = pubmed.fetch(f, settings(tmp_path), "1")
+    assert got.fetch_url == "https://b.org/2.pdf" and any("could not be saved" in p for p in got.problems)
+    assert any("Full text read from the PDF at https://b.org/2.pdf" in p for p in got.problems)
+
+
 def test_html_pdf_and_short_text_are_rejected(tmp_path, monkeypatch):
     pdf_text(monkeypatch, "cover page")
     f = fake({"unpaywall": {"best_oa_location": {"url_for_pdf": "https://a.org/1.pdf"}}, "a.org": PDF})
@@ -151,8 +163,7 @@ def test_html_pdf_and_short_text_are_rejected(tmp_path, monkeypatch):
 def test_urls_deduped_in_order(tmp_path):
     f = FakeFetcher({"unpaywall": {"best_oa_location": {"url_for_pdf": "https://a.org/1.pdf"},
                                    "oa_locations": [{"url_for_pdf": "https://a.org/1.pdf"}]},
-                     "openalex": {"locations": [{"pdf_url": "https://a.org/1.pdf"}, {"pdf_url": "https://b.org/2.pdf"}],
-                                  "open_access": {"oa_url": "https://b.org/2.pdf"}},
+                     "openalex": {"locations": [{"pdf_url": "https://a.org/1.pdf"}, {"pdf_url": "https://b.org/2.pdf"}]},
                      "semanticscholar": {"openAccessPdf": {"url": "https://c.org/3.pdf"}}})
     got = oa_pdf.candidates(f, settings(tmp_path), DOI, oa_pdf.PdfFound())
     assert got == [("pdf_unpaywall", "https://a.org/1.pdf"), ("pdf_openalex", "https://b.org/2.pdf"),
