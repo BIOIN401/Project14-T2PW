@@ -53,6 +53,9 @@ class FakeFetcher:
     def get_text(self, url, params=None):
         return self._find(url, params)
 
+    def get_bytes(self, url, params=None):
+        return self._find(url, params)
+
 
 class FakeLLM:
     """ask_json returns the reply for the first prompt_version prefix that matches."""

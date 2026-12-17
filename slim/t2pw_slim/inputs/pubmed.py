@@ -17,8 +17,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from ..lookup.http import FetchError
-from . import ncbi
+from . import ncbi, oa_pdf
 
+PUBLISHER_BLOCK = "The publisher of this article does not allow downloading of the full text in XML form"
 PMID_RE = re.compile(r"^[1-9][0-9]{0,8}$")
 IDCONV_URL = "https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/"
 IDCONV_NOT_FOUND = {"identifier not found in pmc", "invalid article id"}
@@ -39,7 +40,10 @@ class Fetched:
     doi: str = ""
     pmcid: str = ""
     text: str = ""
-    text_source: str = ""        # europepmc_fulltext | ncbi_pmc | abstract_only | ""
+    text_source: str = ""        # europepmc_fulltext | ncbi_pmc | pdf_unpaywall | pdf_openalex | pdf_semanticscholar
+    #                              | abstract_only | ""
+    fetch_url: str = ""          # the PDF link the text came from (the paper's id stays the PMID)
+    fetch_reason: str = ""       # why there is no full text: publisher_blocks | no_free_copy | server_down | ""
     problems: List[str] = field(default_factory=list)
 
 
@@ -175,37 +179,56 @@ def pubmed_record(f: Any, settings: Any, pmid: str) -> Dict[str, Any]:
             "pmcid": pmcid, "doi": doi, "journal": journal, "authors": authors}
 
 
-def full_text(f: Any, settings: Any, pmcid: str) -> tuple[str, str, List[str]]:
-    """(text, source, problems). Europe PMC fullTextXML first, then NCBI efetch db=pmc. Both always run when needed."""
+def full_text(f: Any, settings: Any, pmcid: str) -> tuple[str, str, List[str], str]:
+    """(text, source, problems, why). Europe PMC fullTextXML first, then NCBI efetch db=pmc. Both always run when
+    needed. ``why`` explains an empty text: publisher_blocks (NCBI says so), server_down (a request failed) or ""."""
     problems: List[str] = []
+    down = False
     ident = pmcid if pmcid.upper().startswith("PMC") else f"PMC{pmcid}"
     try:
         xml = f.get_text(f"{EPMC_REST}{ident}/fullTextXML")
         text = section_text(xml) if xml else ""
         if text:
-            return text, "europepmc_fulltext", problems
+            return text, "europepmc_fulltext", problems, ""
         problems.append(f"Europe PMC had no full text body for {ident}")
     except FetchError as e:
+        down = True
         problems.append(f"Europe PMC full text failed for {ident}: {e}")
     try:
         xml = f.get_text(ncbi.EUTILS + "efetch.fcgi", ncbi.params(settings, {"db": "pmc", "id": ident[3:]}))
         if xml and "<body" in xml:  # an abstract-only reply is not full text
             text = section_text(xml)
             if text:
-                return text, "ncbi_pmc", problems
+                return text, "ncbi_pmc", problems, ""
+        if xml and PUBLISHER_BLOCK in xml:
+            problems.append(f"NCBI PMC says the publisher does not allow the full text of {ident} to be downloaded as XML")
+            return "", "", problems, "publisher_blocks"
         problems.append(f"NCBI PMC had no full text body for {ident}")
     except FetchError as e:
+        down = True
         problems.append(f"NCBI PMC full text failed for {ident}: {e}")
-    return "", "", problems
+    return "", "", problems, "server_down" if down else ""
+
+
+REASON_TEXT = {
+    "publisher_blocks": "The publisher does not allow a program to download this paper, so give the PDF.",
+    "no_free_copy": "No free full text was found (no PMC copy and no open-access PDF), so give the PDF.",
+    "server_down": "A server did not answer, so the full text could not be checked. Run it again later.",
+}
 
 
 def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
-    """One PMID to text. Never screens by organism or keywords."""
+    """One PMID to text. Never screens by organism or keywords. Full text from Europe PMC, NCBI PMC, then a free PDF
+    found by DOI (inputs/oa_pdf.py). ``fetch_reason`` says why there is no full text: publisher_blocks (the publisher
+    or a PDF host refuses programs), no_free_copy (nothing free exists) or server_down (a request failed; only this
+    one is worth a retry)."""
     out = Fetched(pmid=pmid)
+    blocked = down = False
     try:
         rec = pubmed_record(f, settings, pmid)
     except FetchError as e:
         rec = {}
+        down = True
         out.problems.append(f"PubMed record failed: {e}")
     out.title, out.abstract, out.year = rec.get("title", ""), rec.get("abstract", ""), rec.get("year")
     out.pmcid = rec.get("pmcid", "")
@@ -214,13 +237,25 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
         try:
             out.pmcid = idconv(f, settings, [pmid]).get(pmid, "")
         except FetchError as e:
+            down = True
             out.problems.append(f"PMC id converter failed: {e}")
     if out.pmcid:
-        out.text, out.text_source, probs = full_text(f, settings, out.pmcid)
+        out.text, out.text_source, probs, why = full_text(f, settings, out.pmcid)
         out.problems += probs
+        blocked, down = why == "publisher_blocks", down or why == "server_down"
     else:
         out.problems.append("No PMC copy, so no full text")
+    if not out.text and out.doi:
+        pdf = oa_pdf.find(f, settings, out.doi)
+        out.problems += pdf.problems
+        blocked, down = blocked or pdf.blocked, down or pdf.down
+        if pdf.text:
+            out.text, out.text_source, out.fetch_url = pdf.text, pdf.source, pdf.url
+    if not out.text:
+        out.fetch_reason = "publisher_blocks" if blocked else "server_down" if down else "no_free_copy"
+        out.problems.append(REASON_TEXT[out.fetch_reason])
     if not out.text and (out.title or out.abstract):
         out.text = (f"## {out.title}\n\n" if out.title else "") + out.abstract
         out.text_source = "abstract_only"
     return out
+

@@ -78,3 +78,8 @@ class CachedFetcher:
 
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]:
         return self._go("text", url, params)
+
+    def get_bytes(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[bytes]:
+        """Not cached here: JSON cannot hold PDF bytes. The caller keeps the file on disk (inputs/oa_pdf.py)."""
+        self.requests += 1
+        return self.inner.get_bytes(url, params)

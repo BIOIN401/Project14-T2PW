@@ -35,12 +35,18 @@ def safe_url(url: str) -> str:
 
 
 class FetchError(Exception):
-    """A request failed after its retries (network error, timeout, or persistent 429/5xx)."""
+    """A request failed. ``status`` is the HTTP status (-1 network error, 0 unknown). 401/403 are raised at once,
+    network errors, 429 and 5xx only after the retries."""
+
+    def __init__(self, msg: str = "", status: int = 0) -> None:
+        super().__init__(msg)
+        self.status = status
 
 
 class Fetcher(Protocol):
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any: ...
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]: ...
+    def get_bytes(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[bytes]: ...
 
 
 class Throttle:
@@ -96,14 +102,14 @@ class UrllibFetcher:
             if status == 404:
                 return None
             if status != -1 and status not in RETRY_STATUS:
-                raise FetchError(f"HTTP {status} for {safe_url(url)}")
+                raise FetchError(f"HTTP {status} for {safe_url(url)}", status)
             if attempt < self.retries:
                 try:
                     wait = float(hdrs.get("Retry-After", ""))
                 except ValueError:
                     wait = self.backoff * 2 ** attempt
                 self._sleep(min(wait, 60.0))
-        raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}")
+        raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}", status)
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any:
         body = self._get(url, params, "application/json")
@@ -111,6 +117,10 @@ class UrllibFetcher:
             return None if body is None else json.loads(body.decode("utf-8"))
         except ValueError as e:  # JSONDecodeError and UnicodeDecodeError
             raise FetchError(f"HTTP 200 but the body is not JSON for {safe_url(url)}: {e}") from e
+
+    def get_bytes(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[bytes]:
+        """Raw body (a PDF). Same retry rules as get_text. Never cached by CachedFetcher."""
+        return self._get(url, params, "application/pdf, */*;q=0.5")
 
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]:
         body = self._get(url, params, "text/plain, text/tab-separated-values, application/xml, text/xml, */*;q=0.5")
