@@ -31,11 +31,15 @@ class Request:
 
 @dataclass
 class RunResult:
-    status: str             # ok | failed
+    status: str             # ok | abstract_only (finished, but a paper was read as its abstract only) | failed
     stage: str
     message: str
     run_dir: Path
     pathway: Optional[Pathway] = None
+
+
+REASONS = {"publisher_blocks": "publisher blocks the full text", "no_free_copy": "no free full text",
+           "server_down": "a server did not answer, run again later"}
 
 
 class Stop(Exception):
@@ -122,6 +126,24 @@ def stage_organism(pw: Pathway, f: Any) -> None:
         pw.lineage = lin.get("lineage")
 
 
+def tie_pdfs(paths: list[str], pmids: list[str]) -> tuple[dict[str, str], list[str]]:
+    """Split --pdf values into {pmid: path} and the rest. A PDF is tied by ``PMID=path`` or by a file stem that is a
+    requested PMID (22303266.pdf). Anything else stays its own paper."""
+    from .inputs.pubmed import clean_pmid
+    tied: dict[str, str] = {}
+    loose: list[str] = []
+    for raw in paths:
+        left, eq, right = raw.partition("=")
+        key = clean_pmid(left) if eq and right else None
+        if key:
+            tied[key] = right
+        elif clean_pmid(Path(raw).stem) in pmids:
+            tied[clean_pmid(Path(raw).stem)] = raw
+        else:
+            loose.append(raw)
+    return tied, loose
+
+
 def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any, run_dir: Path,
                  ) -> list[tuple[str, str, str]]:
     """Returns (paper_id, title, text) for every paper with text. Saves papers/<id>.txt."""
@@ -131,8 +153,10 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
     pmids = [p for p in (pubmed.clean_pmid(x) for x in req.pmids) if p]
     for bad in [x for x in req.pmids if not pubmed.clean_pmid(x)]:
         pw.note("pathway", "warn", f'"{bad}" is not a PubMed id and was skipped.')
+    tied, loose = tie_pdfs(req.pdf_paths, pmids)
+    pmids += [k for k in tied if k not in pmids]
     found_by = "user"
-    if not pmids and not req.pdf_paths and not req.texts:
+    if not pmids and not loose and not req.texts:
         if not req.pathway_name:
             raise Stop("Give PubMed ids, a PDF, pasted text, or a pathway name to search for.")
         from .inputs.search import find_papers
@@ -148,11 +172,22 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
                       authors=got.authors, pmcid=got.pmcid or None, doi=got.doi or None,
                       text_source=got.text_source, chars=len(got.text), found_by=found_by)
         pw.papers.append(paper)
-        if got.text_source == "abstract_only":
+        if pmid in tied:  # the user's PDF replaces the abstract (or any fetched text); metadata stays from PubMed
+            pdf = read_pdf(tied[pmid])
+            for p in pdf.problems:
+                pw.note("pathway", "warn", f"{paper.id} PDF {Path(tied[pmid]).name}: {p}")
+            if pdf.text.strip():
+                got.text, paper.text_source, paper.chars = pdf.text, "pdf_user", len(pdf.text)
+            else:
+                pw.note("pathway", "warn", f"The PDF given for PMID {pmid} gave no text, so the "
+                        f"{'abstract' if got.text else 'paper'} is kept.")
+        if paper.text_source == "abstract_only":
             pw.note(paper.id, "warn", "Only the abstract was available, so steps may be missing.")
+            if got.text:
+                pw.run.setdefault("needs_pdf", {})[pmid] = got.fetch_reason or "no_free_copy"
         if got.text:
             out.append((paper.id, got.title, got.text))
-    for i, path in enumerate(req.pdf_paths, 1):
+    for path in loose:
         got = read_pdf(path)
         pid = f"PDF:{Path(path).name}"
         for p in got.problems:
@@ -302,9 +337,15 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     except Exception as e:  # noqa: BLE001 - last resort, so summary.json always exists
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
-    stage = "done" if status == "ok" else timer.stage
+    need = pw.run.get("needs_pdf") or {}
+    if status == "ok" and need:
+        status = "abstract_only"
+        message = "abstract only, needs PDF: " + "; ".join(
+            f"PMID {k} ({REASONS.get(v, v)})" for k, v in need.items())
+    stage = "done" if status in ("ok", "abstract_only") else timer.stage
     message = _scrub(pw, settings, message)
-    summ = summary(pw, status, stage, message, timer.times)
+    summ = summary(pw, status, stage, message, timer.times,
+                   {"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else None)
     for p in write_all(pw, run_dir, summ):
         pw.note("pathway", "warn", p)
     return RunResult(status=status, stage=stage, message=message, run_dir=run_dir, pathway=pw)

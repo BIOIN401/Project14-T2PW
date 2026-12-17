@@ -173,7 +173,8 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     except Exception as e:  # the drawing must never stop the run
         problems.append(f"drawing failed: {e.__class__.__name__}: {e}")
     try:
-        html = diagram.render_html(dm, title=pw.name)
+        need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
+        html = diagram.render_html(dm, title=pw.name + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""))
         (out_dir / "pathway.html").write_text(html, encoding="utf-8")
     except Exception as e:
         problems.append(f"HTML drawing failed: {e.__class__.__name__}: {e}")

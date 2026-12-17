@@ -8,6 +8,7 @@ GET /job/{id}/file/{n}   one output file from that job's run folder (fixed list 
 from __future__ import annotations
 
 import html
+import json
 import queue
 import re
 import threading
@@ -27,7 +28,7 @@ MAX_UPLOAD = 40 * 1024 * 1024
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>T2PW slim</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:820px;margin:2em auto;padding:0 1em}}
 label{{display:block;margin-top:1em;font-weight:600}}input,textarea{{width:100%;padding:.4em}}
-.ok{{color:#176c2a}}.failed{{color:#a12020}}code{{background:#f2f2f2;padding:0 .3em}}</style></head>
+.ok{{color:#176c2a}}.failed{{color:#a12020}}.abstract_only{{color:#a56a00}}code{{background:#f2f2f2;padding:0 .3em}}</style></head>
 <body>{body}</body></html>"""
 FORM = """<h1>T2PW slim</h1>
 <form method="post" action="/submit" enctype="multipart/form-data">
@@ -93,7 +94,7 @@ def make_request(form: dict[str, Any], upload_dir: Path) -> Any:
         upload_dir.mkdir(parents=True, exist_ok=True)
         path = upload_dir / f"{uuid.uuid4().hex[:10]}.pdf"
         path.write_bytes(pdf[1])
-        pdfs.append(str(path))
+        pdfs.append(f"{pmids[0]}={path}" if len(pmids) == 1 and pmids[0].isdigit() else str(path))  # one PMID: the PDF is its paper
     text = str(form.get("text") or "").strip()
     return Request(pmids=pmids, pdf_paths=pdfs, texts=[text] if text else [],
                    pathway_name=str(form.get("name") or "").strip(), organism=str(form.get("organism") or "").strip())
@@ -112,7 +113,16 @@ def job_page(job: dict) -> str:
         if (rd / "pathway.svg").exists():
             body.append(f'<p><img src="/job/{e(job["id"])}/file/pathway.svg" style="max-width:100%"></p>')
         if (rd / "summary.json").exists():
-            body.append("<pre>" + e((rd / "summary.json").read_text(encoding="utf-8")[:4000]) + "</pre>")
+            text = (rd / "summary.json").read_text(encoding="utf-8")
+            try:
+                need = json.loads(text).get("needs_pdf") or []
+            except ValueError:
+                need = []
+            if need:
+                body.append('<p class="abstract_only"><b>Abstract only, needs PDF:</b> ' + e("; ".join(
+                    f"PMID {n['pmid']} ({n['reason']})" for n in need)) +
+                    ". Run again with the PDF (command line: <code>--pdf PMID=path</code>).</p>")
+            body.append("<pre>" + e(text[:4000]) + "</pre>")
     return PAGE.format(body="".join(body))
 
 
