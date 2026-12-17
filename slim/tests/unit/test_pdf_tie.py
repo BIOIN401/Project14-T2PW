@@ -34,8 +34,10 @@ def _run(tmp_path, req):
 
 
 def test_tie_parsing():
-    assert tie_pdfs([f"{PMID}=C:/p/his.pdf", "C:/p/other.pdf", f"C:/p/{PMID}.pdf", "C:/p/99.pdf"], [PMID]) == (
-        {PMID: "C:/p/" + f"{PMID}.pdf"}, ["C:/p/other.pdf", "C:/p/99.pdf"])
+    tied, loose, dups = tie_pdfs([f"{PMID}=C:/p/his.pdf", "C:/p/other.pdf", f"C:/p/{PMID}.pdf", "C:/p/99.pdf"], [PMID])
+    # the second PDF for the same PMID is kept as its own paper, with a note; nothing is overwritten
+    assert tied == {PMID: "C:/p/his.pdf"} and loose == ["C:/p/other.pdf", f"C:/p/{PMID}.pdf", "C:/p/99.pdf"]
+    assert len(dups) == 1 and PMID in dups[0]
     assert tie_pdfs([f"pmid:{PMID}=a.pdf"], [])[0] == {PMID: "a.pdf"}
 
 
@@ -55,7 +57,7 @@ def test_without_pdf_status_is_abstract_only(tmp_path):
     res, summ = _run(tmp_path, Request(pmids=[PMID], pathway_name="histidine", organism="Arabidopsis thaliana"))
     # the abstract text is too short to be a paper for the fake model, but the fake still answers
     assert res.status == "abstract_only", res.message
-    assert "abstract only, needs PDF: PMID 22303266 (publisher blocks the full text)" in res.message
+    assert "abstract only, needs PDF: PMID 22303266 (The publisher does not allow" in res.message
     assert summ["status"] == "abstract_only" and summ["needs_pdf"] == [{"pmid": PMID, "reason": "publisher_blocks"}]
     assert f"PMID {PMID}" in (res.run_dir / "pathway.html").read_text(encoding="utf-8").split("</title>")[0]
 
@@ -99,4 +101,14 @@ def test_web_page_shows_status_and_ties_single_pmid(tmp_path):
     page = job_page({"id": "j", "state": "abstract_only", "message": "m", "run_dir": str(rd)})
     assert "Abstract only, needs PDF" in page and PMID in page
     req = make_request({"pmids": PMID, "pdf": ("a.pdf", b"%PDF-")}, tmp_path / "up")
-    assert req.pdf_paths[0].startswith(f"{PMID}=")
+    assert req.pdf_paths[0].startswith(f"{PMID}=") and "does not allow" in page
+    assert make_request({"pmids": f"PMID:{PMID}", "pdf": ("a.pdf", b"x")}, tmp_path / "up").pdf_paths[0].startswith(f"{PMID}=")
+    assert not make_request({"pmids": "0123", "pdf": ("a.pdf", b"x")}, tmp_path / "up").pdf_paths[0].startswith("0123=")
+
+
+def test_second_pdf_for_a_tied_pmid_is_its_own_paper(tmp_path, monkeypatch):
+    monkeypatch.setattr(pdfmod, "read_pdf", _read(TEXT))
+    res, _ = _run(tmp_path, Request(pmids=[PMID], pdf_paths=[f"{PMID}=a.pdf", f"{PMID}=b.pdf"], pathway_name="h",
+                                     organism="Arabidopsis thaliana"))
+    assert [p.id for p in res.pathway.papers] == [f"PMID:{PMID}", "PDF:b.pdf"]
+    assert any("second PDF" in n.text for n in res.pathway.notes)

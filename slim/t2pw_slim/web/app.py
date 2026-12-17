@@ -86,6 +86,7 @@ def parse_form(ctype: str, body: bytes) -> dict[str, Any]:
 
 
 def make_request(form: dict[str, Any], upload_dir: Path) -> Any:
+    from ..inputs import pubmed
     from ..run import Request
     pmids = [x for x in re.split(r"[\s,;]+", str(form.get("pmids") or "")) if x]
     pdfs = []
@@ -94,13 +95,14 @@ def make_request(form: dict[str, Any], upload_dir: Path) -> Any:
         upload_dir.mkdir(parents=True, exist_ok=True)
         path = upload_dir / f"{uuid.uuid4().hex[:10]}.pdf"
         path.write_bytes(pdf[1])
-        pdfs.append(f"{pmids[0]}={path}" if len(pmids) == 1 and pmids[0].isdigit() else str(path))  # one PMID: the PDF is its paper
+        pdfs.append(f"{pubmed.clean_pmid(pmids[0])}={path}" if len(pmids) == 1 and pubmed.clean_pmid(pmids[0]) else str(path))  # one PMID: the PDF is its paper
     text = str(form.get("text") or "").strip()
     return Request(pmids=pmids, pdf_paths=pdfs, texts=[text] if text else [],
                    pathway_name=str(form.get("name") or "").strip(), organism=str(form.get("organism") or "").strip())
 
 
 def job_page(job: dict) -> str:
+    from ..inputs import pubmed
     e = html.escape
     body = [f'<p><a href="/">New run</a></p><h1>Job {e(job["id"])}</h1>',
             f'<p class="{e(job["state"])}">State: <b>{e(job["state"])}</b> {e(job["message"] or "")}</p>']
@@ -120,7 +122,7 @@ def job_page(job: dict) -> str:
                 need = []
             if need:
                 body.append('<p class="abstract_only"><b>Abstract only, needs PDF:</b> ' + e("; ".join(
-                    f"PMID {n['pmid']} ({n['reason']})" for n in need)) +
+                    f"PMID {n['pmid']} ({pubmed.REASON_TEXT.get(n['reason'], n['reason'])})" for n in need)) +
                     ". Run again with the PDF (command line: <code>--pdf PMID=path</code>).</p>")
             body.append("<pre>" + e(text[:4000]) + "</pre>")
     return PAGE.format(body="".join(body))

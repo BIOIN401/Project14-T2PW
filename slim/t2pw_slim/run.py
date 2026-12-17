@@ -17,6 +17,7 @@ from typing import Any, Callable, Optional
 
 from .build.merge import merge
 from .config import Settings
+from .inputs.pubmed import REASON_TEXT
 from .model import Paper, Pathway
 
 
@@ -36,10 +37,6 @@ class RunResult:
     message: str
     run_dir: Path
     pathway: Optional[Pathway] = None
-
-
-REASONS = {"publisher_blocks": "publisher blocks the full text", "no_free_copy": "no free full text",
-           "server_down": "a server did not answer, run again later"}
 
 
 class Stop(Exception):
@@ -126,22 +123,28 @@ def stage_organism(pw: Pathway, f: Any) -> None:
         pw.lineage = lin.get("lineage")
 
 
-def tie_pdfs(paths: list[str], pmids: list[str]) -> tuple[dict[str, str], list[str]]:
+def tie_pdfs(paths: list[str], pmids: list[str]) -> tuple[dict[str, str], list[str], list[str]]:
     """Split --pdf values into {pmid: path} and the rest. A PDF is tied by ``PMID=path`` or by a file stem that is a
-    requested PMID (22303266.pdf). Anything else stays its own paper."""
+    requested PMID (22303266.pdf). Anything else stays its own paper, including a second PDF for a PMID that is
+    already tied (the third value says which)."""
     from .inputs.pubmed import clean_pmid
     tied: dict[str, str] = {}
     loose: list[str] = []
+    dups: list[str] = []
     for raw in paths:
         left, eq, right = raw.partition("=")
         key = clean_pmid(left) if eq and right else None
-        if key:
-            tied[key] = right
-        elif clean_pmid(Path(raw).stem) in pmids:
-            tied[clean_pmid(Path(raw).stem)] = raw
+        path = right
+        if not key and clean_pmid(Path(raw).stem) in pmids:
+            key, path = clean_pmid(Path(raw).stem), raw
+        if key and key in tied:
+            dups.append(f"A second PDF was given for PMID {key} ({path}); it is read as its own paper.")
+            loose.append(path)
+        elif key:
+            tied[key] = path
         else:
             loose.append(raw)
-    return tied, loose
+    return tied, loose, dups
 
 
 def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any, run_dir: Path,
@@ -153,7 +156,9 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
     pmids = [p for p in (pubmed.clean_pmid(x) for x in req.pmids) if p]
     for bad in [x for x in req.pmids if not pubmed.clean_pmid(x)]:
         pw.note("pathway", "warn", f'"{bad}" is not a PubMed id and was skipped.')
-    tied, loose = tie_pdfs(req.pdf_paths, pmids)
+    tied, loose, dups = tie_pdfs(req.pdf_paths, pmids)
+    for d in dups:
+        pw.note("pathway", "warn", d)
     pmids += [k for k in tied if k not in pmids]
     found_by = "user"
     if not pmids and not loose and not req.texts:
@@ -178,6 +183,7 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
                 pw.note("pathway", "warn", f"{paper.id} PDF {Path(tied[pmid]).name}: {p}")
             if pdf.text.strip():
                 got.text, paper.text_source, paper.chars = pdf.text, "pdf_user", len(pdf.text)
+                paper.title = paper.title or pdf.title
             else:
                 pw.note("pathway", "warn", f"The PDF given for PMID {pmid} gave no text, so the "
                         f"{'abstract' if got.text else 'paper'} is kept.")
@@ -341,7 +347,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     if status == "ok" and need:
         status = "abstract_only"
         message = "abstract only, needs PDF: " + "; ".join(
-            f"PMID {k} ({REASONS.get(v, v)})" for k, v in need.items())
+            f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
     stage = "done" if status in ("ok", "abstract_only") else timer.stage
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,
