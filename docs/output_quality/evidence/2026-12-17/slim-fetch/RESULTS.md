@@ -87,3 +87,13 @@ M00026 has no line with alternatives that changes its steps.
 OUP 6, BioOne 5, National Academy of Sciences 4, Elsevier 2, Wiley 2, Springer 0. A university text-mining key for
 Elsevier and Wiley would reach at most 4 of 19. The Journal of Biological Chemistry paper (16766535) is normally free to
 read, so it may not need a key at all. No publisher API was built.
+
+## Jobs 9 and 10: CORE and Crossref free links (pre-flight on the 20 blocked rows, no AI calls)
+
+| source added | commit | before | after | why |
+|---|---|---|---|---|
+| CORE API v3 (`pdf_core`) | 8d621cc8 | 19 PMIDs blocked | 19 blocked, 0 `pdf_core` | `CORE_API_KEY` is not set in slim/.env, so CORE was skipped. Rerun the pre-flight once the key is added |
+| Crossref free links (`pdf_crossref`) | 4c1a28aa | 19 PMIDs blocked | 19 blocked, 0 `pdf_crossref` | 11 DOIs list no free link (Plant Physiology, PNAS, The Arabidopsis Book, JXB). OUP syndication PDFs answer 403 (Cloudflare). Elsevier text-mining links give XML with no body without a key; Wiley text-mining links give 400 and its PDFs 403 |
+
+Job 10 also ranks Europe PMC open-access-subset papers ahead of others when relevance is close (name-only searches);
+fixed PMIDs are not affected. The 19 PDFs listed by the pre-flight are still needed.
