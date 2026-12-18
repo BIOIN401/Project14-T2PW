@@ -167,3 +167,22 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 
 - Step 25 (optional): side-by-side comparison of slim's PWML against the old writer's on the same run.
 - No PathWhiz import test, no live-service tests. The unit tests cover structure and rules only.
+
+## Live checks (no mocks)
+
+Two plain scripts in `checks_live/` replace mocked tests. Run them from `slim/`, with the main checkout's
+settings file. Both print one line per row and never print a key or the email.
+
+```bat
+set PYTHONPATH=%CD%
+rem every full-text source and KEGG, real calls, no AI. Bypasses the cache. Exit 1 if a source that worked
+rem before fails now (after one retry). Baseline: <SLIM_CACHE_DIR>/checks_live_baseline.json, or --baseline FILE.
+.venv\Scripts\python checks_live\sources.py --env-file C:\path\to\main\slim\.env
+
+rem the full pipeline per row (OpenRouter credit). Default rows: shikimate, caffeine, spermidine, aba.
+.venv\Scripts\python checks_live\pathways.py --env-file C:\path\to\main\slim\.env
+.venv\Scripts\python checks_live\pathways.py --env-file ... --csv other.csv --keys histidine
+```
+
+`pathways.py` takes a CSV with the columns of `tests/set/set.csv`. It has a `score(run_dir, pathbank_id)` hook
+that returns None until gold scoring is wired in.
