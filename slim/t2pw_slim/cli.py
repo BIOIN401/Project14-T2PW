@@ -63,7 +63,8 @@ def _preflight(settings, batch: Path, out: Path | None) -> int:
             print(f"      WARNING: {r['warn']}")
     full = sum(r["full_text"] for r in rep["rows"])
     warned = [r["n"] for r in rep["rows"] if r["warn"]]
-    print(f"\n{len(rep['rows'])} rows: {full} full text, {len(rep['pdfs'])} without; "
+    print(f"\n{len(rep['rows'])} rows / {len({r['pmid'] for r in rep['rows']})} PMIDs: {full} rows with full text, "
+          f"{len(rep['pdfs'])} PMIDs without; "
           f"target warnings on rows {', '.join(warned) or 'none'}")
     if rep["pdfs"]:
         print("\nPDFs to download (save each as the file name shown, then run with --pdf <pmid>=<path>):")
@@ -78,6 +79,9 @@ def _preflight(settings, batch: Path, out: Path | None) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.env_file and not Path(args.env_file).is_file():
+        print(f"settings file not found: {args.env_file}", file=sys.stderr)
+        return 2
     settings = config.load(Path(args.env_file) if args.env_file else None)
     if args.cmd == "config":
         print(f"t2pw_slim {__version__}  (settings file: {config.SLIM_DIR / '.env'})")

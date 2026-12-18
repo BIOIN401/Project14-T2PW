@@ -78,7 +78,7 @@ def preflight(f: Any, settings: Any, batch: list[tuple[str, str, str, str]]) -> 
             r = Row(n=n, pmid=pmid, pathway=pathway, organism=organism, fetch_reason="server_down")
             r.problems.append(str(e))
             rows.append(r)
-    need = {r.pmid: r for r in rows if not r.full_text and r.pmid.isdigit()}  # one PDF per PMID, even for two rows
+    need = {r.pmid: r for r in rows if not r.full_text and pubmed.clean_pmid(r.pmid)}  # one PDF per PMID, even for two rows
     pdfs = [{"n": ", ".join(x.n for x in rows if x.pmid == r.pmid), "pmid": r.pmid,
              "doi_link": f"https://doi.org/{r.doi}" if r.doi else "",
              "pmc_link": f"https://pmc.ncbi.nlm.nih.gov/articles/{r.pmcid}/" if r.pmcid else "",

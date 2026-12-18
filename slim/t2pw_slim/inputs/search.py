@@ -20,12 +20,12 @@ from typing import Any, Optional
 from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
 from . import ncbi
-from .target import target_names
+from .target import search_names, target_names
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
-MAX_SEARCH_NAMES = 4  # the target and its first synonyms, searched in one extra query per source
+MAX_SEARCH_NAMES = 6  # the target and its first synonyms, searched in one extra query per source
 
 
 @dataclass
@@ -180,7 +180,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         target, names = target_names(f, name)
     except FetchError:
         target, names = "", []
-    names = [n for n in names if '"' not in n][:MAX_SEARCH_NAMES]
+    names = search_names(target, names, MAX_SEARCH_NAMES)
     queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
     if names and names != [target]:  # the target alone is the name search again
         queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
@@ -194,7 +194,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     problems = judge(llm, cands, name, organism) if cands else []
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: (-c.full_text, -c.organism_score, -c.steps_seen, -len(c.sources), c.pmid))
+    passed.sort(key=lambda c: (-c.organism_score, -c.steps_seen, -len(c.sources), -c.full_text, c.pmid))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
