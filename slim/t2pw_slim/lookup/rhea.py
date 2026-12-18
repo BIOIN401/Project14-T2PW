@@ -167,7 +167,7 @@ def choose(pw: Pathway, r: Reaction, tied: list[dict], llm: Any) -> Optional[dic
     return None
 
 
-def _compound_for(pw: Pathway, part: dict, families: dict) -> Compound:
+def _compound_for(pw: Pathway, part: dict, families: dict, rid: str = "") -> Compound:
     n = re.match(r"chebi:(\d+)", part.get("molid", ""), re.I)
     num = n.group(1) if n else None
     for c in pw.compounds:
@@ -180,12 +180,14 @@ def _compound_for(pw: Pathway, part: dict, families: dict) -> Compound:
     c = Compound(id=pw.next_id("c"), name=part.get("name") or (f"CHEBI:{num}" if num else "Rhea compound"),
                  chebi=f"CHEBI:{num}" if num else None, side=is_currency(part.get("name") or ""))
     c.evidence.append(Evidence(kind="db", db="Rhea", accession=f"CHEBI:{num}" if num else part.get("molid"),
-                               note="added from a Rhea record"))
+                               note=f"from Rhea {rid}" if rid else "added from a Rhea record"))
     pw.compounds.append(c)
     return c
 
 
-def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> None:
+def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: bool = False) -> None:
+    """Write a chosen record onto the step. With ``sure`` (one fit, found through an enzyme id or EC number, no LLM
+    tie-break) its molecules that are not common side molecules are added too, marked "from Rhea <id>"."""
     hit = best["hit"]
     r.rhea = hit["rhea_id"]
     r.evidence.append(Evidence(kind="db", db="Rhea", accession=hit["rhea_id"], note=how))
@@ -199,6 +201,7 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> Non
         pw.note(r.id, "info", f'{hit["rhea_id"]} read this way makes a nucleoside triphosphate and no kinase, ligase or '
                               "synthetase is named, so its side molecules were not added.")
     have = {CUR.family(c.name, c.chebi) for p in r.inputs + r.outputs if (c := pw.compound(p.ref))} - {None}
+    stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
     for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
         used = {i for ref, (s, i) in matched.items() if s == side_name}
         for p in parts:
@@ -214,12 +217,15 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str) -> Non
             if i in used:
                 continue
             if not is_currency(part.get("name") or ""):
-                pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; '
-                                      "it was not added because it is not a common side molecule.")
-                continue
+                has_id = _side_ids([part])[0] is not None  # a generic Rhea part ("an acceptor") has no ChEBI id
+                if not (sure and add_side and has_id) or _fold(part.get("name") or "") in stated:
+                    pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; it was not added: '
+                                          + ("the step already names it." if sure and has_id and add_side else
+                                             "the match is not sure enough, or it is not a common side molecule."))
+                    continue
             if not add_side or CUR.family(part.get("name"), (_side_ids([part]) or [None])[0]) in have:
                 continue
-            c = _compound_for(pw, part, families)
+            c = _compound_for(pw, part, families, hit["rhea_id"] if sure else "")
             if any(p.ref == c.id for p in r.inputs + r.outputs):
                 continue
             parts.append(Participant(ref=c.id, coef=float(part["coef"]) if part.get("coef") else None))
@@ -324,6 +330,6 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
         if len(tied) > 1:
             pw.note(r.id, "info", f"{best['hit']['rhea_id']} was picked from {len(tied)} equal Rhea records; the others: "
                                   + ", ".join(t["hit"]["rhea_id"] for t in tied if t is not best)[:300])
-        apply(pw, r, best, families, best["query"])
+        apply(pw, r, best, families, best["query"], sure=len(tied) == 1 and not by_pair)
     pw.run["rhea_added"] = {k: v for k, v in (pw.run.get("rhea_added") or {}).items() if v}
     json.dumps(pw.run.get("rhea_matches", {}))  # must stay JSON-safe for pathway.json

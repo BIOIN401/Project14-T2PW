@@ -309,6 +309,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .build.summary import mark
             mark(pw)
             infer(pw)  # after mark: a summary step neither gets nor gives a place
+            from .lookup.db_place import fill as place_from_uniprot
+            place_from_uniprot(pw, f)  # last: paper, then neighbours, then UniProt (job 6, F2)
         timer.run("summary", lambda: _soft(pw, "summary steps", summaries))
 
         def rhea() -> None:

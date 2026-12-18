@@ -201,7 +201,10 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
-        if r.place_inferred:
+        if r.place_from:
+            lines.append(f"Place from {r.place_from}: the paper gives no place for this step; its compartment is the "
+                         "one the enzyme is annotated in.")
+        elif r.place_inferred:
             lines.append("Place inferred: the paper gives no place for this step; its compartment is the one of the "
                          "stated steps next to it.")
         if any(p.coef is None for p in r.inputs + r.outputs):

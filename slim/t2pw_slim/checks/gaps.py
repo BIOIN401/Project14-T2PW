@@ -44,6 +44,8 @@ def run(pw: Pathway) -> None:
     for r in pw.reactions:
         if not r.place:
             _gap(pw, r.id, "flag", "rule", "missing_place: no place stated for this step")
+        elif r.place_from:
+            _gap(pw, r.id, "flag", "rule", f"missing_place: no place stated for this step; the place is from {r.place_from}")
         elif r.place_inferred:
             _gap(pw, r.id, "flag", "rule",
                          "missing_place: no place stated for this step; drawn in the place of the steps next to it")

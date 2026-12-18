@@ -131,6 +131,7 @@ class Reaction:
     scope: str = "core"  # "neighbour": stated, but part of another pathway the paper also describes
     summary_of: list[str] = field(default_factory=list)  # set: sums up these steps, which are shown instead
     place_inferred: bool = False  # place taken from the stated steps on either side (build/place_infer.py)
+    place_from: Optional[str] = None  # a database gave the place, e.g. "UniProt P12345" (lookup/db_place.py)
 
 
 @dataclass
