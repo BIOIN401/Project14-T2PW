@@ -1,0 +1,73 @@
+"""Job 7 (ERRORS.md F1, F3, F4): a place is inferred only from both sides and never from a step that runs the
+other way; spellings of one place are one key; a tissue or species stays on the step as a note, not as a place."""
+from t2pw_slim.build import places as P
+from t2pw_slim.build.merge import merge
+from t2pw_slim.build.place_infer import infer
+from t2pw_slim.llm.schema import parse_extraction
+from t2pw_slim.model import Pathway
+from t2pw_slim.out.drawing import to_drawing_model
+
+
+def step(ins, outs, enz=None, place=None):
+    return {"kind": "reaction", "inputs": [{"name": n} for n in ins], "outputs": [{"name": n} for n in outs],
+            "enzymes": [{"name": enz}] if enz else [], "place": place, "quote": "q"}
+
+
+def build(steps):
+    return merge(Pathway(name="t", organism="x"), parse_extraction({"steps": steps, "regulations": []}))
+
+
+# proline run 20261215-015710: R1 glutamate -> P5C (no place), R4 P5C -> proline (no place); the breakdown route
+# R6 proline -> P5C and R7 P5C -> glutamate sits in the mitochondrion
+PROLINE = [step(["glutamate"], ["P5C"], "P5CS"), step(["P5C"], ["proline"], "P5CR"),
+           step(["proline"], ["P5C"], "ProDH", "mitochondrion"), step(["P5C"], ["glutamate"], "P5CDH", "mitochondrion")]
+
+
+def test_breakdown_neighbour_that_runs_the_other_way_gives_no_place():
+    pw = build(PROLINE)
+    assert infer(pw) == []
+    assert pw.by_id()["r1"].place is None and pw.by_id()["r2"].place is None
+
+
+def test_both_sides_agreeing_gives_the_place_and_keeps_the_note():
+    pw = build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2"), step(["C"], ["D"], "E3", "plastid")])
+    assert infer(pw) == ["r2"]
+    r = pw.by_id()["r2"]
+    assert r.place == "plastid" and r.place_inferred
+    assert any(n.about == "r2" and n.text.startswith("Place inferred") for n in pw.notes)
+
+
+def test_one_side_only_and_disagreeing_sides_give_no_place():
+    assert infer(build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])) == []
+    assert infer(build([step(["A"], ["B"], "E1"), step(["B"], ["C"], "E2", "plastid")])) == []
+    assert infer(build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"),
+                        step(["C"], ["D"], "E3", "plastid")])) == []
+
+
+def test_spellings_of_one_place_are_one_key():
+    assert P.key_for("endoplasmic reticulum (ER)") == P.key_for("endoplasmic reticulum") == "endoplasmic_reticulum"
+    assert P.key_for("chloroplast") == P.key_for("Plastids") == P.key_for("chloroplastic") == "plastid"
+    assert P.key_for("intermembrane space of mitochondria") == "mitochondrial_intermembrane_space"
+    assert P.key_for("matrix") == P.key_for("Mitochondrial matrix") == "mitochondrial_matrix"
+    assert P.key_for("OEM") == P.key_for("outer envelope membrane") == "chloroplast_outer_membrane"
+    assert P.key_for("odd place (a long bracket)") == "odd_place_a_long_bracket"  # not a short form
+    for k in ("chloroplast_outer_membrane", "chloroplast_inner_membrane", "chloroplast_envelope"):
+        assert P.seed_go(k).startswith("GO:")
+    assert P.seed_go("chloroplast_outer_membrane") == "GO:0009707"
+
+
+def test_a_tissue_or_species_stays_on_the_step_but_is_no_place():
+    for name in ("melon fruit", "detached leaves", "bacteria and yeasts", "tomato", "petunia and rose petals"):
+        assert P.is_context(name), name
+    for name in ("cytosol", "root plastids", "thylakoid lumen", "Golgi", None):
+        assert not P.is_context(name), name
+    pw = build([step(["A"], ["B"], "E1", "melon fruit"),
+                {"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "tomato", "quote": "q"}])
+    assert pw.places and all(p.key != "melon_fruit" and p.key != "tomato" for p in pw.places)
+    r = pw.by_id()["r1"]
+    assert r.place is None
+    assert any(n.about == "r1" and '"melon fruit"' in n.text for n in pw.notes)
+    assert any(n.about == "t1" and '"tomato"' in n.text for n in pw.notes)
+    dm = to_drawing_model(pw)
+    assert not any("melon" in str(s.get("name", "")).lower() for s in dm["biological_states"])
+    assert Pathway.from_dict(pw.to_dict()).by_id()["r1"].place is None

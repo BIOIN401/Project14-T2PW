@@ -63,6 +63,7 @@ class _Keys:
 class Merger:
     def __init__(self, pw: Pathway, synonyms: list[tuple[str, str]]):
         self.pw = pw
+        self._ctx: list[str] = []  # tissue or experiment names of the step being added (see place)
         self.keys = _Keys()
         for a, b in synonyms:
             self.keys.join(name_key(a), name_key(b))
@@ -115,6 +116,9 @@ class Merger:
         key = P.key_for(name)
         if key is None:
             return None
+        if P.is_context(name):  # a tissue, species or experiment: kept as a note on the step, no area in the drawing
+            self._ctx.append((name or key).strip())
+            return None
         pl = self.pw.place(key)
         if pl is None:
             pl = Place(key=key, name=P.display(key, name or key))
@@ -122,6 +126,12 @@ class Merger:
         if ev is not None:
             _add_ev(pl.evidence, ev)
         return key
+
+    def _flush_context(self, eid: str) -> None:
+        for n in dict.fromkeys(self._ctx):
+            self.pw.note(eid, "info", f'Tissue or context stated by the paper: "{n}". It is not a compartment, so it '
+                                      "makes no area in the drawing.")
+        self._ctx = []
 
     # ---- steps ----
     def add_step(self, st: Step) -> None:
@@ -134,6 +144,7 @@ class Merger:
                           to_place=self.place(st.to_place, ev), transporters=_uniq(enz), status=status, evidence=[ev],
                           scope=st.scope)
             dup = self._same_transport(t)
+            self._flush_context(t.id if dup is None else dup.id)
             if dup is None:
                 self.pw.transports.append(t)
             else:
@@ -153,6 +164,7 @@ class Merger:
             if e.ec and e.ec not in r.ec and re.fullmatch(r"\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", e.ec.strip()):
                 r.ec.append(e.ec.strip())
         dup = self._same_reaction(r)
+        self._flush_context(r.id if dup is None else dup.id)
         if dup is None:
             self.pw.reactions.append(r)
             return

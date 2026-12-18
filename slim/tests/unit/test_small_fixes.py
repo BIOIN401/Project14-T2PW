@@ -61,7 +61,8 @@ def test_regulator_kind_compound_other_and_clash():
     assert len(pw.regulations) == 3
 
 
-# hexadecanoic acid (PMID 32425958 kind of text): r2 and r9 have no stated place, their neighbours are in the plastid
+# hexadecanoic acid (PMID 32425958 kind of text): r2 and r9 have no stated place. r2 has stated plastid steps on both
+# sides; r9 (the last step) has one only upstream, so since job 7 (F1) it stays "not stated"
 HEXA = [
     ACC,                                                                                     # r1
     step(["malonyl-CoA", "ACP"], ["malonyl-ACP", "CoA"], "MCMT"),                            # r2 no place
@@ -75,22 +76,21 @@ HEXA = [
 ]
 
 
-def test_hexadecanoic_r2_and_r9_sit_in_the_plastid_group():
+def test_hexadecanoic_r2_sits_in_the_plastid_group_and_r9_is_left_open():
     pw = build(HEXA)
-    assert infer(pw) == ["r2", "r9"]
+    assert infer(pw) == ["r2"]
     rx = pw.by_id()
-    for rid in ("r2", "r9"):
-        assert rx[rid].place == "plastid" and rx[rid].place_inferred
-        assert any(n.about == rid and n.text.startswith("Place inferred") for n in pw.notes)
-    assert not rx["r3"].place_inferred
+    assert rx["r2"].place == "plastid" and rx["r2"].place_inferred
+    assert any(n.about == "r2" and n.text.startswith("Place inferred") for n in pw.notes)
+    assert rx["r9"].place is None and not rx["r3"].place_inferred
     drawn = {x["key"]: x for x in to_drawing_model(pw)["processes"]["reactions"]}
     assert drawn["rxn_r2"]["biological_state_key"] == drawn["rxn_r3"]["biological_state_key"] == "bs_plastid"
-    assert drawn["rxn_r2"]["place_basis"] == drawn["rxn_r9"]["place_basis"] == "pathway"
+    assert drawn["rxn_r2"]["place_basis"] == "pathway" and drawn["rxn_r9"]["place_basis"] == "not_stated"
     assert drawn["rxn_r3"]["place_basis"] == "stated"
     evidence.paper_supports(pw)
-    assert not any(c.name == "paper_supports_place" and c.about in ("r2", "r9") for c in pw.checks)
+    assert not any(c.name == "paper_supports_place" and c.about == "r2" for c in pw.checks)
     assert pw.check() == []
-    assert Pathway.from_dict(pw.to_dict()).by_id()["r9"].place_inferred
+    assert Pathway.from_dict(pw.to_dict()).by_id()["r2"].place_inferred
 
 
 def test_no_place_when_neighbours_disagree_or_only_side_molecules_link():
@@ -102,9 +102,14 @@ def test_no_place_when_neighbours_disagree_or_only_side_molecules_link():
 
 def test_transport_ends_count_and_inferred_places_do_not_spread():
     pw = build([{"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "plastid", "quote": "q"},
-                step(["B"], ["C"], "E2"), step(["C"], ["D"], "E3")])
-    assert infer(pw) == ["r1"]  # r1 gets the transport's plastid end; r2 only touches r1, which is inferred
-    assert pw.by_id()["r1"].place == "plastid" and pw.by_id()["r2"].place is None
+                step(["B"], ["C"], "E2"), step(["C"], ["D"], "E3", "plastid"), step(["D"], ["E"], "E4")])
+    # r1: the transport brings B into the plastid (upstream) and r2 in the plastid uses C (downstream: both sides, F1)
+    assert infer(pw) == ["r1"]  # r3 only touches r2, which is stated on one side: not enough
+    assert pw.by_id()["r1"].place == "plastid" and pw.by_id()["r3"].place is None
+    # a transport alone is one side only
+    pw = build([{"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "plastid", "quote": "q"},
+                step(["B"], ["C"], "E2")])
+    assert infer(pw) == []
 
 
 def test_possible_neighbours_and_busy_compounds_set_no_place():

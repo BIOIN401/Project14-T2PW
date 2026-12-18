@@ -10,16 +10,26 @@ from typing import Optional
 # key -> (display name, GO id, spellings)
 KNOWN: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "cytosol": ("Cytosol", "GO:0005829", ("cytosol", "cytoplasm", "cytoplasmic", "cytosolic")),
-    "mitochondrial_matrix": ("Mitochondrial matrix", "GO:0005759", ("mitochondrial matrix", "matrix of mitochondria")),
+    "mitochondrial_matrix": ("Mitochondrial matrix", "GO:0005759", ("mitochondrial matrix", "matrix of mitochondria", "matrix", "mitochondrial matrix space")),
     "mitochondrion": ("Mitochondrion", "GO:0005739", ("mitochondria", "mitochondrion", "mitochondrial")),
     "mitochondrial_inner_membrane": ("Mitochondrial inner membrane", "GO:0005743",
                                      ("mitochondrial inner membrane", "inner mitochondrial membrane")),
     "mitochondrial_intermembrane_space": ("Mitochondrial intermembrane space", "GO:0005758",
-                                          ("mitochondrial intermembrane space", "intermembrane space")),
+                                          ("mitochondrial intermembrane space", "intermembrane space", "intermembrane space of mitochondria",
+                                           "mitochondrial ims", "ims")),
     "chloroplast_stroma": ("Chloroplast stroma", "GO:0009570",
                            ("chloroplast stroma", "stroma", "plastid stroma", "stromal")),
-    "chloroplast": ("Chloroplast", "GO:0009507", ("chloroplast", "chloroplasts", "chloroplastic")),
-    "plastid": ("Plastid", "GO:0009536", ("plastid", "plastids", "plastidial", "plastidic")),
+    # one key: a paper that says "chloroplast" in one place and "plastid" in another means the same place
+    "plastid": ("Plastid", "GO:0009536", ("plastid", "plastids", "plastidial", "plastidic", "chloroplast",
+                                          "chloroplasts", "chloroplastic")),
+    "chloroplast_outer_membrane": ("Chloroplast outer membrane", "GO:0009707",
+                                   ("outer envelope membrane", "oem", "chloroplast outer membrane",
+                                    "chloroplast outer envelope membrane", "outer envelope")),
+    "chloroplast_inner_membrane": ("Chloroplast inner membrane", "GO:0009706",
+                                   ("inner envelope membrane", "iem", "chloroplast inner membrane",
+                                    "chloroplast inner envelope membrane", "inner envelope")),
+    "chloroplast_envelope": ("Chloroplast envelope", "GO:0009941", ("chloroplast envelope", "plastid envelope",
+                                                                    "envelope")),
     "thylakoid": ("Thylakoid", "GO:0009579", ("thylakoid", "thylakoids", "thylakoid membrane")),
     "endoplasmic_reticulum": ("Endoplasmic reticulum", "GO:0005783",
                               ("endoplasmic reticulum", "er", "er lumen", "endoplasmic reticulum lumen")),
@@ -44,6 +54,7 @@ _BY_SPELLING = {s: key for key, (_, _, spellings) in KNOWN.items() for s in spel
 def norm(name: str) -> str:
     s = name.casefold().strip()
     s = re.sub(r"^(the|in the|in)\s+", "", s)
+    s = re.sub(r"\s*\(\s*[a-z0-9\-]{1,6}\s*\)$", "", s)  # a short form in brackets: "endoplasmic reticulum (ER)"
     s = re.sub(r"[_\-]+", " ", s)
     return re.sub(r"\s+", " ", s).strip(" .,;")
 
@@ -56,6 +67,23 @@ def key_for(name: Optional[str]) -> Optional[str]:
     if n in _BY_SPELLING:
         return _BY_SPELLING[n]
     return re.sub(r"[^a-z0-9]+", "_", n).strip("_") or None
+
+
+# A tissue, organ, species or experiment is where or in what the work was done, not a compartment of the cell.
+# A name with a compartment word in it ("root plastids", "leaf peroxisome") stays a compartment.
+_CONTEXT = re.compile(r"\b(leaf|leaves|fruits?|petals?|flowers?|roots?|seeds?|seedlings?|stems?|tissues?|organs?|"
+                      r"plants?|bacteria|bacterial|yeasts?|cultures?|in vitro|in vivo|tomato|petunia|roses?|melon|"
+                      r"arabidopsis|tobacco|maize|rice|wheat|soybean|potato|strawberry|grape|apple|e\. coli)\b")
+_COMPARTMENT = re.compile(r"membrane|lumen|matrix|stroma|envelope|space|reticulum|vacuol|plastid|chloroplast|mitochond|"
+                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm")
+
+
+def is_context(name: Optional[str]) -> bool:
+    """True for a name that is a tissue, organ, species or experiment and no known compartment."""
+    if not name or not name.strip() or key_for(name) in KNOWN:
+        return False
+    n = norm(name)
+    return bool(_CONTEXT.search(n)) and not _COMPARTMENT.search(n)
 
 
 def display(key: str, original: str) -> str:

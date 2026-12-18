@@ -10,7 +10,10 @@ in that compartment, so both stay one model. Rules:
   place never spreads further;
 - a busy compound links nothing: one that stated steps use in more than one place, or that more than BUSY other
   steps use (glutamate, for example, touches many steps that sit in different places);
-- every counted neighbour must agree on one place, and there must be at least one;
+- both sides must be heard: at least one counted neighbour makes a main input of the step AND at least one
+  uses a main output of it, and all of them agree on one place (one side alone is not enough);
+- a neighbour that runs the other way (it makes this step's input from this step's output, as the proline
+  breakdown route does next to synthesis) is never counted;
 - summary steps are skipped, both as the step and as neighbours.
 Main compounds only: side molecules (ATP, water, NAD(P)H ...) are made and used everywhere.
 """
@@ -46,19 +49,26 @@ def infer(pw: Pathway) -> list[str]:
         ins, outs = _main(pw, r.inputs) & quiet, _main(pw, r.outputs) & quiet
         if not ins and not outs:
             continue
-        found: dict[str, list[str]] = {}
+        up: dict[str, list[str]] = {}    # neighbours that make a main input of this step
+        down: dict[str, list[str]] = {}  # neighbours that use a main output of this step
         for s in stated:
-            if s.id != r.id and (_main(pw, s.outputs) & ins or _main(pw, s.inputs) & outs):
-                found.setdefault(s.place, []).append(s.id)  # type: ignore[arg-type]
+            made, used = _main(pw, s.outputs) & ins, _main(pw, s.inputs) & outs
+            if s.id == r.id or (made and used):  # made and used: it runs the other way
+                continue
+            if made:
+                up.setdefault(s.place, []).append(s.id)  # type: ignore[arg-type]
+            if used:
+                down.setdefault(s.place, []).append(s.id)  # type: ignore[arg-type]
         for t in pw.transports:
             if t.status == "possible":
                 continue
             cargo = set(t.cargo)
             if t.to_place and cargo & ins:
-                found.setdefault(t.to_place, []).append(t.id)
+                up.setdefault(t.to_place, []).append(t.id)
             if t.from_place and cargo & outs:
-                found.setdefault(t.from_place, []).append(t.id)
-        if len(found) != 1:
+                down.setdefault(t.from_place, []).append(t.id)
+        found = {k: up.get(k, []) + down.get(k, []) for k in up.keys() | down.keys()}
+        if not up or not down or len(found) != 1:
             continue
         (place, by), = found.items()
         r.place, r.place_inferred = place, True
