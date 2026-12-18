@@ -215,3 +215,24 @@ def test_unreadable_module_is_a_note(bad):
     pw = Pathway(name="Histidine biosynthesis", organism="")
     assert K.frame(pw, FakeFetcher({**KEGG, "get/M00026": bad})) == {}
     assert not pw.reactions and any("no module or map" in n.text for n in pw.notes)
+
+
+def test_alternative_reactions_keep_only_the_shared_molecules():
+    # M00023 lists "R00985,R00986" for chorismate -> anthranilate: the ammonia form and the glutamine form
+    module = ("ENTRY       M00023            Pathway   Module\nNAME        Tryptophan biosynthesis, chorismate => tryptophan\n"
+              "ORTHOLOGY   K01657  anthranilate synthase [EC:4.1.3.27] [RN:R00985 R00986]\n"
+              "REACTION    R00985,R00986  C00251 -> C00108\n///\n")
+    rns = ("ENTRY       R00985                      Reaction\nEQUATION    C00251 + C00014 <=> C00108 + C00022 + C00001\n"
+           "ENZYME      4.1.3.27\n///\nENTRY       R00986                      Reaction\n"
+           "EQUATION    C00251 + C00064 <=> C00108 + C00022 + C00025\nENZYME      4.1.3.27\n///\n")
+    cpds = "".join(f"ENTRY       {c}                      Compound\nNAME        {n};\n///\n" for c, n in (
+        ("C00251", "Chorismate"), ("C00108", "Anthranilate"), ("C00022", "Pyruvate"), ("C00014", "Ammonia"),
+        ("C00064", "L-Glutamine"), ("C00025", "L-Glutamate"), ("C00001", "H2O")))
+    pw = Pathway(name="Tryptophan biosynthesis", organism="")
+    f = FakeFetcher({"find/module/tryptophan": "M00023\tTryptophan biosynthesis, chorismate => tryptophan\n",
+                     "get/M00023": module, "get/rn:": rns, "get/cpd:": cpds})
+    assert K.frame(pw, f)["added"] == 1
+    [r] = pw.reactions
+    assert names(pw, r.inputs) == ["Chorismate"] and names(pw, r.outputs) == ["Anthranilate", "Pyruvate"]
+    assert "R00986" in r.evidence[0].note and r.ec == ["4.1.3.27"]
+    assert any("R00985, R00986 are alternatives" in n.text for n in pw.notes)

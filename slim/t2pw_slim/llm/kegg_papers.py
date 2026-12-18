@@ -15,8 +15,9 @@ from ..build.merge import _add_ev, short_quote
 from ..inputs import pubmed
 from ..inputs.search import epmc_query_any, ncbi_term_any, search_free
 from ..lookup.http import FetchError
-from ..model import Evidence, Paper, Pathway
+from ..model import Evidence, Pathway
 from .client import LLMError
+from .gap_papers import Doc, _adopt
 from .second_look import _norm, _says
 
 MAX_PAPERS = 2   # open papers read per run (as in the gap search)
@@ -40,7 +41,10 @@ def sentence_for(pw: Pathway, r: Any, docs: list[tuple[str, list[str]]]) -> tupl
     for pid, sents in docs:
         for s in sents:
             q = _norm(s)
-            a, b = _says(q, ins), _says(q, outs)
+            bare = f" {q} "
+            for n in sorted(enz, key=len, reverse=True):  # "histidinol dehydrogenase" does not name histidinol
+                bare = bare.replace(f" {_norm(n)} ", " ")
+            a, b = _says(bare.strip(), ins), _says(bare.strip(), outs)
             if (a and b) or ((a or b) and _says(q, enz)):
                 return pid, s
     return None
@@ -81,15 +85,8 @@ def add_open_evidence(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Pat
             _add_ev(r.evidence, Evidence(kind="paper", paper=pid, quote=short_quote(s),
                                          note="open paper found for the KEGG frame; sentence matched by name, no AI"))
             hits[pid] = hits.get(pid, 0) + 1
-    for pid, n in hits.items():  # a paper cited by a step joins the run: record, text for the checks, a copy
-        g = got_by_pid[pid]
-        pw.papers.append(Paper(id=pid, title=g.title, year=g.year, journal=g.journal or None, authors=g.authors,
-                               pmcid=g.pmcid or None, doi=g.doi or None, text_source=g.text_source, chars=len(g.text),
-                               found_by="kegg_frame"))
-        papers.append((pid, g.title, g.text))
-        (run_dir / "papers").mkdir(parents=True, exist_ok=True)
-        from ..run import slug
-        (run_dir / "papers" / f"{slug(pid)}.txt").write_text(f"# {g.title}\n\n{g.text}", encoding="utf-8")
+    for pid in hits:  # a paper cited by a step joins the run: record, text for the checks, a copy
+        _adopt(pw, Doc(pid, got_by_pid[pid], "species not stated", True), papers, run_dir, {"papers": {}}, "kegg_frame")
     pw.run["kegg"]["open_papers"] = {"read": [d[0] for d in docs], "steps_with_sentence": sum(hits.values()),
                                      "steps": len(steps), "europepmc": epmc, "pubmed": ncbi}
     pw.note("pathway", "info", f"KEGG frame, open papers: searched Europe PMC {epmc} | PubMed {ncbi}; {len(passed)} "

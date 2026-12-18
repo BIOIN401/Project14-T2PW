@@ -85,7 +85,7 @@ def parse_module(text: str) -> tuple[list[tuple[list[str], list[str], list[str]]
         if m:
             named.append((m[1], m[2].split()))
     enz: dict[str, str] = {}
-    for name, rns in sorted(named, key=lambda x: len(x[1])):  # a one-reaction line names its enzyme best
+    for name, rns in named:
         for rn in rns:
             enz.setdefault(rn, name)
     return route, enz
@@ -196,9 +196,18 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
         if rid is None:
             pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} could not be read from KEGG and was skipped.")
             continue
-        left, right = eqs[rid]
-        if is_module and set(to) & {c for c, _ in left} and not set(frm) & {c for c, _ in left}:
-            left, right = right, left  # KEGG writes the equation either way round; the module gives the direction
+        sides = []
+        for x in (y for y in rns if y in rn):
+            lf, rt = eqs[x]
+            if is_module and set(to) & {c for c, _ in lf} and not set(frm) & {c for c, _ in lf}:
+                lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
+            sides.append((lf, rt))
+        left, right = sides[0]
+        if len(sides) > 1:  # alternatives (R00985,R00986): only the molecules every one of them has; Rhea fills the rest
+            left = [t for t in left if all(t[0] in {c for c, _ in s[0]} for s in sides)]
+            right = [t for t in right if all(t[0] in {c for c, _ in s[1]} for s in sides)]
+            pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; only the "
+                    "molecules they share were kept, and Rhea may add the rest.")
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
@@ -206,7 +215,7 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
         old = next((r for r in pw.reactions if a and b and (
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
             (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
-        ec = [x for ln in rn[rid].get("ENZYME", []) for x in ln.split()]
+        ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"

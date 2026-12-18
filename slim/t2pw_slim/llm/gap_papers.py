@@ -240,7 +240,7 @@ def fill_gaps(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     return st["added"]
 
 
-def _adopt(pw: Pathway, doc: Doc, papers: list, run_dir: Path, st: dict) -> None:
+def _adopt(pw: Pathway, doc: Doc, papers: list, run_dir: Path, st: dict, found_by: str = "gap_search") -> None:
     """The paper joins the run, once: its record, its text for the checks, a copy under papers/."""
     if doc.pid in st["papers"]:
         return
@@ -248,7 +248,7 @@ def _adopt(pw: Pathway, doc: Doc, papers: list, run_dir: Path, st: dict) -> None
     g = doc.got
     pw.papers.append(Paper(id=doc.pid, title=g.title, year=g.year, journal=g.journal or None, authors=g.authors,
                            pmcid=g.pmcid or None, doi=g.doi or None, text_source=g.text_source, chars=len(g.text),
-                           found_by="gap_search"))
+                           found_by=found_by))
     st["papers"][doc.pid] = {"organism": doc.species, "same_species": doc.same}
     papers.append((doc.pid, g.title, g.text))
     (run_dir / "papers").mkdir(parents=True, exist_ok=True)
