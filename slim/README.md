@@ -170,18 +170,23 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 
 ## Live checks (no mocks)
 
-Two plain scripts in `checks_live/` replace mocked tests. Run them from `slim/`, with the main checkout's
-settings file. Both print one line per row and never print a key or the email.
+Two plain scripts in `checks_live/` replace mocked tests. Run them from `slim/` with the main checkout's venv
+(`C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.venv\Scripts\python`) and its settings file. Both print one
+line per row and never print a key or the email.
 
 ```bat
 set PYTHONPATH=%CD%
-rem every full-text source and KEGG, real calls, no AI. Bypasses the cache. Exit 1 if a source that worked
-rem before fails now (after one retry). Baseline: <SLIM_CACHE_DIR>/checks_live_baseline.json, or --baseline FILE.
-.venv\Scripts\python checks_live\sources.py --env-file C:\path\to\main\slim\.env
+set PY=C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.venv\Scripts\python
+set ENV=C:\Users\Angad\Desktop\SummerBIOIN\Project14-T2PW\slim\.env
+rem every full-text source and KEGG, real calls, no AI, cache bypassed. --baseline is required and lives outside the
+rem checkout. First run: add --init. Exit 1 = a source that worked before fails now (after one retry), 2 = metadata
+rem could not be fetched (nothing judged), 3 = baseline missing (or --init on an existing file).
+%PY% checks_live\sources.py --env-file %ENV% --baseline C:/t/live-checks/sources-baseline.json --init
+%PY% checks_live\sources.py --env-file %ENV% --baseline C:/t/live-checks/sources-baseline.json
 
 rem the full pipeline per row (OpenRouter credit). Default rows: shikimate, caffeine, spermidine, aba.
-.venv\Scripts\python checks_live\pathways.py --env-file C:\path\to\main\slim\.env
-.venv\Scripts\python checks_live\pathways.py --env-file ... --csv other.csv --keys histidine
+%PY% checks_live\pathways.py --env-file %ENV%
+%PY% checks_live\pathways.py --env-file %ENV% --csv other.csv --keys histidine
 ```
 
 `pathways.py` takes a CSV with the columns of `tests/set/set.csv`. It has a `score(run_dir, pathbank_id)` hook

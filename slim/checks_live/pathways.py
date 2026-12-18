@@ -4,12 +4,13 @@
 
 Entry point: t2pw_slim.run.run(Request(...), settings), the same call `python -m t2pw_slim run` makes. No pipeline
 logic is copied here. Rows come from a CSV with the columns of tests/set/set.csv (key,name,organism,pmid,pathbank);
-rows without a pmid are skipped. Default rows (tests/set/set.csv): shikimate, caffeine, spermidine, aba. Why: each has
+a key with no pmid (or not in the file) stops the script before any run, exit 2. Default rows (tests/set/set.csv): shikimate, caffeine, spermidine, aba. Why: each has
 a PMID and a PathBank gold id (so score() can use them later), they split human and Arabidopsis, and shikimate's
 paper is the one Europe PMC serves in full. Catecholamine and heme have no gold id; carotenoid is left for a later set.
 
 One line per row, every count read from the run's pathway.json (not from the run result):
-  steps    = reactions with status "stated" (the paper states them; transports are not counted)
+  steps    = reactions with status "stated" (the paper states them; transports are not counted). This includes
+             summary steps (summary_of set) and neighbour steps (scope "neighbour"): it is not the core-step count
   filled   = reactions with status "filled" (a database filled the gap: Rhea, KEGG frame, gap papers)
   possible = reactions with status "possible" (drawn dashed, left out of SBML)
   status   = RunResult.status: ok | abstract_only | failed
@@ -52,7 +53,8 @@ def main() -> int:
     ap.add_argument("--keys", default=",".join(DEFAULT_KEYS), help="comma-separated keys from the csv")
     a = ap.parse_args()
     settings = config.load(Path(a.env_file) if a.env_file else None)
-    rows = {r["key"]: r for r in csv.DictReader(open(a.csv, encoding="utf-8-sig"))}
+    with open(a.csv, encoding="utf-8-sig", newline="") as fh:
+        rows = {r["key"]: r for r in csv.DictReader(fh)}
     keys = [k.strip() for k in a.keys.split(",") if k.strip()]
     missing = [k for k in keys if k not in rows or not rows[k].get("pmid")]
     if missing:
@@ -71,7 +73,9 @@ def main() -> int:
         sc = score(res.run_dir, r.get("pathbank", ""))
         print(settings.scrub(f"{k:<12} steps={c['steps']} filled={c['filled']} possible={c['possible']} status={res.status}"
                              f"{gene}{'' if sc is None else f' score={sc}'} run={res.run_dir}"))
-        bad += res.status == "failed"
+        if res.status == "failed":
+            print(settings.scrub(f"{k}: {res.message}"))
+            bad += 1
     return 1 if bad else 0
 
 
