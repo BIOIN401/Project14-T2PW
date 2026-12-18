@@ -52,9 +52,9 @@ C1, G1, F1, E1, and the rest as they come up.
 
 | # | What goes wrong | Seen in | Why | Fix | Status |
 |---|---|---|---|---|---|
-| B1 | Gaps stay open | 188 gaps found, 5 closed. Abscisic acid (old build) has no step from trans-neoxanthin to 9-cis-neoxanthin | Nothing searches for another paper | Build the gap search below | open |
-| B2 | The gap list has false gaps | Most runs | Any loose end of a core step counts, including side products | Rank gaps: first those on the route to the target, then the rest. Only search for the first kind | open |
-| B3 | The second look is asked about only one part of the paper | Long papers | `_best_chunk` picks one part | Use RAG here: fetch the few passages nearest to each gap, from all papers | open |
+| B1 | Gaps stay open | 188 gaps found, 5 closed. Abscisic acid (old build) has no step from trans-neoxanthin to 9-cis-neoxanthin | Nothing searches for another paper | Build the gap search below | fixed in 09b766af (job 5), not yet run live: `llm/gap_papers.py` runs after the second look. Partial: the target must be named like the pathway or a ChEBI synonym (read on the 37 old pathway files: 20 have no such compound, for example Hexadecanoic acid ends at "free fatty acids", so they get no search; see H3), and only 2 of the 37 have a gap on the route today |
+| B2 | The gap list has false gaps | Most runs | Any loose end of a core step counts, including side products | Rank gaps: first those on the route to the target, then the rest. Only search for the first kind | fixed in 09b766af (job 5): only gaps on the route to the target are searched (route broken, unmade input leads to the target, unused output is a tip the start reaches), at most 3 per run. The "rest" are not ranked, just skipped |
+| B3 | The second look is asked about only one part of the paper | Long papers | `_best_chunk` picks one part | Use RAG here: fetch the few passages nearest to each gap, from all papers | fixed in 09b766af (job 5) for the gap search: the 3 passages nearest each gap come from the papers it found (embeddings, or a count of the gap's names when the server is down). The second look itself still reads its one best chunk of the given paper |
 
 **The gap search to build:**
 
