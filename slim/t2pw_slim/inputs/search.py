@@ -194,7 +194,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     problems = judge(llm, cands, name, organism) if cands else []
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: (-c.organism_score, -c.steps_seen, -len(c.sources), -c.full_text, c.pmid))
+    passed.sort(key=lambda c: (-c.organism_score, -c.full_text, -c.steps_seen, -len(c.sources), c.pmid))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
