@@ -79,6 +79,9 @@ rem by name only (searches for papers)
 rem from a PDF or a text file
 .venv\Scripts\python -m t2pw_slim run --pdf paper.pdf --organism "Homo sapiens" --name "Urea cycle"
 
+rem before a batch (n|pmid|pathway|organism per line): text source per row, PDFs to download, wrong-paper warnings; no LLM
+.venv\Scripts\python -m t2pw_slim preflight batch.txt
+
 rem PWML from a finished run
 .venv\Scripts\python -m t2pw_slim pwml runs\<run folder>
 

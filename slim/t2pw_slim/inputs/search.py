@@ -20,10 +20,12 @@ from typing import Any, Optional
 from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
 from . import ncbi
+from .target import target_names
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
+MAX_SEARCH_NAMES = 4  # the target and its first synonyms, searched in one extra query per source
 
 
 @dataclass
@@ -38,6 +40,7 @@ class Candidate:
     organism: Optional[str] = None
     organism_score: float = 0.5
     why: str = ""
+    full_text: int = 0   # Europe PMC flags: 3 open access, 2 in PMC, 1 has a PDF, 0 none or unknown
 
 
 @dataclass
@@ -58,6 +61,16 @@ def ncbi_term(name: str, organism: str) -> str:
     return f"{q} AND {organism}[Organism]" if organism else q
 
 
+def epmc_query_any(names: list[str], organism: str) -> str:
+    q = "(" + " OR ".join(f'TITLE_ABS:"{n}"' for n in names) + ")"
+    return f'{q} AND "{organism}"' if organism else q
+
+
+def ncbi_term_any(names: list[str], organism: str) -> str:
+    q = "(" + " OR ".join(f'"{n}"[tiab]' for n in names) + ")"
+    return f"{q} AND {organism}[Organism]" if organism else q
+
+
 def organism_score(want: str, got: Optional[str]) -> float:
     """1.0 same or contained, 0.5 unknown, 0.0 known mismatch (select.py _organism_score)."""
     a, b = (want or "").strip().lower(), (got or "").strip().lower()
@@ -68,8 +81,8 @@ def organism_score(want: str, got: Optional[str]) -> float:
     return 0.0
 
 
-def europepmc(f: Any, name: str, organism: str) -> list[Candidate]:
-    d = f.get_json(EUROPEPMC, {"query": epmc_query(name, organism), "format": "json",
+def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> list[Candidate]:
+    d = f.get_json(EUROPEPMC, {"query": query or epmc_query(name, organism), "format": "json",
                                "pageSize": PER_SOURCE, "resultType": "core"})
     out = []
     for it in ((d or {}).get("resultList") or {}).get("result") or []:
@@ -77,13 +90,15 @@ def europepmc(f: Any, name: str, organism: str) -> list[Candidate]:
         if pmid.isdigit():
             out.append(Candidate(pmid=pmid, title=str(it.get("title") or "").strip(),
                                  abstract=str(it.get("abstractText") or "").strip(),
-                                 year=str(it.get("pubYear") or ""), sources=["europepmc"]))
+                                 year=str(it.get("pubYear") or ""), sources=["europepmc"],
+                                 full_text=3 if it.get("isOpenAccess") == "Y" else 2 if it.get("inPMC") == "Y"
+                                 else 1 if it.get("hasPDF") == "Y" else 0))
     return out
 
 
-def pubmed(f: Any, settings: Any, name: str, organism: str) -> list[Candidate]:
+def pubmed(f: Any, settings: Any, name: str, organism: str, term: Optional[str] = None) -> list[Candidate]:
     d = f.get_json(ncbi.EUTILS + "esearch.fcgi",
-                   ncbi.params(settings, {"db": "pubmed", "term": ncbi_term(name, organism), "retmode": "json",
+                   ncbi.params(settings, {"db": "pubmed", "term": term or ncbi_term(name, organism), "retmode": "json",
                                           "retmax": PER_SOURCE}))
     ids = [i for i in ((d or {}).get("esearchresult") or {}).get("idlist") or [] if str(i).isdigit()]
     if not ids:
@@ -114,6 +129,7 @@ def dedupe(groups: list[list[Candidate]]) -> list[Candidate]:
                 old = by[c.pmid]
                 old.sources = sorted(set(old.sources + c.sources))
                 old.abstract = old.abstract or c.abstract
+                old.full_text = max(old.full_text, c.full_text)
             else:
                 by[c.pmid] = c
     return list(by.values())
@@ -159,11 +175,26 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 reasons.append(f"{label} returned no paper with the name in its title or abstract")
         except FetchError as e:
             reasons.append(f"{label} could not be reached ({e})")
+    # also search by the target molecule and its ChEBI names (A6); the name search stays first, so it is judged first
+    try:
+        target, names = target_names(f, name)
+    except FetchError:
+        target, names = "", []
+    names = [n for n in names if '"' not in n][:MAX_SEARCH_NAMES]
+    queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
+    if names and names != [target]:  # the target alone is the name search again
+        queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
+        for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
+                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"]))):
+            try:
+                groups.append(fn())
+            except FetchError as e:
+                reasons.append(f"{label} could not be reached for the target search ({e})")
     cands = dedupe(groups)
     problems = judge(llm, cands, name, organism) if cands else []
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: (-c.organism_score, -c.steps_seen, -len(c.sources), c.pmid))
+    passed.sort(key=lambda c: (-c.full_text, -c.organism_score, -c.steps_seen, -len(c.sources), c.pmid))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
@@ -173,7 +204,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
             reasons.append(f"{len(wrong_org)} name steps but study another organism")
         reasons.append("give PubMed ids of papers that describe the steps")
     res = SearchResult(pmids=keep, reasons=reasons, candidates=cands,
-                       queries={"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)})
+                       queries=queries)
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
         text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
