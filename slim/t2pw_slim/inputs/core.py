@@ -31,17 +31,34 @@ def title_match(a: Any, b: Any) -> bool:
     return bool(short) and (short == long_ or (short in long_ and len(short) >= 0.9 * len(long_)))
 
 
-def matches(rec: dict, doi: str, title: str) -> bool:
-    d = re.sub(r"(?i)^https?://(dx\.)?doi\.org/", "", str(rec.get("doi") or "").strip()).casefold()
-    return bool(doi and d == doi.strip().casefold()) or title_match(rec.get("title"), title)
+def _doi(s: Any) -> str:
+    return re.sub(r"(?i)^(https?://(dx\.)?doi\.org/|doi:\s*)", "", str(s or "").strip()).casefold()
 
 
-def find(f: Any, settings: Any, doi: str, title: str) -> PdfFound:
+def _year(y: Any) -> int:
+    try:
+        return int(y)
+    except (TypeError, ValueError):
+        return 0
+
+
+def matches(rec: dict, doi: str, title: str, year: Any = None) -> bool:
+    """Both DOIs known: the DOI alone decides (two works can share a title). One side without a DOI: the title
+    must match and the record's yearPublished must be within 1 year of the paper's (a missing year refuses)."""
+    a, b = _doi(rec.get("doi")), _doi(doi)
+    if a and b:
+        return a == b
+    ry, py = _year(rec.get("yearPublished")), _year(year)
+    return title_match(rec.get("title"), title) and bool(ry and py) and abs(ry - py) <= 1
+
+
+def find(f: Any, settings: Any, doi: str, title: str, year: Any = None, abstract: str = "") -> PdfFound:
     """Text of the first matching CORE work. ``text`` is empty when CORE has none. Needs settings.core_api_key."""
     res = PdfFound()
     auth = {"Authorization": "Bearer " + settings.core_api_key}
     folder = Path(settings.cache_dir) / "pdf"
-    tried = set()
+    tried, answered, failed = set(), 0, 0
+    need = max(MIN_CHARS, 3 * len(abstract))  # a record holding only the abstract or the references is not the paper
     queries = ([f'doi:"{doi}"'] if doi else []) + ([f'title:"{title.replace(chr(34), " ")}"'] if title.strip() else [])
     for q in queries:
         try:
@@ -50,16 +67,17 @@ def find(f: Any, settings: Any, doi: str, title: str) -> PdfFound:
             if e.status in (401, 403):  # a bad key is a problem to fix, not a publisher refusing us
                 res.problems.append(f"CORE refused the key (HTTP {e.status}): check CORE_API_KEY")
                 return res
-            res.down = res.down or e.status in (429, -1) or e.status >= 500
+            failed += e.status in (429, -1) or e.status >= 500
             res.problems.append(f"CORE did not answer: {e}")
             continue
-        for rec in (r for r in d.get("results") or [] if isinstance(r, dict) and matches(r, doi, title)):
+        answered += 1
+        for rec in (r for r in d.get("results") or [] if isinstance(r, dict) and matches(r, doi, title, year)):
             wid = str(rec.get("id") or "")
             if wid in tried:
                 continue
             tried.add(wid)
             full, url = str(rec.get("fullText") or ""), str(rec.get("downloadUrl") or "").strip()
-            if len(full) >= MIN_CHARS:
+            if len(full) >= need:
                 res.text, res.source, res.url = full, "pdf_core", WORK + wid
                 res.problems.append(f"Full text came from CORE's own text of work {wid} ({WORK}{wid})")
                 return res
@@ -74,6 +92,7 @@ def find(f: Any, settings: Any, doi: str, title: str) -> PdfFound:
                 res.problems.append(f"Full text read from the PDF CORE lists for work {wid} ({WORK}{wid})")
                 return res
             res.problems.append(f"The PDF CORE lists for work {wid} had no readable text")
+    res.down = bool(failed) and not answered
     if not res.text and not res.problems:
         res.problems.append("CORE has no matching work with a full text")
     return res

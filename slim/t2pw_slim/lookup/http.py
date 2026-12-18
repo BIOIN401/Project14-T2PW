@@ -69,7 +69,11 @@ class Throttle:
 
 
 def _urlopen(url: str, headers: Dict[str, str], timeout: float) -> Tuple[int, Dict[str, str], bytes]:
-    req = urllib.request.Request(url, headers=headers)
+    # Authorization is added unredirected, so a redirect to another host never carries a key
+    req = urllib.request.Request(url, headers={k: v for k, v in headers.items() if k.lower() != "authorization"})
+    for k, v in headers.items():
+        if k.lower() == "authorization":
+            req.add_unredirected_header(k, v)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (https URLs only, built by sources.py)
             return r.status, dict(r.headers), r.read()

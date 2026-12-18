@@ -11,6 +11,8 @@ from t2pw_slim.lookup.cache import Cache, CachedFetcher
 from t2pw_slim.lookup.http import FetchError, UrllibFetcher
 
 KEY = "core-key-AbC123xyz"
+RECORD_Y = RECORD.replace("<Journal><Title>J</Title></Journal>",
+                        "<Journal><JournalIssue><PubDate><Year>2012</Year></PubDate></JournalIssue><Title>J</Title></Journal>")
 BODY = "Histidine is made from PRPP and ATP. " * 40
 
 
@@ -39,15 +41,36 @@ def test_other_doi_and_other_title_is_refused(tmp_path):
 
 
 def test_title_match_without_doi_is_accepted(tmp_path):
-    f, got = run(tmp_path, {"core.ac.uk/v3": rec(doi=None, title="  HISTIDINE. ")})
+    f = fake({"core.ac.uk/v3": rec(doi=None, title="  HISTIDINE. ", yearPublished=2013)}, RECORD_Y)
+    got = pubmed.fetch(f, settings(tmp_path, CORE_API_KEY=KEY), "22303266")
     assert got.text_source == "pdf_core"
+    for bad in (rec(doi=None, yearPublished=2015), rec(doi=None)):  # too far apart, or no year at all
+        f = fake({"core.ac.uk/v3": bad}, RECORD_Y)
+        assert pubmed.fetch(f, settings(tmp_path / "x", CORE_API_KEY=KEY), "22303266").text_source == "abstract_only"
     assert core.title_match("The histidine pathway in plants", "The histidine pathway in plants.")
     assert core.title_match("Histidine biosynthesis in Arabidopsis thaliana and other plants [PDF]", "Histidine biosynthesis in Arabidopsis thaliana and other plants")
     assert not core.title_match("Histidine", "Histidine biosynthesis in Arabidopsis thaliana") and not core.title_match("", "")
 
 
+def test_same_title_but_other_doi_is_refused_and_prefixes_are_stripped(tmp_path):
+    f = fake({"core.ac.uk/v3": rec(doi="10.9999/other", yearPublished=2012)}, RECORD_Y)
+    assert pubmed.fetch(f, settings(tmp_path, CORE_API_KEY=KEY), "22303266").text_source == "abstract_only"
+    assert core.matches({"doi": "https://doi.org/" + DOI.upper(), "title": "x"}, "doi: " + DOI, "y")
+    assert not core.matches({"doi": "10.9999/other", "title": "Histidine", "yearPublished": 2012}, DOI, "Histidine", 2012)
+
+
+def test_fulltext_must_be_longer_than_three_abstracts(tmp_path):
+    long_abs = RECORD.replace("Short abstract.", "Abstract. " * 100)  # 1000 chars: needs 3000
+    f = fake({"core.ac.uk/v3": rec(fullText="Abstract. " * 120)}, long_abs)
+    got = pubmed.fetch(f, settings(tmp_path, CORE_API_KEY=KEY), "22303266")
+    assert got.text_source == "abstract_only"
+    f = fake({"core.ac.uk/v3": rec(fullText="Abstract. " * 400)}, long_abs)
+    assert pubmed.fetch(f, settings(tmp_path / "y", CORE_API_KEY=KEY), "22303266").text_source == "pdf_core"
+
+
 def test_title_query_runs_when_the_doi_query_finds_nothing(tmp_path):
-    f, got = run(tmp_path, {"title:": rec(doi=None), "doi:": {"results": []}})
+    f = fake({"title:": rec(doi=None, yearPublished=2012), "doi:": {"results": []}}, RECORD_Y)
+    got = pubmed.fetch(f, settings(tmp_path, CORE_API_KEY=KEY), "22303266")
     assert got.text_source == "pdf_core" and len([c for c in f.calls if "core.ac.uk/v3" in c]) == 2
 
 
@@ -129,3 +152,19 @@ class _Both:
 
     def get_bytes(self, url, params=None):
         return self.base.get_bytes(url, params)
+
+
+def test_authorization_is_an_unredirected_header(monkeypatch):
+    import urllib.request
+
+    from t2pw_slim.lookup import http
+    seen = []
+
+    class R:
+        status, headers = 200, {}
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b"{}"
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: seen.append(req) or R())
+    http._urlopen("https://api.core.ac.uk/v3/x", {"Authorization": "Bearer k", "Accept": "a"}, 5)
+    assert "Bearer k" in seen[0].unredirected_hdrs.values() and "Authorization" not in seen[0].headers
