@@ -57,6 +57,7 @@ never changes which rules apply.
 | `SLIM_CHUNK_WORDS` | `12000` | papers longer than this are split |
 | `SLIM_SEARCH_PAPERS` | `3` | papers a name-only run keeps |
 | `NCBI_EMAIL`, `NCBI_API_KEY` | | sent to NCBI; the key raises the rate limit |
+| `CORE_API_KEY` | | key for CORE (core.ac.uk), one more full-text source after Semantic Scholar; without it CORE is skipped (one note per run) |
 | `SLIM_CACHE_DIR`, `SLIM_OUT_DIR` | `slim/.cache`, `slim/runs` | cache and run folders |
 | `SLIM_RAG` | `off` | `on` picks chunks of long papers by embedding (LM Studio, nomic) |
 | `RAG_EMBEDDING_BASE_URL`, `RAG_EMBEDDING_MODEL` | LM Studio on 127.0.0.1:1234 | only with `SLIM_RAG=on` |

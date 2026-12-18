@@ -36,10 +36,12 @@ class FakeFetcher:
     def __init__(self, replies=None):
         self.replies = replies or {}
         self.calls = []
+        self.headers = []  # the extra headers of every call (None when none)
 
-    def _find(self, url, params):
+    def _find(self, url, params, headers=None):
         key = url + " " + str(sorted((params or {}).items()))
         self.calls.append(key)
+        self.headers.append(headers)
         for sub, val in self.replies.items():
             if sub in key:
                 if isinstance(val, Exception):
@@ -47,8 +49,8 @@ class FakeFetcher:
                 return val
         return None
 
-    def get_json(self, url, params=None):
-        return self._find(url, params)
+    def get_json(self, url, params=None, headers=None):
+        return self._find(url, params, headers)
 
     def get_text(self, url, params=None):
         return self._find(url, params)

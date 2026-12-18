@@ -60,7 +60,7 @@ class CachedFetcher:
         self.hits = 0
         self.dates: list = []  # retrieval date of every response served since the caller last cleared it
 
-    def _go(self, kind: str, url: str, params: Optional[Dict[str, Any]]) -> Any:
+    def _go(self, kind: str, url: str, params: Optional[Dict[str, Any]], headers: Optional[Dict[str, str]] = None) -> Any:
         key = request_key(kind, url, params)
         hit = self.cache.get(key)
         if hit is not None:
@@ -68,13 +68,14 @@ class CachedFetcher:
             self.dates.append(hit.get("retrieved") or self.today)  # the entry's own date, not today's
             return hit["value"]
         self.requests += 1
-        value = getattr(self.inner, "get_" + kind)(url, params)
+        # headers (a key) are neither part of the cache key nor stored; only a call that has some passes them on
+        value = getattr(self.inner, "get_" + kind)(url, params, **({"headers": headers} if headers else {}))
         self.cache.put(key, url, params, value, self.today)
         self.dates.append(self.today)
         return value
 
-    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any:
-        return self._go("json", url, params)
+    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
+        return self._go("json", url, params, headers)
 
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]:
         return self._go("text", url, params)

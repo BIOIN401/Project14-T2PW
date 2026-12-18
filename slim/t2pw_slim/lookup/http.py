@@ -44,7 +44,8 @@ class FetchError(Exception):
 
 
 class Fetcher(Protocol):
-    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any: ...
+    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None,
+                 headers: Optional[Dict[str, str]] = None) -> Any: ...
     def get_text(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[str]: ...
     def get_bytes(self, url: str, params: Optional[Dict[str, Any]] = None) -> Optional[bytes]: ...
 
@@ -85,11 +86,12 @@ class UrllibFetcher:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
         self.timeout, self._open, self._sleep = timeout, opener, sleep
 
-    def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str) -> Optional[bytes]:
+    def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
+             extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         host = urllib.parse.urlsplit(url).netloc
-        headers = {"User-Agent": USER_AGENT, "Accept": accept}
+        headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}  # extra: e.g. Authorization (never in the URL)
         status = 0
         for attempt in range(self.retries + 1):
             self.throttle.wait(host)
@@ -111,8 +113,8 @@ class UrllibFetcher:
                 self._sleep(min(wait, 60.0))
         raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}", status)
 
-    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None) -> Any:
-        body = self._get(url, params, "application/json")
+    def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
+        body = self._get(url, params, "application/json", headers)
         try:  # a 200 with an HTML error page or a truncated body must not abort the whole fill
             return None if body is None else json.loads(body.decode("utf-8"))
         except ValueError as e:  # JSONDecodeError and UnicodeDecodeError

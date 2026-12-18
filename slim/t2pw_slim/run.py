@@ -169,6 +169,8 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
         if not res.pmids:
             raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))
         pmids, found_by = res.pmids, "search"
+    if pmids and not settings.core_api_key:  # once per run, not per paper
+        pw.note("pathway", "info", "CORE was skipped: CORE_API_KEY is not set.")
     for pmid in pmids:
         got = pubmed.fetch(f, settings, pmid)
         for p in got.problems:

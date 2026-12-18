@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from ..lookup.http import FetchError, safe_url
-from . import ncbi, oa_pdf
+from . import core, ncbi, oa_pdf
 
 PUBLISHER_BLOCK = "The publisher of this article does not allow downloading of the full text in XML form"
 PMID_RE = re.compile(r"^[1-9][0-9]{0,8}$")
@@ -41,7 +41,7 @@ class Fetched:
     pmcid: str = ""
     text: str = ""
     text_source: str = ""        # europepmc_fulltext | ncbi_pmc | pdf_unpaywall | pdf_openalex | pdf_semanticscholar
-    #                              | abstract_only | ""
+    #                              | pdf_core | abstract_only | ""
     fetch_url: str = ""          # the PDF link the text came from (the paper's id stays the PMID)
     fetch_reason: str = ""       # why there is no full text: publisher_blocks | no_free_copy | server_down | ""
     problems: List[str] = field(default_factory=list)
@@ -252,6 +252,12 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
         if pdf.text:
             out.text, out.text_source, out.fetch_url = pdf.text, pdf.source, pdf.url
             out.problems.append(f"Full text read from the PDF at {safe_url(pdf.url)}")
+    if not out.text and settings.core_api_key and (out.doi or out.title):  # CORE: one more source; no key = skipped
+        hit = core.find(f, settings, out.doi, out.title)
+        out.problems += hit.problems
+        blocked, down = blocked or hit.blocked, down or hit.down
+        if hit.text:
+            out.text, out.text_source, out.fetch_url = hit.text, hit.source, hit.url
     if not out.text:
         out.fetch_reason = "publisher_blocks" if blocked else "server_down" if down else "no_free_copy"
         out.problems.append(REASON_TEXT[out.fetch_reason])
