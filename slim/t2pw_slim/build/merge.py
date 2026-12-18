@@ -116,7 +116,13 @@ class Merger:
         key = P.key_for(name)
         if key is None:
             return None
-        if P.is_context(name):  # a tissue, species or experiment: kept as a note on the step, no area in the drawing
+        if P.is_context(name):  # a tissue, species or experiment: a place of kind tissue, never a step's place
+            tp = self.pw.place(key)
+            if tp is None:
+                tp = Place(key=key, name=P.display(key, name or key), kind="tissue")
+                self.pw.places.append(tp)
+            if ev is not None:
+                _add_ev(tp.evidence, ev)
             self._ctx.append((name or key).strip())
             return None
         pl = self.pw.place(key)

@@ -51,6 +51,9 @@ def test_spellings_of_one_place_are_one_key():
     assert P.key_for("matrix") == P.key_for("Mitochondrial matrix") == "mitochondrial_matrix"
     assert P.key_for("OEM") == P.key_for("outer envelope membrane") == "chloroplast_outer_membrane"
     assert P.key_for("odd place (a long bracket)") == "odd_place_a_long_bracket"  # not a short form
+    assert P.key_for("thylakoid (lumen)") != P.key_for("thylakoid") and P.key_for("chloroplast (stroma)") != "plastid"
+    assert P.key_for("Outer envelope membrane (OEM)") == "chloroplast_outer_membrane"
+    assert P.key_for("plastid envelope") == "plastid_envelope" and P.seed_go("plastid_envelope") == "GO:0009526"
     for k in ("chloroplast_outer_membrane", "chloroplast_inner_membrane", "chloroplast_envelope"):
         assert P.seed_go(k).startswith("GO:")
     assert P.seed_go("chloroplast_outer_membrane") == "GO:0009707"
@@ -59,15 +62,19 @@ def test_spellings_of_one_place_are_one_key():
 def test_a_tissue_or_species_stays_on_the_step_but_is_no_place():
     for name in ("melon fruit", "detached leaves", "bacteria and yeasts", "tomato", "petunia and rose petals"):
         assert P.is_context(name), name
-    for name in ("cytosol", "root plastids", "thylakoid lumen", "Golgi", None):
+    for name in ("cytosol", "root plastids", "thylakoid lumen", "Golgi", None, "tomato fruit chromoplasts",
+                 "root amyloplasts", "root leucoplasts", "seedling glyoxysomes", "seed oil bodies", "petal tonoplast",
+                 "leaf ER", "yeast microsomes"):
         assert not P.is_context(name), name
     pw = build([step(["A"], ["B"], "E1", "melon fruit"),
                 {"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "tomato", "quote": "q"}])
-    assert pw.places and all(p.key != "melon_fruit" and p.key != "tomato" for p in pw.places)
+    kinds = {p.key: p.kind for p in pw.places}
+    assert kinds["melon_fruit"] == kinds["tomato"] == "tissue" and kinds["cytosol"] == "compartment"
     r = pw.by_id()["r1"]
     assert r.place is None
     assert any(n.about == "r1" and '"melon fruit"' in n.text for n in pw.notes)
     assert any(n.about == "t1" and '"tomato"' in n.text for n in pw.notes)
     dm = to_drawing_model(pw)
-    assert not any("melon" in str(s.get("name", "")).lower() for s in dm["biological_states"])
+    assert not any("melon" in str(s.get("name", "")).lower() for s in dm["biological_states"])  # no area
+    assert not any("tomato" in str(s.get("name", "")).lower() for s in dm["subcellular_locations"] + dm["cell_types"])
     assert Pathway.from_dict(pw.to_dict()).by_id()["r1"].place is None

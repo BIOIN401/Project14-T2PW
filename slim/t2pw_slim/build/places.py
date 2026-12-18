@@ -28,8 +28,8 @@ KNOWN: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "chloroplast_inner_membrane": ("Chloroplast inner membrane", "GO:0009706",
                                    ("inner envelope membrane", "iem", "chloroplast inner membrane",
                                     "chloroplast inner envelope membrane", "inner envelope")),
-    "chloroplast_envelope": ("Chloroplast envelope", "GO:0009941", ("chloroplast envelope", "plastid envelope",
-                                                                    "envelope")),
+    "plastid_envelope": ("Plastid envelope", "GO:0009526", ("plastid envelope",)),
+    "chloroplast_envelope": ("Chloroplast envelope", "GO:0009941", ("chloroplast envelope", "envelope")),
     "thylakoid": ("Thylakoid", "GO:0009579", ("thylakoid", "thylakoids", "thylakoid membrane")),
     "endoplasmic_reticulum": ("Endoplasmic reticulum", "GO:0005783",
                               ("endoplasmic reticulum", "er", "er lumen", "endoplasmic reticulum lumen")),
@@ -51,10 +51,22 @@ KNOWN: dict[str, tuple[str, str, tuple[str, ...]]] = {
 _BY_SPELLING = {s: key for key, (_, _, spellings) in KNOWN.items() for s in spellings}
 
 
+def _drop_short_form(s: str) -> str:
+    """"endoplasmic reticulum (er)" -> "endoplasmic reticulum". Only when the bracket is the initials of the words
+    before it, or another spelling of the same place; "thylakoid (lumen)" keeps its qualifier."""
+    m = re.match(r"^(.*\S)\s*\(\s*([a-z0-9]{2,6})\s*\)$", s)
+    if not m:
+        return s
+    words = [w for w in re.split(r"[\s\-_]+", m[1]) if w]
+    if "".join(w[0] for w in words) == m[2] or (_BY_SPELLING.get(m[2]) and _BY_SPELLING.get(m[2]) == _BY_SPELLING.get(m[1])):
+        return m[1]
+    return s
+
+
 def norm(name: str) -> str:
     s = name.casefold().strip()
     s = re.sub(r"^(the|in the|in)\s+", "", s)
-    s = re.sub(r"\s*\(\s*[a-z0-9\-]{1,6}\s*\)$", "", s)  # a short form in brackets: "endoplasmic reticulum (ER)"
+    s = _drop_short_form(s)
     s = re.sub(r"[_\-]+", " ", s)
     return re.sub(r"\s+", " ", s).strip(" .,;")
 
@@ -75,7 +87,7 @@ _CONTEXT = re.compile(r"\b(leaf|leaves|fruits?|petals?|flowers?|roots?|seeds?|se
                       r"plants?|bacteria|bacterial|yeasts?|cultures?|in vitro|in vivo|tomato|petunia|roses?|melon|"
                       r"arabidopsis|tobacco|maize|rice|wheat|soybean|potato|strawberry|grape|apple|e\. coli)\b")
 _COMPARTMENT = re.compile(r"membrane|lumen|matrix|stroma|envelope|space|reticulum|vacuol|plastid|chloroplast|mitochond|"
-                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm")
+                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm|plast|somes?\b|bod(y|ies)|droplet|tonoplast|\ber\b")
 
 
 def is_context(name: Optional[str]) -> bool:

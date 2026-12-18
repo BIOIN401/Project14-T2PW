@@ -55,6 +55,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     locs, ctypes, states = [], [], []
     state_of: dict[str, str] = {}
     for pl in pw.places:
+        if pl.kind == "tissue":
+            continue  # a tissue or species is context, not an area (F4); a step never names it as its place
         if pl.kind == "compartment":
             locs.append({"key": f"scl_{pl.key}", "name": pl.name})
             states.append({"key": f"bs_{pl.key}", "name": pl.name, "subcellular_location_key": f"scl_{pl.key}",
