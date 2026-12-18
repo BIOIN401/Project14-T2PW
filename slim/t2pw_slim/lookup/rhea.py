@@ -177,6 +177,9 @@ def _compound_for(pw: Pathway, part: dict, families: dict, rid: str = "") -> Com
     for c in pw.compounds:
         if fam and CUR.family(c.name, c.chebi) == fam:
             return c  # ATP(4-) from Rhea is the pathway's ATP
+    for c in pw.compounds:  # a paper compound with no id is the same molecule when the folded names agree
+        if _fold(part.get("name") or "") in {_fold(n) for n in [c.name] + c.synonyms} - {""}:
+            return c
     c = Compound(id=pw.next_id("c"), name=part.get("name") or (f"CHEBI:{num}" if num else "Rhea compound"),
                  chebi=f"CHEBI:{num}" if num else None, side=is_currency(part.get("name") or ""))
     c.evidence.append(Evidence(kind="db", db="Rhea", accession=f"CHEBI:{num}" if num else part.get("molid"),
@@ -204,6 +207,10 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
     stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
     for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
         used = {i for ref, (s, i) in matched.items() if s == side_name}
+        # a stated molecule that Rhea could not match and that has no id or family may be the very one the record
+        # names ("4-HPAA" for "(4-hydroxyphenyl)acetaldehyde"), so nothing new is added beside it
+        unsure_side = any(p.ref not in matched and (c := pw.compound(p.ref)) is not None
+                          and not _ids(c, families) and not CUR.family(c.name, c.chebi) for p in parts)
         for p in parts:
             if p.ref in matched and p.coef is None:
                 coef = rec[matched[p.ref][1]].get("coef")
@@ -218,10 +225,15 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
                 continue
             if not is_currency(part.get("name") or ""):
                 has_id = _side_ids([part])[0] is not None  # a generic Rhea part ("an acceptor") has no ChEBI id
-                if not (sure and add_side and has_id) or _fold(part.get("name") or "") in stated:
-                    pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; it was not added: '
-                                          + ("the step already names it." if sure and has_id and add_side else
-                                             "the match is not sure enough, or it is not a common side molecule."))
+                why = ("the match is not sure enough" if not sure else
+                       "it makes a nucleoside triphosphate and no kinase, ligase or synthetase is named" if not add_side else
+                       "it has no ChEBI id" if not has_id else
+                       "the step already names it" if _fold(part.get("name") or "") in stated else
+                       "a molecule the paper states on this side has no id, so it may be the same one" if unsure_side
+                       else "")
+                if why:
+                    pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; '
+                                          f"it was not added: {why}.")
                     continue
             if not add_side or CUR.family(part.get("name"), (_side_ids([part]) or [None])[0]) in have:
                 continue

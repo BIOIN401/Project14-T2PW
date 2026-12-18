@@ -158,3 +158,25 @@ def test_e1_single_fit_found_only_by_a_chebi_pair_only_notes():
     assert r.rhea == "RHEA:25517" and llm.asked
     assert "hydrogen peroxide" not in names(pw, r.outputs)
     assert any('"hydrogen peroxide"' in n.text for n in pw.notes)
+
+
+def test_e1_paper_molecule_without_an_id_is_not_drawn_twice():
+    """tyramine -> 4-HPAA (no id) + hydrogen peroxide: the record's (4-hydroxyphenyl)acetaldehyde is the paper's 4-HPAA."""
+    pw = tyrosol()
+    pw.compounds[1] = Compound(id="c2", name="4-HPAA")  # no ChEBI id
+    pw.compounds.append(Compound(id="c3", name="hydrogen peroxide", chebi="CHEBI:16240"))
+    pw.reactions[0].outputs.append(Participant("c3"))
+    fill(pw, FakeFetcher({"ec:1.4.3.21": {"results": [AMINE_OX]}}), FakeLLM({}))
+    r = pw.reactions[0]
+    assert r.rhea == "RHEA:25517"
+    assert names(pw, r.outputs)[:2] == ["4-HPAA", "hydrogen peroxide"]  # NH4(+) is a side molecule and still added
+    assert not any("acetaldehyde" in c.name for c in pw.compounds)
+    assert any("may be the same one" in n.text for n in pw.notes)
+
+
+def test_e1_compound_for_reuses_a_paper_compound_by_folded_name():
+    from t2pw_slim.lookup.rhea import _compound_for
+    pw = tyrosol()
+    pw.compounds[1] = Compound(id="c2", name="4-hydroxyphenylacetaldehyde")  # no id
+    c = _compound_for(pw, {"molid": "chebi:15621", "name": "(4-hydroxyphenyl)acetaldehyde"}, {})
+    assert c.id == "c2" and len(pw.compounds) == 2
