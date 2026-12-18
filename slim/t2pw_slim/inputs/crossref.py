@@ -30,13 +30,17 @@ def words(s: Any) -> set:
     return {w for w in re.findall(r"[a-z0-9]+", re.sub(r"<[^>]+>", " ", str(s or "")).casefold()) if w not in STOP}
 
 
-def title_in_text(title: str, text: str) -> bool:
-    want = words(title)
-    return bool(want) and len(want & words(text[:HEAD_CHARS])) >= TITLE_SHARE * len(want)
+def title_in_text(title: str, text: str, doi: str = "") -> bool:
+    """A short title (3 words or fewer) is too weak alone, so the DOI must stand in the first page too."""
+    want, head = words(title), text[:HEAD_CHARS]
+    if len(want) <= 3 and doi.casefold() not in head.casefold():
+        return False
+    return bool(want) and len(want & words(head)) >= TITLE_SHARE * len(want)
 
 
-def free_links(msg: dict) -> List[Tuple[str, str]]:
-    """(url, content-type) of the links worth a try, text-mining first, at most MAX_URLS."""
+def free_links(msg: dict) -> List[Tuple[str, str, bool]]:
+    """(url, content-type, free) of the links worth a try, text-mining first, at most MAX_URLS. ``free`` is False for a
+    text-mining link under a licence that is not open: its refusal is not evidence the paper is free but blocked."""
     now = time.time() * 1000
     open_lic = False
     for lic in (x for x in msg.get("license") or [] if isinstance(x, dict)):
@@ -49,8 +53,8 @@ def free_links(msg: dict) -> List[Tuple[str, str]]:
         url, app, ct = str(link.get("URL") or "").strip(), link.get("intended-application"), str(link.get("content-type") or "").lower()
         if url.lower().startswith("http") and url not in ranked and (
                 app == "text-mining" or (ct == "application/pdf" and (open_lic or app == "syndication"))):
-            ranked[url] = (app != "text-mining", ct)
-    return [(u, v[1]) for u, v in sorted(ranked.items(), key=lambda kv: kv[1][0])][:MAX_URLS]
+            ranked[url] = (app != "text-mining", ct, app != "text-mining" or open_lic)
+    return [(u, v[1], v[2]) for u, v in sorted(ranked.items(), key=lambda kv: kv[1][0])][:MAX_URLS]
 
 
 def _xml_text(f: Any, url: str, res: PdfFound) -> str:
@@ -71,8 +75,10 @@ def _xml_text(f: Any, url: str, res: PdfFound) -> str:
     except ET.ParseError:
         res.problems.append(f"The Crossref link did not give readable XML: {safe_url(url)}")
         return ""
-    has_body = any(e.tag.split("}")[-1] == "body" for e in root.iter())
-    return " ".join("".join(root.itertext()).split()) if has_body else ""  # whole article: the title stands in <front>
+    node = next((e for e in root.iter() if e.tag.split("}")[-1] == "body"), None)
+    if node is None or len(" ".join("".join(node.itertext()).split())) < MIN_CHARS:
+        return ""  # no body text of its own (an error or a metadata record)
+    return " ".join("".join(root.itertext()).split())  # whole article: the title stands in <front>
 
 
 def find(f: Any, settings: Any, doi: str, title: str = "") -> PdfFound:
@@ -88,7 +94,8 @@ def find(f: Any, settings: Any, doi: str, title: str = "") -> PdfFound:
     links = free_links(msg)
     if not links:
         res.problems.append("Crossref lists no free link for this DOI")
-    for url, ct in links:
+    for url, ct, free in links:
+        was_blocked = res.blocked
         if "xml" in ct:
             text = _xml_text(f, url, res)
         else:
@@ -96,9 +103,10 @@ def find(f: Any, settings: Any, doi: str, title: str = "") -> PdfFound:
             if not _download(f, url, path, res):
                 continue
             text = read_pdf(path).text
+        res.blocked = res.blocked if free else was_blocked
         if len(text) < MIN_CHARS:
             res.problems.append(f"The Crossref link {safe_url(url)} had no readable text")
-        elif not title_in_text(title, text):
+        elif not title_in_text(title, text, doi):
             res.problems.append(f"The Crossref link {safe_url(url)} gave a different paper (its title words are not in the "
                                 f"first page), so it was not used")
         else:

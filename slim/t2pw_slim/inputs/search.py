@@ -239,5 +239,5 @@ def search_free(f: Any, llm: Any, settings: Any, label: str, organism: str, epmc
     cands = cands[:judge_cap]
     reasons += judge(llm, cands, label, organism)
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=rank_key)
+    passed.sort(key=lambda c: (c.full_text != 3, rank_key(c)))  # open papers first: the fetch caps go to readable ones
     return passed, reasons

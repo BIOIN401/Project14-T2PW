@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import time
 import urllib.error
@@ -101,7 +102,7 @@ class UrllibFetcher:
             self.throttle.wait(host)
             try:
                 status, hdrs, body = self._open(url, headers, self.timeout)
-            except (urllib.error.URLError, OSError, TimeoutError) as e:
+            except (urllib.error.URLError, OSError, TimeoutError, ValueError, http.client.HTTPException) as e:  # bad URL, IncompleteRead
                 status, hdrs, body = -1, {}, str(e).encode()
             if status == 200:
                 return body

@@ -77,11 +77,12 @@ def test_links_follow_the_rules():
     pdf = lambda u, app="x", ct="application/pdf": {"URL": u, "content-type": ct, "intended-application": app}
     cc = {"license": [{"URL": "https://creativecommons.org/licenses/by/4.0/"}]}
     assert crossref.free_links({"link": [pdf("http://a/1"), pdf("http://a/2", "text-mining", "text/xml")], **cc}) == [
-        ("http://a/2", "text/xml"), ("http://a/1", "application/pdf")]       # text-mining first
+        ("http://a/2", "text/xml", True), ("http://a/1", "application/pdf", True)]       # text-mining first
     assert crossref.free_links({"link": [pdf("http://a/1")]}) == []          # no licence, not syndication
     future = {"license": [{"content-version": "vor", "delay-in-days": 36500, "start": {"timestamp": 1054425600000}}]}
     assert crossref.free_links({"link": [pdf("http://a/1")], **future}) == []
-    assert crossref.free_links({"link": [pdf("http://a/1", "syndication")]}) == [("http://a/1", "application/pdf")]
+    assert crossref.free_links({"link": [pdf("http://a/1", "syndication")]}) == [("http://a/1", "application/pdf", True)]
+    assert crossref.free_links({"link": [pdf("http://a/2", "text-mining", "text/xml")]}) == [("http://a/2", "text/xml", False)]
     assert crossref.free_links({"link": [pdf("http://a/1", "similarity-checking", "unspecified")], **cc}) == []
 
 
@@ -94,3 +95,41 @@ def test_xml_body_and_title_check(tmp_path, monkeypatch):
     got = pubmed.fetch(f, settings(tmp_path), "12805625")
     assert got.text_source == "pdf_crossref" and got.fetch_url == "https://tdm.org/a.xml"
     assert not crossref.title_in_text(TITLE, "Tryptophan in maize " * 50)
+
+
+def test_bad_url_and_incomplete_read_are_network_failures():
+    import http.client
+    import pytest
+    from t2pw_slim.lookup.http import FetchError, UrllibFetcher
+    for exc in (http.client.InvalidURL("bad"), http.client.IncompleteRead(b"x"), UnicodeEncodeError("ascii", "é", 0, 1, "x"),
+                ValueError("bad")):
+        def op(url, headers, timeout, exc=exc):
+            raise exc
+        f = UrllibFetcher(opener=op, sleep=lambda s: None)
+        f.throttle.interval = 0
+        with pytest.raises(FetchError) as e:
+            f.get_bytes("https://h.org/a.pdf")
+        assert e.value.status == -1
+
+
+def test_refused_text_mining_link_without_open_licence_is_no_free_copy(tmp_path):
+    from sample import FakeFetcher
+    from t2pw_slim.lookup.http import FetchError
+    rec = {"message": {"link": [{"URL": "https://api.pub.org/tdm", "content-type": "text/xml",
+                                 "intended-application": "text-mining"}]}}
+    replies = {"'pubmed'": REC, "europepmc": None, "'pmc'": "<article/>", "api.crossref.org": rec,
+               "api.pub.org": FetchError("HTTP 403", 403)}
+    got = pubmed.fetch(FakeFetcher(replies), settings(tmp_path), "12805625")
+    assert got.fetch_reason == "no_free_copy"
+    rec["message"]["license"] = [{"URL": "https://creativecommons.org/licenses/by/4.0/"}]
+    got = pubmed.fetch(FakeFetcher(replies), settings(tmp_path / "b"), "12805625")
+    assert got.fetch_reason == "publisher_blocks"
+
+
+def test_short_title_needs_the_doi_and_xml_body_must_be_long_enough():
+    assert not crossref.title_in_text("Histidine biosynthesis", "Histidine biosynthesis " * 50, DOI)
+    assert crossref.title_in_text("Histidine biosynthesis", "Histidine biosynthesis " + DOI, DOI)
+    stub = b"<article><front><title>" + TITLE.encode() + b"</title></front><body><p>short</p></body></article>"
+    from t2pw_slim.inputs.oa_pdf import PdfFound
+    from sample import FakeFetcher
+    assert crossref._xml_text(FakeFetcher({"x.org": stub}), "https://x.org/a", PdfFound()) == ""
