@@ -24,8 +24,22 @@ def _flags(pw: Pathway) -> dict[str, list[str]]:
     return out
 
 
+def _other_paper(pw: Pathway) -> dict[str, str]:
+    """Steps the gap search added from another paper (llm/gap_papers.py): {step id: the words drawn after its name}."""
+    sp = (pw.run.get("gap_search") or {}).get("papers") or {}
+    gap = {p.id for p in pw.papers if p.found_by == "gap_search"}
+    out = {}
+    for r in pw.reactions:
+        pid = next((e.paper for e in r.evidence[:1] if e.paper in gap), None)
+        if pid:
+            other = "" if (sp.get(pid) or {}).get("same_species", True) else f", {sp[pid].get('organism')}"
+            out[r.id] = f"from another paper: {pid}{other}"
+    return out
+
+
 def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     flags = _flags(pw)
+    other = _other_paper(pw)
     complexes = {p.id for p in pw.proteins if p.members}
     ents: dict[str, list[dict]] = {"compounds": [], "proteins": [], "protein_complexes": [], "nucleic_acids": []}
     etype: dict[str, str] = {}
@@ -100,6 +114,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["completion"] = {"source": "rhea", "rhea_id": r.rhea, "ec": ", ".join(r.ec) or None}
         elif filled:
             rec["completion"] = {"source": "rhea"}
+        if r.id in other:
+            rec["name"] += f" [{other[r.id]}]"
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)

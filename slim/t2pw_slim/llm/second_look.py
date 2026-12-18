@@ -45,9 +45,18 @@ def gaps(pw: Pathway) -> tuple[list[str], list[str]]:
         unmade += [x for x in main(r.inputs) if x not in made and x not in unmade]
         unused += [x for x in main(r.outputs) if x not in used and x not in unused]
     start = set(main(steps[0].inputs)) if steps else set()
-    target = _norm(re.sub(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b", " ", pw.name))
-    ends = {c.id for c in pw.compounds if target and _norm(c.name) == target}
+    ends = target_ids(pw)
     return [x for x in unmade if x not in start], [x for x in unused if x not in ends]
+
+
+def target_ids(pw: Pathway, extra: Any = ()) -> set[str]:
+    """Compounds named like the pathway (what it makes), or like one of ``extra`` (its synonyms). A leading L-, D- or
+    DL- does not matter: the pathway "Serine biosynthesis" makes L-serine."""
+    key = lambda n: re.sub(r"^(l|d|dl) ", "", _norm(n))  # noqa: E731
+    names = {key(re.sub(r"(?i)\b(biosynthesis|synthesis|pathway|metabolism|degradation|cycle)\b", " ", pw.name))}
+    names |= {key(n) for n in extra}
+    names.discard("")
+    return {c.id for c in pw.compounds if key(c.name) in names}
 
 
 def _says(quote: str, names) -> bool:
@@ -106,7 +115,18 @@ def second_look(pw: Pathway, papers: list[tuple[str, str, str]], llm: Any, chunk
             {"paper": pid, "provider": rep.provider, "model": rep.model, "cached": rep.cached,
              "problems": rep.problems, "raw": rep.raw}, indent=2, ensure_ascii=False), encoding="utf-8")
     ex = parse_extraction(rep.data if isinstance(rep.data, dict) else {})
-    text = _norm(piece)
+    added = accept_steps(pw, ex, [(pid, piece)], names, unmade, unused, "Second look",
+                         "found when the paper was read again for the gap at")
+    pw.run["second_look"] = {"unmade": len(unmade), "unused": len(unused), "added": len(added), "paper": pid}
+    return len(added)
+
+
+def accept_steps(pw: Pathway, ex: Any, sources: list[tuple[str, str]], names: dict[str, list[str]],
+                 unmade: list[str], unused: list[str], label: str, found: str) -> list[tuple[Any, str]]:
+    """Keep the reply steps that pass the quote rule against ``sources`` ((paper id, text) pairs) and merge them,
+    each citing the paper whose text holds its quote. Returns [(new reaction, paper id)]. ``found`` ends the note on
+    a new step, with {pid} for its paper. Shared by the second look and the gap search (llm/gap_papers.py)."""
+    texts = [(pid, _norm(piece)) for pid, piece in sources]
     reply_names = [p.name for st in ex.steps for p in st.inputs + st.outputs]
     joins = [(a, b) for a, b, _ in pairs(reply_names + [c.name for c in pw.compounds])] + list(ex.synonyms)
     m = Merger(pw, joins)
@@ -116,25 +136,26 @@ def second_look(pw: Pathway, papers: list[tuple[str, str, str]], llm: Any, chunk
     for c in pw.compounds:  # names joined at merge stay joined
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    added = 0
+    added: list[tuple[Any, str]] = []
     for st in ex.steps:
         q = _norm(st.quote or "")
+        pid = next((p for p, t in texts if f" {q} " in f" {t} "), None)
         closing = [p for p in st.outputs if gap(p.name) in unmade] + [p for p in st.inputs if gap(p.name) in unused]
         closes = [gap(p.name) for p in closing]
-        if len(q.split()) < MIN_QUOTE or f" {q} " not in f" {text} ":
-            pw.note("pathway", "info", f"Second look: a step was thrown away because its quote is not in the text: "
+        if len(q.split()) < MIN_QUOTE or pid is None:
+            pw.note("pathway", "info", f"{label}: a step was thrown away because its quote is not in the text: "
                                        f"{(st.quote or '(no quote)')[:120]}")
             continue
         if st.kind != "reaction" or not closes:
-            pw.note("pathway", "info", f"Second look: a step was thrown away because it closes no gap: {st.quote[:120]}")
+            pw.note("pathway", "info", f"{label}: a step was thrown away because it closes no gap: {st.quote[:120]}")
             continue
         named = [p for p in closing if _says(q, [p.name] + names[gap(p.name)])]
         others = [p.name for p in st.inputs + st.outputs if p not in named[:1] and not is_currency(p.name)]
         if not named or not (_says(q, others) or _says(q, [n for e in st.enzymes for n in (e.name, e.gene)])):
-            pw.note("pathway", "info", f"Second look: a step was thrown away because its quote does not name its "
+            pw.note("pathway", "info", f"{label}: a step was thrown away because its quote does not name its "
                                        f"compounds: {st.quote[:120]}")
             continue
-        if added >= MAX_STEPS:
+        if len(added) >= MAX_STEPS:
             break
         st.paper = pid
         before = len(pw.reactions)
@@ -143,11 +164,10 @@ def second_look(pw: Pathway, papers: list[tuple[str, str, str]], llm: Any, chunk
         for r in pw.reactions:
             if was.get(r.id) == "possible" and r.status != "possible":
                 r.status = "possible"  # the second look never settles what the paper itself calls unclear
-                pw.note(r.id, "info", "Second look: the paper was read again and this step stays possible.")
+                pw.note(r.id, "info", f"{label}: the paper was read again and this step stays possible.")
         if len(pw.reactions) > before:
             r = pw.reactions[-1]
-            added += 1
-            pw.note(r.id, "info", "Second look: found when the paper was read again for the gap at "
+            added.append((r, pid))
+            pw.note(r.id, "info", f"{label}: " + found.format(pid=pid) + " "
                     + ", ".join(f"{_name(pw, c)} (nothing {fills[c]} it)" for c in dict.fromkeys(closes)) + ".")
-    pw.run["second_look"] = {"unmade": len(unmade), "unused": len(unused), "added": added, "paper": pid}
     return added

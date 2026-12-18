@@ -224,7 +224,8 @@ def stage_rag(pw: Pathway, papers: list[tuple[str, str, str]], settings: Setting
         raise Stop(str(e)) from e
 
 
-def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Path, fresh: bool) -> None:
+def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Path, fresh: bool,
+                  f: Any = None) -> None:
     from .llm.extract import extract_papers
     res = extract_papers(llm, papers, pw.name, pw.organism, settings.chunk_words, run_dir / "llm", fresh)
     pw.run["chunks"], pw.run["empty_chunks"] = res.chunks, res.empty_chunks
@@ -240,6 +241,9 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     merge(pw, res.extraction)
     from .llm.second_look import second_look
     _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
+    if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
+        from .llm.gap_papers import fill_gaps
+        _soft(pw, "gap search", lambda: fill_gaps(pw, f, llm, settings, run_dir, papers, fresh))
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
@@ -292,7 +296,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             pw.name = papers[0][1][:80] or "unnamed pathway"
         if settings.rag:
             papers = timer.run("rag", lambda: stage_rag(pw, papers, settings))
-        timer.run("extract", lambda: stage_extract(pw, papers, settings, llm, run_dir, fresh))
+        timer.run("extract", lambda: stage_extract(pw, papers, settings, llm, run_dir, fresh, f))
         texts = {pid: text for pid, _t, text in papers}
 
         def lookups() -> None:

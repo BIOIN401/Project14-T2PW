@@ -212,3 +212,25 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
         (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")
     return res
+
+
+def search_free(f: Any, llm: Any, settings: Any, label: str, organism: str, epmc_q: str, ncbi_t: str,
+                skip: set[str], judge_cap: int) -> tuple[list[Candidate], list[str]]:
+    """A search by a ready-made query (the gap search, llm/gap_papers.py) instead of a pathway name. Papers in ``skip``
+    are dropped, the best ``judge_cap`` (full text first) get the relevance call, and the ones that pass come back
+    best first with the reasons for anything that failed. ``organism`` "" accepts any species."""
+    reasons: list[str] = []
+    groups = []
+    for what, fn in (("Europe PMC", lambda: europepmc(f, "", organism, epmc_q)),
+                     ("PubMed", lambda: pubmed(f, settings, "", organism, ncbi_t))):
+        try:
+            groups.append(fn())
+        except FetchError as e:
+            reasons.append(f"{what} could not be reached ({e})")
+    cands = [c for c in dedupe(groups) if c.pmid not in skip]
+    cands.sort(key=lambda c: (-c.full_text, -len(c.sources)))
+    cands = cands[:judge_cap]
+    reasons += judge(llm, cands, label, organism)
+    passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
+    passed.sort(key=lambda c: (-c.organism_score, -c.full_text, -c.steps_seen, -len(c.sources), c.pmid))
+    return passed, reasons
