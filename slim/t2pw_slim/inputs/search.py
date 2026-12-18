@@ -25,6 +25,7 @@ from .target import search_names, target_names
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
+OPEN_ACCESS_BONUS = 2  # steps: an open-access-subset paper outranks a non-open one that shows up to this many more steps
 MAX_SEARCH_NAMES = 6  # the target and its first synonyms, searched in one extra query per source
 
 
@@ -162,6 +163,12 @@ def judge(llm: Any, cands: list[Candidate], name: str, organism: str) -> list[st
     return problems
 
 
+def rank_key(c: Candidate) -> tuple:
+    """Organism first; then steps seen plus a bonus for the open-access subset (the readable one; "in PMC" is not
+    enough, the publisher can block it); then the flags, sources and PMID."""
+    return (-c.organism_score, -(c.steps_seen + OPEN_ACCESS_BONUS * (c.full_text == 3)), -c.full_text, -len(c.sources), c.pmid)
+
+
 def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None
                 ) -> SearchResult:
     reasons: list[str] = []
@@ -194,7 +201,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     problems = judge(llm, cands, name, organism) if cands else []
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: (-c.organism_score, -c.full_text, -c.steps_seen, -len(c.sources), c.pmid))
+    passed.sort(key=rank_key)
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
@@ -232,5 +239,5 @@ def search_free(f: Any, llm: Any, settings: Any, label: str, organism: str, epmc
     cands = cands[:judge_cap]
     reasons += judge(llm, cands, label, organism)
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=lambda c: (-c.organism_score, -c.full_text, -c.steps_seen, -len(c.sources), c.pmid))
+    passed.sort(key=rank_key)
     return passed, reasons
