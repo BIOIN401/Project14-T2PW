@@ -29,7 +29,7 @@ def fake(extra=None, record=RECORD):
     return FakeFetcher(replies)
 
 
-def pdf_text(monkeypatch, text="x " * 400):
+def pdf_text(monkeypatch, text=f"Histidine {DOI} " + "x " * 400):
     monkeypatch.setattr(oa_pdf, "read_pdf", lambda p: PdfText(name=Path(p).name, text=text))
 
 
@@ -46,7 +46,7 @@ def test_histidine_publisher_blocks(tmp_path):
 
 
 def test_pdf_found_is_read_and_kept(tmp_path, monkeypatch):
-    pdf_text(monkeypatch, "Histidine is made from PRPP. " * 40)
+    pdf_text(monkeypatch, "Histidine is made from PRPP. " * 40 + DOI)
     f = fake({"unpaywall": {"best_oa_location": {"url_for_pdf": "https://host.org/a.pdf"},
                             "oa_locations": [{"url_for_pdf": "https://host.org/a.pdf"}, {"url_for_pdf": None}]},
               "host.org/a.pdf": PDF})

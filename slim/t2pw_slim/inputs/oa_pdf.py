@@ -2,7 +2,8 @@
 
 The lookups answer JSON (cached like any lookup). The PDF itself is saved as <cache_dir>/pdf/<sha1 of url>.pdf, so
 a rerun does not download it again; PDF bytes never go into the JSON cache. The text comes from inputs/pdf.read_pdf.
-Only a body that starts with %PDF- counts. A host that answers an HTML page or 401/403 is "blocked" (the publisher
+Only a body that starts with %PDF- counts, and its first page must carry the paper's title (a wrong paper is skipped
+with a note and the next link is tried). A host that answers an HTML page or 401/403 is "blocked" (the publisher
 does not hand the file to a program), a 5xx / 429 / network error is "down".
 The Unpaywall email is sent as a request parameter, so http.safe_url hides it in every error text and cache file.
 """
@@ -124,8 +125,9 @@ def _download(f: Any, url: str, path: Path, res: PdfFound) -> bool:
     return True
 
 
-def find(f: Any, settings: Any, doi: str) -> PdfFound:
-    """Try every free PDF link for ``doi`` in turn. ``text`` is empty when none gave a readable paper."""
+def find(f: Any, settings: Any, doi: str, title: str) -> PdfFound:
+    """Try every free PDF link for ``doi`` in turn. ``text`` is empty when none gave a readable paper of this ``title``
+    (crossref.title_in_text; an empty title matches nothing, as in crossref.find, which then looks the title up itself)."""
     res = PdfFound()
     folder = Path(settings.cache_dir) / "pdf"
     for source, url in candidates(f, settings, doi, res):
@@ -135,6 +137,11 @@ def find(f: Any, settings: Any, doi: str) -> PdfFound:
         got = read_pdf(path)
         if len(got.text) < MIN_CHARS:
             res.problems.append(f"The PDF from {safe_url(url)} had no readable text")
+            continue
+        from .crossref import title_in_text  # crossref imports this module, so import late
+        if not title_in_text(title, got.text, doi):
+            res.problems.append(f"The PDF from {safe_url(url)} gave a different paper (its title words are not in the "
+                                f"first page), so it was not used")
             continue
         res.text, res.source, res.url = got.text, source, url
         return res

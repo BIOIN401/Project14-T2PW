@@ -246,7 +246,7 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
     else:
         out.problems.append("No PMC copy, so no full text")
     if not out.text and out.doi:
-        pdf = oa_pdf.find(f, settings, out.doi)
+        pdf = oa_pdf.find(f, settings, out.doi, out.title)
         out.problems += pdf.problems
         blocked, down = blocked or pdf.blocked, down or pdf.down
         if pdf.text:
