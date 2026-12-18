@@ -1,0 +1,250 @@
+"""A KEGG frame for a pathway whose paper is blocked (ERRORS.md A7).
+
+Used by run.py only when every paper was read as its abstract. The route comes from a KEGG module (an ordered,
+directed chain of reactions) whose name and product match the pathway name; with no module, from the reactions of the
+KEGG map, which are undirected and broader than the route, so those steps are only `possible`. Reactions, compounds
+and the organism's genes come from rest.kegg.jp through the cached fetcher. A step the abstract already gave is joined
+(KEGG evidence added, the paper's place, enzyme and status kept), never duplicated. Every KEGG step is `filled`, with
+db evidence "KEGG", the module or map id in its note, and the reaction id as its accession.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Optional
+from urllib.parse import quote
+
+from ..build.merge import Merger, _add_ev, name_key
+from ..build.name_join import pairs
+from ..inputs.target import target_of
+from ..llm.schema import Enzyme, Part, Step
+from ..llm.second_look import _norm
+from ..model import Evidence, Pathway
+from ..vendor.currency import is_currency
+from .http import FetchError
+
+BASE = "https://rest.kegg.jp/"
+BATCH = 10      # entries per get/link call
+MAX_STEPS = 40  # reactions of one module
+MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
+MAX_GENES = 3   # genes listed per EC number
+KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY"}  # a module also lists 7000 organisms: skipped
+CID = re.compile(r"[CG]\d{5}")
+
+
+def _q(s: str) -> str:
+    return quote(s).replace("%20", "+")
+
+
+def _get(f: Any, path: str) -> str:
+    return f.get_text(BASE + path) or ""
+
+
+def _t(s: str) -> str:
+    return re.sub(r"^(l|d|dl) ", "", _norm(s))
+
+
+def parse_flat(text: str) -> list[dict[str, list[str]]]:
+    """KEGG flat files (entries end with ///) -> one {KEY: [lines]} per entry, only the keys in KEEP."""
+    out = []
+    for blob in text.split("\n///"):
+        d: dict[str, list[str]] = {}
+        key = ""
+        for line in blob.splitlines():
+            if line.strip() and line[0] != " ":
+                key, _, rest = line.partition(" ")
+                if key in KEEP:
+                    d.setdefault(key, []).append(rest.strip())
+            elif line.strip() and key in KEEP:
+                d[key].append(line.strip())
+        if d:
+            out.append(d)
+    return out
+
+
+def entries(f: Any, prefix: str, ids: list[str]) -> dict[str, dict[str, list[str]]]:
+    """get/<prefix>:<id>+... in batches of 10: {id: entry}."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for i in range(0, len(ids), BATCH):
+        for e in parse_flat(_get(f, "get/" + "+".join(f"{prefix}:{x}" for x in ids[i:i + BATCH]))):
+            out[e["ENTRY"][0].split()[0]] = e
+    return out
+
+
+def parse_module(text: str) -> tuple[list[tuple[list[str], list[str], list[str]]], dict[str, str]]:
+    """([(reaction ids, from compounds, to compounds)] in route order, {reaction id: enzyme name})."""
+    es = parse_flat(text)
+    e = es[0] if es else {}
+    route = []
+    for line in e.get("REACTION", []):
+        m = re.match(r"(R\d{5}(?:,R\d{5})*)\s+(.*?)\s*->\s*(.*)$", line)
+        if m:
+            route.append((m[1].split(","), CID.findall(m[2]), CID.findall(m[3])))
+    named = []
+    for line in e.get("ORTHOLOGY", []):
+        m = re.match(r"\S+\s+(.+?)\s*(?:\[EC:[^\]]*\])?\s*\[RN:([^\]]*)\]", line)
+        if m:
+            named.append((m[1], m[2].split()))
+    enz: dict[str, str] = {}
+    for name, rns in sorted(named, key=lambda x: len(x[1])):  # a one-reaction line names its enzyme best
+        for rn in rns:
+            enz.setdefault(rn, name)
+    return route, enz
+
+
+def equation(eq: str) -> tuple[list[tuple[str, Optional[float]]], list[tuple[str, Optional[float]]]]:
+    def side(s: str) -> list[tuple[str, Optional[float]]]:
+        out = []
+        for t in s.split(" + "):
+            m = re.search(r"(?:(\d+)\s+)?\b([CG]\d{5})", t)
+            if m:
+                out.append((m[2], float(m[1]) if m[1] else None))
+        return out
+    left, _, right = eq.partition("<=>")
+    return side(left), side(right)
+
+
+def pick_module(rows: list[list[str]], name: str) -> Optional[tuple[str, str]]:
+    """The first module whose name is about the target: a biosynthesis name needs a module that makes it (its product
+    is the target), a degradation name one that starts from it, any other name either."""
+    target = _t(target_of(name))
+    bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
+    for mid, mname in rows:
+        parts = [p.strip() for p in mname.split("=>")]
+        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism)\b", " ", parts[0].split(",")[0]))
+        made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
+        kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
+        if kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses))):
+            return mid, mname
+    return None
+
+
+def organism_code(f: Any, organism: str) -> Optional[str]:
+    """KEGG organism code through find/genome (list/organism answers HTTP 400 today): the exact species name, else the
+    first strain listed (Escherichia coli gives eco, the K-12 reference)."""
+    want, first = organism.casefold().strip(), None
+    for line in _get(f, "find/genome/" + _q(organism)).splitlines():
+        code, _, nm = line.partition("\t")[2].partition("; ")
+        if code and nm.split(" (")[0].casefold() == want:
+            return code
+        if code and first is None and nm.casefold().startswith(want + " "):
+            first = code
+    return first
+
+
+def genes(f: Any, code: str, ecs: list[str]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for i in range(0, len(ecs), BATCH):
+        for line in _get(f, f"link/{code}/" + "+".join("ec:" + e for e in ecs[i:i + BATCH])).splitlines():
+            ec, _, g = line.partition("\t")
+            if g and len(out.setdefault(ec[3:], [])) < MAX_GENES:
+                out[ec[3:]].append(g.split(":", 1)[-1])
+    return out
+
+
+def frame(pw: Pathway, f: Any) -> dict:
+    """Add the KEGG steps. Returns {} when KEGG gave nothing (a note says why), else what was done."""
+    target = target_of(pw.name)
+    if not target:
+        pw.note("pathway", "info", "KEGG frame: the pathway name has no molecule to search KEGG for.")
+        return {}
+    try:
+        return _frame(pw, f, target)
+    except FetchError as e:
+        pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
+        return {}
+
+
+def _frame(pw: Pathway, f: Any, target: str) -> dict:
+    code = organism_code(f, pw.organism) if pw.organism else None
+    if not code:
+        pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
+    rows = [ln.split("\t") for ln in _get(f, "find/module/" + _q(target)).splitlines() if "\t" in ln]
+    mod = pick_module(rows, pw.name)
+    enz_names: dict[str, str] = {}
+    if mod:
+        route, enz_names = parse_module(_get(f, "get/" + mod[0]))
+        route = route[:MAX_STEPS]
+    else:
+        maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
+        mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
+        ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
+        route = [([x], [], []) for x in ids[:MAP_CAP]]
+    if not mod or not route:
+        pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
+        return {}
+    mid, mname = mod
+    is_module = mid.startswith("M")
+    rn = entries(f, "rn", [x for r in route for x in r[0]])
+    eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
+    cids = sorted({c for k in eqs for side in eqs[k] for c, _ in side} | {c for r in route for c in r[1] + r[2]})
+    names: dict[str, list[str]] = {}
+    for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
+        for cid, e in entries(f, pre, grp).items():
+            names[cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
+    ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
+    gene = genes(f, code, ecs) if code and ecs else {}
+    joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
+    joins += [(n[0], x) for n in names.values() for x in n[1:4]]
+    m = Merger(pw, joins)
+    for c in pw.compounds:
+        for s in c.synonyms:
+            m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
+    known = lambda cid: next((c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)  # noqa: E731
+    added = joined = 0
+    for rns, frm, to in route:
+        rid = next((x for x in rns if x in rn), None)
+        if rid is None:
+            pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} could not be read from KEGG and was skipped.")
+            continue
+        left, right = eqs[rid]
+        if is_module and set(to) & {c for c, _ in left} and not set(frm) & {c for c, _ in left}:
+            left, right = right, left  # KEGG writes the equation either way round; the module gives the direction
+        main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
+        frm, to = (frm, to) if is_module else (main(left), main(right))
+        left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
+        a, b = ({c.id for c in cs} if (cs := [known(x) for x in xs]) and None not in cs else None for xs in (frm, to))
+        old = next((r for r in pw.reactions if a and b and (
+            (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
+            (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
+        ec = [x for ln in rn[rid].get("ENZYME", []) for x in ln.split()]
+        why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
+        if len(rns) > 1:
+            why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
+        for x in ec:
+            if gene.get(x):
+                why += f"; {code} genes for EC {x}: {', '.join(gene[x])}"
+        ev = Evidence(kind="db", db="KEGG", accession=rid, note=why)
+        one = lambda x: gene[x][0] if len(gene.get(x, [])) == 1 and not gene[x][0].isdigit() else None  # noqa: E731  one locus only
+        enz = [Enzyme(enz_names.get(rid) if i == 0 and enz_names.get(rid) else f"EC {x}", one(x), x) for i, x in enumerate(ec)] \
+            or ([Enzyme(enz_names[rid])] if enz_names.get(rid) else [])
+        if old is not None:  # the abstract has it: its place, enzyme and status stay
+            _add_ev(old.evidence, ev)
+            for z in enz if not old.enzymes else []:
+                p = m.protein(z.name, z.gene, z.ec, ev)
+                old.enzymes.append(p.id)
+                old.ec += [x for x in ec if x not in old.ec]
+            joined += 1
+            continue
+        part = lambda xs: [Part(known(c).name if known(c) else (names.get(c) or [f"KEGG {c}"])[0], k) for c, k in xs]  # noqa: E731
+        was = {c.id for c in pw.compounds}
+        statuses = {r.id: r.status for r in pw.reactions}
+        m.add_step(Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
+                        from_place=None, to_place=None, cargo=[], reversible=None if is_module else True,
+                        certainty="stated" if is_module else "possible", quote="", scope="core"), ev)
+        for r in pw.reactions:
+            r.status = statuses.get(r.id, "filled" if is_module else "possible")
+        for c, _ in left + right:
+            if (k := known(c)) is not None:
+                k.kegg = k.kegg or c
+                k.synonyms += [x for x in names.get(c, [])[1:4] if x != k.name and x not in k.synonyms]
+                if k.id not in was and c not in frm + to:
+                    k.side = True  # a cofactor or co-substrate of the route, not a link of the chain
+        added += 1
+    out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
+           "organism_code": code}
+    pw.run["kegg"] = out
+    pw.note("pathway", "info", f"The paper was blocked, so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
+            + (f"; {joined} more were already in the abstract and now cite KEGG too" if joined else "")
+            + ("." if is_module else ". A map is undirected and broader than the route, so these steps are only "
+               "possible (dashed, not in the SBML)."))
+    return out

@@ -232,18 +232,30 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     pw.run["providers"] = sorted(set(res.providers))
     for p in res.problems:
         pw.note("pathway", "warn", p)
+    stop = ""
     if res.chunks and res.empty_chunks == res.chunks:
-        raise Stop(f"The model returned no steps for any of the {res.chunks} text chunks.")
-    if not res.extraction.steps:
-        raise Stop("The model found no pathway steps in the paper text.")
+        stop = f"The model returned no steps for any of the {res.chunks} text chunks."
+    elif not res.extraction.steps:
+        stop = "The model found no pathway steps in the paper text."
+    blocked = bool(pw.papers) and all(p.text_source == "abstract_only" for p in pw.papers)
+    if stop and not (blocked and f is not None):  # a blocked paper gets the KEGG frame first (A7)
+        raise Stop(stop)
     for d in res.extraction.dropped:
         pw.note("pathway", "info", f"An LLM step could not be read and was not used: {d}")
     merge(pw, res.extraction)
+    if blocked and f is not None:
+        from .lookup.kegg import frame
+        _soft(pw, "KEGG frame", lambda: frame(pw, f))
+        if stop and not (pw.reactions or pw.transports):
+            raise Stop(stop)
     from .llm.second_look import second_look
     _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
     if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
         from .llm.gap_papers import fill_gaps
         _soft(pw, "gap search", lambda: fill_gaps(pw, f, llm, settings, run_dir, papers, fresh))
+        if blocked and pw.run.get("kegg"):  # open papers as extra evidence for the KEGG steps
+            from .llm.kegg_papers import add_open_evidence
+            _soft(pw, "KEGG open papers", lambda: add_open_evidence(pw, f, llm, settings, run_dir, papers))
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:

@@ -273,7 +273,7 @@ class Pathway:
                 problems.append(f"{g.id} points at missing regulator {g.regulator}")
             if g.target not in ids:
                 problems.append(f"{g.id} points at missing target {g.target}")
-        known = set(ids) | place_keys | {"pathway"}
+        known = set(ids) | place_keys | {"pathway"} | {p.id for p in self.papers}  # a note can be about a paper
         for ck in self.checks:
             if ck.about not in known:
                 problems.append(f"check {ck.name} points at missing {ck.about}")

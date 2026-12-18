@@ -28,6 +28,8 @@ def name_in_text(pw: Pathway, texts: dict[str, str]) -> None:
         if pw.run.get("rhea_added") and any(el.id in v for v in pw.run["rhea_added"].values()) \
                 and not any(e.kind == "paper" for e in el.evidence):
             continue  # added from Rhea; the gaps check reports it as filled, not as unsourced
+        if any(e.db == "KEGG" for e in el.evidence) and not any(e.kind == "paper" for e in el.evidence):
+            continue  # added by the KEGG frame (lookup/kegg.py): not in a blocked paper's abstract, and that is expected
         names = [el.name] + list(getattr(el, "synonyms", []) or []) + ([el.gene] if getattr(el, "gene", None) else [])
         if _found(names, all_text):
             pw.add_check("name_in_text", el.id, "pass", "paper", "the name appears in the paper text")
@@ -47,6 +49,10 @@ def paper_supports(pw: Pathway) -> None:
         if r.status == "possible":
             continue
         quotes = [norm(e.quote) for e in r.evidence if e.kind == "paper" and e.quote]
+        if not quotes and any(e.db == "KEGG" for e in r.evidence):
+            pw.add_check("paper_supports_reaction", r.id, "unknown", "KEGG",
+                         "this step comes from KEGG, and no paper sentence was found for it")
+            continue
         if not quotes:
             pw.add_check("paper_supports_reaction", r.id, "flag", "paper", "no paper sentence was kept for this step")
             continue

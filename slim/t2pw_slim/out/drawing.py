@@ -96,7 +96,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     reactions = []
     shown = [r for r in pw.reactions if not r.summary_of]  # a summary step is drawn as the chain it sums up
     for r in shown:
-        filled = {e.accession for e in r.evidence if e.kind == "db"}
+        filled = {e.accession for e in r.evidence if e.kind == "db" and e.db == "Rhea"}
+        kegg = next((e for e in r.evidence if e.kind == "db" and e.db == "KEGG"), None)
         quote = next((e.quote for e in r.evidence if e.quote), "")
         left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
         right = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.outputs]
@@ -108,6 +109,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                "spontaneous": False}
         if r.status == "possible":
             rec["possible"] = True
+        if kegg is not None and r.status != "stated":  # F19: the step itself is from KEGG, not from the paper
+            rec["db_step"] = {"source": "KEGG", "accession": f"{kegg.accession}, {(kegg.note or '').split(' (')[0]}"}
         if r.scope == "neighbour":
             rec["neighbour"] = True
         if r.rhea:

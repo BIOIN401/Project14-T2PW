@@ -140,8 +140,9 @@ class Merger:
         self._ctx = []
 
     # ---- steps ----
-    def add_step(self, st: Step) -> None:
-        ev = Evidence(kind="paper", paper=st.paper or None, quote=short_quote(st.quote) if st.quote else None)
+    def add_step(self, st: Step, ev: Optional[Evidence] = None) -> None:
+        """``ev`` replaces the paper evidence made from the step (the KEGG frame, lookup/kegg.py, has no quote)."""
+        ev = ev or Evidence(kind="paper", paper=st.paper or None, quote=short_quote(st.quote) if st.quote else None)
         status = "possible" if st.certainty == "possible" else "stated"
         enz = [self.protein(e.name, e.gene, e.ec, ev).id for e in st.enzymes]
         if st.kind == "transport":
