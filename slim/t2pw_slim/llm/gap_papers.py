@@ -133,8 +133,12 @@ def _find(pw: Pathway, f: Any, llm: Any, settings: Any, g: Gap, known: set[str],
         st["batches"] += 1
         epmc, ncbi = _queries(a, b, g.enzyme, pw.organism if same_run else "")
         st["queries"].append({"gap": a, "europepmc": epmc, "pubmed": ncbi})
-        passed, reasons = search_free(f, llm, settings, f"{pw.name} (the step between {a} and {b})",
-                                      pw.organism if same_run else "", epmc, ncbi, known, JUDGED_PER_SEARCH)
+        try:
+            passed, reasons = search_free(f, llm, settings, f"{pw.name} (the step between {a} and {b})",
+                                          pw.organism if same_run else "", epmc, ncbi, known, JUDGED_PER_SEARCH)
+        except LLMError as e:  # ends the search for this gap only
+            pw.note("pathway", "warn", f"Gap search for {a}: a relevance call failed, so this gap was not searched ({e}).")
+            return []
         pw.note("pathway", "info", f"Gap search for {a} ({'run species' if same_run else 'any species'}): Europe PMC "
                 f"{epmc} | PubMed {ncbi} | {len(passed)} paper(s) passed the relevance check"
                 + (": PMID " + ", ".join(c.pmid for c in passed) if passed else "")
@@ -214,14 +218,22 @@ def fill_gaps(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
         _save(run_dir / "llm", st["asks"], rep, [p for p, _ in found])
         ex = parse_extraction(rep.data if isinstance(rep.data, dict) else {})
         added = accept_steps(pw, ex, found, names, unmade, unused, "Gap search",
-                             "found in {pid}, another paper than the one given, for the gap at")
-        if not added:
+                             "found in {pid}, another paper than the one given, for the gap at",
+                             again="{pid} also states this step, but the paper that gave it calls it unclear, so it "
+                                   "stays possible",
+                             merged="also stated by {pid}, found by the gap search; the step was already there")
+        used = [d for d in docs if any(e.paper == d.pid for r in pw.reactions for e in r.evidence)]
+        for d in used:  # a quote that only joined an existing step still cites its paper, so the paper joins the run
+            _adopt(pw, d, papers, run_dir, st)
+            for r in pw.reactions:
+                for e in r.evidence:
+                    if e.paper == d.pid and not e.note:
+                        e.note = "from another paper" + ("" if d.same else f", another species ({d.species})")
+        if not used:
             pw.note("pathway", "info", f"Gap search: {', '.join(dict.fromkeys(p for p, _ in found))} gave no "
                     f"step for {a}.")
         for r, pid in added:
             doc = next(d for d in docs if d.pid == pid)
-            _adopt(pw, doc, papers, run_dir, st)
-            r.evidence[0].note = "from another paper" + ("" if doc.same else f", another species ({doc.species})")
             pw.note(r.id, "info", f"Gap search: from {pid}, not the paper the run was given. It studies {doc.species}"
                     + ("." if doc.same else f", not {pw.organism}: the step may not hold in this organism."))
         st["added"] += len(added)

@@ -122,10 +122,12 @@ def second_look(pw: Pathway, papers: list[tuple[str, str, str]], llm: Any, chunk
 
 
 def accept_steps(pw: Pathway, ex: Any, sources: list[tuple[str, str]], names: dict[str, list[str]],
-                 unmade: list[str], unused: list[str], label: str, found: str) -> list[tuple[Any, str]]:
+                 unmade: list[str], unused: list[str], label: str, found: str,
+                 again: str = "the paper was read again and this step stays possible", merged: str = "") -> list[tuple[Any, str]]:
     """Keep the reply steps that pass the quote rule against ``sources`` ((paper id, text) pairs) and merge them,
     each citing the paper whose text holds its quote. Returns [(new reaction, paper id)]. ``found`` ends the note on
-    a new step, with {pid} for its paper. Shared by the second look and the gap search (llm/gap_papers.py)."""
+    a new step, with {pid} for its paper. ``again`` is the note on a possible step that stays possible; ``merged``, when
+    given, is noted on a step that the new quote only joined (evidence added, no new step). Shared by the second look and the gap search (llm/gap_papers.py)."""
     texts = [(pid, _norm(piece)) for pid, piece in sources]
     reply_names = [p.name for st in ex.steps for p in st.inputs + st.outputs]
     joins = [(a, b) for a, b, _ in pairs(reply_names + [c.name for c in pw.compounds])] + list(ex.synonyms)
@@ -160,11 +162,16 @@ def accept_steps(pw: Pathway, ex: Any, sources: list[tuple[str, str]], names: di
         st.paper = pid
         before = len(pw.reactions)
         was = {r.id: r.status for r in pw.reactions}
+        n_ev = {r.id: len(r.evidence) for r in pw.reactions}
         m.add_step(st)
         for r in pw.reactions:
             if was.get(r.id) == "possible" and r.status != "possible":
                 r.status = "possible"  # the second look never settles what the paper itself calls unclear
-                pw.note(r.id, "info", f"{label}: the paper was read again and this step stays possible.")
+                pw.note(r.id, "info", f"{label}: {again.format(pid=pid)}.")
+        if len(pw.reactions) == before and merged:
+            for r in pw.reactions:
+                if len(r.evidence) > n_ev.get(r.id, 0):
+                    pw.note(r.id, "info", f"{label}: " + merged.format(pid=pid) + ".")
         if len(pw.reactions) > before:
             r = pw.reactions[-1]
             added.append((r, pid))

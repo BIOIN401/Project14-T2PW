@@ -239,3 +239,34 @@ def test_target_is_found_by_stereo_prefix_or_synonym():
     pw = build(steps, name="Hexadecanoic acid biosynthesis")
     assert route_gaps(pw) == [] and [pw.compound(g.cid).name for g in route_gaps(pw, ["palmitic acid"])] == [
         "junction acid", "mid acid"]
+
+
+def test_a_quote_that_joins_a_possible_step_adopts_its_paper(tmp_path):
+    # the given paper calls the step possible; the other paper states it. The step is not new, but it cites PMID:900
+    steps = [dict(s, certainty="possible") if s["inputs"][0]["name"] == "all-trans-neoxanthin" else s for s in ABA]
+    steps.insert(4, dict(STEP, certainty="possible", quote="neoxanthin may be isomerized to 9-cis-neoxanthin"))
+    pw = build(steps)
+    from t2pw_slim.llm.second_look import gaps
+    assert [r for r in pw.reactions if r.status == "possible"]
+    n, papers = go(tmp_path, pw, world([900]), llm_for())
+    r = next(r for r in pw.reactions if r.status == "possible")
+    assert n == 0 and len(pw.reactions) == 7 and r.status == "possible"
+    assert any(e.paper == "PMID:900" for e in r.evidence)
+    assert any(p.id == "PMID:900" and p.found_by == "gap_search" for p in pw.papers)
+    assert [p[0] for p in papers] == ["PMID:900"] and (tmp_path / "papers" / "pmid-900.txt").exists()
+    assert any(x.about == r.id and "PMID:900 also states this step" in x.text and "stays possible" in x.text for x in pw.notes)
+    assert "gave no step" not in notes(pw) and "the paper was read again" not in notes(pw)
+    assert any(e.paper == "PMID:900" and e.note == "from another paper" for e in r.evidence)
+
+
+def test_a_failed_relevance_call_ends_only_that_gap_search(tmp_path):
+    from t2pw_slim.llm.client import LLMError
+
+    class Down(FakeLLM):
+        def ask_json(self, system, user, version, **kw):
+            if version.startswith("relevance"):
+                raise LLMError("no answer")
+            return super().ask_json(system, user, version, **kw)
+    pw = build()
+    n, _ = go(tmp_path, pw, world([900]), Down({}))
+    assert n == 0 and "a relevance call failed" in notes(pw) and pw.run["gap_search"]["batches"] == 2  # each gap tried once, none went on to any species
