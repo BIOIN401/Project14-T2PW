@@ -133,16 +133,22 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     others.remove(c.chebi)
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
-                else:  # not provably one molecule: PO rule, the neutral form if listed, else the first hit
-                    neutral = [x for x in hits if not x["charged"] and "zwitterion" not in x["label"].lower()]
-                    h = (neutral or hits)[0]
-                    why = "neutral form" if neutral else f"first of {len(hits)}"
+                elif real := [x for x in hits if _structured(S.chebi_compound(f, x["id"]))]:
+                    # not provably one molecule: PO rule. Salts and structureless group entries are left out; of the
+                    # rest the one whose label carries no charge, else the first
+                    plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
+                    h = (plain or real)[0]
+                    why = ("label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
+                           else f"first of {len(real)} with a structure")
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
-                                               note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen as {why}"))
+                                               note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen because: {why}"))
                     others.remove(c.chebi)
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; {c.chebi} '
-                                          f"({h['label']}) was chosen as the {why}, the others are suggestions.")
+                                          f"({h['label']}) was chosen because: {why}; the others are suggestions.")
+                else:
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly, none with a structure '
+                                          "and a single-compound formula; they are kept as suggestions and no id was set.")
                 c.suggestions = list(dict.fromkeys(c.suggestions + others))
                 break
     n = chebi_num(c.chebi)
@@ -152,6 +158,11 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             _details(pw, c, info, families)
         else:
             pw.note(c.id, "warn", f"ChEBI has no record for {c.chebi}.")
+
+
+def _structured(info: Optional[dict[str, Any]]) -> bool:
+    """A ChEBI record of one compound: it has an InChIKey and a formula without a "." (not a salt or a group entry)."""
+    return bool(info and info.get("inchikey") and info.get("formula") and "." not in info["formula"])
 
 
 def _choose(f: Any, hits: list[dict[str, Any]], families: dict[str, set[str]]) -> Optional[tuple[str, str]]:
@@ -186,14 +197,18 @@ def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) ->
     c.inchikey = c.inchikey or r.get("inchikey")
     c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note="exact name"))
     chebis = M.pubchem_chebi_ids(f, r["cid"])
-    if chebis and not c.chebi:  # several listed: the first, the rest are suggestions (as for the ChEBI name search)
-        c.chebi = chebis[0]
-        many = f"; first of {len(chebis)} listed" if len(chebis) > 1 else ""
-        c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note=f"PubChem lists {chebis[0]}{many}"))
-        c.suggestions = list(dict.fromkeys(c.suggestions + chebis[1:]))
-        info = S.chebi_compound(f, chebi_num(c.chebi))
-        if info:
-            _details(pw, c, info, families)
+    if chebis and not c.chebi:  # PubChem lists ids by popularity: take the first with PubChem's own InChIKey
+        ik = r.get("inchikey")
+        same = [x for x in chebis if ik and (S.chebi_compound(f, chebi_num(x)) or {}).get("inchikey") == ik]
+        pick = same[0] if same else chebis[0] if len(chebis) == 1 else None
+        if pick:
+            c.chebi = pick
+            many = f"; first of {len(chebis)} listed with the same InChIKey" if len(chebis) > 1 else ""
+            c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note=f"PubChem lists {pick}{many}"))
+            info = S.chebi_compound(f, chebi_num(pick))
+            if info:
+                _details(pw, c, info, families)
+        c.suggestions = list(dict.fromkeys(c.suggestions + [x for x in chebis if x != pick]))
 
 
 def hmdb_by_inchikey(f: Any, inchikey: str) -> list[str]:
