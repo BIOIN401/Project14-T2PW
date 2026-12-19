@@ -24,7 +24,7 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import from_compounds
+from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_map import on_route
 
 BASE = "https://rest.kegg.jp/"
@@ -190,20 +190,7 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
         out = _frame(pw, f, target, between)
         if out is not None:
             return out
-        # job 23: the name gave no usable module; every module that holds two of our compounds is checked, best first
-        # (each adds only what lies between or is lumped by steps we have, and an earlier one's steps are ours by then)
-        cands = list(from_compounds(pw, f))
-        if not cands:
-            pw.note("pathway", "info", f'KEGG check: KEGG has no module for "{target}" by name or by this pathway\'s compounds, so no '
-                    "skipped step was looked for.")
-            return {}
-        outs, runs = [], []
-        for c in cands:
-            pw.run.pop("kegg_between", None)
-            outs.append(_frame(pw, f, target, True, c) or {})
-            runs.append(pw.run.pop("kegg_between", None))
-        pw.run["kegg_between"] = [x for x in runs if x]  # one entry per module tried (a name-found module: one dict)
-        return {"added": sum(o.get("added", 0) for o in outs), "modules": [o["id"] for o in outs if o]}
+        return between_modules(pw, f, target)  # job 23: the name gave no usable module
     except FetchError as e:
         pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
         return {}
@@ -224,9 +211,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             continue
         mod, via = cand[:2], cand[2]
         break
-    if via:
-        pw.note("pathway", "info", f"KEGG check: no usable KEGG module is named for \"{target}\"; module {mod[0]} ({mod[1]}) was found "
-                f"from the pathway's compounds, not from its name: it holds {', '.join(via)}.")
     enz_names: dict[str, str] = {}
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
@@ -273,13 +257,21 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return a, b, next((r for r in pw.reactions if a and b and (
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
             (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
-    hit, lumps = locate(pw, [find(x, y)[:2] for _, x, y in route]) if between else (set(), {})
+    # job 23, between check: a step whose orthologs the organism has no gene for (by KO, not EC) cannot anchor or be added
+    og = ortho_steps(f, code, mid) if between and is_module and code else {}
+    nogene = lambda rns: bool(og) and all(og.get(r) is False for r in rns)  # noqa: E731
+    hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route]) if between else (set(), {})
     anchors = hit | {i for span in lumps.values() for i in span}
     if between and len(anchors) < 2:
-        pw.run["kegg_between"] = {"id": mid, "name": mname, "matched": len(anchors), "added": 0}
+        if given:  # a module found from our compounds that matches fewer than 2 steps is no news
+            return {}
+        pw.run["kegg_between"] = [{"id": mid, "name": mname, "matched": len(anchors), "added": 0}]
         pw.note("pathway", "info", f"KEGG check: module {mid} ({mname}) has {len(route)} steps, but {len(anchors)} could be "
                 "matched to this pathway's steps (by KEGG compound id, then by name), so no skipped step was looked for.")
         return {}
+    if given:
+        pw.note("pathway", "info", f"KEGG check: no usable KEGG module is named for \"{target}\"; module {mid} ({mname}) was found "
+                f"from the pathway's compounds, not from its name: it holds {', '.join(given[2])}.")
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
     for i, (rns, frm, to) in enumerate(route):
         _, made, old = find(frm, to)
@@ -287,7 +279,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
         dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions if x.id not in lumper)
-        if dup or (between and (old is not None or not lo <= i <= hi)):
+        if dup or (between and (old is not None or not lo <= i <= hi or nogene(rns))):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)
         if rid is None:
@@ -311,7 +303,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         old = find(frm, to)[2]
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
-        sure = (is_module and (not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute
+        orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
+        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if is_module and not sure:
             why += f"; {code} has no gene for it, so it is only possible"
@@ -359,7 +352,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
            "organism_code": code, **({"on_route": promoted} if onroute else {})}
     if between:  # not pw.run["kegg"]: that key means the whole frame ran
-        pw.run["kegg_between"] = out
+        pw.run["kegg_between"] = [out]
         if added:
             pw.note("pathway", "info", f"KEGG check: {added} step(s) that lie between steps the paper gives, or that a paper "
                     f"step lumps, came from KEGG module {mid} ({mname}); the paper's own steps were not changed.")

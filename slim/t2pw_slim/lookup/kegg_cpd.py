@@ -6,6 +6,7 @@ what lies between them; the caller applies the same organism-gene filter and the
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Iterator
 
 from ..model import Pathway
@@ -33,3 +34,46 @@ def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
         return
     for mid in ranked:
         yield mid, " ".join(names.get(mid, {}).get("NAME", [mid])), mods[mid]
+
+
+CAP = 10 # modules tried from the compounds
+
+
+def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:
+    """{reaction id: does the organism have a gene for any ortholog the module lists for it}. Only for steps with orthologs
+    listed (the caller falls back to the EC check for the rest). The EC check alone says yes to a bacterial-only step whose
+    reaction entry also lists a plant enzyme's EC (M00097: R04787 is K10027 and K15745 only; ath has neither)."""
+    from .kegg import BATCH, _get, parse_flat
+    lines = (parse_flat(_get(f, "get/" + mid)) or [{}])[0].get("ORTHOLOGY", [])
+    rows = [(re.findall(r"K\d{5}", m[1]), m[2].split()) for ln in lines if (m := re.match(r"(\S+)\s+.*\[RN:([^\]]*)\]", ln))]
+    ks = sorted({k for kk, _ in rows for k in kk})
+    has = {ln.partition("\t")[0][3:] for i in range(0, len(ks), BATCH)
+           for ln in _get(f, f"link/{code}/" + "+".join("ko:" + k for k in ks[i:i + BATCH])).splitlines() if "\t" in ln}
+    out: dict[str, bool] = {}
+    for kk, rns in rows:
+        for rn in rns:
+            out[rn] = out.get(rn, False) or any(k in has for k in kk)
+    return out
+
+
+def between(pw: Pathway, f: Any, target: str) -> dict:
+    """The skipped-step check when the name found no usable module: apply the modules that hold two of our compounds, best
+    first (most shared compounds, then most steps the organism has an ortholog gene for, then module id), up to CAP. Each
+    adds only what lies between or is lumped by steps we have, and an earlier module's steps are ours by then."""
+    from .kegg import _frame, organism_code
+    cands = list(from_compounds(pw, f))
+    if not cands:
+        pw.note("pathway", "info", f'KEGG check: KEGG has no module for "{target}" by name or by this pathway\'s compounds, so no '
+                "skipped step was looked for.")
+        return {}
+    outs, runs = [], []
+    try:
+        code = organism_code(f, pw.organism) if pw.organism else None
+        cands.sort(key=lambda c: (-len(c[2]), -sum(ortho_steps(f, code, c[0]).values()) if code else 0))
+        for c in cands[:CAP]:
+            outs.append(_frame(pw, f, target, True, c) or {})
+            runs += pw.run.pop("kegg_between", [])
+    except FetchError as e:  # what the earlier modules added stays, and is returned so its elements get looked up
+        pw.note("pathway", "warn", f"KEGG check: KEGG could not be reached ({e}); the modules tried before it are kept.")
+    pw.run["kegg_between"] = runs
+    return {"added": sum(o.get("added", 0) for o in outs), "modules": [o["id"] for o in outs if o]}
