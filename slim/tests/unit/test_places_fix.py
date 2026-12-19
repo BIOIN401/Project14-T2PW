@@ -37,9 +37,12 @@ def test_both_sides_agreeing_gives_the_place_and_keeps_the_note():
     assert any(n.about == "r2" and n.text.startswith("Place inferred") for n in pw.notes)
 
 
-def test_one_side_only_and_disagreeing_sides_give_no_place():
-    assert infer(build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])) == []
-    assert infer(build([step(["A"], ["B"], "E1"), step(["B"], ["C"], "E2", "plastid")])) == []
+def test_one_side_only_gives_a_place_only_at_the_end_of_the_route_and_disagreeing_sides_give_none():
+    pw = build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])  # last step: a guess (job 14)
+    assert infer(pw) == ["r2"] and pw.by_id()["r2"].place_from
+    assert infer(build([step(["A"], ["B"], "E1"), step(["B"], ["C"], "E2", "plastid")])) == ["r1"]
+    # two stated neighbours on the one side are not "exactly one neighbour"
+    assert infer(build([step(["A"], ["B"], "E1", "plastid"), step(["X"], ["B"], "E4", "plastid"), step(["B"], ["C"], "E2")])) == []
     assert infer(build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"),
                         step(["C"], ["D"], "E3", "plastid")])) == []
 

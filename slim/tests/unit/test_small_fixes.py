@@ -78,14 +78,14 @@ HEXA = [
 
 def test_hexadecanoic_r2_sits_in_the_plastid_group_and_r9_is_left_open():
     pw = build(HEXA)
-    assert infer(pw) == ["r2"]
+    assert infer(pw) == ["r2", "r9"]  # r9 is the last step: a guess from r8 (job 14)
     rx = pw.by_id()
     assert rx["r2"].place == "plastid" and rx["r2"].place_inferred
     assert any(n.about == "r2" and n.text.startswith("Place inferred") for n in pw.notes)
-    assert rx["r9"].place is None and not rx["r3"].place_inferred
+    assert rx["r9"].place == "plastid" and rx["r9"].place_from and not rx["r3"].place_inferred
     drawn = {x["key"]: x for x in to_drawing_model(pw)["processes"]["reactions"]}
     assert drawn["rxn_r2"]["biological_state_key"] == drawn["rxn_r3"]["biological_state_key"] == "bs_plastid"
-    assert drawn["rxn_r2"]["place_basis"] == "pathway" and drawn["rxn_r9"]["place_basis"] == "not_stated"
+    assert drawn["rxn_r2"]["place_basis"] == "pathway" and drawn["rxn_r9"]["place_basis"] == "pathway"
     assert drawn["rxn_r3"]["place_basis"] == "stated"
     evidence.paper_supports(pw)
     assert not any(c.name == "paper_supports_place" and c.about == "r2" for c in pw.checks)
@@ -104,12 +104,12 @@ def test_transport_ends_count_and_inferred_places_do_not_spread():
     pw = build([{"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "plastid", "quote": "q"},
                 step(["B"], ["C"], "E2"), step(["C"], ["D"], "E3", "plastid"), step(["D"], ["E"], "E4")])
     # r1: the transport brings B into the plastid (upstream) and r2 in the plastid uses C (downstream: both sides, F1)
-    assert infer(pw) == ["r1"]  # r3 only touches r2, which is stated on one side: not enough
-    assert pw.by_id()["r1"].place == "plastid" and pw.by_id()["r3"].place is None
-    # a transport alone is one side only
+    assert infer(pw) == ["r1", "r3"]  # r3 is the last step: one stated neighbour (r2) is a guess (job 14)
+    assert pw.by_id()["r1"].place == "plastid" and pw.by_id()["r3"].place == "plastid"
+    # a transport alone, at the end of the route, is a guess too (job 14)
     pw = build([{"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "plastid", "quote": "q"},
                 step(["B"], ["C"], "E2")])
-    assert infer(pw) == []
+    assert infer(pw) == ["r1"]
 
 
 def test_possible_neighbours_and_busy_compounds_set_no_place():

@@ -110,7 +110,7 @@ def pick_module(rows: list[list[str]], name: str) -> Optional[tuple[str, str]]:
     bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
     for mid, mname in rows:
         parts = [p.strip() for p in mname.split("=>")]
-        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism)\b", " ", parts[0].split(",")[0]))
+        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway)\b", " ", parts[0].split(",")[0]))
         made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         if kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses))):
@@ -141,20 +141,22 @@ def genes(f: Any, code: str, ecs: list[str]) -> dict[str, list[str]]:
     return out
 
 
-def frame(pw: Pathway, f: Any) -> dict:
-    """Add the KEGG steps. Returns {} when KEGG gave nothing (a note says why), else what was done."""
+def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
+    """Add the KEGG steps. Returns {} when KEGG gave nothing (a note says why), else what was done.
+    between: the skipped-step check for a run the frame did not cover (ERRORS.md A8 / job 14): module steps only, and
+    only a step that lies between two module steps the pathway already has; our steps are never touched."""
     target = target_of(pw.name)
     if not target:
         pw.note("pathway", "info", "KEGG frame: the pathway name has no molecule to search KEGG for.")
         return {}
     try:
-        return _frame(pw, f, target)
+        return _frame(pw, f, target, between)
     except FetchError as e:
         pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
         return {}
 
 
-def _frame(pw: Pathway, f: Any, target: str) -> dict:
+def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
@@ -164,6 +166,8 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
+    elif between:
+        return {}  # a map is undirected, so it cannot say what lies between two steps
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
         mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
@@ -191,7 +195,16 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
     known = lambda cid: next((c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)  # noqa: E731
     added = joined = 0
-    for rns, frm, to in route:
+
+    def find(frm: list[str], to: list[str]):  # the pathway's own step for this route step, by its main compounds
+        a, b = ({c.id for c in cs} if (cs := [known(x) for x in xs]) and None not in cs else None for xs in (frm, to))
+        return a, b, next((r for r in pw.reactions if a and b and (
+            (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
+            (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
+    hit = [i for i, (_, x, y) in enumerate(route) if find(x, y)[2] is not None] if between else []
+    if between and len(hit) < 2:
+        return {}
+    for i, (rns, frm, to) in enumerate(route):
         rid = next((x for x in rns if x in rn), None)
         if rid is None:
             pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} could not be read from KEGG and was skipped.")
@@ -211,10 +224,9 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
-        a, b = ({c.id for c in cs} if (cs := [known(x) for x in xs]) and None not in cs else None for xs in (frm, to))
-        old = next((r for r in pw.reactions if a and b and (
-            (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
-            (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
+        old = find(frm, to)[2]
+        if between and (old is not None or not hit[0] < i < hit[-1]):
+            continue
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if len(rns) > 1:
@@ -251,9 +263,15 @@ def _frame(pw: Pathway, f: Any, target: str) -> dict:
         added += 1
     out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
            "organism_code": code}
+    if between:  # not pw.run["kegg"]: that key means the whole frame ran
+        pw.run["kegg_between"] = out
+        if added:
+            pw.note("pathway", "info", f"KEGG check: {added} step(s) that lie between steps the paper gives came from KEGG "
+                    f"module {mid} ({mname}); the paper's own steps were not changed.")
+        return out
     pw.run["kegg"] = out
-    pw.note("pathway", "info", f"The paper was blocked, so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
-            + (f"; {joined} more were already in the abstract and now cite KEGG too" if joined else "")
+    pw.note("pathway", "info", f"A paper was read as its abstract only, so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
+            + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
             + ("." if is_module else ". A map is undirected and broader than the route, so these steps are only "
                "possible (dashed, not in the SBML)."))
     return out

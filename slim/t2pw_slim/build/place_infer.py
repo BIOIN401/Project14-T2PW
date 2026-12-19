@@ -12,6 +12,8 @@ in that compartment, so both stay one model. Rules:
   steps use (glutamate, for example, touches many steps that sit in different places);
 - both sides must be heard: at least one counted neighbour makes a main input of the step AND at least one
   uses a main output of it, and all of them agree on one place (one side alone is not enough);
+- except the first or last step of a route (job 14): when one side has no stated place or transport at all, exactly one
+  stated neighbour on the other side gives its place. That is a guess: place_inferred, place_from says so, and a note;
 - a neighbour that runs the other way (it makes this step's input from this step's output, as the proline
   breakdown route does next to synthesis) is never counted;
 - summary steps are skipped, both as the step and as neighbours.
@@ -68,13 +70,22 @@ def infer(pw: Pathway) -> list[str]:
             if t.from_place and cargo & outs:
                 down.setdefault(t.from_place, []).append(t.id)
         found = {k: up.get(k, []) + down.get(k, []) for k in up.keys() | down.keys()}
-        if not up or not down or len(found) != 1:
+        guess = bool(up) != bool(down)  # one side has no stated place at all: the first or last step of a route
+        if guess:
+            end = _main(pw, r.outputs if up else r.inputs)  # the silent side: nothing stated may touch it
+            if not end or any(places.get(c) for c in end) or any(end & set(t.cargo) for t in pw.transports) \
+                    or sum(map(len, found.values())) != 1:
+                continue
+        elif not up or len(found) != 1:
             continue
         (place, by), = found.items()
         r.place, r.place_inferred = place, True
         pl = pw.place(place)
-        pw.note(r.id, "info", f"Place inferred: the paper gives no place for this step; it is drawn in "
-                              f"{pl.name if pl else place} because the steps next to it ({', '.join(sorted(set(by)))}) "
-                              "are stated there.")
+        if guess:
+            r.place_from = "the one step next to it (a guess)"
+        pw.note(r.id, "info", f"Place {'guessed' if guess else 'inferred'}: the paper gives no place for this step; it is "
+                              f"drawn in {pl.name if pl else place} because the step{'' if guess else 's'} next to it "
+                              f"({', '.join(sorted(set(by)))}) {'is' if guess else 'are'} stated there"
+                              + (", and it is the first or last step of the route, so that is the only neighbour." if guess else "."))
         done.append(r.id)
     return done

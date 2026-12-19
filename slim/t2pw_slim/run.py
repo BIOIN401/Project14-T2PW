@@ -239,7 +239,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         stop = f"The model returned no steps for any of the {res.chunks} text chunks."
     elif not res.extraction.steps:
         stop = "The model found no pathway steps in the paper text."
-    blocked = bool(pw.papers) and all(p.text_source == "abstract_only" for p in pw.papers)
+    blocked = any(p.text_source == "abstract_only" for p in pw.papers)  # A8: one blocked paper is enough
     if stop and not (blocked and f is not None):  # a blocked paper gets the KEGG frame first (A7)
         raise Stop(stop)
     for d in res.extraction.dropped:
@@ -250,6 +250,11 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         _soft(pw, "KEGG frame", lambda: frame(pw, f))
         if stop and not (pw.reactions or pw.transports):
             raise Stop(stop)
+        if stop:  # KEGG rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
+            pw.note("pathway", "warn", stop + " Every step below comes from KEGG.")
+    elif f is not None:  # no blocked paper, so no frame: only the steps KEGG says lie between two steps we have (A8)
+        from .lookup.kegg import frame
+        _soft(pw, "KEGG skipped-step check", lambda: frame(pw, f, between=True))
     from .llm.second_look import second_look
     _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
     if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
