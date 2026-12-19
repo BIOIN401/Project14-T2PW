@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from ..model import Compound, Pathway, Protein
+from ..model import Compound, Pathway, Protein, clean
 from . import sbo
 
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
@@ -67,7 +67,7 @@ def _cv(libsbml, sbase, uris: list[str], qual) -> None:
 
 def _notes(sbase, lines: list[str]) -> None:
     if lines:
-        body = "".join(f"<p>{html.escape(x)}</p>" for x in lines)
+        body = "".join(f"<p>{html.escape(clean(x, chr(0xfffd)))}</p>" for x in lines)
         sbase.setNotes(f'<body xmlns="http://www.w3.org/1999/xhtml">{body}</body>')
 
 
@@ -77,8 +77,9 @@ def _check_ann(libsbml, sbase, checks, scope: str = "core") -> None:
     flagged = [c for c in checks if c.verdict == "flag"]
     if not flagged and scope != "neighbour":
         return
-    inner = "".join(f'<t2pw:check name="{html.escape(c.name)}" verdict="flag" source="{html.escape(c.source)}">'
-                    f"{html.escape(c.detail)}</t2pw:check>" for c in flagged)
+    esc = lambda x: html.escape(clean(x, chr(0xfffd)))  # noqa: E731
+    inner = "".join(f'<t2pw:check name="{esc(c.name)}" verdict="flag" source="{esc(c.source)}">'
+                    f"{esc(c.detail)}</t2pw:check>" for c in flagged)
     attr = ' scope="neighbour"' if scope == "neighbour" else ""
     if not sbase.isSetMetaId():
         sbase.setMetaId("meta_" + sbase.getId())

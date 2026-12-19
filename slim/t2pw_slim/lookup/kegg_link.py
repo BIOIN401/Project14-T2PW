@@ -106,9 +106,10 @@ def _plan(pw: Pathway, f: Any) -> dict:
     # direction) made R04391 run backwards: R02972 eats pantothenoyl-cysteine, so it looked downstream of its own product
     weak = set(pw.run.get("weak_direction", []))  # class-map and chained map steps: KEGG's written direction, decided by no step of ours
     solid = [r for r in pw.reactions if r.status != "possible" and r.id not in weak]
-    made = {p.ref for r in solid for p in r.outputs}
-    eaten = {p.ref for r in solid for p in r.inputs}
-    role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
+    def roles(rs):  # +: a step of rs makes the compound and none eats it. A hub compound (Glu) decides nothing.
+        made, eaten = {p.ref for r in rs for p in r.outputs}, {p.ref for r in rs for p in r.inputs}
+        return lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k] - hubs)
+    role, role_stated = roles(solid), roles([r for r in solid if r.status == "stated"])
     taken, cand = set(), []  # one step per reaction id: its first pair that no step of ours already joins
     for _, rid, a, b, left, right in sorted(found, key=lambda t: t[:2]):
         if rid in taken:
@@ -127,12 +128,15 @@ def _plan(pw: Pathway, f: Any) -> dict:
             plan["no_gene"].append(rid)
         elif frozenset((a, b)) not in seen:
             seen.add(frozenset((a, b)))
-            turn = sum(role(c) for c in left if c in ours) - sum(role(c) for c in right if c in ours)  # > 0: left is upstream
-            # job 29b: never turned. A step goes the way KEGG writes it and is solid only when our solid steps agree (turn > 0);
-            # turned by a loose end, R02237 (a glutamate hub) and R00782 (cysteine, a precursor the paper only uses) came out backwards
-            frm, to = left, right
-            picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to,
-                          "sure": turn > 0, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
+            side = lambda g: sum(g(c) for c in left if c in ours) - sum(g(c) for c in right if c in ours)  # > 0: left is upstream
+            turn, said = side(role), side(role_stated)
+            # job 29b: KEGG writes many reactions against the cell's way, so a stated step (or two database signals) turns a step
+            # and fills it; one database signal alone, either way, leaves it possible in KEGG's direction (R02237, R00782)
+            flip = said < 0 or (said == 0 and turn <= -2)
+            sure = said > 0 or (said == 0 and turn >= 2) or flip
+            frm, to = (right, left) if flip else (left, right)
+            picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to, "flip": flip,
+                          "against": turn < 0 and not sure, "sure": sure, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
     keep = picks[:CAP]
     cids = sorted({c for p in keep for c in p["from"] | p["to"]})
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
@@ -192,7 +196,11 @@ def _add(pw: Pathway, plan: dict) -> dict:
         a, b = p["pair"]
         gl = ", ".join(f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
         why = (f"KEGG {p['rid']} (EC {' '.join(p['ecs'])}, {gl}) joins {p['a']} and {p['b']}, which the pathway already has")
-        if not p["sure"]:
+        if p["flip"]:
+            why += "; the pathway's steps run it the other way, so KEGG's written direction is turned"
+        elif p["against"]:
+            why += "; the pathway's steps suggest the reverse of KEGG's direction, which is kept, so the step is only possible"
+        elif not p["sure"]:
             why += "; the pathway does not say which way it runs, so KEGG's written direction is used and the step is only possible"
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)
         one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and not p["genes"][x][0].isdigit() else None  # noqa: E731
@@ -221,7 +229,7 @@ def _add(pw: Pathway, plan: dict) -> dict:
                         f"EC {', '.join(p['ecs'])}; {code} genes: {gl}.")
         pw.note(r.id, "info", why + ".")
         done.append({"reaction": p["rid"], "step": r.id, "from": p["a"] if a in p["from"] else p["b"], "to": p["b"] if a in p["from"] else p["a"],
-                     "status": r.status, "ec": p["ecs"]})
+                     "status": r.status, "ec": p["ecs"], "direction": "turned" if p["flip"] else "kept"})
     out = {"organism_code": code, "added": done, "not_added_cap": plan["more"], "no_gene": plan["no_gene"],
            "already_had_step": plan["skipped"]}
     pw.run["kegg_connect"] = out

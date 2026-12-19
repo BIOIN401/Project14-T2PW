@@ -11,7 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from ..model import Pathway
+from ..model import Pathway, clean
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
@@ -20,7 +20,7 @@ DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
 def _clean(name: str) -> str:
     """Control characters (a PDF's \x1c for gamma in "cystathionine gamma-lyase") make the renderer's text layout raise; the name in
     pathway.json is not changed."""
-    return "".join(ch for ch in name if ch >= " ")
+    return clean(name)
 
 
 def _scrub(x: Any) -> Any:

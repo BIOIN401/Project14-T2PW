@@ -14,6 +14,8 @@ import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..model import clean
+
 # from src/t2pw/extraction/pdf_parser.py:45-61 at 7d6d9dce
 SECTION_HEADER = re.compile(
     r"^\s*(?:\d[\d.]*\.?\s+)?("
@@ -151,6 +153,11 @@ def read_pdf(path: str | Path) -> PdfText:
                 pages[i] = got
     if ocr_missing:
         out.problems.append("some pages had no text and OCR (pdftoppm + Tesseract) is not installed")
+    bad = sum(len(clean(x)) != len(x) for x in pages)
+    if bad:
+        pages = [clean(x, "\ufffd") for x in pages]
+        out.problems.append(f"{bad} page(s) had control characters (a PDF font's own code for a letter such as gamma); each is "
+                            "replaced by U+FFFD, not guessed")
     out.text = _sections(_join(pages))
     if not out.title:
         out.title = p.stem

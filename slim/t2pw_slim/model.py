@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal, Optional, Union
@@ -14,6 +15,13 @@ from typing import Literal, Optional, Union
 EvidenceKind = Literal["paper", "db", "common_sense"]
 StepStatus = Literal["stated", "filled", "possible"]
 Verdict = Literal["pass", "flag", "unknown"]
+
+
+
+def clean(text: str, repl: str = "") -> str:
+    """Control characters out of a string (a PDF's \x1c for gamma): they are no text, break the SBML (XML 1.0) and make the
+    drawing's text layout raise. Tab, newline and carriage return stay. One helper for the PDF reader, the SBML and the drawing."""
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", repl, text)
 
 
 @dataclass

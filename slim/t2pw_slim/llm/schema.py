@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from ..model import clean
+
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 
 
@@ -30,7 +32,7 @@ def fill(template: str, **values: str) -> str:
 def _s(v: Any) -> Optional[str]:
     if v is None:
         return None
-    s = "".join(ch for ch in str(v) if ch >= " " or ch in "\t\n").strip()  # job 29b: a PDF's \x1c (for gamma) is no text and breaks the SBML (XML)
+    s = clean(str(v), "\ufffd").strip()  # job 29b: the PDF reader already replaced control characters; this catches a model's own
     return s or None
 
 
