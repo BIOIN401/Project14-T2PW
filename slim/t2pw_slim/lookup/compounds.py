@@ -28,6 +28,7 @@ HMDB_SEARCH = "https://hmdb.ca/unearth/q"
 HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
+STEREO_NAME = re.compile(r"(?:^|[\s(,-])(?:\(\d*[RSEZ](?:,\d*[RSEZ])*\)|[DL]|cis|trans|ent|meso|rac)-")
 FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?")
 
 
@@ -158,7 +159,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an
                     # entry without one exists: ChEBI "(R)-lactic acid" is not "lactic acid"
                     flat = [x for x in (plain or real) if not chebi_pick._stereo(S.chebi_compound(f, x["id"]) or {})]
-                    unstated = not re.search(r"(?i)^(\(?[rsdlze]\)?[-)]|\d+[rsez][-,)]|cis-|trans-)", name)
+                    unstated = not STEREO_NAME.search(name)  # anywhere in the name
                     pool = flat if flat and unstated and len(flat) < len(plain or real) else (plain or real)
                     h = pool[0]
                     why = ("no stereo is stated and this entry has none" if pool is flat else

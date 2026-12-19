@@ -19,6 +19,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
 
 CAP = 10
@@ -82,15 +83,20 @@ def _plan(pw: Pathway, f: Any) -> dict:
                 if a in ours and b in ours and a != b and ((a in left and b in right) or (a in right and b in left)):
                     found.append((min(order[a], order[b]), rid, a, b, left, right))
     sides = [{p.ref for p in r.inputs + r.outputs} for r in pw.reactions]
-    edges: dict[str, set[str]] = {}  # main compound of ours -> the main compounds a step makes from it
+    edges: dict[str, set[str]] = {}  # main compound of ours -> the main compounds a stated or filled step makes from it
+    uses: dict[str, int] = {}
     for r in pw.reactions:
+        for p in r.inputs + r.outputs:
+            uses[p.ref] = uses.get(p.ref, 0) + 1
+    hubs = {c for c, n in uses.items() if n >= HUB}  # a chain does not pass through a compound many steps use
+    for r in (r for r in pw.reactions if r.status != "possible"):
         for i in (p.ref for p in r.inputs if (c := pw.compound(p.ref)) and not c.side):
             edges.setdefault(i, set()).update(p.ref for p in r.outputs if (c := pw.compound(p.ref)) and not c.side)
 
     def joined(a, b):  # a step has both, on any side, or a chain of our steps runs from one to the other (job 27: a KEGG
         # step A -> D that sums up our A -> B -> C -> D is no gap; R10067 GA12 -> kaurenoic acid was drawn backwards)
         ea, eb = (ids_of[a], ids_of[b]) if wide[a] & wide[b] else (wide[a], wide[b])
-        return any(s & ea and s & eb for s in sides) or _reach(edges, ea, eb) or _reach(edges, eb, ea)
+        return any(s & ea and s & eb for s in sides) or _reach(edges, ea, eb, hubs) or _reach(edges, eb, ea, hubs)
     made = {p.ref for r in pw.reactions for p in r.outputs}
     eaten = {p.ref for r in pw.reactions for p in r.inputs}
     role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
@@ -128,14 +134,15 @@ def _plan(pw: Pathway, f: Any) -> dict:
     return plan
 
 
-def _reach(edges: dict, src: set, dst: set) -> bool:
-    """Does a chain of steps (edges: compound -> the compounds a step makes from it) lead from one of ``src`` to one of ``dst``?"""
+def _reach(edges: dict, src: set, dst: set, hubs: set = frozenset()) -> bool:
+    """Does a chain of steps (edges: compound -> the compounds a step makes from it) lead from one of ``src`` to one of ``dst``,
+    without passing through a hub compound?"""
     seen, todo = set(src), list(src)
     while todo:
         for n in edges.get(todo.pop(), ()):
             if n in dst:
                 return True
-            if n not in seen:
+            if n not in seen and n not in hubs:
                 seen.add(n)
                 todo.append(n)
     return False

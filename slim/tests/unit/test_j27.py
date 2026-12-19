@@ -139,7 +139,7 @@ def test_shape_checks_flag_an_enzyme_transporter_and_junk_names_and_relabel_a_ro
     from t2pw_slim.checks import shape
     from t2pw_slim.model import Compound, Participant as P, Pathway, Protein, Reaction, Transport
     pw = Pathway(name="Ascorbate biosynthesis", organism="x")
-    pw.compounds += [Compound(id="c1", name="glucose"), Compound(id="c2", name="GDP-mannose"), Compound(id="c3", name="ascorbate"),
+    pw.compounds += [Compound(id="c1", name="glucose", chebi="CHEBI:1"), Compound(id="c2", name="GDP-mannose", kegg="C00096"), Compound(id="c3", name="ascorbate"),
                      Compound(id="c4", name="cis-("), Compound(id="c5", name="jasmonic acid (JA)"), Compound(id="c6", name="(JA)")]
     pw.proteins += [Protein(id="p1", name="GHB dehydrogenase", ec=["1.1.1.61"]), Protein(id="p2", name="GABA transporter")]
     pw.reactions += [Reaction(id="r1", inputs=[P("c1")], outputs=[P("c2")], scope="neighbour"),
@@ -158,3 +158,19 @@ def test_connect_sees_a_chain_of_our_steps_as_already_joining_two_compounds():
     edges = {"kaurenoic": {"hydroxy"}, "hydroxy": {"aldehyde"}, "aldehyde": {"ga12"}}  # GA12 biosynthesis, job 27 live run
     assert _reach(edges, {"kaurenoic"}, {"ga12"}) and not _reach(edges, {"ga12"}, {"kaurenoic"})
     assert not _reach({"dahp": {"x"}}, {"dahp"}, {"dhq"})  # a real gap stays open (shikimate DAHP -> 3-dehydroquinate)
+
+
+def test_stereo_is_found_anywhere_in_a_name():
+    from t2pw_slim.lookup.compounds import STEREO_NAME
+    for n in ("UDP-D-glucose", "alpha-D-glucose", "(2S)-2-methylbutanoate", "(2R,3S)-isocitrate", "ent-kaurene", "L-alanine", "cis-zeatin"):
+        assert STEREO_NAME.search(n), n
+    for n in ("lactic acid", "glucose", "Dopamine", "taurine", "1-methylxanthine"):
+        assert not STEREO_NAME.search(n), n
+
+
+def test_rejoin_never_joins_a_hedged_step_with_a_sure_one_and_as_a_c3_candidate():
+    from t2pw_slim.build.rejoin import rejoin
+    from t2pw_slim.model import Participant as P, Reaction
+    pw = _pw()
+    pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None, status="possible")
+    assert rejoin(pw) == [] and len(pw.reactions) == 2  # C3 candidate, but one is possible

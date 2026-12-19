@@ -11,6 +11,7 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    same place or none, and that names no enzyme the fuller step lacks, is the short form of it: it joins the fuller one.
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
+A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
 Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
 """
 from __future__ import annotations
@@ -28,14 +29,6 @@ INSIDE = {"mitochondrial_inner_membrane": "mitochondrion", "mitochondrial_interm
 
 def _place_ok(short, full) -> bool:
     return short in (None, full) or INSIDE.get(full) == short or INSIDE.get(short) == full
-
-
-def _uniq(xs: list) -> list:
-    out: list = []
-    for x in xs:
-        if x not in out:
-            out.append(x)
-    return out
 
 
 def _fold_ev(keep: list, new: list) -> None:
@@ -77,13 +70,14 @@ def _absorb(pw: Pathway, keep, drop) -> None:
                 mine.append(p)
             elif have[p.ref].coef is None and p.coef is not None:
                 have[p.ref].coef = p.coef
-    keep.enzymes[:] = _uniq(keep.enzymes + drop.enzymes)
-    keep.ec[:] = _uniq(keep.ec + drop.ec)
+    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + drop.enzymes))
+    keep.ec[:] = list(dict.fromkeys(keep.ec + drop.ec))
     _fold_ev(keep.evidence, drop.evidence)
     if keep.reversible is None:
         keep.reversible = drop.reversible
-    if keep.place is None and drop.place is not None:
-        keep.place, keep.place_inferred, keep.place_from = drop.place, drop.place_inferred, drop.place_from
+    if keep.place is None or (drop.place is not None and INSIDE.get(drop.place) == keep.place):  # the inner place is the more exact one
+        if drop.place is not None:
+            keep.place, keep.place_inferred, keep.place_from = drop.place, drop.place_inferred, drop.place_from
     if keep.rhea is None:
         keep.rhea = drop.rhea
     rank = {"stated": 0, "filled": 1, "possible": 2}
@@ -95,34 +89,33 @@ def _absorb(pw: Pathway, keep, drop) -> None:
         if g.target == drop.id:
             g.target = keep.id
     for r in pw.reactions:
-        r.summary_of[:] = _uniq([keep.id if x == drop.id else x for x in r.summary_of])
+        r.summary_of[:] = list(dict.fromkeys([keep.id if x == drop.id else x for x in r.summary_of]))
     _repoint_notes_checks(pw, drop.id, keep.id)
     pw.reactions.remove(drop)
 
 
 def _joins(pw: Pathway) -> list[tuple]:
-    """(keep, drop, why) for the first join the rules find, else []."""
+    """(keep, drop, why) for the first join the rules find, else []. A hedged (possible) step and a sure one never join:
+    that would make the hedge a statement."""
     rx = pw.reactions
     key = {r.id: (_main(pw, r.inputs), _main(pw, r.outputs)) for r in rx}
+    same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
-            if key[a.id] == key[b.id] and a.place == b.place:
+            if key[a.id] == key[b.id] and a.place == b.place and same(a, b):
                 return [(a, b, "the same main molecules and place")]
-    for a in rx:  # C3: no place on one, and one candidate with a place
-        if a.place is None and not a.summary_of:
-            cands = [b for b in rx if b is not a and b.place is not None and key[b.id] == key[a.id]]
-            if len(cands) == 1 and not [b for b in rx if b is not a and b.place is None and key[b.id] == key[a.id]]:
-                return [(cands[0], a, "the same main molecules; this copy gave no place and only one step could match")]
-    for a in rx:  # C1: the short copy of a fuller step
-        ai, ao = (set(p.ref for p in a.inputs), set(p.ref for p in a.outputs))
-        for b in rx:
-            if b is a or b.summary_of or a.summary_of:
-                continue
-            bi, bo = (set(p.ref for p in b.inputs), set(p.ref for p in b.outputs))
-            if (ai < bi and ao <= bo) or (ai <= bi and ao < bo):
-                if _place_ok(a.place, b.place) and set(a.enzymes) <= set(b.enzymes):
-                    if key[a.id][0] and key[a.id][1]:
-                        return [(b, a, "its molecules are all in the fuller step and it names no enzyme of its own")]
+    for a in rx:  # C3: no place on one, and exactly one candidate
+        if a.place is None:
+            alike = [b for b in rx if b is not a and key[b.id] == key[a.id] and same(a, b)]
+            if len(alike) == 1 and alike[0].place is not None:
+                return [(alike[0], a, "the same main molecules; this copy gave no place and only one step could match")]
+    for a in rx:  # C1: the short copy of exactly one fuller step
+        ai, ao = {p.ref for p in a.inputs}, {p.ref for p in a.outputs}
+        fuller = [b for b in rx if b is not a and same(a, b) and ai <= {p.ref for p in b.inputs}
+                  and ao <= {p.ref for p in b.outputs} and (ai, ao) != ({p.ref for p in b.inputs}, {p.ref for p in b.outputs})
+                  and _place_ok(a.place, b.place) and set(a.enzymes) <= set(b.enzymes)]
+        if len(fuller) == 1:
+            return [(fuller[0], a, "its molecules are all in the fuller step and it names no enzyme of its own")]
     return []
 
 
@@ -140,7 +133,7 @@ def merge_steps(pw: Pathway) -> list[dict]:
         if dup is None:
             seen.append(t)
             continue
-        dup.transporters[:] = _uniq(dup.transporters + t.transporters)
+        dup.transporters[:] = list(dict.fromkeys(dup.transporters + t.transporters))
         _fold_ev(dup.evidence, t.evidence)
         if t.status == "stated":
             dup.status = "stated"
@@ -158,8 +151,7 @@ def merge_steps(pw: Pathway) -> list[dict]:
 
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
-    done = merge_steps(pw)
-    pw.run["rejoined"] = done
+    pw.run["rejoined"] = done = merge_steps(pw)
     return done
 
 

@@ -240,16 +240,22 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         (c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)
     added = joined = 0
 
-    def find(frm: list[str], to: list[str], ecs: Any = ()):  # the pathway's own step for this route step, by its main compounds
-        # job 27: a map reaction also matches a step of ours written the other way round, but only the same reaction run
-        # backwards: they share an EC number (R03036, ENPP1 3.6.1.9, is not PPAT 2.7.7.3 backwards)
+    def back_ok(r, rns):  # job 27: a step of ours written the other way round is this map reaction run backwards when their
+        # ECs share one; with no EC on one side, when every molecule of ours is in KEGG's equation (R03036 has H2O and AMP, PPAT ATP)
+        ours = ec_of(pw, r)
+        theirs = {x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()}
+        if ours and theirs:
+            return bool(ours & theirs)
+        kc = {k.id for y in rns if y in eqs for side in eqs[y] for c, _ in side if (k := known(c)) is not None}
+        return {p.ref for p in r.inputs + r.outputs} <= kc
+
+    def find(frm: list[str], to: list[str], rns: Any = ()):  # the pathway's own step for this route step, by its main compounds
         a, b = ({c.id for c in cs} if (cs := [known(x) for x in xs]) and None not in cs else None for xs in (frm, to))
         return a, b, next((r for r in pw.reactions if a and b and (
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
-            (not is_module and set(ecs) & ec_of(pw, r) and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
+            (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs} and back_ok(r, rns)))), None)
     # job 23, between check: a step whose orthologs the organism has no gene for (by KO, not EC) cannot anchor or be added
     og = ortho_steps(f, code, mid) if between and is_module and code else {}
-    kegg_ecs = lambda rns: [x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()]  # noqa: E731
     nogene = lambda rns: bool(og) and all(og.get(r) is False for r in rns)  # noqa: E731
     hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route]) if between else (set(), {})
     anchors = hit | {i for span in lumps.values() for i in span}
@@ -265,7 +271,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                 f"from the pathway's compounds, not from its name: it holds {', '.join(given[2])}.")
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
     for i, (rns, frm, to) in enumerate(route):
-        _, made, old = find(frm, to, kegg_ecs(rns))
+        _, made, old = find(frm, to, rns)
         # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
@@ -291,7 +297,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
-        old = find(frm, to, kegg_ecs(rns))[2]
+        old = find(frm, to, rns)[2]
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)

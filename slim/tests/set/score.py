@@ -87,7 +87,7 @@ def gold_side(names, ids) -> set[str]:
 def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
     names = {}
     for c in pw.get("compounds", []):
-        keys = {norm(c.get("name", ""))} | {norm(x) for x in c.get("synonyms", [])}  # job 27: a synonym matches too
+        keys = {norm(c.get("name", ""))} | {norm(x) for x in ([] if c.get("is_class") else c.get("synonyms", []))}  # job 27: a synonym matches too
         for f in ("chebi", "kegg", "pathbank"):  # gold ids: ChEBI, KEGG compound, PathWhiz compound
             if c.get(f):
                 keys.add(str(c[f]).upper())
