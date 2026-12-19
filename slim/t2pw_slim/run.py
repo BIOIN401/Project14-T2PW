@@ -308,13 +308,16 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
 
         def kegg_check() -> None:  # every unblocked run is compared to KEGG, after the compound ids (job 17)
             from .lookup.kegg import connect, frame, look_up_added
+            from .lookup.kegg_split import split
             if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
-                return connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
+                connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
+                return split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
             old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
             if (frame(pw, f, between=True) or {}).get("added"):
                 timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",
                                                                  lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
             connect(pw, f, texts.values())
+            split(pw, f, texts.values())
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
 
         def summaries() -> None:
