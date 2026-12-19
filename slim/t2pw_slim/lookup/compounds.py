@@ -191,6 +191,8 @@ def _structured_child(f: Any, num: str) -> Optional[str]:
     if not info or info.get("inchikey"):
         return None
     kids = [r["id"] for r in info.get("relations") or [] if r.get("type") == "has child"]
+    if len(kids) > 5:  # a class entry ("peptide") has thousands of children: not one molecule's parent
+        return None
     good = [k for k in kids if _structured(S.chebi_compound(f, k))]
     return good[0] if len(good) == 1 else None
 
