@@ -23,6 +23,14 @@ def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
 
+def _ids(refs, species) -> list:
+    """Ids of the non-currency species of one side; a side that is all currency keeps all its ids.
+    (A currency id next to a main molecule would match every step.)"""
+    sp = [species.get(s, ("", [])) for s in refs]
+    main = [x for x in sp if x[0].lower().strip() not in CURRENCY]
+    return [c for _, ids in (main or sp) for c in ids]
+
+
 def read_sbml(path: Path) -> dict:
     root = ET.parse(path).getroot()
     model = next(el for el in root.iter() if _local(el.tag) == "model")
@@ -35,8 +43,7 @@ def read_sbml(path: Path) -> dict:
         ids = [f"CHEBI:{c}" for c in re.findall(r"CHEBI(?::|%3A)(\d+)", text)[:1]]
         ids += re.findall(r"kegg\.compound:(C\d{5})", text)[:1] + re.findall(r"pathwhiz\.compound:(PW_C\d+)", text)[:1]
         name = sp.get("name") or sp.get("id")
-        keep = name.lower().strip() not in CURRENCY  # a currency ChEBI id would match every step
-        species[sp.get("id")] = (name, ids if keep else [])
+        species[sp.get("id")] = (name, ids)
     steps = []
     for rx in model.iter():
         if _local(rx.tag) != "reaction":
@@ -51,8 +58,8 @@ def read_sbml(path: Path) -> dict:
             continue
         steps.append({"inputs": ins, "outputs": outs,
                       "enzymes": [species.get(s, (s, []))[0] for s in parts["listOfModifiers"]],
-                      "input_chebi": [c for s in parts["listOfReactants"] for c in species.get(s, ("", []))[1]],
-                      "output_chebi": [c for s in parts["listOfProducts"] for c in species.get(s, ("", []))[1]]})
+                      "input_chebi": _ids(parts["listOfReactants"], species),
+                      "output_chebi": _ids(parts["listOfProducts"], species)})
     return {"name": model.get("name") or "", "steps": steps}
 
 

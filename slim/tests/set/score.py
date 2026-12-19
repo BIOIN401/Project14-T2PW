@@ -6,7 +6,7 @@ Gold format: {"pw": "PW012867", "name": "...", "organism": "...",
               "steps": [{"inputs": [names], "outputs": [names], "enzymes": [names]}]}
 A gold step is found when one run reaction has a gold input among its inputs and a gold output among its
 outputs (names compared after normalising, ChEBI ids too when the gold has them). Currency molecules are
-ignored on both sides. A run step (stated or filled, not "possible") that matches no gold step is an extra step.
+ignored on both sides, unless a side is all currency; then that side is scored on all its molecules. A run step (stated or filled, not "possible") that matches no gold step is an extra step.
 A run passes when it finds half or more of the gold steps.
 """
 from __future__ import annotations
@@ -18,7 +18,9 @@ from pathlib import Path
 
 CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", "nad", "nad+", "nadh", "nadp",
             "nadp+", "nadph", "co2", "carbon dioxide", "o2", "oxygen", "dioxygen", "pi", "phosphate", "ppi",
-            "diphosphate", "pyrophosphate", "coa", "coenzyme a", "nh3", "ammonia", "ammonium", "hydrogen ion", "electron"}
+            "diphosphate", "pyrophosphate", "coa", "coenzyme a", "nh3", "ammonia", "ammonium", "hydrogen ion", "electron",
+            # the spelled-out names PathBank uses
+            "adenosine triphosphate", "adenosine diphosphate", "adenosine monophosphate", "phosphoric acid"}
 
 
 def norm(name: str) -> str:
@@ -29,12 +31,10 @@ def norm(name: str) -> str:
 
 
 def _main(names) -> set[str]:
-    out = set()
-    for n in names:
-        raw = (n or "").lower().strip()
-        if raw and raw not in CURRENCY:
-            out.add(norm(n))
-    return out
+    """Names of the non-currency molecules; when a side is all currency, all of its names."""
+    names = [n for n in names if (n or "").strip()]
+    main = [n for n in names if n.lower().strip() not in CURRENCY]
+    return {norm(n) for n in (main or names)}
 
 
 def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
@@ -51,12 +51,9 @@ def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
             continue
         side = {}
         for k in ("inputs", "outputs"):
-            ids = set()
-            for p in r.get(k, []):
-                nm, keys = names.get(p["ref"], ("", set()))
-                if nm.lower().strip() not in CURRENCY:
-                    ids |= keys
-            side[k] = ids
+            parts = [names.get(p["ref"], ("", set())) for p in r.get(k, [])]
+            main = [keys for nm, keys in parts if nm.lower().strip() not in CURRENCY]
+            side[k] = set().union(*(main or [keys for _, keys in parts]))  # all currency: score on all of it
         steps.append((side["inputs"], side["outputs"]))
     return steps
 
