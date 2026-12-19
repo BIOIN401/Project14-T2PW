@@ -36,7 +36,8 @@ def main(argv: list[str]) -> int:
     score_only = "--score-only" in argv
     want = [a for a in argv if not a.startswith("--")]
     runs = SLIM / "runs"
-    lines = ["# Test set results", "", "| key | input | steps found | pass | run folder |", "|---|---|---|---|---|"]
+    lines = ["# Test set results", "", "| key | input | steps found | % found | extra steps | pass | run folder |",
+             "|---|---|---|---|---|---|---|"]
     for row in rows():
         key = row["key"]
         if want and key not in want:
@@ -50,13 +51,14 @@ def main(argv: list[str]) -> int:
         run = newest(runs, key)
         gold_file = SLIM / "tests" / "gold" / f"{row['pathbank']}.json" if row["pathbank"] else None
         found = "no run" if run is None else "no gold file"
-        ok = ""
+        ok = pct = extra = ""
         if run is not None and gold_file is not None and gold_file.exists():
             res = score(json.loads((run / "pathway.json").read_text(encoding="utf-8")),
                         json.loads(gold_file.read_text(encoding="utf-8")))
             found, ok = f"{res['found']}/{res['of']}", "yes" if res["passed"] else "no"
+            pct, extra = f"{res['percent_found']}%", str(res["extra_steps"])
         src = f"PMID {row['pmid']}" if row["pmid"] else "by name"
-        lines.append(f"| {key} | {src} | {found} | {ok} | {run.name if run else ''} |")
+        lines.append(f"| {key} | {src} | {found} | {pct} | {extra} | {ok} | {run.name if run else ''} |")
     (runs).mkdir(exist_ok=True)
     (runs / "set-RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))

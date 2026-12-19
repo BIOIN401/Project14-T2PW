@@ -1,8 +1,9 @@
 """Compound ids: ChEBI first, PubChem when ChEBI has no exact name, HMDB when ChEBI gave none, nucleic acids.
 
-The paper's name stays the display name; database names go to synonyms. Several exact hits fill suggestions
-and leave the id empty. A failed call writes a Check with verdict unknown. KEGG ids come only from ChEBI
-cross-references (P-17); nothing here calls rest.kegg.jp.
+The paper's name stays the display name; database names go to synonyms. Several exact hits: chebi_pick picks one
+form; when it cannot, the neutral form is taken, else the first hit, and the rest are suggestions. A failed call
+writes a Check with verdict unknown. KEGG ids come only from ChEBI cross-references (P-17); nothing here calls
+rest.kegg.jp.
 # from src/t2pw/clean_model/fill/fill.py at 7d6d9dce: _chebi_details 151-165, _fill_compounds 168-205
 #   (its refusal at 190-193 to give one ChEBI id to two names becomes a flag in checks/identity.py).
 # same_molecule from src/t2pw/service/final_payload_reactions.py:147-184 (currency, id, ChEBI family, name;
@@ -132,9 +133,16 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     others.remove(c.chebi)
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
-                else:
-                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; they are kept as '
-                                          "suggestions and no id was set.")
+                else:  # not provably one molecule: PO rule, the neutral form if listed, else the first hit
+                    neutral = [x for x in hits if not x["charged"] and "zwitterion" not in x["label"].lower()]
+                    h = (neutral or hits)[0]
+                    why = "neutral form" if neutral else f"first of {len(hits)}"
+                    c.chebi = "CHEBI:" + h["id"]
+                    c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
+                                               note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen as {why}"))
+                    others.remove(c.chebi)
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; {c.chebi} '
+                                          f"({h['label']}) was chosen as the {why}, the others are suggestions.")
                 c.suggestions = list(dict.fromkeys(c.suggestions + others))
                 break
     n = chebi_num(c.chebi)
@@ -178,9 +186,11 @@ def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) ->
     c.inchikey = c.inchikey or r.get("inchikey")
     c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note="exact name"))
     chebis = M.pubchem_chebi_ids(f, r["cid"])
-    if len(chebis) == 1 and not c.chebi:
+    if chebis and not c.chebi:  # several listed: the first, the rest are suggestions (as for the ChEBI name search)
         c.chebi = chebis[0]
-        c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note=f"PubChem lists {chebis[0]}"))
+        many = f"; first of {len(chebis)} listed" if len(chebis) > 1 else ""
+        c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note=f"PubChem lists {chebis[0]}{many}"))
+        c.suggestions = list(dict.fromkeys(c.suggestions + chebis[1:]))
         info = S.chebi_compound(f, chebi_num(c.chebi))
         if info:
             _details(pw, c, info, families)

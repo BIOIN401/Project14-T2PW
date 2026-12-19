@@ -6,7 +6,8 @@ Gold format: {"pw": "PW012867", "name": "...", "organism": "...",
               "steps": [{"inputs": [names], "outputs": [names], "enzymes": [names]}]}
 A gold step is found when one run reaction has a gold input among its inputs and a gold output among its
 outputs (names compared after normalising, ChEBI ids too when the gold has them). Currency molecules are
-ignored on both sides. A run passes when it finds half or more of the gold steps.
+ignored on both sides. A run step (stated or filled, not "possible") that matches no gold step is an extra step.
+A run passes when it finds half or more of the gold steps.
 """
 from __future__ import annotations
 
@@ -63,14 +64,17 @@ def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
 def score(pw: dict, gold: dict) -> dict:
     found, missed = [], []
     steps = run_steps(pw)
+    matched = set()  # indexes of run steps that match some gold step
     for g in gold.get("steps", []):
         gin, gout = _main(g.get("inputs", [])), _main(g.get("outputs", []))
         gin |= {str(x).upper() for x in g.get("input_chebi", [])}
         gout |= {str(x).upper() for x in g.get("output_chebi", [])}
-        hit = any(gin & rin and gout & rout for rin, rout in steps)
-        (found if hit else missed).append(" + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", [])))
+        hits = {i for i, (rin, rout) in enumerate(steps) if gin & rin and gout & rout}
+        matched |= hits
+        (found if hits else missed).append(" + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", [])))
     n = len(gold.get("steps", []))
     return {"pw": gold.get("pw"), "found": len(found), "of": n, "run_steps": len(steps),
+            "percent_found": round(100 * len(found) / n) if n else 0, "extra_steps": len(steps) - len(matched),
             "passed": n > 0 and len(found) * 2 >= n, "missed": missed}
 
 
