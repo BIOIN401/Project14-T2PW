@@ -110,7 +110,7 @@ def pick_module(rows: list[list[str]], name: str) -> Optional[tuple[str, str]]:
     bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
     for mid, mname in rows:
         parts = [p.strip() for p in mname.split("=>")]
-        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway)\b", " ", parts[0].split(",")[0]))
+        subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
         made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         if kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses))):
@@ -205,6 +205,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
     if between and len(hit) < 2:
         return {}
     for i, (rns, frm, to) in enumerate(route):
+        _, made, old = find(frm, to)
+        # a step that already makes this product is the same step under other names: no near-duplicate (job 14)
+        dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions)
+        if dup or (between and (old is not None or not hit[0] < i < hit[-1])):
+            continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)
         if rid is None:
             pw.note("pathway", "info", f"KEGG frame: reaction {rns[0]} could not be read from KEGG and was skipped.")
@@ -225,8 +230,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
         old = find(frm, to)[2]
-        if between and (old is not None or not hit[0] < i < hit[-1]):
-            continue
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if len(rns) > 1:

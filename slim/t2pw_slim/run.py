@@ -327,12 +327,14 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .build.place_infer import infer
             from .build.summary import mark
             mark(pw)
-            infer(pw)  # after mark: a summary step neither gets nor gives a place
+            infer(pw, guess=False)  # after mark: a summary step neither gets nor gives a place; guesses wait for UniProt
         timer.run("summary", lambda: _soft(pw, "summary steps", summaries))
 
         def uniprot_place() -> None:  # last of the three place sources: paper, neighbours, then UniProt (F2)
             from .lookup.db_place import fill as place_from_uniprot
             place_from_uniprot(pw, f)
+            from .build.place_infer import infer
+            infer(pw, guess=True)  # the one-sided route-end guesses, only where UniProt gave no place
         timer.run("uniprot place", lambda: _soft(pw, "place from UniProt", uniprot_place))
 
         def rhea() -> None:
