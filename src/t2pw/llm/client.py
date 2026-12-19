@@ -85,10 +85,9 @@ def _timeout(seconds: float) -> httpx.Timeout:
     return httpx.Timeout(seconds, connect=CONNECT_TIMEOUT_SECONDS)
 
 
-def _mask(s: str, keep: int = 8) -> str:
-    if not s:
-        return "None"
-    return s[:keep] + "..."
+def _mask(s: str) -> str:
+    # shows only whether a key is set, never any part of it
+    return "set" if s else "empty"
 
 
 # -----------------------------------------------------------------------------
@@ -103,7 +102,7 @@ if PROVIDER == "openrouter":
         raise RuntimeError(f"OPENROUTER_API_KEY not loaded. Looked for .env at: {ENV_PATH}")
     if not api_key.startswith("sk-or-"):
         raise RuntimeError(
-            f"OPENROUTER_API_KEY looks wrong ({_mask(api_key)}). "
+            f"OPENROUTER_API_KEY looks wrong (key is {_mask(api_key)}). "
             "OpenRouter keys usually start with 'sk-or-'."
         )
 
@@ -1167,7 +1166,7 @@ def chat_detailed(
 
         except AuthenticationError as e:
             raise RuntimeError(
-                f"Authentication failed (401). Key starts with: {_mask(os.getenv('OPENROUTER_API_KEY',''))}. "
+                f"Authentication failed (401). Key is {_mask(os.getenv('OPENROUTER_API_KEY',''))}. "
                 f"Checked .env at: {ENV_PATH}. Original error: {e}"
             ) from e
 
