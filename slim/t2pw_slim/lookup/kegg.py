@@ -17,7 +17,6 @@ from urllib.parse import quote
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
-from ..build.summary import _chain
 from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..llm.second_look import _norm
@@ -26,6 +25,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_map import on_route
+from .kegg_look import ec_of, look_up_added, locate  # noqa: F401  (moved out to keep this file under 400 lines)
 
 BASE = "https://rest.kegg.jp/"
 BATCH = 10      # entries per get/link call
@@ -157,26 +157,6 @@ def genes(f: Any, code: str, ecs: list[str]) -> dict[str, list[str]]:
     return out
 
 
-def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]]) -> tuple[set[int], dict[str, tuple[int, int]]]:
-    """Which steps of an ordered database route do our reactions cover? ``ends[i]`` is (main inputs, main outputs) of step i
-    as ids of our compounds, None where we do not know one of them; any source with an ordered route can use this (job 17).
-    Returns (the indexes of steps one of our reactions matches exactly, {our reaction id: (i, j)}) where a reaction that
-    matches no single step starts like step i and ends like step j > i: our lumped A -> C for the route's A -> B -> C. The
-    shortest such span is taken. A reaction that a chain of our own steps already sums up (build/summary.py) is no lump:
-    the chain is there under other names, and the route's steps would only repeat it."""
-    sides = {r.id: ({p.ref for p in r.inputs}, {p.ref for p in r.outputs}) for r in pw.reactions}
-    steps = [r for r in pw.reactions if r.status != "possible"]
-    hit, lumps = set(), {}
-    for rid, (ins, outs) in sides.items():
-        exact = {i for i, (a, b) in enumerate(ends) if a and b and a <= ins and b <= outs}
-        starts = [i for i, (a, _) in enumerate(ends) if a and a <= ins]
-        spans = [(j - i, i, j) for i in starts for j, (_, b) in enumerate(ends) if j > i and b and b <= outs]
-        hit |= exact
-        if not exact and spans and not _chain(pw, pw.by_id()[rid], steps):  # type: ignore[arg-type]
-            lumps[rid] = min(spans)[1:]
-    return hit, lumps
-
-
 def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     """Add the KEGG steps. Returns {} when KEGG gave nothing (a note says why), else what was done.
     between: the skipped-step check (ERRORS.md A8, job 14, job 17), for a run the frame did not cover: module steps only,
@@ -256,13 +236,16 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         (c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)
     added = joined = 0
 
-    def find(frm: list[str], to: list[str]):  # the pathway's own step for this route step, by its main compounds
+    def find(frm: list[str], to: list[str], ecs: Any = ()):  # the pathway's own step for this route step, by its main compounds
+        # job 27: a map reaction also matches a step of ours written the other way round, but only the same reaction run
+        # backwards: they share an EC number (R03036, ENPP1 3.6.1.9, is not PPAT 2.7.7.3 backwards)
         a, b = ({c.id for c in cs} if (cs := [known(x) for x in xs]) and None not in cs else None for xs in (frm, to))
         return a, b, next((r for r in pw.reactions if a and b and (
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
-            (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
+            (not is_module and set(ecs) & ec_of(pw, r) and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
     # job 23, between check: a step whose orthologs the organism has no gene for (by KO, not EC) cannot anchor or be added
     og = ortho_steps(f, code, mid) if between and is_module and code else {}
+    kegg_ecs = lambda rns: [x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()]  # noqa: E731
     nogene = lambda rns: bool(og) and all(og.get(r) is False for r in rns)  # noqa: E731
     hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route]) if between else (set(), {})
     anchors = hit | {i for span in lumps.values() for i in span}
@@ -278,7 +261,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                 f"from the pathway's compounds, not from its name: it holds {', '.join(given[2])}.")
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
     for i, (rns, frm, to) in enumerate(route):
-        _, made, old = find(frm, to)
+        _, made, old = find(frm, to, kegg_ecs(rns))
         # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
@@ -304,7 +287,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
-        old = find(frm, to)[2]
+        old = find(frm, to, kegg_ecs(rns))[2]
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
@@ -372,25 +355,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             + ("." if is_module else f". A map is undirected and broader than the route: {len(promoted)} of them lie on a route to "
                f"{target} and are filled; the other {added - len(promoted)} are only possible (dashed, not in the SBML)."))
     return out
-
-
-def look_up_added(pw: Pathway, f: Any, texts: Any, old_c: set[str], old_p: set[str]) -> None:
-    """The compound and protein lookups for only what the check added (job 17). The other elements are hidden from the two
-    passes, so nothing is looked up twice (no second evidence entry); chebi_families is merged, not rebuilt."""
-    from . import abbrev, compounds, proteins
-    all_c, all_p = pw.compounds, pw.proteins
-    fam = {k: set(v) for k, v in (pw.run.get("chebi_families") or {}).items()}
-    pw.compounds, pw.proteins = [c for c in all_c if c.id not in old_c], [p for p in all_p if p.id not in old_p]
-    try:
-        table = abbrev.expansions(texts)
-        compounds.fill_compounds(pw, f, table)
-        proteins.fill_proteins(pw, f, table)
-    finally:
-        pw.compounds = [c for c in all_c if c.id in old_c] + pw.compounds
-        pw.proteins = [p for p in all_p if p.id in old_p] + pw.proteins
-        for k, v in (pw.run.get("chebi_families") or {}).items():
-            fam.setdefault(k, set()).update(v)
-        pw.run["chebi_families"] = {k: sorted(v) for k, v in fam.items() if v}
 
 
 def connect(pw: Pathway, f: Any, texts: Any) -> dict:

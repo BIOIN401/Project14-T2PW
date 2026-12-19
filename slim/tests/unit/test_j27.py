@@ -25,3 +25,11 @@ def test_connect_counts_galactose_and_d_galactose_as_one_molecule_for_the_joined
     wide = _loose(pw, ours, ids_of)
     assert wide["C00124"] == {"c26", "c1"} and wide["C00124"].isdisjoint(wide["C00492"])  # paper step raffinose -> galactose joins it
     assert wide["C00740"] & wide["C00065"]  # D- and L-serine overlap, so connect falls back to the strict sets for that pair
+
+
+def test_ec_of_collects_the_reaction_and_its_enzymes():
+    from sample import make
+    from t2pw_slim.lookup.kegg import ec_of
+    pw = make()  # r1 has enzyme p1, EC 1.1.1.1
+    pw.reactions[0].ec = ["2.7.7.3"]
+    assert ec_of(pw, pw.reactions[0]) == {"1.1.1.1", "2.7.7.3"}  # a map reaction with EC 3.6.1.9 shares none: not the same reaction
