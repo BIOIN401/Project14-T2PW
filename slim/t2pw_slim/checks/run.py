@@ -1,11 +1,12 @@
-"""Run every check. Checks write Check records and notes; they never add, drop, rename or re-id an element.
+"""Run every check. Checks write Check records and notes; they never add, drop, rename or re-id an element. (One check,
+shape.route_scope, may change a step's scope label from neighbour to core, with a note; job 27, ERRORS.md G1.)
 The test tests/unit/test_checks.py holds that: element and id counts are equal before and after."""
 from __future__ import annotations
 
 from typing import Any, Optional
 
 from ..model import Pathway
-from . import evidence, gaps, identity, rhea
+from . import evidence, gaps, identity, rhea, shape
 
 
 def run_checks(pw: Pathway, f: Any, texts: Optional[dict[str, str]] = None) -> dict[str, int]:
@@ -25,6 +26,9 @@ def run_checks(pw: Pathway, f: Any, texts: Optional[dict[str, str]] = None) -> d
         ("transport_sides", lambda: evidence.transport_sides(pw)),
         ("rhea", lambda: rhea.run(pw)),
         ("gaps", lambda: gaps.run(pw)),
+        ("transporter_is_enzyme", lambda: shape.transporter_is_enzyme(pw)),
+        ("junk_name", lambda: shape.junk_name(pw)),
+        ("route_scope", lambda: shape.route_scope(pw)),
     ):
         try:
             fn()

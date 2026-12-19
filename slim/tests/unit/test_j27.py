@@ -142,3 +142,21 @@ def test_scorer_folds_greek_letters_and_matches_run_synonyms():
     gold = {"pw": "x", "steps": [{"inputs": ["phytoene"], "outputs": ["ζ-carotene"]}]}
     assert score(run, gold)["found"] == 1  # by the synonym; the name alone does not match
     assert score({**run, "compounds": [run["compounds"][0], {"id": "c2", "name": "other"}]}, gold)["found"] == 0
+
+
+def test_shape_checks_flag_an_enzyme_transporter_and_junk_names_and_relabel_a_route_step():
+    from t2pw_slim.checks import shape
+    from t2pw_slim.model import Compound, Participant as P, Pathway, Protein, Reaction, Transport
+    pw = Pathway(name="Ascorbate biosynthesis", organism="x")
+    pw.compounds += [Compound(id="c1", name="glucose"), Compound(id="c2", name="GDP-mannose"), Compound(id="c3", name="ascorbate"),
+                     Compound(id="c4", name="cis-("), Compound(id="c5", name="jasmonic acid (JA)"), Compound(id="c6", name="(JA)")]
+    pw.proteins += [Protein(id="p1", name="GHB dehydrogenase", ec=["1.1.1.61"]), Protein(id="p2", name="GABA transporter")]
+    pw.reactions += [Reaction(id="r1", inputs=[P("c1")], outputs=[P("c2")], scope="neighbour"),
+                     Reaction(id="r2", inputs=[P("c2")], outputs=[P("c3")], scope="core")]
+    pw.transports += [Transport(id="t1", cargo=["c1"], from_place=None, to_place=None, transporters=["p1"]),
+                      Transport(id="t2", cargo=["c1"], from_place=None, to_place=None, transporters=["p2"])]
+    for fn in (shape.transporter_is_enzyme, shape.junk_name, shape.route_scope):
+        fn(pw)
+    flagged = {(c.name, c.about) for c in pw.checks}
+    assert flagged == {("transporter_is_enzyme", "t1"), ("junk_name", "c4"), ("junk_name", "c6"), ("route_scope", "r1")}
+    assert [r.scope for r in pw.reactions] == ["core", "core"]
