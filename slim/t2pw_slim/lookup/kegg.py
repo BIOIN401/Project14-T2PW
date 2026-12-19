@@ -372,3 +372,9 @@ def look_up_added(pw: Pathway, f: Any, texts: Any, old_c: set[str], old_p: set[s
         for k, v in (pw.run.get("chebi_families") or {}).items():
             fam.setdefault(k, set()).update(v)
         pw.run["chebi_families"] = {k: sorted(v) for k, v in fam.items() if v}
+
+
+def connect(pw: Pathway, f: Any, texts: Any) -> dict:
+    """KEGG connect (job 21, kegg_link.py), here so run.py's one import line serves it; kegg_link imports this module."""
+    from .kegg_link import connect as _connect
+    return _connect(pw, f, texts)

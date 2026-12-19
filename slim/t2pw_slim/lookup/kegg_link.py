@@ -27,13 +27,15 @@ CPD = re.compile(r"C\d{5}")
 
 
 def connect(pw: Pathway, f: Any, texts: Any) -> dict:
-    """Add the joining KEGG steps. Returns what was done ({} when nothing was looked for or KEGG was not reached)."""
+    """Add the joining KEGG steps and always record what happened in run["kegg_connect"]."""
     try:
         plan = _plan(pw, f)
     except FetchError as e:
+        pw.run["kegg_connect"] = {"added": [], "error": str(e)}
         pw.note("pathway", "warn", f"KEGG connect: KEGG could not be reached ({e}), so no step was added.")
         return {}
-    if not plan or not plan["picks"]:
+    if not plan["code"]:
+        pw.run["kegg_connect"] = {"organism_code": None, "added": []}
         return {}
     old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
     out = _add(pw, plan)
@@ -46,16 +48,20 @@ def connect(pw: Pathway, f: Any, texts: Any) -> dict:
 
 
 def _plan(pw: Pathway, f: Any) -> dict:
-    """Everything KEGG has to say, nothing changed. {} when there is no KEGG organism code or no candidate."""
+    """Everything KEGG has to say, nothing changed. "code" is None when there is no KEGG organism code (a note says so)."""
+    plan: dict = {"code": None, "picks": [], "more": [], "no_gene": [], "skipped": 0, "names": {}, "ours": {}}
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG connect: no KEGG organism code for "{pw.organism}", so it was not run.')
-        return {}
+        return plan
+    plan["code"] = code
     used = {p.ref for r in pw.reactions for p in r.inputs + r.outputs}
-    ours: dict[str, Any] = {}  # KEGG id -> our compound, in our order
+    ours: dict[str, Any] = {}  # KEGG id -> our first main compound with it, in our order (it names the part)
     for c in pw.compounds:
         if c.kegg and CPD.fullmatch(c.kegg) and not c.side and not is_currency(c.name) and c.id in used:
             ours.setdefault(c.kegg, c)
+    plan["ours"] = ours
+    ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}  # every compound of ours with that id
     linked: dict[str, set[str]] = {}  # reaction -> our compounds (KEGG ids) it is linked to
     ids = list(ours)
     for i in range(0, len(ids), BATCH):
@@ -74,44 +80,43 @@ def _plan(pw: Pathway, f: Any) -> dict:
             for a, b in PAIR.findall(line):
                 if a in ours and b in ours and a != b and ((a in left and b in right) or (a in right and b in left)):
                     found.append((min(order[a], order[b]), rid, a, b, left, right))
+    sides = [{p.ref for p in r.inputs + r.outputs} for r in pw.reactions]
+    joined = lambda a, b: any(s & ids_of[a] and s & ids_of[b] for s in sides)  # noqa: E731  a step has both, on any side
     made = {p.ref for r in pw.reactions for p in r.outputs}
     eaten = {p.ref for r in pw.reactions for p in r.inputs}
-    role = lambda c: (c in made and c not in eaten) - (c in eaten and c not in made)  # noqa: E731  +1: a step makes it
-    goes = lambda a, b: any(a.id in {p.ref for p in r.inputs} and b.id in {p.ref for p in r.outputs}  # noqa: E731
-                            for r in pw.reactions)
-    seen, cand, skipped = set(), [], {"has_step": 0}
+    role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
+    taken, cand = set(), []  # one step per reaction id: its first pair that no step of ours already joins
     for _, rid, a, b, left, right in sorted(found, key=lambda t: t[:2]):
-        if frozenset((a, b)) in seen:
+        if rid in taken:
             continue
-        if goes(ours[a], ours[b]) or goes(ours[b], ours[a]):
-            skipped["has_step"] += 1
+        if joined(a, b):
+            plan["skipped"] += 1
             continue
-        seen.add(frozenset((a, b)))
+        taken.add(rid)
         cand.append((rid, a, b, left, right))
     ecs = {rid: [x for ln in rn[rid].get("ENZYME", []) for x in ln.split()] for rid, *_ in cand}
     gene = genes(f, code, list(dict.fromkeys(x for v in ecs.values() for x in v))) if cand else {}
-    picks, no_gene = [], []
+    picks, seen = [], set()  # the first reaction with a gene (by EC) for a pair
     for rid, a, b, left, right in cand:
         got = [x for x in ecs[rid] if gene.get(x)]
         if not got:
-            no_gene.append(rid)
-            continue
-        side = lambda s: sum(role(ours[c].id) for c in s if c in ours)  # noqa: E731
-        turn = side(left) - side(right)  # > 0: the left side is what our steps make, so it is upstream
-        frm, to = (left, right) if turn >= 0 else (right, left)
-        picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to,
-                      "sure": turn != 0, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
+            plan["no_gene"].append(rid)
+        elif frozenset((a, b)) not in seen:
+            seen.add(frozenset((a, b)))
+            turn = sum(role(c) for c in left if c in ours) - sum(role(c) for c in right if c in ours)  # > 0: left is upstream
+            frm, to = (left, right) if turn >= 0 else (right, left)
+            picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to,
+                          "sure": turn != 0, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
     keep = picks[:CAP]
     cids = sorted({c for p in keep for c in p["from"] | p["to"]})
-    names: dict[str, list[str]] = {}
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
         for cid, e in entries(f, pre, grp).items():
-            names[cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
+            plan["names"][cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
     for p in keep:  # the equation again, with the stoichiometry and in the chosen direction
         lf, rt = equation(" ".join(rn[p["rid"]].get("EQUATION", [])))
         p["lf"], p["rt"] = (lf, rt) if p["from"] == {c for c, _ in lf} else (rt, lf)
-    return {"code": code, "picks": keep, "more": [p["rid"] for p in picks[CAP:]], "no_gene": no_gene,
-            "skipped": skipped, "names": names, "ours": ours}
+    plan["picks"], plan["more"] = keep, [p["rid"] for p in picks[CAP:]]
+    return plan
 
 
 def _add(pw: Pathway, plan: dict) -> dict:
@@ -134,13 +139,15 @@ def _add(pw: Pathway, plan: dict) -> dict:
             why += "; the pathway does not say which way it runs, so KEGG's written direction is used and the step is only possible"
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)
         one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and not p["genes"][x][0].isdigit() else None  # noqa: E731
-        enz = [Enzyme(f"EC {x}", one(x), x) for x in p["ecs"]]
+        have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731  as rhea_ec.fill_enzymes does
+        enz = [Enzyme(q.name, q.gene, x) if (q := have(x)) else Enzyme(f"EC {x}", one(x), x) for x in p["ecs"]]
+        old_p = {q.id for q in pw.proteins}
         main = lambda c: c in (a, b)  # noqa: E731
         lf = sorted(p["lf"], key=lambda t: not main(t[0]))
         rt = sorted(p["rt"], key=lambda t: not main(t[0]))
         was, n0 = {c.id for c in pw.compounds}, len(pw.reactions)
         m.add_step(Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
-                        to_place=None, cargo=[], reversible=None, certainty="stated", quote="", scope="core"), ev)
+                        to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope="core"), ev)
         for c, _ in lf + rt:
             if (k := known(c)) is not None:
                 k.kegg = k.kegg or c
@@ -150,12 +157,16 @@ def _add(pw: Pathway, plan: dict) -> dict:
         if len(pw.reactions) == n0:
             continue  # the Merger found an old step with the same main compounds and place: it only gained the evidence
         r = pw.reactions[-1]
-        r.status = "filled" if p["sure"] else "possible"
+        r.status = "filled" if p["sure"] else "possible"  # the Step is always sent as possible: nothing here becomes `stated`
+        for q in pw.proteins:
+            if q.id not in old_p:
+                pw.note(q.id, "info", f"No protein of the run carries this EC number, so it is named from KEGG: {r.id}'s "
+                        f"EC {', '.join(p['ecs'])}; {code} genes: {gl}.")
         pw.note(r.id, "info", why + ".")
         done.append({"reaction": p["rid"], "step": r.id, "from": p["a"] if a in p["from"] else p["b"], "to": p["b"] if a in p["from"] else p["a"],
                      "status": r.status, "ec": p["ecs"]})
     out = {"organism_code": code, "added": done, "not_added_cap": plan["more"], "no_gene": plan["no_gene"],
-           "already_had_step": plan["skipped"]["has_step"]}
+           "already_had_step": plan["skipped"]}
     pw.run["kegg_connect"] = out
     pw.note("pathway", "info", f"KEGG connect: {len(done)} step(s) joining compounds the pathway already has were added from "
             f"KEGG ({', '.join(d['reaction'] for d in done) or 'none'})"
