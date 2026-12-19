@@ -5,7 +5,7 @@
 Gold format: {"pw": "PW012867", "name": "...", "organism": "...",
               "steps": [{"inputs": [names], "outputs": [names], "enzymes": [names]}]}
 A gold step is found when one run reaction has a gold input among its inputs and a gold output among its
-outputs (names compared after normalising, ChEBI ids too when the gold has them). Currency molecules are
+outputs (names and synonyms of the run compound compared after normalising, Greek letters spelled out, ChEBI ids too when the gold has them). Currency molecules are
 ignored on both sides, unless a side is all currency; then that side is scored on all its molecules. Group
 carriers (SAM/SAH, PAPS/PAP, UDP, FAD/FADH2, CTP/CMP, plastoquinone/-ol, quinone/hydroquinone, ubiquinone/-ol) count as
 currency too, by name or by id (CURRENCY_IDS), because one carrier pair is shared by many steps. A run step (stated or filled, not "possible") that matches no gold step is an extra step.
@@ -57,8 +57,16 @@ CURRENCY_IDS = {"CHEBI:15414", "CHEBI:59789", "C00019", "PW_C000921",           
                 "CHEBI:17908", "C00139", "PW_C041101"}                           # oxidized ferredoxin
 
 
+GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta", "θ": "theta",
+         "κ": "kappa", "λ": "lambda", "μ": "mu", "ω": "omega", "ψ": "psi", "σ": "sigma"}
+
+
 def norm(name: str) -> str:
+    """Names compared as one key: lower case, Greek letters spelled out both ways (ζ-carotene is zeta-carotene), no
+    spaces or punctuation, no leading L-/D-."""
     s = (name or "").lower().strip()
+    for g, w in GREEK.items():
+        s = s.replace(g, w)
     s = re.sub(r"^(l|d|\(s\)|\(r\))-", "", s)
     s = re.sub(r"[\s\-_,'()\[\]]+", "", s)
     return s
@@ -79,7 +87,7 @@ def gold_side(names, ids) -> set[str]:
 def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
     names = {}
     for c in pw.get("compounds", []):
-        keys = {norm(c.get("name", ""))}
+        keys = {norm(c.get("name", ""))} | {norm(x) for x in c.get("synonyms", [])}  # job 27: a synonym matches too
         for f in ("chebi", "kegg", "pathbank"):  # gold ids: ChEBI, KEGG compound, PathWhiz compound
             if c.get(f):
                 keys.add(str(c[f]).upper())

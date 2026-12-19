@@ -129,3 +129,16 @@ def test_rejoin_short_copy_in_a_parent_place_joins_the_step_in_the_inner_place()
     pw.reactions[1].inputs[0].ref = "c1"
     rejoin(pw)
     assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].place == "mitochondrial_inner_membrane"
+
+
+def test_scorer_folds_greek_letters_and_matches_run_synonyms():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "set"))
+    from score import norm, score
+    assert norm("ζ-carotene") == norm("zeta-carotene") == norm("Zeta carotene") and norm("β-carotene") == norm("beta-carotene")
+    run = {"compounds": [{"id": "c1", "name": "phytoene"}, {"id": "c2", "name": "9,9'-di-cis-zeta-carotene", "synonyms": ["ζ-carotene"]}],
+           "reactions": [{"id": "r1", "status": "stated", "inputs": [{"ref": "c1"}], "outputs": [{"ref": "c2"}]}]}
+    gold = {"pw": "x", "steps": [{"inputs": ["phytoene"], "outputs": ["ζ-carotene"]}]}
+    assert score(run, gold)["found"] == 1  # by the synonym; the name alone does not match
+    assert score({**run, "compounds": [run["compounds"][0], {"id": "c2", "name": "other"}]}, gold)["found"] == 0
