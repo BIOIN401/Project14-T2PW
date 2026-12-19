@@ -1,70 +1,69 @@
 """Sort the gold steps a run missed by cause. No LLM calls; KEGG goes through the cached fetcher.
 
-    python tests/set/misses.py RUNLIST [--csv out.csv] [--md out.md]
+    python tests/set/misses.py RUNLIST [--csv out.csv] [--md out.md]     (--selftest runs a few asserts)
 
-RUNLIST is the stdout of checks_live/pathways.py: every line with ``<key> ... run=<folder>`` names a run (the last
-line of a key wins). Gold comes from set.csv + tests/gold. "Missed" is exactly score.py's rule (gold_side, run_steps,
-both from score.py, unchanged). Each missed gold step gets ONE label, tested in this order, the first that holds:
+RUNLIST is the stdout of checks_live/pathways.py (lines ``<key> ... run=<folder>``; the last line of a key wins). "Missed"
+is exactly score.py's rule (gold_side, run_steps, unchanged). Each missed step gets ONE label, the first that holds:
 
-  scorer_miss   a stated/filled run step has this chemistry but score.py does not count it: the compound names agree
-                once stereo prefixes, locants, charge, "-ate"/"-ic acid" and Greek letters are ignored, or they agree
-                when the run step's currency molecules are kept (run_steps drops them), or the step is the reverse
-                of the gold step and the reaction is reversible.
-  id_mismatch   a run step has the chemistry, but a compound has other names/ids: it is a KEGG synonym of a gold
-                compound (gold ids -> KEGG entry NAME), or it differs only by an alpha/beta anomer mark (beta-D-galactose vs D-galactose).
-  finer_split   one run step spans a chain of 2+ gold steps (its input is the input of gold step a, its output the
-                output of gold step b, b reachable from a) and the missed step lies on that chain.
-  db_not_pulled KEGG has a reaction with a gold input and a gold output (compound ids from the gold, ChEBI mapped to
-                KEGG through conv/chebi), the organism has a gene for its EC (or it has no EC), and no reaction
-                accession of the run is that reaction.
-  not_in_text   no main compound of the step (gold names + KEGG synonyms) occurs in the paper text of the run folder.
+  scorer_miss   a stated/filled run step has this chemistry but score.py does not count it: names agree once stereo
+                prefixes, charge, "-ate"/"-ic acid" and Greek letters are ignored, or when the step's currency
+                molecules are kept, or the step runs the other way and is reversible.
+  id_mismatch   a run step has the chemistry under other names: a KEGG synonym of a gold compound, or a name that
+                differs only by an alpha/beta anomer mark (beta-D-galactose vs D-galactose).
+  finer_split   one run step stands for the shortest chain of 2-3 gold steps that includes the missed one.
+  db_not_pulled KEGG has a reaction joining a gold input and a gold output (gold ids mapped to KEGG, else looked up by
+                name; currency ids dropped) that the run does not cite, and the organism has a gene for its EC.
+  not_in_text   no main compound (gold names + KEGG synonyms) occurs in papers/*.txt (agent.jsonl keeps only queries
+                and ids, not the tool replies, so it is not searched; by-name runs have no papers).
   other         the rest, with a one-line reason.
-
-What a run folder holds: papers/*.txt (full text, or the abstract when the run was abstract_only), llm/*.json (the
-model's answers), agent.jsonl (the tool calls: query, ids found, size; NOT the tool reply text), search.json,
-pathway.json. So "text the run read" is papers/*.txt; the agent's replies are not kept.
+A KEGG fetch error stops that row; it is reported as kegg_error and the exit code is 1.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import io
 import json
 import os
 import re
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
 from score import CURRENCY, CURRENCY_IDS, GREEK, gold_side, norm, run_steps  # noqa: E402
+from t2pw_slim.lookup.http import FetchError  # noqa: E402
 
 LABELS = ["scorer_miss", "id_mismatch", "finer_split", "db_not_pulled", "not_in_text", "other"]
 KEGG = "https://rest.kegg.jp/"
 CID, RID = re.compile(r"\bC\d{5}\b"), re.compile(r"\bR\d{5}\b")
+# KEGG ids left out of the reaction-pair search (they sit in hundreds of reactions): carriers, water, O2, H2O2, H+, CO2, NH3, Pi, PPi, ATP/ADP/AMP, NAD(P)(H), CoA
+SKIP_IDS = CURRENCY_IDS | {"C00001", "C00007", "C00027", "C00080", "C00011", "C00014", "C00009", "C00013", "C00002", "C00008",
+                           "C00020", "C00003", "C00004", "C00005", "C00006", "C00010"}
 
 
-# ---------- small helpers ----------
-def loose(name: str) -> str:
-    """Name key that ignores what score.norm keeps: stereo/locant groups, charge, -ate/-ic acid, d-/l-/cis-/trans-."""
+def greek(name: str) -> str:
     s = (name or "").lower()
     for g, w in GREEK.items():
         s = s.replace(g, w)
-    s = re.sub(r"[\(\[][\d,'+\-a-z ]{0,12}[\)\]]-?", " ", s) if re.search(r"[\(\[][\d,'+\-a-z ]{0,12}[\)\]]", s) and len(s) > 8 else s
-    s = re.sub(r"(?<![a-z])(all|cis|trans|dl|d|l|meso)-", "", s)
+    return s
+
+
+def loose(name: str) -> str:
+    """Name key that ignores what score.norm keeps: stereo/locant groups, charge, -ate/-ic acid, d-/l-/cis-/trans-."""
+    s = greek(name)
+    s = re.sub(r"[\(\[][\d,'+\-a-z ]{0,12}[\)\]]-?", " ", s) if len(s) > 8 else s
+    s = re.sub(r"(?<![a-z])((di|tri|tetra)-?)?(all|cis|trans|dl|d|l|meso)-", "", s)
     s = re.sub(r"\s+acid\b", "", s)
     s = re.sub(r"(ic|ate|ium|ion)\b", "", s)
-    return re.sub(r"[^a-z0-9]+", "", s)
+    return re.sub(r"[^a-z]+", "", s) + "".join(sorted(re.sub(r"\D", "", s)))  # locants in any order: 9,9',15 = 9,15,9'
 
 
 def bare(name: str) -> str:
     """loose() without the anomer mark: beta-D-galactose and D-galactose agree (alpha-carotene and beta-carotene do not)."""
-    s = (name or "").lower()
-    for g, w in GREEK.items():
-        s = s.replace(g, w)
-    return loose(re.sub(r"(alpha|beta)-[dl]-", "", s))
+    return loose(re.sub(r"(alpha|beta)-[dl]-", "", greek(name)))
 
 
 def is_cur(name: str) -> bool:
@@ -72,18 +71,17 @@ def is_cur(name: str) -> bool:
 
 
 def gold_main(names) -> list[str]:
-    ns = [n for n in names if (n or "").strip()]
-    return [n for n in ns if not is_cur(n)] or ns
+    return [n for n in names if (n or "").strip() and not is_cur(n)] or [n for n in names if (n or "").strip()]
 
 
 def run_view(pw: dict):
-    """Per non-possible run reaction: dict(rid, rev, in/out main compounds, in/out all compounds), compound = (names, ids, formula)."""
+    """Per non-possible run reaction: dict(rid, rev, in/out main compounds, in/out all compounds), compound = (names, ids)."""
     comp = {}
     for c in pw.get("compounds", []):
         names = {c.get("name", "")} | (set() if c.get("is_class") else set(c.get("synonyms", [])))
         ids = {str(c[f]).upper() for f in ("chebi", "kegg", "pathbank") if c.get(f)}
-        comp[c["id"]] = ((names, ids, c.get("formula")), is_cur(c.get("name", "")) or bool(ids & CURRENCY_IDS))
-    empty = ((set(), set(), None), False)
+        comp[c["id"]] = ((names, ids), is_cur(c.get("name", "")) or bool(ids & CURRENCY_IDS))
+    empty = ((set(), set()), False)
     out = []
     for r in pw.get("reactions", []):
         if r.get("status") == "possible":
@@ -97,28 +95,31 @@ def run_view(pw: dict):
     return out
 
 
-# ---------- KEGG (cached, network allowed) ----------
+def field(t: str, key: str) -> str:
+    """One KEGG flat-file field with its continuation lines, joined by spaces."""
+    m = re.search(rf"^{key}\s+(.*?)(?=^\S|\Z)", t, re.M | re.S)
+    return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
+
+
 class Kegg:
+    _chebi: dict | None = None  # ChEBI -> KEGG compound, parsed once for all rows
+
     def __init__(self, f, organism: str):
         self.f, self.organism = f, organism
-        self._chebi = None
         self._cpd, self._rn, self._org = {}, {}, "?"
 
     def text(self, path: str) -> str:
-        try:
-            return self.f.get_text(KEGG + path) or ""
-        except Exception:
-            return ""
+        return self.f.get_text(KEGG + path) or ""  # a FetchError propagates; main() reports the row as kegg_error
 
     def chebi_to_c(self, chebi: str):
-        if self._chebi is None:
-            self._chebi = {}
+        if Kegg._chebi is None:
+            Kegg._chebi = {}
             for line in self.text("conv/chebi/compound").splitlines():
                 a, _, b = line.partition("\t")  # "cpd:C00001\tchebi:15377" or the other way round
                 if a.startswith("cpd:"):
                     a, b = b, a
-                self._chebi.setdefault("CHEBI:" + a[6:], b[4:])
-        return self._chebi.get(chebi.upper())
+                Kegg._chebi.setdefault("CHEBI:" + a[6:], b[4:])
+        return Kegg._chebi.get(chebi.upper())
 
     def c_ids(self, ids) -> list[str]:
         out = []
@@ -129,19 +130,29 @@ class Kegg:
                 out.append(c)
         return out
 
-    def compounds(self, cs: list[str]) -> dict:
-        """C id -> {names, formula}."""
+    def by_name(self, name: str) -> list[str]:
+        """KEGG compound whose name list has this exact name (for gold ids with no KEGG mapping)."""
+        try:
+            lines = self.text("find/compound/" + quote(name).replace("%20", "+")).splitlines()
+        except FetchError as e:
+            if e.status == 400:  # KEGG refuses some names (brackets, stereo prefixes); that is no outage
+                return []
+            raise
+        for line in lines:
+            cid, _, names = line.partition("\t")
+            if name.lower() in [n.strip().lower() for n in names.split(";")]:
+                return [cid.split(":")[-1]]
+        return []
+
+    def names(self, cs: list[str]) -> list[str]:
+        """All KEGG names of these compounds."""
         need = [c for c in cs if c not in self._cpd]
         for i in range(0, len(need), 10):
             for blob in self.text("get/" + "+".join(need[i:i + 10])).split("\n///"):
                 m = re.search(r"^ENTRY\s+(C\d{5})", blob, re.M)
-                if not m:
-                    continue
-                nm = re.search(r"^NAME\s+(.*?)(?=^\S)", blob, re.M | re.S)
-                names = [n.strip() for n in re.split(r";", re.sub(r"\s+", " ", nm.group(1))) if n.strip()] if nm else []
-                fm = re.search(r"^FORMULA\s+(\S+)", blob, re.M)
-                self._cpd[m.group(1)] = {"names": names, "formula": fm.group(1) if fm else None}
-        return {c: self._cpd.get(c, {"names": [], "formula": None}) for c in cs}
+                if m:
+                    self._cpd[m.group(1)] = [n.strip() for n in field(blob, "NAME").split(";") if n.strip()]
+        return [n for c in cs for n in self._cpd.get(c, [])]
 
     def reactions_of(self, c: str) -> set[str]:
         return {l.split("\t")[1][3:] for l in self.text("link/reaction/" + c).splitlines() if "\t" in l}
@@ -149,11 +160,9 @@ class Kegg:
     def reaction(self, rid: str) -> dict:
         if rid not in self._rn:
             t = self.text("get/" + rid)
-            eq = re.search(r"^EQUATION\s+(.*)$", t, re.M)
-            ec = re.search(r"^ENZYME\s+(.*)$", t, re.M)
-            left, _, right = (eq.group(1) if eq else "").partition("<=>")
-            self._rn[rid] = {"left": set(CID.findall(left)), "right": set(CID.findall(right)),
-                             "ecs": ec.group(1).split() if ec else []}
+            left, _, right = field(t, "EQUATION").partition("<=>")
+            ecs = [e for e in field(t, "ENZYME").split() if "-" not in e]  # 2.1.1.- is no EC: treated as no EC
+            self._rn[rid] = {"left": set(CID.findall(left)), "right": set(CID.findall(right)), "ecs": ecs}
         return self._rn[rid]
 
     def organism_has(self, ecs: list[str]) -> bool:
@@ -166,12 +175,11 @@ class Kegg:
                 if code and nm.split(" (")[0].casefold() == self.organism.casefold():
                     self._org = code
                     break
-            if self._org is None:
-                return True  # ponytail: unknown organism code -> do not rule the reaction out
-        return bool(self.text(f"link/{self._org}/" + "+".join("ec:" + e for e in ecs[:10]).strip()).strip())
+        if self._org is None:
+            return True  # ponytail: unknown organism code -> do not rule the reaction out
+        return bool(self.text(f"link/{self._org}/" + "+".join("ec:" + e for e in ecs[:10])).strip())
 
 
-# ---------- the labels ----------
 def side_tier(gnames, gkeys, gsyn, rside: list, rall: list) -> tuple[int, str]:
     """Best way a run side matches a gold side: 0 exact (score keys), 1 loose name / currency kept, 2 KEGG synonym,
     3 same name without the alpha/beta anomer mark, 9 none."""
@@ -180,7 +188,7 @@ def side_tier(gnames, gkeys, gsyn, rside: list, rall: list) -> tuple[int, str]:
     gb = {bare(n) for n in gnames} - {""}
     best = (9, "")
     for tier, comps in ((1, rside), (1.2, rall)):
-        for names, ids, _ in comps:
+        for names, ids in comps:
             keys = {norm(n) for n in names} | ids
             if keys & gkeys:
                 return 0, ""
@@ -214,37 +222,16 @@ def spans(g: int, gsteps, rsteps, view):
     for k, (rin, rout) in enumerate(rsteps):
         if any(ki & rin and ko & rout for ki, ko in keys):
             continue  # this run step already is one gold step; it lumps nothing
+        best = None  # the shortest chain this run step stands for
         for a in range(n):
-            if keys[a][0] & rin:
-                for b in range(n):
-                    L = D[a][b]
-                    if 2 <= L <= 3 and keys[b][1] & rout and D[a][g] + D[g][b] - 1 == L:
-                        chain = set().union(*(keys[x][0] | keys[x][1] for x in range(n) if D[a][x] + D[x][b] - 1 == L))
-                        if any(not ({norm(m) for m in names} | ids) & chain for names, ids, _ in view[k]["inputs"] + view[k]["outputs"]):
-                            continue
-                        return f"run step #{k} goes in one step from the input of gold step {a} to the output of gold step {b} ({L} gold steps)"
-    return ""
-
-
-def run_chain(g, rsteps_keys, gin, gout) -> str:
-    """Reverse case for `other`: the run has the gold step as 2+ small steps."""
-    nxt = defaultdict(set)
-    for i, (_, o) in enumerate(rsteps_keys):
-        for j, (n, _) in enumerate(rsteps_keys):
-            if i != j and o & n:
-                nxt[i].add(j)
-    for a, (ri, _) in enumerate(rsteps_keys):
-        if not ri & gin:
-            continue
-        seen, todo = {a}, [a]
-        while todo:
-            x = todo.pop()
-            for j in nxt[x]:
-                if j not in seen:
-                    seen.add(j)
-                    todo.append(j)
-        if any(rsteps_keys[j][1] & gout for j in seen if j != a):
-            return "run has it as a chain of smaller steps"
+            for b in range(n):
+                L = D[a][b]
+                if 2 <= L <= 3 and keys[a][0] & rin and keys[b][1] & rout and (best is None or L < best[0]):
+                    chain = set().union(*(keys[x][0] | keys[x][1] for x in range(n) if D[a][x] + D[x][b] - 1 == L))
+                    if all(({norm(m) for m in names} | ids) & chain for names, ids in view[k]["inputs"] + view[k]["outputs"]):
+                        best = (L, a, b)
+        if best and D[best[1]][g] + D[g][best[2]] - 1 == best[0]:
+            return f"run step #{k} goes in one step from the input of gold step {best[1]} to the output of gold step {best[2]} ({best[0]} gold steps)"
     return ""
 
 
@@ -260,15 +247,6 @@ def accessions(pw: dict) -> dict:
     return out
 
 
-def paper_text(run: Path) -> str:
-    return "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((run / "papers").glob("*.txt")))
-
-
-def log_text(run: Path) -> str:
-    f = run / "agent.jsonl"  # queries and the agent's reasons; the tool replies are not kept
-    return f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
-
-
 def in_text(names, ntext: str, rtext: str) -> str:
     for n in names:
         k = norm(n)
@@ -281,17 +259,12 @@ def classify_run(run: Path, gold: dict, kg: Kegg) -> list[tuple[str, str, str]]:
     pw = json.loads((run / "pathway.json").read_text(encoding="utf-8"))
     view, rsteps = run_view(pw), run_steps(pw)
     acc = accessions(pw)
-    text, log = paper_text(run), log_text(run)
-    ntext, rtext = norm(text + "\n" + log), (text + "\n" + log).lower()
+    text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((run / "papers").glob("*.txt")))
+    ntext, rtext = norm(text), text.lower()
     gsteps = gold.get("steps", [])
-    queried = []
-    if (run / "agent.jsonl").exists():
-        for l in (run / "agent.jsonl").read_text(encoding="utf-8").splitlines():
-            try:
-                d = json.loads(l)
-                queried.append(f"{d['tool']}:{(d.get('args') or {}).get('q', '')}")
-            except (ValueError, KeyError):
-                pass
+    log = run / "agent.jsonl"  # the agent's tool calls (the tool replies are not kept)
+    queried = [f"{d.get('tool')}:{(d.get('args') or {}).get('q', '')}" for d in map(json.loads, log.read_text(encoding="utf-8").splitlines())
+               if d.get("tool") == "kegg"] if log.exists() else []
     out = []
     for gi, g in enumerate(gsteps):
         gin = gold_side(g.get("inputs", []), g.get("input_chebi", []))
@@ -300,12 +273,10 @@ def classify_run(run: Path, gold: dict, kg: Kegg) -> list[tuple[str, str, str]]:
             continue  # found
         label = " + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", []))
         ins, outs = gold_main(g.get("inputs", [])), gold_main(g.get("outputs", []))
-        cin, cout = kg.c_ids(g.get("input_chebi", [])), kg.c_ids(g.get("output_chebi", []))
-        cin_m = [c for c in cin if c not in CURRENCY_IDS] or cin  # carrier ids would match every step
-        cout_m = [c for c in cout if c not in CURRENCY_IDS] or cout
-        info_in, info_out = kg.compounds(cin_m), kg.compounds(cout_m)
-        syn_in = [n for v in info_in.values() for n in v["names"]]
-        syn_out = [n for v in info_out.values() for n in v["names"]]
+        cin, cout = [[c for c in kg.c_ids(g.get(k, [])) if c not in SKIP_IDS] for k in ("input_chebi", "output_chebi")]
+        cin = list(dict.fromkeys(cin + [c for n in ins[:3] for c in kg.by_name(n) if c not in SKIP_IDS]))  # gold ids with no KEGG id: by name too
+        cout = list(dict.fromkeys(cout + [c for n in outs[:3] for c in kg.by_name(n) if c not in SKIP_IDS]))
+        syn_in, syn_out = kg.names(cin), kg.names(cout)
 
         # 1+2: scorer_miss / id_mismatch, from the best run step
         best = (99, "")
@@ -327,67 +298,44 @@ def classify_run(run: Path, gold: dict, kg: Kegg) -> list[tuple[str, str, str]]:
                     why += "; reverse of the run step (reversible)"
                 if t < best[0]:
                     best = (t, f"{v['rid']}: {why}")
-        if best[0] <= 1.7:
-            out.append((label, "scorer_miss", f"run step {best[1]}"))
-            continue
         if best[0] <= 3.7:
-            out.append((label, "id_mismatch", f"run step {best[1]}"))
+            out.append((label, "scorer_miss" if best[0] <= 1.7 else "id_mismatch", f"run step {best[1]}"))
             continue
-        # 3: finer_split
         ev = spans(gi, gsteps, rsteps, view)
         if ev:
             out.append((label, "finer_split", ev))
             continue
-        # 4: db_not_pulled
-        found, absent = "", ""
-        for ci in cin_m[:4]:
-            ri = kg.reactions_of(ci)
-            for co in cout_m[:4]:
-                for rid in sorted(ri & kg.reactions_of(co)):
+        # 4: db_not_pulled: every KEGG reaction that joins a gold input and a gold output
+        cands = {}  # rid -> (ci, co, input on the left)
+        for ci in cin:
+            for co in cout:
+                for rid in sorted(kg.reactions_of(ci) & kg.reactions_of(co)):
                     rn = kg.reaction(rid)
-                    if not ((ci in rn["left"] and co in rn["right"]) or (ci in rn["right"] and co in rn["left"])):
-                        continue
-                    if rid in acc:
-                        found = f"other:KEGG {rid} is in the run only as a possible step ({acc[rid]})" if " possible:" in acc[rid] else \
-                            f"other:KEGG {rid} is in the run as {acc[rid]}, which does not match the gold step (other direction or other compounds)"
-                        break
-                    if not kg.organism_has(rn["ecs"]):
-                        absent = absent or f"KEGG {rid} (EC {','.join(rn['ecs'])}) joins them but has no {kg.organism} gene"
-                    else:
-                        found = f"KEGG {rid} ({ci} <-> {co}, EC {','.join(rn['ecs']) or 'none'}) is not in the run; " \
-                                f"agent kegg queries: {[q for q in queried if q.startswith('kegg')][:4]}"
-                        break
-                if found:
-                    break
-            if found:
-                break
-        if found and not found.startswith("other:"):
-            out.append((label, "db_not_pulled", found))
+                    fwd = ci in rn["left"] and co in rn["right"]
+                    if fwd or (ci in rn["right"] and co in rn["left"] and rid not in cands):
+                        cands[rid] = (ci, co, fwd)
+        order = sorted(cands, key=lambda r: not cands[r][2])  # input on the left first
+        todo = [r for r in order if r not in acc or " possible:" in acc[r]]  # a possible step is not a pulled step
+        ok = [r for r in todo if kg.organism_has(kg.reaction(r)["ecs"])]
+        if ok:
+            r = ok[0]
+            out.append((label, "db_not_pulled", f"KEGG {r} ({cands[r][0]} -> {cands[r][1]}, EC {','.join(kg.reaction(r)['ecs']) or 'none'}) "
+                        f"is not in the run as a step{' (only in possible step ' + acc[r].split(' ')[0] + ')' if r in acc else ''}; agent kegg queries: {queried[:4]}"))
             continue
-        # 5: not_in_text
+        if order and not todo:  # the run cites every candidate as a step, in another direction or with other compounds
+            found = f"KEGG {order[0]} is in the run as {acc[order[0]]}, which the scorer does not count as this gold step"
+        elif todo:
+            found = f"KEGG {todo[0]} joins them but has no {kg.organism} gene for its EC"
+        else:
+            found = "KEGG has no reaction joining them"
         names = ins + outs + syn_in + syn_out
         hit = in_text(names, ntext, rtext)
         if not hit:
-            out.append((label, "not_in_text", f"none of {len(set(names))} names/synonyms occur in papers/*.txt ({len(text)} chars) or agent.jsonl"))
+            out.append((label, "not_in_text", f"none of {len(set(names))} names/synonyms occur in papers/*.txt ({len(text)} chars)"))
             continue
-        # 6: other, with a reason
-        why = found[6:] if found.startswith("other:") else absent
-        if not why and best[0] == 50:
-            why = best[1][6:]
-        if not why:
-            ch = run_chain(gi, rsteps, gin, gout)
-            why = ch or ""
-        if not why:
-            possible = [r for r in pw.get("reactions", []) if r.get("status") == "possible"]
-            gk = {norm(n) for n in ins + outs}
-            names_of = {c["id"]: {norm(c.get("name", ""))} for c in pw.get("compounds", [])}
-            for r in possible:
-                ks = set().union(*(names_of.get(p["ref"], set()) for p in r.get("inputs", []) + r.get("outputs", [])))
-                if len(ks & gk) >= 2:
-                    why = f"run has it only as a possible step ({r['id']})"
-                    break
-        if not why:
-            why = f"paper text or agent log mentions '{hit}' but the run has no step linking these compounds, and KEGG shows none"
+        why = best[1][6:] if best[0] == 50 else found
+        if best[0] != 50 and found.startswith("KEGG has no"):
+            why = f"paper text mentions '{hit}' but the run has no step linking these compounds, and {found}"
         out.append((label, "other", why))
     return out
 
@@ -401,26 +349,20 @@ def read_runlist(path: str) -> dict[str, Path]:
     return runs
 
 
-def selftest() -> None:
-    assert loose("(S)-Abscisic acid") == loose("Abscisate") and norm("(S)-Abscisic acid") != norm("Abscisate")
-    assert bare("beta-D-Galactose") == bare("D-Galactose") and bare("alpha-Carotene") != bare("beta-Carotene")
-    assert loose("1,7-dimethylxanthine") != loose("3,7-dimethylxanthine")
-
-
 def main(argv: list[str]) -> int:
     if argv == ["--selftest"]:
-        selftest()
-        print("ok")
-        return 0
+        assert loose("(S)-Abscisic acid") == loose("Abscisate") and norm("(S)-Abscisic acid") != norm("Abscisate")
+        assert bare("beta-D-Galactose") == bare("D-Galactose") and bare("alpha-Carotene") != bare("beta-Carotene")
+        assert loose("1,7-dimethylxanthine") != loose("3,7-dimethylxanthine")
+        return print("ok") or 0
     ap = argparse.ArgumentParser()
     ap.add_argument("runlist")
-    ap.add_argument("--csv")
-    ap.add_argument("--md")
+    ap.add_argument("--csv"); ap.add_argument("--md")
     a = ap.parse_args(argv)
     from t2pw_slim.lookup.net import fetcher
     f = fetcher(os.environ.get("SLIM_CACHE_DIR", str(HERE.parents[1] / ".cache")))
     rows = {r["key"]: r for r in csv.DictReader(open(HERE / "set.csv", encoding="utf-8"))}
-    lines, table, tot = [], [], Counter()
+    lines, table, tot, bad = [], [], Counter(), 0
     for key, run in read_runlist(a.runlist).items():
         row = rows.get(key)
         gold_file = HERE.parent / "gold" / f"{row['pathbank']}.json" if row and row["pathbank"] else None
@@ -428,24 +370,29 @@ def main(argv: list[str]) -> int:
             table.append((key, None, Counter()))
             continue
         gold = json.loads(gold_file.read_text(encoding="utf-8"))
-        res = classify_run(run, gold, Kegg(f, row["organism"]))
+        try:
+            res = classify_run(run, gold, Kegg(f, row["organism"]))
+        except FetchError as e:
+            print(f"kegg_error in {key}: {e}", file=sys.stderr)
+            table.append((key, "kegg_error", Counter()))
+            bad = 1
+            continue
         c = Counter(l for _, l, _ in res)
         tot.update(c)
         table.append((key, len(res), c))
         lines += [(key, g, l, e) for g, l, e in res]
     head = "| row | missed | " + " | ".join(LABELS) + " |\n|---|---|" + "---|" * len(LABELS)
-    body = [f"| {k} | {n if n is not None else 'no run/gold'} | " + " | ".join(str(c[l]) for l in LABELS) + " |" for k, n, c in table]
+    body = [f"| {k} | {'no run/gold' if n is None else n} | " + " | ".join(str(c[l]) for l in LABELS) + " |" for k, n, c in table]
     body.append(f"| **total** | {sum(tot.values())} | " + " | ".join(str(tot[l]) for l in LABELS) + " |")
     md = head + "\n" + "\n".join(body)
     print(md)
-    if a.md:
-        Path(a.md).write_text(md + "\n", encoding="utf-8")
+    a.md and Path(a.md).write_text(md + "\n", encoding="utf-8")
     if a.csv:
         with open(a.csv, "w", encoding="utf-8", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["row", "gold_step", "label", "evidence"])
             w.writerows(lines)
-    return 0
+    return bad
 
 
 if __name__ == "__main__":
