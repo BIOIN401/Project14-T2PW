@@ -51,7 +51,7 @@ def test_spellings_of_one_place_are_one_key():
     assert P.key_for("endoplasmic reticulum (ER)") == P.key_for("endoplasmic reticulum") == "endoplasmic_reticulum"
     assert P.key_for("chloroplast") == P.key_for("Plastids") == P.key_for("chloroplastic") == "plastid"
     assert P.key_for("intermembrane space of mitochondria") == "mitochondrial_intermembrane_space"
-    assert P.key_for("matrix") == P.key_for("Mitochondrial matrix") == "mitochondrial_matrix"
+    assert P.key_for("matrix") == P.key_for("Mitochondrial matrix") == P.key_for("mitochondria") == "mitochondrion"
     assert P.key_for("OEM") == P.key_for("outer envelope membrane") == "chloroplast_outer_membrane"
     assert P.key_for("odd place (a long bracket)") == "odd_place_a_long_bracket"  # not a short form
     assert P.key_for("thylakoid (lumen)") != P.key_for("thylakoid") and P.key_for("chloroplast (stroma)") != "plastid"

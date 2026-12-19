@@ -10,11 +10,11 @@ from typing import Optional
 # key -> (display name, GO id, spellings)
 KNOWN: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "cytosol": ("Cytosol", "GO:0005829", ("cytosol", "cytoplasm", "cytoplasmic", "cytosolic")),
-    # one key: a paper's "in mitochondria" for a step or a transport means the matrix, where Reactome puts it too.
-    # The matrix key stays (not the whole organelle) so a matrix place from a database is not made vaguer.
-    "mitochondrial_matrix": ("Mitochondrial matrix", "GO:0005759",
-                             ("mitochondrial matrix", "matrix of mitochondria", "matrix", "mitochondrial matrix space",
-                              "mitochondria", "mitochondrion", "mitochondrial")),
+    # one key, the organelle, as the plastid below: a paper's "mitochondria" may mean the matrix or a membrane, so the
+    # vague name is kept and the matrix joins it. Making it the matrix would state more than the paper says.
+    "mitochondrion": ("Mitochondrion", "GO:0005739",
+                      ("mitochondria", "mitochondrion", "mitochondrial", "mitochondrial matrix", "matrix of mitochondria",
+                       "matrix", "mitochondrial matrix space")),
     "mitochondrial_inner_membrane": ("Mitochondrial inner membrane", "GO:0005743",
                                      ("mitochondrial inner membrane", "inner mitochondrial membrane")),
     "mitochondrial_intermembrane_space": ("Mitochondrial intermembrane space", "GO:0005758",

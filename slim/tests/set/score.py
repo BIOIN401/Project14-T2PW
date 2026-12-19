@@ -18,7 +18,7 @@ from pathlib import Path
 
 CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", "nad", "nad+", "nadh", "nadp",
             "nadp+", "nadph", "co2", "carbon dioxide", "o2", "oxygen", "dioxygen", "pi", "phosphate", "ppi",
-            "diphosphate", "pyrophosphate", "coa", "coenzyme a", "nh3", "ammonia", "ammonium", "hydrogen ion", "electron",
+            "diphosphate", "pyrophosphate", "coa", "coenzyme a", "nh3", "ammonia", "ammonium", "nh4+", "hydrogen ion", "electron",
             # the spelled-out names PathBank uses
             "adenosine triphosphate", "adenosine diphosphate", "adenosine monophosphate", "phosphoric acid"}
 
