@@ -79,14 +79,14 @@ def _pw():
     return pw
 
 
-def test_rejoin_joins_two_names_of_one_chebi_and_folds_the_short_copy():
+def test_rejoin_folds_the_short_copy_and_the_equal_step_left_after_a_compound_join():
     from t2pw_slim.build.rejoin import rejoin
-    pw = _pw()
+    pw = _pw()  # r2 is the short copy of r1 (its input is c4, "Acetyl coenzyme A", the same ChEBI id as c1)
+    pw.compounds.remove(pw.compounds[3])  # lookups/compounds.py remerge_same_ids has joined c4 into c1 already
+    pw.reactions[1].inputs[0].ref = "c1"
     done = rejoin(pw)
-    assert [c.id for c in pw.compounds] == ["c1", "c2", "c3", "c5", "c6"]  # c4 joined c1; the two class entries stay apart
-    assert "Acetyl coenzyme A" in pw.compounds[0].synonyms
     assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].enzymes == ["p1"]
-    assert {d["kind"] for d in done} == {"compound", "reaction"} and pw.run["rejoined"] == done
+    assert [d["kind"] for d in done] == ["reaction"] and pw.run["rejoined"] == done
     assert not [p for p in pw.check() if "missing" in p or "duplicate" in p]
 
 
@@ -109,15 +109,6 @@ def test_rejoin_gives_a_placeless_copy_to_its_only_candidate():
     pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None)
     rejoin(pw)
     assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].place == "cytosol"
-
-
-def test_rejoin_does_not_join_the_two_ends_of_one_step():
-    from t2pw_slim.build.rejoin import rejoin
-    from t2pw_slim.model import Compound, Participant as P, Pathway, Reaction
-    pw = Pathway(name="T", organism="x")
-    pw.compounds += [Compound(id="c1", name="a", chebi="CHEBI:1"), Compound(id="c2", name="b", chebi="CHEBI:1")]
-    pw.reactions.append(Reaction(id="r1", inputs=[P("c1")], outputs=[P("c2")]))
-    assert rejoin(pw) == [] and len(pw.compounds) == 2
 
 
 def test_rejoin_short_copy_in_a_parent_place_joins_the_step_in_the_inner_place():

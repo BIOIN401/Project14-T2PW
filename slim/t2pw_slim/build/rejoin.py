@@ -1,10 +1,9 @@
-"""Joins that need what the lookups learned (job 27): ERRORS.md C4, C1 and C3. Runs once, after the database lookups.
+"""Joins that need what the lookups learned (job 27): ERRORS.md C4 (the step half), C1 and C3. Runs once, after the database lookups.
 
 Only true duplicates join, and nothing is lost: the joined element keeps every name, id, quote, enzyme and note of both.
-1. C4: two compounds with the same ChEBI id (or the same KEGG id) are one molecule under two names. Not for a class entry
-   (``is_class``), not for an id that was a guess among several hits (``suggestions``), and not when one step makes one of
-   them from the other (an enzyme-bound intermediate is not its own substrate).
-2. After that, two steps with the same main inputs, main outputs and place are one step (the rule of build/merge.py), and so
+1. C4: the compounds that share a ChEBI id were already joined by lookup/compounds.py ``remerge_same_ids`` (not for a class
+   entry), but the steps that became equal through it stayed two. So:
+2. Two steps with the same main inputs, main outputs and place are one step (the rule of build/merge.py), and so
    are two transports with the same cargo and places.
 3. C3: a step with no place and one step with the same main inputs and outputs and a place: one step when it is the only
    candidate (the paper said the place once).
@@ -60,66 +59,6 @@ def _repoint_notes_checks(pw: Pathway, old: str, new: str) -> None:
             seen.add(key)
         keep.append(c)
     pw.checks[:] = keep
-
-
-# ---------------------------------------------------------------- compounds
-
-def _same_molecule(pw: Pathway, a, b) -> bool:
-    if a.is_class or b.is_class or a.suggestions or b.suggestions:
-        return False
-    if not ((a.chebi and a.chebi == b.chebi) or (a.kegg and a.kegg == b.kegg)):
-        return False
-    for r in pw.reactions:  # one step turns one into the other: two things
-        ins, outs = {p.ref for p in r.inputs}, {p.ref for p in r.outputs}
-        if (a.id in ins and b.id in outs) or (b.id in ins and a.id in outs):
-            return False
-    return True
-
-
-def merge_compounds(pw: Pathway) -> list[dict]:
-    done: list[dict] = []
-    i = 0
-    while i < len(pw.compounds):
-        a = pw.compounds[i]
-        j = i + 1
-        while j < len(pw.compounds):
-            b = pw.compounds[j]
-            if not _same_molecule(pw, a, b):
-                j += 1
-                continue
-            for x in [b.name, *b.synonyms]:
-                if x != a.name and x not in a.synonyms:
-                    a.synonyms.append(x)
-            for fld in ("chebi", "kegg", "hmdb", "pubchem", "cas", "drugbank", "pathbank", "formula", "charge", "inchikey",
-                        "smiles", "nucleic"):
-                if getattr(a, fld) is None and getattr(b, fld) is not None:
-                    setattr(a, fld, getattr(b, fld))
-            a.side = a.side and b.side
-            a.suggestions = _uniq(a.suggestions + b.suggestions)
-            _fold_ev(a.evidence, b.evidence)
-            for r in pw.reactions:
-                for side in (r.inputs, r.outputs):
-                    have = {p.ref: p for p in side if p.ref == a.id}
-                    for p in list(side):
-                        if p.ref == b.id:
-                            if a.id in have:  # both named in one step: one participant, keep a stated coefficient
-                                if have[a.id].coef is None:
-                                    have[a.id].coef = p.coef
-                                side.remove(p)
-                            else:
-                                p.ref = a.id
-                                have[a.id] = p
-            for t in pw.transports:
-                t.cargo = _uniq([a.id if c == b.id else c for c in t.cargo])
-            for g in pw.regulations:
-                g.regulator = a.id if g.regulator == b.id else g.regulator
-            _repoint_notes_checks(pw, b.id, a.id)
-            pw.note(a.id, "info", f'"{b.name}" ({b.id}) has the same {"ChEBI" if a.chebi and a.chebi == b.chebi else "KEGG"} id as '
-                                  f'"{a.name}", so the two names are one compound (joined after the database lookup).')
-            done.append({"kind": "compound", "kept": a.id, "joined": b.id, "names": [a.name, b.name]})
-            pw.compounds.remove(b)
-        i += 1
-    return done
 
 
 # ---------------------------------------------------------------- steps
@@ -218,8 +157,8 @@ def merge_steps(pw: Pathway) -> list[dict]:
 
 
 def rejoin(pw: Pathway) -> list[dict]:
-    """Run the three joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
-    done = merge_compounds(pw) + merge_steps(pw)
+    """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
+    done = merge_steps(pw)
     pw.run["rejoined"] = done
     return done
 
