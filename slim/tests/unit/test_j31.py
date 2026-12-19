@@ -11,6 +11,7 @@ def test_norm_equates_only_the_same_compound():
     assert norm("(S)-Abscisic acid") == norm("Abscisate") and norm("ent-16-Kaurene") == norm("ent-Kaur-16-ene")
     assert norm("<em>ent</em>-kaurene") == norm("ent-kaurene")
     assert norm("alpha-carotene") != norm("beta-carotene") and norm("9,9'-dicis-zeta-carotene") != norm("9,15-dicis-zeta-carotene")
+    assert norm("15,9'-dicis-phytofluene") != norm("9,15-dicis-phytofluene") and norm("1-butene") != norm("but-1-ene")  # primes kept; the stem rule is for diterpene stems
     assert norm("ent-15-kaurene") != norm("ent-kaur-16-ene") and norm("7,9,9'-tricis-Neurosporene") != norm("Neurosporene")
 
 

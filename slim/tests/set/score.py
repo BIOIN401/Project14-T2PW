@@ -62,21 +62,21 @@ GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsil
 
 
 CIS = re.compile(r"((?:\d+'?,)*\d+'?)(?=-?(?:di|tri|tetra|penta|hexa)?-?(?:cis|trans)\b)")
-LOC = re.compile(r"(\d+)('*)")
+LOC = re.compile(r"(\d+)")
 
 
 def norm(name: str) -> str:
     """Names compared as one key: lower case, Greek letters spelled out both ways (ζ-carotene is zeta-carotene), no
     spaces or punctuation, no leading L-/D-. Job 31, each the same compound by the ids in the commit message: ChEBI's
     <em>/<i> markup is dropped; the locants in front of cis/trans are sorted (9,15,9'-tricis = 9,9',15-tri-cis); a name
-    ending in "ic acid" ends in "ate" (abscisic acid = abscisate); "N-stemene" is "stem-N-ene" (ent-16-kaurene = ent-kaur-16-ene)."""
+    ending in "ic acid" ends in "ate" (abscisic acid = abscisate); "N-stemene" is "stem-N-ene" for diterpene stems (ent-16-kaurene = ent-kaur-16-ene)."""
     s = re.sub(r"</?[a-z]+>", "", (name or "").lower().strip())
     for g, w in GREEK.items():
         s = s.replace(g, w)
     s = re.sub(r"^(l|d|\(s\)|\(r\))-", "", s)
-    s = CIS.sub(lambda m: ",".join(sorted(m[1].split(","), key=lambda x: (int(LOC.match(x)[1]), len(LOC.match(x)[2])))), s)
+    s = CIS.sub(lambda m: ",".join(sorted((x.replace("'", "p") for x in m[1].split(",")), key=lambda x: (int(LOC.match(x)[1]), x))), s)
     s = re.sub(r"ic acid$", "ate", s)
-    s = re.sub(r"^(ent-)?(\d+)-([a-z]+?)ene$", r"\1\3-\2-ene", s)
+    s = re.sub(r"^(ent-)?(\d+)-(kaur|pimar|abiet|labd|cembr|beyer|atis)ene$", r"\1\3-\2-ene", s)
     s = re.sub(r"[\s\-_,'()\[\]]+", "", s)
     return s
 

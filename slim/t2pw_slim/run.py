@@ -311,7 +311,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .lookup.kegg_split import split
             if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
                 connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
-                return split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
+                split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
+                return
             old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
             if (frame(pw, f, between=True) or {}).get("added"):
                 timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",

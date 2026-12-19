@@ -140,8 +140,9 @@ class Merger:
         self._ctx = []
 
     # ---- steps ----
-    def add_step(self, st: Step, ev: Optional[Evidence] = None) -> None:
-        """``ev`` replaces the paper evidence made from the step (the KEGG frame, lookup/kegg.py, has no quote)."""
+    def add_step(self, st: Step, ev: Optional[Evidence] = None) -> Optional[Reaction]:
+        """``ev`` replaces the paper evidence made from the step (the KEGG frame, lookup/kegg.py, has no quote). Returns the reaction
+        the step became or was joined into (job 31), None for a transport."""
         ev = ev or Evidence(kind="paper", paper=st.paper or None, quote=short_quote(st.quote) if st.quote else None)
         status = "possible" if st.certainty == "possible" else "stated"
         enz = [self.protein(e.name, e.gene, e.ec, ev).id for e in st.enzymes]
@@ -174,7 +175,7 @@ class Merger:
         self._flush_context(r.id if dup is None else dup.id)
         if dup is None:
             self.pw.reactions.append(r)
-            return
+            return r
         _join_list(dup.enzymes, r.enzymes)
         _join_list(dup.ec, r.ec)
         for side_new, side_old in ((r.inputs, dup.inputs), (r.outputs, dup.outputs)):
@@ -191,6 +192,7 @@ class Merger:
         if st.scope == "core":
             dup.scope = "core"
         _add_ev(dup.evidence, ev)
+        return dup
 
     def _parts(self, parts, ev: Evidence) -> list[Participant]:
         out: list[Participant] = []

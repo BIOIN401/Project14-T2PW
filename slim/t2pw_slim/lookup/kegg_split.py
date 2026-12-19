@@ -23,17 +23,17 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg import BATCH, _get, _q, entries, equation, genes, look_up_added, organism_code
-from .kegg_link import CPD, PAIR
+from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
+from .kegg_link import CPD, PAIR, links
 from .kegg_look import ec_of
 
-CAP = 12       # lumped steps looked at per run
+CAP = 12       # steps examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split
 MAX_RN = 80    # reactions read per step
 ALT = 3        # chains of the same length taken for one lumped step
 ONE = re.compile(r"(?i)\b(?:single|one)[\s-]+(?:enzymatic\s+)?(?:step|reaction)\b|\bin a single\b")
 
 
-def split(pw: Pathway, f: Any, texts: Any) -> dict:
+def split(pw: Pathway, f: Any, texts: Any) -> None:
     """Add the sub-steps and always record what happened in run["kegg_split"]."""
     try:
         code = organism_code(f, pw.organism) if pw.organism else None
@@ -41,15 +41,13 @@ def split(pw: Pathway, f: Any, texts: Any) -> dict:
     except FetchError as e:
         pw.run["kegg_split"] = {"added": [], "error": str(e)}
         pw.note("pathway", "warn", f"KEGG split: KEGG could not be reached ({e}), so no step was split.")
-        return {}
+        return
     old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
-    out = _add(pw, plans, code, list(texts))
-    if out["split"]:
+    if _add(pw, plans, code, list(texts))["split"]:
         try:
             look_up_added(pw, f, texts, old_c, old_p)
         except FetchError as e:
             pw.note("pathway", "warn", f"KEGG split: the lookups of the added elements stopped ({e}).")
-    return out
 
 
 def _paths(adj: dict, a: str, c: str) -> list[list[tuple[str, str]]]:
@@ -71,6 +69,10 @@ CARRIERS = {"C02061", "C16693", "C10385", "C16695", "C00472", "C00530", "C15602"
             "C00138", "C00139", "C00028", "C00030"}
 
 
+def _graph_sides(e: dict) -> tuple[set, set]:
+    return tuple({c for c, _ in side} for side in equation(" ".join(e.get("EQUATION", []))))  # type: ignore[return-value]
+
+
 def _graph(rn: dict) -> tuple[dict, dict]:
     """(adjacency: compound -> [(compound, reaction)], reaction -> (left, right)). An edge x -> y: the reaction is written with x
     on the left and y on the right, they are a main pair (RCLASS), and x is the only compound on the left that is no
@@ -87,15 +89,6 @@ def _graph(rn: dict) -> tuple[dict, dict]:
                     if u in left and v in right and main == {u}:
                         adj.setdefault(u, []).append((v, rid))
     return adj, sides
-
-
-def _links(f: Any, kind: str, ids: list[str]) -> set[str]:
-    out: set[str] = set()
-    for i in range(0, len(ids), BATCH):
-        for ln in _get(f, "link/rn/" + "+".join(f"{kind}:{x}" for x in ids[i:i + BATCH])).splitlines():
-            if "\t" in ln:
-                out.add(ln.partition("\t")[2].removeprefix("rn:"))
-    return out
 
 
 def _by_name(f: Any, names: list[str]) -> Any:
@@ -129,8 +122,9 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
     by_name: dict[str, Any] = {}
     plans: list[dict] = []
     seen: set[tuple] = set()
+    looked = 0
     for r in pw.reactions:
-        if r.status == "possible" or r.summary_of or len(plans) >= CAP:
+        if r.status == "possible" or r.summary_of or looked >= CAP:
             continue
         quotes = " ".join(e.quote or "" for e in r.evidence if e.kind == "paper")
         if ONE.search(quotes):
@@ -138,28 +132,33 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
         ins = list(dict.fromkeys(k for p in r.inputs if (k := kid(p))))
         outs = list(dict.fromkeys(k for p in r.outputs if (k := kid(p))))
         for a, c in list(product(ins, outs))[:3]:
-            if a == c or (a, c) in seen:
+            if a == c or (a, c) in seen or looked >= CAP:
                 continue
             seen.add((a, c))
+            looked += 1
             ecs = sorted(ec_of(pw, r))
-            rns = sorted(_links(f, "cpd", [a, c]) | _links(f, "ec", ecs))[:MAX_RN]
-            rn = entries(f, "rn", rns)
+            lk = links(f, [a, c])
+            both = sorted(x for x, cs in lk.items() if len(cs) == 2)  # first: these decide whether one reaction does A -> C, whatever way it is written
+            rn = entries(f, "rn", both)
+            if any((a in (s := _graph_sides(e))[0] and c in s[1]) or (c in s[0] and a in s[1]) for e in rn.values()):
+                continue  # KEGG has one reaction for A and C: the step is not lumped
+            rest = sorted((set(lk) | set(links(f, ecs, "ec"))) - set(both))
+            rn.update(entries(f, "rn", rest[:max(MAX_RN - len(both), 0)]))
             adj, sides = _graph(rn)
             if not _paths(adj, a, c) and 0 < len({y for y, _ in adj.get(a, ())}) <= 12:  # a 3-chain: its middle reaction touches neither
-                extra = _links(f, "cpd", sorted({y for y, _ in adj[a]}))
+                extra = set(links(f, sorted({y for y, _ in adj[a]})))
                 rn.update(entries(f, "rn", sorted(extra - set(rn))[:MAX_RN]))
                 adj, sides = _graph(rn)
-            if any(y == c for y, _ in adj.get(a, ())):
-                continue  # KEGG has one reaction for A -> C: the step is not lumped
             chains = _paths(adj, a, c)
             if not chains:
                 continue
             gene = genes(f, code, sorted({x for ch in chains[:30] for _, rid in ch for ln in rn[rid].get("ENZYME", []) for x in ln.split()})) if code else {}
             share = lambda ch: len({x for _, rid in ch for ln in rn[rid].get("ENZYME", []) for x in ln.split()} & set(ecs))  # noqa: E731
             have = lambda ch: sum(any(gene.get(x) for ln in rn[rid].get("ENZYME", []) for x in ln.split()) for _, rid in ch)  # noqa: E731
-            ranked = sorted(chains, key=lambda ch: (len(ch), -share(ch), -have(ch), [rid for _, rid in ch]))
-            ranked = list({tuple(y for y, _ in ch): ch for ch in ranked[::-1]}.values())  # dict keeps one chain per route of compounds, the best ranked
-            ranked.sort(key=lambda ch: (len(ch), -share(ch), -have(ch), [rid for _, rid in ch]))
+            ranked: list = []
+            for ch in sorted(chains, key=lambda ch: (len(ch), -share(ch), -have(ch), [rid for _, rid in ch])):
+                if all(tuple(y for y, _ in ch) != tuple(y for y, _ in k) for k in ranked):  # one chain per route of compounds
+                    ranked.append(ch)
             solid = have(ranked[0]) == len(ranked[0])
             # the best chain; when it is solid, the other solid chains as long as it too (KEGG's alternative routes), at most ALT in all
             for best in [ch for ch in ranked if len(ch) == len(ranked[0]) and (ch is ranked[0] or (solid and have(ch) == len(ch)))][:ALT]:
@@ -182,10 +181,18 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
     return plans
 
 
+def counted(pw: Pathway, c: Any) -> bool:
+    """Does the pathway itself name this compound: a paper is its evidence, or a stated step uses it? (A compound only the KEGG map
+    frame added does not count: that would make the check circular.)"""
+    return c is not None and (any(e.kind == "paper" for e in c.evidence) or any(
+        r.status == "stated" and c.id in [p.ref for p in r.inputs + r.outputs] for r in pw.reactions))
+
+
 def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
     done: list[dict] = []
     blob = " ".join(texts).casefold()
     for pl in plans:
+        old = {x.id for x in pw.reactions}
         names = pl["names"]
         joins = [(x, y) for x, y, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
         joins += [(n[0], x) for n in names.values() for x in n[1:4]]
@@ -200,8 +207,8 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
         got = []
         # the chain is backed when the step's own EC is in it, or when the pathway or a paper names every middle compound of it:
         # else KEGG may only know another route from A to C (S7P -> S1,7BP -> E4P for a transketolase step), and the sub-steps are possible
-        named = pl["share"] or all(known(k) is not None or any(len(n) > 4 and n.casefold() in blob for n in names.get(k, [])[:4])
-                                   for k in pl["nodes"][1:-1])
+        named = pl["share"] or all(counted(pw, known(k)) or any(re.search(r"(?<!\w)" + re.escape(n.casefold()) + r"(?!\w)", blob)
+                                                              for n in names.get(k, [])[:4] if len(n) > 4) for k in pl["nodes"][1:-1])
         for s in pl["steps"]:
             sure = bool(s["genes"]) and named
             gl = ", ".join(f"{code}:{g}" for x in s["ecs"] for g in s["genes"].get(x, []))
@@ -216,24 +223,22 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
             main = {s["from"], s["to"]}
             lf = sorted(s["lf"], key=lambda t: t[0] not in main)
             rt = sorted(s["rt"], key=lambda t: t[0] not in main)
-            was, n0 = {c.id for c in pw.compounds}, len(pw.reactions)
-            m.add_step(Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
-                            to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope="core"), ev)
+            was = {c.id for c in pw.compounds}
+            r = m.add_step(Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
+                                to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope="core"), ev)
             for cid, _ in lf + rt:
-                if (k := known(cid)) is not None:
+                if (k := known(cid)) is not None and (k.id not in was or k.kegg == cid):  # a compound matched by name only gets no KEGG id from here
                     k.kegg = k.kegg or cid
                     k.synonyms += [x for x in names.get(cid, [])[1:4] if x != k.name and x not in k.synonyms]
                     if k.id not in was and cid not in pl["nodes"]:
                         k.side = True  # a cofactor of the sub-step, not a link of the chain
-            fin = [(known(k).id if known(k) else None) for k in (s["from"], s["to"])]
-            r = pw.reactions[-1] if len(pw.reactions) > n0 else next(
-                (x for x in pw.reactions if fin[0] in [p.ref for p in x.inputs] and fin[1] in [p.ref for p in x.outputs]), None)
             if r is None:
                 continue
-            new = len(pw.reactions) > n0
-            if new or (r.status == "possible" and not any(e.kind == "paper" for e in r.evidence)):
-                r.status = "filled" if sure else "possible"  # a map step with db evidence only: the gene and the direction make it solid
-            pw.note(r.id, "info", why + (" (a step the pathway already had, now confirmed)" if not new else "") + ".")
+            new = r.id not in old
+            # a step joined from before is promoted only when its own EC is one of this sub-step's with an organism gene
+            if new or (r.status == "possible" and not any(e.kind == "paper" for e in r.evidence) and set(r.ec) & set(s["genes"])):
+                r.status = "filled" if sure else "possible"
+            pw.note(r.id, "info", why + (" (a step the pathway already had)" if not new else "") + ".")
             got.append(r.id)
         if got:
             pw.note(pl["broad"], "info", f"KEGG split: KEGG lists {chain} as {len(pl['steps'])} reactions ({', '.join(s['rid'] for s in pl['steps'])}); "

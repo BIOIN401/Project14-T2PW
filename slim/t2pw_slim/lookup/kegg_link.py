@@ -27,6 +27,17 @@ PAIR = re.compile(r"\b([CG]\d{5})_([CG]\d{5})\b")
 CPD = re.compile(r"C\d{5}")
 
 
+def links(f: Any, ids: list[str], kind: str = "cpd") -> dict[str, set[str]]:
+    """link/rn for compound (or ``ec``) ids in batches: {reaction id: the ids it is linked to} (kegg_split.py uses it too)."""
+    out: dict[str, set[str]] = {}
+    for i in range(0, len(ids), BATCH):
+        for line in _get(f, "link/rn/" + "+".join(f"{kind}:{x}" for x in ids[i:i + BATCH])).splitlines():
+            x, _, rn = line.partition("\t")
+            if rn:
+                out.setdefault(rn.removeprefix("rn:"), set()).add(x.removeprefix(kind + ":"))
+    return out
+
+
 def connect(pw: Pathway, f: Any, texts: Any) -> dict:
     """Add the joining KEGG steps and always record what happened in run["kegg_connect"]."""
     try:
@@ -64,13 +75,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
     plan["ours"] = ours
     ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}  # every compound of ours with that id
     wide = _loose(pw, ours, ids_of)
-    linked: dict[str, set[str]] = {}  # reaction -> our compounds (KEGG ids) it is linked to
-    ids = list(ours)
-    for i in range(0, len(ids), BATCH):
-        for line in _get(f, "link/rn/" + "+".join("cpd:" + x for x in ids[i:i + BATCH])).splitlines():
-            cpd, _, rn = line.partition("\t")
-            if rn:
-                linked.setdefault(rn.removeprefix("rn:"), set()).add(cpd.removeprefix("cpd:"))
+    linked = links(f, list(ours))  # reaction -> our compounds (KEGG ids) it is linked to
     both = sorted(r for r, cs in linked.items() if len(cs) >= 2)
     rn = entries(f, "rn", both)
     order = {k: i for i, k in enumerate(ours)}
