@@ -3,6 +3,7 @@
 A map is undirected, so its reactions are only `possible`. The ones that lead to the target can be promoted:
 start from reactions with the target among their products, then take reactions that make a substrate of a taken one.
 KEGG's own direction of each equation is kept; a reaction that only makes the target when read backwards is not taken.
+A reaction whose consumed side is all currency after the skip (MAT, R00177: Pi + PPi + SAM) is not taken either.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str]) ->
         step = {}
         for rid in sorted(allowed - got):
             left, right = ({c for c, _ in side} - skip for side in eqs[rid])
-            if right & need and not left & need:
+            if left and right & need and not left & need:  # left empty after the skip (R00177: Pi + PPi + SAM): no real substrate
                 step[rid] = left
         got |= step.keys()
         need |= {c for subs in step.values() for c in subs}
