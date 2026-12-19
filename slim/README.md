@@ -126,6 +126,13 @@ name (carnitine, taurine, histamine, creatine, urea cycle). **These call OpenRou
    ```
    Results go to `runs\set-RESULTS.md`. A gold step counts as found when one reaction has one of its
    main inputs and one of its main outputs (currency molecules ignored). A run passes at half or more.
+   Currency is matched by name and by id (`CURRENCY`, `CURRENCY_IDS` in `tests/set/score.py`). It holds the usual
+   cofactors and also the group carriers that many steps share: S-adenosylmethionine / -homocysteine, PAPS / PAP,
+   UDP, FAD / FADH2, FMN / FMNH2, CTP / CMP, plastoquinone / -ol, quinone / hydroquinone, ubiquinone / -ol and
+   reduced / oxidized ferredoxin. Without them one run step covered several gold steps (sulfate 4 of 8, choline 3 of 6).
+   A side made only of currency is still scored on all its molecules (SAM decarboxylase, methionine adenosyltransferase).
+   The gold files keep the carrier ids; the scorer drops them at score time when the side has a main molecule, so no
+   gold file needs rebuilding. `make_gold.py` imports the same `CURRENCY`, so new gold files already leave them out.
 3. Write the first results into `tests/BASELINE.md`, so later changes can be compared against them.
 
 **Rows 13 to 32 (20 more).** Ten human and ten *Arabidopsis thaliana* pathways: ten with a PMID, ten by name
