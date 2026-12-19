@@ -2,25 +2,24 @@
 
 A map is undirected, so its reactions are only `possible`. The ones that lead to the target can be promoted:
 start from reactions with the target among their products, then take reactions that make a substrate of a taken one.
+KEGG's own direction of each equation is kept; a reaction that only makes the target when read backwards is not taken.
 """
 from __future__ import annotations
 
 BACK = 4  # steps back from the target
 
 
-def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str]) -> dict[str, bool]:
-    """{reaction id: True when its KEGG equation has to be turned round to read toward the target}.
+def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str]) -> set[str]:
+    """The reaction ids on a route to the targets.
     eqs: {id: (left, right)} as ``kegg.equation`` gives them; targets and skip are compound ids (skip: cofactors and
     other currency, which would pull in every reaction); allowed: the reactions the organism has a gene for."""
-    need, got = set(targets), {}
+    need, got = set(targets), set()
     for _ in range(BACK):
         step = {}
-        for rid in sorted(allowed - got.keys()):
+        for rid in sorted(allowed - got):
             left, right = ({c for c, _ in side} - skip for side in eqs[rid])
             if right & need and not left & need:
-                step[rid] = (False, left)
-            elif left & need and not right & need:
-                step[rid] = (True, right)
-        got.update({rid: flip for rid, (flip, _) in step.items()})
-        need |= {c for _, subs in step.values() for c in subs}
+                step[rid] = left
+        got |= step.keys()
+        need |= {c for subs in step.values() for c in subs}
     return got

@@ -230,9 +230,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
             names[cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
     ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
     gene = genes(f, code, ecs) if code and ecs else {}
-    onroute: dict[str, bool] = {}
-    if not is_module:  # job 18: map reactions that lead to the target are steps; the rest stay possible
-        ok = {k for k, v in rn.items() if not code or any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())}
+    onroute: set[str] = set()
+    if not is_module and code:  # job 18: map reactions that lead to the target, in KEGG's direction and with a gene, are steps
+        ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())}
         aim = {c for c, ns in names.items() if any(_t(n) in {_t(t) for t in target.split(" and ")} for n in ns)}
         onroute = on_route(eqs, aim, {c for c, ns in names.items() if ns and is_currency(ns[0])}, ok)
     joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
@@ -274,8 +274,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         sides = []
         for x in (y for y in rns if y in rn):
             lf, rt = eqs[x]
-            if onroute.get(x):
-                lf, rt = rt, lf  # read toward the target
             if is_module and set(to) & {c for c, _ in lf} and not set(frm) & {c for c, _ in lf}:
                 lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
             sides.append((lf, rt))
@@ -290,8 +288,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
         old = find(frm, to)[2]
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
-        sure = is_module or rid in onroute
+        # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
+        sure = (is_module and (not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
+        if is_module and not sure:
+            why += f"; {code} has no gene for it, so it is only possible"
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if rid in onroute:
@@ -315,7 +316,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         was = {c.id for c in pw.compounds}
         statuses = {r.id: r.status for r in pw.reactions}
         m.add_step(Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
-                        from_place=None, to_place=None, cargo=[], reversible=None if sure else True,
+                        from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
                         certainty="stated" if sure else "possible", quote="", scope="core"), ev)
         for r in pw.reactions:
             r.status = statuses.get(r.id, "filled" if sure else "possible")
