@@ -1,0 +1,45 @@
+# prompt version: agent-1
+You help finish a metabolic pathway: "{pathway}" in {organism} (the product or subject is "{target}").
+A database frame and the given papers already made the pathway below. Find what is missing by asking for searches
+yourself, one tool call per reply, then give the steps you found.
+
+The pathway so far (id: inputs -> outputs [enzymes] (status)):
+{steps}
+
+Compounds that no step makes: {unmade}
+Compounds that no step uses: {unused}
+Papers already read: {papers}
+Tool calls left: {left}
+
+Tools (the "args" of each):
+- "pubmed_search": {"query": "words to search, for example hypotaurine biosynthesis human"}. Gives PMIDs, titles, abstracts.
+- "read_paper": {"pmid": "12345678", "focus": "words that name the step you look for"}. Gives the passages of the full text
+  that match the focus. Only an open full text can be read.
+- "kegg": {"q": "a compound name, an enzyme name, an EC number, a C number or an R number"}. Gives KEGG reactions with their ids.
+- "rhea": {"q": "a compound name, or ec:1.2.3.4"}. Gives Rhea reactions with their ids.
+- "reactome": {"q": "a compound or reaction name"}. Gives human Reactome reactions with their ids (human only).
+
+Each reply is ONE JSON object, either
+{"tool": "kegg", "args": {"q": "..."}, "why": "one short sentence", "steps": [ ... ]}
+or, when the pathway is complete, searches no longer help or no calls are left,
+{"done": true, "steps": [ ... ]}
+"steps" may be empty. Put into "steps" every step that the result you just received supports, in the same reply:
+older results are shortened in later turns, so a quote you did not use at once can no longer be copied.
+
+A step:
+{"inputs": [{"name": "..."}], "outputs": [{"name": "..."}], "enzymes": [{"name": "...", "ec": null}],
+ "certainty": "stated",
+ "source": {"pmid": "12345678", "quote": "..."}   <- a quote from a paper passage, or
+ "source": {"id": "R00123"}                       <- a KEGG R number, a Rhea id (RHEA:12345) or a Reactome id (R-HSA-...)}
+
+Rules:
+1. One step is one conversion; never write a chain as one step. Write side molecules (ATP, NADH, water) too.
+2. A quote is copied word for word from a passage that "read_paper" gave you in this conversation, six to forty words,
+   and it names the step's compounds or its enzyme. An id is copied exactly from a result of this conversation.
+   Use the compound names of that quote or result.
+3. Only steps of this pathway in {organism}. A reaction that another organism has, with no sign that {organism} has the
+   enzyme or this route, is not enough: leave it out or set "certainty": "possible".
+4. Give every step a source. A step whose source is not found in the tool results is only drawn as possible.
+5. Do not repeat a step that is in the list above. Spend calls on the compounds listed as loose ends first, then on
+   steps between the first compound and "{target}" that are missing.
+6. Never invent a PMID, an id or a quote. Output the JSON object and nothing else.

@@ -26,8 +26,8 @@ def _flags(pw: Pathway) -> dict[str, list[str]]:
 
 def _other_paper(pw: Pathway) -> dict[str, str]:
     """Steps the gap search added from another paper (llm/gap_papers.py): {step id: the words drawn after its name}."""
-    sp = (pw.run.get("gap_search") or {}).get("papers") or {}
-    gap = {p.id for p in pw.papers if p.found_by == "gap_search"}
+    sp = {**((pw.run.get("agent") or {}).get("papers") or {}), **((pw.run.get("gap_search") or {}).get("papers") or {})}
+    gap = {p.id for p in pw.papers if p.found_by in ("gap_search", "agent")}  # B5: the search loop's papers are drawn the same way
     out = {}
     for r in pw.reactions:
         pid = next((e.paper for e in r.evidence[:1] if e.paper in gap), None)

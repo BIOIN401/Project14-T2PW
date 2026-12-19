@@ -31,6 +31,7 @@ SPEC: dict[str, tuple[str, str]] = {
     "RAG_EMBEDDING_MODEL": ("text-embedding-nomic-embed-text-v1.5", "embedding model, only when SLIM_RAG=on"),
     "SLIM_VERIFY": ("off", "on = optional LLM step verifier as an extra check"),
     "SLIM_EXTEND": ("off", "on = ask Reactome for possible extra steps (drawn dashed)"),
+    "SLIM_AGENT_CALLS": ("20", "most tool calls of the search loop per pathway; 0 = the loop makes none"),
     # PathBank MySQL login (lookup/pathbank_db.py). Empty host = PathBank db lookups write verdict unknown.
     "CORE_API_KEY": ("", "CORE (core.ac.uk) key: one more full-text source; without it CORE is skipped"),
     "PATHBANK_DB_HOST": ("", "optional PathBank MySQL host"),
@@ -44,7 +45,7 @@ SECRETS = {"OPENROUTER_API_KEY", "NCBI_API_KEY", "CORE_API_KEY", "PATHBANK_DB_PA
 PRIVATE = SECRETS | {"NCBI_EMAIL", "PATHBANK_DB_HOST", "PATHBANK_DB_PORT", "PATHBANK_DB_USER", "PATHBANK_DB_SCHEMA"}
 # (the console shows none of them; the run files hide the keys, password and email, and the host and user as words)
 # the only settings written into a run's files (an allow-list, so a new setting stays out until it is added here)
-PUBLIC = ("model", "temperature", "chunk_words", "search_papers", "rag", "rag_embedding_model", "verify", "extend")
+PUBLIC = ("model", "temperature", "chunk_words", "search_papers", "rag", "rag_embedding_model", "verify", "extend", "agent_calls")
 
 
 def read_dotenv(path: Path) -> dict[str, str]:
@@ -85,6 +86,7 @@ class Settings:
     rag_embedding_model: str
     verify: bool
     extend: bool
+    agent_calls: int
     pathbank_db_host: str
     pathbank_db_port: int
     pathbank_db_user: str
@@ -159,6 +161,7 @@ def load(env_file: Path | None = None, environ: dict | None = None) -> Settings:
         rag_embedding_model=vals["RAG_EMBEDDING_MODEL"],
         verify=_on(vals["SLIM_VERIFY"]),
         extend=_on(vals["SLIM_EXTEND"]),
+        agent_calls=max(0, int(vals["SLIM_AGENT_CALLS"])),
         pathbank_db_host=vals["PATHBANK_DB_HOST"],
         pathbank_db_port=int(vals["PATHBANK_DB_PORT"] or 3306),
         pathbank_db_user=vals["PATHBANK_DB_USER"],
@@ -181,7 +184,7 @@ def describe(s: Settings) -> list[str]:
            "NCBI_API_KEY": s.ncbi_api_key, "CORE_API_KEY": s.core_api_key, "SLIM_CACHE_DIR": str(s.cache_dir), "SLIM_OUT_DIR": str(s.out_dir),
            "SLIM_RAG": "on" if s.rag else "off", "RAG_EMBEDDING_BASE_URL": s.rag_embedding_base_url,
            "RAG_EMBEDDING_MODEL": s.rag_embedding_model, "SLIM_VERIFY": "on" if s.verify else "off",
-           "SLIM_EXTEND": "on" if s.extend else "off", "PATHBANK_DB_HOST": s.pathbank_db_host,
+           "SLIM_EXTEND": "on" if s.extend else "off", "SLIM_AGENT_CALLS": str(s.agent_calls), "PATHBANK_DB_HOST": s.pathbank_db_host,
            "PATHBANK_DB_PORT": str(s.pathbank_db_port), "PATHBANK_DB_USER": s.pathbank_db_user,
            "PATHBANK_DB_PASSWORD": s.pathbank_db_password, "PATHBANK_DB_SCHEMA": s.pathbank_db_schema}
     w = max(map(len, SPEC))

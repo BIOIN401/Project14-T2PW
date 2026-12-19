@@ -17,6 +17,7 @@ from typing import Any, Callable, Optional
 
 from .build.merge import merge
 from .config import Settings
+from .inputs.pdf import tie_pdfs  # noqa: F401 - run.tie_pdfs stays importable (moved to keep this file under 400 lines)
 from .inputs.pubmed import REASON_TEXT
 from .model import Paper, Pathway
 
@@ -123,30 +124,6 @@ def stage_organism(pw: Pathway, f: Any) -> None:
         pw.lineage = lin.get("lineage")
 
 
-def tie_pdfs(paths: list[str], pmids: list[str]) -> tuple[dict[str, str], list[str], list[str]]:
-    """Split --pdf values into {pmid: path} and the rest. A PDF is tied by ``PMID=path`` or by a file stem that is a
-    requested PMID (22303266.pdf). Anything else stays its own paper, including a second PDF for a PMID that is
-    already tied (the third value says which)."""
-    from .inputs.pubmed import clean_pmid
-    tied: dict[str, str] = {}
-    loose: list[str] = []
-    dups: list[str] = []
-    for raw in paths:
-        left, eq, right = raw.partition("=")
-        key = clean_pmid(left) if eq and right else None
-        path = right
-        if not key and clean_pmid(Path(raw).stem) in pmids:
-            key, path = clean_pmid(Path(raw).stem), raw
-        if key and key in tied:
-            dups.append(f"A second PDF was given for PMID {key} ({path}); it is read as its own paper.")
-            loose.append(path)
-        elif key:
-            tied[key] = path
-        else:
-            loose.append(raw)
-    return tied, loose, dups
-
-
 def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any, run_dir: Path,
                  ) -> list[tuple[str, str, str]]:
     """Returns (paper_id, title, text) for every paper with text. Saves papers/<id>.txt."""
@@ -165,7 +142,7 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
         if not req.pathway_name:
             raise Stop("Give PubMed ids, a PDF, pasted text, or a pathway name to search for.")
         from .inputs.name_search import search_by_name  # A9: database frame first; stops only with no paper and no frame
-        pmids, found_by = search_by_name(pw, f, llm, settings, req.pathway_name, run_dir), "search"
+        pmids, found_by = search_by_name(pw, f, llm, settings, req.pathway_name, run_dir), "search"  # B5: no paper and no frame goes to the search loop
     if pmids and not settings.core_api_key:  # once per run, not per paper
         pw.note("pathway", "info", "CORE was skipped: CORE_API_KEY is not set.")
     for pmid in pmids:
@@ -205,7 +182,7 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
         pw.papers.append(Paper(id=pid, title="pasted text", text_source="pasted", chars=len(text), found_by="user"))
         if text.strip():
             out.append((pid, "", text))
-    if not out and not pw.run.get("frame"):
+    if not out and not pw.run.get("frame") and not (settings.agent_calls and req.pathway_name):  # B5: the search loop may still find papers
         raise Stop("No paper text could be read: " + "; ".join(n.text for n in pw.notes if n.level == "warn")[:400])
     pdir = run_dir / "papers"
     pdir.mkdir(exist_ok=True)
@@ -237,7 +214,8 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     elif not res.extraction.steps:
         stop = "The model found no pathway steps in the paper text."
     blocked = any(p.text_source == "abstract_only" for p in pw.papers) or bool(pw.run.get("frame"))  # A8: one blocked paper is enough; A9: a name-only run with database steps
-    if stop and not (blocked and f is not None):  # a blocked paper gets the KEGG frame first (A7)
+    rescue = f is not None and settings.agent_calls > 0  # B5: a run with no steps goes to the search loop before it stops
+    if stop and not ((blocked or rescue) and f is not None):  # a blocked paper gets the KEGG frame first (A7)
         raise Stop(stop)
     for d in res.extraction.dropped:
         pw.note("pathway", "info", f"An LLM step could not be read and was not used: {d}")
@@ -248,9 +226,9 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         if pw.run.get("frame"):  # A9: a name-only run also takes Reactome (human) or Plant Reactome (plants)
             from .lookup.reactome import frame as reactome
             _soft(pw, "Reactome frame", lambda: reactome(pw, f))
-        if stop and not (pw.reactions or pw.transports):
+        if stop and not (pw.reactions or pw.transports or rescue):
             raise Stop(stop)
-        if stop:  # a database rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
+        if stop and (pw.reactions or pw.transports):  # a database rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
             dbs = sorted({e.db for r in pw.reactions + pw.transports for e in r.evidence if e.db})
             pw.note("pathway", "warn", ("No paper was read. " if not papers else stop + " ") + f"Every step below comes from {' and '.join(dbs)}.")
     from .llm.second_look import second_look
@@ -261,6 +239,10 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         if blocked and pw.run.get("kegg"):  # open papers as extra evidence for the KEGG steps
             from .llm.kegg_papers import add_open_evidence
             _soft(pw, "KEGG open papers", lambda: add_open_evidence(pw, f, llm, settings, run_dir, papers))
+        from .llm.agent import run_agent  # B5: the model asks for searches itself, at most SLIM_AGENT_CALLS tool calls
+        _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
+        if stop and not (pw.reactions or pw.transports):
+            raise Stop(stop)
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:

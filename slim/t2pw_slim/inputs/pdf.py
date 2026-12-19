@@ -155,3 +155,27 @@ def read_pdf(path: str | Path) -> PdfText:
     if not out.title:
         out.title = p.stem
     return out
+
+
+def tie_pdfs(paths: list[str], pmids: list[str]) -> tuple[dict[str, str], list[str], list[str]]:
+    """Split --pdf values into {pmid: path} and the rest. A PDF is tied by ``PMID=path`` or by a file stem that is a
+    requested PMID (22303266.pdf). Anything else stays its own paper, including a second PDF for a PMID that is
+    already tied (the third value says which)."""
+    from .pubmed import clean_pmid
+    tied: dict[str, str] = {}
+    loose: list[str] = []
+    dups: list[str] = []
+    for raw in paths:
+        left, eq, right = raw.partition("=")
+        key = clean_pmid(left) if eq and right else None
+        path = right
+        if not key and clean_pmid(Path(raw).stem) in pmids:
+            key, path = clean_pmid(Path(raw).stem), raw
+        if key and key in tied:
+            dups.append(f"A second PDF was given for PMID {key} ({path}); it is read as its own paper.")
+            loose.append(path)
+        elif key:
+            tied[key] = path
+        else:
+            loose.append(raw)
+    return tied, loose, dups

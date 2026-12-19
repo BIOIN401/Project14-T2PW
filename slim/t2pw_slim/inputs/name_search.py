@@ -21,8 +21,11 @@ def search_by_name(pw: Pathway, f: Any, llm: Any, settings: Any, name: str, run_
     names = frame_names(frame) if frame else None
     res = find_papers(f, llm, settings, name, pw.organism, run_dir, names)
     if not frame:
-        if not res.pmids:
+        if not res.pmids and settings.agent_calls <= 0:
             raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))
+        if not res.pmids:  # B5: the search loop gets its chance (llm/agent.py)
+            pw.note("pathway", "warn", "No paper was found for this pathway (" + "; ".join(res.reasons[:3]) + "), and the "
+                    "databases have no steps for it; the search loop looks for papers and reactions itself.")
         return res.pmids
     pw.run["frame"] = {**frame.run["frame"], "search_names": names, "kept": res.pmids}
     if not res.pmids:

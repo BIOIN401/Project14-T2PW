@@ -16,6 +16,7 @@ One line per row, every count read from the run's pathway.json (not from the run
   possible = reactions with status "possible" (drawn dashed, left out of SBML)
   status   = RunResult.status: ok | abstract_only | failed
   kegg_genes = distinct genes the KEGG frame listed (sources.kegg_genes); shown only when run["kegg"] is set
+  agent_calls = tool calls the search loop made (run.agent.calls in pathway.json), - when the run has no such record
 """
 from __future__ import annotations
 
@@ -39,6 +40,7 @@ def counts(run_dir: Path) -> dict:
     d = json.loads((run_dir / "pathway.json").read_text(encoding="utf-8"))
     n = lambda s: sum(r.get("status") == s for r in d.get("reactions", []))  # noqa: E731
     out = {"steps": n("stated"), "filled": n("filled"), "possible": n("possible")}
+    out["agent_calls"] = ((d.get("run") or {}).get("agent") or {}).get("calls", "-")
     if (d.get("run") or {}).get("kegg"):
         out["kegg_genes"] = kegg_genes(d)
     return out
@@ -67,11 +69,11 @@ def main() -> int:
         try:
             c = counts(res.run_dir)
         except (OSError, ValueError) as e:
-            c = {"steps": "?", "filled": "?", "possible": "?"}
+            c = {"steps": "?", "filled": "?", "possible": "?", "agent_calls": "?"}
             print(settings.scrub(f"{k}: pathway.json unreadable: {e}"))
         gene = f" kegg_genes={c['kegg_genes']}" if "kegg_genes" in c else ""
         print(settings.scrub(f"{k:<12} steps={c['steps']} filled={c['filled']} possible={c['possible']} status={res.status}"
-                             f"{gene} run={res.run_dir}"))
+                             f" agent_calls={c['agent_calls']}{gene} run={res.run_dir}"))
         if res.status == "failed":
             print(settings.scrub(f"{k}: {res.message}"))
             bad += 1
