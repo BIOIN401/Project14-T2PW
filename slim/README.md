@@ -47,11 +47,11 @@ dropped; steps join through the Merger, so a duplicate gains evidence and an exi
 ## The database backbone (job 29)
 
 After the paper steps, every run with a name takes the whole pathway from the databases (`lookup/backbone.py`): KEGG (the
-module, then the map as well), Reactome (human; Plant Reactome for plants) and AraCyc for Arabidopsis rows. A KEGG map
-reaction is taken when the organism has a gene for one of its EC numbers (or it has no EC). It is `filled` when it lies on a
-route to the target, when the map is named for a class (carotenoid, porphyrin) that is no single compound, or when a chain of
-at most two hops of stated or filled steps leads to it through a shared compound; the step is then turned to follow those
-steps. The rest stay `possible` (dashed, not in SBML). A step the paper also gives stays `stated` and gains the database as a
+module, then the map as well), Reactome (human; Plant Reactome for plants) and AraCyc for Arabidopsis rows. Only a KEGG map
+reaction with a gene in the organism can be solid. It is `filled` when it lies on a route to the target, when the map is named
+for a class that is no single compound (carotenoid, porphyrin), or when a stated or filled step reaches it within two hops
+through a shared compound; the last two keep KEGG's written direction (a reaction that would need turning stays `possible`).
+Reactions with no EC or no gene stay `possible` (dashed, not in SBML). Above 40 steps the drawing shows only stated and filled steps. A step the paper also gives stays `stated` and gains the database as a
 second source; a database step whose reverse the paper states is `possible` with a note; a different EC is a note. Nothing is
 deleted. `pathway.json` `run.backbone` counts steps per source (steps, stated, filled, possible). AraCyc is read from the open
 PMN data dump (the PMN web site and web services need a bot challenge and an account, see ERRORS.md B7).

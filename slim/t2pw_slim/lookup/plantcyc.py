@@ -17,10 +17,13 @@ from ..build.merge import Merger, name_key
 from ..build.name_join import pairs
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
+from .cache import request_key
 from .http import FetchError
 
 URL = "https://plantcyc-ftp.storage.googleapis.com/pmn/Pathways/Data_dumps/PMN17_December2025/compounds/aracyc_compounds.20261021"
 DB = "PlantCyc"
+HEAD = "Compound_id\t"
+MAX_CHARS = 30_000_000  # the dump is 7 MB
 MAX_PATHWAYS = 4  # variants of one pathway name (choline biosynthesis I, II, III)
 ARROW = re.compile(r"\s+(?:<->|->|<-)\s+")
 EC = re.compile(r"EC-(\d+\.\d+\.\d+\.[\dn]+)")
@@ -68,19 +71,28 @@ def frame(pw: Pathway, f: Any) -> dict:
     try:
         text = f.get_text(URL) or ""
     except FetchError as e:
-        pw.note("pathway", "warn", f"PlantCyc frame: the AraCyc dump could not be reached ({e}), so no step was taken from it.")
+        pw.note("pathway", "warn", f"PlantCyc dump unavailable ({e}), so no step was taken from it.")
         return {}
-    found = dict(list(parse(text, pw.name).items())[:MAX_PATHWAYS])
+    if not text.startswith(HEAD) or len(text) > MAX_CHARS:  # an empty answer, an error page or a changed file is not the dump: not kept
+        if getattr(f, "cache", None) is not None:
+            f.cache.drop(request_key("text", URL, None))
+        pw.note("pathway", "warn", "PlantCyc dump unavailable (the answer was empty, too large or not the AraCyc compounds file), so no step was taken from it.")
+        return {}
+    every = parse(text, pw.name)
+    found = dict(list(every.items())[:MAX_PATHWAYS])
     if not found:
         pw.note("pathway", "info", f'PlantCyc frame: AraCyc has no pathway named like "{pw.name}".')
         return {}
+    if len(every) > MAX_PATHWAYS:
+        pw.note("pathway", "info", f"PlantCyc: {len(every) - MAX_PATHWAYS} more AraCyc pathways named like \"{pw.name}\" were not taken "
+                f"(the first {MAX_PATHWAYS} were): {', '.join(list(every)[MAX_PATHWAYS:])}.")
     rows = [(p, r) for p, rs in found.items() for r in rs]
     names = [n for _, (i, o, _) in rows for n, _ in i + o]
     m = Merger(pw, [(a, b) for a, b, _ in pairs(names + [c.name for c in pw.compounds])])
     for c in pw.compounds:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    before, skipped = {x.id for x in pw.reactions}, 0
+    old, skipped = {x.id: x.status for x in pw.reactions}, 0
     for pname, (ins, outs, acc) in rows:
         if {n for n, _ in ins} == {n for n, _ in outs} or any("[" in n for n, _ in ins + outs):
             skipped += 1  # a transport, or a protein or other class in brackets: not a metabolic step
@@ -89,13 +101,12 @@ def frame(pw: Pathway, f: Any) -> dict:
                       f"{' + '.join(n for n, _ in ins)} -> {' + '.join(n for n, _ in outs)}")
         ecs = [acc] if re.fullmatch(r"\d+\.\d+\.\d+\.[\dn]+", acc) else []
         part = lambda xs: [Part(n, k) for n, k in xs]  # noqa: E731
-        old = {x.id: x.status for x in pw.reactions}
         m.add_step(Step(kind="reaction", inputs=part(ins), outputs=part(outs), enzymes=[Enzyme(f"EC {x}", None, x) for x in ecs],
                         place=None, from_place=None, to_place=None, cargo=[], reversible=None, certainty="possible", quote="",
                         scope="core"), ev)
-        for x in pw.reactions:
-            x.status = old.get(x.id, "filled")  # a new step is filled, never stated; a joined one keeps its status
-    added = len({x.id for x in pw.reactions} - before)
+    for x in pw.reactions:
+        x.status = old.get(x.id, "filled")  # a new step is filled, never stated; a joined one keeps its status
+    added = len({x.id for x in pw.reactions} - old.keys())
     out = {"pathways": list(found), "reactions": len(rows), "added": added, "joined": len(rows) - added - skipped, "skipped": skipped}
     pw.run["plantcyc"] = out
     pw.note("pathway", "info", f"PlantCyc (AraCyc) pathway(s) {', '.join(found)} gave {added} new step(s); {out['joined']} more were "

@@ -27,23 +27,25 @@ def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str]) ->
     return got
 
 
-def grow(eqs: dict, made: set[str], eaten: set[str], skip: set[str], allowed: set[str]) -> dict[str, bool]:
+def grow(eqs: dict, made: set[str], eaten: set[str], skip: set[str], allowed: set[str]) -> set[str]:
     """Job 29: the rest of a map, chained to solid steps. ``made`` and ``eaten`` are the compound ids (KEGG) that stated or
-    filled steps make and use. A reaction of ``allowed`` that shares a compound outside ``skip`` with them is taken, turned
-    so that the compound a solid step only makes is its substrate and one a solid step only uses is its product (a compound
-    both made and used decides nothing: KEGG's direction stays), and its own compounds join the chain. {reaction id: True when KEGG wrote it the other way round}."""
-    made, eaten, out = set(made), set(eaten), {}
-    for _ in range(DEPTH):  # one hop per round: every reaction is judged against the chain as the round began
-        got = {}
-        for rid in sorted(allowed - out.keys()):
+    filled steps make and use. A reaction of ``allowed`` is taken, in KEGG's written direction and never turned, when exactly
+    one side shares a compound outside ``skip`` with the chain and that fits the direction: its substrate is a compound a solid
+    step makes or uses, or its product is one a solid step uses. A reaction that would have to be turned (its product is only
+    made by solid steps), or that touches the chain on both sides, is left out and stays `possible`. A taken reaction's
+    compounds join the chain for the next hop (DEPTH hops, each judged against the chain as the hop began)."""
+    made, eaten, out = set(made), set(eaten), set()
+    for _ in range(DEPTH):
+        got = []
+        for rid in sorted(allowed - out):
             left, right = ({c for c, _ in side} - skip for side in eqs[rid])
-            role = lambda cs: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in cs)  # noqa: E731  +: a solid step makes it
-            if left and right and (left | right) & (made | eaten):
-                got[rid] = role(left) < role(right), left, right
+            tl, tr = left & (made | eaten), right & (made | eaten)
+            if left and right and bool(tl) != bool(tr) and (tl or tr & eaten):
+                got.append((rid, left, right))
         if not got:
             break
-        for rid, (flip, left, right) in got.items():
-            out[rid] = flip
-            eaten |= right if flip else left
-            made |= left if flip else right
+        for rid, left, right in got:
+            out.add(rid)
+            eaten |= left
+            made |= right
     return out

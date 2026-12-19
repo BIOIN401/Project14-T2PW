@@ -171,16 +171,16 @@ def test_full_text_papers_take_the_database_backbone_too(tmp_path):  # job 29: t
     assert any("Every step below comes from KEGG" in n.text for n in res.pathway.notes)
 
 
-def test_no_module_falls_back_to_the_map_and_a_map_named_for_a_class_is_the_pathway(tmp_path, monkeypatch):
+def test_no_module_falls_back_to_map_reactions_as_possible(tmp_path, monkeypatch):
     blocked(monkeypatch)
     maps = {**KEGG, "find/module/histidine": "", "find/pathway/histidine": "map00340\tHistidine metabolism\n",
             "link/rn/map00340": "path:map00340\trn:R01071\npath:map00340\trn:R04035\n"}
     res, pw = go(tmp_path, maps, {"steps": []})
-    # job 29: no compound of these two reactions is histidine, so the map (named for it) is the pathway: both steps are filled
-    assert res.status == "abstract_only" and [r.status for r in pw.reactions] == ["filled", "filled"]
+    assert res.status == "abstract_only" and [r.status for r in pw.reactions] == ["possible", "possible"]
     assert pw.reactions[0].evidence[0].db == "KEGG" and "map map00340" in pw.reactions[0].evidence[0].note
-    assert pw.run["kegg"]["kind"] == "map" and pw.run["kegg"]["on_route"] == ["R01071", "R04035"]
-    assert "<reaction " in (res.run_dir / "pathway.sbml").read_text(encoding="utf-8")
+    assert pw.reactions[0].reversible is True and pw.run["kegg"]["kind"] == "map"
+    assert any("only possible" in n.text for n in pw.notes)
+    assert "<reaction " not in (res.run_dir / "pathway.sbml").read_text(encoding="utf-8")  # dashed, not in the SBML
 
 
 SENT = ("In the chloroplast of leaves, ATP phosphoribosyltransferase converts 5-phospho-alpha-D-ribose 1-diphosphate "

@@ -4,29 +4,45 @@ from t2pw_slim.lookup.kegg_map import grow
 HEAD = "Compound_id\tCompound_common_name\tCompound_synonyms\tMW\tFormula\tSmiles\tLinks\tEC\tReaction_equation\tPathway\n"
 
 
-def test_grow_turns_a_reaction_to_follow_the_solid_step_it_is_chained_to():
-    # solid: A -> B. R2 is written C <=> B (B is made by a solid step, so B is upstream of nothing: R2 must read B -> C)
-    # R3 is written C <=> D and touches nothing solid yet: it joins in the next hop, as written
-    eqs = {"R2": ([("C", 1)], [("B", 1)]), "R3": ([("C", 1)], [("D", 1)]), "R9": ([("X", 1)], [("Y", 1)])}
-    out = grow(eqs, made={"B"}, eaten={"A"}, skip=set(), allowed=set(eqs))
-    assert out == {"R2": True, "R3": False}  # R2 turned round; R9 touches no solid compound and stays possible
+def test_grow_takes_a_reaction_in_kegg_direction_when_its_substrate_is_in_the_chain():
+    eqs = {"R2": ([("B", 1)], [("C", 1)]), "R9": ([("X", 1)], [("Y", 1)])}  # solid: A -> B
+    assert grow(eqs, made={"B"}, eaten={"A"}, skip=set(), allowed=set(eqs)) == {"R2"}  # R9 touches nothing solid: possible
 
 
-def test_grow_keeps_kegg_direction_when_the_shared_compound_is_both_made_and_used():
+def test_grow_leaves_a_reaction_that_would_have_to_be_turned_possible():
+    eqs = {"R2": ([("C", 1)], [("B", 1)])}  # KEGG writes C -> B, but B is only made by a solid step: it would read B -> C
+    assert grow(eqs, made={"B"}, eaten={"A"}, skip=set(), allowed={"R2"}) == set()
+    assert grow(eqs, made={"B"}, eaten={"B"}, skip=set(), allowed={"R2"}) == {"R2"}  # B is also used: C -> B makes what a step uses
+
+
+def test_grow_leaves_a_reaction_that_touches_the_chain_on_both_sides_possible():
+    # job 29 review: R02144 anserine + SAH -> carnosine + SAM touched the chain on both sides and was turned; now it is left alone
     eqs = {"R5": ([("B", 1)], [("E", 1)])}
-    assert grow(eqs, made={"B"}, eaten={"B"}, skip=set(), allowed={"R5"}) == {"R5": False}
+    assert grow(eqs, made={"B"}, eaten={"B", "E"}, skip=set(), allowed={"R5"}) == set()
 
 
 def test_grow_never_chains_through_currency_or_a_hub():
     eqs = {"R7": ([("ATP", 1), ("P", 1)], [("ADP", 1), ("Q", 1)])}
-    assert grow(eqs, made={"ATP"}, eaten=set(), skip={"ATP", "ADP"}, allowed={"R7"}) == {}
+    assert grow(eqs, made={"ATP"}, eaten=set(), skip={"ATP", "ADP"}, allowed={"R7"}) == set()
 
 
 def test_grow_stops_after_depth_hops():
     from t2pw_slim.lookup import kegg_map
     eqs = {f"R{i}": ([(f"M{i}", 1)], [(f"M{i + 1}", 1)]) for i in range(1, 8)}  # a chain M1 -> M2 -> ... -> M8 hanging off M1
     out = grow(eqs, made={"M1"}, eaten=set(), skip=set(), allowed=set(eqs))
-    assert set(out) == {f"R{i}" for i in range(1, kegg_map.DEPTH + 1)}
+    assert out == {f"R{i}" for i in range(1, kegg_map.DEPTH + 1)}
+
+
+CAROTENOID = "C19811\t9-cis-Epoxycarotenoid\nC21915\tCarotenoid beta-end group\nC21916\tCarotenoid phi-end group\n"  # real find/compound/carotenoid
+HEME = "C00032\tHeme; Haem; Protoheme; Heme B; Protoheme IX\nC00748\tSiroheme\n"  # real find/compound/heme
+
+
+def test_a_target_is_a_class_when_kegg_finds_compounds_but_none_named_like_it():
+    from t2pw_slim.lookup.kegg import _t
+    from t2pw_slim.lookup.kegg_parse import is_class
+    assert is_class(CAROTENOID, ["carotenoid"], _t)
+    assert not is_class(HEME, ["heme"], _t)  # Heme is a compound: no class, whatever the map holds
+    assert not is_class("", ["histidine"], _t)  # no hit says nothing
 
 
 def test_reverse_of_finds_the_paper_step_that_runs_the_other_way():

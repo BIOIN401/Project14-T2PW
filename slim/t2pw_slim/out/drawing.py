@@ -14,7 +14,7 @@ from typing import Any
 from ..model import Pathway
 
 AUTO = "__auto_state__"
-DRAW_MAX = 40  # job 29: the vendored renderer needs ~19 min for 55 steps and over 4 min for 87 (folate, carotenoid with the database backbone); pathway.json and the SBML hold every step
+DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
 
 
 def _flags(pw: Pathway) -> dict[str, list[str]]:
@@ -185,22 +185,37 @@ def _added(pw: Pathway, rid: str, cid: str) -> dict | None:
 
 
 def draw(pw: Pathway, out_dir: Path) -> list[str]:
-    """Write pathway.svg and pathway.html. Returns problems (empty when both were written)."""
+    """Write pathway.svg and pathway.html from one render. Returns problems (empty when both were written).
+    Above DRAW_MAX steps only stated and filled steps are drawn, in the one style the renderer picks from counts; a problem
+    line says how many dashed steps were left out (pathway.json and the SBML keep them)."""
+    import copy
+    import re
+
     from ..vendor import diagram
     problems: list[str] = []
-    if len(pw.reactions) + len(pw.transports) > DRAW_MAX:
-        return [f"not drawn: {len(pw.reactions) + len(pw.transports)} steps are more than the renderer can lay out in useful time "
-                f"({DRAW_MAX}); pathway.json and pathway.sbml hold every step"]
-    dm = to_drawing_model(pw)
+    style, title = None, pw.name
+    n = len(pw.reactions) + len(pw.transports)
+    if n > DRAW_MAX:  # job 29: the renderer's routing grows steeply with steps (55 steps took ~19 min with every style tried)
+        q = copy.copy(pw)
+        q.reactions = [r for r in pw.reactions if r.status != "possible"]
+        q.transports = [t for t in pw.transports if t.status != "possible"]
+        left = n - len(q.reactions) - len(q.transports)
+        dm = to_drawing_model(q)
+        style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
+        title += f" [{left} dashed steps of {n} not drawn]"
+        problems.append(f"{n} steps are more than {DRAW_MAX}: {left} dashed (possible) steps were left out of the drawing and one "
+                        f"style ({style}) was used so it renders in useful time; pathway.json and pathway.sbml hold every step")
+    else:
+        dm = to_drawing_model(pw)
+    need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
     try:
-        svg = diagram.render_svg(dm)
-        (out_dir / "pathway.svg").write_text(svg, encoding="utf-8")
+        html = diagram.render_html(dm, title=title + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), style=style)
+        (out_dir / "pathway.html").write_text(html, encoding="utf-8")
+        svg = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
+        if svg is None:
+            raise ValueError("no svg in the page")
+        (out_dir / "pathway.svg").write_text(re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + "<style>" + diagram._css() + "</style>",
+                                                    svg.group(1), count=1), encoding="utf-8")
     except Exception as e:  # the drawing must never stop the run
         problems.append(f"drawing failed: {e.__class__.__name__}: {e}")
-    try:
-        need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
-        html = diagram.render_html(dm, title=pw.name + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""))
-        (out_dir / "pathway.html").write_text(html, encoding="utf-8")
-    except Exception as e:
-        problems.append(f"HTML drawing failed: {e.__class__.__name__}: {e}")
     return problems

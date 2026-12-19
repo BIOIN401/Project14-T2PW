@@ -41,6 +41,13 @@ class Cache:
                 return None
         return None
 
+    def drop(self, key: str) -> None:
+        """Forget one entry (a response that turned out not to be the answer must not stay cached)."""
+        self._mem.pop(key, None)
+        p = self._path(key)
+        if p and os.path.exists(p):
+            os.remove(p)
+
     def put(self, key: str, url: str, params: Optional[Dict[str, Any]], value: Any, retrieved: str) -> None:
         entry = {"url": url, "params": safe_params(params), "retrieved": retrieved, "value": value}  # value None = negative
         self._mem[key] = entry
