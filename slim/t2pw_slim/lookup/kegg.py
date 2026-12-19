@@ -12,7 +12,6 @@ steps we have, or that one of our lumped steps (A -> C) skips (A -> B -> C), is 
 from __future__ import annotations
 
 import re
-from itertools import chain
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -188,20 +187,38 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
         pw.note("pathway", "info", "KEGG frame: the pathway name has no molecule to search KEGG for.")
         return {}
     try:
-        return _frame(pw, f, target, between)
+        out = _frame(pw, f, target, between)
+        if out is not None:
+            return out
+        # job 23: the name gave no usable module; every module that holds two of our compounds is checked, best first
+        # (each adds only what lies between or is lumped by steps we have, and an earlier one's steps are ours by then)
+        cands = list(from_compounds(pw, f))
+        if not cands:
+            pw.note("pathway", "info", f'KEGG check: KEGG has no module for "{target}" by name or by this pathway\'s compounds, so no '
+                    "skipped step was looked for.")
+            return {}
+        outs, runs = [], []
+        for c in cands:
+            pw.run.pop("kegg_between", None)
+            outs.append(_frame(pw, f, target, True, c) or {})
+            runs.append(pw.run.pop("kegg_between", None))
+        pw.run["kegg_between"] = [x for x in runs if x]  # one entry per module tried (a name-found module: one dict)
+        return {"added": sum(o.get("added", 0) for o in outs), "modules": [o["id"] for o in outs if o]}
     except FetchError as e:
         pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
         return {}
 
 
-def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
+def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None) -> Optional[dict]:
+    """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
+    None: between, and the name gave no usable module."""
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     rows = [ln.split("\t") for ln in _get(f, "find/module/" + _q(target)).splitlines() if "\t" in ln]
     mod, via = None, None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
-    for cand in chain(((m, n, None) for m, n in modules(rows, pw.name)), from_compounds(pw, f) if between else ()):
+    for cand in [given] if given else ((m, n, None) for m, n in modules(rows, pw.name)):
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
@@ -215,8 +232,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
     elif between:  # a map is undirected, so it cannot say what lies between two steps
-        pw.note("pathway", "info", f"KEGG check: KEGG has no module for \"{target}\" by name or by this pathway's compounds, so no skipped step was looked for.")
-        return {}
+        return {} if given else None
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
         mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
