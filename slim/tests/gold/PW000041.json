@@ -1,0 +1,110 @@
+{
+  "pw": "PW000041",
+  "name": "Phytanic Acid Peroxisomal Oxidation",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Phytanic acid",
+        "Adenosine triphosphate",
+        "Coenzyme A"
+      ],
+      "outputs": [
+        "Phytanoyl-CoA",
+        "Adenosine diphosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Very long-chain acyl-CoA synthetase",
+        "Long-chain-fatty-acid--CoA ligase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:16285",
+        "C01607",
+        "PW_C000639"
+      ],
+      "output_chebi": [
+        "CHEBI:15538",
+        "C02060",
+        "PW_C001049"
+      ]
+    },
+    {
+      "inputs": [
+        "Phytanoyl-CoA",
+        "Oxoglutaric acid",
+        "Oxygen"
+      ],
+      "outputs": [
+        "2-Hydroxyphytanoyl-CoA",
+        "Succinic acid",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Phytanoyl-CoA dioxygenase, peroxisomal"
+      ],
+      "input_chebi": [
+        "CHEBI:15538",
+        "C02060",
+        "PW_C001049",
+        "CHEBI:30915",
+        "C00026",
+        "PW_C000134"
+      ],
+      "output_chebi": [
+        "CHEBI:15475",
+        "C07343",
+        "PW_C000999",
+        "CHEBI:15741",
+        "C00042",
+        "PW_C000174"
+      ]
+    },
+    {
+      "inputs": [
+        "2-Hydroxyphytanoyl-CoA"
+      ],
+      "outputs": [
+        "Pristanal",
+        "Formyl-CoA"
+      ],
+      "enzymes": [
+        "2-hydroxyacyl-CoA lyase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:15475",
+        "C07343",
+        "PW_C000999"
+      ],
+      "output_chebi": [
+        "CHEBI:49189",
+        "PW_C001309",
+        "CHEBI:15522",
+        "C00798",
+        "PW_C001883"
+      ]
+    },
+    {
+      "inputs": [
+        "Pristanal",
+        "NAD",
+        "Water"
+      ],
+      "outputs": [
+        "Pristanic acid",
+        "NADH"
+      ],
+      "enzymes": [
+        "Fatty aldehyde dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:49189",
+        "PW_C001309"
+      ],
+      "output_chebi": [
+        "CHEBI:51340",
+        "PW_C000635"
+      ]
+    }
+  ]
+}

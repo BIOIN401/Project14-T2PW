@@ -1,0 +1,194 @@
+{
+  "pw": "PW012893",
+  "name": "Phaseic Acid Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "Violaxanthin"
+      ],
+      "outputs": [
+        "Neoxanthin"
+      ],
+      "enzymes": [
+        "neoxanthin synthase"
+      ],
+      "input_chebi": [
+        "C08614",
+        "PW_C001778"
+      ],
+      "output_chebi": [
+        "CHEBI:25501",
+        "C08606",
+        "PW_C001757"
+      ]
+    },
+    {
+      "inputs": [
+        "Neoxanthin"
+      ],
+      "outputs": [
+        "9'-cis-neoxanthin"
+      ],
+      "enzymes": [
+        "neoxanthin isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:25501",
+        "C08606",
+        "PW_C001757"
+      ],
+      "output_chebi": [
+        "CHEBI:35306",
+        "C13431",
+        "PW_C057886"
+      ]
+    },
+    {
+      "inputs": [
+        "9'-cis-neoxanthin",
+        "Oxygen"
+      ],
+      "outputs": [
+        "xanthoxin",
+        "C25-allenic-apo-aldehyde"
+      ],
+      "enzymes": [
+        "NCED"
+      ],
+      "input_chebi": [
+        "CHEBI:35306",
+        "C13431",
+        "PW_C057886"
+      ],
+      "output_chebi": [
+        "CHEBI:32304",
+        "C13453",
+        "PW_C057887",
+        "CHEBI:34596",
+        "C14044",
+        "PW_C057888"
+      ]
+    },
+    {
+      "inputs": [
+        "xanthoxin",
+        "NAD"
+      ],
+      "outputs": [
+        "NADH",
+        "Hydrogen Ion",
+        "abscisic aldehyde"
+      ],
+      "enzymes": [
+        "xanthoxin dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:32304",
+        "C13453",
+        "PW_C057887"
+      ],
+      "output_chebi": [
+        "CHEBI:31157",
+        "C13455",
+        "PW_C057889"
+      ]
+    },
+    {
+      "inputs": [
+        "abscisic aldehyde",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "(S)-Abscisic acid",
+        "Hydrogen peroxide",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Abscisic-aldehyde oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:31157",
+        "C13455",
+        "PW_C057889"
+      ],
+      "output_chebi": [
+        "CHEBI:18743",
+        "C06082",
+        "PW_C016115",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "(S)-Abscisic acid",
+        "NADPH",
+        "Hydrogen Ion",
+        "Oxygen"
+      ],
+      "outputs": [
+        "8'-hydroxyabscisate",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "abscisic acid 8'-hydroxylase / abscisic acid 9'-hydroxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:18743",
+        "C06082",
+        "PW_C016115"
+      ],
+      "output_chebi": [
+        "CHEBI:58490",
+        "C15514",
+        "PW_C057900"
+      ]
+    },
+    {
+      "inputs": [
+        "8'-hydroxyabscisate"
+      ],
+      "outputs": [
+        "phaseic acid"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:58490",
+        "C15514",
+        "PW_C057900"
+      ],
+      "output_chebi": [
+        "CHEBI:28205",
+        "C09707",
+        "PW_C057901"
+      ]
+    },
+    {
+      "inputs": [
+        "phaseic acid",
+        "reduced electron acceptor"
+      ],
+      "outputs": [
+        "Dihydrophaseic acid",
+        "oxidized electron acceptor"
+      ],
+      "enzymes": [
+        "phaseic acid reductase"
+      ],
+      "input_chebi": [
+        "CHEBI:28205",
+        "C09707",
+        "PW_C057901"
+      ],
+      "output_chebi": [
+        "CHEBI:23758",
+        "C15971",
+        "PW_C019503"
+      ]
+    }
+  ]
+}

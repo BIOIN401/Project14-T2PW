@@ -1,0 +1,317 @@
+{
+  "pw": "PW000004",
+  "name": "Glutathione Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "\u03b3-Glutamylcysteine",
+        "Glycine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Glutathione",
+        "Adenosine diphosphate",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Glutathione synthetase"
+      ],
+      "input_chebi": [
+        "CHEBI:17515",
+        "C00669",
+        "PW_C000826",
+        "CHEBI:15428",
+        "C00037",
+        "PW_C000078"
+      ],
+      "output_chebi": [
+        "CHEBI:16856",
+        "C00051",
+        "PW_C000080"
+      ]
+    },
+    {
+      "inputs": [
+        "Glutathione",
+        "Bromomethane"
+      ],
+      "outputs": [
+        "S-(methyl)glutathione",
+        "Hydrogen bromide"
+      ],
+      "enzymes": [
+        "Glutathione S-transferase omega-2"
+      ],
+      "input_chebi": [
+        "CHEBI:16856",
+        "C00051",
+        "PW_C000080",
+        "CHEBI:39275",
+        "C18447",
+        "PW_C012706"
+      ],
+      "output_chebi": [
+        "C11347",
+        "PW_C040690",
+        "CHEBI:47266",
+        "C13645",
+        "PW_C040689"
+      ]
+    },
+    {
+      "inputs": [
+        "S-(methyl)glutathione",
+        "Water"
+      ],
+      "outputs": [
+        "L-Glutamic acid",
+        "Methyl-S-Cysteinylglycine"
+      ],
+      "enzymes": [
+        "Gamma-glutamyltransferase 6"
+      ],
+      "input_chebi": [
+        "C11347",
+        "PW_C040690"
+      ],
+      "output_chebi": [
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095",
+        "PW_C040691"
+      ]
+    },
+    {
+      "inputs": [
+        "Methyl-S-Cysteinylglycine",
+        "Water"
+      ],
+      "outputs": [
+        "Methyl-S-cystein",
+        "Glycine"
+      ],
+      "enzymes": [
+        "Aminopeptidase N",
+        "Caspase-7"
+      ],
+      "input_chebi": [
+        "PW_C040691"
+      ],
+      "output_chebi": [
+        "PW_C040692",
+        "CHEBI:15428",
+        "C00037",
+        "PW_C000078"
+      ]
+    },
+    {
+      "inputs": [
+        "Glutathione",
+        "L-amino acid"
+      ],
+      "outputs": [
+        "(5-L-Glutamyl)-L-amino acid ",
+        "Cysteinylglycine"
+      ],
+      "enzymes": [
+        "Gamma-glutamyltransferase 6"
+      ],
+      "input_chebi": [
+        "CHEBI:16856",
+        "C00051",
+        "PW_C000080",
+        "CHEBI:16977",
+        "C00041",
+        "PW_C040694"
+      ],
+      "output_chebi": [
+        "CHEBI:50619",
+        "C03740",
+        "PW_C040693",
+        "CHEBI:4047",
+        "C01419",
+        "PW_C000055"
+      ]
+    },
+    {
+      "inputs": [
+        "(5-L-Glutamyl)-L-amino acid "
+      ],
+      "outputs": [
+        "Pyroglutamic acid",
+        "L-amino acid"
+      ],
+      "enzymes": [
+        "Gamma-glutamylcyclotransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:50619",
+        "C03740",
+        "PW_C040693"
+      ],
+      "output_chebi": [
+        "CHEBI:18183",
+        "C01879",
+        "PW_C000182",
+        "CHEBI:16977",
+        "C00041",
+        "PW_C040694"
+      ]
+    },
+    {
+      "inputs": [
+        "Cysteinylglycine",
+        "Water"
+      ],
+      "outputs": [
+        "L-Cysteine",
+        "Glycine"
+      ],
+      "enzymes": [
+        "Aminopeptidase N",
+        "Caspase-7"
+      ],
+      "input_chebi": [
+        "CHEBI:4047",
+        "C01419",
+        "PW_C000055"
+      ],
+      "output_chebi": [
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448",
+        "CHEBI:15428",
+        "C00037",
+        "PW_C000078"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Glutamic acid",
+        "L-Cysteine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "\u03b3-Glutamylcysteine",
+        "Adenosine diphosphate",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Glutamate--cysteine ligase"
+      ],
+      "input_chebi": [
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095",
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ],
+      "output_chebi": [
+        "CHEBI:17515",
+        "C00669",
+        "PW_C000826"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyroglutamic acid",
+        "Adenosine triphosphate",
+        "Water"
+      ],
+      "outputs": [
+        "L-Glutamic acid",
+        "Adenosine diphosphate",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "5-oxoprolinase"
+      ],
+      "input_chebi": [
+        "CHEBI:18183",
+        "C01879",
+        "PW_C000182"
+      ],
+      "output_chebi": [
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b3-Glutamylcysteine"
+      ],
+      "outputs": [
+        "Pyroglutamic acid",
+        "L-Cysteine"
+      ],
+      "enzymes": [
+        "Gamma-glutamylcyclotransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:17515",
+        "C00669",
+        "PW_C000826"
+      ],
+      "output_chebi": [
+        "CHEBI:18183",
+        "C01879",
+        "PW_C000182",
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ]
+    },
+    {
+      "inputs": [
+        "Oxidized glutathione",
+        "NADPH"
+      ],
+      "outputs": [
+        "Glutathione",
+        "NADP"
+      ],
+      "enzymes": [
+        "Glutathione reductase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17858",
+        "C00127",
+        "PW_C001847"
+      ],
+      "output_chebi": [
+        "CHEBI:16856",
+        "C00051",
+        "PW_C000080"
+      ]
+    },
+    {
+      "inputs": [
+        "Glutathione",
+        "Hydrogen peroxide"
+      ],
+      "outputs": [
+        "Oxidized glutathione",
+        "Water"
+      ],
+      "enzymes": [
+        "Glutathione peroxidase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:16856",
+        "C00051",
+        "PW_C000080",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ],
+      "output_chebi": [
+        "CHEBI:17858",
+        "C00127",
+        "PW_C001847"
+      ]
+    }
+  ]
+}

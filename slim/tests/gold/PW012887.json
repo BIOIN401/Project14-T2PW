@@ -1,0 +1,167 @@
+{
+  "pw": "PW012887",
+  "name": "Choline Biosynthesis I",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "L-Serine",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Ethanolamine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Serine decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:17115",
+        "C00065",
+        "PW_C000120"
+      ],
+      "output_chebi": [
+        "CHEBI:16000",
+        "C00189",
+        "PW_C000096"
+      ]
+    },
+    {
+      "inputs": [
+        "Ethanolamine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "O-Phosphoethanolamine",
+        "Adenosine diphosphate",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Choline/ethanolamine kinase"
+      ],
+      "input_chebi": [
+        "CHEBI:16000",
+        "C00189",
+        "PW_C000096"
+      ],
+      "output_chebi": [
+        "CHEBI:17553",
+        "C00346",
+        "PW_C000149"
+      ]
+    },
+    {
+      "inputs": [
+        "O-Phosphoethanolamine",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Hydrogen Ion",
+        "N-Methylethanolamine phosphate"
+      ],
+      "enzymes": [
+        "Phosphoethanolamine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:17553",
+        "C00346",
+        "PW_C000149",
+        "CHEBI:15414",
+        "C00019",
+        "PW_C000921"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "C00021",
+        "PW_C000749",
+        "CHEBI:57781",
+        "C01210",
+        "PW_C057892"
+      ]
+    },
+    {
+      "inputs": [
+        "N-Methylethanolamine phosphate",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "N-Dimethylethanolamine phosphate",
+        "S-Adenosylhomocysteine",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Phosphoethanolamine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:57781",
+        "C01210",
+        "PW_C057892",
+        "CHEBI:15414",
+        "C00019",
+        "PW_C000921"
+      ],
+      "output_chebi": [
+        "CHEBI:58641",
+        "C13482",
+        "PW_C057893",
+        "CHEBI:16680",
+        "C00021",
+        "PW_C000749"
+      ]
+    },
+    {
+      "inputs": [
+        "N-Dimethylethanolamine phosphate",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Hydrogen Ion",
+        "Phosphorylcholine"
+      ],
+      "enzymes": [
+        "Phosphoethanolamine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:58641",
+        "C13482",
+        "PW_C057893",
+        "CHEBI:15414",
+        "C00019",
+        "PW_C000921"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "C00021",
+        "PW_C000749",
+        "CHEBI:18132",
+        "C00588",
+        "PW_C001202"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphorylcholine",
+        "Water"
+      ],
+      "outputs": [
+        "Choline",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Phosphoethanolamine/phosphocholine phosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:18132",
+        "C00588",
+        "PW_C001202"
+      ],
+      "output_chebi": [
+        "CHEBI:15354",
+        "C00114",
+        "PW_C000065"
+      ]
+    }
+  ]
+}

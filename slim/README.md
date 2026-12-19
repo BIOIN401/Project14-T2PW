@@ -128,6 +128,19 @@ name (carnitine, taurine, histamine, creatine, urea cycle). **These call OpenRou
    main inputs and one of its main outputs (currency molecules ignored). A run passes at half or more.
 3. Write the first results into `tests/BASELINE.md`, so later changes can be compared against them.
 
+**Rows 13 to 32 (20 more).** Ten human and ten *Arabidopsis thaliana* pathways: ten with a PMID, ten by name
+only. Their gold comes from the PathBank database, not SBML (the SBML downloads are blocked for scripts):
+```bat
+.venv\Scripts\python tests\set\gold_from_db.py PW000004 --env-file .env --organism "Homo sapiens" --out tests\gold\PW000004.json
+```
+It writes the same JSON as `make_gold.py` (same currency rule, transports skipped) and reads only `PATHBANK_DB_*`
+from the env file. The accession `PWxxxxxx` is `super_pathway_visualizations.pw_id`; its `named_for_id` is
+`pathways.id`. Differences from the SBML gold, checked on PW000017, PW000162 and PW000016: the same steps and
+ids; the gold `name` is filled in; the step and molecule order can differ; a reaction with two enzymes lists both
+(SBML kept one). The PMIDs come from each pathway's PathBank reference list (`references`, `element_type='Pathway'`),
+so a paper may cover only part of the pathway's steps; the gold is still the whole PathBank pathway. A few PathBank
+names are damaged in the database (betaine appears as "βine"), which is why those pathways are not in the set.
+
 ## PWML
 
 `pwml` reads `pathway.json` once and never writes it (it checks the bytes afterwards). It applies the

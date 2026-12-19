@@ -1,0 +1,117 @@
+{
+  "pw": "PW012921",
+  "name": "D-Galactose Degradation (Leloir pathway)",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "\u03b2-D-Galactose"
+      ],
+      "outputs": [
+        "D-Galactose"
+      ],
+      "enzymes": [
+        "D-galactose 1-epimerase"
+      ],
+      "input_chebi": [
+        "CHEBI:27667",
+        "C00962",
+        "PW_C001894"
+      ],
+      "output_chebi": [
+        "CHEBI:28061",
+        "C00984",
+        "PW_C000093"
+      ]
+    },
+    {
+      "inputs": [
+        "D-Galactose",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Galactose 1-phosphate",
+        "Adenosine diphosphate",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "galactokinase"
+      ],
+      "input_chebi": [
+        "CHEBI:28061",
+        "C00984",
+        "PW_C000093"
+      ],
+      "output_chebi": [
+        "CHEBI:17973",
+        "C00446",
+        "PW_C000504"
+      ]
+    },
+    {
+      "inputs": [
+        "Galactose 1-phosphate",
+        "Uridine diphosphate glucose"
+      ],
+      "outputs": [
+        "Glucose 1-phosphate",
+        "UDP-galactose"
+      ],
+      "enzymes": [
+        "D-galactose-1-phosphate uridylyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:17973",
+        "C00446",
+        "PW_C000504",
+        "C00029",
+        "PW_C000193"
+      ],
+      "output_chebi": [
+        "CHEBI:16077",
+        "C00103",
+        "PW_C001207",
+        "PW_C042663"
+      ]
+    },
+    {
+      "inputs": [
+        "Uridine diphosphate glucose"
+      ],
+      "outputs": [
+        "UDP-galactose"
+      ],
+      "enzymes": [
+        "UDP-glucose 4-epimerase"
+      ],
+      "input_chebi": [
+        "C00029",
+        "PW_C000193"
+      ],
+      "output_chebi": [
+        "PW_C042663"
+      ]
+    },
+    {
+      "inputs": [
+        "Glucose 1-phosphate"
+      ],
+      "outputs": [
+        "Glucose 6-phosphate"
+      ],
+      "enzymes": [
+        "phosphoglucomutase"
+      ],
+      "input_chebi": [
+        "CHEBI:16077",
+        "C00103",
+        "PW_C001207"
+      ],
+      "output_chebi": [
+        "CHEBI:4170",
+        "C00092",
+        "PW_C001083"
+      ]
+    }
+  ]
+}

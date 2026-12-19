@@ -1,0 +1,380 @@
+{
+  "pw": "PW000024",
+  "name": "Folate Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Dihydrofolic acid",
+        "NADP"
+      ],
+      "outputs": [
+        "Folic acid",
+        "NADPH"
+      ],
+      "enzymes": [
+        "Dihydrofolate reductase"
+      ],
+      "input_chebi": [
+        "CHEBI:15633",
+        "C00415",
+        "PW_C000831"
+      ],
+      "output_chebi": [
+        "CHEBI:27470",
+        "C00504",
+        "PW_C000076"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolic acid",
+        "NADP"
+      ],
+      "outputs": [
+        "Dihydrofolic acid",
+        "NADPH"
+      ],
+      "enzymes": [
+        "Dihydrofolate reductase"
+      ],
+      "input_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221"
+      ],
+      "output_chebi": [
+        "CHEBI:15633",
+        "C00415",
+        "PW_C000831"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolic acid",
+        "Adenosine triphosphate",
+        "Formic acid"
+      ],
+      "outputs": [
+        "10-Formyltetrahydrofolate",
+        "Adenosine diphosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "C-1-tetrahydrofolate synthase, cytoplasmic",
+        "Monofunctional C1-tetrahydrofolate synthase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221",
+        "CHEBI:30751",
+        "C00058",
+        "PW_C000092"
+      ],
+      "output_chebi": [
+        "CHEBI:15637",
+        "C00234",
+        "PW_C000774"
+      ]
+    },
+    {
+      "inputs": [
+        "10-Formyltetrahydrofolate",
+        "NADP",
+        "Water"
+      ],
+      "outputs": [
+        "Tetrahydrofolic acid",
+        "Carbon dioxide",
+        "NADPH"
+      ],
+      "enzymes": [
+        "Cytosolic 10-formyltetrahydrofolate dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:15637",
+        "C00234",
+        "PW_C000774"
+      ],
+      "output_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221"
+      ]
+    },
+    {
+      "inputs": [
+        "N5-Formyl-THF",
+        "L-Glutamic acid"
+      ],
+      "outputs": [
+        "Tetrahydrofolic acid",
+        "N-Formyl-L-glutamic acid"
+      ],
+      "enzymes": [
+        "Formimidoyltransferase-cyclodeaminase"
+      ],
+      "input_chebi": [
+        "CHEBI:209153",
+        "C03479",
+        "PW_C001199",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ],
+      "output_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221",
+        "CHEBI:48309",
+        "C01045",
+        "PW_C001903"
+      ]
+    },
+    {
+      "inputs": [
+        "10-Formyltetrahydrofolate",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "5,10-Methenyltetrahydrofolic acid",
+        "Water"
+      ],
+      "enzymes": [
+        "C-1-tetrahydrofolate synthase, cytoplasmic",
+        "Bifunctional methylenetetrahydrofolate dehydrogenase/cyclohydrolase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15637",
+        "C00234",
+        "PW_C000774"
+      ],
+      "output_chebi": [
+        "CHEBI:15636",
+        "C00445",
+        "PW_C001045"
+      ]
+    },
+    {
+      "inputs": [
+        "N5-Formyl-THF",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "5,10-Methenyltetrahydrofolic acid",
+        "Adenosine diphosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "5-formyltetrahydrofolate cyclo-ligase"
+      ],
+      "input_chebi": [
+        "CHEBI:209153",
+        "C03479",
+        "PW_C001199"
+      ],
+      "output_chebi": [
+        "CHEBI:15636",
+        "C00445",
+        "PW_C001045"
+      ]
+    },
+    {
+      "inputs": [
+        "5,10-Methenyltetrahydrofolic acid",
+        "NADPH"
+      ],
+      "outputs": [
+        "5,10-Methylene-THF",
+        "NADP"
+      ],
+      "enzymes": [
+        "C-1-tetrahydrofolate synthase, cytoplasmic"
+      ],
+      "input_chebi": [
+        "CHEBI:15636",
+        "C00445",
+        "PW_C001045"
+      ],
+      "output_chebi": [
+        "CHEBI:15636",
+        "C00143",
+        "PW_C001178"
+      ]
+    },
+    {
+      "inputs": [
+        "5,10-Methylene-THF",
+        "NADH"
+      ],
+      "outputs": [
+        "5-Methyltetrahydrofolic acid",
+        "NAD"
+      ],
+      "enzymes": [
+        "Methylenetetrahydrofolate reductase"
+      ],
+      "input_chebi": [
+        "CHEBI:15636",
+        "C00143",
+        "PW_C001178"
+      ],
+      "output_chebi": [
+        "CHEBI:15641",
+        "C00440",
+        "PW_C001079"
+      ]
+    },
+    {
+      "inputs": [
+        "5-Formiminotetrahydrofolic acid"
+      ],
+      "outputs": [
+        "5,10-Methenyltetrahydrofolic acid",
+        "Ammonia"
+      ],
+      "enzymes": [
+        "Formimidoyltransferase-cyclodeaminase"
+      ],
+      "input_chebi": [
+        "CHEBI:15639",
+        "C00664",
+        "PW_C001179"
+      ],
+      "output_chebi": [
+        "CHEBI:15636",
+        "C00445",
+        "PW_C001045"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolic acid",
+        "L-Glutamic acid",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Tetrahydrofolyl-[Glu](2)",
+        "Adenosine diphosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "Folylpolyglutamate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ],
+      "output_chebi": [
+        "CHEBI:28624",
+        "C03541",
+        "PW_C002954"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolyl-[Glu](2)",
+        "Adenosine triphosphate",
+        "L-Glutamic acid"
+      ],
+      "outputs": [
+        "Tetrahydrofolyl-[Glu](n)",
+        "Adenosine diphosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "Folylpolyglutamate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:28624",
+        "C03541",
+        "PW_C002954",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ],
+      "output_chebi": [
+        "CHEBI:27650",
+        "C03541",
+        "PW_C002955"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolyl-[Glu](n)",
+        "Water"
+      ],
+      "outputs": [
+        "Tetrahydrofolyl-[Glu](2)",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "Gamma-glutamyl hydrolase"
+      ],
+      "input_chebi": [
+        "CHEBI:27650",
+        "C03541",
+        "PW_C002955"
+      ],
+      "output_chebi": [
+        "CHEBI:28624",
+        "C03541",
+        "PW_C002954",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ]
+    },
+    {
+      "inputs": [
+        "5,10-Methenyltetrahydrofolic acid",
+        "NADH"
+      ],
+      "outputs": [
+        "5,10-Methylene-THF",
+        "NAD"
+      ],
+      "enzymes": [
+        "Bifunctional methylenetetrahydrofolate dehydrogenase/cyclohydrolase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15636",
+        "C00445",
+        "PW_C001045"
+      ],
+      "output_chebi": [
+        "CHEBI:15636",
+        "C00143",
+        "PW_C001178"
+      ]
+    },
+    {
+      "inputs": [
+        "10-Formyltetrahydrofolate",
+        "L-Methionyl-tRNA(Met)"
+      ],
+      "outputs": [
+        "Tetrahydrofolic acid",
+        "N-formylmethionyl-tRNA(fMet)"
+      ],
+      "enzymes": [
+        "Methionyl-tRNA formyltransferase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15637",
+        "C00234",
+        "PW_C000774"
+      ],
+      "output_chebi": [
+        "CHEBI:20506",
+        "C00101",
+        "PW_C001221"
+      ]
+    }
+  ]
+}

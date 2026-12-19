@@ -1,0 +1,237 @@
+{
+  "pw": "PW000018",
+  "name": "Cysteine Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "L-Glutamic acid",
+        "L-Cysteine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "\u03b3-Glutamylcysteine",
+        "Adenosine diphosphate",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Glutamate--cysteine ligase"
+      ],
+      "input_chebi": [
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095",
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ],
+      "output_chebi": [
+        "CHEBI:17515",
+        "C00669",
+        "PW_C000826"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Cysteine",
+        "Oxygen"
+      ],
+      "outputs": [
+        "3-Sulfinoalanine"
+      ],
+      "enzymes": [
+        "Cysteine dioxygenase type 1"
+      ],
+      "input_chebi": [
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ],
+      "output_chebi": [
+        "CHEBI:41721",
+        "C00606",
+        "PW_C000789"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Sulfinoalanine",
+        "Oxoglutaric acid"
+      ],
+      "outputs": [
+        "3-Sulfinylpyruvic acid",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "Aspartate aminotransferase, cytoplasmic"
+      ],
+      "input_chebi": [
+        "CHEBI:41721",
+        "C00606",
+        "PW_C000789",
+        "CHEBI:30915",
+        "C00026",
+        "PW_C000134"
+      ],
+      "output_chebi": [
+        "C05527",
+        "PW_C001085",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Sulfinylpyruvic acid",
+        "Water"
+      ],
+      "outputs": [
+        "Pyruvic acid",
+        "Sulfite"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "C05527",
+        "PW_C001085"
+      ],
+      "output_chebi": [
+        "CHEBI:32816",
+        "C00022",
+        "PW_C000164",
+        "CHEBI:17359",
+        "C00094",
+        "PW_C000162"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Cysteine",
+        "Water"
+      ],
+      "outputs": [
+        "Pyruvic acid",
+        "Hydrogen sulfide",
+        "Ammonia"
+      ],
+      "enzymes": [
+        "Cystathionine gamma-lyase"
+      ],
+      "input_chebi": [
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ],
+      "output_chebi": [
+        "CHEBI:32816",
+        "C00022",
+        "PW_C000164",
+        "CHEBI:16136",
+        "C00283",
+        "PW_C001827"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Mercaptopyruvic acid",
+        "Cyanide"
+      ],
+      "outputs": [
+        "Pyruvic acid",
+        "Thiocyanate"
+      ],
+      "enzymes": [
+        "3-mercaptopyruvate sulfurtransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:16208",
+        "C00957",
+        "PW_C001056",
+        "CHEBI:17514",
+        "C00177",
+        "PW_C001399"
+      ],
+      "output_chebi": [
+        "CHEBI:32816",
+        "C00022",
+        "PW_C000164",
+        "CHEBI:18022",
+        "C01755",
+        "PW_C001122"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Cysteine",
+        "Oxoglutaric acid"
+      ],
+      "outputs": [
+        "3-Mercaptopyruvic acid",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "Aspartate aminotransferase, cytoplasmic"
+      ],
+      "input_chebi": [
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448",
+        "CHEBI:30915",
+        "C00026",
+        "PW_C000134"
+      ],
+      "output_chebi": [
+        "CHEBI:16208",
+        "C00957",
+        "PW_C001056",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Mercaptolactic acid",
+        "NAD"
+      ],
+      "outputs": [
+        "3-Mercaptopyruvic acid",
+        "NADH"
+      ],
+      "enzymes": [
+        "L-lactate dehydrogenase"
+      ],
+      "input_chebi": [
+        "C05823",
+        "PW_C001431"
+      ],
+      "output_chebi": [
+        "CHEBI:16208",
+        "C00957",
+        "PW_C001056"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Cysteine",
+        "Adenosine triphosphate",
+        "tRNA(Cys)"
+      ],
+      "outputs": [
+        "L-Cysteinyl-tRNA(Cys)",
+        "Adenosine monophosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Probable cysteine--tRNA ligase, mitochondrial",
+        "Cysteine--tRNA ligase, cytoplasmic"
+      ],
+      "input_chebi": [
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448"
+      ],
+      "output_chebi": []
+    }
+  ]
+}

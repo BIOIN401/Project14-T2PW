@@ -1,0 +1,141 @@
+{
+  "pw": "PW012904",
+  "name": "Plastoquinol-9 Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "L-Tyrosine",
+        "Oxoglutaric acid"
+      ],
+      "outputs": [
+        "4-Hydroxyphenylpyruvic acid",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "tryptophan aminotransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:17895",
+        "C00082",
+        "PW_C000103",
+        "CHEBI:30915",
+        "C00026",
+        "PW_C000134"
+      ],
+      "output_chebi": [
+        "CHEBI:15999",
+        "C01179",
+        "PW_C000558",
+        "CHEBI:16015",
+        "C00025",
+        "PW_C000095"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Hydroxyphenylpyruvic acid",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Homogentisic acid",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "4-hydroxyphenylpyruvic acid dioxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:15999",
+        "C01179",
+        "PW_C000558"
+      ],
+      "output_chebi": [
+        "CHEBI:44747",
+        "C00544",
+        "PW_C000084"
+      ]
+    },
+    {
+      "inputs": [
+        "Geranylgeranyl-PP",
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Solanesyl-PP",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "solanesyl diphosphate synthase "
+      ],
+      "input_chebi": [
+        "CHEBI:48861",
+        "C00353",
+        "PW_C002145",
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "C17438",
+        "PW_C001598"
+      ]
+    },
+    {
+      "inputs": [
+        "Solanesyl-PP",
+        "Homogentisic acid",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Carbon dioxide",
+        "Pyrophosphate",
+        "2-methyl-6-solanesyl-1,4-benzoquinol"
+      ],
+      "enzymes": [
+        "homogentisate solanesyltransferase"
+      ],
+      "input_chebi": [
+        "C17438",
+        "PW_C001598",
+        "CHEBI:44747",
+        "C00544",
+        "PW_C000084"
+      ],
+      "output_chebi": [
+        "CHEBI:75402",
+        "C17570",
+        "PW_C057909"
+      ]
+    },
+    {
+      "inputs": [
+        "2-methyl-6-solanesyl-1,4-benzoquinol",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Hydrogen Ion",
+        "plastoquinol-9"
+      ],
+      "enzymes": [
+        "2-methyl-6-phytyl-1,4-hydroquinone methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:75402",
+        "C17570",
+        "PW_C057909",
+        "CHEBI:15414",
+        "C00019",
+        "PW_C000921"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "C00021",
+        "PW_C000749",
+        "CHEBI:28026",
+        "C16695",
+        "PW_C057910"
+      ]
+    }
+  ]
+}

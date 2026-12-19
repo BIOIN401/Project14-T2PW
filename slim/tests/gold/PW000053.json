@@ -1,0 +1,338 @@
+{
+  "pw": "PW000053",
+  "name": "Vitamin B6 Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Pyridoxamine",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Pyridoxal",
+        "Ammonia",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Pyridoxine-5'-phosphate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:16410",
+        "C00534",
+        "PW_C001106"
+      ],
+      "output_chebi": [
+        "CHEBI:17310",
+        "C00250",
+        "PW_C001188",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxine",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Pyridoxal",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Pyridoxine-5'-phosphate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:16709",
+        "C00314",
+        "PW_C000161"
+      ],
+      "output_chebi": [
+        "CHEBI:17310",
+        "C00250",
+        "PW_C001188",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxal",
+        "Oxygen",
+        "Water"
+      ],
+      "outputs": [
+        "4-Pyridoxic acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Aldehyde oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:17310",
+        "C00250",
+        "PW_C001188"
+      ],
+      "output_chebi": [
+        "CHEBI:17405",
+        "C00847",
+        "PW_C000011",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Pyridoxic acid"
+      ],
+      "outputs": [
+        "2-Methyl-3-hydroxy-5-formylpyridine-4-carboxylate"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:17405",
+        "C00847",
+        "PW_C000011"
+      ],
+      "output_chebi": [
+        "C06050",
+        "PW_C003016"
+      ]
+    },
+    {
+      "inputs": [
+        "2-Methyl-3-hydroxy-5-formylpyridine-4-carboxylate"
+      ],
+      "outputs": [
+        "3-Hydroxy-2-methylpyridine-4,5-dicarboxylate"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "C06050",
+        "PW_C003016"
+      ],
+      "output_chebi": [
+        "CHEBI:17978",
+        "C04604",
+        "PW_C003017"
+      ]
+    },
+    {
+      "inputs": [
+        "Glycolaldehyde"
+      ],
+      "outputs": [
+        "Pyridoxine"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:17071",
+        "C00266",
+        "PW_C001850"
+      ],
+      "output_chebi": [
+        "CHEBI:16709",
+        "C00314",
+        "PW_C000161"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxine 5'-phosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Pyridoxine",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Pyridoxal phosphate phosphatase",
+        "Alkaline phosphatase, tissue-nonspecific isozyme"
+      ],
+      "input_chebi": [
+        "CHEBI:28803",
+        "C00627",
+        "PW_C001017"
+      ],
+      "output_chebi": [
+        "CHEBI:16709",
+        "C00314",
+        "PW_C000161"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxine",
+        "Phosphoric acid"
+      ],
+      "outputs": [
+        "Pyridoxine 5'-phosphate",
+        "Water"
+      ],
+      "enzymes": [
+        "Pyridoxal kinase"
+      ],
+      "input_chebi": [
+        "CHEBI:16709",
+        "C00314",
+        "PW_C000161"
+      ],
+      "output_chebi": [
+        "CHEBI:28803",
+        "C00627",
+        "PW_C001017"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxal 5'-phosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Pyridoxal",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Alkaline phosphatase, tissue-nonspecific isozyme",
+        "Pyridoxal kinase"
+      ],
+      "input_chebi": [
+        "CHEBI:18405",
+        "C00018",
+        "PW_C001148"
+      ],
+      "output_chebi": [
+        "CHEBI:17310",
+        "C00250",
+        "PW_C001188"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxal 5'-phosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Pyridoxal",
+        "Phosphoric acid"
+      ],
+      "enzymes": [
+        "Pyridoxal phosphate phosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:18405",
+        "C00018",
+        "PW_C001148"
+      ],
+      "output_chebi": [
+        "CHEBI:17310",
+        "C00250",
+        "PW_C001188"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxamine",
+        "Phosphoric acid"
+      ],
+      "outputs": [
+        "Pyridoxamine 5'-phosphate",
+        "Water"
+      ],
+      "enzymes": [
+        "Pyridoxal kinase"
+      ],
+      "input_chebi": [
+        "CHEBI:16410",
+        "C00534",
+        "PW_C001106"
+      ],
+      "output_chebi": [
+        "CHEBI:18335",
+        "C00647",
+        "PW_C001197"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxamine",
+        "Phosphoric acid"
+      ],
+      "outputs": [
+        "Pyridoxamine 5'-phosphate",
+        "Water"
+      ],
+      "enzymes": [
+        "Pyridoxal phosphate phosphatase",
+        "Alkaline phosphatase, tissue-nonspecific isozyme"
+      ],
+      "input_chebi": [
+        "CHEBI:16410",
+        "C00534",
+        "PW_C001106"
+      ],
+      "output_chebi": [
+        "CHEBI:18335",
+        "C00647",
+        "PW_C001197"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxamine 5'-phosphate",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Pyridoxal 5'-phosphate",
+        "Ammonia",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Pyridoxine-5'-phosphate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:18335",
+        "C00647",
+        "PW_C001197"
+      ],
+      "output_chebi": [
+        "CHEBI:18405",
+        "C00018",
+        "PW_C001148",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "Pyridoxine 5'-phosphate",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Pyridoxal 5'-phosphate",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Pyridoxine-5'-phosphate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:28803",
+        "C00627",
+        "PW_C001017"
+      ],
+      "output_chebi": [
+        "CHEBI:18405",
+        "C00018",
+        "PW_C001148",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    }
+  ]
+}

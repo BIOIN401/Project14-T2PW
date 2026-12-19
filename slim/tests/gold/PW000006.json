@@ -1,0 +1,275 @@
+{
+  "pw": "PW000006",
+  "name": "Alpha Linolenic Acid and Linoleic Acid Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "\u03b1-Linolenic acid"
+      ],
+      "outputs": [
+        "Stearidonic acid"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:27432",
+        "C06427",
+        "PW_C001073"
+      ],
+      "output_chebi": [
+        "CHEBI:32389",
+        "C16300",
+        "PW_C002804"
+      ]
+    },
+    {
+      "inputs": [
+        "Linoleic acid"
+      ],
+      "outputs": [
+        "\u03b3-Linolenic acid"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:17351",
+        "C01595",
+        "PW_C000530"
+      ],
+      "output_chebi": [
+        "CHEBI:28661",
+        "C06426",
+        "PW_C001772"
+      ]
+    },
+    {
+      "inputs": [
+        "Stearidonic acid"
+      ],
+      "outputs": [
+        "Cis-8,11,14,17-Eicosatetraenoic acid"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 5"
+      ],
+      "input_chebi": [
+        "CHEBI:32389",
+        "C16300",
+        "PW_C002804"
+      ],
+      "output_chebi": [
+        "CHEBI:71488",
+        "PW_C001466"
+      ]
+    },
+    {
+      "inputs": [
+        "Cis-8,11,14,17-Eicosatetraenoic acid"
+      ],
+      "outputs": [
+        "Eicosapentaenoic acid"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:71488",
+        "PW_C001466"
+      ],
+      "output_chebi": [
+        "CHEBI:28364",
+        "C06428",
+        "PW_C001337"
+      ]
+    },
+    {
+      "inputs": [
+        "Eicosapentaenoic acid"
+      ],
+      "outputs": [
+        "Docosapentaenoic acid (22n-3)"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 5"
+      ],
+      "input_chebi": [
+        "CHEBI:28364",
+        "C06428",
+        "PW_C001337"
+      ],
+      "output_chebi": [
+        "CHEBI:53488",
+        "C16513",
+        "PW_C002795"
+      ]
+    },
+    {
+      "inputs": [
+        "Docosapentaenoic acid (22n-3)"
+      ],
+      "outputs": [
+        "Tetracosapentaenoic acid (24:5n-3)"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 4"
+      ],
+      "input_chebi": [
+        "CHEBI:53488",
+        "C16513",
+        "PW_C002795"
+      ],
+      "output_chebi": [
+        "CHEBI:77360",
+        "PW_C002719"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetracosapentaenoic acid (24:5n-3)"
+      ],
+      "outputs": [
+        "Tetracosahexaenoic acid"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:77360",
+        "PW_C002719"
+      ],
+      "output_chebi": [
+        "CHEBI:77366",
+        "PW_C001344"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b3-Linolenic acid"
+      ],
+      "outputs": [
+        "8,11,14-Eicosatrienoic acid"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 5"
+      ],
+      "input_chebi": [
+        "CHEBI:28661",
+        "C06426",
+        "PW_C001772"
+      ],
+      "output_chebi": [
+        "CHEBI:53486",
+        "C03242",
+        "PW_C001736"
+      ]
+    },
+    {
+      "inputs": [
+        "8,11,14-Eicosatrienoic acid"
+      ],
+      "outputs": [
+        "Arachidonic acid"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:53486",
+        "C03242",
+        "PW_C001736"
+      ],
+      "output_chebi": [
+        "CHEBI:15843",
+        "C00219",
+        "PW_C000821"
+      ]
+    },
+    {
+      "inputs": [
+        "Arachidonic acid"
+      ],
+      "outputs": [
+        "Adrenic acid"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 5"
+      ],
+      "input_chebi": [
+        "CHEBI:15843",
+        "C00219",
+        "PW_C000821"
+      ],
+      "output_chebi": [
+        "CHEBI:53487",
+        "C16527",
+        "PW_C001506"
+      ]
+    },
+    {
+      "inputs": [
+        "Adrenic acid"
+      ],
+      "outputs": [
+        "Tetracosatetraenoic acid (24:4n-6)"
+      ],
+      "enzymes": [
+        "Elongation of very long chain fatty acids protein 4"
+      ],
+      "input_chebi": [
+        "CHEBI:53487",
+        "C16527",
+        "PW_C001506"
+      ],
+      "output_chebi": [
+        "CHEBI:77526",
+        "PW_C002686"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetracosatetraenoic acid (24:4n-6)"
+      ],
+      "outputs": [
+        "Tetracosapentaenoic acid (24:5n-6)"
+      ],
+      "enzymes": [
+        "Fatty acid desaturase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:77526",
+        "PW_C002686"
+      ],
+      "output_chebi": [
+        "CHEBI:77527",
+        "PW_C002718"
+      ]
+    },
+    {
+      "inputs": [
+        "PC(18:3(9Z,12Z,15Z)/18:2(9Z,12Z))"
+      ],
+      "outputs": [
+        "\u03b1-Linolenic acid",
+        "Linoleic acid"
+      ],
+      "enzymes": [
+        "Cytosolic phospholipase A2 beta"
+      ],
+      "input_chebi": [
+        "C00157",
+        "PW_C004252"
+      ],
+      "output_chebi": [
+        "CHEBI:27432",
+        "C06427",
+        "PW_C001073",
+        "CHEBI:17351",
+        "C01595",
+        "PW_C000530"
+      ]
+    }
+  ]
+}

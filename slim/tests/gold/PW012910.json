@@ -1,0 +1,145 @@
+{
+  "pw": "PW012910",
+  "name": "Farnesene Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Dimethylallylpyrophosphate"
+      ],
+      "enzymes": [
+        "isopentenyl diphosphate isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:16057",
+        "C00235",
+        "PW_C000874"
+      ]
+    },
+    {
+      "inputs": [
+        "Dimethylallylpyrophosphate",
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Geranyl-PP",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "geranylpyrophosphate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:16057",
+        "C00235",
+        "PW_C000874",
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:17211",
+        "C00341",
+        "PW_C000993"
+      ]
+    },
+    {
+      "inputs": [
+        "Geranyl-PP",
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Farnesyl pyrophosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "(2E,6E)-farnesyl diphosphate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17211",
+        "C00341",
+        "PW_C000993",
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ]
+    },
+    {
+      "inputs": [
+        "Farnesyl pyrophosphate"
+      ],
+      "outputs": [
+        "Pyrophosphate",
+        "(3E,6E)-\u03b1-Farnesene"
+      ],
+      "enzymes": [
+        "(E,E)-alpha-farnesene synthase/(E)-beta-ocimene synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ],
+      "output_chebi": [
+        "CHEBI:10280",
+        "C09665",
+        "PW_C017009"
+      ]
+    },
+    {
+      "inputs": [
+        "Farnesyl pyrophosphate"
+      ],
+      "outputs": [
+        "(Z,E)-\u03b1-farnesene",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "(Z,E)-alpha-farnesene synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ],
+      "output_chebi": [
+        "CHEBI:39238",
+        "PW_C057907"
+      ]
+    },
+    {
+      "inputs": [
+        "Farnesyl pyrophosphate"
+      ],
+      "outputs": [
+        "(E)-\u03b2-Farnesene",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "sesquiterpene synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ],
+      "output_chebi": [
+        "CHEBI:10418",
+        "C09666",
+        "PW_C057908"
+      ]
+    }
+  ]
+}

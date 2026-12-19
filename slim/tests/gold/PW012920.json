@@ -1,0 +1,176 @@
+{
+  "pw": "PW012920",
+  "name": "Cytokinins Degradation",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "N6-dimethylallyladenine",
+        "FAD",
+        "Water",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "3-Methyl-2-butenal",
+        "FADH",
+        "Adenine"
+      ],
+      "enzymes": [
+        "cytokinin oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:17660",
+        "C04083",
+        "PW_C057928",
+        "CHEBI:16238",
+        "C00016",
+        "PW_C000964"
+      ],
+      "output_chebi": [
+        "CHEBI:15825",
+        "C07330",
+        "PW_C007714",
+        "CHEBI:17877",
+        "C01352",
+        "PW_C000932",
+        "CHEBI:16708",
+        "C00147",
+        "PW_C000024"
+      ]
+    },
+    {
+      "inputs": [
+        "isopentenyl adenosine",
+        "FAD",
+        "Water",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Adenosine",
+        "FADH",
+        "3-Methyl-2-butenal"
+      ],
+      "enzymes": [
+        "cytokinin oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:62881",
+        "C16427",
+        "PW_C057929",
+        "CHEBI:16238",
+        "C00016",
+        "PW_C000964"
+      ],
+      "output_chebi": [
+        "CHEBI:16335",
+        "C00212",
+        "PW_C000034",
+        "CHEBI:17877",
+        "C01352",
+        "PW_C000932",
+        "CHEBI:15825",
+        "C07330",
+        "PW_C007714"
+      ]
+    },
+    {
+      "inputs": [
+        "FAD",
+        "Water",
+        "Hydrogen Ion",
+        "trans-zeatin"
+      ],
+      "outputs": [
+        "Adenine",
+        "FADH",
+        "3-methyl-4-trans-hydroxy-2-butenal"
+      ],
+      "enzymes": [
+        "cytokinin oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:16238",
+        "C00016",
+        "PW_C000964",
+        "CHEBI:16522",
+        "C00371",
+        "PW_C057930"
+      ],
+      "output_chebi": [
+        "CHEBI:16708",
+        "C00147",
+        "PW_C000024",
+        "CHEBI:17877",
+        "C01352",
+        "PW_C000932",
+        "PW_C057931"
+      ]
+    },
+    {
+      "inputs": [
+        "Cis-zeatin",
+        "FAD",
+        "Water",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "3-methyl-4-cis-hydroxy-2-butenal",
+        "FADH",
+        "Adenine"
+      ],
+      "enzymes": [
+        "cytokinin oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:16522",
+        "C00371",
+        "PW_C007752",
+        "CHEBI:16238",
+        "C00016",
+        "PW_C000964"
+      ],
+      "output_chebi": [
+        "PW_C057932",
+        "CHEBI:17877",
+        "C01352",
+        "PW_C000932",
+        "CHEBI:16708",
+        "C00147",
+        "PW_C000024"
+      ]
+    },
+    {
+      "inputs": [
+        "trans-zeatin riboside",
+        "FAD",
+        "Water",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "3-methyl-4-trans-hydroxy-2-butenal",
+        "FADH",
+        "Adenosine"
+      ],
+      "enzymes": [
+        "cytokinin oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:71693",
+        "C16431",
+        "PW_C057933",
+        "CHEBI:16238",
+        "C00016",
+        "PW_C000964"
+      ],
+      "output_chebi": [
+        "PW_C057931",
+        "CHEBI:17877",
+        "C01352",
+        "PW_C000932",
+        "CHEBI:16335",
+        "C00212",
+        "PW_C000034"
+      ]
+    }
+  ]
+}

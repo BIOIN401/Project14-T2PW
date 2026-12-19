@@ -1,0 +1,99 @@
+{
+  "pw": "PW000036",
+  "name": "Thiamine Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Thiamine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Thiamine pyrophosphate",
+        "Adenosine monophosphate"
+      ],
+      "enzymes": [
+        "Thiamin pyrophosphokinase"
+      ],
+      "input_chebi": [
+        "CHEBI:18385",
+        "C00378",
+        "PW_C000158"
+      ],
+      "output_chebi": [
+        "CHEBI:9532",
+        "C00068",
+        "PW_C001060"
+      ]
+    },
+    {
+      "inputs": [
+        "Thiamine pyrophosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Thiamine monophosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "Cancer-related nucleoside-triphosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:9532",
+        "C00068",
+        "PW_C001060"
+      ],
+      "output_chebi": [
+        "CHEBI:37574",
+        "C01081",
+        "PW_C001679"
+      ]
+    },
+    {
+      "inputs": [
+        "Thiamine pyrophosphate",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Thiamine triphosphate",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Thiamin pyrophosphokinase"
+      ],
+      "input_chebi": [
+        "CHEBI:9532",
+        "C00068",
+        "PW_C001060"
+      ],
+      "output_chebi": [
+        "CHEBI:9534",
+        "C03028",
+        "PW_C001165"
+      ]
+    },
+    {
+      "inputs": [
+        "Thiamine triphosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Thiamine pyrophosphate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "Thiamine-triphosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:9534",
+        "C03028",
+        "PW_C001165"
+      ],
+      "output_chebi": [
+        "CHEBI:9532",
+        "C00068",
+        "PW_C001060"
+      ]
+    }
+  ]
+}

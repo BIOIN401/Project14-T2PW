@@ -1,0 +1,202 @@
+{
+  "pw": "PW012873",
+  "name": "Pterin Biosynthesis (Folate Precursor)",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "Dihydroneopterin triphosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Dihydroneopterin phosphate",
+        "Pyrophosphate",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Nudix hydrolase"
+      ],
+      "input_chebi": [
+        "CHEBI:18372",
+        "C04895",
+        "PW_C000779"
+      ],
+      "output_chebi": [
+        "CHEBI:48954",
+        "C05925",
+        "PW_C002953"
+      ]
+    },
+    {
+      "inputs": [
+        "Dihydroneopterin phosphate",
+        "Water"
+      ],
+      "outputs": [
+        "7,8-Dihydroneopterin",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "dihydroneopterin phosphate phosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:48954",
+        "C05925",
+        "PW_C002953"
+      ],
+      "output_chebi": [
+        "CHEBI:17001",
+        "C04874",
+        "PW_C001537"
+      ]
+    },
+    {
+      "inputs": [
+        "HMDHP",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "HMDHP pyrophosphate",
+        "Adenosine monophosphate",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "HPPK-DHPS"
+      ],
+      "input_chebi": [
+        "CHEBI:17083",
+        "C01300",
+        "PW_C057873"
+      ],
+      "output_chebi": [
+        "CHEBI:57602",
+        "C04807",
+        "PW_C057875"
+      ]
+    },
+    {
+      "inputs": [
+        "HMDHP pyrophosphate",
+        "p-Aminobenzoic acid"
+      ],
+      "outputs": [
+        "7,8-Dihydropteroic acid",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "HPPK-DHPS"
+      ],
+      "input_chebi": [
+        "CHEBI:57602",
+        "C04807",
+        "PW_C057875",
+        "CHEBI:30753",
+        "C00568",
+        "PW_C001077"
+      ],
+      "output_chebi": [
+        "CHEBI:4581",
+        "C00921",
+        "PW_C001090"
+      ]
+    },
+    {
+      "inputs": [
+        "7,8-Dihydroneopterin"
+      ],
+      "outputs": [
+        "HMDHP",
+        "Glycolaldehyde"
+      ],
+      "enzymes": [
+        "dihydroneopterin aldolase"
+      ],
+      "input_chebi": [
+        "CHEBI:17001",
+        "C04874",
+        "PW_C001537"
+      ],
+      "output_chebi": [
+        "CHEBI:17083",
+        "C01300",
+        "PW_C057873",
+        "CHEBI:17071",
+        "C00266",
+        "PW_C001850"
+      ]
+    },
+    {
+      "inputs": [
+        "7,8-Dihydroneopterin"
+      ],
+      "outputs": [
+        "7,8-dihydromonapterin"
+      ],
+      "enzymes": [
+        "dihydroneopterin aldolase"
+      ],
+      "input_chebi": [
+        "CHEBI:17001",
+        "C04874",
+        "PW_C001537"
+      ],
+      "output_chebi": [
+        "CHEBI:71175",
+        "C21008",
+        "PW_C057874"
+      ]
+    },
+    {
+      "inputs": [
+        "7,8-dihydromonapterin"
+      ],
+      "outputs": [
+        "Glycolaldehyde",
+        "HMDHP"
+      ],
+      "enzymes": [
+        "dihydroneopterin aldolase"
+      ],
+      "input_chebi": [
+        "CHEBI:71175",
+        "C21008",
+        "PW_C057874"
+      ],
+      "output_chebi": [
+        "CHEBI:17071",
+        "C00266",
+        "PW_C001850",
+        "CHEBI:17083",
+        "C01300",
+        "PW_C057873"
+      ]
+    },
+    {
+      "inputs": [
+        "Guanosine triphosphate",
+        "Water"
+      ],
+      "outputs": [
+        "Formic acid",
+        "Hydrogen Ion",
+        "Dihydroneopterin triphosphate"
+      ],
+      "enzymes": [
+        "GTP cyclohydrolase"
+      ],
+      "input_chebi": [
+        "CHEBI:15996",
+        "C00044",
+        "PW_C000986"
+      ],
+      "output_chebi": [
+        "CHEBI:30751",
+        "C00058",
+        "PW_C000092",
+        "CHEBI:18372",
+        "C04895",
+        "PW_C000779"
+      ]
+    }
+  ]
+}

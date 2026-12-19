@@ -1,0 +1,217 @@
+{
+  "pw": "PW000040",
+  "name": "Sulfate/Sulfite Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Sulfite",
+        "Oxygen",
+        "Water"
+      ],
+      "outputs": [
+        "Sulfate",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Sulfite oxidase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17359",
+        "C00094",
+        "PW_C000162"
+      ],
+      "output_chebi": [
+        "CHEBI:16189",
+        "C00059",
+        "PW_C001118",
+        "CHEBI:16240",
+        "C00027",
+        "PW_C001783"
+      ]
+    },
+    {
+      "inputs": [
+        "Sulfate",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Adenosine phosphosulfate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Bifunctional 3'-phosphoadenosine 5'-phosphosulfate synthase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:16189",
+        "C00059",
+        "PW_C001118"
+      ],
+      "output_chebi": [
+        "CHEBI:17709",
+        "C00224",
+        "PW_C000793"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine phosphosulfate",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Phosphoadenosine phosphosulfate",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Bifunctional 3'-phosphoadenosine 5'-phosphosulfate synthase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:17709",
+        "C00224",
+        "PW_C000793"
+      ],
+      "output_chebi": [
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphoadenosine phosphosulfate",
+        "Water"
+      ],
+      "outputs": [
+        "Adenosine phosphosulfate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "3'(2'),5'-bisphosphate nucleotidase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886"
+      ],
+      "output_chebi": [
+        "CHEBI:17709",
+        "C00224",
+        "PW_C000793"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphoadenosine phosphosulfate",
+        "Phenol"
+      ],
+      "outputs": [
+        "Adenosine 3',5'-diphosphate",
+        "Phenol sulphate"
+      ],
+      "enzymes": [
+        "Sulfotransferase 1A1"
+      ],
+      "input_chebi": [
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886",
+        "CHEBI:15882",
+        "C00146",
+        "PW_C000153"
+      ],
+      "output_chebi": [
+        "CHEBI:17985",
+        "C00054",
+        "PW_C000043",
+        "CHEBI:27905",
+        "C00850",
+        "PW_C040399"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphoadenosine phosphosulfate",
+        "Propyl alcohol"
+      ],
+      "outputs": [
+        "Adenosine 3',5'-diphosphate",
+        "Propyl sulfate"
+      ],
+      "enzymes": [
+        "Sulfotransferase family cytosolic 2B member 1"
+      ],
+      "input_chebi": [
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886",
+        "CHEBI:28831",
+        "C05979",
+        "PW_C000655"
+      ],
+      "output_chebi": [
+        "CHEBI:17985",
+        "C00054",
+        "PW_C000043",
+        "PW_C040706"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphoadenosine phosphosulfate",
+        "Chondroitin"
+      ],
+      "outputs": [
+        "Adenosine 3',5'-diphosphate",
+        "Chondroitin 4-sulfate"
+      ],
+      "enzymes": [
+        "Carbohydrate sulfotransferase 11"
+      ],
+      "input_chebi": [
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886",
+        "CHEBI:16137",
+        "C00401",
+        "PW_C000489"
+      ],
+      "output_chebi": [
+        "CHEBI:17985",
+        "C00054",
+        "PW_C000043",
+        "CHEBI:37397",
+        "C00634",
+        "PW_C000510"
+      ]
+    },
+    {
+      "inputs": [
+        "Estrone",
+        "Phosphoadenosine phosphosulfate"
+      ],
+      "outputs": [
+        "Estrone sulfate",
+        "Adenosine 3',5'-diphosphate"
+      ],
+      "enzymes": [
+        "Estrogen sulfotransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:17263",
+        "C00468",
+        "PW_C000094",
+        "CHEBI:17980",
+        "C00053",
+        "PW_C000886"
+      ],
+      "output_chebi": [
+        "CHEBI:17474",
+        "C02538",
+        "PW_C001101",
+        "CHEBI:17985",
+        "C00054",
+        "PW_C000043"
+      ]
+    }
+  ]
+}

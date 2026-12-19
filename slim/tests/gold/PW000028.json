@@ -1,0 +1,154 @@
+{
+  "pw": "PW000028",
+  "name": "Ketone Body Metabolism",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Acetyl-CoA"
+      ],
+      "outputs": [
+        "Acetoacetyl-CoA",
+        "Coenzyme A"
+      ],
+      "enzymes": [
+        "Acetyl-CoA acetyltransferase, mitochondrial",
+        "Acetyl-CoA acetyltransferase, cytosolic"
+      ],
+      "input_chebi": [
+        "CHEBI:15351",
+        "C00024",
+        "PW_C000940"
+      ],
+      "output_chebi": [
+        "CHEBI:15345",
+        "C00332",
+        "PW_C001142"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Hydroxy-3-methylglutaryl-CoA"
+      ],
+      "outputs": [
+        "Acetoacetic acid",
+        "Acetyl-CoA"
+      ],
+      "enzymes": [
+        "Hydroxymethylglutaryl-CoA lyase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15467",
+        "C00356",
+        "PW_C001063"
+      ],
+      "output_chebi": [
+        "CHEBI:15344",
+        "C00164",
+        "PW_C000042",
+        "CHEBI:15351",
+        "C00024",
+        "PW_C000940"
+      ]
+    },
+    {
+      "inputs": [
+        "Acetoacetic acid",
+        "Succinyl-CoA"
+      ],
+      "outputs": [
+        "Succinic acid",
+        "Acetoacetyl-CoA"
+      ],
+      "enzymes": [
+        "3-oxoacid CoA-transferase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:15344",
+        "C00164",
+        "PW_C000042",
+        "CHEBI:15380",
+        "C00091",
+        "PW_C000808"
+      ],
+      "output_chebi": [
+        "CHEBI:15741",
+        "C00042",
+        "PW_C000174",
+        "CHEBI:15345",
+        "C00332",
+        "PW_C001142"
+      ]
+    },
+    {
+      "inputs": [
+        "(R)-3-Hydroxybutyric acid",
+        "NAD"
+      ],
+      "outputs": [
+        "Acetoacetic acid",
+        "NADH"
+      ],
+      "enzymes": [
+        "D-beta-hydroxybutyrate dehydrogenase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17066",
+        "C01089",
+        "PW_C000006"
+      ],
+      "output_chebi": [
+        "CHEBI:15344",
+        "C00164",
+        "PW_C000042"
+      ]
+    },
+    {
+      "inputs": [
+        "Acetoacetic acid"
+      ],
+      "outputs": [
+        "Acetone",
+        "Carbon dioxide"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:15344",
+        "C00164",
+        "PW_C000042"
+      ],
+      "output_chebi": [
+        "CHEBI:15347",
+        "C00207",
+        "PW_C001212"
+      ]
+    },
+    {
+      "inputs": [
+        "Acetyl-CoA",
+        "Acetoacetyl-CoA",
+        "Water"
+      ],
+      "outputs": [
+        "3-Hydroxy-3-methylglutaryl-CoA",
+        "Coenzyme A"
+      ],
+      "enzymes": [
+        "Hydroxymethylglutaryl-CoA synthase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15351",
+        "C00024",
+        "PW_C000940",
+        "CHEBI:15345",
+        "C00332",
+        "PW_C001142"
+      ],
+      "output_chebi": [
+        "CHEBI:15467",
+        "C00356",
+        "PW_C001063"
+      ]
+    }
+  ]
+}

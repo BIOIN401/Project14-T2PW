@@ -1,0 +1,130 @@
+{
+  "pw": "PW012903",
+  "name": "Epoxysqualene Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Dimethylallylpyrophosphate"
+      ],
+      "enzymes": [
+        "isopentenyl diphosphate isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:16057",
+        "C00235",
+        "PW_C000874"
+      ]
+    },
+    {
+      "inputs": [
+        "Dimethylallylpyrophosphate",
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Geranyl-PP",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "geranylpyrophosphate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:16057",
+        "C00235",
+        "PW_C000874",
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:17211",
+        "C00341",
+        "PW_C000993"
+      ]
+    },
+    {
+      "inputs": [
+        "Geranyl-PP",
+        "Isopentenyl pyrophosphate"
+      ],
+      "outputs": [
+        "Farnesyl pyrophosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "(2E,6E)-farnesyl diphosphate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17211",
+        "C00341",
+        "PW_C000993",
+        "CHEBI:16584",
+        "C00129",
+        "PW_C001039"
+      ],
+      "output_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ]
+    },
+    {
+      "inputs": [
+        "Farnesyl pyrophosphate",
+        "NADH",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Squalene",
+        "NAD",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "squalene synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:17407",
+        "C00448",
+        "PW_C000768"
+      ],
+      "output_chebi": [
+        "CHEBI:15440",
+        "C00751",
+        "PW_C000175"
+      ]
+    },
+    {
+      "inputs": [
+        "Squalene",
+        "Oxygen",
+        "[Reduced NADPH---hemoprotein reductase]"
+      ],
+      "outputs": [
+        "(S)-2,3-Epoxysqualene",
+        "Water",
+        "[Oxidized NADPH---hemoprotein reductase]"
+      ],
+      "enzymes": [
+        "squalene monooxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:15440",
+        "C00751",
+        "PW_C000175"
+      ],
+      "output_chebi": [
+        "CHEBI:15441",
+        "C01054",
+        "PW_C000924"
+      ]
+    }
+  ]
+}

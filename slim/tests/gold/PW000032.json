@@ -1,0 +1,230 @@
+{
+  "pw": "PW000032",
+  "name": "Pantothenate and CoA Biosynthesis",
+  "organism": "Homo sapiens",
+  "steps": [
+    {
+      "inputs": [
+        "Pantetheine",
+        "Water"
+      ],
+      "outputs": [
+        "Pantothenic acid",
+        "Cysteamine"
+      ],
+      "enzymes": [
+        "Pantetheinase"
+      ],
+      "input_chebi": [
+        "CHEBI:16753",
+        "C00831",
+        "PW_C001887"
+      ],
+      "output_chebi": [
+        "CHEBI:7916",
+        "C00864",
+        "PW_C000136",
+        "CHEBI:17141",
+        "C01678",
+        "PW_C001750"
+      ]
+    },
+    {
+      "inputs": [
+        "Pantothenic acid",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "D-4'-Phosphopantothenate",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Pantothenate kinase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:7916",
+        "C00864",
+        "PW_C000136"
+      ],
+      "output_chebi": [
+        "CHEBI:15905",
+        "C03492",
+        "PW_C000804"
+      ]
+    },
+    {
+      "inputs": [
+        "D-4'-Phosphopantothenate",
+        "L-Cysteine",
+        "Cytidine triphosphate"
+      ],
+      "outputs": [
+        "4'-Phosphopantothenoylcysteine",
+        "Cytidine monophosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Phosphopantothenate--cysteine ligase"
+      ],
+      "input_chebi": [
+        "CHEBI:15905",
+        "C03492",
+        "PW_C000804",
+        "CHEBI:17561",
+        "C00097",
+        "PW_C000448",
+        "CHEBI:17677",
+        "C00063",
+        "PW_C000057"
+      ],
+      "output_chebi": [
+        "CHEBI:15769",
+        "C04352",
+        "PW_C000872",
+        "CHEBI:17361",
+        "C00055",
+        "PW_C000064"
+      ]
+    },
+    {
+      "inputs": [
+        "Pantetheine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Pantetheine 4'-phosphate",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Pantothenate kinase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:16753",
+        "C00831",
+        "PW_C001887"
+      ],
+      "output_chebi": [
+        "CHEBI:16858",
+        "C01134",
+        "PW_C001093"
+      ]
+    },
+    {
+      "inputs": [
+        "4'-Phosphopantothenoylcysteine"
+      ],
+      "outputs": [
+        "Pantetheine 4'-phosphate",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Phosphopantothenoylcysteine decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:15769",
+        "C04352",
+        "PW_C000872"
+      ],
+      "output_chebi": [
+        "CHEBI:16858",
+        "C01134",
+        "PW_C001093"
+      ]
+    },
+    {
+      "inputs": [
+        "D-Pantothenoyl-L-cysteine",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "4'-Phosphopantothenoylcysteine",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Pantothenate kinase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:18416",
+        "C04079",
+        "PW_C002959"
+      ],
+      "output_chebi": [
+        "CHEBI:15769",
+        "C04352",
+        "PW_C000872"
+      ]
+    },
+    {
+      "inputs": [
+        "Pantetheine 4'-phosphate",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Dephospho-CoA",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Bifunctional coenzyme A synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:16858",
+        "C01134",
+        "PW_C001093"
+      ],
+      "output_chebi": [
+        "CHEBI:15468",
+        "C00882",
+        "PW_C001061"
+      ]
+    },
+    {
+      "inputs": [
+        "Dephospho-CoA",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "Coenzyme A",
+        "Adenosine diphosphate"
+      ],
+      "enzymes": [
+        "Bifunctional coenzyme A synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:15468",
+        "C00882",
+        "PW_C001061"
+      ],
+      "output_chebi": [
+        "CHEBI:1146900",
+        "C00010",
+        "PW_C001099",
+        "CHEBI:16761",
+        "C00008",
+        "PW_C001034"
+      ]
+    },
+    {
+      "inputs": [
+        "Dephospho-CoA",
+        "Water"
+      ],
+      "outputs": [
+        "Pantetheine 4'-phosphate",
+        "Adenosine monophosphate"
+      ],
+      "enzymes": [
+        "Ectonucleotide pyrophosphatase/phosphodiesterase family member 1"
+      ],
+      "input_chebi": [
+        "CHEBI:15468",
+        "C00882",
+        "PW_C001061"
+      ],
+      "output_chebi": [
+        "CHEBI:16858",
+        "C01134",
+        "PW_C001093"
+      ]
+    }
+  ]
+}

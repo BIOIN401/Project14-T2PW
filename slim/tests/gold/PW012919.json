@@ -1,0 +1,119 @@
+{
+  "pw": "PW012919",
+  "name": "CMP-3-Deoxy-D-Manno-Octulosonate (CMP-Kdo) Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "D-Ribulose 5-phosphate"
+      ],
+      "outputs": [
+        "D-Arabinose 5-phosphate"
+      ],
+      "enzymes": [
+        "arabinose-5-phosphate isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:17363",
+        "C00199",
+        "PW_C000479"
+      ],
+      "output_chebi": [
+        "CHEBI:16241",
+        "C01112",
+        "PW_C007308"
+      ]
+    },
+    {
+      "inputs": [
+        "D-Arabinose 5-phosphate"
+      ],
+      "outputs": [
+        "D-arabinofuranose 5-phosphate"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:16241",
+        "C01112",
+        "PW_C007308"
+      ],
+      "output_chebi": [
+        "CHEBI:86279",
+        "PW_C057925"
+      ]
+    },
+    {
+      "inputs": [
+        "D-arabinofuranose 5-phosphate",
+        "Water",
+        "Phosphoenolpyruvic acid"
+      ],
+      "outputs": [
+        "3-deoxy-D-manno-octulosonate 8-phosphate \t",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "3-deoxy-8-phosphooctulonate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:86279",
+        "PW_C057925",
+        "CHEBI:44897",
+        "C00074",
+        "PW_C000180"
+      ],
+      "output_chebi": [
+        "CHEBI:58368",
+        "PW_C040983"
+      ]
+    },
+    {
+      "inputs": [
+        "3-deoxy-D-manno-octulosonate 8-phosphate \t",
+        "Water"
+      ],
+      "outputs": [
+        "3-deoxy-D-manno-2-octulosonate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "3-deoxy-manno-octulosonate-8-phosphatase"
+      ],
+      "input_chebi": [
+        "CHEBI:58368",
+        "PW_C040983"
+      ],
+      "output_chebi": [
+        "CHEBI:85986",
+        "C01187",
+        "PW_C057926"
+      ]
+    },
+    {
+      "inputs": [
+        "3-deoxy-D-manno-2-octulosonate",
+        "Cytidine triphosphate"
+      ],
+      "outputs": [
+        "CMP-3-deoxy-D-manno-octulosonate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "3-deoxy-manno-octulosonate cytidylyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:85986",
+        "C01187",
+        "PW_C057926",
+        "CHEBI:17677",
+        "C00063",
+        "PW_C000057"
+      ],
+      "output_chebi": [
+        "CHEBI:86284",
+        "C04121",
+        "PW_C057927"
+      ]
+    }
+  ]
+}
