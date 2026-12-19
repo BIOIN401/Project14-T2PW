@@ -1,0 +1,385 @@
+{
+  "pw": "PW000043",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "Carnosine",
+        "Water"
+      ],
+      "outputs": [
+        "\u03b2-Alanine",
+        "L-Histidine"
+      ],
+      "enzymes": [
+        "Beta-Ala-His dipeptidase"
+      ],
+      "input_chebi": [
+        "CHEBI:15727"
+      ],
+      "output_chebi": [
+        "CHEBI:16958",
+        "CHEBI:15971"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "L-Histidine",
+        "\u03b2-Alanine"
+      ],
+      "outputs": [
+        "Adenosine diphosphate",
+        "Phosphate",
+        "Carnosine"
+      ],
+      "enzymes": [
+        "Carnosine synthase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:15971",
+        "CHEBI:16958"
+      ],
+      "output_chebi": [
+        "CHEBI:16761",
+        "CHEBI:15727"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Histidine",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "3-Methylhistidine",
+        "S-Adenosylhomocysteine"
+      ],
+      "enzymes": [
+        "Protein arginine N-methyltransferase 3"
+      ],
+      "input_chebi": [
+        "CHEBI:15971",
+        "CHEBI:15414"
+      ],
+      "output_chebi": [
+        "CHEBI:27596",
+        "CHEBI:16680"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Histidine"
+      ],
+      "outputs": [
+        "Histamine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Histidine decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:15971"
+      ],
+      "output_chebi": [
+        "CHEBI:18295"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethionine",
+        "Histamine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "1-Methylhistamine"
+      ],
+      "enzymes": [
+        "Histamine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:15414",
+        "CHEBI:18295"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "CHEBI:29009"
+      ]
+    },
+    {
+      "inputs": [
+        "1-Methylhistamine",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Methylimidazole acetaldehyde",
+        "Ammonia",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Amine oxidase [flavin-containing] A"
+      ],
+      "input_chebi": [
+        "CHEBI:29009"
+      ],
+      "output_chebi": [
+        "CHEBI:28104",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "Methylimidazole acetaldehyde",
+        "NADP",
+        "Water"
+      ],
+      "outputs": [
+        "Methylimidazoleacetic acid",
+        "NADPH",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Aldehyde dehydrogenase, dimeric NADP-preferring"
+      ],
+      "input_chebi": [
+        "CHEBI:28104"
+      ],
+      "output_chebi": [
+        "CHEBI:1606"
+      ]
+    },
+    {
+      "inputs": [
+        "Imidazole-4-acetaldehyde",
+        "NAD",
+        "Water"
+      ],
+      "outputs": [
+        "Imidazoleacetic acid",
+        "NADH",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Aldehyde dehydrogenase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:27398"
+      ],
+      "output_chebi": [
+        "CHEBI:16974"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Histidine"
+      ],
+      "outputs": [
+        "Ammonia",
+        "Urocanic acid"
+      ],
+      "enzymes": [
+        "Histidine ammonia-lyase"
+      ],
+      "input_chebi": [
+        "CHEBI:15971"
+      ],
+      "output_chebi": [
+        "CHEBI:0817"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Imidazolone-5-propionic acid"
+      ],
+      "outputs": [
+        "Urocanic acid",
+        "Water"
+      ],
+      "enzymes": [
+        "Urocanate hydratase"
+      ],
+      "input_chebi": [
+        "CHEBI:27384"
+      ],
+      "output_chebi": [
+        "CHEBI:0817"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Imidazolone-5-propionic acid",
+        "Water"
+      ],
+      "outputs": [
+        "Formiminoglutamic acid"
+      ],
+      "enzymes": [
+        "Probable imidazolonepropionase"
+      ],
+      "input_chebi": [
+        "CHEBI:27384"
+      ],
+      "output_chebi": [
+        "CHEBI:7274"
+      ]
+    },
+    {
+      "inputs": [
+        "Tetrahydrofolic acid",
+        "Formiminoglutamic acid"
+      ],
+      "outputs": [
+        "5-Formiminotetrahydrofolic acid",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "Formimidoyltransferase-cyclodeaminase"
+      ],
+      "input_chebi": [
+        "CHEBI:20506",
+        "CHEBI:7274"
+      ],
+      "output_chebi": [
+        "CHEBI:15639",
+        "CHEBI:16015"
+      ]
+    },
+    {
+      "inputs": [
+        "Histamine",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Imidazole-4-acetaldehyde",
+        "Ammonia",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Amiloride-sensitive amine oxidase [copper-containing]"
+      ],
+      "input_chebi": [
+        "CHEBI:18295"
+      ],
+      "output_chebi": [
+        "CHEBI:27398",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethionine",
+        "Carnosine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Anserine"
+      ],
+      "enzymes": [
+        "Carnosine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:15414",
+        "CHEBI:15727"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "CHEBI:18323"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "1-Methylhistidine",
+        "\u03b2-Alanine"
+      ],
+      "outputs": [
+        "Adenosine diphosphate",
+        "Phosphate",
+        "Anserine"
+      ],
+      "enzymes": [
+        "Carnosine synthase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:50599",
+        "CHEBI:16958"
+      ],
+      "output_chebi": [
+        "CHEBI:16761",
+        "CHEBI:18323"
+      ]
+    },
+    {
+      "inputs": [
+        "Anserine",
+        "Water"
+      ],
+      "outputs": [
+        "\u03b2-Alanine",
+        "1-Methylhistidine"
+      ],
+      "enzymes": [
+        "cytosolic non-specific dipeptidase"
+      ],
+      "input_chebi": [
+        "CHEBI:18323"
+      ],
+      "output_chebi": [
+        "CHEBI:16958",
+        "CHEBI:50599"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "L-Histidine",
+        "tRNA(His)"
+      ],
+      "outputs": [
+        "Adenosine monophosphate",
+        "Pyrophosphate",
+        "L-Histidyl-tRNA(His)"
+      ],
+      "enzymes": [
+        "Probable histidine--tRNA ligase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:15971",
+        "CHEBI:29178"
+      ],
+      "output_chebi": [
+        "CHEBI:16027",
+        "CHEBI:29155"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "L-Histidine",
+        "tRNA(His)"
+      ],
+      "outputs": [
+        "Adenosine monophosphate",
+        "Pyrophosphate",
+        "L-Histidyl-tRNA(His)"
+      ],
+      "enzymes": [
+        "Histidine--tRNA ligase, cytoplasmic"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:15971",
+        "CHEBI:29178"
+      ],
+      "output_chebi": [
+        "CHEBI:16027",
+        "CHEBI:29155"
+      ]
+    }
+  ]
+}

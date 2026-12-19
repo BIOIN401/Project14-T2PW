@@ -1,0 +1,114 @@
+{
+  "pw": "PW000016",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "L-Lysine",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "N6,N6,N6-Trimethyl-L-lysine",
+        "S-Adenosylhomocysteine"
+      ],
+      "enzymes": [
+        "Histone-lysine N-methyltransferase SETD7"
+      ],
+      "input_chebi": [
+        "CHEBI:18019",
+        "CHEBI:15414"
+      ],
+      "output_chebi": [
+        "CHEBI:17311",
+        "CHEBI:16680"
+      ]
+    },
+    {
+      "inputs": [
+        "N6,N6,N6-Trimethyl-L-lysine",
+        "Oxoglutaric acid",
+        "Oxygen"
+      ],
+      "outputs": [
+        "3-Hydroxy-N6,N6,N6-trimethyl-L-lysine",
+        "Succinic acid",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Trimethyllysine dioxygenase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17311",
+        "CHEBI:0915"
+      ],
+      "output_chebi": [
+        "CHEBI:15786",
+        "CHEBI:15741"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Hydroxy-N6,N6,N6-trimethyl-L-lysine"
+      ],
+      "outputs": [
+        "Glycine",
+        "4-Trimethylammoniobutanal"
+      ],
+      "enzymes": [
+        "Serine hydroxymethyltransferase, cytosolic"
+      ],
+      "input_chebi": [
+        "CHEBI:15786"
+      ],
+      "output_chebi": [
+        "CHEBI:15428",
+        "CHEBI:18020"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Trimethylammoniobutanal",
+        "NAD",
+        "Water"
+      ],
+      "outputs": [
+        "4-Trimethylammoniobutanoic acid",
+        "NADH",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "4-trimethylaminobutyraldehyde dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:18020"
+      ],
+      "output_chebi": [
+        "CHEBI:1941"
+      ]
+    },
+    {
+      "inputs": [
+        "4-Trimethylammoniobutanoic acid",
+        "Oxoglutaric acid",
+        "Oxygen"
+      ],
+      "outputs": [
+        "L-Carnitine",
+        "Succinic acid",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Gamma-butyrobetaine dioxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:1941",
+        "CHEBI:0915"
+      ],
+      "output_chebi": [
+        "CHEBI:16347",
+        "CHEBI:15741"
+      ]
+    }
+  ]
+}

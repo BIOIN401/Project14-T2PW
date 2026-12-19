@@ -1,0 +1,270 @@
+{
+  "pw": "PW000015",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "5-Acetylamino-6-formylamino-3-methyluracil"
+      ],
+      "outputs": [
+        "5-Acetylamino-6-amino-3-methyluracil"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:2643"
+      ],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "Caffeine",
+        "NADH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Paraxanthine",
+        "NAD",
+        "Water",
+        "Formaldehyde"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2"
+      ],
+      "input_chebi": [
+        "CHEBI:27732"
+      ],
+      "output_chebi": [
+        "CHEBI:25858",
+        "CHEBI:16842"
+      ]
+    },
+    {
+      "inputs": [
+        "Caffeine",
+        "NADH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Theobromine",
+        "NAD",
+        "Water",
+        "Formaldehyde"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2",
+        "Cytochrome P450 2E1"
+      ],
+      "input_chebi": [
+        "CHEBI:27732"
+      ],
+      "output_chebi": [
+        "CHEBI:28946",
+        "CHEBI:16842"
+      ]
+    },
+    {
+      "inputs": [
+        "Paraxanthine",
+        "Acetyl-CoA"
+      ],
+      "outputs": [
+        "5-Acetylamino-6-formylamino-3-methyluracil",
+        "Coenzyme A"
+      ],
+      "enzymes": [
+        "Arylamine N-acetyltransferase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:25858",
+        "CHEBI:15351"
+      ],
+      "output_chebi": [
+        "CHEBI:2643"
+      ]
+    },
+    {
+      "inputs": [
+        "Caffeine",
+        "NADH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Theophylline",
+        "NAD",
+        "Water",
+        "Formaldehyde"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2",
+        "Cytochrome P450 3A4",
+        "Cytochrome P450 2C8",
+        "Cytochrome P450 2C9",
+        "Cytochrome P450 2E1"
+      ],
+      "input_chebi": [
+        "CHEBI:27732"
+      ],
+      "output_chebi": [
+        "CHEBI:28177",
+        "CHEBI:16842"
+      ]
+    },
+    {
+      "inputs": [
+        "Paraxanthine",
+        "NADH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "7-Methylxanthine",
+        "NAD",
+        "Water",
+        "Formaldehyde"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2"
+      ],
+      "input_chebi": [
+        "CHEBI:25858"
+      ],
+      "output_chebi": [
+        "CHEBI:48991",
+        "CHEBI:16842"
+      ]
+    },
+    {
+      "inputs": [
+        "Theophylline",
+        "NADH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "1-Methylxanthine",
+        "NAD",
+        "Water",
+        "Formaldehyde"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2"
+      ],
+      "input_chebi": [
+        "CHEBI:28177"
+      ],
+      "output_chebi": [
+        "CHEBI:68444",
+        "CHEBI:16842"
+      ]
+    },
+    {
+      "inputs": [
+        "1-Methylxanthine",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "1-Methyluric acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Xanthine dehydrogenase/oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:68444"
+      ],
+      "output_chebi": [
+        "CHEBI:68441",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "7-Methylxanthine",
+        "Oxygen",
+        "Water"
+      ],
+      "outputs": [
+        "7-Methyluric acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Xanthine dehydrogenase/oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:48991"
+      ],
+      "output_chebi": [
+        "CHEBI:149744",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "Caffeine",
+        "Oxygen",
+        "Water"
+      ],
+      "outputs": [
+        "1,3,7-Trimethyluric acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2",
+        "Cytochrome P450 3A4",
+        "Cytochrome P450 2C8",
+        "Cytochrome P450 2C9",
+        "Cytochrome P450 2E1"
+      ],
+      "input_chebi": [
+        "CHEBI:27732"
+      ],
+      "output_chebi": [
+        "CHEBI:691622",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "Paraxanthine",
+        "Oxygen",
+        "Water"
+      ],
+      "outputs": [
+        "1,7-Dimethyluric acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Cytochrome P450 1A2",
+        "Cytochrome P450 2A6"
+      ],
+      "input_chebi": [
+        "CHEBI:25858"
+      ],
+      "output_chebi": [
+        "CHEBI:68449",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "Theobromine",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "3,7-Dimethyluric acid",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Xanthine dehydrogenase/oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:28946"
+      ],
+      "output_chebi": [
+        "CHEBI:68531",
+        "CHEBI:16240"
+      ]
+    }
+  ]
+}

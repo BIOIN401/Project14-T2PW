@@ -1,0 +1,108 @@
+{
+  "pw": "PW000037",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "L-Methionine",
+        "Water"
+      ],
+      "outputs": [
+        "S-Adenosylmethionine",
+        "Phosphate",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "S-adenosylmethionine synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:16643"
+      ],
+      "output_chebi": [
+        "CHEBI:15414"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethioninamine",
+        "Putrescine"
+      ],
+      "outputs": [
+        "5'-Methylthioadenosine",
+        "Spermidine"
+      ],
+      "enzymes": [
+        "Spermidine synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:15625",
+        "CHEBI:17148"
+      ],
+      "output_chebi": [
+        "CHEBI:17509",
+        "CHEBI:16610"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethioninamine",
+        "Spermidine"
+      ],
+      "outputs": [
+        "5'-Methylthioadenosine",
+        "Spermine"
+      ],
+      "enzymes": [
+        "Spermine synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:15625",
+        "CHEBI:16610"
+      ],
+      "output_chebi": [
+        "CHEBI:17509",
+        "CHEBI:15746"
+      ]
+    },
+    {
+      "inputs": [
+        "Ornithine"
+      ],
+      "outputs": [
+        "Putrescine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Ornithine decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:15729"
+      ],
+      "output_chebi": [
+        "CHEBI:17148"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethionine",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "S-Adenosylmethioninamine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "S-adenosylmethionine decarboxylase proenzyme"
+      ],
+      "input_chebi": [
+        "CHEBI:15414"
+      ],
+      "output_chebi": [
+        "CHEBI:15625"
+      ]
+    }
+  ]
+}

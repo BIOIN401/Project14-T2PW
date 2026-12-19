@@ -1,0 +1,70 @@
+{
+  "pw": "PW000010",
+  "name": "Arginine and Proline Metabolism (creatine steps only)",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "L-Arginine",
+        "Glycine"
+      ],
+      "outputs": [
+        "Ornithine",
+        "Guanidoacetic acid"
+      ],
+      "enzymes": [
+        "Glycine amidinotransferase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:16467",
+        "CHEBI:15428"
+      ],
+      "output_chebi": [
+        "CHEBI:15729",
+        "CHEBI:16344"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethionine",
+        "Guanidoacetic acid"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Creatine"
+      ],
+      "enzymes": [
+        "Guanidinoacetate N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:15414",
+        "CHEBI:16344"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "CHEBI:16919"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "Creatine"
+      ],
+      "outputs": [
+        "Adenosine diphosphate",
+        "Phosphocreatine"
+      ],
+      "enzymes": [
+        "Creatine kinase B-type"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:16919"
+      ],
+      "output_chebi": [
+        "CHEBI:16761",
+        "CHEBI:17287"
+      ]
+    }
+  ]
+}

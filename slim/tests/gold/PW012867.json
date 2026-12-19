@@ -1,0 +1,143 @@
+{
+  "pw": "PW012867",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "DAHP"
+      ],
+      "outputs": [
+        "3-Dehydroquinate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "3-dehydroquinate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:58394"
+      ],
+      "output_chebi": [
+        "CHEBI:17947"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Dehydroquinate"
+      ],
+      "outputs": [
+        "3-dehydroshikimate",
+        "Water"
+      ],
+      "enzymes": [
+        "DHD-SDH"
+      ],
+      "input_chebi": [
+        "CHEBI:17947"
+      ],
+      "output_chebi": [
+        "CHEBI:16630"
+      ]
+    },
+    {
+      "inputs": [
+        "3-dehydroshikimate",
+        "NADPH"
+      ],
+      "outputs": [
+        "Shikimic acid",
+        "NADP"
+      ],
+      "enzymes": [
+        "DHD-SDH"
+      ],
+      "input_chebi": [
+        "CHEBI:16630"
+      ],
+      "output_chebi": [
+        "CHEBI:16119"
+      ]
+    },
+    {
+      "inputs": [
+        "Shikimic acid",
+        "Adenosine triphosphate"
+      ],
+      "outputs": [
+        "shikimate 3-phosphate",
+        "Adenosine diphosphate",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "shikimate kinase"
+      ],
+      "input_chebi": [
+        "CHEBI:16119",
+        "CHEBI:15422"
+      ],
+      "output_chebi": [
+        "CHEBI:145989",
+        "CHEBI:16761"
+      ]
+    },
+    {
+      "inputs": [
+        "shikimate 3-phosphate",
+        "Phosphoenolpyruvic acid"
+      ],
+      "outputs": [
+        "EPSP",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "EPSP synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:145989",
+        "CHEBI:44897"
+      ],
+      "output_chebi": [
+        "CHEBI:57701"
+      ]
+    },
+    {
+      "inputs": [
+        "EPSP"
+      ],
+      "outputs": [
+        "Chorismate",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "chorismate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:57701"
+      ],
+      "output_chebi": [
+        "CHEBI:17333"
+      ]
+    },
+    {
+      "inputs": [
+        "Phosphoenolpyruvic acid",
+        "D-Erythrose 4-phosphate",
+        "Water"
+      ],
+      "outputs": [
+        "DAHP",
+        "Phosphate"
+      ],
+      "enzymes": [
+        "DAHP synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:44897",
+        "CHEBI:48153"
+      ],
+      "output_chebi": [
+        "CHEBI:58394"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "pw": "PW012879",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "Violaxanthin"
+      ],
+      "outputs": [
+        "Neoxanthin"
+      ],
+      "enzymes": [
+        "neoxanthin synthase"
+      ],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:25501"
+      ]
+    },
+    {
+      "inputs": [
+        "Neoxanthin"
+      ],
+      "outputs": [
+        "9'-cis-neoxanthin"
+      ],
+      "enzymes": [
+        "neoxanthin isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:25501"
+      ],
+      "output_chebi": [
+        "CHEBI:5306"
+      ]
+    },
+    {
+      "inputs": [
+        "9'-cis-neoxanthin",
+        "Oxygen"
+      ],
+      "outputs": [
+        "xanthoxin",
+        "C25-allenic-apo-aldehyde"
+      ],
+      "enzymes": [
+        "NCED"
+      ],
+      "input_chebi": [
+        "CHEBI:5306"
+      ],
+      "output_chebi": [
+        "CHEBI:2304",
+        "CHEBI:4596"
+      ]
+    },
+    {
+      "inputs": [
+        "xanthoxin",
+        "NAD"
+      ],
+      "outputs": [
+        "NADH",
+        "Hydrogen Ion",
+        "abscisic aldehyde"
+      ],
+      "enzymes": [
+        "xanthoxin dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:2304"
+      ],
+      "output_chebi": [
+        "CHEBI:1157"
+      ]
+    },
+    {
+      "inputs": [
+        "abscisic aldehyde",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "(S)-Abscisic acid",
+        "Hydrogen peroxide",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "Abscisic-aldehyde oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:1157"
+      ],
+      "output_chebi": [
+        "CHEBI:18743",
+        "CHEBI:16240"
+      ]
+    }
+  ]
+}

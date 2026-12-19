@@ -4,9 +4,10 @@
 
 Entry point: t2pw_slim.run.run(Request(...), settings), the same call `python -m t2pw_slim run` makes. No pipeline
 logic is copied here. Rows come from a CSV with the columns of tests/set/set.csv (key,name,organism,pmid,pathbank);
-a key with no pmid (or not in the file) stops the script before any run, exit 2. Default rows (tests/set/set.csv): shikimate, caffeine, spermidine, aba. Why: each has
-a PMID and a PathBank gold id (so score() can use them later), they split human and Arabidopsis, and shikimate's
-paper is the one Europe PMC serves in full. Catecholamine and heme have no gold id; carotenoid is left for a later set.
+a key not in the file stops the script before any run, exit 2. Default rows: all 12 of tests/set/set.csv.
+Rows run the way tests/set/run_set.py runs them: a row with a pmid runs from that PMID alone, a row without one
+runs by name (--name). Each run goes to runs/set-<key>-<time>/, where run_set finds it. After the runs this calls
+`tests/set/run_set.py --score-only <keys>` and prints its table. That is the only scorer; nothing is copied.
 
 One line per row, every count read from the run's pathway.json (not from the run result):
   steps    = reactions with status "stated" (the paper states them; transports are not counted). This includes
@@ -21,7 +22,9 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 from sources import kegg_genes
@@ -29,12 +32,7 @@ from t2pw_slim import config
 from t2pw_slim.run import Request, run
 
 DEFAULT_CSV = config.SLIM_DIR / "tests" / "set" / "set.csv"
-DEFAULT_KEYS = ["shikimate", "caffeine", "spermidine", "aba"]
-
-
-def score(run_dir: Path, pathbank_id: str):
-    """Score pathway.json against PathBank gold. Returns None for now."""
-    return None  # TODO: call tests/set/score.py on run_dir and the gold file for pathbank_id
+RUN_SET = config.SLIM_DIR / "tests" / "set" / "run_set.py"
 
 
 def counts(run_dir: Path) -> dict:
@@ -50,32 +48,35 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--env-file", default="", help="settings file (the main checkout's slim/.env)")
     ap.add_argument("--csv", default=str(DEFAULT_CSV))
-    ap.add_argument("--keys", default=",".join(DEFAULT_KEYS), help="comma-separated keys from the csv")
+    ap.add_argument("--keys", default="", help="comma-separated keys from the csv (default: every row)")
     a = ap.parse_args()
     settings = config.load(Path(a.env_file) if a.env_file else None)
     with open(a.csv, encoding="utf-8-sig", newline="") as fh:
         rows = {r["key"]: r for r in csv.DictReader(fh)}
-    keys = [k.strip() for k in a.keys.split(",") if k.strip()]
-    missing = [k for k in keys if k not in rows or not rows[k].get("pmid")]
+    keys = [k.strip() for k in a.keys.split(",") if k.strip()] or list(rows)
+    missing = [k for k in keys if k not in rows]
     if missing:
-        print(f"no row with a pmid in {a.csv} for: {', '.join(missing)}", file=sys.stderr)
+        print(f"no row in {a.csv} for: {', '.join(missing)}", file=sys.stderr)
         return 2
     bad = 0
     for k in keys:
         r = rows[k]
-        res = run(Request(pmids=[r["pmid"]], pathway_name=r["name"], organism=r["organism"]), settings)
+        req = (Request(pmids=[r["pmid"]], organism=r["organism"]) if r["pmid"]
+               else Request(pathway_name=r["name"], organism=r["organism"]))
+        out = config.SLIM_DIR / "runs" / f"set-{k}-{time.strftime('%Y%m%d-%H%M%S')}"
+        res = run(req, settings, out_dir=out)
         try:
             c = counts(res.run_dir)
         except (OSError, ValueError) as e:
             c = {"steps": "?", "filled": "?", "possible": "?"}
             print(settings.scrub(f"{k}: pathway.json unreadable: {e}"))
         gene = f" kegg_genes={c['kegg_genes']}" if "kegg_genes" in c else ""
-        sc = score(res.run_dir, r.get("pathbank", ""))
         print(settings.scrub(f"{k:<12} steps={c['steps']} filled={c['filled']} possible={c['possible']} status={res.status}"
-                             f"{gene}{'' if sc is None else f' score={sc}'} run={res.run_dir}"))
+                             f"{gene} run={res.run_dir}"))
         if res.status == "failed":
             print(settings.scrub(f"{k}: {res.message}"))
             bad += 1
+    subprocess.run([sys.executable, str(RUN_SET), "--score-only", *keys], cwd=config.SLIM_DIR, check=False)
     return 1 if bad else 0
 
 

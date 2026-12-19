@@ -1,0 +1,92 @@
+{
+  "pw": "PW000017",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "L-Tyrosine",
+        "Sapropterin",
+        "Oxygen"
+      ],
+      "outputs": [
+        "L-Dopa",
+        "Dihydrobiopterin",
+        "Water"
+      ],
+      "enzymes": [
+        "Tyrosine 3-monooxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:17895",
+        "CHEBI:64491"
+      ],
+      "output_chebi": [
+        "CHEBI:15765",
+        "CHEBI:64277"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Dopa"
+      ],
+      "outputs": [
+        "Dopamine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Aromatic-L-amino-acid decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:15765"
+      ],
+      "output_chebi": [
+        "CHEBI:18243"
+      ]
+    },
+    {
+      "inputs": [
+        "Dopamine",
+        "Ascorbic acid",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Norepinephrine",
+        "Dehydroascorbic acid",
+        "Water"
+      ],
+      "enzymes": [
+        "Dopamine beta-hydroxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:18243",
+        "CHEBI:29073"
+      ],
+      "output_chebi": [
+        "CHEBI:18357",
+        "CHEBI:17242"
+      ]
+    },
+    {
+      "inputs": [
+        "S-Adenosylmethionine",
+        "Norepinephrine"
+      ],
+      "outputs": [
+        "S-Adenosylhomocysteine",
+        "Epinephrine"
+      ],
+      "enzymes": [
+        "Phenylethanolamine N-methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:15414",
+        "CHEBI:18357"
+      ],
+      "output_chebi": [
+        "CHEBI:16680",
+        "CHEBI:28918"
+      ]
+    }
+  ]
+}

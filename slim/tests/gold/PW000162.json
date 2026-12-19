@@ -1,0 +1,196 @@
+{
+  "pw": "PW000162",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "L-Alanine",
+        "Oxoglutaric acid"
+      ],
+      "outputs": [
+        "L-Glutamic acid",
+        "Pyruvic acid"
+      ],
+      "enzymes": [
+        "Alanine aminotransferase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:16977",
+        "CHEBI:0915"
+      ],
+      "output_chebi": [
+        "CHEBI:16015",
+        "CHEBI:2816"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Glutamine",
+        "Water"
+      ],
+      "outputs": [
+        "L-Glutamic acid",
+        "Ammonia"
+      ],
+      "enzymes": [
+        "Glutaminase liver isoform, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:18050"
+      ],
+      "output_chebi": [
+        "CHEBI:16015"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Glutamic acid",
+        "Water",
+        "NAD"
+      ],
+      "outputs": [
+        "Oxoglutaric acid",
+        "Ammonia",
+        "NADH"
+      ],
+      "enzymes": [
+        "Glutamate dehydrogenase 1, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:16015"
+      ],
+      "output_chebi": [
+        "CHEBI:0915"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "Ammonia",
+        "Carbon dioxide",
+        "Water"
+      ],
+      "outputs": [
+        "Adenosine diphosphate",
+        "Phosphoric acid",
+        "Carbamoyl phosphate"
+      ],
+      "enzymes": [
+        "Carbamoyl-phosphate synthase [ammonia], mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15422"
+      ],
+      "output_chebi": [
+        "CHEBI:16761",
+        "CHEBI:26078",
+        "CHEBI:17672"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Aspartic acid",
+        "Oxoglutaric acid"
+      ],
+      "outputs": [
+        "Oxalacetic acid",
+        "L-Glutamic acid"
+      ],
+      "enzymes": [
+        "Aspartate aminotransferase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17053",
+        "CHEBI:0915"
+      ],
+      "output_chebi": [
+        "CHEBI:0744",
+        "CHEBI:16015"
+      ]
+    },
+    {
+      "inputs": [
+        "Carbamoyl phosphate",
+        "Ornithine"
+      ],
+      "outputs": [
+        "Phosphate",
+        "Citrulline"
+      ],
+      "enzymes": [
+        "Ornithine carbamoyltransferase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17672",
+        "CHEBI:15729"
+      ],
+      "output_chebi": [
+        "CHEBI:16349"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Arginine",
+        "Water"
+      ],
+      "outputs": [
+        "Ornithine",
+        "Urea"
+      ],
+      "enzymes": [
+        "Arginase-1"
+      ],
+      "input_chebi": [
+        "CHEBI:16467"
+      ],
+      "output_chebi": [
+        "CHEBI:15729",
+        "CHEBI:16199"
+      ]
+    },
+    {
+      "inputs": [
+        "Argininosuccinic acid"
+      ],
+      "outputs": [
+        "Fumaric acid",
+        "L-Arginine"
+      ],
+      "enzymes": [
+        "Argininosuccinate lyase"
+      ],
+      "input_chebi": [
+        "CHEBI:15682"
+      ],
+      "output_chebi": [
+        "CHEBI:18012",
+        "CHEBI:16467"
+      ]
+    },
+    {
+      "inputs": [
+        "Adenosine triphosphate",
+        "Citrulline",
+        "L-Aspartic acid"
+      ],
+      "outputs": [
+        "Adenosine monophosphate",
+        "Pyrophosphate",
+        "Argininosuccinic acid"
+      ],
+      "enzymes": [
+        "Argininosuccinate synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:15422",
+        "CHEBI:16349",
+        "CHEBI:17053"
+      ],
+      "output_chebi": [
+        "CHEBI:16027",
+        "CHEBI:15682"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "pw": "PW000158",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "Glycine",
+        "Succinyl-CoA"
+      ],
+      "outputs": [
+        "5-Aminolevulinic acid",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "5-aminolevulinate synthase, nonspecific, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15428",
+        "CHEBI:15380"
+      ],
+      "output_chebi": [
+        "CHEBI:17549"
+      ]
+    },
+    {
+      "inputs": [
+        "5-Aminolevulinic acid"
+      ],
+      "outputs": [
+        "Porphobilinogen",
+        "Water"
+      ],
+      "enzymes": [
+        "Delta-aminolevulinic acid dehydratase"
+      ],
+      "input_chebi": [
+        "CHEBI:17549"
+      ],
+      "output_chebi": [
+        "CHEBI:17381"
+      ]
+    },
+    {
+      "inputs": [
+        "Porphobilinogen",
+        "Water"
+      ],
+      "outputs": [
+        "Hydroxymethylbilane",
+        "Ammonia"
+      ],
+      "enzymes": [
+        "Porphobilinogen deaminase"
+      ],
+      "input_chebi": [
+        "CHEBI:17381"
+      ],
+      "output_chebi": [
+        "CHEBI:16645"
+      ]
+    },
+    {
+      "inputs": [
+        "Hydroxymethylbilane"
+      ],
+      "outputs": [
+        "Uroporphyrinogen III",
+        "Water"
+      ],
+      "enzymes": [
+        "Uroporphyrinogen-III synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:16645"
+      ],
+      "output_chebi": [
+        "CHEBI:15437"
+      ]
+    },
+    {
+      "inputs": [
+        "Uroporphyrinogen III"
+      ],
+      "outputs": [
+        "Uroporphyrin III"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:15437"
+      ],
+      "output_chebi": [
+        "CHEBI:15436"
+      ]
+    },
+    {
+      "inputs": [
+        "Hydroxymethylbilane"
+      ],
+      "outputs": [
+        "Uroporphyrinogen I"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:16645"
+      ],
+      "output_chebi": [
+        "CHEBI:28766"
+      ]
+    },
+    {
+      "inputs": [
+        "Uroporphyrinogen I"
+      ],
+      "outputs": [
+        "Coproporphyrinogen I",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Uroporphyrinogen decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:28766"
+      ],
+      "output_chebi": [
+        "CHEBI:28607"
+      ]
+    },
+    {
+      "inputs": [
+        "Coproporphyrinogen I"
+      ],
+      "outputs": [
+        "Coproporphyrin I"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:28607"
+      ],
+      "output_chebi": [
+        "CHEBI:28421"
+      ]
+    },
+    {
+      "inputs": [
+        "Uroporphyrinogen I"
+      ],
+      "outputs": [
+        "Uroporphyrin I"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:28766"
+      ],
+      "output_chebi": [
+        "CHEBI:27484"
+      ]
+    },
+    {
+      "inputs": [
+        "Uroporphyrinogen III"
+      ],
+      "outputs": [
+        "Coproporphyrinogen III",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Uroporphyrinogen decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:15437"
+      ],
+      "output_chebi": [
+        "CHEBI:15439"
+      ]
+    },
+    {
+      "inputs": [
+        "Coproporphyrinogen III"
+      ],
+      "outputs": [
+        "Coproporphyrin III"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:15439"
+      ],
+      "output_chebi": [
+        "CHEBI:27609"
+      ]
+    },
+    {
+      "inputs": [
+        "Coproporphyrinogen III",
+        "Oxygen",
+        "Hydrogen"
+      ],
+      "outputs": [
+        "Protoporphyrinogen IX",
+        "Carbon dioxide",
+        "Water"
+      ],
+      "enzymes": [
+        "Coproporphyrinogen-III oxidase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15439",
+        "CHEBI:18276"
+      ],
+      "output_chebi": [
+        "CHEBI:15435"
+      ]
+    },
+    {
+      "inputs": [
+        "Fe2+",
+        "Hydrogen",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Fe3+",
+        "Water"
+      ],
+      "enzymes": [
+        "Ferritin, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:29033",
+        "CHEBI:18276"
+      ],
+      "output_chebi": [
+        "CHEBI:29034"
+      ]
+    },
+    {
+      "inputs": [
+        "Protoporphyrin IX",
+        "Fe2+"
+      ],
+      "outputs": [
+        "Heme",
+        "Hydrogen"
+      ],
+      "enzymes": [
+        "Ferrochelatase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:15430",
+        "CHEBI:29033"
+      ],
+      "output_chebi": [
+        "CHEBI:17627",
+        "CHEBI:18276"
+      ]
+    },
+    {
+      "inputs": [
+        "Heme",
+        "Farnesyl pyrophosphate"
+      ],
+      "outputs": [
+        "Heme O"
+      ],
+      "enzymes": [
+        "Protoheme IX farnesyltransferase, mitochondrial"
+      ],
+      "input_chebi": [
+        "CHEBI:17627",
+        "CHEBI:17407"
+      ],
+      "output_chebi": [
+        "CHEBI:24480"
+      ]
+    },
+    {
+      "inputs": [
+        "Heme O"
+      ],
+      "outputs": [
+        "Heme A"
+      ],
+      "enzymes": [
+        "Cytochrome c oxidase assembly protein COX15 homolog"
+      ],
+      "input_chebi": [
+        "CHEBI:24480"
+      ],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "Biliverdin",
+        "NAD"
+      ],
+      "outputs": [
+        "Bilirubin",
+        "NADH"
+      ],
+      "enzymes": [
+        "Biliverdin reductase A"
+      ],
+      "input_chebi": [
+        "CHEBI:17033"
+      ],
+      "output_chebi": [
+        "CHEBI:16990"
+      ]
+    },
+    {
+      "inputs": [
+        "Bilirubin",
+        "Uridine diphosphate glucuronic acid"
+      ],
+      "outputs": [
+        "Bilirubin diglucuronide",
+        "Uridine 5'-diphosphate"
+      ],
+      "enzymes": [
+        "UDP-glucuronosyltransferase 2B11"
+      ],
+      "input_chebi": [
+        "CHEBI:16990",
+        "CHEBI:17200"
+      ],
+      "output_chebi": [
+        "CHEBI:18392",
+        "CHEBI:17659"
+      ]
+    },
+    {
+      "inputs": [
+        "Bilirubin diglucuronide",
+        "Water"
+      ],
+      "outputs": [
+        "Urobilinogen",
+        "Alcohol"
+      ],
+      "enzymes": [
+        "Beta-glucuronidase"
+      ],
+      "input_chebi": [
+        "CHEBI:18392"
+      ],
+      "output_chebi": [
+        "CHEBI:0879"
+      ]
+    },
+    {
+      "inputs": [
+        "Protoporphyrinogen IX",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Protoporphyrin IX",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Protoporphyrinogen oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:15435"
+      ],
+      "output_chebi": [
+        "CHEBI:15430",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "Heme",
+        "Oxygen",
+        "AH2"
+      ],
+      "outputs": [
+        "Biliverdin",
+        "Fe2+",
+        "Carbon monoxide",
+        "Water",
+        "A "
+      ],
+      "enzymes": [
+        "Heme oxygenase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:17627",
+        "CHEBI:17499"
+      ],
+      "output_chebi": [
+        "CHEBI:17033",
+        "CHEBI:29033",
+        "CHEBI:17245",
+        "CHEBI:13193"
+      ]
+    }
+  ]
+}

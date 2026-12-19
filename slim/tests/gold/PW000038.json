@@ -1,0 +1,166 @@
+{
+  "pw": "PW000038",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "L-Cysteine",
+        "Oxygen"
+      ],
+      "outputs": [
+        "3-Sulfinoalanine"
+      ],
+      "enzymes": [
+        "Cysteine dioxygenase type 1"
+      ],
+      "input_chebi": [
+        "CHEBI:17561"
+      ],
+      "output_chebi": [
+        "CHEBI:41721"
+      ]
+    },
+    {
+      "inputs": [
+        "L-Cysteine"
+      ],
+      "outputs": [
+        "Cysteamine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:17561"
+      ],
+      "output_chebi": [
+        "CHEBI:17141"
+      ]
+    },
+    {
+      "inputs": [
+        "Cysteamine",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Hypotaurine"
+      ],
+      "enzymes": [
+        "2-aminoethanethiol dioxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:17141"
+      ],
+      "output_chebi": [
+        "CHEBI:16668"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Sulfinoalanine"
+      ],
+      "outputs": [
+        "Hypotaurine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Cysteine sulfinic acid decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:41721"
+      ],
+      "output_chebi": [
+        "CHEBI:16668"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Sulfinoalanine"
+      ],
+      "outputs": [
+        "Hypotaurine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Glutamate decarboxylase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:41721"
+      ],
+      "output_chebi": [
+        "CHEBI:16668"
+      ]
+    },
+    {
+      "inputs": [
+        "3-Sulfinoalanine"
+      ],
+      "outputs": [
+        "Cysteic acid"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:41721"
+      ],
+      "output_chebi": [
+        "CHEBI:21260"
+      ]
+    },
+    {
+      "inputs": [
+        "Cysteic acid"
+      ],
+      "outputs": [
+        "Taurine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Cysteine sulfinic acid decarboxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:21260"
+      ],
+      "output_chebi": [
+        "CHEBI:15891"
+      ]
+    },
+    {
+      "inputs": [
+        "Cysteic acid"
+      ],
+      "outputs": [
+        "Taurine",
+        "Carbon dioxide"
+      ],
+      "enzymes": [
+        "Glutamate decarboxylase 1"
+      ],
+      "input_chebi": [
+        "CHEBI:21260"
+      ],
+      "output_chebi": [
+        "CHEBI:15891"
+      ]
+    },
+    {
+      "inputs": [
+        "Taurine",
+        "A (5-L-glutamyl)-peptide"
+      ],
+      "outputs": [
+        "5-L-Glutamyl-taurine",
+        "Peptide"
+      ],
+      "enzymes": [
+        "Gamma-glutamyltransferase 6"
+      ],
+      "input_chebi": [
+        "CHEBI:15891",
+        "CHEBI:15857"
+      ],
+      "output_chebi": [
+        "CHEBI:16670"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,788 @@
+{
+  "pw": "PW123846",
+  "name": "",
+  "organism": "",
+  "steps": [
+    {
+      "inputs": [
+        "Geranylgeranyl-PP"
+      ],
+      "outputs": [
+        "Pyrophosphate",
+        "Prephytoene diphosphate"
+      ],
+      "enzymes": [
+        "Phytoene synthase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:48861"
+      ],
+      "output_chebi": [
+        "CHEBI:17090"
+      ]
+    },
+    {
+      "inputs": [
+        "Prephytoene diphosphate"
+      ],
+      "outputs": [
+        "Phytoene",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "Phytoene synthase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:17090"
+      ],
+      "output_chebi": [
+        "CHEBI:8191"
+      ]
+    },
+    {
+      "inputs": [
+        "Plastoquinone 9",
+        "Phytoene"
+      ],
+      "outputs": [
+        "plastoquinol-9",
+        "Phytofluene"
+      ],
+      "enzymes": [
+        "15-Cis-phytoene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:8191"
+      ],
+      "output_chebi": [
+        "CHEBI:28026",
+        "CHEBI:5165"
+      ]
+    },
+    {
+      "inputs": [
+        "Phytoene",
+        "Plastoquinone 9"
+      ],
+      "outputs": [
+        "15,9'-Di-cis-phytofluene",
+        "plastoquinol-9"
+      ],
+      "enzymes": [
+        "15-Cis-phytoene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:8191"
+      ],
+      "output_chebi": [
+        "CHEBI:28026"
+      ]
+    },
+    {
+      "inputs": [
+        "15,9'-Di-cis-phytofluene",
+        "Plastoquinone 9"
+      ],
+      "outputs": [
+        "9,9',15-Tri-cis-zeta-carotene",
+        "plastoquinol-9"
+      ],
+      "enzymes": [
+        "15-Cis-phytoene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:28026"
+      ]
+    },
+    {
+      "inputs": [
+        "9,9',15-Tri-cis-zeta-carotene"
+      ],
+      "outputs": [
+        "(9-cis,9'-cis)-7,7',8,8'-Tetrahydro-psi,psi-carotene"
+      ],
+      "enzymes": [
+        "15-Cis-zeta-carotene isomerase, chloroplastic"
+      ],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:48716"
+      ]
+    },
+    {
+      "inputs": [
+        "(9-cis,9'-cis)-7,7',8,8'-Tetrahydro-psi,psi-carotene",
+        "Quinone"
+      ],
+      "outputs": [
+        "(9Z,7'Z,9'Z)-7,8-Dihydrolycopene",
+        "Hydroquinone"
+      ],
+      "enzymes": [
+        "Zeta-carotene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:48716",
+        "CHEBI:16509"
+      ],
+      "output_chebi": [
+        "CHEBI:17594"
+      ]
+    },
+    {
+      "inputs": [
+        "(9Z,7'Z,9'Z)-7,8-Dihydrolycopene",
+        "Quinone"
+      ],
+      "outputs": [
+        "Prolycopene",
+        "Hydroquinone"
+      ],
+      "enzymes": [
+        "Zeta-carotene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:16509"
+      ],
+      "output_chebi": [
+        "CHEBI:62466",
+        "CHEBI:17594"
+      ]
+    },
+    {
+      "inputs": [
+        "Prolycopene"
+      ],
+      "outputs": [
+        "Lycopene"
+      ],
+      "enzymes": [
+        "Prolycopene isomerase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:62466"
+      ],
+      "output_chebi": [
+        "CHEBI:15948"
+      ]
+    },
+    {
+      "inputs": [
+        "Phytofluene",
+        "Plastoquinone 9"
+      ],
+      "outputs": [
+        "(9-cis,9'-cis)-7,7',8,8'-Tetrahydro-psi,psi-carotene",
+        "plastoquinol-9"
+      ],
+      "enzymes": [
+        "15-Cis-phytoene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:5165"
+      ],
+      "output_chebi": [
+        "CHEBI:48716",
+        "CHEBI:28026"
+      ]
+    },
+    {
+      "inputs": [
+        "(9-cis,9'-cis)-7,7',8,8'-Tetrahydro-psi,psi-carotene",
+        "Quinone"
+      ],
+      "outputs": [
+        "Neurosporene",
+        "Hydroquinone"
+      ],
+      "enzymes": [
+        "Zeta-carotene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:48716",
+        "CHEBI:16509"
+      ],
+      "output_chebi": [
+        "CHEBI:16833",
+        "CHEBI:17594"
+      ]
+    },
+    {
+      "inputs": [
+        "Neurosporene",
+        "Quinone"
+      ],
+      "outputs": [
+        "Lycopene",
+        "Hydroquinone"
+      ],
+      "enzymes": [
+        "Zeta-carotene desaturase, chloroplastic/chromoplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:16833",
+        "CHEBI:16509"
+      ],
+      "output_chebi": [
+        "CHEBI:15948",
+        "CHEBI:17594"
+      ]
+    },
+    {
+      "inputs": [
+        "Neurosporene"
+      ],
+      "outputs": [
+        "\u03b2-Zeacarotene"
+      ],
+      "enzymes": [
+        "lycopene beta cyclase"
+      ],
+      "input_chebi": [
+        "CHEBI:16833"
+      ],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "\u03b2-Zeacarotene"
+      ],
+      "outputs": [
+        "7,8-Dihydro-beta-carotene"
+      ],
+      "enzymes": [
+        "lycopene beta cyclase"
+      ],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:80427"
+      ]
+    },
+    {
+      "inputs": [
+        "Lycopene"
+      ],
+      "outputs": [
+        "\u03b4-Carotene"
+      ],
+      "enzymes": [
+        "Lycopene epsilon cyclase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:15948"
+      ],
+      "output_chebi": [
+        "CHEBI:27705"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b4-Carotene"
+      ],
+      "outputs": [
+        "epsilon,epsilon-Carotene"
+      ],
+      "enzymes": [
+        "Lycopene epsilon cyclase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:27705"
+      ],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "\u03b4-Carotene"
+      ],
+      "outputs": [
+        "\u03b1-Carotene"
+      ],
+      "enzymes": [
+        "lycopene beta cyclase"
+      ],
+      "input_chebi": [
+        "CHEBI:27705"
+      ],
+      "output_chebi": [
+        "CHEBI:28425"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b1-Carotene",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "Zeinoxanthin",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "beta-carotene 3-hydroxylase",
+        "Protein LUTEIN DEFICIENT 5, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:28425",
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "Zeinoxanthin",
+        "Oxygen",
+        "FMNH2"
+      ],
+      "outputs": [
+        "Lutein",
+        "Hydrogen Ion",
+        "Water",
+        "FMN"
+      ],
+      "enzymes": [
+        "Carotene epsilon-monooxygenase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:16048"
+      ],
+      "output_chebi": [
+        "CHEBI:28838",
+        "CHEBI:58210"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b1-Carotene",
+        "Oxygen",
+        "FMNH2"
+      ],
+      "outputs": [
+        "\u03b1-Cryptoxanthin",
+        "Hydrogen Ion",
+        "Water",
+        "FMN"
+      ],
+      "enzymes": [
+        "Carotene epsilon-monooxygenase, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:28425",
+        "CHEBI:16048"
+      ],
+      "output_chebi": [
+        "CHEBI:10223",
+        "CHEBI:58210"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b1-Cryptoxanthin",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "Lutein",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "beta-carotene 3-hydroxylase"
+      ],
+      "input_chebi": [
+        "CHEBI:10223",
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:28838",
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "Lycopene"
+      ],
+      "outputs": [
+        "\u03b3-Carotene"
+      ],
+      "enzymes": [
+        "lycopene beta cyclase"
+      ],
+      "input_chebi": [
+        "CHEBI:15948"
+      ],
+      "output_chebi": [
+        "CHEBI:27740"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b3-Carotene"
+      ],
+      "outputs": [
+        "B-Carotene"
+      ],
+      "enzymes": [
+        "lycopene beta cyclase"
+      ],
+      "input_chebi": [
+        "CHEBI:27740"
+      ],
+      "output_chebi": [
+        "CHEBI:17579"
+      ]
+    },
+    {
+      "inputs": [
+        "B-Carotene"
+      ],
+      "outputs": [
+        "9-cis-\u03b2-Carotene"
+      ],
+      "enzymes": [
+        "beta-carotene isomerase"
+      ],
+      "input_chebi": [
+        "CHEBI:17579"
+      ],
+      "output_chebi": [
+        "CHEBI:67188"
+      ]
+    },
+    {
+      "inputs": [
+        "9-cis-\u03b2-Carotene",
+        "Oxygen"
+      ],
+      "outputs": [
+        "9-cis-10'-apo-\u03b2-carotenal",
+        "\u03b2-Ionone"
+      ],
+      "enzymes": [
+        "9-cis-\u03b2-carotene 9\u2032,10\u2032-cleaving dioxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:67188"
+      ],
+      "output_chebi": [
+        "CHEBI:67192",
+        "CHEBI:2325"
+      ]
+    },
+    {
+      "inputs": [
+        "9-cis-10'-apo-\u03b2-carotenal",
+        "Oxygen"
+      ],
+      "outputs": [
+        "carlactone",
+        "(2E,4E,6E)-7-hydroxy-4-methylhepta-2,4,6-trienal"
+      ],
+      "enzymes": [
+        "carlactone synthase"
+      ],
+      "input_chebi": [
+        "CHEBI:67192"
+      ],
+      "output_chebi": [
+        "CHEBI:67190",
+        "CHEBI:67191"
+      ]
+    },
+    {
+      "inputs": [
+        "B-Carotene",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "\u03b2-Cryptoxanthin",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "beta-carotene 3-hydroxylase",
+        "Protein LUTEIN DEFICIENT 5, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:17579",
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "\u03b2-Cryptoxanthin",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "Zeaxanthin",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "beta-carotene 3-hydroxylase",
+        "Protein LUTEIN DEFICIENT 5, chloroplastic"
+      ],
+      "input_chebi": [
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:27547",
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "Zeaxanthin",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "antheraxanthin",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "zeaxanthin epoxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:27547",
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:27867",
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "antheraxanthin",
+        "Ascorbic acid"
+      ],
+      "outputs": [
+        "Zeaxanthin",
+        "Water",
+        "Dehydroascorbic acid"
+      ],
+      "enzymes": [
+        "violaxanthin deepoxidase / antheraxanthin deepoxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:27867",
+        "CHEBI:29073"
+      ],
+      "output_chebi": [
+        "CHEBI:27547",
+        "CHEBI:17242"
+      ]
+    },
+    {
+      "inputs": [
+        "antheraxanthin",
+        "Hydrogen Ion",
+        "Oxygen",
+        "Reduced ferredoxin"
+      ],
+      "outputs": [
+        "Violaxanthin",
+        "Water",
+        "Oxidized ferredoxin"
+      ],
+      "enzymes": [
+        "zeaxanthin epoxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:27867",
+        "CHEBI:17513"
+      ],
+      "output_chebi": [
+        "CHEBI:17908"
+      ]
+    },
+    {
+      "inputs": [
+        "Violaxanthin",
+        "Ascorbic acid"
+      ],
+      "outputs": [
+        "antheraxanthin",
+        "Water",
+        "Dehydroascorbic acid"
+      ],
+      "enzymes": [
+        "violaxanthin deepoxidase / antheraxanthin deepoxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:29073"
+      ],
+      "output_chebi": [
+        "CHEBI:27867",
+        "CHEBI:17242"
+      ]
+    },
+    {
+      "inputs": [
+        "Violaxanthin"
+      ],
+      "outputs": [
+        "9-cis-Violaxanthin"
+      ],
+      "enzymes": [],
+      "input_chebi": [],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "9-cis-Violaxanthin",
+        "NAD"
+      ],
+      "outputs": [
+        "abscisic aldehyde",
+        "Hydrogen Ion",
+        "NADH"
+      ],
+      "enzymes": [
+        "xanthoxin dehydrogenase"
+      ],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:1157"
+      ]
+    },
+    {
+      "inputs": [
+        "abscisic aldehyde",
+        "Water",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Abscisic acid",
+        "Hydrogen Ion",
+        "Hydrogen peroxide"
+      ],
+      "enzymes": [
+        "Abscisic-aldehyde oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:1157"
+      ],
+      "output_chebi": [
+        "CHEBI:62426",
+        "CHEBI:16240"
+      ]
+    },
+    {
+      "inputs": [
+        "abscisic aldehyde"
+      ],
+      "outputs": [
+        "Abscisic alcohol"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:1157"
+      ],
+      "output_chebi": []
+    },
+    {
+      "inputs": [
+        "Abscisic alcohol"
+      ],
+      "outputs": [
+        "Abscisic acid"
+      ],
+      "enzymes": [],
+      "input_chebi": [],
+      "output_chebi": [
+        "CHEBI:62426"
+      ]
+    },
+    {
+      "inputs": [
+        "Abscisic acid",
+        "FMNH2",
+        "Oxygen"
+      ],
+      "outputs": [
+        "8'-hydroxyabscisate",
+        "Hydrogen Ion",
+        "FMN",
+        "Water"
+      ],
+      "enzymes": [
+        "Abscisic acid 8'-hydroxylase 2"
+      ],
+      "input_chebi": [
+        "CHEBI:62426",
+        "CHEBI:16048"
+      ],
+      "output_chebi": [
+        "CHEBI:58490",
+        "CHEBI:58210"
+      ]
+    },
+    {
+      "inputs": [
+        "8'-hydroxyabscisate"
+      ],
+      "outputs": [
+        "phaseic acid"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:58490"
+      ],
+      "output_chebi": [
+        "CHEBI:28205"
+      ]
+    },
+    {
+      "inputs": [
+        "phaseic acid"
+      ],
+      "outputs": [
+        "Dihydrophaseic acid"
+      ],
+      "enzymes": [],
+      "input_chebi": [
+        "CHEBI:28205"
+      ],
+      "output_chebi": [
+        "CHEBI:23758"
+      ]
+    },
+    {
+      "inputs": [
+        "Abscisic acid",
+        "\u03b2-D-Glucose",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "abscisic acid glucose ester",
+        "Water"
+      ],
+      "enzymes": [
+        "abscisic acid glucose ester beta-glucosidase"
+      ],
+      "input_chebi": [
+        "CHEBI:62426",
+        "CHEBI:15903"
+      ],
+      "output_chebi": [
+        "CHEBI:22151"
+      ]
+    }
+  ]
+}
