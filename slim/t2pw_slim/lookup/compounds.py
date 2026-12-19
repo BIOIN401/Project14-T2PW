@@ -40,13 +40,14 @@ def guarded(name: str) -> bool:
 
 
 LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
+STEREO = re.compile(r"(?:\d*[RSEZ],?)+|[DL]{1,2}|[\d,]*-?(?:cis|trans)")  # "(2R,3S)", "(15Z)", "(DL)": stereo, not a short name
 
 
 def long_short(name: str) -> Optional[tuple[str, str]]:
     """("1-methylxanthine", "1X") from "1-methylxanthine (1X)": a long name with one short token in a final bracket.
     A longer bracket ("Mildronate (3-(...) propionate, THP)") and a charge ("ATP (4-)") are not a short form."""
     m = LONG_SHORT.fullmatch(name.strip())
-    if not m or sum(ch.isalnum() for ch in m.group(2)) < 2 or not any(ch.isupper() or ch.isdigit() for ch in m.group(2)):
+    if not m or STEREO.fullmatch(m.group(2)) or sum(ch.isalnum() for ch in m.group(2)) < 2 or not any(ch.isupper() or ch.isdigit() for ch in m.group(2)):
         return None
     return m.group(1), m.group(2)
 
@@ -337,8 +338,8 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
     table = table or {}
     for c in pw.compounds:  # "long name (SHORT)": the databases know the long name, not the paper's bracket
         if ls := long_short(c.name):
-            c.synonyms = [x for x in ls if x not in c.synonyms] + c.synonyms
-            pw.note(c.id, "info", f'"{c.name}" is "{ls[0]}" with the short form "{ls[1]}"; the long name is looked up first.')
+            c.synonyms = [ls[0]] + [x for x in c.synonyms if x != ls[0]]  # long only: a short form such as "CoA" finds the wrong id
+            pw.note(c.id, "info", f'"{c.name}" ends in a short form; the long name "{ls[0]}" is looked up right after the full name.')
     for c in pw.compounds:
         for db, fn in (("chebi", lambda: _chebi(pw, c, f, families, table)),
                        ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
