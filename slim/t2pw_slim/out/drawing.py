@@ -17,6 +17,21 @@ AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
 
 
+def _clean(name: str) -> str:
+    """Control characters (a PDF's \x1c for gamma in "cystathionine gamma-lyase") make the renderer's text layout raise; the name in
+    pathway.json is not changed."""
+    return "".join(ch for ch in name if ch >= " ")
+
+
+def _scrub(x: Any) -> Any:
+    """_clean on every string of the drawing model (a name, a synonym, a note or a quote may carry the control character)."""
+    if isinstance(x, str):
+        return _clean(x)
+    if isinstance(x, list):
+        return [_scrub(i) for i in x]
+    return {k: _scrub(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+
 def _flags(pw: Pathway) -> dict[str, list[str]]:
     out: dict[str, list[str]] = defaultdict(list)
     for ck in pw.checks:
@@ -47,7 +62,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     for c in pw.compounds:
         t = "nucleic_acid" if c.nucleic else "compound"
         etype[c.id] = t
-        rec = {"key": c.id, "name": c.name, "chebi_id": c.chebi, "no_database_id": not any(
+        rec = {"key": c.id, "name": _clean(c.name), "chebi_id": c.chebi, "no_database_id": not any(
             (c.chebi, c.pubchem, c.hmdb, c.kegg, c.pathbank)), "info": {}}
         if c.synonyms:
             rec["db_name"] = c.synonyms[0] if c.chebi else None
@@ -57,7 +72,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     for p in pw.proteins:
         t = "protein_complex" if p.id in complexes else "protein"
         etype[p.id] = t
-        rec = {"key": p.id, "name": p.name, "uniprot_id": p.uniprot, "no_database_id": not (p.uniprot or p.pathbank),
+        rec = {"key": p.id, "name": _clean(p.name), "uniprot_id": p.uniprot, "no_database_id": not (p.uniprot or p.pathbank),
                "info": {"gene": p.gene, "ec": list(p.ec)}}
         if t == "protein_complex":
             rec["members"] = list(p.members)
@@ -159,10 +174,10 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     if need_auto[0]:
         states.append({"key": "bs_auto", "name": AUTO, "subcellular_location_key": None, "cell_type_key": None,
                        "place": "", "place_basis": "not_stated"})
-    return {"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
+    return _scrub({"pathway": {"name": pw.name}, "entities": ents, "cell_types": ctypes, "subcellular_locations": locs,
             "biological_states": states,
             "processes": {"reactions": reactions, "transports": transports, "interactions": interactions},
-            "drawing_source": "slim"}
+            "drawing_source": "slim"})
 
 
 def _n(pw: Pathway, eid: str) -> str:
@@ -201,14 +216,16 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         q.transports = [t for t in pw.transports if t.status != "possible"]
         left = n - len(q.reactions) - len(q.transports)
         dm = to_drawing_model(q)
-        style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
         title += f" [{left} dashed steps of {n} not drawn]"
         problems.append(f"{n} steps are more than {DRAW_MAX}: {left} dashed (possible) steps were left out of the drawing and one "
-                        f"style ({style}) was used so it renders in useful time; pathway.json and pathway.sbml hold every step")
+                        "style was used so it renders in useful time; pathway.json and pathway.sbml hold every step")
     else:
         dm = to_drawing_model(pw)
     need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
     try:
+        if n > DRAW_MAX:
+            style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
+            problems[0] += f" (style {style})"
         html = diagram.render_html(dm, title=title + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), style=style)
         (out_dir / "pathway.html").write_text(html, encoding="utf-8")
         svg = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
