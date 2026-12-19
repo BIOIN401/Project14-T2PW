@@ -131,6 +131,11 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                 hits = labels
             if len(hits) == 1:
                 h = hits[0]
+                kid = _structured_child(f, h["id"])
+                if kid:  # job 27: ChEBI's structureless parent entry loses to its one structured child
+                    pw.note(c.id, "info", f'"{name}" is CHEBI:{h["id"]} in ChEBI, an entry with no structure; its one structured '
+                                          f"child CHEBI:{kid} was taken instead.")
+                    h = {**h, "id": kid, "match_type": h["match_type"] + ", the one structured child of the structureless exact hit"}
                 c.chebi = "CHEBI:" + h["id"]
                 c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
                                            note=h["match_type"] + (" (charged form)" if h["charged"] else "")))
@@ -150,8 +155,14 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     # not provably one molecule: PO rule. Salts and structureless group entries are left out; of the
                     # rest the one whose label carries no charge, else the first
                     plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
-                    h = (plain or real)[0]
-                    why = ("label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
+                    # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an
+                    # entry without one exists: ChEBI "(R)-lactic acid" is not "lactic acid"
+                    flat = [x for x in (plain or real) if not chebi_pick._stereo(S.chebi_compound(f, x["id"]) or {})]
+                    unstated = not re.search(r"(?i)^(\(?[rsdlze]\)?[-)]|\d+[rsez][-,)]|cis-|trans-)", name)
+                    pool = flat if flat and unstated and len(flat) < len(plain or real) else (plain or real)
+                    h = pool[0]
+                    why = ("no stereo is stated and this entry has none" if pool is flat else
+                           "label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
                            else f"first of {len(real)} with a structure")
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
@@ -171,6 +182,17 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
             _details(pw, c, info, families)
         else:
             pw.note(c.id, "warn", f"ChEBI has no record for {c.chebi}.")
+
+
+def _structured_child(f: Any, num: str) -> Optional[str]:
+    """The ChEBI number of the one structured "is a" child of a record that has no structure of its own, else None
+    (1-methylxanthine CHEBI:68443 has none; its child 68444 has the InChIKey and the KEGG id the databases use)."""
+    info = S.chebi_compound(f, num)
+    if not info or info.get("inchikey"):
+        return None
+    kids = [r["id"] for r in info.get("relations") or [] if r.get("type") == "has child"]
+    good = [k for k in kids if _structured(S.chebi_compound(f, k))]
+    return good[0] if len(good) == 1 else None
 
 
 def _structured(info: Optional[dict[str, Any]]) -> bool:

@@ -114,6 +114,8 @@ def chebi_compound(f: Any, chebi_id: Any) -> Optional[Dict[str, Any]]:
                  for side in ("outgoing_relations", "incoming_relations") for r in rel.get(side) or []
                  if r.get("relation_type") in CHEBI_FAMILY_RELATIONS
                  or (side == "outgoing_relations" and r.get("relation_type") == "is a")]
+    relations += [{"type": "has child", "id": str(r["init_id"])} for r in rel.get("incoming_relations") or []
+                  if r.get("relation_type") == "is a"]  # job 27: a structureless entry's structured children
     return {"id": str(d["id"]), "name": d.get("name"), "ascii_name": d.get("ascii_name"), "formula": cd.get("formula"),
             "charge": cd.get("charge"), "inchikey": st.get("standard_inchi_key"), "smiles": st.get("smiles"),
             "is_r_group": bool(st.get("is_r_group")), "relations": relations,
