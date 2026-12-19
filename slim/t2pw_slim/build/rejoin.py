@@ -19,6 +19,18 @@ from __future__ import annotations
 from ..model import Pathway
 
 
+# C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
+# places are not joined by the other rules)
+INSIDE = {"mitochondrial_inner_membrane": "mitochondrion", "mitochondrial_intermembrane_space": "mitochondrion",
+          "chloroplast_stroma": "plastid", "chloroplast_outer_membrane": "plastid", "chloroplast_inner_membrane": "plastid",
+          "chloroplast_envelope": "plastid", "plastid_envelope": "plastid", "thylakoid": "plastid",
+          "er_membrane": "endoplasmic_reticulum"}
+
+
+def _place_ok(short, full) -> bool:
+    return short in (None, full) or INSIDE.get(full) == short or INSIDE.get(short) == full
+
+
 def _uniq(xs: list) -> list:
     out: list = []
     for x in xs:
@@ -169,7 +181,7 @@ def _joins(pw: Pathway) -> list[tuple]:
                 continue
             bi, bo = (set(p.ref for p in b.inputs), set(p.ref for p in b.outputs))
             if (ai < bi and ao <= bo) or (ai <= bi and ao < bo):
-                if (a.place in (None, b.place)) and set(a.enzymes) <= set(b.enzymes):
+                if _place_ok(a.place, b.place) and set(a.enzymes) <= set(b.enzymes):
                     if key[a.id][0] and key[a.id][1]:
                         return [(b, a, "its molecules are all in the fuller step and it names no enzyme of its own")]
     return []

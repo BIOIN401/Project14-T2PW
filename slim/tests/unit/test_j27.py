@@ -118,3 +118,14 @@ def test_rejoin_does_not_join_the_two_ends_of_one_step():
     pw.compounds += [Compound(id="c1", name="a", chebi="CHEBI:1"), Compound(id="c2", name="b", chebi="CHEBI:1")]
     pw.reactions.append(Reaction(id="r1", inputs=[P("c1")], outputs=[P("c2")]))
     assert rejoin(pw) == [] and len(pw.compounds) == 2
+
+
+def test_rejoin_short_copy_in_a_parent_place_joins_the_step_in_the_inner_place():
+    from t2pw_slim.build.rejoin import rejoin
+    pw = _pw()
+    pw.reactions[0].place = "mitochondrial_inner_membrane"
+    pw.reactions[1].place = "mitochondrion"
+    pw.compounds.remove(pw.compounds[3])
+    pw.reactions[1].inputs[0].ref = "c1"
+    rejoin(pw)
+    assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].place == "mitochondrial_inner_membrane"
