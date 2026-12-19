@@ -6,6 +6,8 @@ KEGG map, which are undirected and broader than the route, so those steps are on
 and the organism's genes come from rest.kegg.jp through the cached fetcher. A step the abstract already gave is joined
 (KEGG evidence added, the paper's place, enzyme and status kept), never duplicated. Every KEGG step is `filled`, with
 db evidence "KEGG", the module or map id in its note, and the reaction id as its accession.
+Every other run gets the skipped-step check (``between``, after the compound ids): a module step that lies between two
+steps we have, or that one of our lumped steps (A -> C) skips (A -> B -> C), is added; nothing of ours is changed.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from urllib.parse import quote
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
+from ..build.summary import _chain
 from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..llm.second_look import _norm
@@ -141,10 +144,31 @@ def genes(f: Any, code: str, ecs: list[str]) -> dict[str, list[str]]:
     return out
 
 
+def locate(pw: Pathway, ends: list[tuple[Optional[set[str]], Optional[set[str]]]]) -> tuple[set[int], dict[str, tuple[int, int]]]:
+    """Which steps of an ordered database route do our reactions cover? ``ends[i]`` is (main inputs, main outputs) of step i
+    as ids of our compounds, None where we do not know one of them; any source with an ordered route can use this (job 17).
+    Returns (the indexes of steps one of our reactions matches exactly, {our reaction id: (i, j)}) where a reaction that
+    matches no single step starts like step i and ends like step j > i: our lumped A -> C for the route's A -> B -> C. The
+    shortest such span is taken. A reaction that a chain of our own steps already sums up (build/summary.py) is no lump:
+    the chain is there under other names, and the route's steps would only repeat it."""
+    sides = {r.id: ({p.ref for p in r.inputs}, {p.ref for p in r.outputs}) for r in pw.reactions}
+    steps = [r for r in pw.reactions if r.status != "possible"]
+    hit, lumps = set(), {}
+    for rid, (ins, outs) in sides.items():
+        exact = {i for i, (a, b) in enumerate(ends) if a and b and a <= ins and b <= outs}
+        starts = [i for i, (a, _) in enumerate(ends) if a and a <= ins]
+        spans = [(j - i, i, j) for i in starts for j, (_, b) in enumerate(ends) if j > i and b and b <= outs]
+        hit |= exact
+        if not exact and spans and not _chain(pw, pw.by_id()[rid], steps):  # type: ignore[arg-type]
+            lumps[rid] = min(spans)[1:]
+    return hit, lumps
+
+
 def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     """Add the KEGG steps. Returns {} when KEGG gave nothing (a note says why), else what was done.
-    between: the skipped-step check for a run the frame did not cover (ERRORS.md A8 / job 14): module steps only, and
-    only a step that lies between two module steps the pathway already has; our steps are never touched."""
+    between: the skipped-step check (ERRORS.md A8, job 14, job 17), for a run the frame did not cover: module steps only,
+    and only a step that lies between two module steps the pathway already has, or that a step of ours lumps (A -> C for
+    the module's A -> B -> C). Our steps are never touched."""
     target = target_of(pw.name)
     if not target:
         pw.note("pathway", "info", "KEGG frame: the pathway name has no molecule to search KEGG for.")
@@ -166,8 +190,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
-    elif between:
-        return {}  # a map is undirected, so it cannot say what lies between two steps
+    elif between:  # a map is undirected, so it cannot say what lies between two steps
+        pw.note("pathway", "info", f'KEGG check: KEGG has no module for "{target}", so no skipped step was looked for.')
+        return {}
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
         mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
@@ -193,7 +218,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
     for c in pw.compounds:
         for s in c.synonyms:
             m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-    known = lambda cid: next((c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)  # noqa: E731
+    # our compound for a KEGG compound: its KEGG id first (from ChEBI), then its name (job 17)
+    known = lambda cid: next((c for c in pw.compounds if c.kegg == cid), None) or next(  # noqa: E731
+        (c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)
     added = joined = 0
 
     def find(frm: list[str], to: list[str]):  # the pathway's own step for this route step, by its main compounds
@@ -201,14 +228,21 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
         return a, b, next((r for r in pw.reactions if a and b and (
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
             (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs}))), None)
-    hit = [i for i, (_, x, y) in enumerate(route) if find(x, y)[2] is not None] if between else []
-    if between and len(hit) < 2:
+    hit, lumps = locate(pw, [find(x, y)[:2] for _, x, y in route]) if between else (set(), {})
+    anchors = hit | {i for span in lumps.values() for i in span}
+    if between and len(anchors) < 2:
+        pw.run["kegg_between"] = {"id": mid, "name": mname, "matched": len(anchors), "added": 0}
+        pw.note("pathway", "info", f"KEGG check: module {mid} ({mname}) has {len(route)} steps, but {len(anchors)} could be "
+                "matched to this pathway's steps (by KEGG compound id, then by name), so no skipped step was looked for.")
         return {}
+    lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
     for i, (rns, frm, to) in enumerate(route):
         _, made, old = find(frm, to)
-        # a step that already makes this product is the same step under other names: no near-duplicate (job 14)
-        dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions)
-        if dup or (between and (old is not None or not hit[0] < i < hit[-1])):
+        # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
+        # the step is the one of ours that lumps this part of the route
+        lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
+        dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions if x.id not in lumper)
+        if dup or (between and (old is not None or not lo <= i <= hi)):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)
         if rid is None:
@@ -264,13 +298,22 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
                 if k.id not in was and c not in frm + to:
                     k.side = True  # a cofactor or co-substrate of the route, not a link of the chain
         added += 1
+        put.append((i, rid))
+    for ours, (a, b) in lumps.items():  # the lumped step stays as it is; mark() in run.py turns it into a summary where it can
+        got = [x for i, x in put if a <= i <= b]
+        if got:
+            pw.note(ours, "info", f"KEGG module {mid} ({mname}) reaches this step's product through {b - a + 1} steps; "
+                    f"{', '.join(got)} were added from KEGG, and this step was kept as the paper gave it.")
     out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
            "organism_code": code}
     if between:  # not pw.run["kegg"]: that key means the whole frame ran
         pw.run["kegg_between"] = out
         if added:
-            pw.note("pathway", "info", f"KEGG check: {added} step(s) that lie between steps the paper gives came from KEGG "
-                    f"module {mid} ({mname}); the paper's own steps were not changed.")
+            pw.note("pathway", "info", f"KEGG check: {added} step(s) that lie between steps the paper gives, or that a paper "
+                    f"step lumps, came from KEGG module {mid} ({mname}); the paper's own steps were not changed.")
+        else:
+            pw.note("pathway", "info", f"KEGG check: {len(anchors)} of the {len(route)} steps of module {mid} ({mname}) match "
+                    "this pathway's steps, and none of the module's steps between them is missing.")
         return out
     pw.run["kegg"] = out
     pw.note("pathway", "info", f"A paper was read as its abstract only, so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"

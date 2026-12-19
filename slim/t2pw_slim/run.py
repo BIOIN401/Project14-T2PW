@@ -252,9 +252,6 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
             raise Stop(stop)
         if stop:  # KEGG rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
             pw.note("pathway", "warn", stop + " Every step below comes from KEGG.")
-    elif f is not None:  # no blocked paper, so no frame: only the steps KEGG says lie between two steps we have (A8)
-        from .lookup.kegg import frame
-        _soft(pw, "KEGG skipped-step check", lambda: frame(pw, f, between=True))
     from .llm.second_look import second_look
     _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
     if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
@@ -323,6 +320,12 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             annotate(pw, f, settings, texts.values())
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
+        def kegg_check() -> None:  # every run is compared to KEGG, after the compound ids so steps match on KEGG ids (job 17)
+            from .lookup.kegg import frame
+            if not pw.run.get("kegg") and (frame(pw, f, between=True) or {}).get("added"):  # else the frame's steps are in
+                lookups()  # the steps it added have compounds and enzymes of their own to look up
+        timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
+
         def summaries() -> None:
             from .build.place_infer import infer
             from .build.summary import mark
@@ -341,6 +344,10 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .lookup.rhea import fill
             fill(pw, f, llm)
         timer.run("rhea", lambda: _soft(pw, "Rhea", rhea))
+        def rhea_enzymes() -> None:  # after the step fill, so a step that already uses a record is seen (job 17)
+            from .lookup.rhea import fill_enzymes
+            fill_enzymes(pw, f)
+        timer.run("rhea enzymes", lambda: _soft(pw, "Rhea enzyme fill", rhea_enzymes))
         if settings.extend:
             def extend() -> None:
                 from .possible.extend import extend as ext

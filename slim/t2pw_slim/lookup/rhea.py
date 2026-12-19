@@ -296,6 +296,58 @@ def _fold(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", name.strip().casefold()))
 
 
+def fill_enzymes(pw: Pathway, f: Any) -> None:
+    """A named enzyme with an EC number (from the paper or UniProt) that no step uses gets its step from Rhea (job 17).
+    Only when exactly one Rhea record of that EC shares a main compound (ChEBI) with the pathway, and only when the
+    pathway's own steps say which way it runs (it uses what a step makes, or makes what a step uses). Otherwise a note
+    lists the records. The step is `filled`, cites the record and EC, and names the enzyme. No paper step is touched."""
+    families = pw.run.get("chebi_families") or {}
+    used = {e for r in pw.reactions for e in r.enzymes} | {e for t in pw.transports for e in t.transporters}
+    mains = [c for c in pw.compounds if not c.side]
+    made = {p.ref for r in pw.reactions for p in r.outputs}
+    eaten = {p.ref for r in pw.reactions for p in r.inputs}
+    role = lambda c: (c in made and c not in eaten) - (c in eaten and c not in made)  # noqa: E731  +1: a step makes it
+    for p in [x for x in pw.proteins if x.id not in used]:
+        for ec in [e for e in p.ec if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", e)]:
+            if any(ec in r.ec for r in pw.reactions):
+                continue  # a step already carries this EC
+            try:
+                hits = [h for h in S.rhea_all(f, f"ec:{ec}") or [] if h.get("left") and h.get("right")]
+            except FetchError as e:
+                pw.note(p.id, "warn", f'Rhea could not be reached for EC {ec} of "{p.name}", which has no step: {e}')
+                continue
+            shared = []  # (record, our compounds on its left, ... on its right)
+            for h in hits:
+                sides = [{c.id for c in mains if _ids(c, families) & {i for i in _side_ids(h[k]) if i}} for k in ("left", "right")]
+                if sides[0] | sides[1]:
+                    shared.append((h, *sides))
+            if len(shared) == 1:
+                h, left, right = shared[0]
+                turn = sum(role(c) for c in left) - sum(role(c) for c in right)  # > 0: the left side is what a step makes
+                have = next((r.id for r in pw.reactions if r.rhea == h["rhea_id"]), None)
+                generic = any(i is None and not is_currency(x.get("name") or "")  # a part with no ChEBI id ("an acceptor")
+                              for k in ("left", "right") for x, i in zip(h[k], _side_ids(h[k])))
+                if turn and not have and not generic:
+                    ins, outs = (h["left"], h["right"]) if turn > 0 else (h["right"], h["left"])
+                    ev = Evidence(kind="db", db="Rhea", accession=h["rhea_id"], note=f"Rhea {h['rhea_id']}, EC {ec}")
+                    part = lambda xs: [Participant(ref=_compound_for(pw, x, families, h["rhea_id"]).id,  # noqa: E731
+                                                   coef=float(x["coef"]) if x.get("coef") else None) for x in xs]
+                    r = Reaction(id=pw.next_id("r"), inputs=part(ins), outputs=part(outs), enzymes=[p.id], status="filled",
+                                 rhea=h["rhea_id"], ec=[ec], evidence=[ev])
+                    pw.reactions.append(r)
+                    pw.run.setdefault("rhea_ec_fill", {})[r.id] = {"protein": p.id, "ec": ec, "rhea": h["rhea_id"]}
+                    pw.note(r.id, "info", f'Added from Rhea: "{p.name}" is named with EC {ec} but had no step; '
+                            f"{h['rhea_id']} is the only Rhea record of that EC that shares a main compound with the pathway.")
+                    continue
+                why = (f"{have} already uses the record" if have else "the record has a generic part with no ChEBI id" if generic
+                       else "the pathway's steps do not say which way it runs")
+            else:
+                why = f"{len(shared)} Rhea records of that EC share a main compound with the pathway" if shared else (
+                    f"none of its {len(hits)} Rhea records shares a main compound with the pathway")
+            pw.note(p.id, "info", f'"{p.name}" (EC {ec}) has no step; no Rhea step was added: {why}'
+                    + (": " + ", ".join(f"{h['rhea_id']} ({h['equation']})" for h, *_ in shared[:6]) if shared else "") + ".")
+
+
 def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
