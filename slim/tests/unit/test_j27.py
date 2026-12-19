@@ -160,3 +160,10 @@ def test_shape_checks_flag_an_enzyme_transporter_and_junk_names_and_relabel_a_ro
     flagged = {(c.name, c.about) for c in pw.checks}
     assert flagged == {("transporter_is_enzyme", "t1"), ("junk_name", "c4"), ("junk_name", "c6"), ("route_scope", "r1")}
     assert [r.scope for r in pw.reactions] == ["core", "core"]
+
+
+def test_connect_sees_a_chain_of_our_steps_as_already_joining_two_compounds():
+    from t2pw_slim.lookup.kegg_link import _reach
+    edges = {"kaurenoic": {"hydroxy"}, "hydroxy": {"aldehyde"}, "aldehyde": {"ga12"}}  # GA12 biosynthesis, job 27 live run
+    assert _reach(edges, {"kaurenoic"}, {"ga12"}) and not _reach(edges, {"ga12"}, {"kaurenoic"})
+    assert not _reach({"dahp": {"x"}}, {"dahp"}, {"dhq"})  # a real gap stays open (shikimate DAHP -> 3-dehydroquinate)

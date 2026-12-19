@@ -3,7 +3,7 @@
 The paper can name both compounds and give no step between them (DAHP and 3-dehydroquinate in shikimate, uroporphyrinogen III
 and coproporphyrinogen III in heme). For every pair of our main compounds with a KEGG id, a KEGG reaction joins them when
 one of its RCLASS lines (KEGG's main-pair field) lists the pair, so cofactor links stay out. It is added when no step of ours
-already goes from one to the other, and the organism has a gene for one of its EC numbers. Our own steps decide the
+already goes from one to the other (one step, or a chain of our steps: a KEGG step that sums up our chain is no gap), and the organism has a gene for one of its EC numbers. Our own steps decide the
 direction the way lookup/rhea_ec.py does (a compound a step makes and none uses is upstream): `filled`. When they do not,
 the step is `possible` in KEGG's written direction. At most CAP steps are added per run. Nothing of ours is changed.
 Everything is fetched before the first step is added, so a FetchError leaves the pathway as it was.
@@ -82,9 +82,15 @@ def _plan(pw: Pathway, f: Any) -> dict:
                 if a in ours and b in ours and a != b and ((a in left and b in right) or (a in right and b in left)):
                     found.append((min(order[a], order[b]), rid, a, b, left, right))
     sides = [{p.ref for p in r.inputs + r.outputs} for r in pw.reactions]
-    def joined(a, b):  # a step has both, on any side; a bare-name match counts only when it keeps the two apart
+    edges: dict[str, set[str]] = {}  # main compound of ours -> the main compounds a step makes from it
+    for r in pw.reactions:
+        for i in (p.ref for p in r.inputs if (c := pw.compound(p.ref)) and not c.side):
+            edges.setdefault(i, set()).update(p.ref for p in r.outputs if (c := pw.compound(p.ref)) and not c.side)
+
+    def joined(a, b):  # a step has both, on any side, or a chain of our steps runs from one to the other (job 27: a KEGG
+        # step A -> D that sums up our A -> B -> C -> D is no gap; R10067 GA12 -> kaurenoic acid was drawn backwards)
         ea, eb = (ids_of[a], ids_of[b]) if wide[a] & wide[b] else (wide[a], wide[b])
-        return any(s & ea and s & eb for s in sides)
+        return any(s & ea and s & eb for s in sides) or _reach(edges, ea, eb) or _reach(edges, eb, ea)
     made = {p.ref for r in pw.reactions for p in r.outputs}
     eaten = {p.ref for r in pw.reactions for p in r.inputs}
     role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
@@ -120,6 +126,19 @@ def _plan(pw: Pathway, f: Any) -> dict:
         p["lf"], p["rt"] = (lf, rt) if p["from"] == {c for c, _ in lf} else (rt, lf)
     plan["picks"], plan["more"] = keep, [p["rid"] for p in picks[CAP:]]
     return plan
+
+
+def _reach(edges: dict, src: set, dst: set) -> bool:
+    """Does a chain of steps (edges: compound -> the compounds a step makes from it) lead from one of ``src`` to one of ``dst``?"""
+    seen, todo = set(src), list(src)
+    while todo:
+        for n in edges.get(todo.pop(), ()):
+            if n in dst:
+                return True
+            if n not in seen:
+                seen.add(n)
+                todo.append(n)
+    return False
 
 
 def _bare(name: str) -> str:
