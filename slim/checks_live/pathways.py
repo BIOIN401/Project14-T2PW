@@ -41,6 +41,7 @@ def counts(run_dir: Path) -> dict:
     n = lambda s: sum(r.get("status") == s for r in d.get("reactions", []))  # noqa: E731
     out = {"steps": n("stated"), "filled": n("filled"), "possible": n("possible")}
     out["agent_calls"] = ((d.get("run") or {}).get("agent") or {}).get("calls", "-")
+    out["backbone"] = ",".join(f"{k}:{v['steps']}" for k, v in ((d.get("run") or {}).get("backbone") or {}).items()) or "-"  # job 29
     if (d.get("run") or {}).get("kegg"):
         out["kegg_genes"] = kegg_genes(d)
     return out
@@ -73,7 +74,7 @@ def main() -> int:
             print(settings.scrub(f"{k}: pathway.json unreadable: {e}"))
         gene = f" kegg_genes={c['kegg_genes']}" if "kegg_genes" in c else ""
         print(settings.scrub(f"{k:<12} steps={c['steps']} filled={c['filled']} possible={c['possible']} status={res.status}"
-                             f" agent_calls={c['agent_calls']}{gene} run={res.run_dir}"))
+                             f" agent_calls={c['agent_calls']}{gene} backbone={c.get('backbone', '-')} run={res.run_dir}"))
         if res.status == "failed":
             print(settings.scrub(f"{k}: {res.message}"))
             bad += 1

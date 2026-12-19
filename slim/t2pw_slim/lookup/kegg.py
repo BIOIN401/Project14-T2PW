@@ -12,6 +12,7 @@ steps we have, or that one of our lumped steps (A -> C) skips (A -> B -> C), is 
 from __future__ import annotations
 
 import re
+from collections import Counter
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -21,91 +22,22 @@ from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
+from ..checks.shape import HUB
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
-from .kegg_map import on_route
-from .kegg_look import ec_of, look_up_added, locate  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_map import grow, on_route
+from .kegg_parse import BASE, BATCH, CID, KEEP, _get, _q, entries, equation, parse_flat, parse_module  # noqa: F401
+from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
-BASE = "https://rest.kegg.jp/"
-BATCH = 10      # entries per get/link call
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
 MAX_GENES = 3   # genes listed per EC number
-KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS"}  # a module also lists 7000 organisms: skipped
-CID = re.compile(r"[CG]\d{5}")
-
-
-def _q(s: str) -> str:
-    return quote(s).replace("%20", "+")
-
-
-def _get(f: Any, path: str) -> str:
-    return f.get_text(BASE + path) or ""
 
 
 def _t(s: str) -> str:
     return re.sub(r"^(l|d|dl) ", "", _norm(s))
 
-
-def parse_flat(text: str) -> list[dict[str, list[str]]]:
-    """KEGG flat files (entries end with ///) -> one {KEY: [lines]} per entry, only the keys in KEEP."""
-    out = []
-    for blob in text.split("\n///"):
-        d: dict[str, list[str]] = {}
-        key = ""
-        for line in blob.splitlines():
-            if line.strip() and line[0] != " ":
-                key, _, rest = line.partition(" ")
-                if key in KEEP:
-                    d.setdefault(key, []).append(rest.strip())
-            elif line.strip() and key in KEEP:
-                d[key].append(line.strip())
-        if d:
-            out.append(d)
-    return out
-
-
-def entries(f: Any, prefix: str, ids: list[str]) -> dict[str, dict[str, list[str]]]:
-    """get/<prefix>:<id>+... in batches of 10: {id: entry}."""
-    out: dict[str, dict[str, list[str]]] = {}
-    for i in range(0, len(ids), BATCH):
-        for e in parse_flat(_get(f, "get/" + "+".join(f"{prefix}:{x}" for x in ids[i:i + BATCH]))):
-            out[e["ENTRY"][0].split()[0]] = e
-    return out
-
-
-def parse_module(text: str) -> tuple[list[tuple[list[str], list[str], list[str]]], dict[str, str]]:
-    """([(reaction ids, from compounds, to compounds)] in route order, {reaction id: enzyme name})."""
-    es = parse_flat(text)
-    e = es[0] if es else {}
-    route = []
-    for line in e.get("REACTION", []):
-        m = re.match(r"(R\d{5}(?:,R\d{5})*)\s+(.*?)\s*->\s*(.*)$", line)
-        if m:
-            route.append((m[1].split(","), CID.findall(m[2]), CID.findall(m[3])))
-    named = []
-    for line in e.get("ORTHOLOGY", []):
-        m = re.match(r"\S+\s+(.+?)\s*(?:\[EC:[^\]]*\])?\s*\[RN:([^\]]*)\]", line)
-        if m:
-            named.append((m[1], m[2].split()))
-    enz: dict[str, str] = {}
-    for name, rns in named:
-        for rn in rns:
-            enz.setdefault(rn, name)
-    return route, enz
-
-
-def equation(eq: str) -> tuple[list[tuple[str, Optional[float]]], list[tuple[str, Optional[float]]]]:
-    def side(s: str) -> list[tuple[str, Optional[float]]]:
-        out = []
-        for t in s.split(" + "):
-            m = re.search(r"(?:(\d+)\s+)?\b([CG]\d{5})", t)
-            if m:
-                out.append((m[2], float(m[1]) if m[1] else None))
-        return out
-    left, _, right = eq.partition("<=>")
-    return side(left), side(right)
 
 
 def modules(rows: list[list[str]], name: str):
@@ -173,6 +105,8 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     try:
         out = _frame(pw, f, target, between)
         if out is not None:
+            if out.get("kind") == "module" and not between:  # job 29: the map's other reactions chain to the module's steps
+                _frame(pw, f, target, use_map=True)
             return out
         return between_modules(pw, f, target)  # job 23: the name gave no usable module
     except FetchError as e:
@@ -180,9 +114,9 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
         return {}
 
 
-def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None) -> Optional[dict]:
+def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
-    None: between, and the name gave no usable module."""
+    None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found."""
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
@@ -190,7 +124,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     rows = [ln.split("\t") for ln in _get(f, "find/module/" + q).splitlines() if "\t" in ln]
     mod, via = None, None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
-    for cand in [given] if given else ((m, n, None) for m, n in modules(rows, pw.name)):
+    for cand in [given] if given else () if use_map else ((m, n, None) for m, n in modules(rows, pw.name)):
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
@@ -206,7 +140,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
         mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
         ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
-        route = [([x], [], []) for x in ids[:MAP_CAP]]
+        route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
         pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
         return {}
@@ -214,21 +148,26 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     is_module = mid.startswith("M")
     rn = entries(f, "rn", [x for r in route for x in r[0]])
     eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
-    cids = sorted({c for k in eqs for side in eqs[k] for c, _ in side} | {c for r in route for c in r[1] + r[2]})
+    ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
+    gene = genes(f, code, ecs) if code and ecs else {}
+    # job 29: a map reaction passes the organism check with a gene for one of its ECs, or with no EC to check (module rule)
+    ok = {k for k, v in rn.items() if not (ec := [x for ln in v.get("ENZYME", []) for x in ln.split()]) or any(gene.get(x) for x in ec)} if code else set()
+    if not is_module:  # the reactions that pass, then the first MAP_CAP of the others (only possible)
+        route = [r for r in route if r[0][0] in ok] + [r for r in route if r[0][0] not in ok][:MAP_CAP]
+    cids = sorted({c for r in route for x in r[0] if x in eqs for side in eqs[x] for c, _ in side} | {c for r in route for c in r[1] + r[2]})
     names: dict[str, list[str]] = {}
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
         for cid, e in entries(f, pre, grp).items():
             names[cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
-    ecs = list(dict.fromkeys(x for v in rn.values() for ln in v.get("ENZYME", []) for x in ln.split()))
-    gene = genes(f, code, ecs) if code and ecs else {}
     onroute: set[str] = set()
     if not is_module and code:  # job 18: map reactions that lead to the target, in KEGG's direction and with a gene, are steps
-        ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())}
         cur = {c for c, ns in names.items() if ns and is_currency(ns[0])}
         # job 25: one route search per target, so one target (pantothenate) is not "already needed" for the other (CoA);
         # a target that is itself currency (CoA) is not skipped, or no reaction makes it
         aims = [{c for c, ns in names.items() if any(_t(n) == _t(t) for n in ns)} for t in target.split(" and ")]
         onroute = set().union(*(on_route(eqs, a, cur - a, ok) for a in aims))
+        if not any(aims):  # job 29: the map is named for a class (carotenoid, heme) that no compound is: it is the pathway
+            onroute = set(ok)
     joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
     joins += [(n[0], x) for n in names.values() for x in n[1:4]]
     m = Merger(pw, joins)
@@ -239,6 +178,18 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     known = lambda cid: next((c for c in pw.compounds if c.kegg == cid), None) or next(  # noqa: E731
         (c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)
     added = joined = 0
+    grown: dict[str, bool] = {}  # job 29: the rest of the map, chained to solid steps (kegg_map.grow)
+    if not is_module and code:
+        ours: dict[str, set[str]] = {}  # our compound id -> its KEGG ids
+        for cid in names:
+            if (k := known(cid)) is not None:
+                ours.setdefault(k.id, set()).add(cid)
+        mk, ea = {c for rid in onroute for c, _ in eqs[rid][1]}, {c for rid in onroute for c, _ in eqs[rid][0]}
+        for r in (r for r in pw.reactions if r.status != "possible"):
+            ea |= {c for p in r.inputs for c in ours.get(p.ref, ())}
+            mk |= {c for p in r.outputs for c in ours.get(p.ref, ())}
+        uses = Counter(c for rid in ok for side in eqs[rid] for c in {c for c, _ in side})
+        grown = grow(eqs, mk, ea, cur | {c for c, n in uses.items() if n >= HUB} - set().union(*aims), ok - onroute)
 
     def back_ok(r, rns):  # job 27: a step of ours written the other way round is this map reaction run backwards when their
         # ECs share one; with no EC on one side, when every molecule of ours is in KEGG's equation (R03036 has H2O and AMP, PPAT ATP)
@@ -287,6 +238,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             lf, rt = eqs[x]
             if is_module and set(to) & {c for c, _ in lf} and not set(frm) & {c for c, _ in lf}:
                 lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
+            elif grown.get(x):
+                lf, rt = rt, lf  # job 29: turned to follow the solid steps it is chained to
             sides.append((lf, rt))
         left, right = sides[0]
         if len(sides) > 1:  # alternatives (R00985,R00986): only the molecules every one of them has; Rhea fills the rest
@@ -301,7 +254,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
-        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute
+        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute or rid in grown
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if is_module and not sure:
             why += f"; {code} has no gene for it, so it is only possible"
@@ -309,6 +262,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if rid in onroute:
             why = f"from {why}; on a route to {target}"
+        elif rid in grown:
+            why = f"from {why}; chained to the pathway's stated and filled steps through a shared compound, {'against' if grown[rid] else 'in'} KEGG's written direction"
+        if (rv := reverse_of(pw, *find(frm, to, rns)[:2])) is not None and old is None:  # the paper states it the other way round
+            sure = False
+            why += f"; the paper states the reverse step {rv.id}, so this database step is only possible"
         for x in ec:
             if gene.get(x):
                 why += f"; {code} genes for EC {x}: {', '.join(gene[x])}"
@@ -318,6 +276,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             or ([Enzyme(enz_names[rid])] if enz_names.get(rid) else [])
         if old is not None:  # the abstract has it: its place, enzyme and status stay
             _add_ev(old.evidence, ev)
+            if old.ec and ec and not set(old.ec) & set(ec):
+                pw.note(old.id, "info", f"KEGG reaction {rid} gives EC {' '.join(ec)}, the paper's step EC {' '.join(old.ec)}; the paper's step is kept.")
             for z in enz if not old.enzymes else []:
                 p = m.protein(z.name, z.gene, z.ec, ev)
                 old.enzymes.append(p.id)
@@ -346,8 +306,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             pw.note(ours, "info", f"KEGG module {mid} ({mname}) reaches this step's product through {b - a + 1} steps; "
                     f"{', '.join(got)} were added from KEGG, and this step was kept as the paper gave it.")
     promoted = [x for _, x in put if x in onroute]
+    chained = [x for _, x in put if x in grown]
     out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
-           "organism_code": code, **({"on_route": promoted} if onroute else {})}
+           "organism_code": code, **({"on_route": promoted, "chained": chained} if not is_module else {})}
     if between:  # not pw.run["kegg"]: that key means the whole frame ran
         pw.run["kegg_between"] = [out]
         if added:
@@ -357,13 +318,14 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             pw.note("pathway", "info", f"KEGG check: {len(anchors)} of the {len(route)} steps of module {mid} ({mname}) match "
                     "this pathway's steps, and none of the module's steps between them is missing.")
         return out
-    pw.run["kegg"] = out
+    pw.run["kegg_map" if use_map else "kegg"] = out
     why = ("A paper was read as its abstract only, " if any(p.text_source == "abstract_only" for p in pw.papers) else
            "No paper was read, " if not pw.papers else "The name was searched without a paper given, ")
     pw.note("pathway", "info", f"{why}so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
             + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
-            + ("." if is_module else f". A map is undirected and broader than the route: {len(promoted)} of them lie on a route to "
-               f"{target} and are filled; the other {added - len(promoted)} are only possible (dashed, not in the SBML)."))
+            + ("." if is_module else f". A map is undirected and broader than the route: {len(promoted)} of them lie on a route to {target} and "
+               f"{len(chained)} are chained to a solid step; both are filled. The other {added - len(promoted) - len(chained)} are "
+               "only possible (dashed, not in the SBML)."))
     return out
 
 

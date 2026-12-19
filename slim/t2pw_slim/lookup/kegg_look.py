@@ -50,3 +50,9 @@ def look_up_added(pw: Pathway, f: Any, texts: Any, old_c: set[str], old_p: set[s
         for k, v in (pw.run.get("chebi_families") or {}).items():
             fam.setdefault(k, set()).update(v)
         pw.run["chebi_families"] = {k: sorted(v) for k, v in fam.items() if v}
+
+
+def reverse_of(pw: Pathway, a: Optional[set[str]], b: Optional[set[str]]) -> Any:
+    """Job 29: the paper's own step that runs from b to a, for a database step from a to b (the paper contradicts its direction)."""
+    return next((r for r in pw.reactions if r.status == "stated" and a and b and
+                 b <= {p.ref for p in r.inputs} and a <= {p.ref for p in r.outputs}), None)

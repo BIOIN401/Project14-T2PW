@@ -162,24 +162,25 @@ def test_kegg_down_is_a_note_and_the_old_stop_stays(tmp_path, monkeypatch):
     assert res.status == "failed" and any("no module or map" in n.text for n in pw.notes)
 
 
-def test_full_text_papers_never_use_kegg(tmp_path):
+def test_full_text_papers_take_the_database_backbone_too(tmp_path):  # job 29: the old Stop is rescued by KEGG
     res = run(Request(texts=["Some text."], pathway_name="Histidine biosynthesis", organism="Arabidopsis thaliana"),
-              settings(tmp_path, SLIM_AGENT_CALLS=0), out_dir=tmp_path / "out", fetcher=FakeFetcher(KEGG),  # the search loop off: the old Stop
+              settings(tmp_path, SLIM_AGENT_CALLS=0), out_dir=tmp_path / "out", fetcher=FakeFetcher(KEGG),
               llm=FakeLLM({"extract": {"steps": []}}))
-    assert res.status == "failed" and res.message.startswith("The model returned no steps")
-    assert not res.pathway.reactions and "kegg" not in res.pathway.run
+    assert res.status == "ok" and len(res.pathway.reactions) == 2 and res.pathway.run["kegg"]["kind"] == "module"
+    assert res.pathway.run["backbone"]["KEGG"]["steps"] == 2
+    assert any("Every step below comes from KEGG" in n.text for n in res.pathway.notes)
 
 
-def test_no_module_falls_back_to_map_reactions_as_possible(tmp_path, monkeypatch):
+def test_no_module_falls_back_to_the_map_and_a_map_named_for_a_class_is_the_pathway(tmp_path, monkeypatch):
     blocked(monkeypatch)
     maps = {**KEGG, "find/module/histidine": "", "find/pathway/histidine": "map00340\tHistidine metabolism\n",
             "link/rn/map00340": "path:map00340\trn:R01071\npath:map00340\trn:R04035\n"}
     res, pw = go(tmp_path, maps, {"steps": []})
-    assert res.status == "abstract_only" and [r.status for r in pw.reactions] == ["possible", "possible"]
+    # job 29: no compound of these two reactions is histidine, so the map (named for it) is the pathway: both steps are filled
+    assert res.status == "abstract_only" and [r.status for r in pw.reactions] == ["filled", "filled"]
     assert pw.reactions[0].evidence[0].db == "KEGG" and "map map00340" in pw.reactions[0].evidence[0].note
-    assert pw.reactions[0].reversible is True and pw.run["kegg"]["kind"] == "map"
-    assert any("only possible" in n.text for n in pw.notes)
-    assert "<reaction " not in (res.run_dir / "pathway.sbml").read_text(encoding="utf-8")  # dashed, not in the SBML
+    assert pw.run["kegg"]["kind"] == "map" and pw.run["kegg"]["on_route"] == ["R01071", "R04035"]
+    assert "<reaction " in (res.run_dir / "pathway.sbml").read_text(encoding="utf-8")
 
 
 SENT = ("In the chloroplast of leaves, ATP phosphoribosyltransferase converts 5-phospho-alpha-D-ribose 1-diphosphate "

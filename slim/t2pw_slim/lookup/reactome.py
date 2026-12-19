@@ -20,7 +20,7 @@ from ..model import Evidence, Pathway
 from .http import FetchError
 
 SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
-MAX_STEPS = 30  # reactions of one pathway
+MAX_STEPS = 60  # reactions of one pathway (job 29: the whole list of most pathways)
 HUMAN = 9606
 IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
 

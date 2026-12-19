@@ -1,0 +1,81 @@
+"""KEGG flat-file and equation parsing (moved out of kegg.py to keep that file under 400 lines)."""
+from __future__ import annotations
+
+import re
+from typing import Any, Optional
+from urllib.parse import quote
+
+BASE = "https://rest.kegg.jp/"
+BATCH = 10      # entries per get/link call
+KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS"}  # a module also lists 7000 organisms: skipped
+CID = re.compile(r"[CG]\d{5}")
+
+
+def _q(s: str) -> str:
+    return quote(s).replace("%20", "+")
+
+
+def _get(f: Any, path: str) -> str:
+    return f.get_text(BASE + path) or ""
+
+
+def parse_flat(text: str) -> list[dict[str, list[str]]]:
+    """KEGG flat files (entries end with ///) -> one {KEY: [lines]} per entry, only the keys in KEEP."""
+    out = []
+    for blob in text.split("\n///"):
+        d: dict[str, list[str]] = {}
+        key = ""
+        for line in blob.splitlines():
+            if line.strip() and line[0] != " ":
+                key, _, rest = line.partition(" ")
+                if key in KEEP:
+                    d.setdefault(key, []).append(rest.strip())
+            elif line.strip() and key in KEEP:
+                d[key].append(line.strip())
+        if d:
+            out.append(d)
+    return out
+
+
+def entries(f: Any, prefix: str, ids: list[str]) -> dict[str, dict[str, list[str]]]:
+    """get/<prefix>:<id>+... in batches of 10: {id: entry}."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for i in range(0, len(ids), BATCH):
+        for e in parse_flat(_get(f, "get/" + "+".join(f"{prefix}:{x}" for x in ids[i:i + BATCH]))):
+            out[e["ENTRY"][0].split()[0]] = e
+    return out
+
+
+def parse_module(text: str) -> tuple[list[tuple[list[str], list[str], list[str]]], dict[str, str]]:
+    """([(reaction ids, from compounds, to compounds)] in route order, {reaction id: enzyme name})."""
+    es = parse_flat(text)
+    e = es[0] if es else {}
+    route = []
+    for line in e.get("REACTION", []):
+        m = re.match(r"(R\d{5}(?:,R\d{5})*)\s+(.*?)\s*->\s*(.*)$", line)
+        if m:
+            route.append((m[1].split(","), CID.findall(m[2]), CID.findall(m[3])))
+    named = []
+    for line in e.get("ORTHOLOGY", []):
+        m = re.match(r"\S+\s+(.+?)\s*(?:\[EC:[^\]]*\])?\s*\[RN:([^\]]*)\]", line)
+        if m:
+            named.append((m[1], m[2].split()))
+    enz: dict[str, str] = {}
+    for name, rns in named:
+        for rn in rns:
+            enz.setdefault(rn, name)
+    return route, enz
+
+
+def equation(eq: str) -> tuple[list[tuple[str, Optional[float]]], list[tuple[str, Optional[float]]]]:
+    def side(s: str) -> list[tuple[str, Optional[float]]]:
+        out = []
+        for t in s.split(" + "):
+            m = re.search(r"(?:(\d+)\s+)?\b([CG]\d{5})", t)
+            if m:
+                out.append((m[2], float(m[1]) if m[1] else None))
+        return out
+    left, _, right = eq.partition("<=>")
+    return side(left), side(right)
+
+

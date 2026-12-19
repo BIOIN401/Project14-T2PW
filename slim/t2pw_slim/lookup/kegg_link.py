@@ -97,8 +97,11 @@ def _plan(pw: Pathway, f: Any) -> dict:
         # step A -> D that sums up our A -> B -> C -> D is no gap; R10067 GA12 -> kaurenoic acid was drawn backwards)
         ea, eb = (ids_of[a], ids_of[b]) if wide[a] & wide[b] else (wide[a], wide[b])
         return any(s & ea and s & eb for s in sides) or _reach(edges, ea, eb, hubs) or _reach(edges, eb, ea, hubs)
-    made = {p.ref for r in pw.reactions for p in r.outputs}
-    eaten = {p.ref for r in pw.reactions for p in r.inputs}
+    # job 29: only stated and filled steps say which way a compound runs; a dashed step (a map reaction in KEGG's written
+    # direction) made R04391 run backwards: R02972 eats pantothenoyl-cysteine, so it looked downstream of its own product
+    solid = [r for r in pw.reactions if r.status != "possible"]
+    made = {p.ref for r in solid for p in r.outputs}
+    eaten = {p.ref for r in solid for p in r.inputs}
     role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
     taken, cand = set(), []  # one step per reaction id: its first pair that no step of ours already joins
     for _, rid, a, b, left, right in sorted(found, key=lambda t: t[:2]):

@@ -1,0 +1,35 @@
+"""The database backbone (job 29): the whole pathway for the organism from every database that has one, before the papers'
+second look and gap search. KEGG (module, then map), Reactome (human) or Plant Reactome (plants), AraCyc (Arabidopsis).
+A step the paper already gave is joined, never duplicated, and keeps its status (`stated`, now with both sources); a database
+step the paper contradicts or that has no organism gene stays `possible`. Nothing is deleted. run["backbone"] counts per source."""
+from __future__ import annotations
+
+from typing import Any, Callable
+
+from ..model import Pathway
+from . import plantcyc, reactome
+
+SOURCES = ("KEGG", "Reactome", "Plant Reactome", "PlantCyc")
+
+
+def counts(pw: Pathway) -> dict:
+    """{source: {steps, filled, possible, stated}}: every step that cites the source, by its status (stated: the paper has it too)."""
+    out: dict[str, dict[str, int]] = {}
+    for r in pw.reactions + pw.transports:
+        for db in {e.db for e in r.evidence if e.db in SOURCES}:
+            c = out.setdefault(db, {"steps": 0, "stated": 0, "filled": 0, "possible": 0})
+            c["steps"] += 1
+            c[r.status] += 1
+    return out
+
+
+def backbone(pw: Pathway, f: Any, soft: Callable[..., Any]) -> dict:
+    """``soft`` is run.py _soft: a source that fails leaves one warn note and the others still run."""
+    from .kegg import frame as kegg
+    soft(pw, "KEGG frame", lambda: kegg(pw, f))
+    if reactome.site_for(pw) is not None:
+        soft(pw, "Reactome frame", lambda: reactome.frame(pw, f))
+    if plantcyc.site_for(pw):
+        soft(pw, "PlantCyc frame", lambda: plantcyc.frame(pw, f))
+    pw.run["backbone"] = counts(pw)
+    return pw.run["backbone"]
