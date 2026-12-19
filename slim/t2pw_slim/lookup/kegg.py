@@ -31,7 +31,7 @@ BATCH = 10      # entries per get/link call
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
 MAX_GENES = 3   # genes listed per EC number
-KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY"}  # a module also lists 7000 organisms: skipped
+KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS"}  # a module also lists 7000 organisms: skipped
 CID = re.compile(r"[CG]\d{5}")
 
 

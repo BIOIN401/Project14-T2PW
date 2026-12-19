@@ -330,6 +330,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                 timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",
                                                                  lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
+        from .lookup.kegg_link import connect; timer.run("kegg connect", lambda: _soft(pw, "KEGG connect", lambda: connect(pw, f, texts.values())))  # noqa: E702  job 21, whatever kegg_check did
 
         def summaries() -> None:
             from .build.place_infer import infer
