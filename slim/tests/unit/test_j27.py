@@ -33,3 +33,32 @@ def test_ec_of_collects_the_reaction_and_its_enzymes():
     pw = make()  # r1 has enzyme p1, EC 1.1.1.1
     pw.reactions[0].ec = ["2.7.7.3"]
     assert ec_of(pw, pw.reactions[0]) == {"1.1.1.1", "2.7.7.3"}  # a map reaction with EC 3.6.1.9 shares none: not the same reaction
+
+
+M00927 = """ENTRY       M00927            Pathway   Module
+NAME        Gibberellin A12 biosynthesis, plants, GAPP => GA12
+ORTHOLOGY   K04120  ent-copalyl diphosphate synthase [EC:5.5.1.13] [RN:R02068]
+            K04122  ent-kaurene oxidase [EC:1.14.14.86][RN:R06291 R06292 R06293]
+REACTION    R02068  C00353 -> C06089
+            R06291  C06090 -> C11872
+            R06292  C11872 -> C11873
+            R06293  C11873 -> C11874
+///
+"""  # real KEGG text, read 2026-12-19, trimmed
+
+
+def test_module_reactions_on_separate_lines_are_a_sequence_not_alternatives():
+    from t2pw_slim.lookup.kegg import parse_module
+    route, enz = parse_module(M00927)
+    assert [r[0] for r in route] == [["R02068"], ["R06291"], ["R06292"], ["R06293"]]  # alternatives would be one comma list
+    assert enz["R06293"] == "ent-kaurene oxidase" and route[2][1:] == (["C11872"], ["C11873"])
+
+
+def test_a_biosynthesis_module_named_after_its_subject_fits_though_its_product_is_written_otherwise():
+    from t2pw_slim.lookup.kegg import modules
+    rows = [["M00927", "Gibberellin A12 biosynthesis, plants, GAPP => GA12"],
+            ["M00928", "Gibberellin A4/A1 biosynthesis, plants, GA12/GA53 => GA4/GA1"]]
+    assert [m for m, _ in modules(rows, "Gibberellin A12 biosynthesis")] == ["M00927"]
+    # a module that makes the target is still first
+    rows.insert(0, ["M00001", "Gibberellin A12 biosynthesis, other => gibberellin A12"])
+    assert [m for m, _ in modules(rows, "Gibberellin A12 biosynthesis")][0] == "M00001"

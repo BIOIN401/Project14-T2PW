@@ -114,7 +114,8 @@ def modules(rows: list[list[str]], name: str):
     neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
     target = _t(target_of(name))
     bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
-    for mid, mname in rows:
+    later = []  # job 27: "Gibberellin A12 biosynthesis, plants, GAPP => GA12" is the biosynthesis of its subject, though the
+    for mid, mname in rows:  # product is written "GA12": taken after every module that fits as before, so no earlier pick changes
         parts = [p.strip() for p in mname.split("=>")]
         subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
         made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
@@ -122,6 +123,9 @@ def modules(rows: list[list[str]], name: str):
         plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
         if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):
             yield mid, mname
+        elif bio and uses and kind_ok:
+            later.append((mid, mname))
+    yield from later
 
 
 def pick_module(rows: list[list[str]], name: str) -> Optional[tuple[str, str]]:
