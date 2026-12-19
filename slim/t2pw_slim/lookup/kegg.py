@@ -12,6 +12,7 @@ steps we have, or that one of our lumped steps (A -> C) skips (A -> B -> C), is 
 from __future__ import annotations
 
 import re
+from itertools import chain
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -24,6 +25,7 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from .kegg_cpd import from_compounds
 from .kegg_map import on_route
 
 BASE = "https://rest.kegg.jp/"
@@ -197,19 +199,23 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     rows = [ln.split("\t") for ln in _get(f, "find/module/" + _q(target)).splitlines() if "\t" in ln]
-    mod = None
-    for cand in modules(rows, pw.name):  # job 18: with an organism, a module it has no gene for is skipped
-        if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):
+    mod, via = None, None
+    # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
+    for cand in chain(((m, n, None) for m, n in modules(rows, pw.name)), from_compounds(pw, f) if between else ()):
+        if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
-        mod = cand
+        mod, via = cand[:2], cand[2]
         break
+    if via:
+        pw.note("pathway", "info", f"KEGG check: no usable KEGG module is named for \"{target}\"; module {mod[0]} ({mod[1]}) was found "
+                f"from the pathway's compounds, not from its name: it holds {', '.join(via)}.")
     enz_names: dict[str, str] = {}
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
     elif between:  # a map is undirected, so it cannot say what lies between two steps
-        pw.note("pathway", "info", f'KEGG check: KEGG has no module for "{target}", so no skipped step was looked for.')
+        pw.note("pathway", "info", f"KEGG check: KEGG has no module for \"{target}\" by name or by this pathway's compounds, so no skipped step was looked for.")
         return {}
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
