@@ -1,6 +1,6 @@
-"""Run the 12-run fixed test set one after another, then score each run that has a gold file.
+"""Run the 32-run fixed test set one after another, then score each run that has a gold file.
 
-    python tests/set/run_set.py                 # all 12
+    python tests/set/run_set.py                 # all 32
     python tests/set/run_set.py shikimate aba   # some
     python tests/set/run_set.py --score-only    # score the newest run of each, no new runs
 

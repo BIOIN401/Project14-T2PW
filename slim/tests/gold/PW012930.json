@@ -1,0 +1,155 @@
+{
+  "pw": "PW012930",
+  "name": "Gibberellin A12 Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "ent-16-Kaurene",
+        "NADPH",
+        "Hydrogen Ion",
+        "Oxygen"
+      ],
+      "outputs": [
+        "ent-16-Kauren-19-ol",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurene oxidase"
+      ],
+      "input_chebi": [
+        "PW_C016363"
+      ],
+      "output_chebi": [
+        "C11872",
+        "PW_C017616"
+      ]
+    },
+    {
+      "inputs": [
+        "ent-16-Kauren-19-ol",
+        "NADPH",
+        "Hydrogen Ion",
+        "Oxygen"
+      ],
+      "outputs": [
+        "ent-16-Kauren-19-al",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurene oxidase"
+      ],
+      "input_chebi": [
+        "C11872",
+        "PW_C017616"
+      ],
+      "output_chebi": [
+        "C11873",
+        "PW_C017617"
+      ]
+    },
+    {
+      "inputs": [
+        "ent-16-Kauren-19-al",
+        "Oxygen",
+        "NADPH"
+      ],
+      "outputs": [
+        "ent-kaurenoate",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurene oxidase"
+      ],
+      "input_chebi": [
+        "C11873",
+        "PW_C017617"
+      ],
+      "output_chebi": [
+        "CHEBI:57297",
+        "C11874",
+        "PW_C057934"
+      ]
+    },
+    {
+      "inputs": [
+        "ent-kaurenoate",
+        "NADPH",
+        "Hydrogen Ion",
+        "Oxygen"
+      ],
+      "outputs": [
+        "ent-7-\u03b1-hydroxykaurenoate",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurenoate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:57297",
+        "C11874",
+        "PW_C057934"
+      ],
+      "output_chebi": [
+        "CHEBI:57298",
+        "C11875",
+        "PW_C057936"
+      ]
+    },
+    {
+      "inputs": [
+        "ent-7-\u03b1-hydroxykaurenoate",
+        "NADPH",
+        "Hydrogen Ion",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Gibberellin A12 7-aldehyde",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurenoate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:57298",
+        "C11875",
+        "PW_C057936"
+      ],
+      "output_chebi": [
+        "CHEBI:15610",
+        "C06093",
+        "PW_C020316"
+      ]
+    },
+    {
+      "inputs": [
+        "Gibberellin A12 7-aldehyde",
+        "NADPH",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Gibberellin A12",
+        "NADP",
+        "Water"
+      ],
+      "enzymes": [
+        "ent-kaurenoate oxidase"
+      ],
+      "input_chebi": [
+        "CHEBI:15610",
+        "C06093",
+        "PW_C020316"
+      ],
+      "output_chebi": [
+        "CHEBI:30088",
+        "C11857",
+        "PW_C057937"
+      ]
+    }
+  ]
+}

@@ -61,12 +61,12 @@ def build(q, pw: str) -> dict:
                 got = [f"CHEBI:{chebi}"] if chebi else []
                 got += [str(c["kegg_id"]).strip()] if c["kegg_id"] else []
                 got += [c["pwc_id"]] if c["pwc_id"] else []
-                species[(et, c["id"])] = (c["name"], got)
+                species[(et, c["id"])] = (c["name"].strip(), got)
         else:
             table, col = NAMED[et]
             for r in q(f"SELECT id, {col} AS name FROM {table} WHERE id IN ({ph2})", p2):
-                species[(et, r["id"])] = (r["name"], [])
-    steps = []
+                species[(et, r["id"])] = ((r["name"] or "").strip(), [])
+    steps, seen = [], {}
     for rid in rids:
         side = {"ReactionLeftElement": [], "ReactionRightElement": []}
         for e in els:
@@ -76,11 +76,17 @@ def build(q, pw: str) -> dict:
         outs = [n for n, _ in side["ReactionRightElement"]]
         if not ins or not outs or {n.lower() for n in ins} == {n.lower() for n in outs}:
             continue  # a transport (same molecules both sides) or an unfinished reaction
+        enzymes = list(dict.fromkeys(e["name"].strip() for e in enz if e["reaction_id"] == rid))
+        key = (frozenset(n.lower() for n in ins), frozenset(n.lower() for n in outs))
+        if key in seen:  # the same reaction again (another enzyme or compartment): keep one step, merge enzymes
+            steps[seen[key]]["enzymes"] = list(dict.fromkeys(steps[seen[key]]["enzymes"] + enzymes))
+            continue
+        seen[key] = len(steps)
         # _ids wants refs and a species map; here each side is already a list of (name, ids)
-        steps.append({"inputs": ins, "outputs": outs, "enzymes": [e["name"] for e in enz if e["reaction_id"] == rid],
+        steps.append({"inputs": ins, "outputs": outs, "enzymes": enzymes,
                       "input_chebi": _ids(range(len(ins)), dict(enumerate(side["ReactionLeftElement"]))),
                       "output_chebi": _ids(range(len(outs)), dict(enumerate(side["ReactionRightElement"])))})
-    return {"name": head[0]["cached_name"], "steps": steps}
+    return {"name": head[0]["cached_name"].strip(), "steps": steps}
 
 
 def main() -> None:
@@ -90,10 +96,13 @@ def main() -> None:
     ap.add_argument("--organism", default="")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    q = pathbank_db.connect(config.load(Path(a.env_file)))
-    if q is None:
-        raise SystemExit("no PATHBANK_DB_* login in the env file")
-    g = build(q, a.pw)
+    try:  # a failed connect must not print a traceback: it carries the host and the user
+        q = pathbank_db.connect(config.load(Path(a.env_file)))
+        if q is None:
+            raise SystemExit("no PATHBANK_DB_* login in the env file")
+        g = build(q, a.pw)
+    except Exception as e:  # noqa: BLE001 - the type name only, as pathbank_db.fill does
+        raise SystemExit(f"{a.pw}: database error ({type(e).__name__})")
     gold = {"pw": a.pw, "name": g["name"], "organism": a.organism, "steps": g["steps"]}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(gold, indent=2), encoding="utf-8")

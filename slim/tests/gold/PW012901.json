@@ -1,0 +1,168 @@
+{
+  "pw": "PW012901",
+  "name": "Phylloquinol Biosynthesis",
+  "organism": "Arabidopsis thaliana",
+  "steps": [
+    {
+      "inputs": [
+        "Geranylgeranyl-PP",
+        "NADPH",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "dihydrogeranylgeranyl diphosphate",
+        "NADP"
+      ],
+      "enzymes": [
+        "geranylgeranyl dehydrogenase"
+      ],
+      "input_chebi": [
+        "CHEBI:48861",
+        "C00353",
+        "PW_C002145"
+      ],
+      "output_chebi": [
+        "PW_C057911"
+      ]
+    },
+    {
+      "inputs": [
+        "dihydrogeranylgeranyl diphosphate",
+        "NADPH",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "tetrahydrogeranylgeranyl diphosphate",
+        "NADP"
+      ],
+      "enzymes": [
+        "geranylgeranyl dehydrogenase"
+      ],
+      "input_chebi": [
+        "PW_C057911"
+      ],
+      "output_chebi": [
+        "PW_C057912"
+      ]
+    },
+    {
+      "inputs": [
+        "tetrahydrogeranylgeranyl diphosphate",
+        "NADPH",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Phytyl diphosphate",
+        "NADP"
+      ],
+      "enzymes": [
+        "geranylgeranyl dehydrogenase"
+      ],
+      "input_chebi": [
+        "PW_C057912"
+      ],
+      "output_chebi": [
+        "CHEBI:18187",
+        "PW_C006758"
+      ]
+    },
+    {
+      "inputs": [
+        "1,4-dihydroxy-2-naphthoate",
+        "oxidized electron acceptor"
+      ],
+      "outputs": [
+        "2-carboxy-1,4-naphthoquinone",
+        "reduced electron acceptor"
+      ],
+      "enzymes": [
+        "2-carboxy-1,4-naphthoquinol reductase"
+      ],
+      "input_chebi": [
+        "CHEBI:11173",
+        "C03657",
+        "PW_C040747"
+      ],
+      "output_chebi": [
+        "CHEBI:87842",
+        "PW_C057913"
+      ]
+    },
+    {
+      "inputs": [
+        "Phytyl diphosphate",
+        "2-carboxy-1,4-naphthoquinone",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "Demethylphylloquinone",
+        "Carbon dioxide",
+        "Pyrophosphate"
+      ],
+      "enzymes": [
+        "2-carboxy-1,4-naphthoquinone phytyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:18187",
+        "PW_C006758",
+        "CHEBI:87842",
+        "PW_C057913"
+      ],
+      "output_chebi": [
+        "C13309",
+        "PW_C002162"
+      ]
+    },
+    {
+      "inputs": [
+        "Demethylphylloquinone",
+        "NADPH",
+        "Hydrogen Ion"
+      ],
+      "outputs": [
+        "demethylphylloquinol",
+        "NADP"
+      ],
+      "enzymes": [
+        "demethylphylloquinone dehydrogenase"
+      ],
+      "input_chebi": [
+        "C13309",
+        "PW_C002162"
+      ],
+      "output_chebi": [
+        "CHEBI:87844",
+        "PW_C057914"
+      ]
+    },
+    {
+      "inputs": [
+        "demethylphylloquinol",
+        "S-Adenosylmethionine"
+      ],
+      "outputs": [
+        "Phylloquinol",
+        "S-Adenosylhomocysteine",
+        "Hydrogen Ion"
+      ],
+      "enzymes": [
+        "demethylphylloquinol methyltransferase"
+      ],
+      "input_chebi": [
+        "CHEBI:87844",
+        "PW_C057914",
+        "CHEBI:15414",
+        "C00019",
+        "PW_C000921"
+      ],
+      "output_chebi": [
+        "CHEBI:28433",
+        "C03313",
+        "PW_C057915",
+        "CHEBI:16680",
+        "C00021",
+        "PW_C000749"
+      ]
+    }
+  ]
+}

@@ -136,7 +136,7 @@ only. Their gold comes from the PathBank database, not SBML (the SBML downloads 
 It writes the same JSON as `make_gold.py` (same currency rule, transports skipped) and reads only `PATHBANK_DB_*`
 from the env file. The accession `PWxxxxxx` is `super_pathway_visualizations.pw_id`; its `named_for_id` is
 `pathways.id`. Differences from the SBML gold, checked on PW000017, PW000162 and PW000016: the same steps and
-ids; the gold `name` is filled in; the step and molecule order can differ; a reaction with two enzymes lists both
+ids; the gold `name` is filled in; a step whose inputs and outputs repeat an earlier step is merged into it (enzymes joined); the step and molecule order can differ; a reaction with two enzymes lists both
 (SBML kept one). The PMIDs come from each pathway's PathBank reference list (`references`, `element_type='Pathway'`),
 so a paper may cover only part of the pathway's steps; the gold is still the whole PathBank pathway. A few PathBank
 names are damaged in the database (betaine appears as "βine"), which is why those pathways are not in the set.
