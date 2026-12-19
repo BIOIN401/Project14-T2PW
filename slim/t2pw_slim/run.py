@@ -164,11 +164,8 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
     if not pmids and not loose and not req.texts:
         if not req.pathway_name:
             raise Stop("Give PubMed ids, a PDF, pasted text, or a pathway name to search for.")
-        from .inputs.search import find_papers
-        res = find_papers(f, llm, settings, req.pathway_name, pw.organism, run_dir)
-        if not res.pmids:
-            raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))
-        pmids, found_by = res.pmids, "search"
+        from .inputs.name_search import search_by_name  # A9: database frame first; stops only with no paper and no frame
+        pmids, found_by = search_by_name(pw, f, llm, settings, req.pathway_name, run_dir), "search"
     if pmids and not settings.core_api_key:  # once per run, not per paper
         pw.note("pathway", "info", "CORE was skipped: CORE_API_KEY is not set.")
     for pmid in pmids:
@@ -208,7 +205,7 @@ def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any
         pw.papers.append(Paper(id=pid, title="pasted text", text_source="pasted", chars=len(text), found_by="user"))
         if text.strip():
             out.append((pid, "", text))
-    if not out:
+    if not out and not pw.run.get("frame"):
         raise Stop("No paper text could be read: " + "; ".join(n.text for n in pw.notes if n.level == "warn")[:400])
     pdir = run_dir / "papers"
     pdir.mkdir(exist_ok=True)
@@ -239,7 +236,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         stop = f"The model returned no steps for any of the {res.chunks} text chunks."
     elif not res.extraction.steps:
         stop = "The model found no pathway steps in the paper text."
-    blocked = any(p.text_source == "abstract_only" for p in pw.papers)  # A8: one blocked paper is enough
+    blocked = any(p.text_source == "abstract_only" for p in pw.papers) or bool(pw.run.get("frame"))  # A8: one blocked paper is enough; A9: a name-only run with database steps
     if stop and not (blocked and f is not None):  # a blocked paper gets the KEGG frame first (A7)
         raise Stop(stop)
     for d in res.extraction.dropped:
@@ -248,10 +245,14 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     if blocked and f is not None:
         from .lookup.kegg import frame
         _soft(pw, "KEGG frame", lambda: frame(pw, f))
+        if pw.run.get("frame"):  # A9: a name-only run also takes Reactome (human) or Plant Reactome (plants)
+            from .lookup.reactome import frame as reactome
+            _soft(pw, "Reactome frame", lambda: reactome(pw, f))
         if stop and not (pw.reactions or pw.transports):
             raise Stop(stop)
-        if stop:  # KEGG rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
-            pw.note("pathway", "warn", stop + " Every step below comes from KEGG.")
+        if stop:  # a database rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden
+            dbs = sorted({e.db for r in pw.reactions + pw.transports for e in r.evidence if e.db})
+            pw.note("pathway", "warn", ("No paper was read. " if not papers else stop + " ") + f"Every step below comes from {' and '.join(dbs)}.")
     from .llm.second_look import second_look
     _soft(pw, "second look", lambda: second_look(pw, papers, llm, settings.chunk_words, run_dir / "llm", fresh))
     if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
@@ -310,7 +311,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         papers = timer.run("papers", lambda: stage_papers(pw, req, settings, f, llm, run_dir))
         if not pw.name:
             pw.name = papers[0][1][:80] or "unnamed pathway"
-        if settings.rag:
+        if settings.rag and papers:  # A9: a frame-only run has no paper text to narrow
             papers = timer.run("rag", lambda: stage_rag(pw, papers, settings))
         timer.run("extract", lambda: stage_extract(pw, papers, settings, llm, run_dir, fresh, f))
         texts = {pid: text for pid, _t, text in papers}

@@ -12,6 +12,7 @@ with the reasons, instead of extracting from a weak paper.
 from __future__ import annotations
 
 import json
+import re
 import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -19,6 +20,7 @@ from typing import Any, Optional
 
 from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
+from ..vendor.currency import is_currency
 from . import ncbi
 from .target import search_names, target_names
 
@@ -27,6 +29,10 @@ PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
 OPEN_ACCESS_BONUS = 2  # steps: an open-access-subset paper outranks a non-open one that shows up to this many more steps
 MAX_SEARCH_NAMES = 6  # the target and its first synonyms, searched in one extra query per source
+REVIEW_BONUS = 3     # steps: a review outranks a paper that shows up to this many more steps (name-only runs)
+FRAME_NAMES = 8      # enzyme and compound names of the database frame searched together
+REVIEWS_JUDGED = 8   # reviews judged ahead of the other candidates
+MAX_KEPT = 5         # papers a name-only run with a frame keeps (3 to 5)
 
 
 @dataclass
@@ -42,6 +48,7 @@ class Candidate:
     organism_score: float = 0.5
     why: str = ""
     full_text: int = 0   # Europe PMC flags: 3 open access, 2 in PMC, 1 has a PDF, 0 none or unknown
+    review: bool = False  # Europe PMC or PubMed lists it as a review
 
 
 @dataclass
@@ -93,7 +100,8 @@ def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> 
                                  abstract=str(it.get("abstractText") or "").strip(),
                                  year=str(it.get("pubYear") or ""), sources=["europepmc"],
                                  full_text=3 if it.get("isOpenAccess") == "Y" else 2 if it.get("inPMC") == "Y"
-                                 else 1 if it.get("hasPDF") == "Y" else 0))
+                                 else 1 if it.get("hasPDF") == "Y" else 0,
+                                 review="Review" in ((it.get("pubTypeList") or {}).get("pubType") or [])))
     return out
 
 
@@ -118,7 +126,8 @@ def pubmed(f: Any, settings: Any, name: str, organism: str, term: Optional[str] 
         title = " ".join("".join(e.itertext()).strip() for e in node.findall(".//Article/ArticleTitle")).strip()
         abstract = " ".join("".join(e.itertext()).strip() for e in node.findall(".//Article/Abstract/AbstractText"))
         year = (node.findtext(".//Article/Journal/JournalIssue/PubDate/Year") or "").strip()
-        out.append(Candidate(pmid=pmid, title=title, abstract=abstract.strip(), year=year, sources=["pubmed"]))
+        out.append(Candidate(pmid=pmid, title=title, abstract=abstract.strip(), year=year, sources=["pubmed"],
+                             review="Review" in [e.text for e in node.findall(".//PublicationType")]))
     return out
 
 
@@ -131,6 +140,7 @@ def dedupe(groups: list[list[Candidate]]) -> list[Candidate]:
                 old.sources = sorted(set(old.sources + c.sources))
                 old.abstract = old.abstract or c.abstract
                 old.full_text = max(old.full_text, c.full_text)
+                old.review = old.review or c.review
             else:
                 by[c.pmid] = c
     return list(by.values())
@@ -163,14 +173,32 @@ def judge(llm: Any, cands: list[Candidate], name: str, organism: str) -> list[st
     return problems
 
 
-def rank_key(c: Candidate) -> tuple:
+def rank_key(c: Candidate, review_bonus: int = 0) -> tuple:
     """Organism first; then steps seen plus a bonus for the open-access subset (the readable one; "in PMC" is not
-    enough, the publisher can block it); then the flags, sources and PMID."""
-    return (-c.organism_score, -(c.steps_seen + OPEN_ACCESS_BONUS * (c.full_text == 3)), -c.full_text, -len(c.sources), c.pmid)
+    enough, the publisher can block it) and one for a review when asked; then the flags, sources and PMID."""
+    return (-c.organism_score, -(c.steps_seen + OPEN_ACCESS_BONUS * (c.full_text == 3) + review_bonus * c.review),
+            -c.full_text, -len(c.sources), c.pmid)
 
 
-def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None
-                ) -> SearchResult:
+def frame_names(pw: Any) -> list[str]:
+    """Names for the search from a database frame. A map or module lists hub molecules (pyruvate, glutamate) that name
+    no pathway, so the compounds that share a word with the pathway name come first ("taurine" in "hypotaurine"), then
+    the enzymes (EC numbers and names with digits are no use in a title); other compounds only when none of those exist
+    (a query of hubs finds every metabolism paper). No water or ATP."""
+    ok = lambda n: n and not re.search(r"\d|\"|^EC ", n) and not is_currency(n)  # noqa: E731
+    words = [w for w in re.findall(r"[a-z]{5,}", pw.name.casefold()) if w not in ("metabolism", "pathway", "biosynthesis", "degradation")]
+    comps = [c.name for c in pw.compounds if not c.side and ok(c.name)]
+    near = {c.id for c in pw.compounds if any(w in c.name.casefold() for w in words)}  # enzymes of steps that touch them first
+    rxs = sorted(pw.reactions, key=lambda r: not near & {p.ref for p in r.inputs + r.outputs})
+    enz = list(dict.fromkeys(p.name for r in rxs for e in r.enzymes if (p := pw.protein(e)) and ok(p.name)))
+    names = list(dict.fromkeys([n for n in comps if any(w in n.casefold() for w in words)] + enz))
+    return (names or comps)[:FRAME_NAMES]
+
+
+def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None,
+                frame: Optional[list[str]] = None) -> SearchResult:
+    """``frame``: names from a database frame (frame_names). They add one query per source, one of them reviews only;
+    reviews are judged first and ranked higher, and up to MAX_KEPT papers are kept."""
     reasons: list[str] = []
     groups = []
     for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism)),
@@ -197,12 +225,27 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 groups.append(fn())
             except FetchError as e:
                 reasons.append(f"{label} could not be reached for the target search ({e})")
+    if frame:  # their candidates are judged first: the name search of a broad pathway finds papers that only list it
+        mine: list = []
+        queries["europepmc_frame"], queries["pubmed_frame"] = epmc_query_any(frame, organism), ncbi_term_any(frame, organism)
+        for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_frame"] + ' AND PUB_TYPE:"Review"')),
+                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_frame"] + " AND review[pt]")),
+                          ("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_frame"])),
+                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_frame"]))):
+            try:
+                mine.append(fn())
+            except FetchError as e:
+                reasons.append(f"{label} could not be reached for the frame search ({e})")
+        groups = mine + groups
     cands = dedupe(groups)
+    if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
+        first = [c for c in cands if c.review][:REVIEWS_JUDGED]
+        cands = first + [c for c in cands if c not in first]
     problems = judge(llm, cands, name, organism) if cands else []
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    passed.sort(key=rank_key)
-    keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
+    passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
+    keep = [c.pmid for c in passed[:MAX_KEPT if frame else max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
         wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
@@ -215,6 +258,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
         text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
+                           "kept_reviews": [c.pmid for c in passed if c.pmid in keep and c.review],
                            "reasons": reasons, "candidates": [asdict(c) for c in cands]}, indent=2)
         scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
         (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")

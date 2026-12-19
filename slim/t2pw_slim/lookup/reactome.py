@@ -1,0 +1,171 @@
+"""A Reactome (human) or Plant Reactome (plants) frame for a name-only run (ERRORS.md A9).
+
+The pathway is found by name in the species' event hierarchy (one call; the ContentService search is down on Plant
+Reactome and answers HTTP 500). Its reactions come from the ContentService; each gives inputs, outputs, catalysts and
+compartments. A compound's names and its ChEBI reference come from its own record. Same shape as lookup/kegg.py: every
+step is `filled`, the db evidence names the database and the reaction id (R-HSA-..., R-ATH-...), a step the paper
+already gave is joined (evidence added, the paper's status kept), and nothing is ever `stated`.
+A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
+"""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from typing import Any, Optional
+
+from ..build.merge import Merger, name_key
+from ..build.name_join import pairs
+from ..inputs.target import target_of
+from ..llm.schema import Enzyme, Part, Step
+from ..model import Evidence, Pathway
+from .http import FetchError
+
+SITES = {"Reactome": "https://reactome.org/ContentService/", "Plant Reactome": "https://plantreactome.gramene.org/ContentService/"}
+MAX_STEPS = 30  # reactions of one pathway
+HUMAN = 9606
+IN_BRACKET = re.compile(r"\s*\[([^\]]+)\]\s*$")
+
+
+def site_for(pw: Pathway) -> Optional[str]:
+    if pw.taxon and "Viridiplantae" in (pw.lineage or ""):
+        return "Plant Reactome"
+    return "Reactome" if pw.taxon == HUMAN else None
+
+
+def _walk(nodes: Any):
+    for n in nodes or []:
+        yield n
+        yield from _walk(n.get("children"))
+
+
+def find_pathway(tree: list, name: str) -> Optional[dict]:
+    """The pathway named exactly like the run, else the shortest one whose name holds the target molecule."""
+    paths = [n for n in _walk(tree) if n.get("type") == "Pathway"]
+    target = target_of(name)
+    hit = next((n for n in paths if n["name"].casefold() == name.casefold()), None)
+    return hit or min((n for n in paths if target and target in n["name"].casefold()), key=lambda n: len(n["name"]), default=None)
+
+
+def _entity(f: Any, base: str, x: Any) -> dict:
+    """One input or output: {id, name, syns, place, chebi}. Repeated objects come as bare ids, so each is read by id."""
+    d = f.get_json(base + "data/query/enhanced/" + str(x["stId"] if isinstance(x, dict) else x)) or {}
+    names = [n for n in d.get("name") or [d.get("displayName") or ""] if n]
+    ref = d.get("referenceEntity") if isinstance(d.get("referenceEntity"), dict) else {}
+    names += [n for n in ref.get("name") or [] if n not in names][:4]  # ChEBI's names for the same molecule
+    m = IN_BRACKET.search(d.get("displayName") or "")
+    return {"id": d.get("stId") or str(x), "simple": d.get("schemaClass") == "SimpleEntity", "name": next((n for n in names if len(n) >= 5), names[0] if names else "?"),
+            "syns": names[:8], "place": m[1] if m else None,
+            "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
+
+
+def frame(pw: Pathway, f: Any) -> dict:
+    """Add the Reactome or Plant Reactome steps. Returns {} when there are none (a note says why)."""
+    site = site_for(pw)
+    if site is None:
+        pw.note("pathway", "info", "Reactome frame: Reactome covers human and Plant Reactome covers plants; this organism is neither.")
+        return {}
+    try:
+        return _frame(pw, f, site)
+    except FetchError as e:
+        pw.note("pathway", "warn", f"{site} frame: {site} could not be reached ({e}), so no step was taken from it.")
+        return {}
+
+
+def _frame(pw: Pathway, f: Any, site: str) -> dict:
+    base = SITES[site]
+    node = find_pathway(f.get_json(base + f"data/eventsHierarchy/{pw.taxon}") or [], pw.name)
+    if node is None:
+        pw.note("pathway", "info", f'{site} frame: {site} has no pathway named like "{pw.name}" for taxon {pw.taxon}.')
+        return {}
+    ids = list(dict.fromkeys(n["stId"] for n in _walk([node]) if n.get("type") == "Reaction"))[:MAX_STEPS]
+    rows = []
+    for rid in ids:
+        r = f.get_json(base + f"data/query/enhanced/{rid}") or {}
+        ins, outs = ([_entity(f, base, x) for x in r.get(k) or []] for k in ("input", "output"))
+        coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
+        rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef))
+    ents = [e for _, _, i, o, _ in rows for e in list(i.values()) + list(o.values())]
+    joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
+    joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
+    m = Merger(pw, joins)
+    for c in pw.compounds:
+        for s in c.synonyms:
+            m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
+    before, skipped = {x.id for x in pw.reactions + pw.transports}, 0
+    for rid, r, ins, outs, coef in rows:
+        a, b = {e["name"] for e in ins.values()}, {e["name"] for e in outs.values()}
+        if not all(e["simple"] for e in {**ins, **outs}.values()):  # a protein, complex or gene is bound or modified: not a metabolic step
+            pw.note("pathway", "info", f"{site} frame: reaction {rid} ({r.get('displayName', '')}) has a protein, complex or gene as input or "
+                    "output, so it is not a metabolic step and was left out.")
+            skipped += 1
+            continue
+        ev = Evidence(kind="db", db=site, accession=rid, note=f"{site} pathway {node['stId']} ({node['name']}), reaction {rid}: "
+                      f"{r.get('displayName', '')}" + "".join(f"; {e['name']} is {e['chebi']}" for e in {**ins, **outs}.values() if e["chebi"]))
+        enz = [Enzyme(IN_BRACKET.sub("", ca["physicalEntity"]["displayName"])) for ca in r.get("catalystActivity") or []
+               if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
+        part = lambda es, k: [Part(e["name"], float(coef[k][i]) if coef[k][i] > 1 else None) for i, e in es.items()]  # noqa: E731
+        places = {e["place"] for e in list(ins.values()) + list(outs.values())} - {None}
+        if a and a == b:  # the same molecules on both sides: moved, not made
+            pf, pt = next(iter(ins.values()))["place"], next(iter(outs.values()))["place"]
+            if pf == pt:
+                pw.note("pathway", "info", f"{site} frame: reaction {rid} has the same molecules on both sides in one place and was skipped.")
+                skipped += 1
+                continue
+            st = Step(kind="transport", inputs=[], outputs=[], enzymes=enz, place=None, from_place=pf, to_place=pt, cargo=sorted(a),
+                      reversible=None, certainty="possible", quote="", scope="core")
+        else:
+            st = Step(kind="reaction", inputs=part(ins, "in"), outputs=part(outs, "out"), enzymes=enz,
+                      place=next(iter(places)) if len(places) == 1 else None, from_place=None, to_place=None, cargo=[],
+                      reversible=None, certainty="possible", quote="", scope="core")
+        old = {x.id: x.status for x in pw.reactions + pw.transports}
+        m.add_step(st, ev)
+        new = next((x for x in pw.reactions if x.id not in old), None)
+        twin = next((x for x in pw.reactions if new and x is not new and x.place is None and new.place
+                     and m._main(x.inputs) == m._main(new.inputs) and m._main(x.outputs) == m._main(new.outputs)), None)
+        if twin is not None:  # the same step with no place (KEGG, or a paper that gave none): this one only adds place and evidence
+            twin.place = new.place
+            twin.evidence += [e for e in new.evidence if e not in twin.evidence]
+            twin.enzymes += [e for e in new.enzymes if e not in twin.enzymes]
+            pw.reactions.remove(new)
+        for x in pw.reactions + pw.transports:
+            x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
+        for e in list(ins.values()) + list(outs.values()):
+            if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
+                c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
+    added = len({x.id for x in pw.reactions + pw.transports} - before)
+    out = {"id": node["stId"], "name": node["name"], "site": site, "reactions": len(rows), "added": added,
+           "joined": len(rows) - added - skipped, "skipped": skipped}
+    pw.run[site.casefold().replace(" ", "_")] = out
+    pw.note("pathway", "info", f"{site} pathway {node['stId']} ({node['name']}) gave {added} new step(s); {out['joined']} more were already "
+            f"in the pathway and now cite {site} too. Every {site} step is marked with its reaction id.")
+    return out
+
+
+def scout(pw: Pathway, f: Any, soft: Any) -> Optional[Pathway]:
+    """A scratch pathway holding the KEGG and Reactome steps for the run's name, or None when the databases have none.
+    Its names feed the paper search; the steps themselves are added to the real pathway in run.py stage_extract, after
+    the papers, so a paper step wins a join. ``soft`` is run.py _soft. run["frame"]["steps"] counts steps per source."""
+    from .kegg import frame as kegg
+    s = Pathway(name=pw.name, organism=pw.organism, taxon=pw.taxon, lineage=pw.lineage)
+    soft(s, "KEGG frame", lambda: kegg(s, f))
+    soft(s, "Reactome frame", lambda: frame(s, f))
+    soft(s, "enzyme names", lambda: _ec_names(s, f))
+    steps: dict[str, int] = {}
+    for r in s.reactions + s.transports:
+        for db in sorted({e.db for e in r.evidence if e.db}):
+            steps[db] = steps.get(db, 0) + 1
+    s.run["frame"] = {"steps": steps}
+    return s if steps else None
+
+
+def _ec_names(s: Pathway, f: Any) -> None:
+    """KEGG gives a bare EC number for most steps; the search needs the enzyme's name ("cysteine dioxygenase")."""
+    from .kegg import BASE, BATCH, parse_flat
+    ecs = [p.name[3:] for p in s.proteins if re.fullmatch(r"EC \d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", p.name)]
+    names: dict[str, str] = {}
+    for i in range(0, len(ecs), BATCH):
+        for e in parse_flat(f.get_text(BASE + "get/" + "+".join("ec:" + x for x in ecs[i:i + BATCH])) or ""):
+            if e.get("NAME") and e.get("ENTRY"):
+                names[e["ENTRY"][0].split()[1]] = e["NAME"][0].rstrip(";").strip()
+    for p in s.proteins:
+        p.name = names.get(p.name[3:], p.name)
