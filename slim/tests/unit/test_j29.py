@@ -76,3 +76,8 @@ def test_plantcyc_equation_sides_drop_coefficients_articles_and_compartment_tags
     from t2pw_slim.lookup.plantcyc import _side
     assert _side("2 a plastoquinone + 15-cis-phytoene[chloroplast]") == [("plastoquinone", 2.0), ("15-cis-phytoene", None)]
     assert _side("2-oxoglutarate + H2O") == [("2-oxoglutarate", None), ("H2O", None)]  # a locant is not a coefficient
+
+
+def test_schema_text_drops_control_characters():
+    from t2pw_slim.llm.schema import _s
+    assert _s("cystathionine \x1c-lyase\x00 ") == "cystathionine -lyase"

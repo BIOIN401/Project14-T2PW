@@ -30,7 +30,7 @@ def fill(template: str, **values: str) -> str:
 def _s(v: Any) -> Optional[str]:
     if v is None:
         return None
-    s = str(v).strip()
+    s = "".join(ch for ch in str(v) if ch >= " " or ch in "\t\n").strip()  # job 29b: a PDF's \x1c (for gamma) is no text and breaks the SBML (XML)
     return s or None
 
 

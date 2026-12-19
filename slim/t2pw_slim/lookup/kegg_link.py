@@ -128,9 +128,11 @@ def _plan(pw: Pathway, f: Any) -> dict:
         elif frozenset((a, b)) not in seen:
             seen.add(frozenset((a, b)))
             turn = sum(role(c) for c in left if c in ours) - sum(role(c) for c in right if c in ours)  # > 0: left is upstream
-            frm, to = (left, right) if turn >= 0 else (right, left)
+            # job 29b: never turned. A step goes the way KEGG writes it and is solid only when our solid steps agree (turn > 0);
+            # turned by a loose end, R02237 (a glutamate hub) and R00782 (cysteine, a precursor the paper only uses) came out backwards
+            frm, to = left, right
             picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to,
-                          "sure": turn != 0, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
+                          "sure": turn > 0, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
     keep = picks[:CAP]
     cids = sorted({c for p in keep for c in p["from"] | p["to"]})
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
