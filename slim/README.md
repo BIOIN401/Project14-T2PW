@@ -112,9 +112,12 @@ name (carnitine, taurine, histamine, creatine, urea cycle). **These call OpenRou
    ```bat
    .venv\Scripts\python tests\set\make_gold.py "PW012867.sbml" --pw PW012867 --out tests\gold\PW012867.json
    ```
-   Do this for PW012867, PW000015, PW000037, PW012879, PW123846, PW000016, PW000038, PW000043.
-   Catecholamines, creatine, urea cycle and heme have no PathBank id in `set.csv` yet: add one in the
-   `pathbank` column and make its gold file, or those runs report "no gold file".
+   Do this for PW012867, PW000015, PW000037, PW012879, PW123846, PW000016, PW000038, PW000043, PW000017
+   (catecholamines), PW000162 (urea cycle), PW000158 (heme) and PW000010 (creatine). All 12 rows have an id
+   and a gold file in `tests/gold/`. PathBank has no SBML for its creatine pathway (PW124632), so the creatine
+   gold is PW000010 (Arginine and Proline Metabolism) trimmed by hand to the steps naming creatine or
+   guanidoacetic acid; its `note` field says so. The SBML link is
+   `https://pathbank.org/view/<SMP id>/download?type=sbml_markup` (the SMP id, not the PW id; a browser is needed).
 2. Run the set, or some of it:
    ```bat
    .venv\Scripts\python tests\set\run_set.py
@@ -184,10 +187,11 @@ rem could not be fetched (nothing judged), 3 = baseline missing (or --init on an
 %PY% checks_live\sources.py --env-file %ENV% --baseline C:/t/live-checks/sources-baseline.json --init
 %PY% checks_live\sources.py --env-file %ENV% --baseline C:/t/live-checks/sources-baseline.json
 
-rem the full pipeline per row (OpenRouter credit). Default rows: shikimate, caffeine, spermidine, aba.
+rem the full pipeline per row (OpenRouter credit). Default rows: all 12 of set.csv, so the whole set costs credit.
 %PY% checks_live\pathways.py --env-file %ENV%
 %PY% checks_live\pathways.py --env-file %ENV% --csv other.csv --keys histidine
 ```
 
-`pathways.py` takes a CSV with the columns of `tests/set/set.csv`. It has a `score(run_dir, pathbank_id)` hook
-that returns None until gold scoring is wired in.
+`pathways.py` takes a CSV with the columns of `tests/set/set.csv`. Each run goes to `runs/set-<key>-<time>`, and
+afterwards it calls `tests/set/run_set.py --score-only <keys>` and prints that table. `run_set.py` reads only
+`tests/set/set.csv`, so rows from a `--csv` file are run but not scored (the table shows only keys that are in set.csv).

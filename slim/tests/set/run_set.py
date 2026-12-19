@@ -44,7 +44,7 @@ def main(argv: list[str]) -> int:
         if not score_only:
             out = runs / f"set-{key}-{time.strftime('%Y%m%d-%H%M%S')}"
             cmd = [sys.executable, "-m", "t2pw_slim", "run", "--organism", row["organism"], "--out", str(out)]
-            cmd += ["--pmid", row["pmid"]] if row["pmid"] else ["--name", row["name"]]
+            cmd += ["--name", row["name"]] + (["--pmid", row["pmid"]] if row["pmid"] else [])
             print(">", " ".join(cmd), flush=True)
             subprocess.run(cmd, cwd=SLIM, check=False)
         run = newest(runs, key)

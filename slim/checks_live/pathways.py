@@ -5,8 +5,8 @@
 Entry point: t2pw_slim.run.run(Request(...), settings), the same call `python -m t2pw_slim run` makes. No pipeline
 logic is copied here. Rows come from a CSV with the columns of tests/set/set.csv (key,name,organism,pmid,pathbank);
 a key not in the file stops the script before any run, exit 2. Default rows: all 12 of tests/set/set.csv.
-Rows run the way tests/set/run_set.py runs them: a row with a pmid runs from that PMID alone, a row without one
-runs by name (--name). Each run goes to runs/set-<key>-<time>/, where run_set finds it. After the runs this calls
+Rows run the way tests/set/run_set.py runs them: the row's name is always sent, with the PMID when the row has
+one (a row without one runs by name alone). Each run goes to runs/set-<key>-<time>/, where run_set finds it. After the runs this calls
 `tests/set/run_set.py --score-only <keys>` and prints its table. That is the only scorer; nothing is copied.
 
 One line per row, every count read from the run's pathway.json (not from the run result):
@@ -61,8 +61,7 @@ def main() -> int:
     bad = 0
     for k in keys:
         r = rows[k]
-        req = (Request(pmids=[r["pmid"]], organism=r["organism"]) if r["pmid"]
-               else Request(pathway_name=r["name"], organism=r["organism"]))
+        req = Request(pmids=[r["pmid"]] if r["pmid"] else [], pathway_name=r["name"], organism=r["organism"])
         out = config.SLIM_DIR / "runs" / f"set-{k}-{time.strftime('%Y%m%d-%H%M%S')}"
         res = run(req, settings, out_dir=out)
         try:

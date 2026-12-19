@@ -3,7 +3,8 @@
     python tests/set/make_gold.py "PW012867.sbml" --pw PW012867 --out tests/gold/PW012867.json
 
 Download the SBML from the pathway's PathBank page yourself. This reads only the file: species names
-(and ChEBI ids from their annotations), reactions with their reactants, products and modifiers.
+(and ChEBI, KEGG and PathWhiz ids from their annotations; they all go in input_chebi / output_chebi, because
+PathBank uses the charged ChEBI form where a run often has the neutral one), reactions with their reactants, products and modifiers.
 Transports (same species name on both sides) are skipped, because the score counts reactions.
 Edit the gold file by hand afterwards if PathBank has steps the paper does not cover.
 """
@@ -30,10 +31,12 @@ def read_sbml(path: Path) -> dict:
         if _local(sp.tag) != "species" or not sp.get("id"):
             continue
         text = ET.tostring(sp, encoding="unicode")
-        chebi = re.findall(r"CHEBI[:%3A]+(\d+)", text)
+        # one id per database, the first listed: ChEBI, KEGG compound and PathWhiz compound (PathBank's own id)
+        ids = [f"CHEBI:{c}" for c in re.findall(r"CHEBI(?::|%3A)(\d+)", text)[:1]]
+        ids += re.findall(r"kegg\.compound:(C\d{5})", text)[:1] + re.findall(r"pathwhiz\.compound:(PW_C\d+)", text)[:1]
         name = sp.get("name") or sp.get("id")
         keep = name.lower().strip() not in CURRENCY  # a currency ChEBI id would match every step
-        species[sp.get("id")] = (name, [f"CHEBI:{c}" for c in chebi[:1]] if keep else [])
+        species[sp.get("id")] = (name, ids if keep else [])
     steps = []
     for rx in model.iter():
         if _local(rx.tag) != "reaction":
