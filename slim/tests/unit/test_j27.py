@@ -62,3 +62,59 @@ def test_a_biosynthesis_module_named_after_its_subject_fits_though_its_product_i
     # a module that makes the target is still first
     rows.insert(0, ["M00001", "Gibberellin A12 biosynthesis, other => gibberellin A12"])
     assert [m for m, _ in modules(rows, "Gibberellin A12 biosynthesis")][0] == "M00001"
+
+
+def _pw():
+    from t2pw_slim.model import Compound, Participant, Pathway, Place, Protein, Reaction
+    pw = Pathway(name="T", organism="x")
+    pw.places += [Place(key="cytosol", name="Cytosol"), Place(key="peroxisome", name="Peroxisome")]
+    pw.compounds += [Compound(id="c1", name="acetyl-CoA", chebi="CHEBI:15351"), Compound(id="c2", name="malonyl-CoA"),
+                     Compound(id="c3", name="bicarbonate"), Compound(id="c4", name="Acetyl coenzyme A", chebi="CHEBI:15351"),
+                     Compound(id="c5", name="fatty acid", chebi="CHEBI:28868", is_class=True),
+                     Compound(id="c6", name="fatty acids", chebi="CHEBI:28868", is_class=True)]
+    pw.proteins += [Protein(id="p1", name="ACC"), Protein(id="p2", name="other")]
+    P = Participant
+    pw.reactions += [Reaction(id="r1", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place="cytosol"),
+                     Reaction(id="r2", inputs=[P("c4")], outputs=[P("c2")], place="cytosol")]  # the short copy, other name
+    return pw
+
+
+def test_rejoin_joins_two_names_of_one_chebi_and_folds_the_short_copy():
+    from t2pw_slim.build.rejoin import rejoin
+    pw = _pw()
+    done = rejoin(pw)
+    assert [c.id for c in pw.compounds] == ["c1", "c2", "c3", "c5", "c6"]  # c4 joined c1; the two class entries stay apart
+    assert "Acetyl coenzyme A" in pw.compounds[0].synonyms
+    assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].enzymes == ["p1"]
+    assert {d["kind"] for d in done} == {"compound", "reaction"} and pw.run["rejoined"] == done
+    assert not [p for p in pw.check() if "missing" in p or "duplicate" in p]
+
+
+def test_rejoin_keeps_apart_a_step_with_its_own_enzyme_and_a_step_in_another_place():
+    from t2pw_slim.build.rejoin import rejoin
+    pw = _pw()
+    pw.compounds.remove(pw.compounds[3])  # c4 gone: r2 would use a missing compound
+    pw.reactions.pop()
+    from t2pw_slim.model import Participant as P, Reaction
+    pw.reactions.append(Reaction(id="r2", inputs=[P("c1")], outputs=[P("c2")], enzymes=["p2"], place="cytosol"))  # own enzyme
+    pw.reactions.append(Reaction(id="r3", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place="peroxisome"))
+    rejoin(pw)
+    assert [r.id for r in pw.reactions] == ["r1", "r2", "r3"]
+
+
+def test_rejoin_gives_a_placeless_copy_to_its_only_candidate():
+    from t2pw_slim.build.rejoin import rejoin
+    from t2pw_slim.model import Participant as P, Reaction
+    pw = _pw()
+    pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None)
+    rejoin(pw)
+    assert [r.id for r in pw.reactions] == ["r1"] and pw.reactions[0].place == "cytosol"
+
+
+def test_rejoin_does_not_join_the_two_ends_of_one_step():
+    from t2pw_slim.build.rejoin import rejoin
+    from t2pw_slim.model import Compound, Participant as P, Pathway, Reaction
+    pw = Pathway(name="T", organism="x")
+    pw.compounds += [Compound(id="c1", name="a", chebi="CHEBI:1"), Compound(id="c2", name="b", chebi="CHEBI:1")]
+    pw.reactions.append(Reaction(id="r1", inputs=[P("c1")], outputs=[P("c2")]))
+    assert rejoin(pw) == [] and len(pw.compounds) == 2

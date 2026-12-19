@@ -332,6 +332,11 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             connect(pw, f, texts.values())
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
 
+        def rejoin() -> None:  # job 27 (C4, C3, C1): joins that need the ids the lookups found
+            from .build.rejoin import rejoin as join_again
+            join_again(pw)
+        timer.run("rejoin", lambda: _soft(pw, "joins after the lookups", rejoin))
+
         def summaries() -> None:
             from .build.place_infer import infer
             from .build.summary import mark
