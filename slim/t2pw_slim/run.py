@@ -332,14 +332,9 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             connect(pw, f, texts.values())
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
 
-        def rejoin() -> None:  # job 27 (C4, C3, C1): joins that need the ids the lookups found
-            from .build.rejoin import rejoin as join_again
-            join_again(pw)
-        timer.run("rejoin", lambda: _soft(pw, "joins after the lookups", rejoin))
-
         def summaries() -> None:
             from .build.place_infer import infer
-            from .build.summary import mark
+            from .build.rejoin import rejoin_and_mark as mark  # job 27: the joins that need ids (C4, C3, C1), then the summaries
             mark(pw)
             infer(pw, guess=False)  # after mark: a summary step neither gets nor gives a place; guesses wait for UniProt
         timer.run("summary", lambda: _soft(pw, "summary steps", summaries))

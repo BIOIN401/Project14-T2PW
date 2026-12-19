@@ -222,3 +222,14 @@ def rejoin(pw: Pathway) -> list[dict]:
     done = merge_compounds(pw) + merge_steps(pw)
     pw.run["rejoined"] = done
     return done
+
+
+def rejoin_and_mark(pw: Pathway) -> None:
+    """The run's summary stage: the joins that need ids first, then build/summary.mark. A failing join is a warn note and
+    the summaries still run."""
+    from .summary import mark
+    try:
+        rejoin(pw)
+    except Exception as e:  # noqa: BLE001
+        pw.note("pathway", "warn", f"The joins after the lookups failed and were skipped: {type(e).__name__}: {e}")
+    mark(pw)
