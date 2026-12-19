@@ -199,6 +199,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             [f"https://identifiers.org/ec-code:{e}" for e in r.ec]
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
+        lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in ("KEGG", "Reactome", "Plant Reactome")][:3]
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if r.place_from and r.place_from.startswith("the one step"):
@@ -234,8 +235,11 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             m = re_.createModifier()
             m.setSpecies(sp(x, t.from_place))
             m.setSBOTerm(sbo.MODIFIER)
+        lines = [f"{e.paper}: {e.quote}" for e in t.evidence if e.kind == "paper" and e.quote][:3]
+        lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in ("KEGG", "Reactome", "Plant Reactome")][:3]
         if t.scope == "neighbour":
-            _notes(re_, ["Neighbour step: stated in the paper, but part of another pathway the paper also describes."])
+            lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
+        _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 
     problems = []

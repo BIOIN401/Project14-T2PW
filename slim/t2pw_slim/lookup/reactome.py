@@ -15,7 +15,6 @@ from typing import Any, Optional
 
 from ..build.merge import Merger, name_key
 from ..build.name_join import pairs
-from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from .http import FetchError
@@ -39,11 +38,8 @@ def _walk(nodes: Any):
 
 
 def find_pathway(tree: list, name: str) -> Optional[dict]:
-    """The pathway named exactly like the run, else the shortest one whose name holds the target molecule."""
-    paths = [n for n in _walk(tree) if n.get("type") == "Pathway"]
-    target = target_of(name)
-    hit = next((n for n in paths if n["name"].casefold() == name.casefold()), None)
-    return hit or min((n for n in paths if target and target in n["name"].casefold()), key=lambda n: len(n["name"]), default=None)
+    """The pathway named exactly like the run. A near name ("Glutathione conjugation" for "Glutathione biosynthesis") is another pathway."""
+    return next((n for n in _walk(tree) if n.get("type") == "Pathway" and n["name"].casefold() == name.casefold()), None)
 
 
 def _entity(f: Any, base: str, x: Any) -> dict:
@@ -105,30 +101,37 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
                if isinstance(ca, dict) and isinstance(ca.get("physicalEntity"), dict)]
         part = lambda es, k: [Part(e["name"], float(coef[k][i]) if coef[k][i] > 1 else None) for i, e in es.items()]  # noqa: E731
         places = {e["place"] for e in list(ins.values()) + list(outs.values())} - {None}
-        if a and a == b:  # the same molecules on both sides: moved, not made
-            pf, pt = next(iter(ins.values()))["place"], next(iter(outs.values()))["place"]
-            if pf == pt:
+        steps = []
+        if a and a == b:  # the same molecules on both sides: moved, not made. One transport per direction (an antiport has two)
+            pin, pout = ({e["name"]: e["place"] for e in es.values()} for es in (ins, outs))
+            groups: dict[tuple, list[str]] = {}
+            for n in sorted(a):
+                groups.setdefault((pin[n], pout[n]), []).append(n)
+            steps = [Step(kind="transport", inputs=[], outputs=[], enzymes=enz, place=None, from_place=pf, to_place=pt, cargo=names,
+                          reversible=None, certainty="possible", quote="", scope="core") for (pf, pt), names in groups.items() if pf != pt]
+            if not steps:
                 pw.note("pathway", "info", f"{site} frame: reaction {rid} has the same molecules on both sides in one place and was skipped.")
                 skipped += 1
                 continue
-            st = Step(kind="transport", inputs=[], outputs=[], enzymes=enz, place=None, from_place=pf, to_place=pt, cargo=sorted(a),
-                      reversible=None, certainty="possible", quote="", scope="core")
         else:
-            st = Step(kind="reaction", inputs=part(ins, "in"), outputs=part(outs, "out"), enzymes=enz,
-                      place=next(iter(places)) if len(places) == 1 else None, from_place=None, to_place=None, cargo=[],
-                      reversible=None, certainty="possible", quote="", scope="core")
-        old = {x.id: x.status for x in pw.reactions + pw.transports}
-        m.add_step(st, ev)
-        new = next((x for x in pw.reactions if x.id not in old), None)
-        twin = next((x for x in pw.reactions if new and x is not new and x.place is None and new.place
-                     and m._main(x.inputs) == m._main(new.inputs) and m._main(x.outputs) == m._main(new.outputs)), None)
-        if twin is not None:  # the same step with no place (KEGG, or a paper that gave none): this one only adds place and evidence
-            twin.place = new.place
-            twin.evidence += [e for e in new.evidence if e not in twin.evidence]
-            twin.enzymes += [e for e in new.enzymes if e not in twin.enzymes]
-            pw.reactions.remove(new)
-        for x in pw.reactions + pw.transports:
-            x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
+            steps = [Step(kind="reaction", inputs=part(ins, "in"), outputs=part(outs, "out"), enzymes=enz,
+                          place=next(iter(places)) if len(places) == 1 else None, from_place=None, to_place=None, cargo=[],
+                          reversible=None, certainty="possible", quote="", scope="core")]
+        for st in steps:
+            old = {x.id: x.status for x in pw.reactions + pw.transports}
+            m.add_step(st, ev)
+            new = next((x for x in pw.reactions if x.id not in old), None)
+            twin = next((x for x in pw.reactions if new and x is not new and x.place is None and new.place
+                         and m._main(x.inputs) == m._main(new.inputs) and m._main(x.outputs) == m._main(new.outputs)), None)
+            if twin is not None:  # the same step with no place (KEGG, or a paper that gave none): this one only adds place and evidence
+                twin.place, twin.place_inferred, twin.place_from = new.place, True, f"{site} {rid}"
+                twin.evidence += [e for e in new.evidence if e not in twin.evidence]
+                twin.enzymes += [e for e in new.enzymes if e not in twin.enzymes]
+                pw.reactions.remove(new)
+            elif new is not None and new.place:  # a new step whose place only the database gave
+                new.place_inferred, new.place_from = True, f"{site} {rid}"
+            for x in pw.reactions + pw.transports:
+                x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
         for e in list(ins.values()) + list(outs.values()):
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
                 c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]

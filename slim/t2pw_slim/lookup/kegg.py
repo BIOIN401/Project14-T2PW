@@ -316,7 +316,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
                     "this pathway's steps, and none of the module's steps between them is missing.")
         return out
     pw.run["kegg"] = out
-    pw.note("pathway", "info", f"A paper was read as its abstract only, so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
+    why = ("A paper was read as its abstract only, " if any(p.text_source == "abstract_only" for p in pw.papers) else
+           "No paper was read, " if not pw.papers else "The name was searched without a paper given, ")
+    pw.note("pathway", "info", f"{why}so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
             + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
             + ("." if is_module else ". A map is undirected and broader than the route, so these steps are only "
                "possible (dashed, not in the SBML)."))

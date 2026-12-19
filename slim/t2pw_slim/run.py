@@ -323,8 +323,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
 
         def kegg_check() -> None:  # every unblocked run is compared to KEGG, after the compound ids (job 17)
             from .lookup.kegg import frame, look_up_added
-            if any(p.text_source == "abstract_only" for p in pw.papers):
-                return  # a blocked paper got the full frame (or nothing) in stage_extract
+            if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
+                return  # the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
             old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
             if (frame(pw, f, between=True) or {}).get("added"):
                 timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",

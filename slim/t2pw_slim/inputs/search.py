@@ -29,10 +29,9 @@ PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
 OPEN_ACCESS_BONUS = 2  # steps: an open-access-subset paper outranks a non-open one that shows up to this many more steps
 MAX_SEARCH_NAMES = 6  # the target and its first synonyms, searched in one extra query per source
-REVIEW_BONUS = 3     # steps: a review outranks a paper that shows up to this many more steps (name-only runs)
+REVIEW_BONUS = 1     # steps: a review wins a tie, no more (name-only runs)
 FRAME_NAMES = 8      # enzyme and compound names of the database frame searched together
 REVIEWS_JUDGED = 8   # reviews judged ahead of the other candidates
-MAX_KEPT = 5         # papers a name-only run with a frame keeps (3 to 5)
 
 
 @dataclass
@@ -198,7 +197,7 @@ def frame_names(pw: Any) -> list[str]:
 def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_dir: Optional[Path] = None,
                 frame: Optional[list[str]] = None) -> SearchResult:
     """``frame``: names from a database frame (frame_names). They add one query per source, one of them reviews only;
-    reviews are judged first and ranked higher, and up to MAX_KEPT papers are kept."""
+    up to 8 reviews are judged first and a review wins a tie."""
     reasons: list[str] = []
     groups = []
     for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism)),
@@ -225,7 +224,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 groups.append(fn())
             except FetchError as e:
                 reasons.append(f"{label} could not be reached for the target search ({e})")
-    if frame:  # their candidates are judged first: the name search of a broad pathway finds papers that only list it
+    if frame:
         mine: list = []
         queries["europepmc_frame"], queries["pubmed_frame"] = epmc_query_any(frame, organism), ncbi_term_any(frame, organism)
         for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_frame"] + ' AND PUB_TYPE:"Review"')),
@@ -236,7 +235,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 mine.append(fn())
             except FetchError as e:
                 reasons.append(f"{label} could not be reached for the frame search ({e})")
-        groups = mine + groups
+        groups += mine  # after the name searches: their papers are judged first
     cands = dedupe(groups)
     if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
@@ -245,7 +244,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     reasons += problems
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
     passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
-    keep = [c.pmid for c in passed[:MAX_KEPT if frame else max(1, int(getattr(settings, "search_papers", 3)))]]
+    keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
         wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
