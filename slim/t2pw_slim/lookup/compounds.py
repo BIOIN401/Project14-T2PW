@@ -39,6 +39,18 @@ def guarded(name: str) -> bool:
     return not (FORMULA.fullmatch(name) and re.search(r"[\d+-]", name))
 
 
+LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
+
+
+def long_short(name: str) -> Optional[tuple[str, str]]:
+    """("1-methylxanthine", "1X") from "1-methylxanthine (1X)": a long name with one short token in a final bracket.
+    A longer bracket ("Mildronate (3-(...) propionate, THP)") and a charge ("ATP (4-)") are not a short form."""
+    m = LONG_SHORT.fullmatch(name.strip())
+    if not m or sum(ch.isalnum() for ch in m.group(2)) < 2 or not any(ch.isupper() or ch.isdigit() for ch in m.group(2)):
+        return None
+    return m.group(1), m.group(2)
+
+
 def chebi_num(v: Any) -> Optional[str]:
     m = re.search(r"\d+", str(v or ""))
     return m.group(0) if m else None
@@ -181,7 +193,7 @@ def _choose(f: Any, hits: list[dict[str, Any]], families: dict[str, set[str]]) -
 
 
 def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) -> None:
-    name = c.name
+    name = (long_short(c.name) or (c.name,))[0]
     if guarded(name):  # PubChem's synonym list is broad: "PA" is protactinium, "DHA" a heptulosaric acid
         name = next((s for s in c.synonyms if not guarded(s) and not s.startswith("CHEBI")), "")
         if not name:
@@ -323,6 +335,10 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
     status: dict[str, str] = {}
     families: dict[str, set[str]] = {}
     table = table or {}
+    for c in pw.compounds:  # "long name (SHORT)": the databases know the long name, not the paper's bracket
+        if ls := long_short(c.name):
+            c.synonyms = [x for x in ls if x not in c.synonyms] + c.synonyms
+            pw.note(c.id, "info", f'"{c.name}" is "{ls[0]}" with the short form "{ls[1]}"; the long name is looked up first.')
     for c in pw.compounds:
         for db, fn in (("chebi", lambda: _chebi(pw, c, f, families, table)),
                        ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
