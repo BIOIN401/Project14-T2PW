@@ -17,7 +17,7 @@ from typing import Any, Callable, Optional
 
 from .build.merge import merge
 from .config import Settings
-from .inputs.pdf import tie_pdfs  # noqa: F401 - run.tie_pdfs stays importable (moved to keep this file under 400 lines)
+from .inputs.pdf import tie_pdfs
 from .inputs.pubmed import REASON_TEXT
 from .model import Paper, Pathway
 
@@ -215,12 +215,15 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         stop = "The model found no pathway steps in the paper text."
     blocked = any(p.text_source == "abstract_only" for p in pw.papers) or bool(pw.run.get("frame"))  # A8: one blocked paper is enough; A9: a name-only run with database steps
     rescue = f is not None and settings.agent_calls > 0  # B5: a run with no steps goes to the search loop before it stops
-    if stop and not ((blocked or rescue) and f is not None):  # a blocked paper gets the KEGG frame first (A7)
+    framed = blocked or (rescue and bool(stop))  # B5: a run with no steps also gets the database frame, then the search loop
+    if stop and not (framed and f is not None):  # a blocked paper gets the KEGG frame first (A7)
         raise Stop(stop)
     for d in res.extraction.dropped:
         pw.note("pathway", "info", f"An LLM step could not be read and was not used: {d}")
     merge(pw, res.extraction)
-    if blocked and f is not None:
+    if stop and rescue:
+        pw.note("pathway", "warn", stop + " The search loop was asked to find steps.")
+    if framed and f is not None:
         from .lookup.kegg import frame
         _soft(pw, "KEGG frame", lambda: frame(pw, f))
         if pw.run.get("frame"):  # A9: a name-only run also takes Reactome (human) or Plant Reactome (plants)
@@ -236,12 +239,14 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     if f is not None:  # the gap search reads other papers; new ones are appended to ``papers``, so the checks see them
         from .llm.gap_papers import fill_gaps
         _soft(pw, "gap search", lambda: fill_gaps(pw, f, llm, settings, run_dir, papers, fresh))
-        if blocked and pw.run.get("kegg"):  # open papers as extra evidence for the KEGG steps
+        if framed and pw.run.get("kegg"):  # open papers as extra evidence for the KEGG steps
             from .llm.kegg_papers import add_open_evidence
             _soft(pw, "KEGG open papers", lambda: add_open_evidence(pw, f, llm, settings, run_dir, papers))
-        from .llm.agent import run_agent  # B5: the model asks for searches itself, at most SLIM_AGENT_CALLS tool calls
-        _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
-        if stop and not (pw.reactions or pw.transports):
+        if rescue:  # B5: the model asks for searches itself, at most SLIM_AGENT_CALLS tool calls (never run at 0)
+            from .llm.agent import run_agent
+            _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
+        solid = [x for x in pw.reactions + pw.transports if x.status != "possible"]
+        if rescue and stop and (not (pw.reactions or pw.transports) or (not blocked and not solid)):  # nothing at all, or only possible steps for a run no database frame covers
             raise Stop(stop)
 
 

@@ -164,7 +164,8 @@ def test_kegg_down_is_a_note_and_the_old_stop_stays(tmp_path, monkeypatch):
 
 def test_full_text_papers_never_use_kegg(tmp_path):
     res = run(Request(texts=["Some text."], pathway_name="Histidine biosynthesis", organism="Arabidopsis thaliana"),
-              settings(tmp_path), out_dir=tmp_path / "out", fetcher=FakeFetcher(KEGG), llm=FakeLLM({"extract": {"steps": []}}))
+              settings(tmp_path, SLIM_AGENT_CALLS=0), out_dir=tmp_path / "out", fetcher=FakeFetcher(KEGG),  # the search loop off: the old Stop
+              llm=FakeLLM({"extract": {"steps": []}}))
     assert res.status == "failed" and res.message.startswith("The model returned no steps")
     assert not res.pathway.reactions and "kegg" not in res.pathway.run
 

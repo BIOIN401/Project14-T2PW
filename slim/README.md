@@ -36,11 +36,11 @@ looks at the pathway (steps, loose-end compounds, papers read) and asks for sear
 `llm/prompts/agent.txt`; no native tool calling). The fixed tools (`llm/agent_tools.py`) wrap existing code: `pubmed_search`
 (Europe PMC and PubMed), `read_paper` (every full-text source of `inputs/pubmed.py`, shown as the passages that match a
 focus), `kegg`, `rhea`, `reactome` (human only). At most `SLIM_AGENT_CALLS` calls per pathway. Each proposed step carries a
-source, and code checks it (`llm/agent_ground.py`): a quote found in text a tool showed (and naming two of the step's
-compounds, or a compound and its enzyme) gives `stated` and cites the paper; a KEGG R, Rhea or Reactome id that a tool returned
-(on a line naming one of the step's compounds) gives `filled`; anything else is `possible` (dashed, not in SBML). Nothing is
-dropped; steps join through the Merger, so a duplicate gains evidence and an existing step keeps its status. A name-only run
-with no paper and no database step no longer stops: the loop gets its turn. Every call is one line of `<run>/agent.jsonl`
+source, and code checks it (`llm/agent_ground.py`): a quote found in one passage a tool showed (running text, never a table row of EC numbers or locus tags;
+naming two of the step's compounds, or a compound and its enzyme) gives `stated` and cites the paper; a KEGG R, Rhea or Reactome
+id that a tool returned (on a line naming one of the step's compounds, for a reaction that is not only currency compounds, and
+only when the run's organism has a KEGG gene for its EC number, the KEGG frame's check; Reactome is human only) gives `filled`; anything else is `possible` (dashed, not in SBML). Nothing is
+dropped; steps join through the Merger, so a duplicate gains evidence and an existing step keeps its status. A step the pathway already has gains only evidence and a note. The loop stops at 600 s of wall clock. A run with no steps (a name-only run with no paper and no database step, or a paper that gave none) no longer stops before the loop has had its turn. Every call is one line of `<run>/agent.jsonl`
 (turn, tool, args, ok/error, size, ids, ms) and every proposed step one line with its verdict; `pathway.json` has
 `run.agent` (`calls`, `cap`, `stated`, `filled`, `possible`, `joined`). `checks_live/pathways.py` prints `agent_calls`.
 

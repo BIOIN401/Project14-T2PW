@@ -1,9 +1,12 @@
 """The grounding check of the search loop (llm/agent.py), in code and with no network.
 
 A step the model proposes keeps its status only when its source points at something a tool returned in this run:
-- a quote (six words or more) that occurs, whitespace and punctuation folded, in the text a tool showed for that PMID, and
-  that names at least two of the step's compounds and enzymes (the rule of the gap search, second_look.accept_steps);
-- a KEGG R number, a Rhea id or a Reactome id that a tool returned, on a result line that names one of the step's compounds.
+- a quote (six words or more) that occurs, punctuation and whitespace folded, in ONE passage a tool showed for that PMID, that
+  is running text (never a table row: EC numbers, locus tags, tabs or bars, mostly names and ids), and that names two of the
+  step's compounds, or one compound and its enzyme (enzyme names do not count as the compound), as the gap search requires;
+- a KEGG R number, a Rhea id or a Reactome id that a tool returned, on a result line that names one of the step's compounds,
+  whose reaction has at least one compound that is not currency (ATP, H2O, NAD+, CoA ...), and whose organism check passes (the
+  KEGG frame's rule: the run's organism has a gene for the reaction's EC number; a reaction that cannot be checked fails).
 Quote passes: `stated` (the paper says it, as in the gap search). Only an id passes: `filled` (a database says it, as in the
 KEGG frame). Neither: `possible` (dashed, left out of SBML). Nothing is dropped.
 """
@@ -11,6 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Callable
 
 from ..model import Evidence
 from ..vendor.currency import is_currency
@@ -19,13 +23,26 @@ from .second_look import MIN_QUOTE, _norm, _says
 
 ID_DB = ((re.compile(r"R\d{5}"), "KEGG"), (re.compile(r"RHEA:\d+"), "Rhea"), (re.compile(r"R-[A-Z]{3}-\d+"), "Reactome"))
 LOOP = "found by the search loop"
+EC = re.compile(r"\bEC\s*\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", re.I)
+LOCUS = re.compile(r"\b(?:At[1-5CM]g\d{4,5}|AT[1-5CM]G\d{4,5}|Os\d{2}g\d{5,7}|LOC_Os\d+g\d+|Rv\d{4}c?|Solyc\d{2}g\d+|Zm\d{5,}|b\d{4}|[A-Z]{3}\d{5,}\w*)\b")
+WORDS = {"the", "of", "is", "are", "was", "were", "by", "to", "in", "a", "an", "and", "from", "into", "that", "which", "with", "for", "as", "it"}
+
+
+@dataclass
+class Seen:
+    """What the tools showed in this run."""
+    shown: dict[str, list[str]] = field(default_factory=dict)    # PMID -> passages
+    lines: dict[str, str] = field(default_factory=dict)          # id -> the result line
+    parts: dict[str, list[str]] = field(default_factory=dict)    # id -> the names of the reaction's compounds
+    organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
 
 
 @dataclass
 class Verdict:
-    status: str                                  # stated | filled | possible
+    status: str                                                  # stated | filled | possible
     evidence: list[Evidence] = field(default_factory=list)
-    reasons: list[str] = field(default_factory=list)   # why a part of the source failed
+    reasons: list[str] = field(default_factory=list)             # why a part of the source failed
+    tags: set[str] = field(default_factory=set)                  # which new check failed: organism, currency, table
 
 
 def canon_id(raw: object) -> str:
@@ -37,61 +54,79 @@ def _bare(n: str) -> str:
     return re.sub(r"^(l|d|dl) ", "", _norm(n))
 
 
-def check_quote(st: Step, pmid: str, quote: str, shown: dict[str, str]) -> str:
-    """'' when the quote is grounded, else the reason."""
+def is_table(quote: str) -> bool:
+    """A table row or a list of ids, not a sentence: EC numbers, locus tags, tabs or bars, mostly names and ids."""
+    toks = quote.split()
+    if EC.search(quote) or LOCUS.search(quote) or "\t" in quote or "|" in quote:
+        return True
+    ids = sum(any(c.isdigit() for c in t) for t in toks)
+    return ids * 3 > len(toks) or sum(t.casefold().strip(".,;:()") in WORDS for t in toks) < 2
+
+
+def check_quote(st: Step, pmid: str, quote: str, shown: dict[str, list[str]]) -> tuple[str, str]:
+    """('', '') when the quote is grounded, else (reason, tag)."""
     q = _norm(quote or "")
     if len(q.split()) < MIN_QUOTE:
-        return "the quote has fewer than six words"
+        return "the quote has fewer than six words", ""
     if pmid not in shown:
-        return f"no tool showed the text of PMID {pmid or '?'}"
-    if f" {q} " not in f" {_norm(shown[pmid])} ":
-        return "the quote is not in the text shown for that PMID"
+        return f"no tool showed the text of PMID {pmid or '?'}", ""
+    if not any(f" {q} " in f" {_norm(p)} " for p in shown[pmid]):
+        return "the quote is not in one passage a tool showed for that PMID", ""
+    if is_table(quote):
+        return "the quote is table text (EC numbers, locus tags or ids), not a sentence", "table"
     enz = [n for e in st.enzymes for n in (e.name, e.gene) if n]
     bare = f" {q} "
     for n in sorted(enz, key=len, reverse=True):  # "squalene synthase" does not name the compound squalene (as llm/kegg_papers.py)
         bare = bare.replace(f" {_norm(n)} ", " ") if _norm(n) else bare
     comps = sum(_says(bare.strip(), [p.name]) for p in {p.name: p for p in st.inputs + st.outputs if not is_currency(p.name)}.values())
     if not (comps >= 2 or (comps >= 1 and _says(q, enz))):
-        return "the quote does not name two of the step's compounds, or one compound and its enzyme"
-    return ""
+        return "the quote does not name two of the step's compounds, or one compound and its enzyme", ""
+    return "", ""
 
 
-def check_id(st: Step, ident: str, lines: dict[str, str]) -> str:
-    """'' when a tool returned the id and its result line names one of the step's compounds, else the reason."""
-    if ident not in lines:
-        return f"no tool returned {ident or 'an id'}"
-    line = _norm(lines[ident])
+def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
+    """('', '') when a tool returned the id, its line names a compound of the step, the reaction has a compound that is not
+    currency and the organism check passes; else (reason, tag)."""
+    if ident not in seen.lines:
+        return f"no tool returned {ident or 'an id'}", ""
+    line = _norm(seen.lines[ident])
     if not any(_bare(p.name) and f" {_bare(p.name)} " in f" {line} " for p in st.inputs + st.outputs if not is_currency(p.name)):
-        return f"the result line of {ident} names none of the step's compounds"
-    return ""
+        return f"the result line of {ident} names none of the step's compounds", ""
+    if not any(not is_currency(n) for n in seen.parts.get(ident, [])):
+        return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
+    why = seen.organism(ident)
+    return (f"{ident}: {why}", "organism") if why else ("", "")
 
 
-def ground(st: Step, source: object, shown: dict[str, str], lines: dict[str, str]) -> Verdict:
-    """The verdict for one step. ``shown``: PMID -> text the tools showed. ``lines``: id -> the result line that held it."""
+def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict:
+    """The verdict for one step. ``strict`` False leaves out the table, currency and organism checks (the loop counts what they demote)."""
     src = source if isinstance(source, dict) else {}
     pmid = re.sub(r"\D", "", str(src.get("pmid") or "").removeprefix("PMID:"))
     ident = canon_id(src.get("id"))
     why: list[str] = []
+    tags: set[str] = set()
     ev: list[Evidence] = []
     stated = filled = False
     if src.get("quote"):
-        bad = check_quote(st, pmid, str(src["quote"]), shown)
-        if bad:
+        bad, tag = check_quote(st, pmid, str(src["quote"]), seen.shown)
+        if bad and (strict or tag != "table"):
             why.append(bad)
+            tags |= {tag} - {""}
         else:
             stated = True
             ev.append(Evidence(kind="paper", paper=f"PMID:{pmid}", quote=" ".join(str(src["quote"]).split()),
                                note=f"from another paper, {LOOP}"))
     if ident:
-        bad = check_id(st, ident, lines)
+        bad, tag = check_id(st, ident, seen)
         db = next((d for rx, d in ID_DB if rx.fullmatch(ident)), "")
-        if bad or not db:
+        if (bad and (strict or tag not in ("currency", "organism"))) or not db:
             why.append(bad or f"{ident} is no KEGG, Rhea or Reactome id")
+            tags |= {tag} - {""}
         else:
             filled = True
-            ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {lines[ident][:200]}"))
+            ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {seen.lines[ident][:200]}"))
     if not (src.get("quote") or ident):
         why.append("the step names no source")
     if st.certainty == "possible" or not (stated or filled):
-        return Verdict("possible", ev or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why)
-    return Verdict("stated" if stated else "filled", ev, why)
+        return Verdict("possible", ev or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why, tags)
+    return Verdict("stated" if stated else "filled", ev, why, tags)

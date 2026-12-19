@@ -6,7 +6,8 @@ from sample import FakeFetcher, FakeLLM, settings
 
 from t2pw_slim.inputs import pdf as pdfmod
 from t2pw_slim.inputs import pubmed
-from t2pw_slim.run import Request, run, tie_pdfs
+from t2pw_slim.inputs.pdf import tie_pdfs
+from t2pw_slim.run import Request, run
 from test_run import EXTRACT, TEXT
 
 PMID = "22303266"  # histidine paper: the publisher blocks the full text
