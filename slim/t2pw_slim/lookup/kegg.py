@@ -202,7 +202,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
-    rows = [ln.split("\t") for ln in _get(f, "find/module/" + _q(target)).splitlines() if "\t" in ln]
+    q = _q(re.sub(r"^(l|d|dl)-", "", target, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
+    rows = [ln.split("\t") for ln in _get(f, "find/module/" + q).splitlines() if "\t" in ln]
     mod, via = None, None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else ((m, n, None) for m, n in modules(rows, pw.name)):
@@ -218,7 +219,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
-        maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + _q(target)).splitlines() if "\t" in ln]
+        maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
         mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
         ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
         route = [([x], [], []) for x in ids[:MAP_CAP]]
@@ -240,7 +241,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not is_module and code:  # job 18: map reactions that lead to the target, in KEGG's direction and with a gene, are steps
         ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())}
         aim = {c for c, ns in names.items() if any(_t(n) in {_t(t) for t in target.split(" and ")} for n in ns)}
-        onroute = on_route(eqs, aim, {c for c, ns in names.items() if ns and is_currency(ns[0])}, ok)
+        # job 25: a target that is itself a currency molecule (CoA) is not skipped, or no reaction makes it
+        onroute = on_route(eqs, aim, {c for c, ns in names.items() if ns and is_currency(ns[0])} - aim, ok)
     joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
     joins += [(n[0], x) for n in names.values() for x in n[1:4]]
     m = Merger(pw, joins)
