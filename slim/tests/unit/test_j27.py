@@ -10,3 +10,18 @@ def test_on_route_ignores_a_reaction_whose_left_side_is_all_currency():
     assert on_route(eqs, {"C00073"}, skip, set(eqs)) == set()
     eqs["R99999"] = ({("C00155", 1)}, {("C00073", 1)})  # a real substrate: still taken
     assert on_route(eqs, {"C00073"}, skip, set(eqs)) == {"R99999"}
+
+
+def test_connect_counts_galactose_and_d_galactose_as_one_molecule_for_the_joined_check():
+    from t2pw_slim.lookup.kegg_link import _loose
+    from t2pw_slim.model import Compound, Pathway
+    pw = Pathway(name="D-galactose degradation", organism="Arabidopsis thaliana")
+    pw.compounds += [Compound(id="c1", name="galactose", kegg="C01582", synonyms=["Gal"]),
+                     Compound(id="c8", name="raffinose", kegg="C00492"),
+                     Compound(id="c26", name="D-Galactose", kegg="C00124"),
+                     Compound(id="c30", name="D-serine", kegg="C00740"), Compound(id="c31", name="L-serine", kegg="C00065")]
+    ours = {c.kegg: c for c in pw.compounds}
+    ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}
+    wide = _loose(pw, ours, ids_of)
+    assert wide["C00124"] == {"c26", "c1"} and wide["C00124"].isdisjoint(wide["C00492"])  # paper step raffinose -> galactose joins it
+    assert wide["C00740"] & wide["C00065"]  # D- and L-serine overlap, so connect falls back to the strict sets for that pair

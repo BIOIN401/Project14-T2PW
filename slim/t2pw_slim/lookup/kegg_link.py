@@ -62,6 +62,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
             ours.setdefault(c.kegg, c)
     plan["ours"] = ours
     ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}  # every compound of ours with that id
+    wide = _loose(pw, ours, ids_of)
     linked: dict[str, set[str]] = {}  # reaction -> our compounds (KEGG ids) it is linked to
     ids = list(ours)
     for i in range(0, len(ids), BATCH):
@@ -81,7 +82,9 @@ def _plan(pw: Pathway, f: Any) -> dict:
                 if a in ours and b in ours and a != b and ((a in left and b in right) or (a in right and b in left)):
                     found.append((min(order[a], order[b]), rid, a, b, left, right))
     sides = [{p.ref for p in r.inputs + r.outputs} for r in pw.reactions]
-    joined = lambda a, b: any(s & ids_of[a] and s & ids_of[b] for s in sides)  # noqa: E731  a step has both, on any side
+    def joined(a, b):  # a step has both, on any side; a bare-name match counts only when it keeps the two apart
+        ea, eb = (ids_of[a], ids_of[b]) if wide[a] & wide[b] else (wide[a], wide[b])
+        return any(s & ea and s & eb for s in sides)
     made = {p.ref for r in pw.reactions for p in r.outputs}
     eaten = {p.ref for r in pw.reactions for p in r.inputs}
     role = lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k])  # noqa: E731  +: a step makes it
@@ -117,6 +120,23 @@ def _plan(pw: Pathway, f: Any) -> dict:
         p["lf"], p["rt"] = (lf, rt) if p["from"] == {c for c, _ in lf} else (rt, lf)
     plan["picks"], plan["more"] = keep, [p["rid"] for p in picks[CAP:]]
     return plan
+
+
+def _bare(name: str) -> str:
+    """The name key without a leading D-, L- or DL-: the paper's "galactose" and KEGG's "D-galactose" (job 27, A14)."""
+    return name_key(re.sub(r"^(?:dl|d|l)-", "", name.casefold().strip()))
+
+
+def _loose(pw: Pathway, ours: dict, ids_of: dict) -> dict:
+    """ids_of widened, for the decision "does a step of ours already join A and B" only: a compound of ours whose bare name
+    is one of A's names counts as A, so a paper step raffinose -> galactose keeps KEGG R01103 (D-galactose + sucrose ->
+    raffinose, drawn backwards in job 25) out. Nothing is merged. A pair whose widened sets overlap (D-serine and
+    L-serine, or the paper's "galactose" and "D-galactose") keeps the strict sets, so a racemase is still joined."""
+    out = {}
+    for k, c in ours.items():
+        bare = {_bare(n) for n in [c.name, *c.synonyms]}
+        out[k] = ids_of[k] | {d.id for d in pw.compounds if not d.side and _bare(d.name) in bare}
+    return out
 
 
 def _add(pw: Pathway, plan: dict) -> dict:
