@@ -14,6 +14,7 @@ from typing import Any
 from ..model import Pathway
 
 AUTO = "__auto_state__"
+DRAW_MAX = 40  # job 29: the vendored renderer needs ~19 min for 55 steps and over 4 min for 87 (folate, carotenoid with the database backbone); pathway.json and the SBML hold every step
 
 
 def _flags(pw: Pathway) -> dict[str, list[str]]:
@@ -187,6 +188,9 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     """Write pathway.svg and pathway.html. Returns problems (empty when both were written)."""
     from ..vendor import diagram
     problems: list[str] = []
+    if len(pw.reactions) + len(pw.transports) > DRAW_MAX:
+        return [f"not drawn: {len(pw.reactions) + len(pw.transports)} steps are more than the renderer can lay out in useful time "
+                f"({DRAW_MAX}); pathway.json and pathway.sbml hold every step"]
     dm = to_drawing_model(pw)
     try:
         svg = diagram.render_svg(dm)
