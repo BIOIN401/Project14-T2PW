@@ -240,9 +240,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     onroute: set[str] = set()
     if not is_module and code:  # job 18: map reactions that lead to the target, in KEGG's direction and with a gene, are steps
         ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())}
-        aim = {c for c, ns in names.items() if any(_t(n) in {_t(t) for t in target.split(" and ")} for n in ns)}
-        # job 25: a target that is itself a currency molecule (CoA) is not skipped, or no reaction makes it
-        onroute = on_route(eqs, aim, {c for c, ns in names.items() if ns and is_currency(ns[0])} - aim, ok)
+        cur = {c for c, ns in names.items() if ns and is_currency(ns[0])}
+        # job 25: one route search per target, so one target (pantothenate) is not "already needed" for the other (CoA);
+        # a target that is itself currency (CoA) is not skipped, or no reaction makes it
+        aims = [{c for c, ns in names.items() if any(_t(n) == _t(t) for n in ns)} for t in target.split(" and ")]
+        onroute = set().union(*(on_route(eqs, a, cur - a, ok) for a in aims))
     joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
     joins += [(n[0], x) for n in names.values() for x in n[1:4]]
     m = Merger(pw, joins)
