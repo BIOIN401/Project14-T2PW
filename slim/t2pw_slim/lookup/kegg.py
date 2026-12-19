@@ -1,6 +1,6 @@
 """A KEGG frame for a pathway whose paper is blocked (ERRORS.md A7).
 
-Used by run.py only when every paper was read as its abstract. The route comes from a KEGG module (an ordered,
+Used by run.py (``frame``) when any paper was read as its abstract only (ERRORS.md A8). The route comes from a KEGG module (an ordered,
 directed chain of reactions) whose name and product match the pathway name; with no module, from the reactions of the
 KEGG map, which are undirected and broader than the route, so those steps are only `possible`. Reactions, compounds
 and the organism's genes come from rest.kegg.jp through the cached fetcher. A step the abstract already gave is joined
@@ -321,3 +321,22 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False) -> dict:
             + ("." if is_module else ". A map is undirected and broader than the route, so these steps are only "
                "possible (dashed, not in the SBML)."))
     return out
+
+
+def look_up_added(pw: Pathway, f: Any, texts: Any, old_c: set[str], old_p: set[str]) -> None:
+    """The compound and protein lookups for only what the check added (job 17). The other elements are hidden from the two
+    passes, so nothing is looked up twice (no second evidence entry); chebi_families is merged, not rebuilt."""
+    from . import abbrev, compounds, proteins
+    all_c, all_p = pw.compounds, pw.proteins
+    fam = {k: set(v) for k, v in (pw.run.get("chebi_families") or {}).items()}
+    pw.compounds, pw.proteins = [c for c in all_c if c.id not in old_c], [p for p in all_p if p.id not in old_p]
+    try:
+        table = abbrev.expansions(texts)
+        compounds.fill_compounds(pw, f, table)
+        proteins.fill_proteins(pw, f, table)
+    finally:
+        pw.compounds = [c for c in all_c if c.id in old_c] + pw.compounds
+        pw.proteins = [p for p in all_p if p.id in old_p] + pw.proteins
+        for k, v in (pw.run.get("chebi_families") or {}).items():
+            fam.setdefault(k, set()).update(v)
+        pw.run["chebi_families"] = {k: sorted(v) for k, v in fam.items() if v}

@@ -320,10 +320,14 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             annotate(pw, f, settings, texts.values())
         timer.run("lookups", lambda: _soft(pw, "lookups", lookups))
 
-        def kegg_check() -> None:  # every run is compared to KEGG, after the compound ids so steps match on KEGG ids (job 17)
-            from .lookup.kegg import frame
-            if not pw.run.get("kegg") and (frame(pw, f, between=True) or {}).get("added"):  # else the frame's steps are in
-                lookups()  # the steps it added have compounds and enzymes of their own to look up
+        def kegg_check() -> None:  # every unblocked run is compared to KEGG, after the compound ids (job 17)
+            from .lookup.kegg import frame, look_up_added
+            if any(p.text_source == "abstract_only" for p in pw.papers):
+                return  # a blocked paper got the full frame (or nothing) in stage_extract
+            old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
+            if (frame(pw, f, between=True) or {}).get("added"):
+                timer.run("lookups of KEGG steps", lambda: _soft(pw, "lookups of the elements the KEGG check added",
+                                                                 lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
 
         def summaries() -> None:
@@ -345,7 +349,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             fill(pw, f, llm)
         timer.run("rhea", lambda: _soft(pw, "Rhea", rhea))
         def rhea_enzymes() -> None:  # after the step fill, so a step that already uses a record is seen (job 17)
-            from .lookup.rhea import fill_enzymes
+            from .lookup.rhea_ec import fill_enzymes
             fill_enzymes(pw, f)
         timer.run("rhea enzymes", lambda: _soft(pw, "Rhea enzyme fill", rhea_enzymes))
         if settings.extend:
