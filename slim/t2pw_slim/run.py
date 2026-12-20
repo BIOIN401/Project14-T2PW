@@ -348,6 +348,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .lookup.rhea_ec import fill_enzymes
             fill_enzymes(pw, f)
         timer.run("rhea enzymes", lambda: _soft(pw, "Rhea enzyme fill", rhea_enzymes))
+        from .lookup.quote_org import quote_organism  # job 35: a quoted step about another organism stays solid only when the target organism has it
+        timer.run("quote organism", lambda: _soft(pw, "quote organism", lambda: quote_organism(pw, f, texts)))
         if settings.extend:
             def extend() -> None:
                 from .possible.extend import extend as ext
