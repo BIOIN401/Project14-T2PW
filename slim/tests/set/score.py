@@ -17,8 +17,7 @@ Job 42 (each rule below is tried on a gold step only when the one before it foun
      (7,9,9'-tricis-, cis-8,11,14,17-) removed, and ALIAS names (dcAdoMet is S-adenosylmethioninamine);
   3. chain (S4): two run steps joined by an intermediate that no gold step uses stand for one gold step.
 GDP and GTP are currency (S2). A gold key that is a co-product of its step is not a main compound and cannot match
-alone (gold_steps): a molecule on the same side of 3 or more gold steps that no other gold step makes or uses
-(formaldehyde, H2O2), or IPP. Not applied, measured in tests/gold/FIXES.md: S3 (a reverse step with mirrored
+alone (gold_steps): CO_PRODUCT is formaldehyde, H2O2 and IPP, by name and id. Not applied, measured in tests/gold/FIXES.md: S3 (a reverse step with mirrored
 cofactors) and S5 (one run step for 2 or 3 gold steps), because both change what counts as found.
 """
 from __future__ import annotations
@@ -26,7 +25,6 @@ from __future__ import annotations
 import json
 import re
 import sys
-from collections import Counter
 from pathlib import Path
 
 CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", "nad", "nad+", "nadh", "nadp",
@@ -100,28 +98,35 @@ def norm(name: str) -> str:
 TRAIL = re.compile(r"\s*\([^()]*\)\s*$")  # "(24:6 n-3)", "(ETA)"
 LEAD = re.compile(r"^\((?:[\d']+-?)?(?:cis|trans|[ezrs])(?:[,\s]*(?:[\d']+-?)?(?:cis|trans|[ezrs]))*\)-?")  # "(9-cis,9'-cis)-", "(2E,6E)-"
 ANOMER = re.compile(r"(?<![a-z])(?:alpha|beta)-[dl]-")
-ISOMER = re.compile(r"(?<![a-z])(?:[\d']+(?:,[\d']+)*-)?(?:all-|di|tri|tetra|penta|hexa)?-?(?:cis|trans)-(?:\d+(?:,\d+)+-)?")
+ISOMER = re.compile(r"(?<![a-z])(?:[\d']+(?:,[\d']+)*-)?(?:all-|di|tri|tetra|penta|hexa)?-?(?:cis|trans)-")
 # one name is another's in KEGG: C01137 S-adenosylmethioninamine = dcSAM = decarboxylated S-adenosylmethionine
 ALIAS = {"dcadomet": "sadenosylmethioninamine", "dcsam": "sadenosylmethioninamine",
          "decarboxylatedsadenosylmethionine": "sadenosylmethioninamine"}
 CUR_KEYS = {norm(n) for n in CURRENCY} | CURRENCY_IDS
-# the chain extender of every prenyl-diphosphate elongation (GPP + IPP -> FPP, GGPP + IPP -> solanesyl-PP): never the main compound there
-CO_SUBSTRATE = {"isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
-HUB = 3  # a molecule on the same side of this many gold steps is a co-product there (formaldehyde, H2O2), not a main compound
+# Co-products: never the main compound of a gold step, so a shared one cannot match alone (job 42; caffeine's formaldehyde,
+# the oxidases' H2O2, and IPP, the chain extender of every prenyl-diphosphate elongation: GPP + IPP -> FPP). By name and id.
+CO_PRODUCT = {"formaldehyde", "hydrogenperoxide", "h2o2", "isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp",
+              "CHEBI:16842", "C00067", "PW_C001102", "CHEBI:16240", "C00027", "PW_C001783", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
+LABEL = re.compile(r"\(\s*(?:[^()]*\s)?\d+:\d+[^()]*\)\s*$")  # "(24:5 n-3)": carbon:double bonds and n-3 / n-6 stay
+LOCANTS = re.compile(r"^\d+(?:,\d+)+-")  # what is left of "cis-8,11,14,17-" once cis- is gone
 
 
-def loose_name(name: str) -> str:
-    """Job 42, S1. norm() of the name without a trailing "(...)", an anomer mark (alpha-D-) or an isomer mark (7,9,9'-tricis-,
-    cis-8,11,14,17-, all-trans-). Used only for a gold step the exact keys miss."""
+def loose_name(name: str, relax: bool = False) -> str:
+    """Job 42, S1. norm() of the name without an anomer mark (alpha-D-), an isomer mark (7,9,9'-tricis-, all-trans-, a leading
+    (9-cis,9'-cis)-) and a trailing "(...)" that is no label. Double-bond positions after cis- (8,11,14,17) and a
+    carbon:bond label (24:5 n-3) are kept, so omega-3 and omega-6 isomers stay apart. relax (gold side only) also drops
+    them: the paper's name often has neither. Used only for a gold step the exact keys miss."""
     s = re.sub(r"</?[a-z]+>", "", (name or "").lower().strip())
     for g, w in GREEK.items():
         s = s.replace(g, w)
     s = ISOMER.sub("", ANOMER.sub("", LEAD.sub("", s)))
     for _ in range(2):
-        u = TRAIL.sub("", s)
-        if u == s or len(u) < 6:
+        m = TRAIL.search(s)
+        if not m or len(s[:m.start()]) < 6 or (LABEL.search(s) and not relax):
             break
-        s = u
+        s = s[:m.start()]
+    if relax:
+        s = LOCANTS.sub("", s)
     k = norm(s)
     return ALIAS.get(k, k)
 
@@ -138,7 +143,7 @@ def gold_side(names, ids, loose: bool = False, drop=frozenset()) -> set[str]:
         keys -= CURRENCY_IDS
     use = [n for n in (main or names) if norm(n) not in drop]
     out = {norm(n) for n in use} | (keys - drop)
-    return out | {loose_name(n) for n in use} if loose else out
+    return out | {loose_name(n, r) for n in use for r in (False, True)} if loose else out
 
 
 def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
@@ -165,31 +170,25 @@ def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
     return steps
 
 
-def gold_steps(gold: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
-    """(input keys, output keys) of each gold step. Job 42: a key that sits on the same side of HUB or more gold steps
-    and joins no other gold step (an input no step makes, an output no step uses: caffeine's formaldehyde, H2O2) is that
-    step's co-product, not a main compound; so is IPP (CO_SUBSTRATE). Either is left out, unless that would empty the side. Decided on the exact
-    keys, so the loose pass leaves out the same molecules."""
-    steps = gold.get("steps", [])
-    raw = [(gold_side(g.get("inputs", []), g.get("input_chebi", [])), gold_side(g.get("outputs", []), g.get("output_chebi", [])))
-           for g in steps]
-    count = [Counter(k for s in raw for k in s[side]) for side in (0, 1)]
+def gold_steps(gold: dict, loose: bool = False, keep_all: bool = False) -> list[tuple[set[str], set[str]]]:
+    """(input keys, output keys) of each gold step. Job 42: a CO_PRODUCT key is left out of its side, unless that would
+    empty the side (a step whose only molecule is IPP keeps it). keep_all returns the keys before anything is left out."""
     out = []
-    for i, g in enumerate(steps):
+    for g in gold.get("steps", []):
         sides = []
-        for side, (nk, ik) in enumerate((("inputs", "input_chebi"), ("outputs", "output_chebi"))):
-            other = set().union(*(s[1 - side] for j, s in enumerate(raw) if j != i))  # what the other steps make / use
-            hub = {k for k in raw[i][side] if (count[side][k] >= HUB and k not in other) or k in CO_SUBSTRATE}
-            sides.append(gold_side(g.get(nk, []), g.get(ik, []), loose, hub if raw[i][side] - hub else frozenset()))
+        for nk, ik in (("inputs", "input_chebi"), ("outputs", "output_chebi")):
+            full = gold_side(g.get(nk, []), g.get(ik, []))
+            drop = full & CO_PRODUCT
+            sides.append(gold_side(g.get(nk, []), g.get(ik, []), loose, drop if full - drop and not keep_all else frozenset()))
         out.append((sides[0], sides[1]))
     return out
 
 
-def chain_hit(gi: int, gl: list, steps: list):
+def chain_hit(gi: int, gl: list, steps: list, used: set):
     """S4: one run step stands for gold step gi when two run steps join its input to its output through an intermediate
-    no gold step uses (epoxysqualene: FPP to presqualene to squalene is gold's single step). Returns the two indexes."""
+    no gold step uses (epoxysqualene: FPP to presqualene to squalene is gold's single step). used: every gold key,
+    co-products included. Returns the two indexes."""
     gin, gout = gl[gi]
-    used = set().union(*(a | b for a, b in gl))
     for i, (a1, b1) in enumerate(steps):
         if not gin & a1:
             continue
@@ -204,15 +203,17 @@ def match(pw: dict, gold: dict) -> tuple[dict, set, int]:
     """(found: gold step index -> how, matched run step indexes, number of run steps). how is exact, loose or chain."""
     steps, lsteps = run_steps(pw), run_steps(pw, True)
     ge, gl = gold_steps(gold), gold_steps(gold, True)
+    used = set().union(*(a | b for a, b in gold_steps(gold, True, True)))
     found, matched = {}, set()
     for gi, (gin, gout) in enumerate(ge):
         hits = {i for i, (rin, rout) in enumerate(steps) if gin & rin and gout & rout}
         how = "exact"
         if not hits:  # names the exact keys miss: second pass on the loose keys
             lin, lout = gl[gi]
-            hits, how = {i for i, (rin, rout) in enumerate(lsteps) if lin & rin and lout & rout}, "loose"
+            hits = {i for i, (rin, rout) in enumerate(lsteps) if lin & rin and lout & rout}
+            how = "loose"
         if not hits:
-            hits, how = chain_hit(gi, gl, lsteps) or set(), "chain"
+            hits, how = chain_hit(gi, gl, lsteps, used) or set(), "chain"
         if hits:
             found[gi] = how
             matched |= hits

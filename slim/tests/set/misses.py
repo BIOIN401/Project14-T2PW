@@ -3,7 +3,8 @@
     python tests/set/misses.py RUNLIST [--csv out.csv] [--md out.md]     (--selftest runs a few asserts)
 
 RUNLIST is the stdout of checks_live/pathways.py (lines ``<key> ... run=<folder>``; the last line of a key wins). "Missed"
-is exactly score.py's rule (gold_side, run_steps, unchanged). Each missed step gets ONE label, the first that holds:
+is score.match() (exact, loose and chain finds all count as found); gold_side and run_steps give the keys the
+tiers below compare. Each missed step gets ONE label, the first that holds:
 
   scorer_miss   a stated/filled run step has this chemistry but score.py does not count it: names agree once stereo
                 prefixes, charge, "-ate"/"-ic acid" and Greek letters are ignored, or when the step's currency
@@ -33,7 +34,7 @@ from urllib.parse import quote
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parents[1]))
-from score import CURRENCY, CURRENCY_IDS, GREEK, gold_side, norm, run_steps  # noqa: E402
+from score import CURRENCY, CURRENCY_IDS, GREEK, gold_side, match, norm, run_steps  # noqa: E402
 from t2pw_slim.lookup.http import FetchError  # noqa: E402
 
 LABELS = ["scorer_miss", "id_mismatch", "finer_split", "db_not_pulled", "not_in_text", "other"]
@@ -258,6 +259,7 @@ def in_text(names, ntext: str, rtext: str) -> str:
 def classify_run(run: Path, gold: dict, kg: Kegg) -> list[tuple[str, str, str]]:
     pw = json.loads((run / "pathway.json").read_text(encoding="utf-8"))
     view, rsteps = run_view(pw), run_steps(pw)
+    found_gi = match(pw, gold)[0]
     acc = accessions(pw)
     text = "\n".join(p.read_text(encoding="utf-8", errors="replace") for p in sorted((run / "papers").glob("*.txt")))
     ntext, rtext = norm(text), text.lower()
@@ -269,7 +271,7 @@ def classify_run(run: Path, gold: dict, kg: Kegg) -> list[tuple[str, str, str]]:
     for gi, g in enumerate(gsteps):
         gin = gold_side(g.get("inputs", []), g.get("input_chebi", []))
         gout = gold_side(g.get("outputs", []), g.get("output_chebi", []))
-        if any(gin & ri and gout & ro for ri, ro in rsteps):
+        if gi in found_gi:
             continue  # found
         label = " + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", []))
         ins, outs = gold_main(g.get("inputs", [])), gold_main(g.get("outputs", []))

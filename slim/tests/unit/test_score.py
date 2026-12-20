@@ -20,10 +20,12 @@ def gold(*steps):
 
 
 def test_loose_names():
-    assert loose_name("tetracosahexaenoic acid (24:6 n-3)") == loose_name("Tetracosahexaenoic acid")
+    assert loose_name("tetracosahexaenoic acid (24:6 n-3)") != loose_name("tetracosahexaenoic acid (24:6 n-6)")  # the n-x label stays
+    assert loose_name("Tetracosapentaenoic acid (24:5n-3)", True) == loose_name("Tetracosapentaenoic acid")  # gold side drops it
     assert loose_name("alpha-D-Glucose 6-phosphate") == loose_name("Glucose 6-phosphate")
     assert loose_name("7,9,9'-tricis-Neurosporene") == loose_name("Neurosporene")
-    assert loose_name("Cis-8,11,14,17-Eicosatetraenoic acid") == loose_name("eicosatetraenoic acid (ETA, 20:4 n-3)")
+    assert loose_name("Cis-8,11,14,17-Eicosatetraenoic acid") != loose_name("all-cis-5,8,11,14-eicosatetraenoic acid")  # positions stay
+    assert loose_name("Cis-8,11,14,17-Eicosatetraenoic acid", True) == loose_name("eicosatetraenoic acid")
     assert loose_name("dcAdoMet") == loose_name("S-Adenosylmethioninamine")
     assert loose_name("alpha-carotene") != loose_name("beta-carotene")  # alpha/beta alone is a different compound
     assert loose_name("trans-2-enoyl-CoA") != loose_name("enoyl-CoA")  # the locant after cis/trans stays
@@ -52,23 +54,33 @@ def test_chain_through_private_intermediate():
 
 
 def test_co_product_alone_is_not_a_match():
-    # formaldehyde leaves 3 steps and joins none: it is not a main compound
-    g = gold(*[([f"Xan{k}"], [f"Met{k}", "Formaldehyde"]) for k in range(3)])
+    g = gold((["Xan0"], ["Met0", "Formaldehyde"]))
     assert score(run((["Xan0"], ["Other", "Formaldehyde"])), g)["found"] == 0
     assert score(run((["Xan0"], ["Met0", "Formaldehyde"])), g)["found"] == 1
-    # a side that has nothing but the repeated molecule keeps it
-    g2 = gold(*[([f"Xan{k}"], ["Formaldehyde"]) for k in range(3)])
-    assert score(run((["Xan1"], ["Formaldehyde"])), g2)["found"] == 1
+    # a side that has nothing but the co-product keeps it
+    assert score(run((["Xan1"], ["Formaldehyde"])), gold((["Xan1"], ["Formaldehyde"])))["found"] == 1
 
 
-def test_made_or_used_elsewhere_is_main():
-    # paraxanthine is made by step 0, so it stays a main input of the three steps that use it
-    g = gold((["Caffeine"], ["Paraxanthine"]), *[(["Paraxanthine", f"Z{k}"], [f"P{k}"]) for k in range(3)])
-    assert len(gold_steps(g)[1][0]) == 2
-    assert score(run((["Paraxanthine"], ["P0"])), g)["found"] == 1
+def test_main_compounds_repeated_in_a_pathway_stay():
+    # pyruvate ends 3 steps and cysteine starts 3: both are main compounds, not co-products (job 42 review)
+    g = gold(*[(["L-Cysteine", f"Z{k}"], [f"P{k}", "Pyruvic acid"]) for k in range(3)])
+    assert score(run((["L-Cysteine"], ["Other", "Pyruvic acid"])), g)["found"] == 3
 
 
 def test_ipp_is_not_the_main_input():
     g = gold((["GGPP", "Isopentenyl pyrophosphate"], ["Solanesyl-PP"]))
     assert score(run((["GPP", "Isopentenyl pyrophosphate"], ["Solanesyl-PP"])), g)["found"] == 0
     assert score(run((["GGPP", "Isopentenyl pyrophosphate"], ["Solanesyl-PP"])), g)["found"] == 1
+
+
+def test_omega6_does_not_match_omega3_step():
+    g = gold((["Cis-8,11,14,17-Eicosatetraenoic acid"], ["Eicosapentaenoic acid"]))
+    ara = run((["all-cis-5,8,11,14-eicosatetraenoic acid"], ["Eicosapentaenoic acid"]))
+    assert score(ara, g)["found"] == 0
+    assert score(run((["eicosatetraenoic acid"], ["Eicosapentaenoic acid"])), g)["found"] == 1
+
+
+def test_chain_intermediate_that_is_a_co_product_is_not_private():
+    # formaldehyde is dropped from the gold step's keys, but the gold uses it: no chain through it
+    g = gold((["A"], ["B", "Formaldehyde"]))
+    assert score(run((["A"], ["Formaldehyde"]), (["Formaldehyde"], ["B"])), g)["found"] == 0
