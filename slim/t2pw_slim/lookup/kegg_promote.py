@@ -181,6 +181,16 @@ def confirmed(pw: Pathway, code: str) -> set[str]:
     return out
 
 
+GENERIC = {"C00028", "C00030"}  # KEGG's "acceptor" and "reduced acceptor" (A, AH2): they say nothing about which way a step runs
+
+
+def _main(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:
+    """``_kegg_ids`` without the generic acceptors (R04971 Uroporphyrinogen I + AH2 looked like the reverse of R03195 A + Uroporphyrinogen III)."""
+    ids, ks = _kegg_ids(pw, parts)
+    gen = {c.id for c in (pw.compound(p.ref) for p in parts) if c is not None and c.kegg in GENERIC}
+    return ids - gen, ks - GENERIC
+
+
 def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str, maps: set, hubs: set, weak: set, blind: Any, written: Any) -> None:
     """Job 36, ruling 1 (kegg_free.py): a possible step whose KEGG reactions have no KO and no complete EC becomes `filled` when it is on
     the organism's own map and touches a confirmed step by a compound (the ruling says "only if": a map step in an island of its own, heme b -> Catalase,
@@ -191,7 +201,7 @@ def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str
         conf, solid, got = confirmed(pw, code) - hubs, [r for r in pw.reactions if r.status != "possible"], []
         for sid in todo:
             r = pw.by_id()[sid]
-            (li, left), (ri, right) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
+            (li, left), (ri, right) = _main(pw, r.inputs), _main(pw, r.outputs)
             left, right = left - hubs, right - hubs
             via = own_map(r.evidence, code, maps)
             sp = next((w for x in cand[sid] if (w := spontaneous(rn.get(x, {})))), None)
@@ -200,7 +210,7 @@ def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str
             if reverse_of(pw, li, ri) is not None or blind(left, right):
                 out["refused"].append(sid)
                 continue
-            if any((_kegg_ids(pw, x.inputs)[0], _kegg_ids(pw, x.outputs)[0]) == (li, ri) or (li & _kegg_ids(pw, x.outputs)[0] and ri & _kegg_ids(pw, x.inputs)[0]) for x in solid):
+            if any((_main(pw, x.inputs)[0], _main(pw, x.outputs)[0]) == (li, ri) or (li & _main(pw, x.outputs)[0] and ri & _main(pw, x.inputs)[0]) for x in solid):
                 continue  # a solid step is a copy of it, or runs it the other way
             got.append((sid, f"on {via}, the organism's own map" if via else f"KEGG calls it \"{sp}\" and its substrate and product sit on confirmed steps"))
         for sid, why in got:
