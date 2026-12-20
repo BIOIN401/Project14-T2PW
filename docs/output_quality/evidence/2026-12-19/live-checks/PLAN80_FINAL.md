@@ -142,3 +142,35 @@ cache served the same answers, so this rerun measures the code change, not run-t
 Open for the PO: whether reactions with no EC/KO may be solid (19 misses); whether the backbone may
 read maps outside the pathway's own (11); how to treat stated steps from other-organism or off-topic
 papers (46 wrong extras).
+
+## Jobs 35, 36, 37, rerun on f1020371 (2026-12-20)
+
+Run `final36` (2142 s, exit 0, 0 survivors), raw output `final36.out`:
+**187/292 (64%), 259 extra, 25 rows pass, 365 agent calls.** Against `final33` (188, 300, 25):
+
+| row | found | extra |
+|---|---|---|
+| shikimate | 7/7 → 7/7 | 41 → 7 |
+| galactose | 4/5 → 4/5 | 29 → 23 |
+| pterin | 2/8 → 2/8 | 9 → 7 |
+| plastoquinol | 4/5 → 4/5 | 2 → 1 |
+| cysteine | 7/9 → 7/9 | 20 → 19 (R00220 dashed) |
+| folate | 6/15 → 5/15 | 22 → 25 |
+
+- **Job 35** (quoted-step organism check, `lookup/quote_org.py`, `quote_judge.py`, `quote_confirm.py`, ERRORS A21):
+  43 quoted steps dashed live (shikimate 34, galactose 6, pterin 2, plastoquinol 1). **40 of job 34's 46 wrong
+  quoted steps are caught** (all 34 shikimate, 6 galactose); the other 6 galactose steps name Arabidopsis, so the
+  paper wins; they are wrong by pathway scope, not organism. No found gold step lost. Four Opus review rounds:
+  test edit hid a defect, "unknown" read too widely, stage-order guard, a loose chain rule that confirmed
+  glutamate → phenylpyruvate, substrate and RCLASS-pair rules. Known weakness: generic L-amino-acid oxidase
+  reactions (R00357) let most amino acid → keto acid chains confirm.
+- **Job 36** (PO rulings, `lookup/kegg_free.py`, `kegg_hold.py`, ERRORS A18, A22-A24): no-EC/no-KO reactions read
+  strictly (listed in the organism map's KGML, or spontaneous with both sides on confirmed steps) promote nothing:
+  KGML lists only gene-backed reactions, and the two spontaneous heme steps have side-branch products. The looser
+  reading gave +5 found, +11 extras (about 7 wrong). Other-map steps: +1 found, +8 extras, reverted. R02287 now
+  THF + FIGLU → 5-formimino-THF + Glu (the gold step there is R03189, still found). R00220 dashed by every path.
+- **Folate 6 → 5** is the search loop (12 → 20 calls this run): it did not add the filled R00943
+  (THF + formate + ATP → 10-formyl-THF) it added last run; the dashed KEGG copy is in both runs. The +3 extras are
+  the two turned R02287 copies plus one search-loop step.
+- **Job 37** (`JOB37_MISSING_VS_UNUSED.md`): of 104 misses, 46 not in anything fetched, 9 fetched but not extracted,
+  34 extracted but kept dashed by a gate, 15 scorer or gold mismatches. Extras: about 99 wrong, 200 real.
