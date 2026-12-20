@@ -161,6 +161,8 @@ def promote(pw: Pathway, f: Any) -> dict:
                     "written direction; it is a filled step, not only a possible one.")
             out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
     out["refused"] = sorted(refused)
+    from .kegg_onesided import one_sided  # job 41: a run with no paper has no stated step to bridge
+    one_sided(pw, out, todo, passed, code, hubs, weak, _kegg_ids)
     free_steps(pw, f, out, cand, rn, ko, code, hubs, weak, blind, written)
     out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
