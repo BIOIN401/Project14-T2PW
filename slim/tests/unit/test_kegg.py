@@ -139,7 +139,7 @@ def test_abstract_step_is_kept_and_not_duplicated(tmp_path, monkeypatch):
     blocked(monkeypatch)
     abstract = {"steps": [{"kind": "reaction", "inputs": [{"name": "PRPP"}], "outputs": [{"name": "Phosphoribosyl-ATP"}],
                            "enzymes": [{"name": "HISN1"}], "place": "chloroplast", "certainty": "stated",
-                           "quote": "HISN1 converts PRPP to phosphoribosyl-ATP in the chloroplast of Arabidopsis leaves"}]}
+                           "quote": "HISN1 converts PRPP to phosphoribosyl-ATP in the chloroplast of leaves"}]}
     res, pw = go(tmp_path, KEGG, abstract)
     assert len(pw.reactions) == 2 and res.status == "abstract_only"
     first = pw.reactions[0]
