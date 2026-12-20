@@ -20,6 +20,7 @@ from typing import Any
 from ..checks.shape import HUB
 from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED
+from ..lookup.kegg_onesided import GUARD
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_promote import _kegg_ids, _plain
 
@@ -27,6 +28,7 @@ RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
 EC_OF = re.compile(r"reaction (R\d{5}), EC ([\d.\-]+(?: [\d.\-]+)*)")
 GENES = re.compile(r"\b[a-z]{3,4} genes for EC")
+WATER, OXYGEN = "C00001", "C00007"
 
 
 def parse_kgml(text: str, out: dict) -> dict:
@@ -39,14 +41,15 @@ def parse_kgml(text: str, out: dict) -> dict:
     return out
 
 
-def arrows(f: Any, maps: set[str]) -> dict[str, list[tuple[str, set[str], set[str]]]]:
+def arrows(f: Any, maps: set[str], pw: Any = None) -> dict[str, list[tuple[str, set[str], set[str]]]]:
     """The KGML arrows of the reference maps (rn00860; the plain map00860 file is empty). A map KEGG will not serve is skipped."""
     out: dict[str, list[tuple[str, set[str], set[str]]]] = {}
     for mp in sorted(maps):
         try:
             parse_kgml(_get(f, f"get/rn{mp}/kgml"), out)
-        except FetchError:
-            continue
+        except FetchError as e:
+            if pw is not None:
+                pw.note("pathway", "warn", f"Orient: KEGG could not be reached for map {mp} ({e}), so its steps were not turned.")
     return out
 
 
@@ -80,9 +83,27 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]]) -> tuple[st
     return ("opposite" if say == {"opposite"} else "same" if say == {"same"} else ""), drawn
 
 
+def _unchemical(pw: Any, r: Any) -> bool:
+    """Turning would make water a product of an EC 3 hydrolase, or oxygen a product of an EC 1.x.3 oxidase (KGML draws R00648 and R00657
+    in the salvage direction): the arrow is a map's, the enzyme class is the reaction's. The step's outputs after the turn are its inputs now."""
+    ecs = set(r.ec) | {x for pid in r.enzymes if (p := pw.protein(pid)) is not None for x in p.ec}
+    new = {c.kegg for p in r.inputs if (c := pw.compound(p.ref)) is not None}
+    return (WATER in new and any(x.startswith("3.") for x in ecs)) or (OXYGEN in new and any(re.match(r"1\.\d+\.3\.", x) for x in ecs))
+
+
+def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:
+    """(keep the direction, the route asks for the turn). A possible step keeps it when the route fits it as it is and not turned; a solid step
+    is turned only when the paper's own (stated) steps ask for it and nothing fits it as it is."""
+    fits_now, fits_turned = bool(left & made or right & eaten), bool(right & made or left & eaten)
+    if status != "possible":
+        fits_turned = bool(right & s_made or left & s_eaten)
+        return fits_now or not fits_turned, fits_turned
+    return fits_now and not fits_turned, fits_turned
+
+
 def orient(pw: Any, f: Any) -> dict:
     """Turn the database steps that run against KEGG's map arrow and against the route. Records run["orient"]."""
-    out: dict = {"turned": [], "promoted": [], "kept_by_route": []}
+    out: dict = {"turned": [], "promoted": [], "kept_by_route": [], "kept_by_chemistry": []}
     pw.run["orient"] = out
     cand = {}
     for r in pw.reactions:
@@ -93,23 +114,29 @@ def orient(pw: Any, f: Any) -> dict:
     maps = {m for r in pw.reactions if r.id in cand for e in r.evidence for m in MAPNOTE.findall(e.note or "")}
     if not cand or not maps:
         return out
-    arrow = arrows(f, maps)
+    arrow = arrows(f, maps, pw)
+    weak = set(pw.run.get("weak_direction", []))
+    solid = [x for x in pw.reactions if x.status != "possible"]  # built once: a step orient promotes below does not count
     uses: dict[str, int] = {}
-    for r in (r for r in pw.reactions if r.status != "possible"):
-        for p in r.inputs + r.outputs:
+    for x in solid:
+        for p in x.inputs + x.outputs:
             uses[p.ref] = uses.get(p.ref, 0) + 1
-    hubs = {c.kegg for c in pw.compounds if c.kegg and uses.get(c.id, 0) >= HUB}
+    skip = GUARD | {c.kegg for c in pw.compounds if c.kegg and uses.get(c.id, 0) >= HUB}  # as kegg_onesided: hubs and job 41's GUARD decide nothing
+    chain = lambda xs: ({k for x in xs for k in _kegg_ids(pw, x.outputs)[1]} - skip, {k for x in xs for k in _kegg_ids(pw, x.inputs)[1]} - skip)  # noqa: E731
+    base = [x for x in solid if x.id not in weak]
     for r in [x for x in pw.reactions if x.id in cand]:
         verdict, drawn = _verdict(pw, r, arrow, cand[r.id])
         if verdict != "opposite":
             continue
-        solid = [x for x in pw.reactions if x.status != "possible" and x.id != r.id]
-        made = {k for x in solid for k in _kegg_ids(pw, x.outputs)[1]} - hubs
-        eaten = {k for x in solid for k in _kegg_ids(pw, x.inputs)[1]} - hubs
-        left, right = _kegg_ids(pw, r.inputs)[1] & drawn - hubs, _kegg_ids(pw, r.outputs)[1] & drawn - hubs
-        fits_now, fits_turned = bool(left & made or right & eaten), bool(right & made or left & eaten)
-        if (fits_now and not fits_turned) or (r.status != "possible" and (fits_now or not fits_turned)):
-            out["kept_by_route"].append(r.id)  # the route outranks the map arrow; a solid step is turned only when the route asks for it alone
+        made, eaten = chain([x for x in base if x.id != r.id])  # the step itself is no support for itself
+        s_made, s_eaten = chain([x for x in base if x.id != r.id and x.status == "stated"])  # only the paper's own steps ask a solid step to turn
+        left, right = _kegg_ids(pw, r.inputs)[1] & drawn - skip, _kegg_ids(pw, r.outputs)[1] & drawn - skip
+        if _unchemical(pw, r):
+            out["kept_by_chemistry"].append(r.id)
+            continue
+        keep, fits_turned = _keep(r.status, left, right, made, eaten, s_made, s_eaten)
+        if keep:
+            out["kept_by_route"].append(r.id)  # the route outranks the map arrow; a solid step is turned only when a stated step asks for it alone
             continue
         names = lambda parts: " + ".join(c.name for p in parts if (c := pw.compound(p.ref)))  # noqa: E731
         was = f"{names(r.inputs)} -> {names(r.outputs)}"
@@ -119,7 +146,7 @@ def orient(pw: Any, f: Any) -> dict:
         pw.note(r.id, "info", f"Direction turned ({why}); it was written {was}.")
         out["turned"].append(r.id)
         if r.status == "possible":
-            _promote(pw, r, right, left, solid, made, eaten, out)
+            _promote(pw, r, right, left, [x for x in solid if x.id != r.id], made, eaten, out)
     return out
 
 

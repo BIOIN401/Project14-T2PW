@@ -41,3 +41,35 @@ def test_a_turned_step_is_filled_only_next_to_the_chain_with_a_gene():
     r.evidence = [Evidence(kind="db", db="KEGG", accession="R02391", note="KEGG map map00860, reaction R02391, EC 1.3.1.24")]  # no gene named
     _promote(pw, r, {"C00500"}, {"C00486"}, [pw.reactions[1]], {"C00500"}, {"C00032"}, {"promoted": []})
     assert r.status == "possible"
+
+
+def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidase():
+    from t2pw_slim.build.orient import _unchemical
+    cs = [Compound(id="c1", name="a", kegg="C00073"), Compound(id="c2", name="water", kegg="C00001"), Compound(id="c3", name="o2", kegg="C00007"),
+          Compound(id="c4", name="b", kegg="C01180")]
+    def step(ins, outs, ec):
+        return Reaction(id="r1", inputs=[Participant(x) for x in ins], outputs=[Participant(x) for x in outs], ec=[ec])
+    pw = Pathway(name="x", organism="o", compounds=cs)
+    assert _unchemical(pw, step(["c1", "c2"], ["c4"], "3.4.13.12"))  # turning would make water the product of a peptidase (R00657)
+    assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.4.3.2"))  # oxygen made by an oxidase (R00648)
+    assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "2.6.1.5"))  # a transferase may make water
+    assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "1.3.1.24"))  # not an EC 1.x.3 oxidase
+
+
+def test_a_solid_step_turns_only_when_a_stated_step_gives_the_support():
+    from t2pw_slim.build.orient import _keep
+    # folate r17: the support (r26) is a database step, so the stated chain is empty: kept
+    assert _keep("filled", {"A"}, {"B"}, made={"B"}, eaten=set(), s_made=set(), s_eaten=set())[0]
+    # heme r23: a stated step uses the product (left now), nothing fits it as it is: turned
+    assert not _keep("filled", {"A"}, {"B"}, made=set(), eaten={"A"}, s_made=set(), s_eaten={"A"})[0]
+    # a solid step the chain already fits as it is stays, whatever the paper's steps say
+    assert _keep("filled", {"A"}, {"B"}, made={"A"}, eaten=set(), s_made={"B"}, s_eaten=set())[0]
+    # a possible step turns on the arrow alone when the route says nothing, and stays when the route fits it as it is
+    assert not _keep("possible", {"A"}, {"B"}, set(), set(), set(), set())[0]
+    assert _keep("possible", {"A"}, {"B"}, made={"A"}, eaten=set(), s_made=set(), s_eaten=set())[0]
+
+
+def test_the_chain_guard_is_job_41s_set():
+    from t2pw_slim.build.orient import GUARD
+    from t2pw_slim.lookup.kegg_onesided import GUARD as G41
+    assert GUARD is G41 and {"C00025", "C00022"} <= GUARD  # glutamate and pyruvate decide nothing about a direction
