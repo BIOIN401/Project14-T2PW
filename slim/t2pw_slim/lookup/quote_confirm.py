@@ -9,8 +9,9 @@
    EQUATION and the outputs on the other, either way round) has an EC with a gene, or an ortholog with a gene (``kegg_promote.ko_genes``);
 2b. when no single KEGG reaction fits, a chain of 2 or 3 KEGG reactions, written forward, that ends in a main output, in which EVERY reaction has a gene
    or ortholog in the organism and every main substrate of every reaction is a main input of the step or a product of an earlier reaction of the chain
-   (``_fed``; IPP + DMAPP -> GGPP is R01658, R02003, R02061 with DMAPP + IPP -> GPP first). A co-substrate the step does not have (2-oxoglutarate
-   in a transamination) therefore ends the chain. The same rule is applied to the single reaction of 2.;
+   (IPP + DMAPP -> GGPP is R01658, R02003, R02061 with DMAPP + IPP -> GPP first). A co-substrate the step does not have (2-oxoglutarate
+   in a transamination) therefore ends the chain, and the first reaction must use a main input. Rule 2 instead needs an input and an
+   output of the step to be one of the reaction's RCLASS main pairs (``_paired``);
 3. a reviewed UniProt entry of the organism's taxon has the step's Rhea reaction or one of its EC numbers (``sources_more.uniprot_search``);
 4. only for a KEGG reaction that lists no EC and no ortholog (nothing to test a gene against, R03195): it sits on a KEGG map the organism has
    (``link/pathway/rn:`` and ``list/pathway/<code>``; the overview maps 01100 to 01399 do not count, every organism has them).
@@ -24,7 +25,7 @@ from typing import Any, Optional
 from ..model import Pathway, Reaction
 from ..vendor.currency import is_currency
 from .kegg import MAX_GENES, _get, entries, genes
-from .kegg_link import links
+from .kegg_link import PAIR, links
 from .kegg_split import CARRIERS, MAX_RN, _graph_sides
 from .kegg_parse import equation
 from .kegg_promote import _kegg_ids, ko_genes
@@ -47,9 +48,11 @@ def _ecs(pw: Pathway, f: Any, r: Reaction) -> list[str]:
     return [e for e in dict.fromkeys(out) if FULL_EC.fullmatch(e)]
 
 
-def _fed(side: set, have: set) -> bool:
-    """True when every main substrate (not currency, not a carrier) among ``side``, one side of a KEGG equation, is in ``have``."""
-    return all(c in have for c in side if c not in CARRIERS and not is_currency("", kegg=c))
+def _paired(e: dict, ins: set, outs: set) -> bool:
+    """True when an input and an output of the step are one of the reaction's RCLASS main pairs (kegg_split reads the same lines): a
+    transamination pairs 2-oxoglutarate with glutamate only, so 2-oxoglutarate -> another keto acid is no match. A co-substrate the paper
+    leaves out (5-methyl-THF for homocysteine -> methionine) does not matter here."""
+    return any((x in ins and y in outs) or (y in ins and x in outs) for ln in e.get("RCLASS", []) for x, y in PAIR.findall(ln))
 
 
 def _reactions(pw: Pathway, f: Any, r: Reaction) -> dict[str, dict]:
@@ -63,9 +66,9 @@ def _reactions(pw: Pathway, f: Any, r: Reaction) -> dict[str, dict]:
     keep = {}
     for rid, e in rn.items():
         lf, rt = ({c for c, _ in s} for s in equation(" ".join(e.get("EQUATION", []))))
-        if (ins <= lf and outs <= rt and _fed(lf, ins)) or (ins <= rt and outs <= lf and _fed(rt, ins)):
+        if (ins <= lf and outs <= rt) or (ins <= rt and outs <= lf):
             keep[rid] = e
-    return keep
+    return {rid: e for rid, e in keep.items() if _paired(e, ins, outs)}
 
 
 def _genes_of(f: Any, code: str, rn: dict) -> tuple[str, str]:
@@ -118,26 +121,32 @@ def _untrusted(pw: Pathway, r: Reaction) -> str:
 
 def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
     """A chain of 2 or 3 KEGG reactions ending in a main output of the step, every reaction with a gene in the organism, or "". Each reaction is
-    fed (``_fed``) by the step's main inputs and the products of the reactions before it, and uses a product of the one before."""
+    fed by the step's main inputs and the products of the reactions before it, and uses a product of the one before."""
     (_, ins), (_, outs) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
     if not ins or not outs:
         return ""
-    rn: dict[str, dict] = {}
-    for x in sorted(ins | outs):
-        rn.update(entries(f, "rn", sorted(set(links(f, [x])) - set(rn))[:MAX_RN]))
+    cur: dict[str, bool] = {}
+
+    def main(side: set) -> set:
+        return {c for c in side if c not in CARRIERS and not cur.setdefault(c, is_currency("", kegg=c))}
+
+    lk = links(f, sorted(ins | outs))
+    share = MAX_RN // len(ins | outs)  # one pool of at most MAX_RN reactions, an equal share to each compound (a hub such as GTP must not crowd out the rest)
+    rn = entries(f, "rn", sorted({rid for x in ins | outs for rid in sorted(k for k, cs in lk.items() if x in cs)[:share]}))
     sides = {rid: _graph_sides(e) for rid, e in rn.items()}
-    need = {c for rid, (lf, rt) in sides.items() if rt & outs for c in lf if c not in CARRIERS and not is_currency("", kegg=c)} - ins - outs
-    for x in sorted(need):  # the compounds the last reaction wants that the step does not have: what makes them (the middle of a chain of 3)
-        rn.update(entries(f, "rn", sorted(set(links(f, [x])) - set(rn))[:MAX_RN]))
-    sides = {rid: _graph_sides(e) for rid, e in rn.items()}
-    main = lambda side: {c for c in side if c not in CARRIERS and not is_currency("", kegg=c)}  # noqa: E731
+    need = {c for lf, rt in sides.values() if rt & outs for c in main(lf)} - ins - outs
+    if need:  # what the last reaction wants that the step does not have: what makes it (the middle of a chain of 3), again at most MAX_RN
+        rn.update(entries(f, "rn", sorted(set(links(f, sorted(need))) - set(rn))[:MAX_RN]))
+        sides = {rid: _graph_sides(e) for rid, e in rn.items()}
+    mains = {rid: (main(lf), main(rt)) for rid, (lf, rt) in sides.items()}
     found: list[list[str]] = []
 
     def walk(chain: list[str], have: set, made: set) -> None:
         for rid, (lf, rt) in sorted(sides.items()):
-            if rid in chain or not _fed(lf, have) or (chain and not main(lf) & made):
+            ml, mr = mains[rid]
+            if rid in chain or not ml <= have or not (ml & made if chain else lf & ins):  # fed, and it uses an input (``ins`` holds no currency) or the product before it
                 continue
-            new = main(rt) - have
+            new = mr - have
             if not new:
                 continue
             if chain and rt & outs:
