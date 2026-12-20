@@ -174,3 +174,44 @@ Run `final36` (2142 s, exit 0, 0 survivors), raw output `final36.out`:
   the two turned R02287 copies plus one search-loop step.
 - **Job 37** (`JOB37_MISSING_VS_UNUSED.md`): of 104 misses, 46 not in anything fetched, 9 fetched but not extracted,
   34 extracted but kept dashed by a gate, 15 scorer or gold mismatches. Extras: about 99 wrong, 200 real.
+
+## Job 38: why found is stuck at 187/292 (report only, 2026-12-20)
+
+Full report: `JOB38_STUCK_AT_64.md`. Every miss, with its stage and cause: `job38_misses.csv`. The source run is final36. The baseline replay reproduces 187 found and 259 extras exactly, and every replay ended with 0 surviving processes.
+
+The 105 misses, by stage:
+
+| Stage | Misses |
+|---|---|
+| Not fetched | 45 |
+| Listed in a pulled map but never made a step | 8 |
+| Held `possible` by a check | 35 |
+| Scorer or gold problem | 17 |
+| In the fetched text but not extracted | 0–1 |
+
+Job 37's "9 fetched but not extracted" turned out to be co-mentions in abbreviation lists and reagent lists, not stated steps.
+
+An estimated 18% of the 259 extras are wrong (95% range 12–24%, from a hand-labelled sample of 109). By source the wrong rate is: KEGG link/connect 65%, paper quote 17%, KEGG backbone 14%, agent loop 5%.
+
+Manager's reading:
+- Scorer fixes S1, S2 and S4 correct matching only: names, GDP/GTP counted as currency, and a two-step chain through a private intermediate.
+- Scorer fixes S3 and S5 change what the scorer counts as found:
+  - S3 accepts a run step written in reverse when its cofactors are mirrored.
+  - S5 lets one run step count for 2–3 gold steps; phylloquinol's GGPP → phytyl-PP would count as 3.
+
+  Both change the measuring stick, so they are written down for Angad and not applied.
+
+Proposed next jobs, not started:
+- **Job 39, scorer:** S1, S2 and S4 in `tests/set/score.py`, plus tightening for the false "found" matches through a shared co-product (caffeine r32 via formaldehyde, plastoquinol r7 via IPP). Rescore final36 with no rerun and list every step that changes. One Sonnet coder, one Opus reviewer.
+- **Job 40, search-loop evidence and agent grounding:** keep `common_sense` off KEGG steps that came back from a tool (`kegg_promote._plain`). Stop holding steps as `possible` once a tool returned them and `check_id` passed (`llm/agent_ground.py`). Replay: +4 found, +1 extra, 0 wrong. Recovers caffeine AFMU → AAMU and carotenoid R06950. One Sonnet coder, one Opus reviewer.
+- **Job 41, three bugs:** the `calls it unclear` note in `llm/gap_papers.py` (histamine carnosine), heme r27 name-join collapse, and the KEGG merge that loses direction (b6 r12). About +3 found, 0 extras; only the gap-papers fix was replayed. One Sonnet coder, one Opus reviewer. It runs after job 40 if `kegg.py` clashes.
+- **Rejected by the replay:**
+  - one-sided promote: +12 found, +20 extras, about 16 wrong;
+  - overriding the organism gene check: +5 found, +33 extras, about 20 wrong;
+  - making KEGG module steps with no gene solid: +1 found, +7 extras, 5 wrong.
+
+Questions for Angad:
+- Scorer S3 and S5.
+- Splitting b6 at a middle compound neither the pathway nor a paper names (+2 found, 0 extras; it contradicts the 2026-12-19 ruling).
+- EC-less steps that touch the chain (+5 found, +8 extras, about 4 wrong).
+- Retrieval of a second KEGG map, or a map found by name. Up to +20 found is estimated, not measured, and it needs a guard against hub reactions spilling in.
