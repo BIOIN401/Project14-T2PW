@@ -1,5 +1,5 @@
 """Job 31: the scorer's name key and the KEGG split's chain search. Pure functions, no fake replies; the equations are KEGG's own."""
-from t2pw_slim.lookup.kegg_split import _graph, _paths
+from t2pw_slim.lookup.kegg_split import _coefs, _graph, _paths
 
 
 def test_norm_equates_only_the_same_compound():
@@ -24,3 +24,9 @@ def test_chain_goes_with_the_written_direction_and_one_main_substrate():
     adj, _ = _graph(rn)
     assert _paths(adj, "C00314", "C00018") == [[("C00627", "R01909"), ("C00018", "R00278")]]
     assert _paths(adj, "C00018", "C00314") == [] and "C00235" not in adj and "C00129" not in adj
+
+
+def test_a_net_reaction_has_a_carrier_coefficient_of_3_and_a_single_one_does_not():
+    assert _coefs({"EQUATION": ["C00353 + 3 C00080 + 3 C00005 <=> C05427 + 3 C00006"]}) == [3]  # R02063 GGPP -> phytyl-PP, three reductions
+    assert _coefs({"EQUATION": ["C00448 + C00005 + C00080 <=> C00751 + C00006 + C00013"]}) == []  # one reduction
+    assert _coefs({"EQUATION": ["C00001 + 3 C00080 + C00010 <=> C00002"]}) == []  # protons and water never make a reaction a sum
