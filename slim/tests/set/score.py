@@ -10,12 +10,23 @@ ignored on both sides, unless a side is all currency; then that side is scored o
 carriers (SAM/SAH, PAPS/PAP, UDP, FAD/FADH2, CTP/CMP, plastoquinone/-ol, quinone/hydroquinone, ubiquinone/-ol) count as
 currency too, by name or by id (CURRENCY_IDS), because one carrier pair is shared by many steps. A run step (stated or filled, not "possible") that matches no gold step is an extra step.
 A run passes when it finds half or more of the gold steps.
+
+Job 42 (each rule below is tried on a gold step only when the one before it found nothing):
+  1. exact keys, as above;
+  2. loose names (S1): the same keys with a trailing "(...)", an anomer mark (alpha-D-) and an isomer mark
+     (7,9,9'-tricis-, cis-8,11,14,17-) removed, and ALIAS names (dcAdoMet is S-adenosylmethioninamine);
+  3. chain (S4): two run steps joined by an intermediate that no gold step uses stand for one gold step.
+GDP and GTP are currency (S2). A gold key that is a co-product of its step is not a main compound and cannot match
+alone (gold_steps): a molecule on the same side of 3 or more gold steps that no other gold step makes or uses
+(formaldehyde, H2O2), or IPP. Not applied, measured in tests/gold/FIXES.md: S3 (a reverse step with mirrored
+cofactors) and S5 (one run step for 2 or 3 gold steps), because both change what counts as found.
 """
 from __future__ import annotations
 
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", "nad", "nad+", "nadh", "nadp",
@@ -34,7 +45,10 @@ CURRENCY = {"h2o", "water", "h", "h+", "proton", "hydron", "atp", "adp", "amp", 
             "plastoquinone", "plastoquinone-9", "plastoquinone 9", "plastoquinol", "plastoquinol-9",
             "plastoquinol 9", "quinone", "hydroquinone", "ubiquinone", "ubiquinol", "ubiquinone-10", "ubiquinol-10",
             # carotenoid desaturation and hydroxylation steps share these pairs (found by the duplicate check, job 22)
-            "fmn", "fmnh2", "flavin mononucleotide", "reduced ferredoxin", "oxidized ferredoxin", "ferredoxin"}
+            "fmn", "fmnh2", "flavin mononucleotide", "reduced ferredoxin", "oxidized ferredoxin", "ferredoxin",
+            # job 42: GDP/GTP cycle through many steps (pantothenate gold 7 is found through them)
+            "gdp", "gtp", "guanosine diphosphate", "guanosine triphosphate", "guanosine 5'-diphosphate",
+            "guanosine 5'-triphosphate"}
 # The same carriers by id: ChEBI (neutral and charged form), KEGG compound, PathWhiz compound.
 CURRENCY_IDS = {"CHEBI:15414", "CHEBI:59789", "C00019", "PW_C000921",            # S-adenosylmethionine
                 "CHEBI:16680", "CHEBI:57856", "C00021", "PW_C000749",            # S-adenosylhomocysteine
@@ -54,7 +68,9 @@ CURRENCY_IDS = {"CHEBI:15414", "CHEBI:59789", "C00019", "PW_C000921",           
                 "CHEBI:58210", "C00061", "PW_C104784",                           # FMN
                 "CHEBI:16048", "C01847", "PW_C000891",                           # FMNH2
                 "CHEBI:17513", "C00138", "PW_C041102",                           # reduced ferredoxin
-                "CHEBI:17908", "C00139", "PW_C041101"}                           # oxidized ferredoxin
+                "CHEBI:17908", "C00139", "PW_C041101",                           # oxidized ferredoxin
+                "CHEBI:17552", "CHEBI:58189", "C00035",                          # GDP
+                "CHEBI:15996", "CHEBI:37565", "C00044", "PW_C000986"}            # GTP
 
 
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta", "θ": "theta",
@@ -81,26 +97,61 @@ def norm(name: str) -> str:
     return s
 
 
-def gold_side(names, ids) -> set[str]:
+TRAIL = re.compile(r"\s*\([^()]*\)\s*$")  # "(24:6 n-3)", "(ETA)"
+LEAD = re.compile(r"^\((?:[\d']+-?)?(?:cis|trans|[ezrs])(?:[,\s]*(?:[\d']+-?)?(?:cis|trans|[ezrs]))*\)-?")  # "(9-cis,9'-cis)-", "(2E,6E)-"
+ANOMER = re.compile(r"(?<![a-z])(?:alpha|beta)-[dl]-")
+ISOMER = re.compile(r"(?<![a-z])(?:[\d']+(?:,[\d']+)*-)?(?:all-|di|tri|tetra|penta|hexa)?-?(?:cis|trans)-(?:\d+(?:,\d+)+-)?")
+# one name is another's in KEGG: C01137 S-adenosylmethioninamine = dcSAM = decarboxylated S-adenosylmethionine
+ALIAS = {"dcadomet": "sadenosylmethioninamine", "dcsam": "sadenosylmethioninamine",
+         "decarboxylatedsadenosylmethionine": "sadenosylmethioninamine"}
+CUR_KEYS = {norm(n) for n in CURRENCY} | CURRENCY_IDS
+# the chain extender of every prenyl-diphosphate elongation (GPP + IPP -> FPP, GGPP + IPP -> solanesyl-PP): never the main compound there
+CO_SUBSTRATE = {"isopentenylpyrophosphate", "isopentenyldiphosphate", "ipp", "C00129", "CHEBI:16584", "CHEBI:128769", "PW_C001039"}
+HUB = 3  # a molecule on the same side of this many gold steps is a co-product there (formaldehyde, H2O2), not a main compound
+
+
+def loose_name(name: str) -> str:
+    """Job 42, S1. norm() of the name without a trailing "(...)", an anomer mark (alpha-D-) or an isomer mark (7,9,9'-tricis-,
+    cis-8,11,14,17-, all-trans-). Used only for a gold step the exact keys miss."""
+    s = re.sub(r"</?[a-z]+>", "", (name or "").lower().strip())
+    for g, w in GREEK.items():
+        s = s.replace(g, w)
+    s = ISOMER.sub("", ANOMER.sub("", LEAD.sub("", s)))
+    for _ in range(2):
+        u = TRAIL.sub("", s)
+        if u == s or len(u) < 6:
+            break
+        s = u
+    k = norm(s)
+    return ALIAS.get(k, k)
+
+
+def gold_side(names, ids, loose: bool = False, drop=frozenset()) -> set[str]:
     """Match keys of one gold side: names of the non-currency molecules plus ids. When the side has a non-currency
     molecule, carrier ids are dropped (they would match every step that shares the carrier); when it is all
-    currency, all its names and ids are kept."""
+    currency, all its names and ids are kept. loose adds the loose_name keys; drop is a set of keys left out
+    (the side's co-products)."""
     names = [n for n in names if (n or "").strip()]
     main = [n for n in names if n.lower().strip() not in CURRENCY]
     keys = {str(x).upper() for x in ids}
     if main:
         keys -= CURRENCY_IDS
-    return {norm(n) for n in (main or names)} | keys
+    use = [n for n in (main or names) if norm(n) not in drop]
+    out = {norm(n) for n in use} | (keys - drop)
+    return out | {loose_name(n) for n in use} if loose else out
 
 
-def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
+def run_steps(pw: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
     names = {}
     for c in pw.get("compounds", []):
-        keys = {norm(c.get("name", ""))} | {norm(x) for x in ([] if c.get("is_class") else c.get("synonyms", []))}  # job 27: a synonym matches too
+        syn = [] if c.get("is_class") else c.get("synonyms", [])
+        keys = {norm(c.get("name", ""))} | {norm(x) for x in syn}  # job 27: a synonym matches too
+        if loose:
+            keys |= {loose_name(x) for x in [c.get("name", "")] + syn}
         for f in ("chebi", "kegg", "pathbank"):  # gold ids: ChEBI, KEGG compound, PathWhiz compound
             if c.get(f):
                 keys.add(str(c[f]).upper())
-        names[c["id"]] = (c.get("name", ""), keys)
+        names[c["id"]] = (c.get("name", ""), keys - {""})
     steps = []
     for r in pw.get("reactions", []):
         if r.get("status") == "possible":
@@ -114,20 +165,69 @@ def run_steps(pw: dict) -> list[tuple[set[str], set[str]]]:
     return steps
 
 
-def score(pw: dict, gold: dict) -> dict:
-    found, missed = [], []
-    steps = run_steps(pw)
-    matched = set()  # indexes of run steps that match some gold step
-    for g in gold.get("steps", []):
-        gin = gold_side(g.get("inputs", []), g.get("input_chebi", []))
-        gout = gold_side(g.get("outputs", []), g.get("output_chebi", []))
+def gold_steps(gold: dict, loose: bool = False) -> list[tuple[set[str], set[str]]]:
+    """(input keys, output keys) of each gold step. Job 42: a key that sits on the same side of HUB or more gold steps
+    and joins no other gold step (an input no step makes, an output no step uses: caffeine's formaldehyde, H2O2) is that
+    step's co-product, not a main compound; so is IPP (CO_SUBSTRATE). Either is left out, unless that would empty the side. Decided on the exact
+    keys, so the loose pass leaves out the same molecules."""
+    steps = gold.get("steps", [])
+    raw = [(gold_side(g.get("inputs", []), g.get("input_chebi", [])), gold_side(g.get("outputs", []), g.get("output_chebi", [])))
+           for g in steps]
+    count = [Counter(k for s in raw for k in s[side]) for side in (0, 1)]
+    out = []
+    for i, g in enumerate(steps):
+        sides = []
+        for side, (nk, ik) in enumerate((("inputs", "input_chebi"), ("outputs", "output_chebi"))):
+            other = set().union(*(s[1 - side] for j, s in enumerate(raw) if j != i))  # what the other steps make / use
+            hub = {k for k in raw[i][side] if (count[side][k] >= HUB and k not in other) or k in CO_SUBSTRATE}
+            sides.append(gold_side(g.get(nk, []), g.get(ik, []), loose, hub if raw[i][side] - hub else frozenset()))
+        out.append((sides[0], sides[1]))
+    return out
+
+
+def chain_hit(gi: int, gl: list, steps: list):
+    """S4: one run step stands for gold step gi when two run steps join its input to its output through an intermediate
+    no gold step uses (epoxysqualene: FPP to presqualene to squalene is gold's single step). Returns the two indexes."""
+    gin, gout = gl[gi]
+    used = set().union(*(a | b for a, b in gl))
+    for i, (a1, b1) in enumerate(steps):
+        if not gin & a1:
+            continue
+        for j, (a2, b2) in enumerate(steps):
+            mid = b1 & a2
+            if j != i and gout & b2 and mid and not mid & used and not mid & CUR_KEYS and not (gin | gout) & mid:
+                return {i, j}
+    return None
+
+
+def match(pw: dict, gold: dict) -> tuple[dict, set, int]:
+    """(found: gold step index -> how, matched run step indexes, number of run steps). how is exact, loose or chain."""
+    steps, lsteps = run_steps(pw), run_steps(pw, True)
+    ge, gl = gold_steps(gold), gold_steps(gold, True)
+    found, matched = {}, set()
+    for gi, (gin, gout) in enumerate(ge):
         hits = {i for i, (rin, rout) in enumerate(steps) if gin & rin and gout & rout}
-        matched |= hits
-        (found if hits else missed).append(" + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", [])))
-    n = len(gold.get("steps", []))
-    return {"pw": gold.get("pw"), "found": len(found), "of": n, "run_steps": len(steps),
-            "percent_found": round(100 * len(found) / n) if n else 0, "extra_steps": len(steps) - len(matched),
-            "passed": n > 0 and len(found) * 2 >= n, "missed": missed}
+        how = "exact"
+        if not hits:  # names the exact keys miss: second pass on the loose keys
+            lin, lout = gl[gi]
+            hits, how = {i for i, (rin, rout) in enumerate(lsteps) if lin & rin and lout & rout}, "loose"
+        if not hits:
+            hits, how = chain_hit(gi, gl, lsteps) or set(), "chain"
+        if hits:
+            found[gi] = how
+            matched |= hits
+    return found, matched, len(steps)
+
+
+def score(pw: dict, gold: dict) -> dict:
+    found, matched, nsteps = match(pw, gold)
+    gsteps = gold.get("steps", [])
+    label = [" + ".join(g.get("inputs", [])) + " -> " + " + ".join(g.get("outputs", [])) for g in gsteps]
+    n = len(gsteps)
+    return {"pw": gold.get("pw"), "found": len(found), "of": n, "run_steps": nsteps,
+            "percent_found": round(100 * len(found) / n) if n else 0, "extra_steps": nsteps - len(matched),
+            "passed": n > 0 and len(found) * 2 >= n, "missed": [s for i, s in enumerate(label) if i not in found],
+            "found_how": {str(i): h for i, h in found.items()}, "matched_run": sorted(matched)}
 
 
 def main(argv: list[str]) -> int:

@@ -846,6 +846,30 @@
     {
       "inputs": [
         "9-cis-Violaxanthin",
+        "Oxygen"
+      ],
+      "outputs": [
+        "Xanthoxin",
+        "C25-Epoxy-apo-aldehyde"
+      ],
+      "enzymes": [
+        "9-cis-epoxycarotenoid dioxygenase"
+      ],
+      "input_chebi": [
+        "CHEBI:35305",
+        "C13433",
+        "PW_C108667"
+      ],
+      "output_chebi": [
+        "CHEBI:32304",
+        "C13453",
+        "CHEBI:34597",
+        "C14045"
+      ]
+    },
+    {
+      "inputs": [
+        "Xanthoxin",
         "NAD"
       ],
       "outputs": [
@@ -857,7 +881,8 @@
         "xanthoxin dehydrogenase"
       ],
       "input_chebi": [
-        "PW_C108667"
+        "CHEBI:32304",
+        "C13453"
       ],
       "output_chebi": [
         "CHEBI:31157",
@@ -996,28 +1021,28 @@
     },
     {
       "inputs": [
+        "abscisic acid glucose ester",
+        "Water"
+      ],
+      "outputs": [
         "Abscisic acid",
         "\u03b2-D-Glucose",
         "Hydrogen Ion"
-      ],
-      "outputs": [
-        "abscisic acid glucose ester",
-        "Water"
       ],
       "enzymes": [
         "abscisic acid glucose ester beta-glucosidase"
       ],
       "input_chebi": [
+        "CHEBI:22151",
+        "C15970",
+        "PW_C057902"
+      ],
+      "output_chebi": [
         "CHEBI:62426",
         "PW_C017036",
         "CHEBI:15903",
         "C00221",
         "PW_C000395"
-      ],
-      "output_chebi": [
-        "CHEBI:22151",
-        "C15970",
-        "PW_C057902"
       ]
     }
   ]
