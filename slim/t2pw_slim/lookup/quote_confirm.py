@@ -7,8 +7,10 @@
    the KEGG organism code from ``kegg.organism_code``);
 2. a KEGG reaction found by the step's compounds (``kegg_link.links``: a reaction linked to every main compound, with the inputs on one side of its
    EQUATION and the outputs on the other, either way round) has an EC with a gene, or an ortholog with a gene (``kegg_promote.ko_genes``);
-2b. when no single KEGG reaction fits, a chain of 2 or 3 KEGG reactions from a main input to a main output (``kegg_split._paths`` over the RCLASS
-   main pairs, middle compounds no currency; IPP + DMAPP -> GGPP is R01658, R02003, R02061) in which EVERY reaction has a gene or ortholog in the organism;
+2b. when no single KEGG reaction fits, a chain of 2 or 3 KEGG reactions, written forward, that ends in a main output, in which EVERY reaction has a gene
+   or ortholog in the organism and every main substrate of every reaction is a main input of the step or a product of an earlier reaction of the chain
+   (``_fed``; IPP + DMAPP -> GGPP is R01658, R02003, R02061 with DMAPP + IPP -> GPP first). A co-substrate the step does not have (2-oxoglutarate
+   in a transamination) therefore ends the chain. The same rule is applied to the single reaction of 2.;
 3. a reviewed UniProt entry of the organism's taxon has the step's Rhea reaction or one of its EC numbers (``sources_more.uniprot_search``);
 4. only for a KEGG reaction that lists no EC and no ortholog (nothing to test a gene against, R03195): it sits on a KEGG map the organism has
    (``link/pathway/rn:`` and ``list/pathway/<code>``; the overview maps 01100 to 01399 do not count, every organism has them).
@@ -23,7 +25,7 @@ from ..model import Pathway, Reaction
 from ..vendor.currency import is_currency
 from .kegg import MAX_GENES, _get, entries, genes
 from .kegg_link import links
-from .kegg_split import MAX_RN, _graph_sides, _paths
+from .kegg_split import CARRIERS, MAX_RN, _graph_sides
 from .kegg_parse import equation
 from .kegg_promote import _kegg_ids, ko_genes
 from .rhea_ec import ec_source
@@ -45,6 +47,11 @@ def _ecs(pw: Pathway, f: Any, r: Reaction) -> list[str]:
     return [e for e in dict.fromkeys(out) if FULL_EC.fullmatch(e)]
 
 
+def _fed(side: set, have: set) -> bool:
+    """True when every main substrate (not currency, not a carrier) among ``side``, one side of a KEGG equation, is in ``have``."""
+    return all(c in have for c in side if c not in CARRIERS and not is_currency("", kegg=c))
+
+
 def _reactions(pw: Pathway, f: Any, r: Reaction) -> dict[str, dict]:
     """The KEGG reactions that have the step's main inputs on one side and main outputs on the other: {id: entry}."""
     (_, ins), (_, outs) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
@@ -56,7 +63,7 @@ def _reactions(pw: Pathway, f: Any, r: Reaction) -> dict[str, dict]:
     keep = {}
     for rid, e in rn.items():
         lf, rt = ({c for c, _ in s} for s in equation(" ".join(e.get("EQUATION", []))))
-        if (ins <= lf and outs <= rt) or (ins <= rt and outs <= lf):
+        if (ins <= lf and outs <= rt and _fed(lf, ins)) or (ins <= rt and outs <= lf and _fed(rt, ins)):
             keep[rid] = e
     return keep
 
@@ -110,38 +117,40 @@ def _untrusted(pw: Pathway, r: Reaction) -> str:
 
 
 def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
-    """A chain of 2 or 3 KEGG reactions from a main input to a main output of the step, every reaction with a gene in the organism, or ""."""
+    """A chain of 2 or 3 KEGG reactions ending in a main output of the step, every reaction with a gene in the organism, or "". Each reaction is
+    fed (``_fed``) by the step's main inputs and the products of the reactions before it, and uses a product of the one before."""
     (_, ins), (_, outs) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
-    for a in sorted(ins):
-        for c in sorted(outs):
-            if a == c:
+    if not ins or not outs:
+        return ""
+    rn: dict[str, dict] = {}
+    for x in sorted(ins | outs):
+        rn.update(entries(f, "rn", sorted(set(links(f, [x])) - set(rn))[:MAX_RN]))
+    sides = {rid: _graph_sides(e) for rid, e in rn.items()}
+    need = {c for rid, (lf, rt) in sides.items() if rt & outs for c in lf if c not in CARRIERS and not is_currency("", kegg=c)} - ins - outs
+    for x in sorted(need):  # the compounds the last reaction wants that the step does not have: what makes them (the middle of a chain of 3)
+        rn.update(entries(f, "rn", sorted(set(links(f, [x])) - set(rn))[:MAX_RN]))
+    sides = {rid: _graph_sides(e) for rid, e in rn.items()}
+    main = lambda side: {c for c in side if c not in CARRIERS and not is_currency("", kegg=c)}  # noqa: E731
+    found: list[list[str]] = []
+
+    def walk(chain: list[str], have: set, made: set) -> None:
+        for rid, (lf, rt) in sorted(sides.items()):
+            if rid in chain or not _fed(lf, have) or (chain and not main(lf) & made):
                 continue
-            rn = entries(f, "rn", sorted(links(f, [a, c]))[:MAX_RN])
-            adj = _adjacent(rn)
-            if not _paths(adj, a, c) and 0 < len({y for y, _ in adj.get(a, ())}) <= 12:  # a 3-chain: its middle reaction touches neither end
-                rn.update(entries(f, "rn", sorted(set(links(f, sorted({y for y, _ in adj[a]}))) - set(rn))[:MAX_RN]))
-                adj = _adjacent(rn)
-            # shortest first; among equals the chain in which the input is a substrate of every reaction (prenyl elongation) before a detour
-            for ch in sorted(_paths(adj, a, c), key=lambda p: (len(p), -sum(a in _graph_sides(rn[rid])[0] for _, rid in p))):
-                if any(is_currency("", kegg=m) for m, _ in ch[:-1]):
-                    continue
-                got = [_genes_of(f, code, {rid: rn[rid]}) for _, rid in ch]
-                if all(g[0] for g in got):
-                    return "KEGG chain " + ", ".join(f"{rid} ({code} {why.split(' has ', 1)[-1]})" for (_, rid), (_, why) in zip(ch, got))
+            new = main(rt) - have
+            if not new:
+                continue
+            if chain and rt & outs:
+                found.append(chain + [rid])
+            elif len(chain) < 2:
+                walk(chain + [rid], have | new, new)
+
+    walk([], set(ins), set())
+    for ch in sorted(found, key=lambda c: (len(c), c))[:20]:
+        got = [_genes_of(f, code, {rid: rn[rid]}) for rid in ch]
+        if all(g[0] for g in got):
+            return "KEGG chain " + ", ".join(f"{rid} ({code} {why.split(' has ', 1)[-1]})" for rid, (_, why) in zip(ch, got))
     return ""
-
-
-def _adjacent(rn: dict) -> dict:
-    """compound -> [(compound, reaction)]: x on the left of a reaction and y on the right, neither a currency compound. (kegg_split._graph wants x
-    to be the only main compound on the left and reads RCLASS pairs; prenyl elongation is IPP + GPP -> FPP, whose pair is IPP_FPP and not GPP_FPP.)"""
-    adj: dict[str, list[tuple[str, str]]] = {}
-    for rid, e in rn.items():
-        left, right = _graph_sides(e)
-        for u in left:
-            for v in right:
-                if u != v and not is_currency("", kegg=u) and not is_currency("", kegg=v):
-                    adj.setdefault(u, []).append((v, rid))
-    return adj
 
 
 def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:
