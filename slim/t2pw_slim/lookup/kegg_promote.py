@@ -1,17 +1,20 @@
-"""KEGG promote (job 33, ERRORS.md B9): a `possible` database step the organism has a gene for and that chains to solid steps.
+"""KEGG promote (job 33, ERRORS.md A19): a `possible` database step the organism has a gene for and that bridges two stated steps.
 
 The frame (kegg.py) runs before the compound lookups, so it matches our compounds to KEGG's by name only, and a map reaction between
 two compounds of the chain was never taken (`kegg_map.grow` wants exactly one side on the chain). By the time this runs every compound
 has the KEGG id the lookups found. A `possible` step whose every evidence is a KEGG reaction (no paper, which would be a hedge) becomes
-`filled` when
+`filled` (not reversible: the direction is KEGG's) when
 1. the organism has a gene for it: for a reaction that lists KEGG orthologs, one of them (the same test as ``ortho_steps``); else one
    of its EC numbers. A reaction with no ortholog and no EC (R03195, R06958) cannot be checked and stays possible, and
-2. it is a bridge between two compounds of the chain of non-weak stated and filled steps, in KEGG's written direction: its
-   substrate is made by a solid step and its product is used by one (uroporphyrinogen III to coproporphyrinogen III). A step that only
-   touches the chain on one side is the frame's ``kegg_map.grow`` rule and is not decided here, and
-3. no solid step runs it the other way (loosely: a step that makes its substrate from its product) or already has its main
-   compounds (a copy), and it does not make a compound out of itself (a name join gone wrong).
-Hubs (compounds many steps use) decide nothing. Two hops, as the frame. Nothing is added, deleted or turned; run["kegg_promote"] lists every step.
+2. the step's main inputs are on the left of the reaction's EQUATION and its main outputs on the right (it is written in KEGG's
+   direction, not the model's), and
+3. it is a bridge between two compounds of the stated steps, in KEGG's written direction: its substrate is made by a stated step
+   and its product is used by one (uroporphyrinogen III to coproporphyrinogen III), and the stated steps do not also make the
+   product and use the substrate. A step that only touches the chain on one side is the frame's ``kegg_map.grow`` rule and is not decided here, and
+4. no solid step runs it the other way (loosely: a step that makes its substrate from its product) or already has its main
+   compounds (a copy), it does not make a compound out of itself (a name join gone wrong), and no stated step next to it has a main
+   compound with no KEGG id (the reverse could not be checked: folate MTHFR with a methyleneTHF that has no id).
+Hubs (compounds many steps use) decide nothing. Two hops. Nothing is added, deleted or turned; run["kegg_promote"] lists every step.
 """
 from __future__ import annotations
 
@@ -21,7 +24,7 @@ from ..checks.shape import HUB
 from ..model import Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg import BATCH, MAX_GENES, _get, entries, genes, organism_code
+from .kegg import BATCH, MAX_GENES, _get, entries, equation, genes, organism_code
 from .kegg_look import reverse_of
 from .kegg_map import DEPTH
 
@@ -65,14 +68,14 @@ def promote(pw: Pathway, f: Any) -> dict:
     for r in pw.reactions:
         if r.status == "possible" and r.evidence and all(_plain(e) for e in r.evidence) and not HELD & {e.accession for e in r.evidence}:
             cand[r.id] = [e.accession for e in r.evidence if e.accession and e.accession[0] == "R"]
-    out: dict = {"organism_code": None, "promoted": [], "no_gene": [], "not_chained": []}
+    out: dict = {"organism_code": None, "promoted": [], "no_gene": [], "wrong_direction": [], "refused": [], "not_chained": []}
     pw.run["kegg_promote"] = out
-    code = organism_code(f, pw.organism) if pw.organism and cand else None
-    if not code:
-        return out
-    out["organism_code"] = code
     rids = sorted({x for v in cand.values() for x in v})
     try:
+        code = organism_code(f, pw.organism) if pw.organism and cand else None
+        if not code:
+            return out
+        out["organism_code"] = code
         rn = entries(f, "rn", rids)
         ecs = sorted({x for e in rn.values() for ln in e.get("ENZYME", []) for x in ln.split()})
         gene = genes(f, code, ecs) if ecs else {}
@@ -92,24 +95,39 @@ def promote(pw: Pathway, f: Any) -> dict:
             uses[p.ref] = uses.get(p.ref, 0) + 1
     hubs = {c.kegg for c in pw.compounds if c.kegg and uses.get(c.id, 0) >= HUB}
     weak = set(pw.run.get("weak_direction", []))
-    solid = [r for r in pw.reactions if r.status != "possible"]
     made, eaten = set(), set()  # the compounds that STATED steps (the paper's own) make and use: the chain a bridge must join
     for r in (r for r in pw.reactions if r.status == "stated" and r.id not in weak):
         eaten |= _kegg_ids(pw, r.inputs)[1]
         made |= _kegg_ids(pw, r.outputs)[1]
     made, eaten = made - hubs, eaten - hubs
-    left_over = {sid: list(dict.fromkeys(g for x in v for g in has_gene(x))) for sid, v in cand.items()}
-    out["no_gene"] = sorted(sid for sid, g in left_over.items() if not g)
+    def written(r: Any, rid: str) -> bool:  # our main inputs on the left of KEGG's equation, our main outputs on the right
+        lf, rt = equation(" ".join(rn.get(rid, {}).get("EQUATION", [])))
+        return _kegg_ids(pw, r.inputs)[1] <= {c for c, _ in lf} and _kegg_ids(pw, r.outputs)[1] <= {c for c, _ in rt}
+    left_over = {sid: list(dict.fromkeys(g for x in v if written(pw.by_id()[sid], x) for g in has_gene(x))) for sid, v in cand.items()}
+    out["no_gene"] = sorted(sid for sid, v in cand.items() if not any(has_gene(x) for x in v))
+    out["wrong_direction"] = sorted(sid for sid, g in left_over.items() if not g and sid not in out["no_gene"])
     todo = {sid: g for sid, g in left_over.items() if g}
+    stated = [r for r in pw.reactions if r.status == "stated"]
+    refused: set[str] = set()
+
+    def blind(left: set, right: set) -> bool:  # a stated step that makes the substrate or uses the product, with a main compound that has no KEGG id
+        def unresolved(parts: Any) -> bool:
+            return any((c := pw.compound(x.ref)) and not c.side and not is_currency(c.name, kegg=c.kegg) and not c.kegg for x in parts)
+        return any((left & _kegg_ids(pw, x.outputs)[1] and unresolved(x.inputs + x.outputs)) or (right & _kegg_ids(pw, x.inputs)[1] and unresolved(x.inputs + x.outputs)) for x in stated)
     for _ in range(DEPTH):
         got = []
+        solid = [r for r in pw.reactions if r.status != "possible"]  # the steps promoted in an earlier pass count
         for sid in sorted(todo, key=lambda s: int(s[1:])):
             r = pw.by_id()[sid]
             (li, left), (ri, right) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
             left, right = left - hubs, right - hubs
             tl, tr = left & (made | eaten), right & (made | eaten)
-            # a bridge: the substrate is made by a solid step and the product is used by one, so KEGG's written direction runs with the chain
-            if li & ri or not (tl & made and tr & eaten) or reverse_of(pw, li, ri) is not None:
+            # a bridge: the substrate is made by a stated step and the product is used by one, so KEGG's written direction runs with the
+            # chain; when the chain also makes the product and uses the substrate it says nothing about the direction
+            if li & ri or not (tl & made and tr & eaten) or (right & made and left & eaten):
+                continue
+            if reverse_of(pw, li, ri) is not None or blind(left, right):
+                refused.add(sid)
                 continue
             if any((_kegg_ids(pw, x.inputs)[0], _kegg_ids(pw, x.outputs)[0]) == (li, ri) for x in solid):
                 continue  # a solid step already has these main compounds: the database step is a copy of it, not a gap
@@ -120,18 +138,23 @@ def promote(pw: Pathway, f: Any) -> dict:
             break
         for sid, left, right in got:
             r = pw.by_id()[sid]
-            r.status = "filled"
+            r.status, r.reversible = "filled", None  # KEGG's written direction, not a reversible step
             weak.add(sid)
             pw.run.setdefault("weak_direction", []).append(sid)
             eaten |= left
             made |= right
             g = todo.pop(sid)
+            for e in r.evidence:
+                if e.accession == cand[sid][0]:
+                    e.note = (e.note or "") + f"; KEGG promote (bridge between two stated steps): {code} genes {', '.join(g[:4])}"
             pw.note(sid, "info", f"KEGG promote: {', '.join(cand[sid])} is a step of a KEGG map or search that the organism ({code}) has a "
-                    f"gene for ({', '.join(g[:4])}) and that joins the pathway's stated and filled steps through a shared compound in KEGG's "
+                    f"gene for ({', '.join(g[:4])}) and that joins the pathway's stated steps through a shared compound in KEGG's "
                     "written direction; it is a filled step, not only a possible one.")
             out["promoted"].append({"step": sid, "reaction": cand[sid][0], "genes": g[:4]})
-    out["not_chained"] = sorted(todo)
+    out["refused"] = sorted(refused)
+    out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
-            + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(todo)} are not chained to a solid step.")
+            + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(out['not_chained'])} are not a bridge between stated steps"
+            + (f", {len(refused)} were refused (a stated step runs them the other way or cannot be checked)" if refused else "") + ".")
     return out
