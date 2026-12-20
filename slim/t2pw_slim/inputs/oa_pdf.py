@@ -93,9 +93,10 @@ LOOKUPS: List[Tuple[str, str, Callable[..., Any]]] = [
     ("pdf_semanticscholar", "Semantic Scholar", _semscholar)]
 
 
-def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str, str, str]]:
+def candidates(f: Any, settings: Any, doi: str, res: PdfFound, tried_pmc: str = "") -> List[Tuple[str, str, str]]:
     """(source, kind, value) for every open-access location the three services give, first service first, duplicates
-    dropped. kind is "pmc" (value a PMC id) or "pdf" (a url); pages with neither are skipped with one note.
+    dropped, then every PMC id ahead of every PDF url (``tried_pmc`` is dropped and not counted against the cap).
+    kind is "pmc" (value a PMC id) or "pdf" (a url); pages with neither are skipped with one note.
     A service that fails is noted and the next one still runs. ``res.down`` is set only when none of them answered."""
     seen, out, answered, failed, pages = set(), [], 0, 0, 0
     for source, name, look in LOOKUPS:
@@ -114,7 +115,7 @@ def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str
             v = v.strip()
             if kind == "html":
                 pages += bool(v)
-            elif (kind == "pmc" or v.lower().startswith("http")) and (kind, v) not in seen:
+            elif (kind == "pmc" or v.lower().startswith("http")) and (kind, v) not in seen and v.upper() != tried_pmc.upper():
                 seen.add((kind, v))
                 out.append((source, kind, v))
                 got += 1
@@ -123,6 +124,7 @@ def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str
     if pages:
         res.problems.append(f"{pages} open-access landing pages (HTML) were not read: no reliable article-body extract")
     res.down = bool(failed) and not answered
+    out.sort(key=lambda x: x[1] != "pmc")  # stable: services keep their order inside each kind
     return out[:MAX_URLS]
 
 
@@ -163,17 +165,19 @@ def _download(f: Any, url: str, path: Path, res: PdfFound) -> bool:
 def find(f: Any, settings: Any, doi: str, title: str, tried_pmc: str = "") -> PdfFound:
     """Try every open-access location for ``doi`` in turn. ``text`` is empty when none gave a readable paper of this ``title``
     (crossref.title_in_text). With no title (PubMed gave none) the first readable PDF is kept, with a note. A PMC id
-    other than ``tried_pmc`` (the one pubmed.fetch already read) is fetched as full-text XML; the DOI named it, so no title check."""
+    other than ``tried_pmc`` (the one pubmed.fetch already read) is fetched as full-text XML and its title is checked like a PDF's."""
     res = PdfFound()
     folder = Path(settings.cache_dir) / "pdf"
-    for source, kind, url in candidates(f, settings, doi, res):
+    for source, kind, url in candidates(f, settings, doi, res, tried_pmc):
         if kind == "pmc":
-            if url.upper() == tried_pmc.upper():
-                continue
+            from .crossref import title_in_text, words  # crossref imports this module, so import late
             from .pubmed import full_text  # pubmed imports this module, so import late
-            text, how, probs, _why = full_text(f, settings, url)
+            text, how, probs, why = full_text(f, settings, url)
             res.problems += probs
-            if text:
+            res.blocked, res.down = res.blocked or why == "publisher_blocks", res.down or why == "server_down"
+            if text and words(title) and not title_in_text(title, text, doi):
+                res.problems.append(f"{url} gave a different paper (its title words are not at the start), so it was not used")
+            elif text:
                 res.text, res.source, res.url = text, f"{how}_{source[4:]}", f"https://europepmc.org/articles/{url}"
                 return res
             continue

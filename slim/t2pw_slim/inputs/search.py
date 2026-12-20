@@ -115,13 +115,18 @@ def openalex(f: Any, names: list[str], organism: str) -> list[Candidate]:
               "per-page": PER_SOURCE, "select": "ids,title,publication_year,abstract_inverted_index,type"}
     if organism:
         params["search"] = organism
+    return openalex_candidates((f.get_json(OPENALEX_WORKS, params) or {}).get("results") or [])
+
+
+def openalex_candidates(results: list) -> list[Candidate]:
+    """OpenAlex work dicts to candidates. full_text stays 0: an open copy there may be blocked here, so it earns no ranking bonus."""
     out = []
-    for w in ((f.get_json(OPENALEX_WORKS, params) or {}).get("results") or []):
+    for w in results:
         pmid = str((w.get("ids") or {}).get("pmid") or "").rstrip("/").rsplit("/", 1)[-1]
         if pmid.isdigit():
             words = {i: t for t, ix in (w.get("abstract_inverted_index") or {}).items() for i in ix}
             out.append(Candidate(pmid=pmid, title=str(w.get("title") or "").strip(), year=str(w.get("publication_year") or ""),
-                                 abstract=" ".join(words[i] for i in sorted(words)), sources=["openalex"], full_text=3,
+                                 abstract=" ".join(words[i] for i in sorted(words)), sources=["openalex"], full_text=0,
                                  review=w.get("type") == "review"))
     return out
 
