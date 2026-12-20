@@ -86,22 +86,25 @@ def key_for(name: Optional[str]) -> Optional[str]:
 
 # A tissue, organ, species or experiment is where or in what the work was done, not a compartment of the cell.
 # A name with a compartment word in it ("root plastids", "leaf peroxisome") stays a compartment.
-_CONTEXT = re.compile(r"\b(leaf|leaves|fruits?|petals?|flowers?|roots?|seeds?|seedlings?|stems?|tissues?|organs?|"
-                      r"plants?|bacteria|bacterial|yeasts?|cultures?|in vitro|in vivo|tomato|petunia|roses?|melon|"
-                      r"arabidopsis|tobacco|maize|rice|wheat|soybean|potato|strawberry|grape|apple|e\. coli|"
-                      # job 47 (F3): cell types and organs the ontology answers later as CL or BTO terms, not GO compartments
-                      r"hepatocytes?|neurons?|astrocytes?|adipocytes?|enterocytes?|myocytes?|erythrocytes?|rptecs?|"
-                      r"tubules?|tubular|glands?|liver|kidneys?|brain|gut|intestines?|intestinal)\b")
+_OLD = (r"leaf|leaves|fruits?|petals?|flowers?|roots?|seeds?|seedlings?|stems?|tissues?|organs?|"
+        r"plants?|bacteria|bacterial|yeasts?|cultures?|in vitro|in vivo|tomato|petunia|roses?|melon|"
+        r"arabidopsis|tobacco|maize|rice|wheat|soybean|potato|strawberry|grape|apple|e\. coli")
+# job 47 (F3): cell types and organs the ontology answers later as CL or BTO terms, not GO compartments
+_NEW = (r"hepatocytes?|neurons?|astrocytes?|adipocytes?|enterocytes?|myocytes?|erythrocytes?|rptecs?|"
+        r"tubules?|tubular|glands?|liver|kidneys?|brain|gut|intestines?|intestinal")
+_CONTEXT_OLD = re.compile(rf"\b({_OLD})\b")
+_CONTEXT = re.compile(rf"\b({_OLD}|{_NEW})\b")
 _COMPARTMENT = re.compile(r"membrane|lumen|matrix|stroma|envelope|space|reticulum|vacuol|plastid|chloroplast|mitochond|"
-                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm|plast|somes?\b|bod(y|ies)|droplet|tonoplast|\ber\b")
+                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm|plast|somes?\b|\bt tubules?|transverse|bod(y|ies)|droplet|tonoplast|\ber\b")
 
 
-def is_context(name: Optional[str]) -> bool:
-    """True for a name that is a tissue, organ, species or experiment and no known compartment."""
+def is_context(name: Optional[str], ends: bool = False) -> bool:
+    """True for a name that is a tissue, organ, species or experiment and no known compartment. ends=True: a transport
+    end, which keeps a cell type or organ as its place (job 47; a one-sided transport is drawn worse than a tissue end)."""
     if not name or not name.strip() or key_for(name) in KNOWN:
         return False
     n = norm(name)
-    return bool(_CONTEXT.search(n)) and not _COMPARTMENT.search(n)
+    return bool((_CONTEXT_OLD if ends else _CONTEXT).search(n)) and not _COMPARTMENT.search(n)
 
 
 def display(key: str, original: str) -> str:

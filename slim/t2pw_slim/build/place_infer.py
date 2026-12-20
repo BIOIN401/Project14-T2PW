@@ -35,7 +35,7 @@ MEMBRANES = (
     ("plasma membrane", r"plasma membrane|cell membrane|plasmalemma", ("cytosol",), ("extracellular",)),
     ("inner mitochondrial membrane", r"inner mitochondrial membrane|mitochondrial inner membrane",
      ("mitochondrion",), ("mitochondrial_intermembrane_space",)),
-    ("chloroplast envelope", r"(chloroplast|plastid)\w* (inner |outer )?envelope|envelope membrane",
+    ("chloroplast envelope", r"(chloroplast|plastid)\w* (inner |outer )?envelope",
      ("cytosol",), ("chloroplast_stroma", "plastid")),
     ("tonoplast", r"tonoplast|vacuolar membrane", ("cytosol",), ("vacuole",)),
     ("ER membrane", r"\ber membrane|endoplasmic reticulum membrane", ("cytosol",), ("endoplasmic_reticulum",)),
@@ -130,6 +130,10 @@ def sides(pw: Pathway) -> list[str]:
                         + [p.name for x in t.transporters if (p := pw.protein(x))]).casefold()
         named = [m for m in MEMBRANES if re.search(m[1], text) and (known in m[2] or known in m[3])]
         pick = named or [m for m in MEMBRANES[1:] if known in m[3] and m[2] == ("cytosol",)]  # [1:]: the plasma membrane must be named
+        if not named and pick:  # the quote names another compartment (ER to Golgi, thylakoid lumen): the other side is not the cytosol
+            if any(k not in pick[0][3] + ("cytosol",) and re.search(rf"\b{re.escape(sp)}\b", text)
+                   for sp, k in P._BY_SPELLING.items() if len(sp) > 3 and k != known):
+                continue
         if len(pick) != 1:
             continue
         label, _, a, b = pick[0]

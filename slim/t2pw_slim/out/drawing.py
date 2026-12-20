@@ -163,7 +163,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                "transport_elements": [dict(ref(c), left_biological_state_key=a, right_biological_state_key=b,
                                            left_place_basis=_tbasis(t, "from"), right_place_basis=_tbasis(t, "to"))
                                       for c in t.cargo],
-               "transporters": [dict(ref(x), biological_state_key=a, place_basis="stated") for x in t.transporters]}
+               "transporters": [dict(ref(x), biological_state_key=a, place_basis=_tbasis(t, "from")) for x in t.transporters]}
         if t.scope == "neighbour":
             rec["neighbour"] = True
         if t.status == "possible":
