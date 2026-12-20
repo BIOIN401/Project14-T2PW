@@ -15,6 +15,7 @@ from collections import Counter
 from typing import Any
 
 from . import sources as S
+from .http import FetchError
 
 BEFORE, AFTER, MAX_NAMES, TRIES, CENSUS_TRIES = 500, 200, 6, 30, 40
 COMMON = {"homo sapiens": ("human", "humans", "patient", "patients"), "arabidopsis thaliana": ("thale cress", "mouse-ear cress")}
@@ -51,8 +52,16 @@ def passage(text: str, quote: str) -> str:
 
 
 def _known(f: Any, name: str, memo: dict) -> bool:
+    """Is it an NCBI Taxonomy scientific name? The first failure is remembered for the run (memo["down"]) and raised again at once, so an
+    outage does not cost up to CENSUS_TRIES calls for every quoted step."""
+    if memo.get("down"):
+        raise FetchError(memo["down"])
     if name not in memo:
-        memo[name] = bool(S.ncbi_taxids(f, name))
+        try:
+            memo[name] = bool(S.ncbi_taxids(f, name))
+        except FetchError as e:
+            memo["down"] = str(e) or "NCBI Taxonomy could not be reached"
+            raise
     return memo[name]
 
 

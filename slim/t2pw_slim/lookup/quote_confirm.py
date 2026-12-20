@@ -7,6 +7,8 @@
    the KEGG organism code from ``kegg.organism_code``);
 2. a KEGG reaction found by the step's compounds (``kegg_link.links``: a reaction linked to every main compound, with the inputs on one side of its
    EQUATION and the outputs on the other, either way round) has an EC with a gene, or an ortholog with a gene (``kegg_promote.ko_genes``);
+2b. when no single KEGG reaction fits, a chain of 2 or 3 KEGG reactions from a main input to a main output (``kegg_split._paths`` over the RCLASS
+   main pairs, middle compounds no currency; IPP + DMAPP -> GGPP is R01658, R02003, R02061) in which EVERY reaction has a gene or ortholog in the organism;
 3. a reviewed UniProt entry of the organism's taxon has the step's Rhea reaction or one of its EC numbers (``sources_more.uniprot_search``);
 4. only for a KEGG reaction that lists no EC and no ortholog (nothing to test a gene against, R03195): it sits on a KEGG map the organism has
    (``link/pathway/rn:`` and ``list/pathway/<code>``; the overview maps 01100 to 01399 do not count, every organism has them).
@@ -21,6 +23,7 @@ from ..model import Pathway, Reaction
 from ..vendor.currency import is_currency
 from .kegg import MAX_GENES, _get, entries, genes
 from .kegg_link import links
+from .kegg_split import MAX_RN, _graph_sides, _paths
 from .kegg_parse import equation
 from .kegg_promote import _kegg_ids, ko_genes
 from .rhea_ec import ec_source
@@ -96,6 +99,51 @@ def _no_id(pw: Pathway, r: Reaction) -> str:
     return ", ".join(dict.fromkeys(c.name for c in cs if not (c.kegg and c.kegg[0] in "CG")))
 
 
+def _untrusted(pw: Pathway, r: Reaction) -> str:
+    """Why an enzyme's EC numbers were left out of ``_ecs``: a UniProt name match that is not exact (rhea_ec.ec_source), "" when none."""
+    for pid in r.enzymes:
+        p = pw.by_id().get(pid)
+        if p is not None and p.ec and not ec_source(p):
+            up = next((e for e in p.evidence if e.db == "UniProt" and not (e.note or "").startswith("also called")), None)
+            return f"the enzyme's EC numbers are not trusted (UniProt name match, {(up.note if up else '') or 'not exact'})"
+    return ""
+
+
+def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
+    """A chain of 2 or 3 KEGG reactions from a main input to a main output of the step, every reaction with a gene in the organism, or ""."""
+    (_, ins), (_, outs) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
+    for a in sorted(ins):
+        for c in sorted(outs):
+            if a == c:
+                continue
+            rn = entries(f, "rn", sorted(links(f, [a, c]))[:MAX_RN])
+            adj = _adjacent(rn)
+            if not _paths(adj, a, c) and 0 < len({y for y, _ in adj.get(a, ())}) <= 12:  # a 3-chain: its middle reaction touches neither end
+                rn.update(entries(f, "rn", sorted(set(links(f, sorted({y for y, _ in adj[a]}))) - set(rn))[:MAX_RN]))
+                adj = _adjacent(rn)
+            # shortest first; among equals the chain in which the input is a substrate of every reaction (prenyl elongation) before a detour
+            for ch in sorted(_paths(adj, a, c), key=lambda p: (len(p), -sum(a in _graph_sides(rn[rid])[0] for _, rid in p))):
+                if any(is_currency("", kegg=m) for m, _ in ch[:-1]):
+                    continue
+                got = [_genes_of(f, code, {rid: rn[rid]}) for _, rid in ch]
+                if all(g[0] for g in got):
+                    return "KEGG chain " + ", ".join(f"{rid} ({code} {why.split(' has ', 1)[-1]})" for (_, rid), (_, why) in zip(ch, got))
+    return ""
+
+
+def _adjacent(rn: dict) -> dict:
+    """compound -> [(compound, reaction)]: x on the left of a reaction and y on the right, neither a currency compound. (kegg_split._graph wants x
+    to be the only main compound on the left and reads RCLASS pairs; prenyl elongation is IPP + GPP -> FPP, whose pair is IPP_FPP and not GPP_FPP.)"""
+    adj: dict[str, list[tuple[str, str]]] = {}
+    for rid, e in rn.items():
+        left, right = _graph_sides(e)
+        for u in left:
+            for v in right:
+                if u != v and not is_currency("", kegg=u) and not is_currency("", kegg=v):
+                    adj.setdefault(u, []).append((v, rid))
+    return adj
+
+
 def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:
     tried: list[str] = []
     if given := _given(pw, f, code, r):
@@ -108,7 +156,7 @@ def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool
             return True, f"KEGG {code} has genes for EC {e}: {', '.join(g)}"
         tried.append(f"{code} has no gene for EC {' '.join(ecs)}")
     elif not ecs:
-        tried.append("no EC number is known for the step")
+        tried.append(_untrusted(pw, r) or "no EC number is known for the step")
     rxn = _reactions(pw, f, r) if code else {}
     by_ec: dict[str, list[str]] = {}
     ko: dict[str, list[str]] = {}
@@ -118,6 +166,8 @@ def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool
     elif not rxn:
         tried.append(("not checked against KEGG by compounds: no KEGG id for " + missing) if missing else
                      "KEGG has no reaction with these compounds on its two sides")
+    if code and not rxn and (chain := _chain(pw, f, code, r)):
+        return True, chain
     if rxn:
         by_ec = {rid: [x for ln in e.get("ENZYME", []) for x in ln.split() if FULL_EC.fullmatch(x)] for rid, e in rxn.items()}
         rid, why = _genes_of(f, code, rxn)

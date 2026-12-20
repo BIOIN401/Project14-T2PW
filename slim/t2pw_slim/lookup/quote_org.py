@@ -25,11 +25,11 @@ from .quote_confirm import confirm
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
 
-def follow(pw: Pathway, demoted: set[str]) -> dict:
+def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     """What a demotion changes elsewhere: (a) a summary step whose chain holds a possible step no longer sums up a drawn chain, so it is
-    shown again; (b) a filled step that KEGG connect or promote added, whose every main compound is otherwise touched only by demoted steps,
+    shown again, and ``check`` (the stage's own judge and confirm) runs on it first, as it was never looked at; (b) a filled step that KEGG connect or promote added, whose every main compound is otherwise touched only by demoted steps,
     went back to possible (it bridged a step the paper no longer carries)."""
-    out: dict = {"summary_shown": [], "back_to_possible": []}
+    out: dict = {"summary_shown": [], "back_to_possible": [], "demoted_again": []}
     by = pw.by_id()
     for r in pw.reactions:
         if r.summary_of and any(getattr(by.get(i), "status", "") == "possible" for i in r.summary_of):
@@ -37,6 +37,8 @@ def follow(pw: Pathway, demoted: set[str]) -> dict:
             pw.note(r.id, "info", f"This summary step's chain holds a step made possible by the quote organism check ({', '.join(sorted(set(r.summary_of) & demoted))}), "
                     "so it is shown as a step of its own again.")
             r.summary_of = []
+            if check(r):
+                out["demoted_again"].append(r.id)
     added = {x["step"] for x in (pw.run.get("kegg_promote") or {}).get("promoted", [])} | {x["step"] for x in (pw.run.get("kegg_connect") or {}).get("added", [])}
     for sid in sorted(added, key=lambda s: int(s[1:])):
         r = by.get(sid)
@@ -74,10 +76,12 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
     titles = {p.id: p.title or "" for p in pw.papers}
     paper: dict[str, tuple] = {}  # paper id -> (the paper names other species more often than the target, the epithets it knows)
     demoted: set[str] = set()
-    for r in list(pw.reactions):
+
+    def step(r: Any) -> bool:
+        """Judge and confirm one quoted step; True if it was made possible."""
         quotes = [(i, e) for i, e in enumerate(r.evidence) if e.kind == "paper" and e.quote]
         if r.status != "stated" or r.summary_of or not quotes:
-            continue
+            return False
         counts["quoted"] += 1
         try:
             verdicts = []
@@ -90,11 +94,11 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
                 verdicts.append((i, e, kind, names, paper[pid][0]))
             if any(v[2] == "target" for v in verdicts):
                 counts["target"] += 1
-                continue
+                return False
             other = next((v for v in verdicts if v[2] == "other"), None)
             if other is None and not all(v[4] for v in verdicts):
                 counts["target_by_paper"] += 1  # no species named and the paper does not lean to other species: read as about the target
-                continue
+                return False
             i, e, _, names, _ = other or verdicts[0]  # the quote that decided
             counts["other" if other else "unknown"] += 1
             ok, how = confirm(pw, f, code, r)
@@ -103,7 +107,7 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
             pw.note(r.id, "warn", f"Quote organism check: a lookup failed ({err}), so this quoted step was not checked and stays solid.")
             pw.add_check("quote_organism", r.id, "unknown", "KEGG, UniProt, NCBI", f"not checked: {err}")
             rec["steps"].append({"step": r.id, "result": "unchecked", "why": str(err)})
-            continue
+            return False
         named = ("paper species: " + ", ".join(names)) if names else "the passage names no organism, and the paper names other species more often than " + pw.organism
         if ok:
             counts["confirmed"] += 1
@@ -121,8 +125,16 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
         r.evidence[i] = dataclasses.replace(e, note="; ".join(x for x in (e.note, text) if x))  # a new object: evidence is shared
         pw.add_check("quote_organism", r.id, verdict, "KEGG, UniProt", text)
         rec["steps"].append({"step": r.id, "result": res, "judged": "other" if other else "unknown", "species": names, "how": how})
+        return r.id in demoted
+
+    for r in list(pw.reactions):
+        step(r)
     if demoted:
-        rec["follow"] = follow(pw, demoted)
+        rec["follow"] = fo = follow(pw, demoted, step)
+        while fo["demoted_again"]:  # a restored summary step was made possible too: look at what that changes
+            fo = follow(pw, demoted, step)
+            for k, v in fo.items():
+                rec["follow"][k] += [x for x in v if x not in rec["follow"][k]]
     pw.note("pathway", "info", "Quote organism check: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f" (target organism {pw.organism}"
             + (f", KEGG {code}" if code else ", no KEGG organism code") + ").")
     return rec
