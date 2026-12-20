@@ -1,5 +1,5 @@
 """Job 31: the scorer's name key and the KEGG split's chain search. Pure functions, no fake replies; the equations are KEGG's own."""
-from t2pw_slim.lookup.kegg_split import _coefs, _graph, _paths
+from t2pw_slim.lookup.kegg_split import _coefs, _graph, _lumped, _net_ecs, _paths
 
 
 def test_norm_equates_only_the_same_compound():
@@ -30,3 +30,12 @@ def test_a_net_reaction_has_a_carrier_coefficient_of_3_and_a_single_one_does_not
     assert _coefs({"EQUATION": ["C00353 + 3 C00080 + 3 C00005 <=> C05427 + 3 C00006"]}) == [3]  # R02063 GGPP -> phytyl-PP, three reductions
     assert _coefs({"EQUATION": ["C00448 + C00005 + C00080 <=> C00751 + C00006 + C00013"]}) == []  # one reduction
     assert _coefs({"EQUATION": ["C00001 + 3 C00080 + C00010 <=> C00002"]}) == []  # protons and water never make a reaction a sum
+
+
+def test_a_plain_one_step_reaction_beats_a_net_one_and_a_net_one_gives_its_ec():
+    net = {"EQUATION": ["C00353 + 3 C00080 + 3 C00005 <=> C05427 + 3 C00006"], "ENZYME": ["1.3.1.83"]}  # R02063
+    plain = {"EQUATION": ["C00353 + C00005 <=> C17439 + C00006"], "ENZYME": ["1.3.1.-"]}
+    assert _lumped([net]) == 3 and _lumped([]) == 0
+    assert _lumped([net, plain]) == -1  # KEGG also has a one-step reaction: no split
+    assert _lumped([plain]) == -1
+    assert _net_ecs([net, plain]) == ["1.3.1.83"] and _net_ecs([plain]) == []
