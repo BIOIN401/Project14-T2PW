@@ -78,6 +78,8 @@ def gene_test(f: Any, code: str, rids: list[str]) -> tuple[dict, dict, Any]:
 
 def promote(pw: Pathway, f: Any) -> dict:
     """Promote and always record what happened in run["kegg_promote"]."""
+    from ..build.orient import orient  # job 44 (ERRORS.md D8): turn a map step that runs against KEGG's arrow and the route, before it is judged
+    orient(pw, f)
     cand: dict[str, list[str]] = {}  # our possible step -> the KEGG reaction ids it cites
     for r in pw.reactions:
         if r.status == "possible" and r.evidence and all(_plain(e) for e in r.evidence) and not HELD & {e.accession for e in r.evidence}:
