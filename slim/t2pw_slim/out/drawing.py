@@ -161,8 +161,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         a, b = skey(t.from_place), skey(t.to_place)
         rec = {"key": f"tr_{t.id}", "type": "transport", "name": "transport of " + ", ".join(_n(pw, c) for c in t.cargo),
                "transport_elements": [dict(ref(c), left_biological_state_key=a, right_biological_state_key=b,
-                                           left_place_basis="stated" if t.from_place else "not_stated",
-                                           right_place_basis="stated" if t.to_place else "not_stated")
+                                           left_place_basis=_tbasis(t, "from"), right_place_basis=_tbasis(t, "to"))
                                       for c in t.cargo],
                "transporters": [dict(ref(x), biological_state_key=a, place_basis="stated") for x in t.transporters]}
         if t.scope == "neighbour":
@@ -190,6 +189,13 @@ def _pbasis(r: Any) -> str:
     if not r.place:
         return "not_stated"
     return "pathway" if r.place_inferred else "stated"
+
+
+def _tbasis(t: Any, side: str) -> str:
+    """Like _pbasis for one side of a transport: "pathway" is the side taken from the other side of the membrane (F5)."""
+    if not getattr(t, side + "_place"):
+        return "not_stated"
+    return "pathway" if t.inferred_side == side else "stated"
 
 
 def _added(pw: Pathway, rid: str, cid: str) -> dict | None:

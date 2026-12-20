@@ -240,6 +240,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in ("KEGG", "Reactome", "Plant Reactome")][:3]
         if t.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
+        if t.inferred_side:
+            lines.append(f"Place inferred: the paper names one side of this transport; the {t.inferred_side} side is the "
+                         "other side of the membrane it crosses.")
         _notes(re_, lines)
         _check_ann(libsbml, re_, checks_by.get(t.id, []), t.scope)
 

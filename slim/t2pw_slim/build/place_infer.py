@@ -22,9 +22,26 @@ Main compounds only: side molecules (ATP, water, NAD(P)H ...) are made and used 
 """
 from __future__ import annotations
 
-from ..model import Pathway
+import re
+
+from ..model import Pathway, Place
+from . import places as P
 
 BUSY = 3
+
+# job 47 (F5): membrane -> its two sides, as place keys (a side may have two keys for the same space). The sides of a
+# transport that names one side are completed from this table: the other side is marked inferred.
+MEMBRANES = (
+    ("plasma membrane", r"plasma membrane|cell membrane|plasmalemma", ("cytosol",), ("extracellular",)),
+    ("inner mitochondrial membrane", r"inner mitochondrial membrane|mitochondrial inner membrane",
+     ("mitochondrion",), ("mitochondrial_intermembrane_space",)),
+    ("chloroplast envelope", r"(chloroplast|plastid)\w* (inner |outer )?envelope|envelope membrane",
+     ("cytosol",), ("chloroplast_stroma", "plastid")),
+    ("tonoplast", r"tonoplast|vacuolar membrane", ("cytosol",), ("vacuole",)),
+    ("ER membrane", r"\ber membrane|endoplasmic reticulum membrane", ("cytosol",), ("endoplasmic_reticulum",)),
+    ("peroxisomal membrane", r"peroxisom\w* membrane", ("cytosol",), ("peroxisome",)),
+    ("lysosomal membrane", r"lysosom\w* membrane", ("cytosol",), ("lysosome",)),
+)
 
 
 def _main(pw: Pathway, parts) -> set[str]:
@@ -94,4 +111,34 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
                               f"({', '.join(sorted(set(by)))}) {'is' if one_side else 'are'} stated there"
                               + (", and it is the first or last step of the route, so that is the only neighbour." if one_side else "."))
         done.append(r.id)
+    if guess:
+        sides(pw)  # after the route-end guesses, so an inferred side never feeds them
+    return done
+
+
+def sides(pw: Pathway) -> list[str]:
+    """F5: a transport with one stated side gets the other side of its membrane, marked inferred (inferred_side).
+    The membrane is named in the transport's quote or transporter names, or it is the one membrane of the stated
+    side's organelle (vacuole, peroxisome, ER, lysosome, stroma: the other side is the cytosol); the plasma membrane must be named. Cytosol or the
+    vague "mitochondrion" with no membrane named stay one-sided: the other side could be several places."""
+    done: list[str] = []
+    for t in pw.transports:
+        if bool(t.from_place) == bool(t.to_place) or t.inferred_side:
+            continue
+        known = t.from_place or t.to_place
+        text = " ".join([e.quote or "" for e in t.evidence if e.kind == "paper"]
+                        + [p.name for x in t.transporters if (p := pw.protein(x))]).casefold()
+        named = [m for m in MEMBRANES if re.search(m[1], text) and (known in m[2] or known in m[3])]
+        pick = named or [m for m in MEMBRANES[1:] if known in m[3] and m[2] == ("cytosol",)]  # [1:]: the plasma membrane must be named
+        if len(pick) != 1:
+            continue
+        label, _, a, b = pick[0]
+        other = (b if known in a else a)[0]
+        if pw.place(other) is None:
+            pw.places.append(Place(key=other, name=P.display(other, other), go=P.seed_go(other), inferred=True))
+        t.inferred_side = "to" if t.from_place else "from"
+        setattr(t, t.inferred_side + "_place", other)
+        pw.note(t.id, "info", f"Place inferred: the paper names one side of this transport ({known}); the other side "
+                              f"({other}) is the other side of the {label}.")
+        done.append(t.id)
     return done
