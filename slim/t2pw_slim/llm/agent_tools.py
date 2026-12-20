@@ -199,7 +199,9 @@ class Tools:
             raise ToolError('args.name is empty; give {"name": "pathway or map name", "organism": "optional species"}')
         org = str(a.get("organism") or "").strip() or self.pw.organism
         try:
-            if org != self.pw.organism:
+            if re.fullmatch(r"[a-z]{3,4}", org):  # the model wrote a KEGG organism code (hsa, ath)
+                code = org
+            elif org != self.pw.organism:
                 code = K.organism_code(self.f, org)
             else:
                 if not self._code:
@@ -208,7 +210,8 @@ class Tools:
             rows = find_maps(self.f, code, q)
         except FetchError as e:
             raise ToolError(f"KEGG could not be reached ({e})") from e
-        return Out("\n".join(rows) or f"(no KEGG pathway is named like {q!r}; try fewer or other words)", [r.split(" | ")[0] for r in rows])
+        return Out("\n".join(rows) or f"(no KEGG pathway is named like {q!r}. KEGG names a map by its main compound or class and files a cycle inside a larger map, "
+                                     "for example the urea cycle is in Arginine biosynthesis; search the compound name)", [r.split(" | ")[0] for r in rows])
 
     def rhea(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()

@@ -9,7 +9,6 @@ organism gene check decide later, as for every other `possible` KEGG step.
 from __future__ import annotations
 
 import re
-from typing import Any
 
 from ..build.merge import Merger, name_key
 from ..build.name_join import pairs

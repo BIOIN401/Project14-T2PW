@@ -230,15 +230,21 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             o = old[r.id]
             cited = [e for e in r.enzymes if e not in o.enzymes] if v.status != "possible" else []
             r.inputs, r.outputs, r.reversible, r.scope, r.status, r.ec, r.place = o.inputs, o.outputs, o.reversible, o.scope, o.status, o.ec, o.place
-            # job 40: the loop's "common sense" (a reason it held the step) says nothing the note below does not, and on a KEGG step it
-            # made kegg_promote._plain() fail; the step's own evidence stays, a source a tool returned is added
-            r.evidence = o.evidence + [e for e in r.evidence if e not in o.evidence and e.kind != "common_sense"]
-            evs = [e for e in evs if e.kind != "common_sense"]
+            # job 40: a `possible` KEGG step is read by kegg_promote._plain(), which wants every evidence to be a plain KEGG citation. The loop's
+            # "common sense" (why it held the step) and a Rhea or Reactome id would make it fail (heme R03197 lost its promotion that way), so
+            # such a step gets no Rhea or Reactome evidence from the loop (a quote still counts); the note below names the other source. Any other step gets every source but
+            # the "common sense"
+            keg = o.status == "possible" and any(e.kind == "db" and e.db == "KEGG" for e in o.evidence)
+            skipped = [e for e in evs if e.kind == "common_sense" or (keg and e.kind == "db" and e.db != "KEGG")]
+            r.evidence = o.evidence + [e for e in r.evidence if e not in o.evidence and e not in skipped]
+            evs = [e for e in evs if e not in skipped]
+            seen_ids = ", ".join(dict.fromkeys(e.accession for e in skipped if e.accession))
             r.enzymes = o.enzymes + cited
             _unused(pw, c0, p0)
             st["joined"] += 1
             pw.note(r.id, "info", f"Search loop: the step was already there; the loop's {v.status} source ({text}) was added as evidence, "
-                    "and nothing else of the step was changed.")
+                    "and nothing else of the step was changed." + (f" {seen_ids} is also a tool result for it; it is named here and not added as evidence, "
+                                                                   "so the KEGG gates still read the step as a plain KEGG step." if seen_ids else ""))
             r_ = r
         else:
             r_ = new
