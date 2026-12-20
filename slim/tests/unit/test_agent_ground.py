@@ -101,3 +101,41 @@ def test_no_source_and_model_possible_stay_possible():
 def test_quote_wins_over_id_and_both_evidences_kept():
     v = ground(step(["Hypotaurine"], ["Taurine"]), {"pmid": "123", "quote": QUOTE, "id": "R12959"}, SEEN)
     assert v.status == "stated" and [e.kind for e in v.evidence] == ["paper", "db"]
+
+
+def _pw(second_status="possible", second_acc="R09250", second_outs=("c4",)):
+    from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
+    ev = lambda acc: [Evidence(kind="db", db="KEGG", accession=acc)]  # noqa: E731
+    pw = Pathway(name="plastoquinol", organism="Arabidopsis thaliana")
+    pw.compounds = [Compound(id=f"c{i}", name=n, side=(n == "PPi")) for i, n in enumerate(["GPP", "IPP", "SPP", "FPP", "PPi"], 1)]
+    pw.reactions = [Reaction(id="r6", inputs=[Participant("c1"), Participant("c2")], outputs=[Participant("c3"), Participant("c5")], status="filled", evidence=ev("R09250")),
+                    Reaction(id="r7", inputs=[Participant("c1"), Participant("c2")], outputs=[Participant(x) for x in second_outs], status=second_status, evidence=ev(second_acc))]
+    return pw
+
+
+def test_k4_flip_that_copies_a_solid_step_is_named():
+    from t2pw_slim.llm.agent_ground import copy_of_solid
+    pw = _pw(second_outs=("c3", "c5"))
+    assert "r6 already cites R09250" in copy_of_solid(pw, pw.reactions[1])
+
+
+def test_same_main_compounds_make_a_copy_even_with_another_accession():
+    from t2pw_slim.llm.agent_ground import copy_of_solid
+    pw = _pw(second_acc="R00001", second_outs=("c3",))
+    assert "same main compounds" in copy_of_solid(pw, pw.reactions[1])
+
+
+def test_a_new_step_is_no_copy_and_a_possible_step_is_no_copy_target():
+    from t2pw_slim.llm.agent_ground import copy_of_solid
+    pw = _pw(second_acc="R00001", second_outs=("c4",))
+    assert copy_of_solid(pw, pw.reactions[1]) == ""
+    pw.reactions[0].status = "possible"
+    pw.reactions[1].evidence[0].accession = "R09250"
+    assert copy_of_solid(pw, pw.reactions[1]) == ""
+
+
+def test_k4_tag_only_when_an_id_outweighs_the_models_possible():
+    ln = {"R12959": LINES["R12959"]}
+    seen = Seen(lines=ln, parts=PARTS)
+    assert "k4" in ground(step(["Hypotaurine"], ["Taurine"], certainty="possible"), {"id": "R12959"}, seen).tags
+    assert "k4" not in ground(step(["Hypotaurine"], ["Taurine"], certainty="stated"), {"id": "R12959"}, seen).tags

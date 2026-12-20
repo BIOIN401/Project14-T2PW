@@ -22,7 +22,7 @@ from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
-from .agent_ground import Verdict, ground
+from .agent_ground import Verdict, copy_of_solid, ground
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
 from .agent_tools import Out, Tools
@@ -249,13 +249,18 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
         else:
             r_ = new
             r_.status = v.status
-            pw.note(r_.id, "info", "Search loop: a KEGG tool reply listed this reaction between compounds already in the pathway and the model "
-                    "never proposed it, so it is possible (dashed, not in SBML); the KEGG gates decide whether it goes solid." if "picked" in v.tags else
-                    "Search loop: " + {
-                "stated": "a paper the loop read states this step (the quote is in a passage a tool showed).",
-                "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
-                "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
-                            + "), so it stays possible: dashed, not in SBML."}[v.status])
+            dup = copy_of_solid(pw, r_) if "k4" in v.tags else ""  # job 43: an id that outweighs the model's "possible" never makes a second copy of a solid step
+            if dup:
+                r_.status = "possible"
+                pw.note(r_.id, "info", f"Search loop: a database result names this step, but it stays possible: {dup}.")
+            else:
+                pw.note(r_.id, "info", "Search loop: a KEGG tool reply listed this reaction between compounds already in the pathway and the model "
+                        "never proposed it, so it is possible (dashed, not in SBML); the KEGG gates decide whether it goes solid." if "picked" in v.tags else
+                        "Search loop: " + {
+                    "stated": "a paper the loop read states this step (the quote is in a passage a tool showed).",
+                    "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
+                    "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
+                                + "), so it stays possible: dashed, not in SBML."}[v.status])
         for e in evs[1:]:
             _add_ev(r_.evidence, e)
         for e in evs if v.status == "stated" else []:

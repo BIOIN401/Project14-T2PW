@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from ..model import Evidence
+from ..model import Evidence, Pathway, Reaction
 from ..vendor.currency import is_currency
 from .schema import Step
 from .second_look import MIN_QUOTE, _norm, _says
@@ -134,4 +134,20 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
         why.append("the step names no source")
     if not filled and (st.certainty == "possible" or not stated):  # job 40: an id a tool returned and every check passed outweighs the model's "possible"
         return Verdict("possible", ev or held or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why, tags)
-    return Verdict("stated" if stated else "filled", ev, why, tags)
+    return Verdict("stated" if stated else "filled", ev, why, tags | ({"k4"} if filled and not stated and st.certainty == "possible" else set()))
+
+
+def copy_of_solid(pw: Pathway, r: Reaction) -> str:
+    """Job 43 (the job 40 review, finding 1): why a step the search loop just added is a copy of a solid step, "" when it is not. A solid step
+    that cites the same database accession, or has the same main compounds on both sides, makes it one (plastoquinol r7 and r6 both cite R09250)."""
+    main = lambda x: (frozenset(p.ref for p in x.inputs if (c := pw.compound(p.ref)) and not c.side),  # noqa: E731
+                      frozenset(p.ref for p in x.outputs if (c := pw.compound(p.ref)) and not c.side))
+    acc = {e.accession for e in r.evidence if e.kind == "db" and e.accession}
+    for x in pw.reactions:
+        if x is r or x.status == "possible":
+            continue
+        if shared := sorted(acc & {e.accession for e in x.evidence if e.accession}):
+            return f"solid step {x.id} already cites {shared[0]}"
+        if main(x) == main(r):
+            return f"solid step {x.id} has the same main compounds on both sides"
+    return ""
