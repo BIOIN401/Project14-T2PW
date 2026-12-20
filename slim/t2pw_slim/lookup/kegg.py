@@ -26,7 +26,6 @@ from ..checks.shape import HUB
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
-from .kegg_free import lift
 from .kegg_hold import NEVER_SOLID, REVERSED
 from .kegg_map import grow, on_route
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, is_class, parse_flat, parse_module  # noqa: F401
@@ -160,9 +159,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     ok -= NEVER_SOLID.keys()  # job 36: R00220 is never solid
     if not is_module:  # the reactions that pass, then the first MAP_CAP of the others (only possible)
         rest = [r for r in route if r[0][0] not in ok]
-        free = lift(f, code, mid, rn, [r[0][0] for r in rest]) if code else set()  # job 36: no EC and no KO on the organism's map: all kept, promote decides
-        rest, kept = [r for r in rest if r[0][0] not in free], [r for r in rest if r[0][0] in free]
-        route = [r for r in route if r[0][0] in ok] + kept + rest[:MAP_CAP]
+        route = [r for r in route if r[0][0] in ok] + rest[:MAP_CAP]
         if len(rest) > MAP_CAP:
             pw.note("pathway", "info", f"KEGG map {mid}: {len(rest) - MAP_CAP} more reactions with no gene or no EC number in the organism "
                     f"were not taken (the first {MAP_CAP} were, as possible steps).")
