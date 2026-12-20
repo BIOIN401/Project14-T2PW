@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from ..model import Pathway
-from . import evidence, gaps, identity, rhea, shape
+from . import evidence, gaps, identity, off_route, rhea, shape
 
 
 def run_checks(pw: Pathway, f: Any, texts: Optional[dict[str, str]] = None) -> dict[str, int]:
@@ -29,6 +29,7 @@ def run_checks(pw: Pathway, f: Any, texts: Optional[dict[str, str]] = None) -> d
         ("transporter_is_enzyme", lambda: shape.transporter_is_enzyme(pw)),
         ("junk_name", lambda: shape.junk_name(pw)),
         ("route_scope", lambda: shape.route_scope(pw)),
+        ("off_route", lambda: off_route.run(pw)),
     ):
         try:
             fn()
