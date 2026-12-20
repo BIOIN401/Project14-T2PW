@@ -25,7 +25,7 @@ def settings(tmp_path, **extra):
 
     from t2pw_slim import config
     env = {"OPENROUTER_API_KEY": "sk-or-test", "SLIM_CACHE_DIR": str(tmp_path / "cache"),
-           "SLIM_OUT_DIR": str(tmp_path / "runs"), "NCBI_EMAIL": "test@example.org"}
+           "SLIM_OUT_DIR": str(tmp_path / "runs"), "NCBI_EMAIL": "test@example.org", "UNPAYWALL_EMAIL": "test@example.org"}
     env.update({k: str(v) for k, v in extra.items()})
     return config.load(env_file=Path(tmp_path) / "no.env", environ=env)
 

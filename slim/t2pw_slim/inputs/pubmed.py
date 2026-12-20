@@ -40,7 +40,7 @@ class Fetched:
     doi: str = ""
     pmcid: str = ""
     text: str = ""
-    text_source: str = ""        # europepmc_fulltext | ncbi_pmc | pdf_unpaywall | pdf_openalex | pdf_semanticscholar
+    text_source: str = ""        # europepmc_fulltext | ncbi_pmc | (those two found through an OA location: *_unpaywall, *_openalex) | pdf_unpaywall | pdf_openalex | pdf_semanticscholar
     #                              | pdf_core | pdf_crossref | abstract_only | ""
     fetch_url: str = ""          # the PDF link the text came from (the paper's id stays the PMID)
     fetch_reason: str = ""       # why there is no full text: publisher_blocks | no_free_copy | server_down | ""
@@ -246,12 +246,12 @@ def fetch(f: Any, settings: Any, pmid: str) -> Fetched:
     else:
         out.problems.append("No PMC copy, so no full text")
     if not out.text and out.doi:
-        pdf = oa_pdf.find(f, settings, out.doi, out.title)
+        pdf = oa_pdf.find(f, settings, out.doi, out.title, out.pmcid)
         out.problems += pdf.problems
         blocked, down = blocked or pdf.blocked, down or pdf.down
         if pdf.text:
             out.text, out.text_source, out.fetch_url = pdf.text, pdf.source, pdf.url
-            out.problems.append(f"Full text read from the PDF at {safe_url(pdf.url)}")
+            out.problems.append(f"Full text read from the open-access copy at {safe_url(pdf.url)}")
     if not out.text and settings.core_api_key and (out.doi or out.title):  # CORE: one more source; no key = skipped
         hit = core.find(f, settings, out.doi, out.title, out.year, out.abstract)
         out.problems += hit.problems

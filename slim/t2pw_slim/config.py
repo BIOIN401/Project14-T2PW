@@ -34,6 +34,7 @@ SPEC: dict[str, tuple[str, str]] = {
     "SLIM_AGENT_CALLS": ("20", "most tool calls of the search loop per pathway; 0 = the loop makes none"),
     # PathBank MySQL login (lookup/pathbank_db.py). Empty host = PathBank db lookups write verdict unknown.
     "CORE_API_KEY": ("", "CORE (core.ac.uk) key: one more full-text source; without it CORE is skipped"),
+    "UNPAYWALL_EMAIL": ("", "email Unpaywall asks for in each request; without it Unpaywall is skipped (one note per paper)"),
     "PATHBANK_DB_HOST": ("", "optional PathBank MySQL host"),
     "PATHBANK_DB_PORT": ("3306", "optional PathBank MySQL port"),
     "PATHBANK_DB_USER": ("", "optional PathBank MySQL user"),
@@ -42,7 +43,7 @@ SPEC: dict[str, tuple[str, str]] = {
 }
 SECRETS = {"OPENROUTER_API_KEY", "NCBI_API_KEY", "CORE_API_KEY", "PATHBANK_DB_PASSWORD"}
 # never printed or written: the secrets, plus who he is and where his database is
-PRIVATE = SECRETS | {"NCBI_EMAIL", "PATHBANK_DB_HOST", "PATHBANK_DB_PORT", "PATHBANK_DB_USER", "PATHBANK_DB_SCHEMA"}
+PRIVATE = SECRETS | {"NCBI_EMAIL", "UNPAYWALL_EMAIL", "PATHBANK_DB_HOST", "PATHBANK_DB_PORT", "PATHBANK_DB_USER", "PATHBANK_DB_SCHEMA"}
 # (the console shows none of them; the run files hide the keys, password and email, and the host and user as words)
 # the only settings written into a run's files (an allow-list, so a new setting stays out until it is added here)
 PUBLIC = ("model", "temperature", "chunk_words", "search_papers", "rag", "rag_embedding_model", "verify", "extend", "agent_calls")
@@ -79,6 +80,7 @@ class Settings:
     ncbi_email: str
     ncbi_api_key: str
     core_api_key: str
+    unpaywall_email: str
     cache_dir: Path
     out_dir: Path
     rag: bool
@@ -100,13 +102,14 @@ class Settings:
         out["ncbi_email_set"] = str(bool(self.ncbi_email))
         out["ncbi_api_key_set"] = str(bool(self.ncbi_api_key))
         out["core_api_key_set"] = str(bool(self.core_api_key))
+        out["unpaywall_email_set"] = str(bool(self.unpaywall_email))
         out["pathbank_db_set"] = str(bool(self.pathbank_db_host and self.pathbank_db_user))
         return out
 
     def private_values(self) -> list[str]:
         """Keys, password and email: never in a run file, longest first. Replaced wherever they appear."""
         out = set()
-        for v in (self.openrouter_api_key, self.ncbi_api_key, self.core_api_key, self.pathbank_db_password, self.ncbi_email):
+        for v in (self.openrouter_api_key, self.ncbi_api_key, self.core_api_key, self.pathbank_db_password, self.ncbi_email, self.unpaywall_email):
             v = (v or "").strip()
             if len(v) >= 4:  # shorter values would also hide ordinary words
                 out |= {v, urllib.parse.quote(v, safe=""), urllib.parse.quote_plus(v)}
@@ -154,6 +157,7 @@ def load(env_file: Path | None = None, environ: dict | None = None) -> Settings:
         ncbi_email=vals["NCBI_EMAIL"],
         ncbi_api_key=vals["NCBI_API_KEY"],
         core_api_key=vals["CORE_API_KEY"],
+        unpaywall_email=vals["UNPAYWALL_EMAIL"],
         cache_dir=Path(vals["SLIM_CACHE_DIR"]),
         out_dir=Path(vals["SLIM_OUT_DIR"]),
         rag=_on(vals["SLIM_RAG"]),
@@ -181,7 +185,7 @@ def describe(s: Settings) -> list[str]:
     raw = {"OPENROUTER_API_KEY": s.openrouter_api_key, "SLIM_MODEL": s.model,
            "SLIM_TEMPERATURE": str(s.temperature), "SLIM_CHUNK_WORDS": str(s.chunk_words),
            "SLIM_SEARCH_PAPERS": str(s.search_papers), "NCBI_EMAIL": s.ncbi_email,
-           "NCBI_API_KEY": s.ncbi_api_key, "CORE_API_KEY": s.core_api_key, "SLIM_CACHE_DIR": str(s.cache_dir), "SLIM_OUT_DIR": str(s.out_dir),
+           "NCBI_API_KEY": s.ncbi_api_key, "CORE_API_KEY": s.core_api_key, "UNPAYWALL_EMAIL": s.unpaywall_email, "SLIM_CACHE_DIR": str(s.cache_dir), "SLIM_OUT_DIR": str(s.out_dir),
            "SLIM_RAG": "on" if s.rag else "off", "RAG_EMBEDDING_BASE_URL": s.rag_embedding_base_url,
            "RAG_EMBEDDING_MODEL": s.rag_embedding_model, "SLIM_VERIFY": "on" if s.verify else "off",
            "SLIM_EXTEND": "on" if s.extend else "off", "SLIM_AGENT_CALLS": str(s.agent_calls), "PATHBANK_DB_HOST": s.pathbank_db_host,

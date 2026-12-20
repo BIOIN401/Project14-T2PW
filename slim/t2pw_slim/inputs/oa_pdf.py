@@ -10,6 +10,7 @@ The Unpaywall email is sent as a request parameter, so http.safe_url hides it in
 from __future__ import annotations
 
 import hashlib
+import re
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -40,24 +41,51 @@ def _d(x: Any) -> dict:
     return x if isinstance(x, dict) else {}
 
 
+PMC_ID = re.compile(r"PMC\d{4,}", re.I)
+
+
+def _pmc(*urls: Any) -> str:
+    """The first PMC id found in any of the urls ("" when none): a PMC or Europe PMC link names a copy we can fetch as XML."""
+    for u in urls:
+        m = PMC_ID.search(u) if isinstance(u, str) else None
+        if m:
+            return m.group(0).upper()
+    return ""
+
+
+def order_locations(locs: List[Any], pdf_key: str, page_key: str, extra_pmc: Any = None) -> List[Tuple[str, str]]:
+    """(kind, value) in the order they are tried: every PMC id, then every PDF url, then the pages that are neither
+    (kind "html", counted and noted, never read). Pure: ``locs`` are Unpaywall or OpenAlex location dicts."""
+    pmcs, pdfs, pages = [], [], []
+    if extra_pmc:
+        pmcs.append(_pmc(extra_pmc))
+    for x in map(_d, locs):
+        pdf, page = x.get(pdf_key), x.get(page_key)
+        pmcs.append(_pmc(page, pdf))
+        pdfs.append(pdf)
+        if not _pmc(page, pdf) and not (isinstance(pdf, str) and pdf):
+            pages.append(page)
+    return ([("pmc", p) for p in pmcs if p] + [("pdf", u) for u in pdfs if isinstance(u, str)]
+            + [("html", u) for u in pages if isinstance(u, str)])
+
+
 def _unpaywall(f: Any, settings: Any, doi: str) -> Any:
-    email = getattr(settings, "ncbi_email", "")
+    email = getattr(settings, "unpaywall_email", "")
     if not email:
-        raise LookupError("Unpaywall was skipped because NCBI_EMAIL is not set")
+        raise LookupError("Unpaywall was skipped because UNPAYWALL_EMAIL is not set")
     d = _d(f.get_json(UNPAYWALL + urllib.parse.quote(doi, safe="/"), {"email": email}))
-    locs = [d.get("best_oa_location")] + list(d.get("oa_locations") or [])
-    return [_d(x).get("url_for_pdf") for x in locs]
+    return order_locations([d.get("best_oa_location")] + list(d.get("oa_locations") or []), "url_for_pdf", "url")
 
 
 def _openalex(f: Any, settings: Any, doi: str) -> Any:
     d = _d(f.get_json(OPENALEX + urllib.parse.quote(doi, safe="/")))
-    locs = [d.get("best_oa_location")] + list(d.get("locations") or [])
-    return [_d(x).get("pdf_url") for x in locs]
+    return order_locations([d.get("best_oa_location")] + list(d.get("locations") or []), "pdf_url", "landing_page_url",
+                           _d(d.get("ids")).get("pmcid"))
 
 
 def _semscholar(f: Any, settings: Any, doi: str) -> Any:
     d = _d(f.get_json(SEMSCHOLAR + urllib.parse.quote(doi, safe="/"), {"fields": "openAccessPdf"}))
-    return [_d(d.get("openAccessPdf")).get("url")]
+    return order_locations([{"url_for_pdf": _d(d.get("openAccessPdf")).get("url")}], "url_for_pdf", "url")
 
 
 LOOKUPS: List[Tuple[str, str, Callable[..., Any]]] = [
@@ -65,13 +93,14 @@ LOOKUPS: List[Tuple[str, str, Callable[..., Any]]] = [
     ("pdf_semanticscholar", "Semantic Scholar", _semscholar)]
 
 
-def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str, str]]:
-    """(source, url) for every PDF link the three services give, first service first, duplicates dropped.
+def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str, str, str]]:
+    """(source, kind, value) for every open-access location the three services give, first service first, duplicates
+    dropped. kind is "pmc" (value a PMC id) or "pdf" (a url); pages with neither are skipped with one note.
     A service that fails is noted and the next one still runs. ``res.down`` is set only when none of them answered."""
-    seen, out, answered, failed = set(), [], 0, 0
+    seen, out, answered, failed, pages = set(), [], 0, 0, 0
     for source, name, look in LOOKUPS:
         try:
-            urls = look(f, settings, doi)
+            locs = look(f, settings, doi)
             answered += 1
         except LookupError as e:
             res.problems.append(str(e))
@@ -80,13 +109,19 @@ def candidates(f: Any, settings: Any, doi: str, res: PdfFound) -> List[Tuple[str
             failed += 1
             res.problems.append(f"{name} did not answer: {e}")
             continue
-        got = [u.strip() for u in (urls or []) if isinstance(u, str) and u.strip().lower().startswith("http")]
-        for u in got:
-            if u not in seen:
-                seen.add(u)
-                out.append((source, u))
+        got = 0
+        for kind, v in locs or []:
+            v = v.strip()
+            if kind == "html":
+                pages += bool(v)
+            elif (kind == "pmc" or v.lower().startswith("http")) and (kind, v) not in seen:
+                seen.add((kind, v))
+                out.append((source, kind, v))
+                got += 1
         if not got:
-            res.problems.append(f"{name} knows no free PDF for this DOI")
+            res.problems.append(f"{name} knows no free PDF or PMC copy for this DOI")
+    if pages:
+        res.problems.append(f"{pages} open-access landing pages (HTML) were not read: no reliable article-body extract")
     res.down = bool(failed) and not answered
     return out[:MAX_URLS]
 
@@ -125,12 +160,23 @@ def _download(f: Any, url: str, path: Path, res: PdfFound) -> bool:
     return True
 
 
-def find(f: Any, settings: Any, doi: str, title: str) -> PdfFound:
-    """Try every free PDF link for ``doi`` in turn. ``text`` is empty when none gave a readable paper of this ``title``
-    (crossref.title_in_text). With no title (PubMed gave none) the first readable PDF is kept, with a note."""
+def find(f: Any, settings: Any, doi: str, title: str, tried_pmc: str = "") -> PdfFound:
+    """Try every open-access location for ``doi`` in turn. ``text`` is empty when none gave a readable paper of this ``title``
+    (crossref.title_in_text). With no title (PubMed gave none) the first readable PDF is kept, with a note. A PMC id
+    other than ``tried_pmc`` (the one pubmed.fetch already read) is fetched as full-text XML; the DOI named it, so no title check."""
     res = PdfFound()
     folder = Path(settings.cache_dir) / "pdf"
-    for source, url in candidates(f, settings, doi, res):
+    for source, kind, url in candidates(f, settings, doi, res):
+        if kind == "pmc":
+            if url.upper() == tried_pmc.upper():
+                continue
+            from .pubmed import full_text  # pubmed imports this module, so import late
+            text, how, probs, _why = full_text(f, settings, url)
+            res.problems += probs
+            if text:
+                res.text, res.source, res.url = text, f"{how}_{source[4:]}", f"https://europepmc.org/articles/{url}"
+                return res
+            continue
         path = folder / (hashlib.sha1(url.encode("utf-8")).hexdigest() + ".pdf")
         if not _download(f, url, path, res):
             continue

@@ -25,6 +25,7 @@ from . import ncbi
 from .target import search_names, target_names
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
+OPENALEX_WORKS = "https://api.openalex.org/works"
 PER_SOURCE = 25      # candidates asked of each source
 MAX_JUDGED = 30      # relevance calls per search
 OPEN_ACCESS_BONUS = 2  # steps: an open-access-subset paper outranks a non-open one that shows up to this many more steps
@@ -101,6 +102,27 @@ def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> 
                                  full_text=3 if it.get("isOpenAccess") == "Y" else 2 if it.get("inPMC") == "Y"
                                  else 1 if it.get("hasPDF") == "Y" else 0,
                                  review="Review" in ((it.get("pubTypeList") or {}).get("pubType") or [])))
+    return out
+
+
+def openalex(f: Any, names: list[str], organism: str) -> list[Candidate]:
+    """Open-access works with a PMID whose title or abstract has one of ``names`` (ERRORS A6): papers we can read.
+    The organism is a plain search term, so it narrows the same way the Europe PMC query does."""
+    terms = " OR ".join('"%s"' % n.replace('"', "").replace(",", " ") for n in names if n.strip())
+    if not terms:
+        return []
+    params = {"filter": f"title_and_abstract.search:({terms}),open_access.is_oa:true,has_pmid:true",
+              "per-page": PER_SOURCE, "select": "ids,title,publication_year,abstract_inverted_index,type"}
+    if organism:
+        params["search"] = organism
+    out = []
+    for w in ((f.get_json(OPENALEX_WORKS, params) or {}).get("results") or []):
+        pmid = str((w.get("ids") or {}).get("pmid") or "").rstrip("/").rsplit("/", 1)[-1]
+        if pmid.isdigit():
+            words = {i: t for t, ix in (w.get("abstract_inverted_index") or {}).items() for i in ix}
+            out.append(Candidate(pmid=pmid, title=str(w.get("title") or "").strip(), year=str(w.get("publication_year") or ""),
+                                 abstract=" ".join(words[i] for i in sorted(words)), sources=["openalex"], full_text=3,
+                                 review=w.get("type") == "review"))
     return out
 
 
@@ -201,7 +223,8 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     reasons: list[str] = []
     groups = []
     for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism)),
-                      ("PubMed", lambda: pubmed(f, settings, name, organism))):
+                      ("PubMed", lambda: pubmed(f, settings, name, organism)),
+                      ("OpenAlex", lambda: openalex(f, [name], organism))):  # adds readable papers; the two above stay first
         try:
             got = fn()
             groups.append(got)
@@ -219,7 +242,8 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     if names and names != [target]:  # the target alone is the name search again
         queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
         for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
-                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"]))):
+                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"])),
+                          ("OpenAlex", lambda: openalex(f, names, organism))):
             try:
                 groups.append(fn())
             except FetchError as e:

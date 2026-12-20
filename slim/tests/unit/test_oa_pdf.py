@@ -113,7 +113,7 @@ def test_pdf_host_500_is_server_down(tmp_path):
 
 def test_no_email_skips_unpaywall(tmp_path):
     f = fake({"openalex": {"best_oa_location": {"pdf_url": "https://h.org/x.pdf"}}, "h.org": b"<html/>"})
-    got = pubmed.fetch(f, settings(tmp_path, NCBI_EMAIL=""), "1")
+    got = pubmed.fetch(f, settings(tmp_path, UNPAYWALL_EMAIL=""), "1")
     assert any("Unpaywall was skipped" in p for p in got.problems)
     assert not any("unpaywall" in c for c in f.calls)
 
@@ -150,7 +150,7 @@ def test_cache_write_failure_goes_to_the_next_url(tmp_path, monkeypatch):
               "a.org": PDF, "b.org": PDF})
     got = pubmed.fetch(f, settings(tmp_path), "1")
     assert got.fetch_url == "https://b.org/2.pdf" and any("could not be saved" in p for p in got.problems)
-    assert any("Full text read from the PDF at https://b.org/2.pdf" in p for p in got.problems)
+    assert any("Full text read from the open-access copy at https://b.org/2.pdf" in p for p in got.problems)
 
 
 def test_html_pdf_and_short_text_are_rejected(tmp_path, monkeypatch):
@@ -166,8 +166,8 @@ def test_urls_deduped_in_order(tmp_path):
                      "openalex": {"locations": [{"pdf_url": "https://a.org/1.pdf"}, {"pdf_url": "https://b.org/2.pdf"}]},
                      "semanticscholar": {"openAccessPdf": {"url": "https://c.org/3.pdf"}}})
     got = oa_pdf.candidates(f, settings(tmp_path), DOI, oa_pdf.PdfFound())
-    assert got == [("pdf_unpaywall", "https://a.org/1.pdf"), ("pdf_openalex", "https://b.org/2.pdf"),
-                   ("pdf_semanticscholar", "https://c.org/3.pdf")]
+    assert got == [("pdf_unpaywall", "pdf", "https://a.org/1.pdf"), ("pdf_openalex", "pdf", "https://b.org/2.pdf"),
+                   ("pdf_semanticscholar", "pdf", "https://c.org/3.pdf")]
 
 
 # --- retry rules, with a fake opener (no network) ---
@@ -209,3 +209,25 @@ def test_fetch_error_is_not_cached_and_bytes_are_not_cached(tmp_path):
     assert e.value.status == 500
     assert cf.get_bytes("https://h.org/j") == PDF           # not served from a cached error
     assert not list((tmp_path / "http").rglob("*.json"))     # no verdict and no bytes on disk
+
+
+# --- job 48: PMC ids before PDFs, no email = Unpaywall skipped (pure functions, literal inputs) ---
+
+def test_order_locations_pmc_then_pdf_then_pages():
+    locs = [{"url": "https://pub.org/landing", "url_for_pdf": None},
+            {"url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC123456", "url_for_pdf": "https://host.org/a.pdf"},
+            {"url": "https://europepmc.org/articles/pmc777777", "url_for_pdf": None}, None]
+    assert oa_pdf.order_locations(locs, "url_for_pdf", "url") == [
+        ("pmc", "PMC123456"), ("pmc", "PMC777777"), ("pdf", "https://host.org/a.pdf"), ("html", "https://pub.org/landing")]
+
+
+def test_openalex_work_pmcid_comes_first():
+    got = oa_pdf.order_locations([{"pdf_url": "https://h.org/b.pdf", "landing_page_url": "https://h.org/b"}],
+                                 "pdf_url", "landing_page_url", "https://www.ncbi.nlm.nih.gov/pmc/articles/pmc5555555")
+    assert got == [("pmc", "PMC5555555"), ("pdf", "https://h.org/b.pdf")]
+
+
+def test_unpaywall_skipped_without_its_own_email(tmp_path):
+    """NCBI_EMAIL is not used for Unpaywall: only UNPAYWALL_EMAIL counts."""
+    with pytest.raises(LookupError, match="UNPAYWALL_EMAIL"):
+        oa_pdf._unpaywall(None, settings(tmp_path, UNPAYWALL_EMAIL=""), DOI)
