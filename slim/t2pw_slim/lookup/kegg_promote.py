@@ -1,8 +1,8 @@
 """KEGG promote (job 33, ERRORS.md A19): a `possible` database step the organism has a gene for and that bridges two stated steps.
 
 The frame (kegg.py) runs before the compound lookups, so it matches our compounds to KEGG's by name only, and a map reaction between
-two compounds of the chain was never taken (`kegg_map.grow` wants exactly one side on the chain). By the time this runs every compound
-has the KEGG id the lookups found. A `possible` step whose every evidence is a KEGG reaction (no paper, which would be a hedge) becomes
+two compounds of the chain was never taken (`kegg_map.grow` wants exactly one side on the chain). By the time this runs the lookups have given
+most compounds their KEGG id (a step next to one that has none is refused, rule 4). A `possible` step whose every evidence is a KEGG reaction (no paper, which would be a hedge) becomes
 `filled` (not reversible: the direction is KEGG's) when
 1. the organism has a gene for it: for a reaction that lists KEGG orthologs, one of them (the same test as ``ortho_steps``); else one
    of its EC numbers. A reaction with no ortholog and no EC (R03195, R06958) cannot be checked and stays possible, and
@@ -18,6 +18,7 @@ Hubs (compounds many steps use) decide nothing. Two hops. Nothing is added, dele
 """
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 from ..checks.shape import HUB
@@ -107,6 +108,7 @@ def promote(pw: Pathway, f: Any) -> dict:
     out["no_gene"] = sorted(sid for sid, v in cand.items() if not any(has_gene(x) for x in v))
     out["wrong_direction"] = sorted(sid for sid, g in left_over.items() if not g and sid not in out["no_gene"])
     todo = {sid: g for sid, g in left_over.items() if g}
+    passed = {sid: [x for x in v if written(pw.by_id()[sid], x) and has_gene(x)] for sid, v in cand.items()}  # the reactions that passed both tests
     stated = [r for r in pw.reactions if r.status == "stated"]
     refused: set[str] = set()
 
@@ -144,13 +146,13 @@ def promote(pw: Pathway, f: Any) -> dict:
             eaten |= left
             made |= right
             g = todo.pop(sid)
-            for e in r.evidence:
-                if e.accession == cand[sid][0]:
-                    e.note = (e.note or "") + f"; KEGG promote (bridge between two stated steps): {code} genes {', '.join(g[:4])}"
-            pw.note(sid, "info", f"KEGG promote: {', '.join(cand[sid])} is a step of a KEGG map or search that the organism ({code}) has a "
+            for i, e in enumerate(r.evidence):  # a new object: the evidence is shared with the step's compounds and protein
+                if e.accession == passed[sid][0]:
+                    r.evidence[i] = dataclasses.replace(e, note=(e.note or "") + f"; KEGG promote (bridge between two stated steps): {code} genes {', '.join(g[:4])}")
+            pw.note(sid, "info", f"KEGG promote: {passed[sid][0]} is a step of a KEGG map or search that the organism ({code}) has a "
                     f"gene for ({', '.join(g[:4])}) and that joins the pathway's stated steps through a shared compound in KEGG's "
                     "written direction; it is a filled step, not only a possible one.")
-            out["promoted"].append({"step": sid, "reaction": cand[sid][0], "genes": g[:4]})
+            out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
     out["refused"] = sorted(refused)
     out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
