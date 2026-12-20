@@ -115,7 +115,8 @@ def loose_name(name: str, relax: bool = False) -> str:
     """Job 42, S1. norm() of the name without an anomer mark (alpha-D-), an isomer mark (7,9,9'-tricis-, all-trans-, a leading
     (9-cis,9'-cis)-) and a trailing "(...)" that is no label. Double-bond positions after cis- (8,11,14,17) and a
     carbon:bond label (24:5 n-3) are kept, so omega-3 and omega-6 isomers stay apart. relax (gold side only) also drops
-    them: the paper's name often has neither. Used only for a gold step the exact keys miss."""
+    them: the paper's name often has neither. A leading "(6Z,9Z,12Z)-" style prefix is still stripped whole, so GLA-CoA and
+    ALA-CoA can share a key; no current gold uses those names. Used only for a gold step the exact keys miss."""
     s = re.sub(r"</?[a-z]+>", "", (name or "").lower().strip())
     for g, w in GREEK.items():
         s = s.replace(g, w)

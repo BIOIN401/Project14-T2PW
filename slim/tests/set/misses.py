@@ -3,8 +3,7 @@
     python tests/set/misses.py RUNLIST [--csv out.csv] [--md out.md]     (--selftest runs a few asserts)
 
 RUNLIST is the stdout of checks_live/pathways.py (lines ``<key> ... run=<folder>``; the last line of a key wins). "Missed"
-is score.match() (exact, loose and chain finds all count as found); gold_side and run_steps give the keys the
-tiers below compare. Each missed step gets ONE label, the first that holds:
+is score.match() (exact, loose and chain finds all count as found); gold_side and run_steps give the keys the tiers below compare. Each missed step gets ONE label, the first that holds:
 
   scorer_miss   a stated/filled run step has this chemistry but score.py does not count it: names agree once stereo
                 prefixes, charge, "-ate"/"-ic acid" and Greek letters are ignored, or when the step's currency
