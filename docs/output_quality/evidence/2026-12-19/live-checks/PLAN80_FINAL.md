@@ -119,3 +119,26 @@ Source pages: https://plantcyc.org/downloads and https://www.plantcyc.org/downlo
 - Registration: the full databases need the online licence form (name, institution, "I Agree"). The tab-delimited dumps we read (ftp.plantcyc.org/pmn/Pathways/Data_dumps/PMN17_December2025/) carry no separate licence statement, and the page does not say whether they need registration. We assume the same licence covers them.
 - Not stated: whether pathway drawings and SBML made from the data count as "modified copies". To be safe, the server should name AraCyc/PMN as the source of these steps (slim already cites the source on every step) and list the PMN copyright notice on an about page. If in doubt, ask curator@plantcyc.org.
 - The licence names Carnegie Institution as the rights holder, while the site footer now credits NSF and Michigan State University, so the 2015 page may be out of date.
+
+## Jobs 33 and 34, rerun on faee591d (2026-12-19)
+
+Run `final33` (2375 s, exit 0, 0 survivors), raw output `final33.out`:
+**188/292 (64%), 300 extra, 25 rows pass, 354 agent calls.** The only change from `final28to32` is heme
+11/21 → 12/21 (R03197 promoted, extras unchanged). Calls per row are identical because the LLM reply
+cache served the same answers, so this rerun measures the code change, not run-to-run variation.
+
+- **Job 33** (`lookup/kegg_promote.py`, ERRORS A19/A20): of the 63 "database never pulled" misses,
+  19 are KEGG reactions with no EC and no KO (no gene to check), 13 are in rows whose name finds no
+  KEGG map, 11 sit in a different map from the pathway's, 3 are lumped in KEGG (phylloquinol), and 17
+  are gene-backed steps kept possible. The promote rule fills one of those 17. Looser variants
+  (one-sided chaining, maps picked from compounds) gained up to +12 found for +36 to +120 extras and
+  were dropped. Opus review: changes requested (a blind reverse guard let folate R01224 through, plus
+  reversible export and model-direction steps), then approved.
+- **Job 34** (`JOB34_CORRECTNESS.md`): of 112 extras on shikimate, galactose, folate and cysteine,
+  68 are wrong, 40 are real steps PathBank leaves out, 3 right, 1 awaiting ruling. 46 of the 68 are
+  stated steps from papers with no organism or scope check; 18 come from KEGG map and connect code.
+  Scorer false positives: galactose is really 3/5, folate 5/15.
+
+Open for the PO: whether reactions with no EC/KO may be solid (19 misses); whether the backbone may
+read maps outside the pathway's own (11); how to treat stated steps from other-organism or off-topic
+papers (46 wrong extras).
