@@ -34,6 +34,7 @@ class Seen:
     shown: dict[str, list[str]] = field(default_factory=dict)    # PMID -> passages
     lines: dict[str, str] = field(default_factory=dict)          # id -> the result line
     parts: dict[str, list[str]] = field(default_factory=dict)    # id -> the names of the reaction's compounds
+    sides: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)  # id -> (left names, right names) as the tool wrote them
     organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
 
 
@@ -106,6 +107,7 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
     why: list[str] = []
     tags: set[str] = set()
     ev: list[Evidence] = []
+    held: list[Evidence] = []
     stated = filled = False
     if src.get("quote"):
         bad, tag = check_quote(st, pmid, str(src["quote"]), seen.shown)
@@ -122,11 +124,14 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
         if (bad and (strict or tag not in ("currency", "organism"))) or not db:
             why.append(bad or f"{ident} is no KEGG, Rhea or Reactome id")
             tags |= {tag} - {""}
+            if db and tag in ("currency", "organism") and ident in seen.lines:  # job 40: the tool did return it and it names the step; the gate
+                held.append(Evidence(kind="db", db=db, accession=ident,    # holds it, so say what the tool said, not "common sense"
+                                     note=f"{db} reaction {ident}, {LOOP}, held: {bad}: {seen.lines[ident][:200]}"))
         else:
             filled = True
             ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {seen.lines[ident][:200]}"))
     if not (src.get("quote") or ident):
         why.append("the step names no source")
-    if st.certainty == "possible" or not (stated or filled):
-        return Verdict("possible", ev or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why, tags)
+    if not filled and (st.certainty == "possible" or not stated):  # job 40: an id a tool returned and every check passed outweighs the model's "possible"
+        return Verdict("possible", ev or held or [Evidence(kind="common_sense", note=f"proposed by the search loop; {'; '.join(why) or 'the model calls it possible'}")], why, tags)
     return Verdict("stated" if stated else "filled", ev, why, tags)

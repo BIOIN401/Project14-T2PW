@@ -3,6 +3,8 @@
 pubmed_search  inputs/search.py (Europe PMC and PubMed, a ready query)       -> PMID, year, title, abstract start
 read_paper     inputs/pubmed.py fetch (PMC, Europe PMC, free PDFs, CORE)     -> the passages that match a focus
 kegg           lookup/kegg.py (find/reaction, link/rn, get/rn)                -> one line per reaction, with its R number
+               (a pathway id such as hsa00232 or map00232 lists that map's reactions, job 40)
+kegg_map       lookup/kegg.py (list/pathway, find/pathway)                    -> the KEGG pathway ids whose name matches (job 40)
 rhea           lookup/sources.py rhea_reactions                               -> one line per record, with its Rhea id
 reactome       lookup/reactome.py (human only: Plant Reactome's search is down) -> one line per reaction, with its stId
 Every result is trimmed to a few thousand characters. ``Tools.seen`` remembers only what the model was shown after the trim:
@@ -22,6 +24,7 @@ from ..lookup.http import FetchError
 from ..model import Pathway
 from ..rag.chunk import windows
 from .agent_ground import Seen
+from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
 PAPER_CAP = 6500  # characters of the passages of one paper
@@ -29,6 +32,8 @@ HITS = 8          # papers or reactions listed
 PASSAGES = 4      # windows of a paper shown
 EC = re.compile(r"\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+")
 EC_PREFIX = re.compile(r"(?i)^\s*(?:ec[\s:]*)?")
+PATHWAY_ID = re.compile(r"(?:map|ko|ec|rn|[a-z]{3,4})\d{5}")
+MAP_HITS = 20     # reactions listed for one map
 
 
 class ToolError(Exception):
@@ -54,25 +59,27 @@ class Tools:
         self._code: list = []               # [KEGG organism code or None], once
 
     def call(self, name: str, args: dict) -> Out:
-        fn = {"pubmed_search": self.pubmed_search, "read_paper": self.read_paper, "kegg": self.kegg, "rhea": self.rhea,
-              "reactome": self.reactome}.get(name)
+        fn = {"pubmed_search": self.pubmed_search, "read_paper": self.read_paper, "kegg": self.kegg, "kegg_map": self.kegg_map,
+              "rhea": self.rhea, "reactome": self.reactome}.get(name)
         if fn is None:
-            raise ToolError(f"{name!r} is not a tool; use pubmed_search, read_paper, kegg, rhea or reactome")
+            raise ToolError(f"{name!r} is not a tool; use pubmed_search, read_paper, kegg, kegg_map, rhea or reactome")
         out = fn(args if isinstance(args, dict) else {})
         out.text = out.text[:PAPER_CAP if name == "read_paper" else CAP]
         return out
 
-    def _list(self, rows: list[tuple[str, str, list[str]]]) -> Out:
-        """(id, line, compound names) -> a result. Only the rows that fit CAP are shown, and only those are remembered."""
+    def _list(self, rows: list[tuple]) -> Out:
+        """(id, line, compound names[, (left names, right names)]) -> a result. Only the rows that fit CAP are shown, and only those are remembered."""
         kept, size = [], 0
         for r in rows:
             size += len(r[1]) + 1
             if size > CAP and kept:
                 break
             kept.append(r)
-        for i, ln, names in kept:
+        for i, ln, names, *sides in kept:
             self.seen.lines[i], self.seen.parts[i] = ln, names
-        return Out("\n".join(ln for _, ln, _n in kept) or "(no result)", [i for i, _, _n in kept])
+            if sides:
+                self.seen.sides[i] = sides[0]
+        return Out("\n".join(r[1] for r in kept) or "(no result)", [r[0] for r in kept])
 
     def organism_reason(self, ident: str) -> str:
         """'' when the run's organism can have this reaction, else why not (the step stays possible). As the KEGG frame
@@ -162,10 +169,12 @@ class Tools:
                 ids = re.findall(r"R\d{5}", K._get(self.f, "link/rn/ec:" + EC_PREFIX.sub("", q).strip()))
             elif re.fullmatch(r"[CG]\d{5}", q.upper()):
                 ids = re.findall(r"R\d{5}", K._get(self.f, "link/rn/cpd:" + q.upper()))
+            elif PATHWAY_ID.fullmatch(q.lower()):  # job 40: a pathway id lists the map's reactions (an organism's map is its reference map)
+                ids = re.findall(r"R\d{5}", K._get(self.f, "link/rn/map" + q[-5:]))
             else:
                 ids = [ln.split("\t")[0] for ln in K._get(self.f, "find/reaction/" + K._q(q)).splitlines() if "\t" in ln]
-            ids = list(dict.fromkeys(ids))[:HITS]
-            text = K._get(self.f, "get/" + "+".join("rn:" + x for x in ids)) if ids else ""
+            ids = list(dict.fromkeys(ids))[:MAP_HITS if PATHWAY_ID.fullmatch(q.lower()) else HITS]
+            text = "\n".join(K._get(self.f, "get/" + "+".join("rn:" + x for x in ids[i:i + K.BATCH])) for i in range(0, len(ids), K.BATCH))
         except FetchError as e:
             raise ToolError(f"KEGG could not be reached ({e})") from e
         rows = []
@@ -177,9 +186,29 @@ class Tools:
                     d[k] = " ".join(v.split())
             if d.get("ENTRY"):
                 rid = d["ENTRY"].split()[0]
+                sides = [[re.sub(r"^\d+\s+", "", x.strip()) for x in re.split(r"\s\+\s", h) if x.strip()]
+                         for h in (d.get("DEFINITION", "").split("<=>") + ["", ""])[:2]]
                 rows.append((rid, f"{rid} | {d.get('NAME', '')} | {d.get('DEFINITION', '')} | EC {d.get('ENZYME', '-')}",
-                             [x.strip() for x in re.split(r"<=>|\s\+\s", d.get("DEFINITION", "")) if x.strip()]))
+                             [x for h in sides for x in h], (sides[0], sides[1])))
         return self._list(rows)
+
+    def kegg_map(self, a: dict) -> Out:
+        """The KEGG pathway ids whose name matches a name, for the run's organism (or args.organism), so the model need not guess ids."""
+        q = str(a.get("name") or a.get("q") or a.get("query") or "").strip()
+        if not q:
+            raise ToolError('args.name is empty; give {"name": "pathway or map name", "organism": "optional species"}')
+        org = str(a.get("organism") or "").strip() or self.pw.organism
+        try:
+            if org != self.pw.organism:
+                code = K.organism_code(self.f, org)
+            else:
+                if not self._code:
+                    self._code.append(K.organism_code(self.f, org) if org else None)
+                code = self._code[0]
+            rows = find_maps(self.f, code, q)
+        except FetchError as e:
+            raise ToolError(f"KEGG could not be reached ({e})") from e
+        return Out("\n".join(rows) or f"(no KEGG pathway is named like {q!r}; try fewer or other words)", [r.split(" | ")[0] for r in rows])
 
     def rhea(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()
@@ -192,7 +221,8 @@ class Tools:
         if hits is None:
             raise ToolError("Rhea gave no usable answer to this query")
         return self._list([(h["rhea_id"], f"{h['rhea_id']} | {h['equation']} | {h.get('status') or ''}",
-                            [p["name"] for p in (h.get("left") or []) + (h.get("right") or [])] or [h["equation"]]) for h in hits])
+                            [p["name"] for p in (h.get("left") or []) + (h.get("right") or [])] or [h["equation"]],
+                            ([p["name"] for p in h.get("left") or []], [p["name"] for p in h.get("right") or []])) for h in hits])
 
     def reactome(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()
@@ -212,7 +242,8 @@ class Tools:
                     continue
                 names = [x["name"] for s in sides for x in s]
                 rows.append((e["stId"], f"{e['stId']} | {' + '.join(x['name'] for x in sides[0])} => "
-                                        f"{' + '.join(x['name'] for x in sides[1])} | {re.sub('<[^>]+>', '', e.get('name') or '')[:120]}", names))
+                                        f"{' + '.join(x['name'] for x in sides[1])} | {re.sub('<[^>]+>', '', e.get('name') or '')[:120]}", names,
+                             ([x["name"] for x in sides[0]], [x["name"] for x in sides[1]])))
         except FetchError as e:
             raise ToolError(f"Reactome could not be reached ({e})") from e
         return self._list(rows)

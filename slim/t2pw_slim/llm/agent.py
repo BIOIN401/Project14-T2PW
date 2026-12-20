@@ -23,6 +23,8 @@ from ..build.name_join import pairs
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from .agent_ground import Verdict, ground
+from .agent_memory import Memory, is_empty, key_of
+from .agent_pick import pick_up
 from .agent_tools import Out, Tools
 from .client import LLMError
 from .gap_papers import Doc, _adopt
@@ -34,6 +36,7 @@ MAX_LISTED = 40    # steps shown to the model
 OLD_CHARS = 500    # an older tool result is shown this short (the latest ones in full)
 KEEP_FULL = 2
 WALL = 600.0     # seconds of wall clock for the whole loop, checked each turn
+MAX_AGAIN = 4    # repeated calls in a row (answered from memory) before the loop ends
 RANK = {"possible": 0, "filled": 1, "stated": 2}
 
 
@@ -70,7 +73,7 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     """Returns pw.run["agent"]: {calls, cap, turns, steps_proposed, stated, filled, possible, joined, demoted_*}."""
     cap = settings.agent_calls
     st: dict = {"calls": 0, "cap": cap, "turns": 0, "steps_proposed": 0, "stated": 0, "filled": 0, "possible": 0, "joined": 0,
-                "skipped": 0, "demoted_organism": 0, "demoted_currency": 0, "demoted_table": 0, "papers": {}}
+                "skipped": 0, "repeats": 0, "empty": 0, "picked": 0, "demoted_organism": 0, "demoted_currency": 0, "demoted_table": 0, "papers": {}}
     pw.run["agent"] = st
     path = run_dir / "agent.jsonl"
     path.write_text("", encoding="utf-8")
@@ -80,13 +83,20 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
         _loop(pw, llm, settings, tools, path, st, items, fresh, time.monotonic())
     finally:  # whatever the loop did, the steps it proposed are merged and the note says so
         try:
+            try:  # job 40: reactions a tool reply listed that the model never wrote down join as possible steps
+                got = pick_up(pw, tools.seen, items)
+                items.extend(got)
+                st["picked"] = len(got)
+            except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
+                pw.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
             _apply(pw, items, tools, papers, run_dir, st)
         finally:
             pw.note("pathway", "info", f"Search loop: {st['calls']} tool call(s) of {cap} allowed; {st['steps_proposed']} step(s) proposed: "
                     f"{st['stated']} stated by a paper it read, {st['filled']} filled from a database result, {st['possible']} possible "
                     f"(no tool result backs them: dashed, not in SBML); {st['joined']} already in the pathway and now cite the loop's source; "
                     f"demoted to possible or lower by the table, currency and organism checks: {st['demoted_table']}, "
-                    f"{st['demoted_currency']}, {st['demoted_organism']}.")
+                    f"{st['demoted_currency']}, {st['demoted_organism']}. {st['repeats']} call(s) repeated an earlier one and were answered from memory, "
+                    f"{st['empty']} live call(s) came back empty, {st['picked']} listed reaction(s) the model never proposed were added as possible.")
     return st
 
 
@@ -94,8 +104,8 @@ def _loop(pw: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: di
     version, template = load_prompt("agent")
     history: list[tuple[str, str]] = []
     keys: dict[str, int] = {}
-    cap, bad = st["cap"], 0
-    while st["turns"] < cap + MAX_BAD + 2:
+    cap, bad, again, mem = st["cap"], 0, 0, Memory()
+    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN):
         if time.monotonic() - t0 > WALL:
             pw.note("pathway", "warn", f"Search loop: stopped after {int(WALL)} s of wall clock.")
             _log(path, {"turn": st["turns"], "error": "wall clock budget used"}, settings)
@@ -123,6 +133,17 @@ def _loop(pw: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: di
             continue
         bad = 0
         args = data.get("args") if isinstance(data.get("args"), dict) else {}
+        key, label = key_of(name, args), f"{name} {json.dumps(args, ensure_ascii=False)[:200]}"
+        if mem.seen_before(key):  # job 40: the same tool with the same arguments is answered from memory: no live call, none of the budget
+            st["repeats"] += 1
+            again += 1
+            _log(path, {"turn": st["turns"], "tool": name, "args": args, "repeat": True, "of_call": mem.calls[key][0]}, settings)
+            history.append((label, mem.again(key)))
+            if again >= MAX_AGAIN:
+                pw.note("pathway", "warn", f"Search loop: stopped, the model repeated earlier calls {MAX_AGAIN} times in a row.")
+                return
+            continue
+        again = 0
         st["calls"] += 1
         t1 = time.monotonic()
         try:
@@ -132,7 +153,11 @@ def _loop(pw: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: di
         _log(path, {"turn": st["turns"], "call": st["calls"], "tool": name, "args": args, "why": str(data.get("why") or "")[:200],
                     "ok": not err, "error": err[:300], "chars": len(out.text), "ids": out.ids, "ms": int((time.monotonic() - t1) * 1000)},
              settings)
-        history.append((f"{name} {json.dumps(args, ensure_ascii=False)[:200]}", out.text or f"ERROR: {err}"))
+        if is_empty(out.text, err):
+            st["empty"] += 1
+        shown = out.text or f"ERROR: {err}"
+        mem.remember(key, st["calls"], shown)
+        history.append((label, shown))
 
 
 def _take(pw: Pathway, raw: Any, tools: Tools, items: list, keys: dict[str, int], st: dict, path: Path, settings: Any) -> None:
@@ -205,6 +230,10 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             o = old[r.id]
             cited = [e for e in r.enzymes if e not in o.enzymes] if v.status != "possible" else []
             r.inputs, r.outputs, r.reversible, r.scope, r.status, r.ec, r.place = o.inputs, o.outputs, o.reversible, o.scope, o.status, o.ec, o.place
+            # job 40: the loop's "common sense" (a reason it held the step) says nothing the note below does not, and on a KEGG step it
+            # made kegg_promote._plain() fail; the step's own evidence stays, a source a tool returned is added
+            r.evidence = o.evidence + [e for e in r.evidence if e not in o.evidence and e.kind != "common_sense"]
+            evs = [e for e in evs if e.kind != "common_sense"]
             r.enzymes = o.enzymes + cited
             _unused(pw, c0, p0)
             st["joined"] += 1
@@ -214,7 +243,9 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
         else:
             r_ = new
             r_.status = v.status
-            pw.note(r_.id, "info", "Search loop: " + {
+            pw.note(r_.id, "info", "Search loop: a KEGG tool reply listed this reaction between compounds already in the pathway and the model "
+                    "never proposed it, so it is possible (dashed, not in SBML); the KEGG gates decide whether it goes solid." if "picked" in v.tags else
+                    "Search loop: " + {
                 "stated": "a paper the loop read states this step (the quote is in a passage a tool showed).",
                 "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
                 "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
