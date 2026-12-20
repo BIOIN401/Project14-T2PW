@@ -1,5 +1,6 @@
-"""Run every check. Checks write Check records and notes; they never add, drop, rename or re-id an element. (One check,
-shape.route_scope, may change a step's scope label from neighbour to core, with a note; job 27, ERRORS.md G1.)
+"""Run every check. Checks write Check records and notes; they never add, drop, rename or re-id an element. (Two checks change
+a step: shape.route_scope may change its scope label from neighbour to core, job 27, ERRORS.md G1; off_route.run may make
+a neighbour step possible, job 46, ERRORS.md D10; both add a note.)
 The test tests/unit/test_checks.py holds that: element and id counts are equal before and after."""
 from __future__ import annotations
 

@@ -62,6 +62,8 @@ def off_route(pw: Pathway) -> dict[str, str]:
         for m in ms:
             parent[find(m)] = find(next(iter(ms)))
     route = {find(g) for g in goal if g in parent} | {find(m) for r in solid if r.scope == "core" for m in mains[r.id]}
+    if not route:
+        return {}
     summed = {i for r in pw.reactions for i in r.summary_of}
     out: dict[str, str] = {}
     for r in solid:

@@ -33,3 +33,10 @@ def test_no_target_compound_changes_nothing():
     pw = _pw(Reaction(id="r5", inputs=[Participant("c1")], outputs=[Participant("c3")], evidence=P))
     pw.name = "Something else"
     assert off_route(pw) == {}
+
+
+def test_empty_route_changes_nothing():
+    pw = _pw(Reaction(id="r5", inputs=[Participant("c4")], outputs=[Participant("c6")], evidence=P, scope="neighbour"))
+    for r in pw.reactions[:2]:
+        r.status = "possible"  # no solid core step and no solid step at the target: the route is empty
+    assert off_route(pw) == {}
