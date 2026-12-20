@@ -30,6 +30,7 @@ from .kegg_free import kgml_reactions, kos, own_map, spontaneous, unchecked
 from .kegg_hold import NEVER_SOLID, REVERSED
 from .kegg_look import reverse_of
 from .kegg_map import DEPTH
+from .kegg_onesided import RULE
 
 HELD = set(NEVER_SOLID)  # R00220 is never solid (job 36); R02287 is promoted like any step, in the direction kegg_hold gives it
 
@@ -168,6 +169,7 @@ def promote(pw: Pathway, f: Any) -> dict:
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
             + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(out['not_chained'])} are not a bridge between stated steps"
+            + (" (the run holds no paper text, so a step that touches one solid step counts: the one-sided rule)" if out.get("no_paper") else "")
             + (f", {len(refused)} were refused (a stated step runs them the other way or cannot be checked)" if refused else "") + ".")
     return out
 
@@ -177,11 +179,11 @@ FREE = "KEGG promote (no EC number or KO to check a gene against)"  # the note f
 
 def confirmed(pw: Pathway, code: str) -> set[str]:
     """KEGG ids of the main compounds on the steps the organism is known to run: stated steps, and filled ones whose evidence names an
-    organism gene (``hsa genes``, ``hsa:10720``). A step ``free_steps`` promoted does not count: it would vouch for the next one."""
+    organism gene (``hsa genes``, ``hsa:10720``). A step ``free_steps`` or the one-sided rule promoted does not count: it would vouch for the next one."""
     out: set[str] = set()
     for r in pw.reactions:
         notes = [e.note or "" for e in r.evidence]
-        if r.status == "stated" or (r.status == "filled" and any(m in n for n in notes for m in (f"{code} genes", f"{code}:")) and not any(FREE in n for n in notes)):
+        if r.status == "stated" or (r.status == "filled" and any(m in n for n in notes for m in (f"{code} genes", f"{code}:")) and not any(FREE in n or RULE in n for n in notes)):
             out |= _kegg_ids(pw, r.inputs)[1] | _kegg_ids(pw, r.outputs)[1]
     return out
 

@@ -25,8 +25,9 @@ RULE = "KEGG promote (no paper: one side touches a solid step)"
 
 
 def no_paper(pw: Pathway) -> bool:
-    """No step is stated and no paper gave more than an abstract."""
-    return not any(r.status == "stated" for r in pw.reactions) and all(p.text_source == "abstract_only" for p in pw.papers)
+    """No step is stated and no paper gave more than an abstract. A paper with no text_source (nothing fetched) is not a paper. The rule follows
+    what the run holds: a setting that switches paper search off (SLIM_SEARCH_PAPERS=0) leaves no paper, and the note says so."""
+    return not any(r.status == "stated" for r in pw.reactions) and all(p.text_source in ("", "abstract_only") for p in pw.papers)
 
 
 def one_sided(pw: Pathway, out: dict, todo: dict, passed: dict, code: str, hubs: set, weak: set, ids: Any) -> None:
@@ -46,23 +47,38 @@ def one_sided(pw: Pathway, out: dict, todo: dict, passed: dict, code: str, hubs:
 
     def unresolved(r: Any) -> bool:
         return any((c := pw.compound(x.ref)) and not c.side and not is_currency(c.name, kegg=c.kegg) and not c.kegg for x in r.inputs + r.outputs)
+    done: list = []  # promoted in this pass: a copy or the reverse of one of them is refused, so A -> B and B -> A cannot both go solid
+
+    def refuse(sid: str, why: str) -> None:
+        out["refused"].append(sid)
+        pw.note(sid, "info", f"KEGG promote (no paper): {passed[sid][0]} touches a solid step and has a gene in {code}, but it stays possible: {why}.")
     for sid in sorted(todo, key=lambda s: int(s[1:])):
         r = pw.by_id()[sid]
         (li, left), (ri, right) = ids(pw, r.inputs), ids(pw, r.outputs)
         left, right = left - skip, right - skip
         if li & ri or not (left & made or right & eaten) or (right & made and left & eaten):
             continue
-        if reverse_of(pw, li, ri) is not None or any((left & ids(pw, x.outputs)[1] or right & ids(pw, x.inputs)[1]) and unresolved(x) for x in solid):
-            continue
-        if any((ids(pw, x.inputs)[0], ids(pw, x.outputs)[0]) == (li, ri) or (li & ids(pw, x.outputs)[0] and ri & ids(pw, x.inputs)[0]) for x in solid):
+        if reverse_of(pw, li, ri) is not None:
+            refuse(sid, "a stated step runs it the other way")
+        elif any((left & ids(pw, x.outputs)[1] or right & ids(pw, x.inputs)[1]) and unresolved(x) for x in solid):
+            refuse(sid, "a solid step next to it has a compound with no KEGG id, so its direction cannot be checked")
+        elif any((ids(pw, x.inputs)[0], ids(pw, x.outputs)[0]) == (li, ri) or (li & ids(pw, x.outputs)[0] and ri & ids(pw, x.inputs)[0]) for x in solid):
             continue  # a solid step is a copy of it, or runs it the other way
-        g = todo.pop(sid)
-        r.status, r.reversible = "filled", None  # KEGG's written direction
-        weak.add(sid)
-        pw.run.setdefault("weak_direction", []).append(sid)
-        for i, e in enumerate(r.evidence):
-            if e.accession == passed[sid][0]:
-                r.evidence[i] = dataclasses.replace(e, note=(e.note or "") + f"; {RULE}: organism genes {', '.join(g[:4])}")  # not "<code> genes": free_steps must not count it as confirmed
-        pw.note(sid, "info", f"KEGG promote: {passed[sid][0]} has a gene in {code} ({', '.join(g[:4])}) and touches a solid step of the pathway; the run has "
-                "no paper to state a step, so it is a filled step, not only a possible one. KEGG's written direction is kept.")
-        out["promoted"].append({"step": sid, "reaction": passed[sid][0], "rule": "one side, no paper", "genes": g[:4]})
+        elif any((ids(pw, x.inputs)[0], ids(pw, x.outputs)[0]) == (li, ri) or (li & ids(pw, x.outputs)[0] and ri & ids(pw, x.inputs)[0]) for x in done):
+            refuse(sid, "a step promoted in the same pass is a copy of it or runs it the other way")
+        else:
+            done.append(r)
+            _promote(pw, out, todo, passed, code, weak, sid)
+
+
+def _promote(pw: Pathway, out: dict, todo: dict, passed: dict, code: str, weak: set, sid: str) -> None:
+    r, g = pw.by_id()[sid], todo.pop(sid)
+    r.status, r.reversible = "filled", None  # KEGG's written direction
+    weak.add(sid)
+    pw.run.setdefault("weak_direction", []).append(sid)
+    for i, e in enumerate(r.evidence):
+        if e.accession == passed[sid][0]:
+            r.evidence[i] = dataclasses.replace(e, note=(e.note or "") + f"; {RULE}: organism genes {', '.join(g[:4])}")  # kegg_promote.confirmed() skips RULE: such a step vouches for nothing
+    pw.note(sid, "info", f"KEGG promote: {passed[sid][0]} has a gene in {code} ({', '.join(g[:4])}) and touches a solid step of the pathway; the run holds no paper "
+            "text to state a step, so it is a filled step, not only a possible one. KEGG's written direction is kept.")
+    out["promoted"].append({"step": sid, "reaction": passed[sid][0], "rule": "one side, no paper", "genes": g[:4]})
