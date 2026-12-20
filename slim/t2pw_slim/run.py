@@ -323,6 +323,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             split(pw, f, texts.values())
             promote(pw, f)
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
+        from .lookup.kegg_hold import hold  # job 36: R00220 never solid, R02287 biosynthetic, whatever put them there
+        timer.run("kegg hold", lambda: _soft(pw, "KEGG held reactions", lambda: hold(pw, f)))
 
         def summaries() -> None:
             from .build.place_infer import infer

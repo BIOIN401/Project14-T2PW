@@ -26,6 +26,8 @@ from ..checks.shape import HUB
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
+from .kegg_free import lift
+from .kegg_hold import NEVER_SOLID, REVERSED
 from .kegg_map import grow, on_route
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, is_class, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
@@ -155,9 +157,12 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     gene = genes(f, code, ecs) if code and ecs else {}
     # job 29: a map reaction can be solid only with a gene in the organism for one of its ECs; one with no EC is possible
     ok = {k for k, v in rn.items() if any(gene.get(x) for ln in v.get("ENZYME", []) for x in ln.split())} if code else set()
+    ok -= NEVER_SOLID.keys()  # job 36: R00220 is never solid
     if not is_module:  # the reactions that pass, then the first MAP_CAP of the others (only possible)
         rest = [r for r in route if r[0][0] not in ok]
-        route = [r for r in route if r[0][0] in ok] + rest[:MAP_CAP]
+        free = lift(f, code, mid, rn, [r[0][0] for r in rest]) if code else set()  # job 36: no EC and no KO on the organism's map: all kept, promote decides
+        rest, kept = [r for r in rest if r[0][0] not in free], [r for r in rest if r[0][0] in free]
+        route = [r for r in route if r[0][0] in ok] + kept + rest[:MAP_CAP]
         if len(rest) > MAP_CAP:
             pw.note("pathway", "info", f"KEGG map {mid}: {len(rest) - MAP_CAP} more reactions with no gene or no EC number in the organism "
                     f"were not taken (the first {MAP_CAP} were, as possible steps).")
@@ -246,6 +251,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         sides = []
         for x in (y for y in rns if y in rn):
             lf, rt = eqs[x]
+            if x in REVERSED:  # job 36: R02287 runs the biosynthetic way (kegg_hold.py)
+                lf, rt = rt, lf
             if is_module and set(to) & {c for c, _ in lf} and not set(frm) & {c for c, _ in lf}:
                 lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
             sides.append((lf, rt))
@@ -275,6 +282,10 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                    f"{code} is taken in KEGG's written direction (no step of ours decided it)")
         elif rid in grown:
             why = f"from {why}; chained to the pathway's stated and filled steps through a shared compound, in KEGG's written direction"
+        if rid in NEVER_SOLID:
+            sure, why = False, why + "; " + NEVER_SOLID[rid]
+        if rid in REVERSED:
+            why += "; " + REVERSED[rid]
         if (rv := reverse_of(pw, *find(frm, to, rns)[:2])) is not None and old is None:  # the paper states it the other way round
             sure = False
             why += f"; the paper states the reverse step {rv.id}, so this database step is only possible"

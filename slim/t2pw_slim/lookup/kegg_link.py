@@ -19,6 +19,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from .kegg_hold import NEVER_SOLID
 from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
 
@@ -112,7 +113,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
     role, role_stated = roles(solid), roles([r for r in solid if r.status == "stated"])
     taken, cand = set(), []  # one step per reaction id: its first pair that no step of ours already joins
     for _, rid, a, b, left, right in sorted(found, key=lambda t: t[:2]):
-        if rid in taken:
+        if rid in taken or rid in NEVER_SOLID:  # job 36: R00220 is never solid
             continue
         if joined(a, b):
             plan["skipped"] += 1

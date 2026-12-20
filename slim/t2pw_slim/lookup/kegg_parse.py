@@ -7,7 +7,7 @@ from urllib.parse import quote
 
 BASE = "https://rest.kegg.jp/"
 BATCH = 10      # entries per get/link call
-KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS"}  # a module also lists 7000 organisms: skipped
+KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS", "COMMENT"}  # a module also lists 7000 organisms: skipped
 CID = re.compile(r"[CG]\d{5}")
 
 

@@ -26,10 +26,12 @@ from ..model import Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg import BATCH, MAX_GENES, _get, entries, equation, genes, organism_code
+from .kegg_free import kos, organism_maps, own_map, spontaneous, unchecked
+from .kegg_hold import NEVER_SOLID, REVERSED
 from .kegg_look import reverse_of
 from .kegg_map import DEPTH
 
-HELD = {"R02287", "R00220"}  # the product owner has not ruled on these two (folate and cysteine): their behaviour is left alone
+HELD = set(NEVER_SOLID)  # R00220 is never solid (job 36); R02287 is promoted like any step, in the direction kegg_hold gives it
 
 def _plain(e: Any) -> bool:
     """A KEGG reaction the frame (map or module) or the search loop cited, with no doubt written on it. The steps `connect` and
@@ -47,12 +49,7 @@ def _kegg_ids(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:
 def ko_genes(f: Any, code: str, rids: list[str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """({reaction: its KOs}, {KO: the organism's genes for it}): the ortholog test of ``kegg_cpd.ortho_steps``, per reaction. It stands in
     for the EC check where the EC is partial or missing (R08754 EC 1.3.1.-, K10960 has an Arabidopsis gene); kegg_split.py uses it too."""
-    ko: dict[str, list[str]] = {}
-    for i in range(0, len(rids), BATCH):
-        for ln in _get(f, "link/ko/" + "+".join("rn:" + x for x in rids[i:i + BATCH])).splitlines():
-            a, _, b = ln.partition("\t")
-            if b:
-                ko.setdefault(a.removeprefix("rn:"), []).append(b.removeprefix("ko:"))
+    ko = kos(f, rids)
     ks = sorted({k for v in ko.values() for k in v})
     has: dict[str, list[str]] = {}
     for i in range(0, len(ks), BATCH):
@@ -61,6 +58,21 @@ def ko_genes(f: Any, code: str, rids: list[str]) -> tuple[dict[str, list[str]], 
             if b:
                 has.setdefault(a.removeprefix("ko:"), []).append(b.split(":", 1)[-1])
     return ko, has
+
+
+def gene_test(f: Any, code: str, rids: list[str]) -> tuple[dict, dict, Any]:
+    """(the reactions' KEGG entries, {reaction: its KOs}, has_gene) where has_gene(rid) lists the organism's genes for the reaction: its KOs'
+    when it lists any, else those of its EC numbers; [] when there is none (kegg_other.py uses it too)."""
+    rn = entries(f, "rn", rids)
+    ecs = sorted({x for e in rn.values() for ln in e.get("ENZYME", []) for x in ln.split()})
+    gene = genes(f, code, ecs) if ecs else {}
+    ko, has = ko_genes(f, code, rids)
+
+    def has_gene(rid: str) -> list[str]:
+        if ko.get(rid):
+            return [g for k in ko[rid] for g in has.get(k, [])][:MAX_GENES]
+        return [x for ln in rn.get(rid, {}).get("ENZYME", []) for x in ln.split() if gene.get(x)]
+    return rn, ko, has_gene
 
 
 def promote(pw: Pathway, f: Any) -> dict:
@@ -77,19 +89,13 @@ def promote(pw: Pathway, f: Any) -> dict:
         if not code:
             return out
         out["organism_code"] = code
-        rn = entries(f, "rn", rids)
-        ecs = sorted({x for e in rn.values() for ln in e.get("ENZYME", []) for x in ln.split()})
-        gene = genes(f, code, ecs) if ecs else {}
-        ko, has = ko_genes(f, code, rids)
+        rn, ko, has_gene = gene_test(f, code, rids)
+        maps = organism_maps(f, code)
     except FetchError as e:
         out["error"] = str(e)
         pw.note("pathway", "warn", f"KEGG promote: KEGG could not be reached ({e}), so no step was promoted.")
         return out
 
-    def has_gene(rid: str) -> list[str]:  # the evidence of a gene, [] when there is none
-        if ko.get(rid):
-            return [g for k in ko[rid] for g in has.get(k, [])][:MAX_GENES]
-        return [x for ln in rn.get(rid, {}).get("ENZYME", []) for x in ln.split() if gene.get(x)]
     uses: dict[str, int] = {}
     for r in (r for r in pw.reactions if r.status != "possible"):  # a map's possible steps do not make a hub
         for p in r.inputs + r.outputs:
@@ -103,6 +109,8 @@ def promote(pw: Pathway, f: Any) -> dict:
     made, eaten = made - hubs, eaten - hubs
     def written(r: Any, rid: str) -> bool:  # our main inputs on the left of KEGG's equation, our main outputs on the right
         lf, rt = equation(" ".join(rn.get(rid, {}).get("EQUATION", [])))
+        if rid in REVERSED:
+            lf, rt = rt, lf
         return _kegg_ids(pw, r.inputs)[1] <= {c for c, _ in lf} and _kegg_ids(pw, r.outputs)[1] <= {c for c, _ in rt}
     left_over = {sid: list(dict.fromkeys(g for x in v if written(pw.by_id()[sid], x) for g in has_gene(x))) for sid, v in cand.items()}
     out["no_gene"] = sorted(sid for sid, v in cand.items() if not any(has_gene(x) for x in v))
@@ -154,9 +162,55 @@ def promote(pw: Pathway, f: Any) -> dict:
                     "written direction; it is a filled step, not only a possible one.")
             out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
     out["refused"] = sorted(refused)
+    free_steps(pw, out, cand, rn, ko, code, maps, hubs, weak, blind, written)
     out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
             + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(out['not_chained'])} are not a bridge between stated steps"
             + (f", {len(refused)} were refused (a stated step runs them the other way or cannot be checked)" if refused else "") + ".")
     return out
+
+
+def confirmed(pw: Pathway, code: str) -> set[str]:
+    """KEGG ids of the main compounds on the steps the organism is known to run: stated steps, and filled ones whose evidence names an
+    organism gene (``hsa genes``, ``hsa:10720``) or its own map (a step of this module that passed)."""
+    out: set[str] = set()
+    for r in pw.reactions:
+        if r.status == "stated" or (r.status == "filled" and any(m in (e.note or "") for e in r.evidence for m in (f"{code} genes", f"{code}:", "organism's own map"))):
+            out |= _kegg_ids(pw, r.inputs)[1] | _kegg_ids(pw, r.outputs)[1]
+    return out
+
+
+def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str, maps: set, hubs: set, weak: set, blind: Any, written: Any) -> None:
+    """Job 36, ruling 1 (kegg_free.py): a possible step whose KEGG reactions have no KO and no complete EC becomes `filled` when it is on
+    the organism's own map and touches a confirmed step by a compound (the ruling says "only if": a map step in an island of its own, heme b -> Catalase,
+    is not added), or KEGG calls it spontaneous and its substrate and product sit on confirmed steps. The direction and copy
+    checks of the bridge rule apply too (it is in KEGG's written direction, no stated step runs it back, no solid step already has it)."""
+    todo = [sid for sid in out["no_gene"] if all(unchecked(rn.get(x, {}), ko.get(x)) for x in cand[sid])]
+    for _ in range(DEPTH):
+        conf, solid, got = confirmed(pw, code) - hubs, [r for r in pw.reactions if r.status != "possible"], []
+        for sid in todo:
+            r = pw.by_id()[sid]
+            (li, left), (ri, right) = _kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)
+            left, right = left - hubs, right - hubs
+            via = own_map(r.evidence, code, maps)
+            sp = next((w for x in cand[sid] if (w := spontaneous(rn.get(x, {})))), None)
+            if not ((via and (left | right) & conf) or (sp and left and right and left <= conf and right <= conf)) or li & ri or not all(written(r, x) for x in cand[sid]):
+                continue
+            if reverse_of(pw, li, ri) is not None or blind(left, right):
+                out["refused"].append(sid)
+                continue
+            if any((_kegg_ids(pw, x.inputs)[0], _kegg_ids(pw, x.outputs)[0]) == (li, ri) or (li & _kegg_ids(pw, x.outputs)[0] and ri & _kegg_ids(pw, x.inputs)[0]) for x in solid):
+                continue  # a solid step is a copy of it, or runs it the other way
+            got.append((sid, f"on {via}, the organism's own map" if via else f"KEGG calls it \"{sp}\" and its substrate and product sit on confirmed steps"))
+        for sid, why in got:
+            r = pw.by_id()[sid]
+            r.status, r.reversible = "filled", None
+            weak.add(sid)
+            pw.run.setdefault("weak_direction", []).append(sid)
+            r.evidence = [dataclasses.replace(r.evidence[0], note=(r.evidence[0].note or "") + f"; KEGG promote (no EC number or KO to check a gene against): {why}")] + r.evidence[1:]
+            pw.note(sid, "info", f"KEGG promote: {', '.join(cand[sid])} has no KO and no complete EC number, so no gene can be checked; it is solid because {why}. KEGG's written direction is kept.")
+            out["promoted"].append({"step": sid, "reaction": cand[sid][0], "rule": "own map" if why.startswith("on ") else "spontaneous", "genes": []})
+            todo.remove(sid)
+        if not got:
+            break
