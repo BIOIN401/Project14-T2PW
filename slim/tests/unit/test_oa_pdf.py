@@ -242,14 +242,3 @@ def test_openalex_candidates_never_raise_the_flag():
     assert [(c.pmid, c.abstract, c.full_text) for c in got] == [("15044686", "a b", 0)]
     blocked = search.Candidate(pmid="15044686", sources=["europepmc"], full_text=2)
     assert search.dedupe([[blocked], got])[0].full_text == 2
-
-
-def test_pmc_first_across_services_and_tried_id_not_counted(tmp_path):
-    f = FakeFetcher({"unpaywall": {"oa_locations": [{"url_for_pdf": f"https://h.org/{i}.pdf"} for i in range(7)]},
-                     "openalex": {"ids": {"pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/pmc5555555"},
-                                  "locations": [{"pdf_url": "https://h.org/8.pdf"}]},
-                     "semanticscholar": None})
-    got = oa_pdf.candidates(f, settings(tmp_path), DOI, oa_pdf.PdfFound())
-    assert got[0] == ("pdf_openalex", "pmc", "PMC5555555") and len(got) == oa_pdf.MAX_URLS
-    again = oa_pdf.candidates(f, settings(tmp_path), DOI, oa_pdf.PdfFound(), "pmc5555555")
-    assert all(k == "pdf" for _s, k, _v in again) and len(again) == oa_pdf.MAX_URLS

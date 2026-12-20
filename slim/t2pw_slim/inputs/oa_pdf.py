@@ -165,19 +165,16 @@ def _download(f: Any, url: str, path: Path, res: PdfFound) -> bool:
 def find(f: Any, settings: Any, doi: str, title: str, tried_pmc: str = "") -> PdfFound:
     """Try every open-access location for ``doi`` in turn. ``text`` is empty when none gave a readable paper of this ``title``
     (crossref.title_in_text). With no title (PubMed gave none) the first readable PDF is kept, with a note. A PMC id
-    other than ``tried_pmc`` (the one pubmed.fetch already read) is fetched as full-text XML and its title is checked like a PDF's."""
+    other than ``tried_pmc`` (the one pubmed.fetch already read) is fetched as full-text XML; the DOI named it, so no title check (the PMC text has no title to check)."""
     res = PdfFound()
     folder = Path(settings.cache_dir) / "pdf"
     for source, kind, url in candidates(f, settings, doi, res, tried_pmc):
         if kind == "pmc":
-            from .crossref import title_in_text, words  # crossref imports this module, so import late
             from .pubmed import full_text  # pubmed imports this module, so import late
             text, how, probs, why = full_text(f, settings, url)
             res.problems += probs
             res.blocked, res.down = res.blocked or why == "publisher_blocks", res.down or why == "server_down"
-            if text and words(title) and not title_in_text(title, text, doi):
-                res.problems.append(f"{url} gave a different paper (its title words are not at the start), so it was not used")
-            elif text:
+            if text:
                 res.text, res.source, res.url = text, f"{how}_{source[4:]}", f"https://europepmc.org/articles/{url}"
                 return res
             continue
