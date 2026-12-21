@@ -1,0 +1,33 @@
+"""drawing._post on a literal SVG: possible transports dashed, legend line added, notice on a strip, canvas grown."""
+import xml.etree.ElementTree as ET
+
+from t2pw_slim.out.drawing import _post
+
+SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 400 200" width="400" height="200" data-core="400 200">\n'
+    '<title id="b-t">b</title>\n<defs></defs>\n'
+    '<g class="view-core"><g class="nodes">'
+    '<g class="jn transport prov-possible" data-p="T1" data-k="tr_t1"><rect x="1" y="1" width="2" height="2"/></g>'
+    '<g class="jn transport" data-p="T2" data-k="tr_t2"><rect x="1" y="1" width="2" height="2"/></g></g>'
+    '<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:c1" d="M1,1 L2,2"/>'
+    '<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:c2" d="M1,1 L2,2"/>'
+    '<path class="e xin" data-p="T2" data-ek="xin" data-e="compound:c1" d="M1,1 L2,2"/>'
+    '<g class="legend"><rect class="legendbg" x="0" y="150.0" width="400" height="48.0"/>'
+    '<line class="sep" x1="0" x2="400" y1="150.0" y2="150.0"/>'
+    '<text x="16" y="170">molecule</text>'
+    '<text x="100" y="170">a legend line much too long for a canvas that is only four hundred pixels wide, as in a narrow drawing</text>'
+    '</g>\n</g>\n</svg>')
+
+
+def test_post():
+    out = _post(SVG, "My <title>", "2 dashed (possible) steps of 50 are not drawn: pathway.json lists every step.")
+    ET.fromstring(out)
+    assert out.count('data-poss="1"') == 2 + 1  # T1's two edges, and the legend line
+    t2 = [x for x in out.split("<path") if 'data-p="T2"' in x][0]
+    assert "stroke-dasharray" not in t2
+    assert "dashed transport: possible" in out
+    assert "<title id=\"b-t\">My &lt;title&gt;</title>" in out
+    assert 'class="capnote"' in out and 'transform="translate(0,' in out
+    w, h = map(int, out.split('data-core="')[1].split('"')[0].split())
+    assert w > 400 and h > 200 + 24  # widened for the legend line, a legend row and the strip
+    assert f'viewBox="0 0 {w} {h}"' in out

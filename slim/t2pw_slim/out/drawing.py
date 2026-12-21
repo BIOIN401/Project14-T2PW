@@ -3,7 +3,7 @@
 The renderer (vendor/diagram, copied unchanged from src/t2pw/vision/diagram at 7d6d9dce) reads the drawing model
 that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
 from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
-Everything is drawn but summary steps (shown as their chain): possible steps dashed, proteins without UniProt with the no-id mark, flagged checks in hover.
+Everything is drawn but summary steps (shown as their chain) and, above DRAW_MAX steps, the possible ones (see draw): possible steps and possible transports dashed, proteins without UniProt with the no-id mark, flagged checks in hover.
 """
 from __future__ import annotations
 
@@ -205,16 +205,94 @@ def _added(pw: Pathway, rid: str, cid: str) -> dict | None:
     return {"source": "rhea"} if cid in (pw.run.get("rhea_added", {}).get(rid) or []) else None
 
 
+CAP_ROW = 18  # px per line of the cap notice
+DASH = ' stroke-dasharray="6 4" data-poss="1"'  # what the renderer puts on a possible reaction's edges
+
+
+def _post(svg: str, title: str, cap: str) -> str:
+    """The renderer's SVG, finished (vendor/ is not edited): possible transports dashed like possible reactions (it dashes
+    reactions only), the legend widened when one of its lines runs off the right edge and given a "dashed" line when a
+    possible transport is the only dashed element, the cap notice (cap, "" for none) on a strip above the drawing, and the
+    title. The canvas grows for each; nothing is drawn over the drawing. Both views (regulation shown / hidden) are done."""
+    import html
+    import math
+    import re
+
+    from ..vendor import diagram
+    tw, LEG_ROW = diagram._R.tw, diagram._R.LEG_ROW
+    poss = set(re.findall(r'<g class="jn transport[^"]*\bprov-possible\b[^"]*" data-p="(T\d+)"', svg))
+    svg = re.sub(r'(<path class="e x(?:in|out)[^"]*" data-p="(T\d+)"[^>]*?) d="',
+                 lambda m: m.group(1) + (DASH if m.group(2) in poss else "") + ' d="', svg)
+    head, *views = re.split(r'(?=<g class="view-(?:core|full)")', svg)
+    dims = {k: [float(x) for x in m.groups()] for k in ("core", "full") if (m := re.search(rf'data-{k}="([\d.]+) ([\d.]+)"', head))}
+    out = []
+    for v in views:
+        k = re.match(r'<g class="view-(core|full)"', v).group(1)
+        tail = "\n</svg>" if v.rstrip().endswith("</svg>") else ""
+        v = v.rstrip()[: -len("</svg>")].rstrip() if tail else v
+        li = v.find('<g class="legend">')
+        leg = v[li:]
+        add = LEG_ROW if poss and "possible step: the paper" not in leg else 0
+        w, h = dims[k]
+        need = max([float(x) + tw(html.unescape(t)) for x, t in re.findall(r'<text x="([\d.]+)" y="[\d.]+">([^<]*)</text>', leg)] + [0]) + 16
+        w2 = max(w, math.ceil(need))
+        bg = re.search(r'<rect class="legendbg" x="0" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/>', leg)
+        if bg and (add or w2 > w):
+            y0, h0 = float(bg.group(1)), float(bg.group(2))
+            leg2 = leg.replace(bg.group(0), f'<rect class="legendbg" x="0" y="{y0}" width="{w2}" height="{h0 + add}"/>', 1)
+            leg2 = re.sub(r'(<line class="sep" x1="0" x2=")[\d.]+"', lambda m: m.group(1) + f'{w2}"', leg2, count=1)
+            if add:
+                cy = y0 + h0 + 6
+                row = (f'<path class="e prod" d="M16,{cy} h28" marker-end="url(#arr)"{DASH}/><text x="54" y="{cy + 4}">'
+                       "dashed transport: possible, the paper does not state it plainly</text>")
+                i = leg2.rstrip().rfind("</g>")
+                leg2 = leg2[:i] + row + leg2[i:]
+            v = v[:li] + leg2
+        else:
+            add = 0
+        dims[k] = [w2, h + add]
+        out.append([k, v, tail])
+    S = 0
+    note = ""
+    if cap:
+        wmin = min(d[0] for d in dims.values()) - 32
+        lines, cur = [], ""
+        for word in cap.split(" "):
+            if cur and tw(cur + " " + word) > wmin:
+                lines.append(cur)
+                cur = word
+            else:
+                cur = (cur + " " + word) if cur else word
+        lines.append(cur)
+        S = len(lines) * CAP_ROW + 14
+        wmax = max(d[0] for d in dims.values())
+        note = (f'<g class="capnote"><rect class="legendbg" x="0" y="0" width="{wmax:.0f}" height="{S}"/>'
+                f'<line class="sep" x1="0" x2="{wmax:.0f}" y1="{S}" y2="{S}"/>'
+                + "".join(f'<text x="16" y="{18 + i * CAP_ROW}" style="font-size:13px;font-weight:600">{html.escape(t)}</text>'
+                          for i, t in enumerate(lines)) + "</g>\n")
+    body = ""
+    for k, v, tail in out:
+        dims[k][1] += S
+        body += (v.replace(f'<g class="view-{k}"', f'<g class="view-{k}" transform="translate(0,{S})"', 1) if S else v) + "\n"
+    for k, d in dims.items():
+        head = re.sub(rf'data-{k}="[\d.]+ [\d.]+"', f'data-{k}="{d[0]:.0f} {d[1]:.0f}"', head, count=1)
+    d = dims[out[0][0]]
+    head = re.sub(r'viewBox="0 0 \d+ \d+" width="\d+" height="\d+"', f'viewBox="0 0 {d[0]:.0f} {d[1]:.0f}" width="{d[0]:.0f}" height="{d[1]:.0f}"', head, count=1)
+    head = re.sub(r'(<title id="[^"]*">)[^<]*(</title>)', lambda m: m.group(1) + html.escape(title) + m.group(2), head, count=1)
+    return head + note + body + "</svg>"
+
+
 def draw(pw: Pathway, out_dir: Path) -> list[str]:
     """Write pathway.svg and pathway.html from one render. Returns problems (empty when both were written).
-    Above DRAW_MAX steps only stated and filled steps are drawn, in the one style the renderer picks from counts; a problem
-    line says how many dashed steps were left out (pathway.json and the SBML keep them)."""
+    Above DRAW_MAX steps only stated and filled steps are drawn, in the one style the renderer picks from counts. A problem
+    line says how many dashed steps were left out, and so does a notice on the picture (pathway.json holds every step;
+    the SBML holds only the steps that are not possible)."""
     import copy
     import re
 
     from ..vendor import diagram
     problems: list[str] = []
-    style, title = None, pw.name
+    style, title, cap = None, pw.name, ""
     n = len(pw.reactions) + len(pw.transports)
     if n > DRAW_MAX:  # job 29: the renderer's routing grows steeply with steps (55 steps took ~19 min with every style tried)
         q = copy.copy(pw)
@@ -223,8 +301,11 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         left = n - len(q.reactions) - len(q.transports)
         dm = to_drawing_model(q)
         title += f" [{left} dashed steps of {n} not drawn]"
+        cap = (f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the "
+               f"solid ones. pathway.json lists every step.")
         problems.append(f"{n} steps are more than {DRAW_MAX}: {left} dashed (possible) steps were left out of the drawing and one "
-                        "style was used so it renders in useful time; pathway.json and pathway.sbml hold every step")
+                        "style was used so it renders in useful time; pathway.json holds every step, pathway.sbml only the steps "
+                        "that are not possible")
     else:
         dm = to_drawing_model(pw)
     need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
@@ -232,13 +313,15 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         if n > DRAW_MAX:
             style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
             problems[0] += f" (style {style})"
-        html = diagram.render_html(dm, title=title + (f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""), style=style)
-        (out_dir / "pathway.html").write_text(html, encoding="utf-8")
-        svg = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
-        if svg is None:
+        title += f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""
+        html = diagram.render_html(dm, title=title, style=style)
+        m = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
+        if m is None:
             raise ValueError("no svg in the page")
-        (out_dir / "pathway.svg").write_text(re.sub(r"(<svg [^>]*>)", lambda m: m.group(1) + "<style>" + diagram._css() + "</style>",
-                                                    svg.group(1), count=1), encoding="utf-8")
+        svg = _post(m.group(1), title, cap)
+        (out_dir / "pathway.html").write_text(html[:m.start(1)] + svg + html[m.end(1):], encoding="utf-8")
+        (out_dir / "pathway.svg").write_text(re.sub(r"(<svg [^>]*>)", lambda x: x.group(1) + "<style>" + diagram._css() + "</style>",
+                                                    svg, count=1), encoding="utf-8")
     except Exception as e:  # the drawing must never stop the run
         problems.append(f"drawing failed: {e.__class__.__name__}: {e}")
     return problems
