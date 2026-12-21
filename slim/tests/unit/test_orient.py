@@ -77,3 +77,9 @@ def test_the_chain_guard_is_job_41s_set():
     from t2pw_slim.build.orient import GUARD
     from t2pw_slim.lookup.kegg_onesided import GUARD as G41
     assert GUARD is G41 and {"C00025", "C00022"} <= GUARD  # glutamate and pyruvate decide nothing about a direction
+
+
+def test_the_one_chemistry_check_is_shared_by_kegg_link_frame_and_promote():
+    from t2pw_slim.lookup.kegg_hold import unchemical
+    assert unchemical({"C00007", "C00001"}, {"1.13.11.81"}) and unchemical({"C00001"}, {"3.5.3.1"})  # pterin R11037, arginase R00551
+    assert not unchemical({"C00007"}, {"1.11.1.6"}) and not unchemical({"C00001"}, {"2.6.1.5"})  # catalase, a transferase

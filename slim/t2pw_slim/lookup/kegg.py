@@ -26,7 +26,7 @@ from ..checks.shape import HUB
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
-from .kegg_hold import NEVER_SOLID, REVERSED
+from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_map import grow, on_route
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, is_class, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
@@ -279,6 +279,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
             why += "; " + REVERSED[rid]
+        if sure and unchemical({c for c, _ in right}, set(ec)):  # job 56: written that way it would make O2 from an oxygenase or water from a hydrolase
+            sure, why = False, why + "; written that way it makes oxygen or water against its enzyme class, so it is only possible"
         if (rv := reverse_of(pw, *find(frm, to, rns)[:2])) is not None and old is None:  # the paper states it the other way round
             sure = False
             why += f"; the paper states the reverse step {rv.id}, so this database step is only possible"

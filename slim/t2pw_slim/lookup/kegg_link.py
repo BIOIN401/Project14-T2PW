@@ -19,7 +19,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_hold import NEVER_SOLID
+from .kegg_hold import NEVER_SOLID, unchemical
 from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
 
@@ -133,7 +133,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
             turn, said = side(role), side(role_stated)
             # job 29b: KEGG writes many reactions against the cell's way, so a stated step (or two database signals) turns a step
             # and fills it; one database signal alone, either way, leaves it possible in KEGG's direction (R02237, R00782)
-            flip = said < 0 or (said == 0 and turn <= -2)
+            flip = (said < 0 or (said == 0 and turn <= -2)) and not unchemical(left, set(got))  # job 56: not a turn that makes O2 from an oxygenase
             sure = said > 0 or (said == 0 and turn >= 2) or flip
             frm, to = (right, left) if flip else (left, right)
             picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to, "flip": flip,

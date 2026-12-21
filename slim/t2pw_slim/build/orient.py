@@ -18,7 +18,7 @@ import re
 from typing import Any
 
 from ..lookup.http import FetchError
-from ..lookup.kegg_hold import NEVER_SOLID, REVERSED
+from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from ..lookup.kegg_onesided import GUARD
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_promote import _kegg_ids, _plain
@@ -28,7 +28,6 @@ RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
 EC_OF = re.compile(r"reaction (R\d{5}), EC ([\d.\-]+(?: [\d.\-]+)*)")
 GENES = re.compile(r"\b[a-z]{3,4} genes for EC")
-WATER, OXYGEN = "C00001", "C00007"
 
 
 def parse_kgml(text: str, out: dict) -> dict:
@@ -88,7 +87,7 @@ def _unchemical(pw: Any, r: Any) -> bool:
     in the salvage direction; every one of these enzymes eats O2): the arrow is a map's, the enzyme class is the reaction's. The step's outputs after the turn are its inputs now."""
     ecs = set(r.ec) | {x for pid in r.enzymes if (p := pw.protein(pid)) is not None for x in p.ec}
     new = {c.kegg for p in r.inputs if (c := pw.compound(p.ref)) is not None}
-    return (WATER in new and any(x.startswith("3.") for x in ecs)) or (OXYGEN in new and any(re.match(r"1\.(\d+\.3|1[34])\.", x) for x in ecs))
+    return unchemical(new, ecs)
 
 
 def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:

@@ -24,7 +24,7 @@ from ..model import Pathway
 from .http import FetchError
 from .kegg import BATCH, MAX_GENES, _get, entries, equation, genes, organism_code
 from .kegg_free import kos, spontaneous, unchecked
-from .kegg_hold import NEVER_SOLID, REVERSED
+from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_look import reverse_of
 from .kegg_map import DEPTH
 from .kegg_onesided import RULE
@@ -74,7 +74,8 @@ def promote(pw: Pathway, f: Any) -> dict:
     orient(pw, f)
     cand: dict[str, list[str]] = {}  # our possible step -> the KEGG reaction ids it cites
     for r in pw.reactions:
-        if r.status == "possible" and r.evidence and all(_plain(e) for e in r.evidence) and not HELD & {e.accession for e in r.evidence}:
+        if r.status == "possible" and r.evidence and all(_plain(e) for e in r.evidence) and not HELD & {e.accession for e in r.evidence} \
+                and not unchemical({c.kegg for p in r.outputs if (c := pw.compound(p.ref))}, set(r.ec)):  # job 56
             cand[r.id] = [e.accession for e in r.evidence if e.accession and e.accession[0] == "R"]
     out: dict = {"organism_code": None, "promoted": [], "no_gene": [], "wrong_direction": [], "refused": [], "not_chained": []}
     pw.run["kegg_promote"] = out
