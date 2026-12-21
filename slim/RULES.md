@@ -27,7 +27,7 @@ and from Angad. Read this page before changing any code under `slim/`.
 
 - Nothing imports `t2pw` (the old package). Copied code carries a comment with its source,
   for example `# from src/t2pw/clean_model/fill/sources.py:209-262 at 7d6d9dce`.
-- `t2pw_slim/vendor/` is copied unchanged from `src/t2pw/vision/`. Only import lines changed. Do not edit it.
+- `t2pw_slim/vendor/` was copied from `src/t2pw/vision/`. It may be edited inside slim; each change is noted in `vendor/__init__.py`.
 - Only `config.py` reads the environment.
 - No file over 400 lines (vendor excepted).
 - Unit tests are offline. They never call OpenRouter, NCBI, Europe PMC, UniProt, ChEBI or Rhea.

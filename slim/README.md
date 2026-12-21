@@ -204,7 +204,7 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 - `SLIM_EXTEND` asks Reactome only. The old WikiPathways and PathBank candidate code is not ported yet;
   MetaCyc and KEGG pathway files are not used (policy P-17: no KEGG REST calls). KEGG ids still come in by ChEBI cross-reference.
 - Many old files became one file each (lookups, checks, writer sections). No file is over 400 lines,
-  except `t2pw_slim/vendor/`, which is the drawing code copied unchanged.
+  except `t2pw_slim/vendor/`, which is the drawing code copied from t2pw (changes noted in `vendor/__init__.py`).
 - `data/` files (PathBank short names, the PW_C skip list) are read from the repo's `data/` folder, or
   from `t2pw_slim/data/` if you copy them there for a stand-alone install. Missing lists fail closed: the
   PWML layer then leaves those ids out and warns.
