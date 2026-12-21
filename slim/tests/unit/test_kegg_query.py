@@ -23,3 +23,11 @@ def test_http_interval_setting_is_read(tmp_path):
     from t2pw_slim import config
     assert config.load(tmp_path / "none.env", {}).http_interval == 0.34
     assert config.load(tmp_path / "none.env", {"SLIM_HTTP_INTERVAL": "1.0"}).http_interval == 1.0
+
+
+def test_http_interval_rejects_bad_values(tmp_path):
+    import pytest
+    from t2pw_slim import config
+    for bad in ("-1", "inf", "nan", "abc"):
+        with pytest.raises(ValueError, match="SLIM_HTTP_INTERVAL"):
+            config.load(tmp_path / "none.env", {"SLIM_HTTP_INTERVAL": bad})

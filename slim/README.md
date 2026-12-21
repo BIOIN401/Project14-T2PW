@@ -87,7 +87,7 @@ never changes which rules apply.
 | `NCBI_EMAIL`, `NCBI_API_KEY` | | sent to NCBI; the key raises the rate limit |
 | `CORE_API_KEY` | | key for CORE (core.ac.uk), one more full-text source after Semantic Scholar; without it CORE is skipped (one note per run) |
 | `UNPAYWALL_EMAIL` | | email Unpaywall asks for in each request (never printed or written); without it Unpaywall is skipped with a note. Unpaywall and OpenAlex locations are tried as a PMC id first, then a PDF; HTML pages are not read |
-| `SLIM_HTTP_INTERVAL` | `0.34` | seconds between two requests to one host, per process; raise it when several runs share the machine |
+| `SLIM_HTTP_INTERVAL` | `0.34` | seconds between two requests to one host, per run; raise it when several runs share the machine |
 | `SLIM_CACHE_DIR`, `SLIM_OUT_DIR` | `slim/.cache`, `slim/runs` | cache and run folders |
 | `SLIM_RAG` | `off` | `on` picks chunks of long papers by embedding (LM Studio, nomic) |
 | `RAG_EMBEDDING_BASE_URL`, `RAG_EMBEDDING_MODEL` | LM Studio on 127.0.0.1:1234 | only with `SLIM_RAG=on` |

@@ -52,7 +52,7 @@ def _preflight(settings, batch: Path, out: Path | None) -> int:
     from .lookup.net import fetcher
     rows = P.read_batch(batch)
     print("CORE: " + ("on" if settings.core_api_key else "skipped (CORE_API_KEY is not set)"))
-    rep = P.preflight(fetcher(str(settings.cache_dir)), settings, rows)
+    rep = P.preflight(fetcher(str(settings.cache_dir), interval=settings.http_interval), settings, rows)
     for r in rep["rows"]:
         if r["full_text"]:
             how = f"full text ({r['text_source']}, {r['words']} words)"

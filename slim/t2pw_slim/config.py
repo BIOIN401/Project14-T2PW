@@ -134,6 +134,16 @@ class Settings:
         return re.sub(rf"(?i)(\buser(?:name)?\s*[=:]\s*){u}(?![\w-])", r"\1(hidden)", text)
 
 
+def _interval(v: str) -> float:
+    try:
+        x = float(v)
+    except ValueError:
+        x = -1.0
+    if not 0 <= x < float("inf"):  # a negative, inf or nan value
+        raise ValueError(f"SLIM_HTTP_INTERVAL must be a number of seconds, 0 or more (got {v!r})")
+    return x
+
+
 def _on(v: str) -> bool:
     return v.strip().lower() in {"on", "1", "true", "yes"}
 
@@ -156,7 +166,7 @@ def load(env_file: Path | None = None, environ: dict | None = None) -> Settings:
         temperature=float(vals["SLIM_TEMPERATURE"]),
         chunk_words=int(vals["SLIM_CHUNK_WORDS"]),
         search_papers=int(vals["SLIM_SEARCH_PAPERS"]),
-        http_interval=max(0.0, float(vals["SLIM_HTTP_INTERVAL"])),
+        http_interval=_interval(vals["SLIM_HTTP_INTERVAL"]),
         ncbi_email=vals["NCBI_EMAIL"],
         ncbi_api_key=vals["NCBI_API_KEY"],
         core_api_key=vals["CORE_API_KEY"],
