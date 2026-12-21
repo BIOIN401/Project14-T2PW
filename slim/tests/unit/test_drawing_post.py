@@ -47,3 +47,21 @@ def test_draw_a_real_pathway(tmp_path):  # a markup change in the renderer break
     for t in pw.transports:
         t.status = "stated"
     assert draw(pw, tmp_path) == [] and 'data-poss="1"' not in (tmp_path / "pathway.svg").read_text(encoding="utf-8")
+
+
+def test_draw_above_the_cap_with_no_solid_step(tmp_path):  # used to raise "max() iterable argument is empty": no SVG at all
+    import copy
+
+    from sample import make
+
+    from t2pw_slim.out.drawing import DRAW_MAX, draw
+    pw = make()
+    pw.reactions = [copy.replace(pw.reactions[0], id=f"r{i}") for i in range(DRAW_MAX + 2)]
+    for s in pw.reactions + pw.transports:
+        s.status = "possible"
+    problems = draw(pw, tmp_path)
+    assert len(problems) == 1 and f"first {DRAW_MAX} of {DRAW_MAX + 3} steps" in problems[0]
+    svg = (tmp_path / "pathway.svg").read_text(encoding="utf-8")
+    ET.fromstring(svg)
+    assert f"[{DRAW_MAX} dashed steps of {DRAW_MAX + 3} drawn]" in svg and f"only the first {DRAW_MAX} of {DRAW_MAX + 3}" in svg
+    assert 'data-poss="1"' in svg

@@ -276,13 +276,19 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         q.reactions = [r for r in pw.reactions if r.status != "possible"]
         q.transports = [t for t in pw.transports if t.status != "possible"]
         left = n - len(q.reactions) - len(q.transports)
+        if left == n:  # no solid step: an empty drawing fails, so the first DRAW_MAX (all dashed) are drawn
+            q.reactions = pw.reactions[:DRAW_MAX]
+            q.transports = pw.transports[:DRAW_MAX - len(q.reactions)]
+            left = n - DRAW_MAX
+            what = f"only the first {DRAW_MAX} of {n} steps are drawn, all dashed (possible)"
+            title += f" [{DRAW_MAX} dashed steps of {n} drawn]"
+        else:
+            what = f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the solid ones"
+            title += f" [{left} dashed steps of {n} not drawn]"
         dm = to_drawing_model(q)
-        title += f" [{left} dashed steps of {n} not drawn]"
-        cap = (f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the "
-               f"solid ones. pathway.json lists every step.")
-        problems.append(f"{n} steps are more than {DRAW_MAX}: {left} dashed (possible) steps were left out of the drawing and one "
-                        "style was used so it renders in useful time; pathway.json holds every step, pathway.sbml only the steps "
-                        "that are not possible")
+        cap = f"{what}. pathway.json lists every step."
+        problems.append(f"{n} steps are more than {DRAW_MAX}: {what}, and one style was used so it renders in useful time; "
+                        "pathway.json holds every step, pathway.sbml only the steps that are not possible")
     else:
         dm = to_drawing_model(pw)
     need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
