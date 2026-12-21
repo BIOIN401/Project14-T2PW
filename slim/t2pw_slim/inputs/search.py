@@ -50,7 +50,7 @@ class Candidate:
     why: str = ""
     full_text: int = 0   # Europe PMC flags: 3 open access, 2 in PMC, 1 has a PDF, 0 none or unknown
     review: bool = False  # Europe PMC or PubMed lists it as a review
-    via_target: bool = False  # found only by the target search, which runs last and fills keep slots only when no other paper passed
+    via_target: bool = False  # found only by the target search, which runs last and fills the keep slots the other papers leave
 
 
 @dataclass
@@ -275,18 +275,19 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
     problems = judge(llm, cands, name, organism) if cands else []
+    slots = max(1, int(getattr(settings, "search_papers", 3)))
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
-    if not passed:  # no name or frame paper passed: the target search's papers get the judge slots that are left
+    passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
+    if len(passed) < slots:  # name and frame papers fill the keep slots first; the target search's papers get the ones left
         seen = {c.pmid for c in cands}
-        extra = [c for c in dedupe(tgroups) if c.pmid not in seen][:max(0, MAX_JUDGED - len(cands))]
+        extra = [c for c in dedupe(tgroups) if c.pmid not in seen]
         for c in extra:
             c.via_target = True
         problems += judge(llm, extra, name, organism) if extra else []
         cands += extra
-        passed = [c for c in extra if c.states_steps and c.organism_score > 0.0]
+        passed += sorted((c for c in extra if c.states_steps and c.organism_score > 0.0), key=rank_key)
     reasons = list(dict.fromkeys(reasons + problems))  # a reason repeated by every failed call is said once
-    passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
-    keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
+    keep = [c.pmid for c in passed[:slots]]
     if cands and not passed:
         judged = [c for c in cands if c.states_steps is not None]
         wrong_org = [c for c in cands if c.states_steps and c.organism_score == 0.0]
