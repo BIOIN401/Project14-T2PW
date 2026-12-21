@@ -27,7 +27,8 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED
-from .kegg_map import grow, on_route
+from .kegg_map import BACK, grow, on_route
+from .kegg_target import hydrolysis
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, is_class, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
@@ -106,21 +107,30 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     try:
         out = _frame(pw, f, target, between)
         if out is not None:
+            if not out and not between and (not (pw.reactions or pw.transports) or any(p.text_source == "abstract_only" for p in pw.papers)):  # job 49: no module or map by name, and no step to check between (an abstract-only run never gets the check)
+                from .kegg_target import by_target
+                return by_target(pw, f, target)
             if out.get("kind") == "module" and not between:  # job 29: the map's other reactions chain to the module's steps
                 try:
                     _frame(pw, f, target, use_map=True)
                 except FetchError as e:
                     pw.note("pathway", "warn", f"KEGG map: KEGG could not be reached ({e}); the module's steps stay, no map step was taken.")
             return out
-        return between_modules(pw, f, target)  # job 23: the name gave no usable module
+        got = between_modules(pw, f, target)  # job 23: the name gave no usable module
+        if got.get("added") or "kegg_target_map" in pw.run:
+            return got
+        from .kegg_target import by_target  # job 49: and the check added nothing: the map that holds the target
+        return by_target(pw, f, target) or got
     except FetchError as e:
         pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
         return {}
 
 
-def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False) -> Optional[dict]:
+def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False,
+           bycpd: Any = None) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
-    None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found."""
+    None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
+    bycpd (job 49, kegg_target.py): (map id, title, target compound id, reason): that map, only its reactions on a route to the target."""
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
@@ -141,12 +151,13 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
-        maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
-        mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
+        maps = [] if bycpd else [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
+        mod = bycpd[:2] if bycpd else next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
         ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
-        pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
+        pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".' if not bycpd else
+                f"KEGG map {mod[0]}: {code} has no gene for any reaction of it, so no step was taken.")
         return {}
     mid, mname = mod
     is_module = mid.startswith("M")
@@ -159,8 +170,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     ok -= NEVER_SOLID.keys()  # job 36: R00220 is never solid
     if not is_module:  # the reactions that pass, then the first MAP_CAP of the others (only possible)
         rest = [r for r in route if r[0][0] not in ok]
-        route = [r for r in route if r[0][0] in ok] + rest[:MAP_CAP]
-        if len(rest) > MAP_CAP:
+        route = [r for r in route if r[0][0] in ok] + ([] if bycpd else rest[:MAP_CAP])
+        if len(rest) > MAP_CAP and not bycpd:
             pw.note("pathway", "info", f"KEGG map {mid}: {len(rest) - MAP_CAP} more reactions with no gene or no EC number in the organism "
                     f"were not taken (the first {MAP_CAP} were, as possible steps).")
     cids = sorted({c for r in route for x in r[0] if x in eqs for side in eqs[x] for c, _ in side} | {c for r in route for c in r[1] + r[2]})
@@ -175,7 +186,15 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # job 25: one route search per target, so one target (pantothenate) is not "already needed" for the other (CoA);
         # a target that is itself currency (CoA) is not skipped, or no reaction makes it
         aims = [{c for c, ns in names.items() if any(_t(n) == _t(t) for n in ns)} for t in target.split(" and ")]
-        onroute = set().union(*(on_route(eqs, a, cur - a, ok) for a in aims))
+        if bycpd:
+            aims = [aims[0] | {bycpd[2]}]
+        onroute = set().union(*(on_route(eqs, a, cur - a, ok, 1 if bycpd else BACK) for a in aims))  # job 49: a fallback map takes only the reactions that make the target
+        if bycpd:  # only the reactions on a route to the target, not the rest of the map
+            route = [r for r in route if r[0][0] in onroute]
+            if not route:
+                pw.note("pathway", "info", f"KEGG map {mid}: no reaction on a route to {target} has a gene in {code}, so the target is not made "
+                        "there by this map; no step was taken and none is solid.")
+                return {}
         parts = target.split(" and ")
         if not any(aims) and is_class("".join(_get(f, "find/compound/" + _q(t)) for t in parts), parts, _t):
             classed, onroute = set(ok), set()  # job 29: the map is named for a class (carotenoid, porphyrin): its gene-backed reactions are the pathway
@@ -283,6 +302,10 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
             why += "; " + REVERSED[rid]
+        if bycpd:
+            why += "; " + bycpd[3]
+        if bycpd and hydrolysis([c for c, _ in left], ec):  # job 49: water in, EC 3.-: it breaks a larger molecule down
+            sure, why = False, why + "; a hydrolysis (water is a substrate, EC 3.-): the target is cut out of a larger molecule, so it is only possible"
         if (rv := reverse_of(pw, *find(frm, to, rns)[:2])) is not None and old is None:  # the paper states it the other way round
             sure = False
             why += f"; the paper states the reverse step {rv.id}, so this database step is only possible"
@@ -339,6 +362,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         else:
             pw.note("pathway", "info", f"KEGG check: {len(anchors)} of the {len(route)} steps of module {mid} ({mname}) match "
                     "this pathway's steps, and none of the module's steps between them is missing.")
+        return out
+    if bycpd:  # job 49: not run["kegg"] (that means the name's frame ran); the map, the compound and the reason are in run["kegg_target_map"]
+        pw.run.setdefault("kegg_target_map", {}).update(out, why=bycpd[3])
+        pw.note("pathway", "info", f"{bycpd[3]}. {added} step(s) that make {target} were taken from it (each has a gene in {code}; "
+                f"a hydrolysis is only possible)" + (f"; {joined} more were already in the pathway and now cite KEGG too." if joined else "."))
         return out
     pw.run["kegg_map" if use_map else "kegg"] = out
     why = ("A paper was read as its abstract only, " if any(p.text_source == "abstract_only" for p in pw.papers) else

@@ -11,12 +11,12 @@ BACK = 4  # steps back from the target
 DEPTH = 2  # job 29: hops from the solid steps that a map reaction may be chained
 
 
-def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str]) -> set[str]:
+def on_route(eqs: dict, targets: set[str], skip: set[str], allowed: set[str], back: int = BACK) -> set[str]:
     """The reaction ids on a route to the targets.
     eqs: {id: (left, right)} as ``kegg.equation`` gives them; targets and skip are compound ids (skip: cofactors and
     other currency, which would pull in every reaction); allowed: the reactions the organism has a gene for."""
     need, got = set(targets), set()
-    for _ in range(BACK):
+    for _ in range(back):
         step = {}
         for rid in sorted(allowed - got):
             left, right = ({c for c, _ in side} - skip for side in eqs[rid])
