@@ -73,7 +73,7 @@ def test_cli_prints_and_writes_json(tmp_path, capsys, monkeypatch):
     batch = tmp_path / "batch.txt"
     batch.write_text("1|22303266|Histidine biosynthesis|Arabidopsis thaliana\n\n# c\n2|abc|X|Y\n", encoding="utf-8")
     f = fake(_chebi({"openalex": None, "unpaywall": None}))
-    monkeypatch.setattr("t2pw_slim.lookup.net.fetcher", lambda cache_dir, inner=None: f)
+    monkeypatch.setattr("t2pw_slim.lookup.net.fetcher", lambda cache_dir, inner=None, **kw: f)
     s = settings(tmp_path)
     monkeypatch.setattr(cli.config, "load", lambda env_file=None: s)
     assert cli.main(["preflight", str(batch)]) == 0
