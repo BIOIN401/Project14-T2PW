@@ -22,7 +22,8 @@ from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
 from ..vendor.currency import is_currency
 from . import ncbi
-from .target import search_names, target_names
+from ..llm.second_look import _norm
+from .target import resolve_loose, search_names, target_names, target_of
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 OPENALEX_WORKS = "https://api.openalex.org/works"
@@ -57,6 +58,7 @@ class SearchResult:
     reasons: list[str]
     candidates: list[Candidate]
     queries: dict[str, str]
+    notes: list[str] = field(default_factory=list)  # for the run's notes: how the target search named its compound
 
 
 def epmc_query(name: str, organism: str) -> str:
@@ -237,14 +239,20 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 reasons.append(f"{label} returned no paper with the name in its title or abstract")
         except FetchError as e:
             reasons.append(f"{label} could not be reached ({e})")
-    # also search by the target molecule and its ChEBI names (A6); the name search stays first, so it is judged first
+    # also search by the target molecule: the bare name always (the phrase "X biosynthesis" misses papers that say "X"), and its
+    # ChEBI names when there are any (A6); the name search stays first, so it is judged first
+    notes: list[str] = []
     try:
         target, names = target_names(f, name)
+        names = search_names(target, names, MAX_SEARCH_NAMES)
+        more, note = resolve_loose(f, target) if target else ([], "")  # PathBank names with the locants cut off (job 50)
     except FetchError:
-        target, names = "", []
-    names = search_names(target, names, MAX_SEARCH_NAMES)
+        target, names, more, note = target_of(name), [], [], ""
+    if note:
+        notes.append(note)
+    names = list(dict.fromkeys(names + [n for n in more if '"' not in n]))[:MAX_SEARCH_NAMES] or ([target] if target else [])
     queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
-    if names and names != [target]:  # the target alone is the name search again
+    if names and not (names == [target] and _norm(target) == _norm(name)):  # the name alone, as a phrase, is the name search again
         queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
         for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
                           ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"])),
@@ -270,7 +278,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
     problems = judge(llm, cands, name, organism) if cands else []
-    reasons += problems
+    reasons = list(dict.fromkeys(reasons + problems))  # a reason repeated by every failed call is said once
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
     passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
@@ -281,13 +289,12 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         if wrong_org:
             reasons.append(f"{len(wrong_org)} name steps but study another organism")
         reasons.append("give PubMed ids of papers that describe the steps")
-    res = SearchResult(pmids=keep, reasons=reasons, candidates=cands,
-                       queries=queries)
+    res = SearchResult(pmids=keep, reasons=reasons, candidates=cands, queries=queries, notes=notes)
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
         text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
                            "kept_reviews": [c.pmid for c in passed if c.pmid in keep and c.review],
-                           "reasons": reasons, "candidates": [asdict(c) for c in cands]}, indent=2)
+                           "reasons": reasons, "notes": notes, "candidates": [asdict(c) for c in cands]}, indent=2)
         scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
         (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")
     return res
