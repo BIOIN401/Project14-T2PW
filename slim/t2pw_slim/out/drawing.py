@@ -215,7 +215,6 @@ def _post(svg: str, title: str, cap: str) -> str:
     possible transport is the only dashed element, the cap notice (cap, "" for none) on a strip above the drawing, and the
     title. The canvas grows for each; nothing is drawn over the drawing. Both views (regulation shown / hidden) are done."""
     import html
-    import math
     import re
 
     from ..vendor import diagram
@@ -228,42 +227,35 @@ def _post(svg: str, title: str, cap: str) -> str:
     out = []
     for v in views:
         k = re.match(r'<g class="view-(core|full)"', v).group(1)
-        tail = "\n</svg>" if v.rstrip().endswith("</svg>") else ""
-        v = v.rstrip()[: -len("</svg>")].rstrip() if tail else v
+        v = v.rstrip().removesuffix("</svg>")
         li = v.find('<g class="legend">')
-        leg = v[li:]
-        add = LEG_ROW if poss and "possible step: the paper" not in leg else 0
         w, h = dims[k]
-        need = max([float(x) + tw(html.unescape(t)) for x, t in re.findall(r'<text x="([\d.]+)" y="[\d.]+">([^<]*)</text>', leg)] + [0]) + 16
-        w2 = max(w, math.ceil(need))
-        bg = re.search(r'<rect class="legendbg" x="0" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/>', leg)
-        if bg and (add or w2 > w):
+        bg = re.search(r'<rect class="legendbg" x="0" y="([\d.]+)" width="[\d.]+" height="([\d.]+)"/>', v[li:])
+        add = LEG_ROW if bg and poss and "possible step: the paper" not in v[li:] else 0
+        if add:  # a possible transport is the only dashed element: the legend says so, on a row of its own
             y0, h0 = float(bg.group(1)), float(bg.group(2))
-            leg2 = leg.replace(bg.group(0), f'<rect class="legendbg" x="0" y="{y0}" width="{w2}" height="{h0 + add}"/>', 1)
-            leg2 = re.sub(r'(<line class="sep" x1="0" x2=")[\d.]+"', lambda m: m.group(1) + f'{w2}"', leg2, count=1)
-            if add:
-                cy = y0 + h0 + 6
-                row = (f'<path class="e prod" d="M16,{cy} h28" marker-end="url(#arr)"{DASH}/><text x="54" y="{cy + 4}">'
-                       "dashed transport: possible, the paper does not state it plainly</text>")
-                i = leg2.rstrip().rfind("</g>")
-                leg2 = leg2[:i] + row + leg2[i:]
-            v = v[:li] + leg2
-        else:
-            add = 0
+            cy = y0 + h0 + 6
+            row = (f'<path class="e prod" d="M16,{cy} h28" marker-end="url(#arr)"{DASH}/><text x="54" y="{cy + 4}">'
+                   "dashed transport: possible, the paper does not state it plainly</text>")
+            v = v.replace(bg.group(0), bg.group(0).replace(f'height="{bg.group(2)}"', f'height="{h0 + add}"'), 1)
+            i = v.rstrip().rfind("</g>", 0, v.rstrip().rfind("</g>"))
+            v = v[:i] + row + v[i:]
+        need = max(float(x) + tw(html.unescape(t)) for x, t in re.findall(r'<text x="([\d.]+)" y="[\d.]+">([^<]*)</text>', v[li:])) + 16
+        w2 = max(w, int(need) + 1)
+        if w2 > w:  # the canvas and every band that reached the old right edge grow with it, so no seam shows
+            def grow(m):
+                at = dict(re.findall(r' (\w+)="([^"]*)"', m.group(0)))
+                x, wd = float(at.get("x", -99)), float(at.get("width", 0))
+                return re.sub(r' width="[\d.]+"', f' width="{wd + w2 - w}"', m.group(0)) if min(abs(x + wd - w), abs(x + wd - w + 10)) < 1 else m.group(0)
+            v = re.sub(r'<rect [^>]*>', grow, v)
+            v = re.sub(r'(<line class="sep" x1="0" x2=")[\d.]+"', lambda m: m.group(1) + f'{w2}"', v)
         dims[k] = [w2, h + add]
-        out.append([k, v, tail])
+        out.append([k, v])
     S = 0
     note = ""
     if cap:
         wmin = min(d[0] for d in dims.values()) - 32
-        lines, cur = [], ""
-        for word in cap.split(" "):
-            if cur and tw(cur + " " + word) > wmin:
-                lines.append(cur)
-                cur = word
-            else:
-                cur = (cur + " " + word) if cur else word
-        lines.append(cur)
+        lines = diagram._R.wrap(cap, wmin, 9)[0]
         S = len(lines) * CAP_ROW + 14
         wmax = max(d[0] for d in dims.values())
         note = (f'<g class="capnote"><rect class="legendbg" x="0" y="0" width="{wmax:.0f}" height="{S}"/>'
@@ -271,7 +263,7 @@ def _post(svg: str, title: str, cap: str) -> str:
                 + "".join(f'<text x="16" y="{18 + i * CAP_ROW}" style="font-size:13px;font-weight:600">{html.escape(t)}</text>'
                           for i, t in enumerate(lines)) + "</g>\n")
     body = ""
-    for k, v, tail in out:
+    for k, v in out:
         dims[k][1] += S
         body += (v.replace(f'<g class="view-{k}"', f'<g class="view-{k}" transform="translate(0,{S})"', 1) if S else v) + "\n"
     for k, d in dims.items():
@@ -318,7 +310,11 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         m = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
         if m is None:
             raise ValueError("no svg in the page")
-        svg = _post(m.group(1), title, cap)
+        svg = m.group(1)
+        try:
+            svg = _post(svg, title, cap)
+        except Exception as e:  # the picture is then the renderer's own; never lose both files
+            problems.append(f"drawing notice and dashes not added: {e.__class__.__name__}: {e}")
         (out_dir / "pathway.html").write_text(html[:m.start(1)] + svg + html[m.end(1):], encoding="utf-8")
         (out_dir / "pathway.svg").write_text(re.sub(r"(<svg [^>]*>)", lambda x: x.group(1) + "<style>" + diagram._css() + "</style>",
                                                     svg, count=1), encoding="utf-8")

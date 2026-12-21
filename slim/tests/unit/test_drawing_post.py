@@ -31,3 +31,18 @@ def test_post():
     w, h = map(int, out.split('data-core="')[1].split('"')[0].split())
     assert w > 400 and h > 200 + 24  # widened for the legend line, a legend row and the strip
     assert f'viewBox="0 0 {w} {h}"' in out
+
+
+def test_draw_a_real_pathway(tmp_path):  # a markup change in the renderer breaks this
+    from sample import make
+
+    from t2pw_slim.out.drawing import draw
+    pw = make()
+    assert pw.transports
+    for t in pw.transports:
+        t.status = "possible"
+    assert draw(pw, tmp_path) == []
+    svg = (tmp_path / "pathway.svg").read_text(encoding="utf-8")
+    ET.fromstring(svg)
+    assert 'data-poss="1"' in svg and "dashed transport: possible" in svg
+    assert 'data-poss="1"' in (tmp_path / "pathway.html").read_text(encoding="utf-8")
