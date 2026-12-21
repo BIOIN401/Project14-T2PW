@@ -17,12 +17,12 @@ import dataclasses
 import re
 from typing import Any
 
-from ..checks.shape import HUB
 from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED
 from ..lookup.kegg_onesided import GUARD
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_promote import _kegg_ids, _plain
+from ..lookup.kegg_solid import copy_of, hub_ids, make_solid
 
 RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
@@ -117,11 +117,7 @@ def orient(pw: Any, f: Any) -> dict:
     arrow = arrows(f, maps, pw)
     weak = set(pw.run.get("weak_direction", []))
     solid = [x for x in pw.reactions if x.status != "possible"]  # built once: a step orient promotes below does not count
-    uses: dict[str, int] = {}
-    for x in solid:
-        for p in x.inputs + x.outputs:
-            uses[p.ref] = uses.get(p.ref, 0) + 1
-    skip = GUARD | {c.kegg for c in pw.compounds if c.kegg and uses.get(c.id, 0) >= HUB}  # as kegg_onesided: hubs and job 41's GUARD decide nothing
+    skip = GUARD | hub_ids(pw)  # as kegg_onesided: hubs and job 41's GUARD decide nothing
     chain = lambda xs: ({k for x in xs for k in _kegg_ids(pw, x.outputs)[1]} - skip, {k for x in xs for k in _kegg_ids(pw, x.inputs)[1]} - skip)  # noqa: E731
     base = [x for x in solid if x.id not in weak]
     for r in [x for x in pw.reactions if x.id in cand]:
@@ -160,11 +156,7 @@ def _promote(pw: Any, r: Any, left: set, right: set, solid: list, made: set, eat
         return
     if not any(GENES.search(e.note or "") for e in r.evidence if _plain(e)):
         return
-    for x in solid:
-        a, b = _kegg_ids(pw, x.inputs)[0], _kegg_ids(pw, x.outputs)[0]
-        if (a, b) == (li, ri) or (li & b and ri & a):
-            return
-    r.status, r.reversible = "filled", None
-    pw.run.setdefault("weak_direction", []).append(r.id)
-    pw.note(r.id, "info", "Direction turned, then taken as the frame takes a map step chained to a solid step (a shared compound, KEGG's direction, a gene in the organism): it is filled.")
+    if copy_of(pw, li, ri, solid):
+        return
+    make_solid(pw, r, set(), "Direction turned, then taken as the frame takes a map step chained to a solid step (a shared compound, KEGG's direction, a gene in the organism): it is filled.")
     out["promoted"].append(r.id)
