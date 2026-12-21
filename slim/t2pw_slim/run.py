@@ -43,6 +43,8 @@ class RunResult:
 class Stop(Exception):
     """Raised by a stage that leaves the run nothing to work with."""
 
+NOSTEP = "No step is confirmed: every step is only possible (dashed in the drawing), so the SBML holds no reaction."
+
 
 def slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.casefold()).strip("-")[:40] or "run"
@@ -212,7 +214,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
     if res.chunks and res.empty_chunks == res.chunks:
         stop = f"The model returned no steps for any of the {res.chunks} text chunks."
     elif not res.extraction.steps:
-        stop = "The model found no pathway steps in the paper text."
+        stop = "The model found no pathway steps in the paper text." if papers else "No paper was found, so the model had no text to read."
     blocked = any(p.text_source == "abstract_only" for p in pw.papers) or bool(pw.run.get("frame"))  # A8: one blocked paper is enough; A9: a name-only run with database steps
     rescue = f is not None and settings.agent_calls > 0  # B5: a run with no steps goes to the search loop before it stops
     framed = f is not None  # job 29: every run takes the database backbone (KEGG, Reactome, PlantCyc); the papers confirm or trim it
@@ -243,8 +245,9 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         if rescue:  # B5: the model asks for searches itself, at most SLIM_AGENT_CALLS tool calls (never run at 0)
             from .llm.agent import run_agent
             _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
-        if rescue and stop and not (pw.reactions or pw.transports):  # job 49: nothing at all stops; a run with only possible steps is kept, dashed, and says so at the end
-            raise Stop(stop)
+        dead = any("LLM call failed" in n.text for n in pw.notes) and not (pw.run.get("agent") or {}).get("steps_proposed")  # the model gave no step and a call failed
+        if rescue and stop and (not (pw.reactions or pw.transports) or (dead and not blocked and all(x.status == "possible" for x in pw.reactions + pw.transports))):
+            raise Stop("The LLM failed (its calls returned errors) and gave no step; what is left is only database copies." if dead else stop)  # job 49: only possible steps from the model are kept
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
@@ -366,8 +369,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             timer.run("verify", lambda: _soft(pw, "verify", verify))
         for p in pw.check():
             pw.note("pathway", "warn", f"Model problem: {p}")
-        if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports):
-            pw.note("pathway", "warn", "No step is confirmed: every step is only possible (dashed in the drawing), so the SBML holds no reaction.")
+        if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)
         _scrub(pw, settings, "")
         failed = timer.run("write", lambda: write_outputs(pw, run_dir))
         if failed:
@@ -388,6 +390,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         status = "abstract_only"
         message = "abstract only, needs PDF: " + "; ".join(
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
+    if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += " " + NOSTEP  # job 49
     stage = "done" if status in ("ok", "abstract_only") else timer.stage
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,
