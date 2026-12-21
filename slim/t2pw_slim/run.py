@@ -390,7 +390,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         status = "abstract_only"
         message = "abstract only, needs PDF: " + "; ".join(
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
-    if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += " " + NOSTEP  # job 49
+    if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += ". " + NOSTEP  # job 49
     stage = "done" if status in ("ok", "abstract_only") else timer.stage
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,
