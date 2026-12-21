@@ -19,11 +19,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 from ..llm.schema import fill, load_prompt
+from ..llm.second_look import _norm
 from ..lookup.http import FetchError
 from ..vendor.currency import is_currency
 from . import ncbi
-from ..llm.second_look import _norm
-from .target import resolve_loose, search_names, target_names, target_of
+from .target import search_names, target_names
 
 EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 OPENALEX_WORKS = "https://api.openalex.org/works"
@@ -50,6 +50,7 @@ class Candidate:
     why: str = ""
     full_text: int = 0   # Europe PMC flags: 3 open access, 2 in PMC, 1 has a PDF, 0 none or unknown
     review: bool = False  # Europe PMC or PubMed lists it as a review
+    via_target: bool = False  # found only by the target search, which runs last and fills keep slots only when no other paper passed
 
 
 @dataclass
@@ -58,7 +59,6 @@ class SearchResult:
     reasons: list[str]
     candidates: list[Candidate]
     queries: dict[str, str]
-    notes: list[str] = field(default_factory=list)  # for the run's notes: how the target search named its compound
 
 
 def epmc_query(name: str, organism: str) -> str:
@@ -239,28 +239,7 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
                 reasons.append(f"{label} returned no paper with the name in its title or abstract")
         except FetchError as e:
             reasons.append(f"{label} could not be reached ({e})")
-    # also search by the target molecule: the bare name always (the phrase "X biosynthesis" misses papers that say "X"), and its
-    # ChEBI names when there are any (A6); the name search stays first, so it is judged first
-    notes: list[str] = []
-    try:
-        target, names = target_names(f, name)
-        names = search_names(target, names, MAX_SEARCH_NAMES)
-        more, note = resolve_loose(f, target) if target else ([], "")  # PathBank names with the locants cut off (job 50)
-    except FetchError:
-        target, names, more, note = target_of(name), [], [], ""
-    if note:
-        notes.append(note)
-    names = list(dict.fromkeys(names + [n for n in more if '"' not in n]))[:MAX_SEARCH_NAMES] or ([target] if target else [])
     queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
-    if names and not (names == [target] and _norm(target) == _norm(name)):  # the name alone, as a phrase, is the name search again
-        queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
-        for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
-                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"])),
-                          ("OpenAlex", lambda: openalex(f, names, organism))):
-            try:
-                groups.append(fn())
-            except FetchError as e:
-                reasons.append(f"{label} could not be reached for the target search ({e})")
     if frame:
         mine: list = []
         queries["europepmc_frame"], queries["pubmed_frame"] = epmc_query_any(frame, organism), ncbi_term_any(frame, organism)
@@ -273,13 +252,39 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
             except FetchError as e:
                 reasons.append(f"{label} could not be reached for the frame search ({e})")
         groups += mine  # after the name searches: their papers are judged first
+    # a fallback search by the target molecule: the bare name (the phrase "X biosynthesis" misses papers that say "X") and its
+    # ChEBI names (A6). Its papers come last, so they never push a name or frame paper out of the judged 30, and they fill
+    # keep slots only when no other paper passed
+    try:
+        target, names = target_names(f, name)
+    except FetchError:
+        target, names = "", []
+    names = search_names(target, names, MAX_SEARCH_NAMES) or ([target] if target else [])
+    tgroups: list = []
+    if names and not (names == [target] and _norm(target) == _norm(name)):  # the name alone, as a phrase, is the name search again
+        queries["europepmc_target"], queries["pubmed_target"] = epmc_query_any(names, organism), ncbi_term_any(names, organism)
+        for label, fn in (("Europe PMC", lambda: europepmc(f, name, organism, queries["europepmc_target"])),
+                          ("PubMed", lambda: pubmed(f, settings, name, organism, queries["pubmed_target"])),
+                          ("OpenAlex", lambda: openalex(f, names, organism))):
+            try:
+                tgroups.append(fn())
+            except FetchError as e:
+                reasons.append(f"{label} could not be reached for the target search ({e})")
     cands = dedupe(groups)
     if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
     problems = judge(llm, cands, name, organism) if cands else []
-    reasons = list(dict.fromkeys(reasons + problems))  # a reason repeated by every failed call is said once
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
+    if not passed:  # no name or frame paper passed: the target search's papers get the judge slots that are left
+        seen = {c.pmid for c in cands}
+        extra = [c for c in dedupe(tgroups) if c.pmid not in seen][:max(0, MAX_JUDGED - len(cands))]
+        for c in extra:
+            c.via_target = True
+        problems += judge(llm, extra, name, organism) if extra else []
+        cands += extra
+        passed = [c for c in extra if c.states_steps and c.organism_score > 0.0]
+    reasons = list(dict.fromkeys(reasons + problems))  # a reason repeated by every failed call is said once
     passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
     if cands and not passed:
@@ -289,12 +294,13 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         if wrong_org:
             reasons.append(f"{len(wrong_org)} name steps but study another organism")
         reasons.append("give PubMed ids of papers that describe the steps")
-    res = SearchResult(pmids=keep, reasons=reasons, candidates=cands, queries=queries, notes=notes)
+    res = SearchResult(pmids=keep, reasons=reasons, candidates=cands,
+                       queries=queries)
     if run_dir is not None:
         Path(run_dir).mkdir(parents=True, exist_ok=True)
         text = json.dumps({"name": name, "organism": organism, "queries": res.queries, "kept": keep,
                            "kept_reviews": [c.pmid for c in passed if c.pmid in keep and c.review],
-                           "reasons": reasons, "notes": notes, "candidates": [asdict(c) for c in cands]}, indent=2)
+                           "reasons": reasons, "candidates": [asdict(c) for c in cands]}, indent=2)
         scrub = getattr(settings, "scrub", None)  # written before the run's last guard, so it is cleaned here
         (Path(run_dir) / "search.json").write_text(scrub(text) if scrub else text, encoding="utf-8")
     return res
