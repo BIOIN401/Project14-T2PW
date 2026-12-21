@@ -54,6 +54,10 @@ def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidas
     assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.4.3.2"))  # oxygen made by an oxidase (R00648)
     assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "2.6.1.5"))  # a transferase may make water
     assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "1.3.1.24"))  # not an EC 1.x.3 oxidase
+    assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.13.11.81"))  # oxygen made by a dioxygenase (pterin R11037)
+    assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.14.13.39"))  # oxygen made by a monooxygenase
+    assert not _unchemical(pw, step(["c4", "c3"], ["c1"], "1.11.1.6"))  # a catalase is not an oxygenase
+    assert not _unchemical(pw, step(["c4"], ["c1", "c3"], "1.13.11.49"))  # chlorite dismutase written as it runs: O2 is its product
 
 
 def test_a_solid_step_turns_only_when_a_stated_step_gives_the_support():

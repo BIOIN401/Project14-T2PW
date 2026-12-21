@@ -84,11 +84,11 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]]) -> tuple[st
 
 
 def _unchemical(pw: Any, r: Any) -> bool:
-    """Turning would make water a product of an EC 3 hydrolase, or oxygen a product of an EC 1.x.3 oxidase (KGML draws R00648 and R00657
-    in the salvage direction): the arrow is a map's, the enzyme class is the reaction's. The step's outputs after the turn are its inputs now."""
+    """Turning would make water a product of an EC 3 hydrolase, or oxygen a product of an EC 1.x.3 oxidase or an EC 1.13 / 1.14 oxygenase (KGML draws R00648 and R00657
+    in the salvage direction; every one of these enzymes eats O2): the arrow is a map's, the enzyme class is the reaction's. The step's outputs after the turn are its inputs now."""
     ecs = set(r.ec) | {x for pid in r.enzymes if (p := pw.protein(pid)) is not None for x in p.ec}
     new = {c.kegg for p in r.inputs if (c := pw.compound(p.ref)) is not None}
-    return (WATER in new and any(x.startswith("3.") for x in ecs)) or (OXYGEN in new and any(re.match(r"1\.\d+\.3\.", x) for x in ecs))
+    return (WATER in new and any(x.startswith("3.") for x in ecs)) or (OXYGEN in new and any(re.match(r"1\.(\d+\.3|1[34])\.", x) for x in ecs))
 
 
 def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:
