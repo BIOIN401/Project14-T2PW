@@ -1,0 +1,1659 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model metaid="meta_pathway_Pantothenate_biosynthesis" id="pathway_Pantothenate_biosynthesis" name="Pantothenate biosynthesis" substanceUnits="mole" timeUnits="second" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Organism: Arabidopsis thaliana</p>
+        <p>Papers: PMID:14675432, PMID:29382740, PMID:17040917</p>
+        <p>Made by t2pw_slim from pathway.json.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_pathway_Pantothenate_biosynthesis">
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:3702"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfCompartments>
+      <compartment sboTerm="SBO:0000290" id="comp_not_stated" name="place not stated" spatialDimensions="3" size="1" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_c1_not_stated" sboTerm="SBO:0000247" id="c1_not_stated" name="ketopantoate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 2-dehydropantoate, 2-Dehydropantoate, 2-dehydropantoic acid, ketopantoic acid</p>
+            <p>Formula: C6H9O4-</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="chebi_agrees" verdict="flag" source="chebi">ChEBI calls CHEBI:11561 &quot;2-dehydropantoate&quot;, which does not match &quot;ketopantoate&quot;</t2pw:check>
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:11561"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00966"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:16755619"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03795"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PKVVTUWHANFMQC-UHFFFAOYSA-M"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c30_not_stated" sboTerm="SBO:0000247" id="c30_not_stated" name="NADPH" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: TPNH, Reduced nicotinamide adenine dinucleotide phosphate, dihydronicotinamide-adenine dinucleotide phosphate, NADPH DIHYDRO-NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE, reduced nicotinamide-adenine dinucleotide phosphate</p>
+            <p>Formula: C21H30N7O17P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c30_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16474"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00005"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000221"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ACFIXJIJDZMPPO-NNYOXOHSSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c24_not_stated" sboTerm="SBO:0000247" id="c24_not_stated" name="H+" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Hydron, hydron, H&lt;small&gt;&lt;sup&gt;+&lt;/small&gt;&lt;/sup&gt;</p>
+            <p>Formula: H</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c24_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15378"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00080"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GPRLSGONYQIRFK-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_not_stated" sboTerm="SBO:0000247" id="c2_not_stated" name="pantoate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Pantoate, Pantoic acid, (&lt;i&gt;R&lt;/i&gt;)-pantoic acid</p>
+            <p>Formula: C6H12O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18697"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00522"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OTOIIPJYVQJATP-BYPYZUCNSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c28_not_stated" sboTerm="SBO:0000247" id="c28_not_stated" name="NADP+" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: NADP, Nicotinamide adenine dinucleotide phosphate, beta-Nicotinamide adenine dinucleotide phosphate, NADP&lt;small&gt;&lt;sup&gt;+&lt;/small&gt;&lt;/sup&gt;, beta-nicotinamide adenine dinucleotide phosphate, oxidized nicotinamide-adenine dinucleotide phosphate, TPN, Triphosphopyridine nucleotide</p>
+            <p>Formula: C21H29N7O17P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c28_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18009"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00006"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XJLXINKUBYWONI-NNYOXOHSSA-O"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_not_stated" sboTerm="SBO:0000247" id="c3_not_stated" name="beta-alanine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-Aminopropionic acid, 3-Aminopropanoate, β-alanine, 3-aminopropanoic acid, bAla, beta-Alanine, BETA-ALANINE, H-β-Ala-OH</p>
+            <p>Formula: C3H7NO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c3_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16958"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00099"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000056"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03107"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UCMIRNVEIXFBKS-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c4_not_stated" sboTerm="SBO:0000247" id="c4_not_stated" name="ATP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-triphosphate, ADENOSINE-5&apos;-TRIPHOSPHATE, Adenosine triphosphate, H&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;atp, Adephos, Adetol, Adynol, Atipi</p>
+            <p>Formula: C10H16N5O13P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c4_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15422"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00002"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000538"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00171"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZKHQWZAMYRWXGA-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c5_not_stated" sboTerm="SBO:0000247" id="c5_not_stated" name="pantothenate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Pantothenic acid, (R)-Pantothenate, (&lt;i&gt;R&lt;/i&gt;)-pantothenate, (&lt;i&gt;R&lt;/i&gt;)-&lt;em&gt;N&lt;/em&gt;-(2,4-dihydroxy-3,3-dimethyl-1-oxobutyl)-β-alanine, ion(1−)</p>
+            <p>Formula: C9H16NO5</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c5_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:29032"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00864"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GHOKWGTUZJEAQD-ZETCQYMHSA-M"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c35_not_stated" sboTerm="SBO:0000247" id="c35_not_stated" name="AMP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-monophosphate, Adenylic acid, Adenylate, adenosine 5&apos;-monophosphate, 5&apos;-Adenosine monophosphate, 5&apos;-Adenylic acid, 5&apos;-AMP, 5&apos;-&lt;em&gt;O&lt;/em&gt;-phosphonoadenosine</p>
+            <p>Formula: C10H14N5O7P</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c35_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16027"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00020"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000045"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UDMBCSSLTHHNCD-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c34_not_stated" sboTerm="SBO:0000247" id="c34_not_stated" name="Diphosphate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Diphosphoric acid, Pyrophosphate, Pyrophosphoric acid, diphosphate(4−), Diphosphat, DIPHOSPHATE, [O&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;POPO&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;]&lt;small&gt;&lt;sup&gt;4−&lt;/small&gt;&lt;/sup&gt;, PPi</p>
+            <p>Formula: O7P2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c34_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18361"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00013"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XPPKVPWEQAFLFU-UHFFFAOYSA-J"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p2_not_stated" sboTerm="SBO:0000252" id="p2_not_stated" name="Pantothenate synthetase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c6_not_stated" sboTerm="SBO:0000247" id="c6_not_stated" name="L-Valine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 2-Amino-3-methylbutyric acid, &lt;small&gt;L&lt;/small&gt;-valine, (2&lt;i&gt;S&lt;/i&gt;)-2-amino-3-methylbutanoic acid, (&lt;i&gt;S&lt;/i&gt;)-valine, L-alpha-Amino-beta-methylbutyric acid, L-(+)-alpha-Aminoisovaleric acid, &lt;small&gt;L&lt;/small&gt;-Valin, V</p>
+            <p>Formula: C5H11NO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c6_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16414"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00183"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000883"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00161"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KZSNJWFQEVHDMF-BYPYZUCNSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c7_not_stated" sboTerm="SBO:0000247" id="c7_not_stated" name="2-Oxoglutarate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Oxoglutaric acid, 2-Ketoglutaric acid, alpha-Ketoglutaric acid, 2-oxoglutarate(2−), 2-ketoglutarate, 2-oxopentanedioic acid, ion(2−), α-ketoglutarate, 2-oxoglutarate</p>
+            <p>Formula: C5H4O5</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c7_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16810"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00026"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KPGXRSRHYNQIFN-UHFFFAOYSA-L"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c8_not_stated" sboTerm="SBO:0000247" id="c8_not_stated" name="3-Methyl-2-oxobutanoic acid" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-Methyl-2-oxobutyric acid, 3-Methyl-2-oxobutanoate, 2-Oxo-3-methylbutanoate, 3-methyl-2-oxobutanoic acid, 2-Keto-3-methylbutyric acid, 2-Ketoisovaleric acid, 2-Ketovaline, 2-Oxo-3-methylbutanoic acid</p>
+            <p>Formula: C5H8O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c8_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16530"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00141"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000019"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB04074"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:QHKABHOOEWYVLI-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c9_not_stated" sboTerm="SBO:0000247" id="c9_not_stated" name="L-Glutamate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: L-Glutamic acid, L-Glutaminic acid, Glutamate, &lt;small&gt;L&lt;/small&gt;-glutamate(1−), (2&lt;i&gt;S&lt;/i&gt;)-2-ammoniopentanedioate, L-glutamate, &lt;small&gt;L&lt;/small&gt;-glutamic acid, ion(1−), &lt;small&gt;L&lt;/small&gt;-glutamic acid monoanion</p>
+            <p>Formula: C5H8NO4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c9_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:29985"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00025"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WHUUTDBJXJRKMK-VKHMYHEASA-M"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p3_not_stated" sboTerm="SBO:0000252" id="p3_not_stated" name="branched-chain amino acid aminotransferase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p3_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.6.1.6"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.6.1.42"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p4_not_stated" sboTerm="SBO:0000252" id="p4_not_stated" name="EC 2.6.1.42" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p4_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.6.1.42"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c10_not_stated" sboTerm="SBO:0000247" id="c10_not_stated" name="5,10-Methylenetetrahydrofolate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (6R)-5,10-Methylenetetrahydrofolate, 5,10-Methylene-THF, (6&lt;i&gt;R&lt;/i&gt;)-5,10-methylenetetrahydrofolic acid, 5,10-methylenetetrahydrofolic acid, [6R]-5,10-methylenetetrahydrofolate ([6R]-5,10- MTHF), 6r-mthf, arfolitixorin, ISO-901</p>
+            <p>Formula: C20H23N7O6</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c10_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:1989"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00143"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:QYNUQALWYRSVHF-OLZOCXBDSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c11_not_stated" sboTerm="SBO:0000247" id="c11_not_stated" name="H2O" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Water, water, acqua, agua, aqua, BOUND WATER, dihydridooxygen, dihydrogen oxide</p>
+            <p>Formula: H2O</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c11_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15377"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00001"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0002111"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XLYOFNOQVPJJNP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c13_not_stated" sboTerm="SBO:0000247" id="c13_not_stated" name="Tetrahydrofolate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 5,6,7,8-Tetrahydrofolate, Tetrahydrofolic acid, THF, (6&lt;i&gt;S&lt;/i&gt;)-5,6,7,8-tetrahydrofolic acid, (6&lt;i&gt;S&lt;/i&gt;)-5,6,7,8-tetrahydropteroylglutamate, (6&lt;i&gt;S&lt;/i&gt;)-H&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;folate, (6S)-5,6,7,8-tetrahydrofolate, (6S)-5,6,7,8-TETRAHYDROFOLATE</p>
+            <p>Formula: C19H23N7O6</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c13_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15635"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00101"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB02031"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MSTNYGQPCMXVAQ-RYUDHWBXSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p5_not_stated" sboTerm="SBO:0000252" id="p5_not_stated" name="3-methyl-2-oxobutanoate hydroxymethyltransferase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p5_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.1.2.11"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c14_not_stated" sboTerm="SBO:0000247" id="c14_not_stated" name="L-Aspartate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: L-Aspartic acid, 2-Aminosuccinic acid, L-Asp, &lt;small&gt;L&lt;/small&gt;-aspartate(1−), (2&lt;i&gt;S&lt;/i&gt;)-2-ammoniobutanedioate, (2&lt;i&gt;S&lt;/i&gt;)-2-ammoniosuccinate, L-aspartate, &lt;small&gt;L&lt;/small&gt;-aspartic acid monoanion</p>
+            <p>Formula: C4H6NO4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c14_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:29991"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00049"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:CKLJMWTZIZZHCS-REOHCLBHSA-M"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c15_not_stated" sboTerm="SBO:0000247" id="c15_not_stated" name="CO2" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Carbon dioxide, carbon dioxide, CARBON DIOXIDE, carbonic anhydride, [CO&lt;small&gt;&lt;sub&gt;2&lt;/sub&gt;&lt;/small&gt;], Dry ice (solid form), E 290, E-290</p>
+            <p>Formula: CO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c15_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16526"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00011"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001967"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:CURLTUGMZLYLDI-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p6_not_stated" sboTerm="SBO:0000252" id="p6_not_stated" name="aspartate 1-decarboxylase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p6_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.11"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.15"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p7_not_stated" sboTerm="SBO:0000252" id="p7_not_stated" name="EC 4.1.1.15" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p7_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.15"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c21_not_stated" sboTerm="SBO:0000247" id="c21_not_stated" name="3-Aminopropanal" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: beta-Aminopropion aldehyde, 3-aminopropanal, 3-Aminopropionaldehyde, β-aminopropionaldehyde</p>
+            <p>Formula: C3H7NO</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c21_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18090"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C05665"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001106"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PCXDJQZLDDHMGX-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c22_not_stated" sboTerm="SBO:0000247" id="c22_not_stated" name="NAD+" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: NAD, Nicotinamide adenine dinucleotide, DPN, NAD&lt;small&gt;&lt;sup&gt;+&lt;/small&gt;&lt;/sup&gt;, Diphosphopyridine nucleotide, Nadide, β-NAD</p>
+            <p>Formula: C21H28N7O14P2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c22_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15846"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00003"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000902"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB01907"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BAWFJGJZGIEFAR-NNYOXOHSSA-O"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c23_not_stated" sboTerm="SBO:0000247" id="c23_not_stated" name="NADH" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: DPNH, Reduced nicotinamide adenine dinucleotide, 1,4-DIHYDRONICOTINAMIDE ADENINE DINUCLEOTIDE, nicotinamide adenine dinucleotide (reduced)</p>
+            <p>Formula: C21H29N7O14P2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c23_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16908"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00004"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001487"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00157"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:BOPGDPNILDQYTO-NNYOXOHSSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p10_not_stated" sboTerm="SBO:0000252" id="p10_not_stated" name="EC 1.2.1.3" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p10_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.3"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p11_not_stated" sboTerm="SBO:0000252" id="p11_not_stated" name="EC 1.2.1.5" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p11_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.5"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p12_not_stated" sboTerm="SBO:0000252" id="p12_not_stated" name="EC 1.2.1.19" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p12_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.19"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c25_not_stated" sboTerm="SBO:0000247" id="c25_not_stated" name="3-Ureidopropionate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-Ureidopropanoate, beta-Ureidopropionic acid, N-Carbamoyl-beta-alanine, &lt;em&gt;N&lt;/em&gt;-carbamoyl-β-alanine, 3-[(aminocarbonyl)amino]propanoic acid, 3-ureidopropanoic acid, 3-Ureidopropionic acid, &lt;em&gt;N&lt;/em&gt;-(aminocarbonyl)-β-alanine</p>
+            <p>Formula: C4H8N2O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c25_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18261"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C02642"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000026"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JSJWCHRYRHKBBW-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c26_not_stated" sboTerm="SBO:0000247" id="c26_not_stated" name="Ammonia" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: NH3, ammonia, AMMONIA, ammoniac, Ammoniak, amoníaco, [NH&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;], NH&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;</p>
+            <p>Formula: H3N</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c26_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16134"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00014"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000051"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:QGZKDVFQNNGYKY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p13_not_stated" sboTerm="SBO:0000252" id="p13_not_stated" name="EC 3.5.1.6" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p13_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.5.1.6"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c27_not_stated" sboTerm="SBO:0000247" id="c27_not_stated" name="5,6-Dihydrouracil" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Dihydro-2,4(1H,3H)-pyrimidinedione, Dihydrouracile, Dihydrouracil, 5,6-dihydrouracil, 2,4(1H,3H)-Pyrimidinedione, dihydro-, 2,4-Dioxotetrahydropyrimidine, 5,6-Dihydro-2,4-dihydroxypyrimidine, DIHYDROPYRIMIDINE-2,4(1H,3H)-DIONE</p>
+            <p>Formula: C4H6N2O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c27_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15901"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00429"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000076"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OIVLITBTBDPEFK-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c29_not_stated" sboTerm="SBO:0000247" id="c29_not_stated" name="Uracil" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: uracil, 2,4(1&lt;em&gt;H&lt;/em&gt;,3&lt;em&gt;H&lt;/em&gt;)-pyrimidinedione, 2,4-Dioxopyrimidine, 2,4-Pyrimidinedione, BMS-205603-01, Fluorouracil specified compound c, Lamivudine impurity e, Lamivudine impurity e rs</p>
+            <p>Formula: C4H4N2O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c29_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17568"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00106"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000300"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03419"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ISAKRJDGNUQOIC-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p14_not_stated" sboTerm="SBO:0000252" id="p14_not_stated" name="EC 1.3.1.2" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p14_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.3.1.2"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p15_not_stated" sboTerm="SBO:0000252" id="p15_not_stated" name="EC 3.5.2.2" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p15_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.5.2.2"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c33_not_stated" sboTerm="SBO:0000247" id="c33_not_stated" name="D-4&apos;-Phosphopantothenate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (R)-4&apos;-Phosphopantothenate, (&lt;i&gt;R&lt;/i&gt;)-4&apos;-phosphopantothenic acid, &lt;em&gt;N&lt;/em&gt;-[(2&lt;i&gt;R&lt;/i&gt;)-2-hydroxy-3,3-dimethyl-4-(phosphonooxy)butanoyl]-β-alanine, (&lt;i&gt;R&lt;/i&gt;)-&lt;em&gt;N&lt;/em&gt;-(2-hydroxy-3,3-dimethyl-1-oxo-4-(phosphonooxy)butyl)-β-alanine, Paz, phosphopantothenic acid</p>
+            <p>Formula: C9H18NO8P</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c33_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15905"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C03492"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XHFVGHPGDLDEQO-ZETCQYMHSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c17_not_stated" sboTerm="SBO:0000247" id="c17_not_stated" name="ADP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-diphosphate, 5&apos;-adenylphosphoric acid, ADENOSINE-5&apos;-DIPHOSPHATE, H&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;adp</p>
+            <p>Formula: C10H15N5O10P2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c17_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16761"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00008"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03431"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XTWYTFMLZFPYCI-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p16_not_stated" sboTerm="SBO:0000252" id="p16_not_stated" name="EC 2.7.1.33" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p16_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.7.1.33"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c37_not_stated" sboTerm="SBO:0000247" id="c37_not_stated" name="L-Cysteine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: L-2-Amino-3-mercaptopropionic acid, &lt;small&gt;L&lt;/small&gt;-cysteine, (2&lt;i&gt;R&lt;/i&gt;)-2-amino-3-mercaptopropanoic acid, (2&lt;i&gt;R&lt;/i&gt;)-2-amino-3-sulfanylpropanoic acid, C, Cys, CYSTEINE, E 920</p>
+            <p>Formula: C3H7NO2S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c37_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17561"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00097"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000574"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00151"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XUJNEKJLAYXESH-REOHCLBHSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c36_not_stated" sboTerm="SBO:0000247" id="c36_not_stated" name="(R)-4&apos;-Phosphopantothenoyl-L-cysteine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: N-[(R)-4&apos;-Phosphopantothenoyl]-L-cysteine, &lt;em&gt;N&lt;/em&gt;-[(&lt;i&gt;R&lt;/i&gt;)-4-phosphopantothenoyl]-&lt;small&gt;L&lt;/small&gt;-cysteine, N-((R)-4&apos;-phosphopantothenoyl)-L-cysteine</p>
+            <p>Formula: C12H23N2O9PS</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c36_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15769"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C04352"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XQYALQVLCNHCFT-CBAPKCEASA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p21_not_stated" sboTerm="SBO:0000252" id="p21_not_stated" name="EC 6.3.2.51" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p21_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.3.2.51"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c39_not_stated" sboTerm="SBO:0000247" id="c39_not_stated" name="(R)-2,3-Dihydroxy-3-methylbutanoate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (R)-2,3-Dihydroxy-isovalerate, (R)-2,3-Dihydroxy-isovaleric acid, (2R)-2,3-Dihydroxy-3-methylbutanoate, (&lt;i&gt;R&lt;/i&gt;)-2,3-dihydroxy-3-methylbutanoate, (2&lt;i&gt;R&lt;/i&gt;)-2,3-dihydroxy-3-methylbutanoate</p>
+            <p>Formula: C5H9O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c39_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:49072"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C04272"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:JTEYKUFKXGDTEU-VKHMYHEASA-M"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c19_not_stated" sboTerm="SBO:0000247" id="c19_not_stated" name="(S)-2-Acetolactate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (S)-2-Hydroxy-2-methyl-3-oxobutanoate, (2S)-2-Hydroxy-2-methyl-3-oxobutanoate, (2S)-2-Hydroxy-2-methyl-3-oxobutanoic acid, (2&lt;i&gt;S&lt;/i&gt;)-2-hydroxy-2-methyl-3-oxobutanoic acid, (S)-2-acetolactate, (S)-2-hydroxy-2-methyl-3-oxobutanoate</p>
+            <p>Formula: C5H8O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c19_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18409"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C06010"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NMDWGEGFJUBKLB-YFKPBYRVSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p22_not_stated" sboTerm="SBO:0000252" id="p22_not_stated" name="EC 1.1.1.86" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p22_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.1.1.86"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p23_not_stated" sboTerm="SBO:0000252" id="p23_not_stated" name="EC 1.1.1.383" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p23_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.1.1.383"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p24_not_stated" sboTerm="SBO:0000252" id="p24_not_stated" name="EC 4.2.1.9" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p24_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.2.1.9"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c40_not_stated" sboTerm="SBO:0000247" id="c40_not_stated" name="Spermine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: N,N&apos;-Bis(3-aminopropyl)-1,4-butanediamine, spermine, 4,9-diaza-1,12-dodecanediamine, 4,9-diazadodecane-1,12-diamine, Actilip sp-91, Gerotine, NSC-268508, SPERMINE</p>
+            <p>Formula: C10H26N4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c40_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15746"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00750"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001256"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00127"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:PFNFFQXMRSDOHW-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c41_not_stated" sboTerm="SBO:0000247" id="c41_not_stated" name="Oxygen" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: O2, singlet dioxygen, INS-948, INS NO.948, oxygen, Oxygen 93 percent, OXYGEN COMPONENT OF RNS-60, OXYGEN COMPONENT OF RNS60</p>
+            <p>Formula: O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c41_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:26689"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00007"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MYMOFIZGZYHOMD-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c42_not_stated" sboTerm="SBO:0000247" id="c42_not_stated" name="Spermidine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: N-(3-Aminopropyl)-1,4-butane-diamine, spermidine, 1,5,10-triazadecane, 4-azaoctamethylenediamine, 4-azaoctane-1,8-diamine, Spermidin, SPERMIDINE</p>
+            <p>Formula: C7H19N3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c42_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16610"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001257"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03566"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ATHGHQPFGPMSJY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c43_not_stated" sboTerm="SBO:0000247" id="c43_not_stated" name="Hydrogen peroxide" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: H2O2, Oxydol, hydrogen peroxide, dihydrogen dioxide, HOOH, HYDROGEN PEROXIDE, [OH(OH)], perhydrol</p>
+            <p>Formula: H2O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c43_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16240"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00027"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0003125"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MHAJPDPJQMAIIY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p25_not_stated" sboTerm="SBO:0000252" id="p25_not_stated" name="EC 1.5.3.16" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p25_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.5.3.16"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p26_not_stated" sboTerm="SBO:0000252" id="p26_not_stated" name="EC 1.5.3.17" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p26_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.5.3.17"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p1_not_stated" sboTerm="SBO:0000252" id="p1_not_stated" name="BASS1" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q93YR2"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:844192"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction metaid="meta_r1" sboTerm="SBO:0000176" id="r1" name="ketopantoate + NADPH + H+ -&gt; pantoate + NADP+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:29382740: ketopantoate → pantoate reduction step</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_step: no enzyme named for this step</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:16233"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c1_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c30_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c28_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+      <reaction metaid="meta_r2" sboTerm="SBO:0000176" id="r2" name="pantoate + beta-alanine + ATP -&gt; pantothenate + AMP + Diphosphate + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:17040917: Pantothenate synthetase catalyzes the ATP-dependent condensation of pantoate and beta-alanine to yield pantothenate</p>
+            <p>KEGG R02473</p>
+            <p>KEGG R02473</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme" verdict="flag" source="rhea">found through the compounds only; Rhea does not link it to the named enzyme</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r2">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:10912"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c4_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c5_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c35_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c34_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p2_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r3" sboTerm="SBO:0000176" id="r3" name="L-Valine + 2-Oxoglutarate -&gt; 3-Methyl-2-oxobutanoic acid + L-Glutamate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R01214</p>
+            <p>KEGG R01214</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r3">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:24813"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.6.1.6"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.6.1.42"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c6_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c7_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c9_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p3_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p4_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r4" sboTerm="SBO:0000176" id="r4" name="3-Methyl-2-oxobutanoic acid + 5,10-Methylenetetrahydrofolate + H2O -&gt; ketopantoate + Tetrahydrofolate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R01226</p>
+            <p>KEGG R01226</p>
+            <p>KEGG R01226</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r4">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:11824"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.1.2.11"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c10_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c1_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c13_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p5_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r5" sboTerm="SBO:0000176" id="r5" name="L-Aspartate + H+ -&gt; beta-alanine + CO2" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00489</p>
+            <p>KEGG R00489</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r5">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:19497"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.11"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.15"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c14_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c15_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p6_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p7_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r8" sboTerm="SBO:0000176" id="r8" name="3-Aminopropanal + NAD+ + H2O -&gt; beta-alanine + NADH + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00904</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r8">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.3"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.5"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.19"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c21_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c22_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c23_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p10_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p11_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p12_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r9" sboTerm="SBO:0000176" id="r9" name="3-Ureidopropionate + H2O + H+ -&gt; beta-alanine + CO2 + Ammonia" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00905</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r9">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:11184"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.5.1.6"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c25_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="2" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c15_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c26_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p13_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r10" sboTerm="SBO:0000176" id="r10" name="5,6-Dihydrouracil + NADP+ -&gt; Uracil + NADPH + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00978</p>
+            <p>KEGG R00977</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r10">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:18093"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.3.1.2"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c27_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c28_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c29_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c30_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p14_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r11" sboTerm="SBO:0000176" id="r11" name="5,6-Dihydrouracil + H2O -&gt; 3-Ureidopropionate + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R02269</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r11">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:16121"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.5.2.2"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c27_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c25_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p15_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r13" sboTerm="SBO:0000176" id="r13" name="pantothenate + ATP -&gt; D-4&apos;-Phosphopantothenate + ADP" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R03018</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">EC 2.7.1.33 (EC 2.7.1.33) has 1 Rhea record(s) and none fits this step. The closest, RHEA:16373, reads (R)-pantothenate + ATP -&gt; (R)-4&apos;-phosphopantothenate + ADP + H+. The step states pantothenate + ATP -&gt; D-4&apos;-Phosphopantothenate + ADP.</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r13">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.7.1.33"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c5_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c4_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c33_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c17_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p16_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r17" sboTerm="SBO:0000176" id="r17" name="D-4&apos;-Phosphopantothenate + L-Cysteine + ATP -&gt; (R)-4&apos;-Phosphopantothenoyl-L-cysteine + AMP + Diphosphate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R04230</p>
+            <p>KEGG R04231</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">EC 6.3.2.51 (EC 6.3.2.51) has 1 Rhea record(s) and none fits this step. The closest, RHEA:25156, reads (R)-4&apos;-phosphopantothenate + L-cysteine + ATP -&gt; N-[(R)-4-phosphopantothenoyl]-L-cysteine + AMP + diphosphate + H+. The step states D-4&apos;-Phosphopantothenate + L-Cysteine + ATP -&gt; (R)-4&apos;-Phosphopantothenoyl-L-cysteine + AMP + Diphosphate.</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r17">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.3.2.51"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c33_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c37_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c4_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c36_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c35_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c34_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p21_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r19" sboTerm="SBO:0000176" id="r19" name="(R)-2,3-Dihydroxy-3-methylbutanoate + NADP+ -&gt; (S)-2-Acetolactate + NADPH + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R04439</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r19">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:22068"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.1.1.86"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.1.1.383"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c39_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c28_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c19_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c30_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c24_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p22_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p23_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r20" sboTerm="SBO:0000176" id="r20" name="(R)-2,3-Dihydroxy-3-methylbutanoate -&gt; 3-Methyl-2-oxobutanoic acid + H2O" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R04441</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r20">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:24809"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.2.1.9"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c39_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p24_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r21" sboTerm="SBO:0000176" id="r21" name="Spermine + Oxygen + H2O -&gt; Spermidine + 3-Aminopropanal + Hydrogen peroxide" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R09076</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r21">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:25804"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.5.3.16"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.5.3.17"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c40_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c41_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c42_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c21_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c43_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p25_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p26_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_t1" sboTerm="SBO:0000655" id="t1" name="transport of pantoate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:29382740: BASS1 is a physiologically significant plastidial pantoate transporter</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="transport_sides" verdict="flag" source="rule">a side is missing</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000019" species="p1_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model metaid="meta_pathway_Spermidine_biosynthesis" id="pathway_Spermidine_biosynthesis" name="Spermidine biosynthesis" substanceUnits="mole" timeUnits="second" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Organism: Arabidopsis thaliana</p>
+        <p>Papers: PMID:42974472, PMID:32754173, PMID:43187799</p>
+        <p>Made by t2pw_slim from pathway.json.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_pathway_Spermidine_biosynthesis">
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:3702"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfCompartments>
+      <compartment metaid="meta_comp_cytosol" sboTerm="SBO:0000290" id="comp_cytosol" name="Cytosol" spatialDimensions="3" size="1" constant="true">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="place_inferred" verdict="flag" source="rule">no paper sentence states this place</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_comp_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005829"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment sboTerm="SBO:0000290" id="comp_not_stated" name="place not stated" spatialDimensions="3" size="1" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_c1_not_stated" sboTerm="SBO:0000247" id="c1_not_stated" name="L-Arginine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (S)-2-Amino-5-guanidinovaleric acid, L-Arg, &lt;small&gt;L&lt;/small&gt;-arginine, (2&lt;i&gt;S&lt;/i&gt;)-2-amino-5-(carbamimidamido)pentanoic acid, (2&lt;i&gt;S&lt;/i&gt;)-2-amino-5-guanidinopentanoic acid, Arg, (&lt;i&gt;S&lt;/i&gt;)-2-amino-5-guanidinopentanoic acid, R</p>
+            <p>Formula: C6H14N4O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16467"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00062"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000517"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00125"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ODKSFYDXXFIFQN-BYPYZUCNSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c8_not_stated" sboTerm="SBO:0000247" id="c8_not_stated" name="H+" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Hydron, hydron, H&lt;small&gt;&lt;sup&gt;+&lt;/small&gt;&lt;/sup&gt;</p>
+            <p>Formula: H</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c8_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15378"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00080"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GPRLSGONYQIRFK-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_not_stated" sboTerm="SBO:0000247" id="c2_not_stated" name="Agmatine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (4-Aminobutyl) guanidine, agmatine, (4-aminobutyl)guanidine, &lt;em&gt;N&lt;/em&gt;-(4-aminobutyl)guanidine</p>
+            <p>Formula: C5H14N4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17431"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00179"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:QYPPJABKJHAVHS-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_not_stated" sboTerm="SBO:0000247" id="c3_not_stated" name="CO2" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Carbon dioxide, carbon dioxide, CARBON DIOXIDE, carbonic anhydride, [CO&lt;small&gt;&lt;sub&gt;2&lt;/sub&gt;&lt;/small&gt;], Dry ice (solid form), E 290, E-290</p>
+            <p>Formula: CO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c3_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16526"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00011"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001967"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:CURLTUGMZLYLDI-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p1_not_stated" sboTerm="SBO:0000252" id="p1_not_stated" name="arginine decarboxylase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:O23141"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:829623"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.19"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c7_not_stated" sboTerm="SBO:0000247" id="c7_not_stated" name="S-Adenosyl-L-methionine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: S-Adenosylmethionine, AdoMet, SAM, S-adenosyl-L-methionine, &lt;em&gt;S&lt;/em&gt;-adenosyl-&lt;small&gt;L&lt;/small&gt;-methionine, [1-(adenin-9-yl)-1,5-dideoxy-β-&lt;small&gt;D&lt;/small&gt;-ribofuranos-5-yl][(3&lt;i&gt;S&lt;/i&gt;)-3-amino-3-carboxypropyl](methyl)sulfonium, (3&lt;em&gt;S&lt;/em&gt;)-5&apos;-[(3-amino-3-carboxypropyl)methylsulfonio]-5&apos;-deoxyadenosine, inner salt, Acylcarnitine</p>
+            <p>Formula: C15H23N6O5S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c7_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15414"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00019"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001185"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00118"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MEFKEPWMEQBLKI-AIRLBKTGSA-O"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c9_not_stated" sboTerm="SBO:0000247" id="c9_not_stated" name="S-Adenosylmethioninamine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (5-Deoxy-5-adenosyl)(3-aminopropyl)methylsulfonium, (5-Deoxy-5-adenosyl)(3-aminopropyl)methylsulfonium cation, S-Adenosyl-(5&apos;)-3-methylthiopropylamine, dc-AdoMet, decarboxyAdoMet, S-adenosylmethioninamine, Decarboxylated AdoMet, SAM</p>
+            <p>Formula: C14H23N6O3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c9_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15625"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C01137"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000988"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZUNBITIXDCPNSD-LSRJEVITSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p3_not_stated" sboTerm="SBO:0000252" id="p3_not_stated" name="S-adenosylmethionine decarboxylase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p3_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q96526"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.50"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p6_not_stated" sboTerm="SBO:0000252" id="p6_not_stated" name="EC 4.1.1.50" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="name_in_text" verdict="flag" source="paper">neither the name nor a synonym appears in the paper text</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p6_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.50"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c5_cytosol" sboTerm="SBO:0000247" id="c5_cytosol" name="Putrescine" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 1,4-Butanediamine, 1,4-Diaminobutane, Tetramethylenediamine, 1,4-butanediammonium, putrescine, 1,4-butylenediamine, 1,4-DIAMINOBUTANE, 1,4-tetramethylenediamine</p>
+            <p>Formula: C4H12N2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c5_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17148"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00134"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001414"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB01917"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KIDHWZJUCRJVML-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c9_cytosol" sboTerm="SBO:0000247" id="c9_cytosol" name="S-Adenosylmethioninamine" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (5-Deoxy-5-adenosyl)(3-aminopropyl)methylsulfonium, (5-Deoxy-5-adenosyl)(3-aminopropyl)methylsulfonium cation, S-Adenosyl-(5&apos;)-3-methylthiopropylamine, dc-AdoMet, decarboxyAdoMet, S-adenosylmethioninamine, Decarboxylated AdoMet, SAM</p>
+            <p>Formula: C14H23N6O3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c9_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15625"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C01137"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000988"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZUNBITIXDCPNSD-LSRJEVITSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c11_cytosol" sboTerm="SBO:0000247" id="c11_cytosol" name="5&apos;-Methylthioadenosine" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Methylthioadenosine, S-Methyl-5&apos;-thioadenosine, 5-Methylthioadenosine, 5&apos;-&lt;em&gt;S&lt;/em&gt;-methyl-5&apos;-thioadenosine, 5&apos;-Deoxy-5&apos;-(methylthio)adenosine, 9-(5-&lt;em&gt;S&lt;/em&gt;-methyl-5-thio-β-&lt;small&gt;D&lt;/small&gt;-ribofuranosyl)-9&lt;em&gt;H&lt;/em&gt;-purin-6-amine, MTA, Thiomethyladenosine</p>
+            <p>Formula: C11H15N5O3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c11_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17509"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00170"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001173"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB02282"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:WUUGFSXJNOTRMR-IOSLPCCCSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c10_cytosol" sboTerm="SBO:0000247" id="c10_cytosol" name="Spermidine" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: N-(3-Aminopropyl)-1,4-butane-diamine, spermidine, spermidine(3+), (4-azaniumylbutyl)(3-azaniumylpropyl)azanium, N-(3-ammoniopropyl)butane-1,4-diaminium, 1,5,10-triazadecane, 4-azaoctamethylenediamine, 4-azaoctane-1,8-diamine</p>
+            <p>Formula: C7H19N3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c10_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16610"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00315"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001257"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03566"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ATHGHQPFGPMSJY-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c8_cytosol" sboTerm="SBO:0000247" id="c8_cytosol" name="H+" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Hydron, hydron, H&lt;small&gt;&lt;sup&gt;+&lt;/small&gt;&lt;/sup&gt;</p>
+            <p>Formula: H</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c8_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15378"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00080"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:GPRLSGONYQIRFK-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p5_cytosol" sboTerm="SBO:0000252" id="p5_cytosol" name="AT5G53120" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="name_in_text" verdict="flag" source="paper">neither the name nor a synonym appears in the paper text</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p4_cytosol" sboTerm="SBO:0000252" id="p4_cytosol" name="spermidine synthase" compartment="comp_cytosol" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p4_cytosol">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.5.1.16"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction metaid="meta_r1" sboTerm="SBO:0000176" id="r1" name="L-Arginine + H+ -&gt; Agmatine + CO2" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00566</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:17641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.19"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c1_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p1_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r3" sboTerm="SBO:0000176" id="r3" name="S-Adenosyl-L-methionine + H+ -&gt; S-Adenosylmethioninamine + CO2" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00178</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">S-adenosylmethionine decarboxylase (EC 4.1.1.50) has 1 Rhea record(s) and none fits this step. The closest, RHEA:15981, reads S-adenosyl-L-methionine + H+ -&gt; S-adenosyl 3-(methylsulfanyl)propylamine + CO2. The step states S-Adenosyl-L-methionine + H+ -&gt; S-Adenosylmethioninamine + CO2.</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_participant: only side molecules as input</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r3">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:4.1.1.50"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c7_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c8_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c9_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p3_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p6_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r5" sboTerm="SBO:0000176" id="r5" name="Putrescine + S-Adenosylmethioninamine -&gt; 5&apos;-Methylthioadenosine + Spermidine + H+" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Plant Reactome R-ATH-1121445</p>
+            <p>KEGG R01920</p>
+            <p>Place from Plant Reactome R-ATH-1121445: the paper gives no place for this step; its compartment is the one the enzyme is annotated in.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step; the place is from Plant Reactome R-ATH-1121445</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r5">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:12721"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.5.1.16"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c5_cytosol" stoichiometry="1" constant="true"/>
+          <speciesReference species="c9_cytosol" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c11_cytosol" stoichiometry="1" constant="true"/>
+          <speciesReference species="c10_cytosol" stoichiometry="1" constant="true"/>
+          <speciesReference species="c8_cytosol" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p5_cytosol"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p4_cytosol"/>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

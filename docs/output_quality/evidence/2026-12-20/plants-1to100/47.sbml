@@ -1,0 +1,616 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model metaid="meta_pathway_Adenosine_biosynthesis" id="pathway_Adenosine_biosynthesis" name="Adenosine biosynthesis" substanceUnits="mole" timeUnits="second" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Organism: Arabidopsis thaliana</p>
+        <p>Papers: PMID:42102187, PMID:40998586</p>
+        <p>Made by t2pw_slim from pathway.json.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_pathway_Adenosine_biosynthesis">
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:3702"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfCompartments>
+      <compartment sboTerm="SBO:0000290" id="comp_shoots" name="Shoots" spatialDimensions="3" size="1" constant="true"/>
+      <compartment sboTerm="SBO:0000290" id="comp_not_stated" name="place not stated" spatialDimensions="3" size="1" constant="true"/>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_c1_not_stated" sboTerm="SBO:0000247" id="c1_not_stated" name="ATP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-triphosphate, ADENOSINE-5&apos;-TRIPHOSPHATE, Adenosine triphosphate, H&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;atp, Adephos, Adetol, Adynol, Atipi</p>
+            <p>Formula: C10H16N5O13P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c1_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15422"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00002"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000538"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00171"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZKHQWZAMYRWXGA-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_not_stated" sboTerm="SBO:0000247" id="c2_not_stated" name="3′,5′-cAMP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p1_not_stated" sboTerm="SBO:0000252" id="p1_not_stated" name="AFB5" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p2_not_stated" sboTerm="SBO:0000252" id="p2_not_stated" name="Hippeastrum AC 1" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p3_not_stated" sboTerm="SBO:0000252" id="p3_not_stated" name="TIR domain of the flax TNL protein L7" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p4_not_stated" sboTerm="SBO:0000252" id="p4_not_stated" name="reconstituted mammalian AC" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c16_not_stated" sboTerm="SBO:0000247" id="c16_not_stated" name="forskolin" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 7β-acetoxy-8,13-epoxy-1α,6β,9α-trihydroxylabd-14-en-11-one, Boforsin, Coleonol, Coleonolk, colforsin, Colforsin, Forskolin, FORSKOLIN</p>
+            <p>Formula: C22H34O7</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c16_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:42471"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C09076"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB02587"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OHCQJHSOBUTRHG-KGGHGJDLSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_not_stated" sboTerm="SBO:0000247" id="c3_not_stated" name="nucleic acid substrates" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="c4_not_stated" name="2′,3′-cAMP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+      </species>
+      <species sboTerm="SBO:0000247" id="c9_not_stated" name="DMAPP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+      </species>
+      <species metaid="meta_c10_not_stated" sboTerm="SBO:0000247" id="c10_not_stated" name="adenosine phosphates" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="chebi_agrees" verdict="flag" source="chebi">ChEBI has no record for CHEBI:22256</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c10_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:22256"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c11_not_stated" sboTerm="SBO:0000247" id="c11_not_stated" name="iPRPs" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p9_not_stated" sboTerm="SBO:0000252" id="p9_not_stated" name="adenosine phosphate-ISOPENTENYLTRANSFERASE 3" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p16_not_stated" sboTerm="SBO:0000252" id="p16_not_stated" name="NLP7" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c17_not_stated" sboTerm="SBO:0000247" id="c17_not_stated" name="shoot nitrate accumulation" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c12_not_stated" sboTerm="SBO:0000247" id="c12_not_stated" name="iPRMP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+            <p>Also called: iP riboside 5′-monophosphate</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species sboTerm="SBO:0000247" id="c13_not_stated" name="iP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+            <p>Also called: N 6-(Δ2-isopentenyl) adenine</p>
+          </body>
+        </notes>
+      </species>
+      <species metaid="meta_p10_not_stated" sboTerm="SBO:0000252" id="p10_not_stated" name="Lonely guy" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p10_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:A0A1P8B221"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:817376"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.2.2.n1"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p11_not_stated" sboTerm="SBO:0000252" id="p11_not_stated" name="5′‐ribonucleotide phosphohydrolase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p12_not_stated" sboTerm="SBO:0000252" id="p12_not_stated" name="CK/purine riboside nucleosidase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c14_not_stated" sboTerm="SBO:0000247" id="c14_not_stated" name="N-glucosylation" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p13_not_stated" sboTerm="SBO:0000252" id="p13_not_stated" name="glucosyltransferases" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c18_not_stated" sboTerm="SBO:0000247" id="c18_not_stated" name="AMP" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: adenosine 5&apos;-monophosphate, 5&apos;-Adenosine monophosphate, 5&apos;-Adenylic acid, 5&apos;-AMP, 5&apos;-&lt;em&gt;O&lt;/em&gt;-phosphonoadenosine, adenosine 5&apos;-(dihydrogen phosphate), adenosine-5&apos;&lt;em&gt;P&lt;/em&gt;, Adenosine 5&apos;-monophosphate</p>
+            <p>Formula: C10H14N5O7P</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c18_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16027"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00020"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000045"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00131"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UDMBCSSLTHHNCD-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c19_not_stated" sboTerm="SBO:0000247" id="c19_not_stated" name="H2O" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: water, acqua, agua, aqua, BOUND WATER, dihydridooxygen, dihydrogen oxide, eau</p>
+            <p>Formula: H2O</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c19_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15377"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00001"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0002111"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XLYOFNOQVPJJNP-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c20_not_stated" sboTerm="SBO:0000247" id="c20_not_stated" name="Adenosine" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: adenosine, (2&lt;i&gt;R&lt;/i&gt;,3&lt;i&gt;R&lt;/i&gt;,4&lt;i&gt;S&lt;/i&gt;,5&lt;i&gt;R&lt;/i&gt;)-2-(6-aminopurin-9-yl)-5-(hydroxymethyl)oxolane-3,4-diol, 6-Amino-9-beta-D-ribofuranosyl-9H-purine, 9-beta-D-Ribofuranosidoadenine, 9-beta-D-Ribofuranosyl-9H-purin-6-amine, 9-.beta.-d-ribofuranosyladenine, 9-β-&lt;small&gt;D&lt;/small&gt;-ribofuranosyl-9&lt;em&gt;H&lt;/em&gt;-purin-6-amine, 9-β-&lt;small&gt;D&lt;/small&gt;-ribofuranosyladenine</p>
+            <p>Formula: C10H13N5O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c20_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16335"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00212"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000050"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00640"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:OIRDTQYFTABQOQ-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c21_not_stated" sboTerm="SBO:0000247" id="c21_not_stated" name="Orthophosphate" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: phosphate(3−), Phosphate, PHOSPHATE ION, [PO&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;]&lt;small&gt;&lt;sup&gt;3−&lt;/small&gt;&lt;/sup&gt;, PO&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;&lt;small&gt;&lt;sup&gt;3−&lt;/small&gt;&lt;/sup&gt;</p>
+            <p>Formula: O4P</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c21_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18367"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00009"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NBIIXXVUZAFLBC-UHFFFAOYSA-K"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p17_not_stated" sboTerm="SBO:0000252" id="p17_not_stated" name="adenosine 5&apos;-monophosphate phosphohydrolase" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p17_not_stated">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.1.3.5"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c15_shoots" sboTerm="SBO:0000247" id="c15_shoots" name="iP-type CKs" compartment="comp_shoots" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c15_not_stated" sboTerm="SBO:0000247" id="c15_not_stated" name="iP-type CKs" compartment="comp_not_stated" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction metaid="meta_r1" sboTerm="SBO:0000176" id="r1" name="ATP -&gt; 3′,5′-cAMP" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42102187: The plant-derived ACs, AFB5 () and Hippeastrum AC 1 (HpAC1) (), primarily generated 3′,5′-cAMP from ATP</p>
+            <p>PMID:42102187: Unexpectedly, L7TIR also exhibited the ability to catalyze 3′,5′-cAMP production from ATP</p>
+            <p>PMID:42102187: the reconstituted mammalian AC composed of the C1a domain from type V adenylyl cyclase (VC1) and the C2 domain from type II adenylyl cyclase (IIC2), which predominantly catalyzed the formation of 3′,5′-cAMP</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_participant: only side molecules as input</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c1_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p1_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p2_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p3_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p4_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000459" species="c16_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r2" sboTerm="SBO:0000176" id="r2" name="nucleic acid substrates -&gt; 2′,3′-cAMP" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42102187: the TIR domain of the flax TNL protein L7 (L7TIR), previously identified as a CNP synthetase involved in TIR-mediated cell death, robustly produced 2′,3′-cAMP from nucleic acid substrates</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c3_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c4_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p3_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r5" sboTerm="SBO:0000176" id="r5" name="DMAPP + adenosine phosphates -&gt; iPRPs" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:40998586: Adenosine phosphate‐IPTs, including IPT3, are key enzymes that catalyze the formation of iPRPs using DMAPP as the isoprenoid donor and adenosine phosphates as acceptors</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c9_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c10_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c11_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p9_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000459" species="p16_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000459" species="c17_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r6" sboTerm="SBO:0000176" id="r6" name="iPRMP -&gt; iP" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:40998586: iP riboside 5′‐monophosphate (iPRMP) is then activated to bioactive free base iP via either the one-step Lonely guy (LOG) pathway</p>
+            <p>PMID:40998586: iP riboside 5′‐monophosphate (iPRMP) is then activated to bioactive free base iP via ... a two-step pathway involving 5′‐ribonucleotide phosphohydrolase GY3 and CK/purine riboside nucleosidase CPN1/NSH3</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c12_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c13_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p10_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p11_not_stated"/>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p12_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r7" sboTerm="SBO:0000176" id="r7" name="iP -&gt; N-glucosylation" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:40998586: iP homeostasis is further fine-tuned through N‐glucosylation catalyzed by glucosyltransferases (UGTs)</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c13_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c14_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p13_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r8" sboTerm="SBO:0000176" id="r8" name="AMP + H2O -&gt; Adenosine + Orthophosphate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00183</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_participant: only side molecules as input</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r8">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:3.1.3.5"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c18_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c19_not_stated" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c20_not_stated" stoichiometry="1" constant="true"/>
+          <speciesReference species="c21_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p17_not_stated"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_t1" sboTerm="SBO:0000655" id="t1" name="transport of iP-type CKs" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:40998586: iP‐type CKs, which are de novo synthesized by IPT3, are phloem‐mobile</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="transport_sides" verdict="flag" source="rule">a side is missing</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c15_shoots" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c15_not_stated" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

@@ -1,0 +1,867 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbml xmlns="http://www.sbml.org/sbml/level3/version2/core" level="3" version="2">
+  <model metaid="meta_pathway_Aminolevulinic_acid_biosynthesis" id="pathway_Aminolevulinic_acid_biosynthesis" name="Aminolevulinic acid biosynthesis" substanceUnits="mole" timeUnits="second" extentUnits="mole">
+    <notes>
+      <body xmlns="http://www.w3.org/1999/xhtml">
+        <p>Organism: Arabidopsis thaliana</p>
+        <p>Papers: PMID:41358338, PMID:25840087, PMID:42714178</p>
+        <p>Made by t2pw_slim from pathway.json.</p>
+      </body>
+    </notes>
+    <annotation>
+      <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+        <rdf:Description rdf:about="#meta_pathway_Aminolevulinic_acid_biosynthesis">
+          <bqbiol:occursIn>
+            <rdf:Bag>
+              <rdf:li rdf:resource="https://identifiers.org/taxonomy:3702"/>
+            </rdf:Bag>
+          </bqbiol:occursIn>
+        </rdf:Description>
+      </rdf:RDF>
+    </annotation>
+    <listOfCompartments>
+      <compartment metaid="meta_comp_mitochondrial_inner_membrane" sboTerm="SBO:0000290" id="comp_mitochondrial_inner_membrane" name="Mitochondrial inner membrane" spatialDimensions="3" size="1" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_comp_mitochondrial_inner_membrane">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005743"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment sboTerm="SBO:0000290" id="comp_mitochondrial_membrane_fraction" name="Mitochondrial membrane fraction" spatialDimensions="3" size="1" constant="true"/>
+      <compartment metaid="meta_comp_mitochondrion" sboTerm="SBO:0000290" id="comp_mitochondrion" name="Mitochondrion" spatialDimensions="3" size="1" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_comp_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0005739"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+      <compartment metaid="meta_comp_plastid" sboTerm="SBO:0000290" id="comp_plastid" name="Plastid" spatialDimensions="3" size="1" constant="true">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_comp_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/GO:0009536"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </compartment>
+    </listOfCompartments>
+    <listOfSpecies>
+      <species metaid="meta_c1_plastid" sboTerm="SBO:0000247" id="c1_plastid" name="glutamate-1-semialdehyde" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: (&lt;i&gt;S&lt;/i&gt;)-4-amino-5-oxopentanoic acid, 4-AMINO-5-OXO-PENTANOIC ACID, L-Glutamate 1-semialdehyde, (S)-4-Amino-5-oxopentanoate</p>
+            <p>Formula: C5H9NO3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c1_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15757"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C03741"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MPUUQNGXJSEWTF-BYPYZUCNSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_plastid" sboTerm="SBO:0000247" id="c2_plastid" name="5-aminolevulinic acid" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: ALA, 5-ALA, 5-Amino-4-oxopentanoate, 5-Amino-4-oxovaleric acid, 5-Aminolevulinate, aminolevulinic acid, dALA, .delta.-aminolevulinic acid</p>
+            <p>Formula: C5H9NO3</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: used in cytosol, mitochondrion, plastid with no transport between them</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17549"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00430"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001149"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00855"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZGXJTSGNIOSYLO-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p1_plastid" sboTerm="SBO:0000252" id="p1_plastid" name="glutamate 1-semialdehyde aminotransferase" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p1_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:P42799"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:836476"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:5.4.3.8"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p13_plastid" sboTerm="SBO:0000252" id="p13_plastid" name="TRX-f1" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p14_plastid" sboTerm="SBO:0000252" id="p14_plastid" name="TRX-m1" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c3_mitochondrion" sboTerm="SBO:0000247" id="c3_mitochondrion" name="succinic semialdehyde" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 3-formylpropanoic acid, 3-formylpropionic acid, 4-Oxobutanoate, semialdéhyde succinique, succinaldehydic acid, Succinate semialdehyde, succinic acid semialdehyde, Succinic semialdehyde</p>
+            <p>Formula: C4H6O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c3_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16265"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00232"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UIUJIQZEACWQSV-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c4_mitochondrion" sboTerm="SBO:0000247" id="c4_mitochondrion" name="succinic acid" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: 1,2-ethanedicarboxylic acid, acide butanedioïque, acide succinique, acidum succinicum, amber acid, asuccin, Bernsteinsäure, Butandisäure</p>
+            <p>Formula: C4H6O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c4_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15741"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00042"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000254"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00139"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KDYFGRWQOYBRFD-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p2_mitochondrion" sboTerm="SBO:0000252" id="p2_mitochondrion" name="succinic semialdehyde dehydrogenase" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p2_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q9SAK4"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:844282"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:1.2.1.24"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c5_plastid" sboTerm="SBO:0000247" id="c5_plastid" name="glutatamate-1-semialdehyde" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no database id found; kept because the paper states it</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_p3_plastid" sboTerm="SBO:0000252" id="p3_plastid" name="GLUTAMATE-1-SEMIALDEHYDE 2, 1-AMINOMUTASE 2" compartment="comp_plastid" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p3_plastid">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/uniprot:Q42522"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ncbigene:824034"/>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:5.4.3.8"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c6_mitochondrion" sboTerm="SBO:0000247" id="c6_mitochondrion" name="glycine" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Glycine, Aminoacetic acid, Aminoessigsäure, aminoethanoic acid, FEMA NO. 3287, G, Gly, Glycin</p>
+            <p>Formula: C2H5NO2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c6_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15428"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00037"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000123"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00145"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:DHMQDGOQFOQNFH-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c7_mitochondrion" sboTerm="SBO:0000247" id="c7_mitochondrion" name="succinyl CoA" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Succinyl-CoA, succinyl-CoA, Coenzyme A, S-(hydrogen butanedioate), &lt;em&gt;S&lt;/em&gt;-(3-carboxy-propionyl)-CoA, &lt;em&gt;S&lt;/em&gt;-(3-Carboxy-propionyl)-coenzym-A, &lt;em&gt;S&lt;/em&gt;-(3-carboxypropionyl)-coenzyme-A, &lt;em&gt;S&lt;/em&gt;-(hydrogen succinyl)-CoA, S-(Hydrogen succinyl)coenzyme A</p>
+            <p>Formula: C25H40N7O19P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c7_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15380"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00091"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03699"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:VNOYUJKHFWYWIR-ITIYDSSPSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c2_mitochondrion" sboTerm="SBO:0000247" id="c2_mitochondrion" name="5-aminolevulinic acid" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: ALA, 5-ALA, 5-Amino-4-oxopentanoate, 5-Amino-4-oxovaleric acid, 5-Aminolevulinate, aminolevulinic acid, dALA, .delta.-aminolevulinic acid</p>
+            <p>Formula: C5H9NO3</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: used in cytosol, mitochondrion, plastid with no transport between them</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c2_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:17549"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00430"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001149"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00855"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZGXJTSGNIOSYLO-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p4_mitochondrion" sboTerm="SBO:0000252" id="p4_mitochondrion" name="ALA synthetase" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p4_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:2.5.1.1"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c11_mitochondrial_membrane_fraction" sboTerm="SBO:0000247" id="c11_mitochondrial_membrane_fraction" name="protoporphyrinogen IX" compartment="comp_mitochondrial_membrane_fraction" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: proto’gen IX, protoporphyrinogen, 7,12-diethenyl-3,8,13,17-tetramethyl-5,10,15,20,22,24-hexahydroporphyrin-2,18-dipropanoic acid, Protoporphyrinogen IX</p>
+            <p>Formula: C34H40N4O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: used in mitochondrial_membrane_fraction, mitochondrion with no transport between them</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c11_mitochondrial_membrane_fraction">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15435"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C01079"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:UHSGPDMIQQYNAX-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c12_mitochondrial_membrane_fraction" sboTerm="SBO:0000247" id="c12_mitochondrial_membrane_fraction" name="molecular oxygen" compartment="comp_mitochondrial_membrane_fraction" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: dioxygen, dioxygène, Disauerstoff, E 948, E-948, E948, O2, [OO]</p>
+            <p>Formula: O2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c12_mitochondrial_membrane_fraction">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15379"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00007"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0001377"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:MYMOFIZGZYHOMD-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c13_mitochondrial_membrane_fraction" sboTerm="SBO:0000247" id="c13_mitochondrial_membrane_fraction" name="protoporphyrin IX" compartment="comp_mitochondrial_membrane_fraction" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: protoporphyrin, 3,3&apos;-(3,7,12,17-tetramethyl-8,13-divinyl-21H,23H-porphine-2,18-diyl)-bis-propionic acid, 3,7,12,17-tetramethyl-8,13-divinylporphyrin-2,18-dipropanoic acid, H&lt;small&gt;&lt;sub&gt;2&lt;/sub&gt;&lt;/small&gt;ppIX, Kammerer&apos;s prophyrin, NSC-2632, ooporphyrin, Porphyrinogen IX</p>
+            <p>Formula: C34H34N4O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: used in mitochondrial_inner_membrane, mitochondrial_membrane_fraction with no transport between them</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c13_mitochondrial_membrane_fraction">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15430"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C02191"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000241"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB02285"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KSFOVUSSGSKXFI-UJJXFSCMSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p7_mitochondrial_membrane_fraction" sboTerm="SBO:0000252" id="p7_mitochondrial_membrane_fraction" name="protoporphyrinogen oxidase" compartment="comp_mitochondrial_membrane_fraction" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c13_mitochondrial_inner_membrane" sboTerm="SBO:0000247" id="c13_mitochondrial_inner_membrane" name="protoporphyrin IX" compartment="comp_mitochondrial_inner_membrane" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: protoporphyrin, 3,3&apos;-(3,7,12,17-tetramethyl-8,13-divinyl-21H,23H-porphine-2,18-diyl)-bis-propionic acid, 3,7,12,17-tetramethyl-8,13-divinylporphyrin-2,18-dipropanoic acid, H&lt;small&gt;&lt;sub&gt;2&lt;/sub&gt;&lt;/small&gt;ppIX, Kammerer&apos;s prophyrin, NSC-2632, ooporphyrin, Porphyrinogen IX</p>
+            <p>Formula: C34H34N4O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: used in mitochondrial_inner_membrane, mitochondrial_membrane_fraction with no transport between them</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c13_mitochondrial_inner_membrane">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15430"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C02191"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000241"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB02285"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KSFOVUSSGSKXFI-UJJXFSCMSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c14_mitochondrial_inner_membrane" sboTerm="SBO:0000247" id="c14_mitochondrial_inner_membrane" name="ferrous iron" compartment="comp_mitochondrial_inner_membrane" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: iron atom, Eisen, Fe, fer, ferrum, hierro, iron, Iron</p>
+            <p>Formula: Fe</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="shared_id" verdict="flag" source="rule">CHEBI:18248 is on 2 elements: ferrous iron, iron</t2pw:check>
+            <t2pw:check name="shared_id" verdict="flag" source="rule">PW_C009794 is on 2 elements: ferrous iron, iron</t2pw:check>
+            <t2pw:check name="db_match_rule" verdict="flag" source="pubchem">ChEBI id came only through PubChem&apos;s synonym list</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c14_mitochondrial_inner_membrane">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18248"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00023"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0015531"/>
+                  <rdf:li rdf:resource="https://identifiers.org/pubchem.compound:23925"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB01592"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XEEYBQQBJWHFJM-UHFFFAOYSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c15_mitochondrial_inner_membrane" sboTerm="SBO:0000247" id="c15_mitochondrial_inner_membrane" name="heme" compartment="comp_mitochondrial_inner_membrane" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: heme &lt;em&gt;b&lt;/em&gt;, [3,7,12,17-tetramethyl-8,13-divinylporphyrin-2,18-dipropanoato(2−)]iron, (7,12-diethenyl-3,8,13,17-tetramethylporphyrin-2,18-dipropanoato)iron, Haem, heme b, Heme B, protoheme, Protoheme</p>
+            <p>Formula: C34H32FeN4O4</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="db_match_rule" verdict="flag" source="rule">&quot;heme&quot; is a short abbreviation matched by name</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c15_mitochondrial_inner_membrane">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:26355"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00032"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:KABFMIBPWCXCRK-RGGAHWMASA-L"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p8_mitochondrial_inner_membrane" sboTerm="SBO:0000252" id="p8_mitochondrial_inner_membrane" name="ferrochelatase" compartment="comp_mitochondrial_inner_membrane" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c20_mitochondrion" sboTerm="SBO:0000247" id="c20_mitochondrion" name="glutamine" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: L-Glutamine, &lt;small&gt;L&lt;/small&gt;-glutamine, (2&lt;i&gt;S&lt;/i&gt;)-2,5-diamino-5-oxopentanoic acid, (2&lt;i&gt;S&lt;/i&gt;)-2-amino-4-carbamoylbutanoic acid, Glutamic acid 5-amide, Glutamic acid amide, GLUTAMINE, (&lt;i&gt;S&lt;/i&gt;)-2,5-diamino-5-oxopentanoic acid</p>
+            <p>Formula: C5H10N2O3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c20_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18050"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00064"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000641"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00130"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZDXPYRJPNDTMRX-VKHMYHEASA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p11_mitochondrion" sboTerm="SBO:0000252" id="p11_mitochondrion" name="α-ketoglutarate dehydrogenase" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>No database id found; kept because the paper states it.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+      </species>
+      <species metaid="meta_c36_mitochondrion" sboTerm="SBO:0000247" id="c36_mitochondrion" name="ATP" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-triphosphate, ADENOSINE-5&apos;-TRIPHOSPHATE, Adenosine triphosphate, H&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;atp, Adephos, Adetol, Adynol, Atipi</p>
+            <p>Formula: C10H16N5O13P3</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c36_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15422"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00002"/>
+                  <rdf:li rdf:resource="https://identifiers.org/hmdb:HMDB0000538"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB00171"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:ZKHQWZAMYRWXGA-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c27_mitochondrion" sboTerm="SBO:0000247" id="c27_mitochondrion" name="CoA" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: coenzyme A, [(2&lt;i&gt;R&lt;/i&gt;,3&lt;i&gt;S&lt;/i&gt;,4&lt;i&gt;R&lt;/i&gt;,5&lt;i&gt;R&lt;/i&gt;)-5-(6-amino-9&lt;em&gt;H&lt;/em&gt;-purin-9-yl)-4-hydroxy-3-(phosphonooxy)tetrahydrofuran-2-yl]methyl (3&lt;i&gt;R&lt;/i&gt;)-3-hydroxy-4-({3-oxo-3-[(2-sulfanylethyl)amino]propyl}amino)-2,2-dimethyl-4-oxobutyl dihydrogen diphosphate, 3&apos;-phosphoadenosine-(5&apos;)diphospho(4&apos;)pantatheine, CoA-SH, CoASH, Coenzym A, coenzyme_a, Coenzyme_a</p>
+            <p>Formula: C21H36N7O16P3S</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c27_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:15346"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00010"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB01992"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:RGJOEKWQDUBAIZ-IBOSZNHHSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c37_mitochondrion" sboTerm="SBO:0000247" id="c37_mitochondrion" name="ADP" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Adenosine 5&apos;-diphosphate, 5&apos;-adenylphosphoric acid, ADENOSINE-5&apos;-DIPHOSPHATE, H&lt;small&gt;&lt;sub&gt;3&lt;/sub&gt;&lt;/small&gt;adp</p>
+            <p>Formula: C10H15N5O10P2</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c37_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:16761"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00008"/>
+                  <rdf:li rdf:resource="https://identifiers.org/drugbank:DB03431"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:XTWYTFMLZFPYCI-KQYNXXCUSA-N"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_c38_mitochondrion" sboTerm="SBO:0000247" id="c38_mitochondrion" name="Orthophosphate" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>Also called: Phosphate, Phosphoric acid, Orthophosphoric acid, phosphate(3−), PHOSPHATE ION, [PO&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;]&lt;small&gt;&lt;sup&gt;3−&lt;/small&gt;&lt;/sup&gt;, PO&lt;small&gt;&lt;sub&gt;4&lt;/sub&gt;&lt;/small&gt;&lt;small&gt;&lt;sup&gt;3−&lt;/small&gt;&lt;/sup&gt;</p>
+            <p>Formula: O4P</p>
+          </body>
+        </notes>
+        <annotation>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_c38_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/CHEBI:18367"/>
+                  <rdf:li rdf:resource="https://identifiers.org/kegg.compound:C00009"/>
+                  <rdf:li rdf:resource="https://identifiers.org/inchikey:NBIIXXVUZAFLBC-UHFFFAOYSA-K"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+      <species metaid="meta_p26_mitochondrion" sboTerm="SBO:0000252" id="p26_mitochondrion" name="EC 6.2.1.5" compartment="comp_mitochondrion" initialConcentration="0" hasOnlySubstanceUnits="false" boundaryCondition="false" constant="false">
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_id: no UniProt or gene id found</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_p26_mitochondrion">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.2.1.5"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+      </species>
+    </listOfSpecies>
+    <listOfReactions>
+      <reaction metaid="meta_r1" sboTerm="SBO:0000176" id="r1" name="glutamate-1-semialdehyde -&gt; 5-aminolevulinic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:41358338: GSAAT catalyzes the intramolecular transfer of an amino group from glutamate-1-semialdehyde (GSA) to ALA</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_reaction" verdict="flag" source="paper">the kept sentence does not name the main enzyme</t2pw:check>
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r1">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:14265"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c1_plastid" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_plastid" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p1_plastid"/>
+          <modifierSpeciesReference sboTerm="SBO:0000459" species="p13_plastid"/>
+          <modifierSpeciesReference sboTerm="SBO:0000459" species="p14_plastid"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r2" sboTerm="SBO:0000176" id="r2" name="succinic semialdehyde -&gt; succinic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:25840087: succinic semialdehyde dehydrogenase (ssadh)... catalyze SSA to succinic acid</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">succinic semialdehyde dehydrogenase (UniProt Q9SAK4) has 1 Rhea record(s) and none fits this step. The closest, RHEA:13217, reads succinate semialdehyde + NAD+ + H2O -&gt; succinate + NADH + H+: it makes succinate, which the step does not name. The step states succinic semialdehyde -&gt; succinic acid.</t2pw:check>
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+            <t2pw:check name="route_scope" verdict="flag" source="rule">the model labelled this step a neighbour of the pathway, but it leads to the target, so it is core</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c3_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c4_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p2_mitochondrion"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r3" sboTerm="SBO:0000176" id="r3" name="glutatamate-1-semialdehyde -&gt; 5-aminolevulinic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:25840087: GLUTAMATE-1-SEMIALDEHYDE 2, 1-AMINOMUTASE 2 (GSA2), which encodes a plastidial enzyme converting glutatamate-1-semialdehyde to 5-aminolevulinic acid (5-ALA)</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">GLUTAMATE-1-SEMIALDEHYDE 2, 1-AMINOMUTASE 2 (UniProt Q42522) has 1 Rhea record(s) and none fits this step. The closest, RHEA:14265, reads (S)-4-amino-5-oxopentanoate -&gt; 5-aminolevulinate: it uses (S)-4-amino-5-oxopentanoate, which the step does not name. The step states glutatamate-1-semialdehyde -&gt; 5-aminolevulinic acid.</t2pw:check>
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c5_plastid" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_plastid" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p3_plastid"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r4" sboTerm="SBO:0000176" id="r4" name="glycine + succinyl CoA -&gt; 5-aminolevulinic acid" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42714178: This synthesis utilized glycine and succinyl CoA and was stimulated by pyridoxyl phosphate (). The product of the reaction was shown to be ALA.</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_reaction" verdict="flag" source="paper">the kept sentence does not name the main enzyme</t2pw:check>
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c6_mitochondrion" stoichiometry="1" constant="true"/>
+          <speciesReference species="c7_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c2_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p4_mitochondrion"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r9" sboTerm="SBO:0000176" id="r9" name="protoporphyrinogen IX + molecular oxygen -&gt; protoporphyrin IX" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42714178: the oxidation of proto’gen IX to protoporphyrin IX... the enzyme was named protoporphyrinogen oxidase. The enzyme utilizes proto’gen IX... and requires molecular oxygen for the oxidation.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_enzyme" verdict="flag" source="rhea">found through the compounds only; Rhea does not link it to the named enzyme</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r9">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/rhea:25576"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c11_mitochondrial_membrane_fraction" stoichiometry="1" constant="true"/>
+          <speciesReference species="c12_mitochondrial_membrane_fraction" stoichiometry="3" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c13_mitochondrial_membrane_fraction" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p7_mitochondrial_membrane_fraction"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r10" sboTerm="SBO:0000176" id="r10" name="protoporphyrin IX + ferrous iron -&gt; heme" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42714178: the final step of heme synthesis was insertion of iron into protoporphyrin IX... The enzyme utilizes protoporphyrin IX, but not coproporphyrin III, and ferrous iron. The name given to this enzyme was ferrochelatase or heme synthetase.</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c13_mitochondrial_inner_membrane" stoichiometry="1" constant="true"/>
+          <speciesReference species="c14_mitochondrial_inner_membrane" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c15_mitochondrial_inner_membrane" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p8_mitochondrial_inner_membrane"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r15" sboTerm="SBO:0000176" id="r15" name="glutamine -&gt; succinyl CoA" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>PMID:42714178: the succinyl CoA for heme synthesis is provided from glutamine via α-ketoglutarate dehydrogenase (KDH) operating outside of the TCA cycle.</p>
+            <p>PMID:42714178: Burch et al. demonstrated that in these cells the succinyl CoA for heme synthesis is provided from glutamine via α-ketoglutarate dehydrogenase (KDH) operating outside of the TCA cycle.</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="paper_supports_place" verdict="flag" source="paper">the place is not named in the kept sentence</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step</t2pw:check>
+          </t2pw:checks>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c20_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c7_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p11_mitochondrion"/>
+        </listOfModifiers>
+      </reaction>
+      <reaction metaid="meta_r24" sboTerm="SBO:0000176" id="r24" name="succinic acid + ATP + CoA -&gt; succinyl CoA + ADP + Orthophosphate" reversible="false">
+        <notes>
+          <body xmlns="http://www.w3.org/1999/xhtml">
+            <p>KEGG R00405</p>
+            <p>Place inferred: the paper gives no place for this step; its compartment is the one of the stated steps next to it.</p>
+            <p>Stoichiometry 1 is written where the paper and Rhea gave none.</p>
+          </body>
+        </notes>
+        <annotation>
+          <t2pw:checks xmlns:t2pw="https://t2pw.wishartlab.com/slim">
+            <t2pw:check name="rhea_enzyme_expects" verdict="flag" source="rhea">EC 6.2.1.5 (EC 6.2.1.5) has 1 Rhea record(s) and none fits this step. The closest, RHEA:17661, reads succinate + ATP + CoA -&gt; succinyl-CoA + ADP + phosphate: it uses succinate, which the step does not name. The step states succinic acid + ATP + CoA -&gt; succinyl CoA + ADP + Orthophosphate.</t2pw:check>
+            <t2pw:check name="rhea_fit" verdict="flag" source="rhea">Rhea was searched and no entry fits this step; rhea_enzyme_expects says what the enzyme&apos;s record holds</t2pw:check>
+            <t2pw:check name="gaps" verdict="flag" source="rule">missing_place: no place stated for this step; drawn in the place of the steps next to it</t2pw:check>
+          </t2pw:checks>
+          <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:vCard="http://www.w3.org/2001/vcard-rdf/3.0#" xmlns:vCard4="http://www.w3.org/2006/vcard/ns#" xmlns:bqbiol="http://biomodels.net/biology-qualifiers/" xmlns:bqmodel="http://biomodels.net/model-qualifiers/">
+            <rdf:Description rdf:about="#meta_r24">
+              <bqbiol:is>
+                <rdf:Bag>
+                  <rdf:li rdf:resource="https://identifiers.org/ec-code:6.2.1.5"/>
+                </rdf:Bag>
+              </bqbiol:is>
+            </rdf:Description>
+          </rdf:RDF>
+        </annotation>
+        <listOfReactants>
+          <speciesReference species="c4_mitochondrion" stoichiometry="1" constant="true"/>
+          <speciesReference species="c36_mitochondrion" stoichiometry="1" constant="true"/>
+          <speciesReference species="c27_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfReactants>
+        <listOfProducts>
+          <speciesReference species="c7_mitochondrion" stoichiometry="1" constant="true"/>
+          <speciesReference species="c37_mitochondrion" stoichiometry="1" constant="true"/>
+          <speciesReference species="c38_mitochondrion" stoichiometry="1" constant="true"/>
+        </listOfProducts>
+        <listOfModifiers>
+          <modifierSpeciesReference sboTerm="SBO:0000013" species="p26_mitochondrion"/>
+        </listOfModifiers>
+      </reaction>
+    </listOfReactions>
+  </model>
+</sbml>

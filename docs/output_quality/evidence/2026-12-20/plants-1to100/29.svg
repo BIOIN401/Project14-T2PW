@@ -1,0 +1,734 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 1984 1770" width="1984" height="1770" role="img" aria-labelledby="b-t" data-style="bands" data-tiers="1" data-order="anat" data-core="1984 1770" data-full="1927 1684" data-hidden="int_g1 int_g2" data-reg-default="shown" onmouseover="var s=this,j=event.target.closest('.nodes .jn');s.querySelectorAll('.on').forEach(function(e){e.classList.remove('on')});s.classList.toggle('hl',!!j);if(j){s.querySelectorAll('[data-p~='+j.dataset.p+']').forEach(function(e){e.classList.add('on')})}" onmouseleave="this.classList.remove('hl')"><style>:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2631; --muted:#5B6877; --rule:#D5DBE3; --accent:#1F5F8B;
+  --canvas:#FBFCFD;
+  --c-fill:#FCE9C4; --c-line:#9A6A12;
+  --p-fill:#D7E6F6; --p-line:#2F5F96;
+  --x-fill:#D3EEE3; --x-line:#25765D;
+  --n-fill:#E7DDF3; --n-line:#6D4F9C;
+  --r-extra:#E5EFF8; --r-membrane:#F1E6D2; --r-cytosol:#EBF4EA; --r-organelle:#EFE9F5; --r-auto:#ECEDEF; --r-cell:#EEF3E8; --r-periplasm:#E9F0F4; --r-iface:#F7F2E8;
+  --lipid-h:#C9A26A; --lipid-t:#D9BE90;
+  --edge:#35424F; --act:#177A62; --inh:#BE3B28; --assoc:#76818D;
+  --node-bg:#FFFFFF; --cellline:#6A7F57; --sepline:#C9D0D9;
+  --jn-fill:#FFFFFF; --jn-line:#35424F;
+  --badge-fill:#FFF3C4; --badge-line:#B08900;
+  --db-fill:#FBE3EA; --db-line:#B03A67;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}
+
+.dg{display:block;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dg .canvas{fill:var(--canvas)}
+.dg text{fill:var(--ink);font-size:12px}
+/* bands and regions */
+.dg .band .bg{fill:var(--r-cytosol)}
+.dg .band.extra .bg{fill:var(--r-extra)}
+.dg .band.membrane .bg{fill:var(--r-membrane)}
+.dg .band.organelle .bg{fill:var(--r-organelle)}
+.dg .band.auto .bg{fill:var(--r-auto)}
+.dg .band.cell .bg{fill:var(--r-cell)}
+.dg .band.periplasm .bg{fill:var(--r-periplasm)}
+.dg .band.iface .bg{fill:var(--r-iface)}
+.dg .sep{stroke:var(--sepline);stroke-width:1}
+.dg .gutline{stroke:var(--sepline);stroke-width:1}
+.dg .blabel{font-size:13px;font-weight:600}
+.dg .bsub{font-size:10.5px;fill:var(--muted)}
+.dg .lipid-h{fill:var(--lipid-h)}
+.dg .lipid-t{stroke:var(--lipid-t);stroke-width:1.4;fill:none;stroke-linecap:round}
+.dg .cellfill{fill:var(--r-cell)}
+.dg .cellline{fill:none;stroke:var(--cellline);stroke-width:2.5}
+.dg .celltitle{font-size:12px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
+.dg .orgblob{fill:var(--r-organelle);stroke:var(--p-line);stroke-width:1.2;stroke-dasharray:none;opacity:.98}
+.dg .rlabel{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.dg .ifaceline{stroke:var(--cellline);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.dg text.ifacelbl{font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* nodes */
+.dg .n text{pointer-events:none}
+.dg .n.compound rect{fill:var(--c-fill);stroke:var(--c-line);stroke-width:1.4}
+.dg .n.compound.small rect{stroke-dasharray:none;fill:var(--node-bg);stroke-width:1.6}
+.dg .n.protein rect{fill:var(--p-fill);stroke:var(--p-line);stroke-width:1.6}
+.dg .n.complex polygon{fill:var(--x-fill);stroke:var(--x-line);stroke-width:1.8}
+.dg .n.nucleic polygon{fill:var(--n-fill);stroke:var(--n-line);stroke-width:1.6}
+.dg .n .chip{font-size:9.5px;fill:var(--muted)}
+.dg .jn rect{fill:var(--jn-fill);stroke:var(--jn-line);stroke-width:1.5}
+.dg .jn.transport rect.inner{fill:none;stroke-width:1}
+.dg .jn text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+/* edges */
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.dg .e.cat,.dg .e.enz{stroke-width:1.2}
+.dg .e.act{stroke:var(--act);stroke-width:1.9}
+.dg .e.inh{stroke:var(--inh);stroke-width:1.9}
+.dg .e.assoc{stroke:var(--assoc);stroke-width:1.3;stroke-dasharray:5 4}
+.dg .e.wh{opacity:.6}
+.dg .e.nb,.dg .nbwrap{opacity:.35}
+.dg .mk-fill{fill:var(--edge)}
+.dg .mk-act{fill:var(--canvas);stroke:var(--act);stroke-width:1.6}
+.dg .mk-inh{stroke:var(--inh);stroke-width:2.6;fill:none}
+.dg .mk-cat{fill:var(--canvas);stroke:var(--edge);stroke-width:1.2}
+.dg .mk-dot{fill:var(--assoc)}
+.dg .badge rect{fill:var(--badge-fill);stroke:var(--badge-line);stroke-width:1}
+.dg .badge text{font-size:10px;font-weight:600;fill:var(--ink)}
+
+.dg .spine{fill:var(--r-extra);opacity:.7}
+.dg .spinelbl{font-size:10.5px;font-weight:700;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* v2: directed links, merged-step badges, legend, regulation toggle, hover highlight */
+.dg .mk-dir{fill:var(--assoc)}
+.dg .e.assoc.dir{stroke-dasharray:none;stroke-width:1.4}
+.dg .e.wh{opacity:.6}
+.dg .badge.merged rect{fill:var(--p-fill);stroke:var(--p-line)}
+.dg .xcap{font-size:9.5px;fill:var(--accent);font-weight:600}
+.dg .legendbg{fill:var(--canvas)}
+.dg .legend text{font-size:12px}
+.dg .legend .jn text{font-size:10px}
+.dg .legend .xcap{font-size:10px}
+.dg .reghead{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.dg .regdet{font-size:11.5px;fill:var(--muted)}
+.dg .regtoggle{cursor:pointer}
+.dg .regtoggle rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.3}
+.dg .regtoggle text{font-size:11px;font-weight:600;fill:var(--accent)}
+.dg .regtoggle:hover rect,.dg .regtoggle:focus rect{fill:var(--p-fill)}
+.dg .regtoggle:focus{outline:none}
+.dg .regtoggle:focus-visible rect{stroke-width:2.5}
+.dg .view-full{display:none}
+.dg.show-reg .view-full{display:inline}
+.dg.show-reg .view-core{display:none}
+.dg .n,.dg .e,.dg .jn{transition:opacity .12s}
+.dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
+.dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
+.dg.hl .edges .e.wh.on{opacity:.85}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+
+/* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
+.dg .lane .bg{fill:none}
+.dg .lanesep{stroke:var(--sepline);stroke-width:1;stroke-dasharray:4 4}
+.dg .mt-er{--mb:#E3ECF9;--ml:#5B7FB8}
+.dg .mt-golgi{--mb:#F6E6F0;--ml:#A0588A}
+.dg .mt-mito{--mb:#FBE8DF;--ml:#B85C38}
+.dg .mt-nuc{--mb:#ECE7F8;--ml:#6E5BAA}
+.dg .mt-plastid,.dg .mt-plastid1{--mb:#E3F1DC;--ml:#4E8A3C}
+.dg .mt-vac{--mb:#E3F2F2;--ml:#3F8C8C}
+.dg .mt-lyso{--mb:#F6EDDB;--ml:#A07A2E}
+.dg .mt-perox{--mb:#EFF3DA;--ml:#7A8A2E}
+.dg .mt-outer{--mb:#EFE2CF;--ml:#9A6A12}
+.dg .mt-plasma{--mb:#F1E6D2;--ml:#9A6A12}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root:not([data-theme="light"]) .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root:not([data-theme="light"]) .mt-mito{--mb:#36231B;--ml:#E59572}
+:root:not([data-theme="light"]) .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root:not([data-theme="light"]) .mt-plastid,:root:not([data-theme="light"]) .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root:not([data-theme="light"]) .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root:not([data-theme="light"]) .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root:not([data-theme="light"]) .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root:not([data-theme="light"]) .mt-outer,:root:not([data-theme="light"]) .mt-plasma{--mb:#352B1D;--ml:#E0B25A}}
+:root[data-theme="dark"] .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root[data-theme="dark"] .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root[data-theme="dark"] .mt-mito{--mb:#36231B;--ml:#E59572}
+:root[data-theme="dark"] .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root[data-theme="dark"] .mt-plastid,:root[data-theme="dark"] .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root[data-theme="dark"] .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root[data-theme="dark"] .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root[data-theme="dark"] .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root[data-theme="dark"] .mt-outer,:root[data-theme="dark"] .mt-plasma{--mb:#352B1D;--ml:#E0B25A}
+.dg .band[class*=" mt-"] .bg,.dg .orgblob[class*=" mt-"]{fill:var(--mb)}
+.dg .orgblob[class*=" mt-"]{stroke:var(--ml);stroke-width:1.6}
+.dg .orgline2{fill:none;stroke:var(--ml);stroke-width:1.2}
+.dg .mline1,.dg .mline2{stroke:var(--ml);stroke-width:1.6}
+.dg .hopgap{fill:none;stroke:var(--canvas);stroke-width:5}
+.dg .hopgap.g-cytosol{stroke:var(--r-cytosol)}
+.dg .hopgap.g-extra{stroke:var(--r-extra)}
+.dg .hopgap.g-membrane{stroke:var(--r-membrane)}
+.dg .hopgap.g-organelle{stroke:var(--r-organelle)}
+.dg .hopgap.g-auto{stroke:var(--r-auto)}
+.dg .hopgap.g-cell{stroke:var(--r-cell)}
+.dg .hopgap.g-periplasm{stroke:var(--r-periplasm)}
+.dg .hopgap.g-iface{stroke:var(--r-iface)}
+.dg .hopgap.g-spine{stroke:var(--r-extra)}
+.dg .hopgap[class*=" mt-"]{stroke:var(--mb)}
+.dg .hop,.dg .hopv{fill:none;stroke:var(--edge);stroke-width:1.5}
+.dg .hop.k-cat,.dg .hopv.k-cat{stroke-width:1.2}
+.dg .hop.k-act,.dg .hopv.k-act{stroke:var(--act)}
+.dg .hop.k-inh,.dg .hopv.k-inh{stroke:var(--inh)}
+.dg .hop.k-assoc,.dg .hopv.k-assoc{stroke:var(--assoc)}
+.dg .spinecomp{font-size:10.5px;fill:var(--muted)}
+.dg .n.compound.cur rect{stroke-dasharray:3 2}
+.dg .n.side text{font-size:10.5px}
+.dg .n.compound.side rect{stroke-width:1.2}
+.dg .e.pair{stroke-width:1.3}
+.dg.hl .hops{opacity:.14}
+
+/* OQ-60: where a part of the drawing comes from. One family (rose): added from a database (+), an actor the paper does not state (?),
+   an inferred transport (dashed rose); a gap (not completed) is a small hollow circle; a coefficient / "or" is a small pill on the line. */
+.dg .n.dbadd rect,.dg .n.dbadd polygon,.dg .n.inf rect,.dg .n.inf polygon{stroke:var(--db-line);stroke-width:2}
+.dg .n.dbadd.compound rect{fill:var(--db-fill)}
+.dg .mark circle{fill:var(--db-fill);stroke:var(--db-line);stroke-width:1.3}
+.dg .mark text{font-size:9px;font-weight:700;fill:var(--db-line);pointer-events:none}
+.dg .mark.noid circle{fill:var(--canvas);stroke:var(--muted)}
+.dg .mark.noid text{fill:var(--muted)}
+.dg .e.dbadd{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.prov-inferred,.dg .e.prov-default,.dg .e.prov-db{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.alt{stroke-dasharray:4 3}
+.dg .jn.prov-inferred rect,.dg .jn.prov-default rect,.dg .jn.prov-db rect{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .nocomp circle{fill:var(--canvas);stroke:var(--muted);stroke-width:1.3}
+.dg .nocomp path{stroke:var(--muted);stroke-width:1.3}
+.dg .cpill rect{fill:var(--canvas);stroke:var(--edge);stroke-width:1}
+.dg .cpill text{font-size:10px;font-weight:700;fill:var(--ink)}
+.dg .cpill.alt rect{stroke-dasharray:3 2}
+.dg .badge.pbnote rect{fill:var(--canvas);stroke:var(--muted);stroke-dasharray:3 2}
+.dg .badge.pbnote text{font-weight:500;fill:var(--muted)}
+.dg .mnptext{font-size:11.5px;fill:var(--muted)}
+.dg.hl .edges .cpill{opacity:.14}
+</style>
+<title id="b-t">b</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
+<marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dir" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle class="mk-dot" cx="4" cy="4" r="3"/></marker>
+<pattern id="lipidTop" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="4" r="3"/><path class="lipid-t" d="M4.6,7 L4.6,13 M7.4,7 L7.4,13"/></pattern>
+<pattern id="lipidBot" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="10" r="3"/><path class="lipid-t" d="M4.6,1 L4.6,7 M7.4,1 L7.4,7"/></pattern>
+</defs>
+<g class="view-core">
+<rect class="canvas" x="0" y="0" width="1984" height="1770"/>
+<g class="band auto" data-role="auto" data-comp="location not stated"><rect class="bg" x="0" y="20.0" width="1984.1" height="716.0"/>
+<line class="sep" x1="0" x2="1984.1" y1="20.0" y2="20.0"/>
+<g><text class="blabel" x="18" y="382.0">location not stated</text></g>
+</g>
+<g class="band cytosol" data-role="cytosol" data-comp="Cytosol"><rect class="bg" x="0" y="736.0" width="1984.1" height="286.0"/>
+<line class="sep" x1="0" x2="1984.1" y1="736.0" y2="736.0"/>
+<g><text class="blabel" x="18" y="883.0">Cytosol</text></g>
+</g>
+<g class="band iface mt-perox" data-role="iface" data-comp="Peroxisome → Cytosol; Cytosol → Peroxisome"><rect class="bg" x="0" y="1022.0" width="1984.1" height="114.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1024.0" y2="1024.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1134.0" y2="1134.0"/>
+<line class="sep" x1="0" x2="1984.1" y1="1022.0" y2="1022.0"/>
+<g><text class="blabel" x="18" y="1075.0">Peroxisome → Cytosol;</text></g><g><text class="blabel" x="18" y="1091.0">Cytosol → Peroxisome</text></g>
+</g>
+<g class="band organelle mt-er" data-role="organelle" data-comp="Endoplasmic reticulum"><rect class="bg" x="0" y="1136.0" width="1984.1" height="200.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1138.0" y2="1138.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1334.0" y2="1334.0"/>
+<line class="sep" x1="0" x2="1984.1" y1="1136.0" y2="1136.0"/>
+<g><text class="blabel" x="18" y="1240.0">Endoplasmic reticulum</text></g>
+</g>
+<g class="band organelle mt-perox" data-role="organelle" data-comp="Peroxisome"><rect class="bg" x="0" y="1336.0" width="1984.1" height="286.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1338.0" y2="1338.0"/>
+<line class="mline1" x1="0" x2="1984.1" y1="1620.0" y2="1620.0"/>
+<line class="sep" x1="0" x2="1984.1" y1="1336.0" y2="1336.0"/>
+<g><text class="blabel" x="18" y="1483.0">Peroxisome</text></g>
+</g>
+<line class="gutline" x1="190" x2="190" y1="0" y2="1642"/>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:c1" data-coef="1" d="M675.0,410.0 L675.0,344.0 Q675.0,335.0 684.0,335.0 L699.0,335.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c1"><rect x="664.5" y="377.0" width="21.0" height="14" rx="7"/><text x="675.0" y="387.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:c2" data-coef="1" d="M588.2,345.0 L699.0,345.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c2"><rect x="603.7" y="338.0" width="21.0" height="14" rx="7"/><text x="614.2" y="348.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:c3" data-coef="1" d="M731.0,335.0 L779.7,335.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c3"><rect x="744.9" y="328.0" width="21.0" height="14" rx="7"/><text x="755.4" y="338.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M715.0,345.0 L715.0,361.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:p1" d="M715.0,267.0 L715.0,324.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:c4" data-coef="1" d="M1335.0,440.0 L1335.0,556.0 Q1335.0,565.0 1326.0,565.0 L704.0,565.0 Q695.0,565.0 695.0,556.0 L695.0,534.0 Q695.0,525.0 704.0,525.0 L710.5,525.0 Q715.0,525.0 715.0,520.5 L715.0,516.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c4"><rect x="1324.5" y="459.0" width="21.0" height="14" rx="7"/><text x="1335.0" y="469.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:c2" data-coef="1" d="M545.0,350.0 L545.0,476.0 Q545.0,485.0 554.0,485.0 L710.5,485.0 Q715.0,485.0 715.0,489.5 L715.0,494.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c2"><rect x="534.5" y="369.0" width="21.0" height="14" rx="7"/><text x="545.0" y="379.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:c5" data-coef="1" d="M731.0,505.0 L774.1,505.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c5"><rect x="742.1" y="498.0" width="21.0" height="14" rx="7"/><text x="752.5" y="508.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M721.0,495.0 L721.0,493.0 Q721.0,491.0 723.0,491.0 L739.0,491.0 Q745.0,491.0 745.0,485.0 L745.0,479.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p2" d="M695.0,573.0 L695.0,507.0 Q695.0,505.0 697.0,505.0 L699.0,505.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p3" d="M636.1,675.0 L624.0,675.0 Q615.0,675.0 615.0,666.0 L615.0,514.0 Q615.0,505.0 624.0,505.0 L699.0,505.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:c5" d="M893.9,1275.0 L939.0,1275.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:c6" d="M971.0,1275.0 L1024.8,1275.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:p4" d="M955.0,1210.0 L955.0,1264.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:c6" d="M1143.2,875.0 L1209.0,875.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:c7" d="M1241.0,875.0 L1312.5,875.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:p5" d="M1225.0,810.0 L1225.0,864.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:c2" d="M481.8,335.0 L431.0,335.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:c8" d="M399.0,335.0 L343.6,335.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:c8" d="M295.0,313.0 L295.0,284.0 Q295.0,275.0 304.0,275.0 L376.0,275.0 Q385.0,275.0 385.0,266.0 L385.0,182.0 Q385.0,175.0 392.0,175.0 L399.0,175.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:c2" d="M431.0,165.0 L596.0,165.0 Q605.0,165.0 605.0,174.0 L605.0,317.6 Q605.0,325.0 597.6,325.0 L590.2,325.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:p6" d="M415.0,90.0 L415.0,154.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:c9" d="M318.5,425.0 L399.0,425.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:c2" d="M431.0,425.0 L516.0,425.0 Q525.0,425.0 525.0,416.0 L525.0,352.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:c10" data-coef="1" d="M1133.0,425.0 L1209.0,425.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c10"><rect x="1148.5" y="418.0" width="21.0" height="14" rx="7"/><text x="1159.0" y="428.5" text-anchor="middle">1×</text></g>
+<path class="e sub pair" data-p="R8" data-ek="sub" data-e="compound:c23" data-coef="1" data-add="rhea" d="M1195.0,453.0 L1195.0,446.0 Q1195.0,439.0 1202.0,439.0 L1219.0,439.0 Q1221.0,439.0 1221.0,437.0 L1221.0,435.0"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:c22" data-coef="1" data-add="rhea" d="M1175.0,387.0 L1175.0,402.0 Q1175.0,411.0 1184.0,411.0 L1219.0,411.0 Q1221.0,411.0 1221.0,413.0 L1221.0,415.0"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c4" data-coef="1" d="M1241.0,425.0 L1283.8,425.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c4"><rect x="1251.9" y="418.0" width="21.0" height="14" rx="7"/><text x="1262.4" y="428.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R8" data-ek="prod" data-e="compound:c24" data-coef="1" data-add="rhea" d="M1229.0,435.0 L1229.0,437.0 Q1229.0,439.0 1231.0,439.0 L1249.0,439.0 Q1255.0,439.0 1255.0,445.0 L1255.0,451.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c25" data-coef="1" data-add="rhea" d="M1229.0,415.0 L1229.0,413.0 Q1229.0,411.0 1231.0,411.0 L1246.0,411.0 Q1255.0,411.0 1255.0,402.0 L1255.0,389.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:c4" d="M1384.2,1475.0 L1499.0,1475.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:c11" d="M1531.0,1475.0 L1590.8,1475.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:p7" d="M1515.0,1410.0 L1515.0,1464.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:c11" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1699.2,875.0 L1739.0,875.0" marker-start="url(#arrs)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R10" data-e="compound:c11"><rect x="1708.6" y="868.0" width="21.0" height="14" rx="7"/><text x="1719.1" y="878.5" text-anchor="middle">1×</text></g>
+<path class="e sub pair" data-p="R10" data-ek="sub" data-e="compound:c12" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1805.0,911.0 L1805.0,898.0 Q1805.0,889.0 1796.0,889.0 L1763.0,889.0 Q1761.0,889.0 1761.0,887.0 L1761.0,885.0" marker-start="url(#arrs)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:c26" data-coef="1" data-add="rhea" stroke-dasharray="6 4" data-poss="1" d="M1935.0,911.0 L1935.0,898.0 Q1935.0,889.0 1926.0,889.0 L1779.0,889.0 Q1777.0,889.0 1777.0,887.0 L1777.0,885.0" marker-start="url(#arrs)"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:c2" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1771.0,875.0 L1819.8,875.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R10" data-e="compound:c2"><rect x="1784.9" y="868.0" width="21.0" height="14" rx="7"/><text x="1795.4" y="878.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R10" data-ek="prod" data-e="compound:c27" data-coef="1" data-add="rhea" stroke-dasharray="6 4" data-poss="1" d="M1769.0,885.0 L1769.0,887.0 Q1769.0,889.0 1771.0,889.0 L1866.0,889.0 Q1875.0,889.0 1875.0,898.0 L1875.0,911.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:p8" d="M1755.0,810.0 L1755.0,864.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:p9" d="M1755.0,950.0 L1755.0,886.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R11" data-ek="sub" data-e="compound:c9" d="M318.5,875.0 L399.0,875.0"></path>
+<path class="e prod nb" data-p="R11" data-ek="prod" data-e="compound:c13" d="M431.0,875.0 L481.9,875.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R11" data-ek="cat" data-e="protein:p10" d="M415.0,817.0 L415.0,864.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R12" data-ek="sub" data-e="compound:c13" d="M586.1,1475.0 L699.0,1475.0"></path>
+<path class="e prod nb" data-p="R12" data-ek="prod" data-e="compound:c14" d="M731.0,1475.0 L776.9,1475.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R12" data-ek="cat" data-e="protein:p11" d="M715.0,1410.0 L715.0,1464.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R13" data-ek="sub" data-e="compound:c14" d="M891.1,1475.0 L939.0,1475.0"></path>
+<path class="e prod nb" data-p="R13" data-ek="prod" data-e="compound:c15" d="M971.0,1475.0 L1008.2,1475.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R13" data-ek="cat" data-e="protein:p12" d="M955.0,1417.0 L955.0,1464.0" marker-end="url(#cat)"></path>
+<path class="e cat nb" data-p="R13" data-ek="cat" data-e="protein:p13" d="M955.0,1550.0 L955.0,1486.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:c15" d="M1159.8,1475.0 L1209.0,1475.0"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:c4" d="M1241.0,1475.0 L1283.8,1475.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R14" data-ek="cat" data-e="protein:p13" d="M1225.0,1410.0 L1225.0,1464.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R15" data-ek="sub" data-e="compound:c9" stroke-dasharray="6 4" data-poss="1" d="M295.0,440.0 L295.0,546.0 Q295.0,555.0 304.0,555.0 L916.0,555.0 Q925.0,555.0 925.0,546.0 L925.0,432.0 Q925.0,425.0 932.0,425.0 L939.0,425.0"></path>
+<path class="e prod" data-p="R15" data-ek="prod" data-e="compound:c10" stroke-dasharray="6 4" data-poss="1" d="M971.0,425.0 L1035.0,425.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R17" data-ek="sub" data-e="compound:c5" d="M893.9,505.0 L939.0,505.0"></path>
+<path class="e prod" data-p="R17" data-ek="prod" data-e="compound:c10" d="M971.0,505.0 L1076.0,505.0 Q1085.0,505.0 1085.0,496.0 L1085.0,442.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R18" data-ek="sub" data-e="compound:c16" stroke-dasharray="6 4" data-poss="1" d="M351.3,245.0 L399.0,245.0"></path>
+<path class="e prod" data-p="R18" data-ek="prod" data-e="compound:c17" stroke-dasharray="6 4" data-poss="1" d="M431.0,245.0 L476.6,245.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p14" d="M642.1,185.0 L624.0,185.0 Q615.0,185.0 615.0,194.0 L615.0,486.0 Q615.0,495.0 624.0,495.0 L699.0,495.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R20" data-ek="sub" data-e="compound:c18" data-coef="1" d="M1335.0,260.0 L1335.0,326.0 Q1335.0,335.0 1344.0,335.0 L1499.0,335.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c18"><rect x="1324.5" y="279.0" width="21.0" height="14" rx="7"/><text x="1335.0" y="289.5" text-anchor="middle">1×</text></g>
+<path class="e sub dbadd" data-p="R20" data-ek="sub" data-e="compound:c4" data-coef="1" data-add="rhea" d="M1335.0,410.0 L1335.0,354.0 Q1335.0,345.0 1344.0,345.0 L1499.0,345.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c4"><rect x="1324.5" y="377.0" width="21.0" height="14" rx="7"/><text x="1335.0" y="387.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R20" data-ek="prod" data-e="compound:c19" data-coef="1" d="M1531.0,335.0 L1569.7,335.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c19"><rect x="1539.8" y="328.0" width="21.0" height="14" rx="7"/><text x="1550.3" y="338.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R20" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M1515.0,345.0 L1515.0,361.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R20" data-ek="cat" data-e="protein:p14" d="M1515.0,274.0 L1515.0,324.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R21" data-ek="sub" data-e="compound:c21" d="M1154.2,245.0 L1209.0,245.0"></path>
+<path class="e prod nb" data-p="R21" data-ek="prod" data-e="compound:c18" d="M1241.0,245.0 L1279.9,245.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R21" data-ek="cat" data-e="protein:p15" d="M1225.0,187.0 L1225.0,234.0" marker-end="url(#cat)"></path>
+<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:c11" d="M1645.0,1460.0 L1645.0,1086.0"></path>
+<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:c11" d="M1645.0,1064.0 L1645.0,892.0" marker-end="url(#arr)"></path>
+<path class="e xin" data-p="T2" data-ek="xin" data-e="compound:c2" d="M1928.2,875.0 L1956.0,875.0 Q1965.0,875.0 1965.0,884.0 L1965.0,1066.0 Q1965.0,1075.0 1956.0,1075.0 L1891.0,1075.0"></path>
+<path class="e xout" data-p="T2" data-ek="xout" data-e="compound:c2" d="M1875.0,1086.0 L1875.0,1458.0" marker-end="url(#arr)"></path>
+<path class="e inh" data-ik="int_g1" data-ea="compound:c20" data-eb="protein:p14" d="M285.0,150.0 L285.0,147.5 Q285.0,145.0 287.5,145.0 L640.1,145.0" marker-end="url(#inh)"><title>ethylene inhibits (inhibition)</title></path>
+<path class="e act" data-ik="int_g2" data-ea="compound:c20" data-eb="protein:p14" d="M305.0,150.0 L305.0,142.5 Q305.0,135.0 312.5,135.0 L636.0,135.0 Q645.0,135.0 645.0,144.0 L645.0,162.6 Q645.0,165.0 642.6,165.0 L640.1,165.0" marker-end="url(#act)"><title>ethylene activates (activation)</title></path>
+</g>
+<g class="hops"><path class="hopgap g-auto " d="M669.0,345.0 L681.0,345.0"/><path class="hopv k-sub" d="M675.0,341.0 L675.0,349.0"/><path class="hop k-sub" d="M670.0,345.0 A5,5 0 0 1 680.0,345.0"/><path class="hopgap g-auto " d="M609.0,345.0 L621.0,345.0"/><path class="hopv k-cat" d="M615.0,341.0 L615.0,349.0"/><path class="hop k-sub" d="M610.0,345.0 A5,5 0 0 1 620.0,345.0"/><path class="hopgap g-auto " d="M609.0,485.0 L621.0,485.0"/><path class="hopv k-cat" d="M615.0,481.0 L615.0,489.0"/><path class="hop k-sub" d="M610.0,485.0 A5,5 0 0 1 620.0,485.0"/><path class="hopgap g-auto " d="M689.0,555.0 L701.0,555.0"/><path class="hopv k-sub" d="M695.0,551.0 L695.0,559.0"/><path class="hop k-sub" d="M690.0,555.0 A5,5 0 0 1 700.0,555.0"/><path class="hopgap g-auto " d="M689.0,555.0 L701.0,555.0"/><path class="hopv k-cat" d="M695.0,551.0 L695.0,559.0"/><path class="hop k-sub" d="M690.0,555.0 A5,5 0 0 1 700.0,555.0"/><path class="hopgap g-auto " d="M609.0,555.0 L621.0,555.0"/><path class="hopv k-cat" d="M615.0,551.0 L615.0,559.0"/><path class="hop k-sub" d="M610.0,555.0 A5,5 0 0 1 620.0,555.0"/><path class="hopgap g-auto " d="M919.0,505.0 L931.0,505.0"/><path class="hopv k-sub" d="M925.0,501.0 L925.0,509.0"/><path class="hop k-sub" d="M920.0,505.0 A5,5 0 0 1 930.0,505.0"/><path class="hopgap g-auto " d="M379.0,245.0 L391.0,245.0"/><path class="hopv k-sub" d="M385.0,241.0 L385.0,249.0"/><path class="hop k-sub" d="M380.0,245.0 A5,5 0 0 1 390.0,245.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_r1" data-pb="not_stated"><title>acetyl-CoA + benzyl alcohol -&gt; benzyl acetate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="700.0" y="325.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="338.6" text-anchor="middle">R1</text><g class="badge pbnote"><rect x="700.0" y="294.0" width="87.4" height="14" rx="7"/><text x="705.0" y="304.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c1" data-comp="location not stated" data-p="R1"><title>acetyl-CoA
+database name: AcCoA</title><rect x="672.4" y="411.0" width="85.2" height="28.0" rx="14.0"/><text x="715.0" y="429.0" text-anchor="middle">acetyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c2" data-comp="location not stated" data-p="R1 R2 R5 R6 R7"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="482.8" y="321.0" width="104.4" height="28.0" rx="14.0"/><text x="535.0" y="339.0" text-anchor="middle">benzyl alcohol</text></g>
+<g class="n compound" data-ent="compound:c3" data-comp="location not stated" data-p="R1"><title>benzyl acetate
+database name: Acetic acid, benzyl ester</title><rect x="782.7" y="321.0" width="104.6" height="28.0" rx="14.0"/><text x="835.0" y="339.0" text-anchor="middle">benzyl acetate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R1" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="693.9" y="364.0" width="42.2" height="22.0" rx="11.0"/><text x="715.0" y="379.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="734.1" cy="365.0" r="5"/><text x="734.1" y="368.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p1" data-comp="location not stated" data-p="R1"><title>acetyl-CoA:benzyl alcohol acetyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BEAT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="633.8" y="224.0" width="162.4" height="42.0" rx="3"/><text x="715.0" y="242.0" text-anchor="middle">acetyl-CoA:benzyl alcohol</text><text x="715.0" y="256.0" text-anchor="middle">acetyltransferase</text></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_r2 rxn_r19" data-pb="not_stated"><title>benzoyl-CoA + benzyl alcohol -&gt; benzyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step] | also stated as R19: benzyl alcohol + benzoyl-CoA -&gt; benzyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  2 identical steps in the data (R2, R19); enzymes: benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase  |  place: not stated by the paper</title><rect x="700.0" y="495.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="508.6" text-anchor="middle">R2</text><g class="badge merged"><rect x="700.0" y="516.0" width="58.0" height="14" rx="7"/><text x="705.0" y="526.5">×2 in data</text></g><g class="badge pbnote"><rect x="700.0" y="531.0" width="87.4" height="14" rx="7"/><text x="705.0" y="541.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c4" data-comp="location not stated" data-p="R2 R8 R20"><title>benzoyl-CoA
+database name: Benzoyl-CoA</title><rect x="1286.8" y="411.0" width="96.4" height="28.0" rx="14.0"/><text x="1335.0" y="429.0" text-anchor="middle">benzoyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c5" data-comp="location not stated" data-p="R2 R17"><title>benzyl benzoate
+database name: benzylbenzoate</title><rect x="777.1" y="491.0" width="115.8" height="28.0" rx="14.0"/><text x="835.0" y="509.0" text-anchor="middle">benzyl benzoate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R2" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="723.9" y="454.0" width="42.2" height="22.0" rx="11.0"/><text x="745.0" y="469.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="764.1" cy="455.0" r="5"/><text x="764.1" y="458.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p2" data-comp="location not stated" data-p="R2"><title>benzoyl-CoA:benzyl alcohol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BEBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="631.4" y="574.0" width="167.3" height="42.0" rx="3"/><text x="715.0" y="592.0" text-anchor="middle">benzoyl-CoA:benzyl</text><text x="715.0" y="606.0" text-anchor="middle">alcohol benzoyltransferase</text></g>
+<g class="n protein" data-ent="protein:p3" data-comp="location not stated" data-p="R2"><title>benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="637.1" y="647.0" width="155.7" height="56.0" rx="3"/><text x="715.0" y="665.0" text-anchor="middle">benzoyl-CoA:benzyl</text><text x="715.0" y="679.0" text-anchor="middle">alcohol/2-phenylethanol</text><text x="715.0" y="693.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_r3"><title>benzyl benzoate -&gt; benzyl salicylate [flagged: rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="940.0" y="1265.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="1278.6" text-anchor="middle">R3</text></g>
+<g class="n compound" data-ent="compound:c5" data-comp="Endoplasmic reticulum" data-p="R3"><title>benzyl benzoate
+database name: benzylbenzoate</title><rect x="777.1" y="1261.0" width="115.8" height="28.0" rx="14.0"/><text x="835.0" y="1279.0" text-anchor="middle">benzyl benzoate</text></g>
+<g class="n compound" data-ent="compound:c6" data-comp="Endoplasmic reticulum" data-p="R3"><title>benzyl salicylate (flagged: gaps: missing_place: used in cytosol, endoplasmic_reticulum with no transport between them)
+database name: Benzyl salicylate</title><rect x="1027.8" y="1261.0" width="114.4" height="28.0" rx="14.0"/><text x="1085.0" y="1279.0" text-anchor="middle">benzyl salicylate</text></g>
+<g class="n protein noid" data-ent="protein:p4" data-comp="Endoplasmic reticulum" data-p="R3" data-noid="1"><title>benzyl benzoate oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BBO</title><rect x="877.2" y="1181.0" width="155.7" height="28.0" rx="3"/><text x="955.0" y="1199.0" text-anchor="middle">benzyl benzoate oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1030.8" cy="1182.0" r="5"/><text x="1030.8" y="1185.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_r4"><title>benzyl salicylate -&gt; SA [flagged: paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1210.0" y="865.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="878.6" text-anchor="middle">R4</text></g>
+<g class="n compound" data-ent="compound:c6" data-comp="Cytosol" data-p="R4"><title>benzyl salicylate (flagged: gaps: missing_place: used in cytosol, endoplasmic_reticulum with no transport between them)
+database name: Benzyl salicylate</title><rect x="1027.8" y="861.0" width="114.4" height="28.0" rx="14.0"/><text x="1085.0" y="879.0" text-anchor="middle">benzyl salicylate</text></g>
+<g class="n compound" data-ent="compound:c7" data-comp="Cytosol" data-p="R4"><title>SA (flagged: db_match_rule: "SA" is a short abbreviation matched by name)
+database name: salicylic acid</title><rect x="1315.5" y="861.0" width="39.0" height="28.0" rx="14.0"/><text x="1335.0" y="879.0" text-anchor="middle">SA</text></g>
+<g class="n protein noid" data-ent="protein:p5" data-comp="Cytosol" data-p="R4" data-noid="1"><title>benzyl salicylate esterase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BSE</title><rect x="1146.1" y="781.0" width="157.9" height="28.0" rx="3"/><text x="1225.0" y="799.0" text-anchor="middle">benzyl salicylate esterase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1301.9" cy="782.0" r="5"/><text x="1301.9" y="785.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_r5" data-pb="not_stated"><title>benzyl alcohol -&gt; non-volatile conjugates [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="325.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="338.6" text-anchor="middle">R5</text><g class="badge pbnote"><rect x="400.0" y="346.0" width="87.4" height="14" rx="7"/><text x="405.0" y="356.5">place: not stated</text></g></g>
+<g class="n compound noid" data-ent="compound:c8" data-comp="location not stated" data-p="R5 R6" data-noid="1"><title>non-volatile conjugates (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="249.4" y="314.0" width="91.2" height="42.0" rx="21.0"/><text x="295.0" y="332.0" text-anchor="middle">non-volatile</text><text x="295.0" y="346.0" text-anchor="middle">conjugates</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="338.6" cy="315.0" r="5"/><text x="338.6" y="318.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_r6" data-pb="not_stated"><title>non-volatile conjugates -&gt; benzyl alcohol [flagged: paper_supports_reaction: the kept sentence does not name the main input, output; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="155.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="168.6" text-anchor="middle">R6</text><g class="badge pbnote"><rect x="400.0" y="176.0" width="87.4" height="14" rx="7"/><text x="405.0" y="186.5">place: not stated</text></g></g>
+<g class="n protein noid" data-ent="protein:p6" data-comp="location not stated" data-p="R6" data-noid="1"><title>glycosidase (flagged: gaps: missing_id: no UniProt or gene id found)</title><rect x="373.7" y="61.0" width="82.6" height="28.0" rx="3"/><text x="415.0" y="79.0" text-anchor="middle">glycosidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="454.3" cy="62.0" r="5"/><text x="454.3" y="65.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_r7" data-pb="not_stated"><title>Phe -&gt; benzyl alcohol [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="415.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="428.6" text-anchor="middle">R7</text><g class="badge pbnote"><rect x="400.0" y="436.0" width="87.4" height="14" rx="7"/><text x="405.0" y="446.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c9" data-comp="location not stated" data-p="R7 R15"><title>Phe (flagged: db_match_rule: "Phe" is a short abbreviation matched by name)
+database name: phenylalanine</title><rect x="272.5" y="411.0" width="45.0" height="28.0" rx="14.0"/><text x="295.0" y="429.0" text-anchor="middle">Phe</text></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_r8" data-pb="not_stated"><title>benzoic acid + ATP + CoA -&gt; benzoyl-CoA + AMP + diphosphate [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1210.0" y="415.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="428.6" text-anchor="middle">R8</text><g class="badge pbnote"><rect x="1186.0" y="400.0" width="87.4" height="14" rx="7"/><text x="1191.0" y="410.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c10" data-comp="location not stated" data-p="R8 R15 R17"><title>benzoic acid
+database name: acide benzoïque</title><rect x="1038.0" y="411.0" width="93.9" height="28.0" rx="14.0"/><text x="1085.0" y="429.0" text-anchor="middle">benzoic acid</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c23" data-comp="location not stated" data-p="R8" data-add="rhea"><title>ATP
+added from Rhea, not stated in the paper</title><rect x="1174.9" y="454.0" width="40.2" height="22.0" rx="11.0"/><text x="1195.0" y="469.0" text-anchor="middle">1 ATP</text><g class="mark dbadd"><circle cx="1213.1" cy="455.0" r="5"/><text x="1213.1" y="458.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R8" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="1153.9" y="364.0" width="42.2" height="22.0" rx="11.0"/><text x="1175.0" y="379.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="1194.1" cy="365.0" r="5"/><text x="1194.1" y="368.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c24" data-comp="location not stated" data-p="R8" data-add="rhea"><title>AMP
+added from Rhea, not stated in the paper</title><rect x="1232.5" y="454.0" width="44.9" height="22.0" rx="11.0"/><text x="1255.0" y="469.0" text-anchor="middle">1 AMP</text><g class="mark dbadd"><circle cx="1275.5" cy="455.0" r="5"/><text x="1275.5" y="458.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c25" data-comp="location not stated" data-p="R8" data-add="rhea"><title>diphosphate
+added from Rhea, not stated in the paper</title><rect x="1214.4" y="364.0" width="81.1" height="22.0" rx="11.0"/><text x="1255.0" y="379.0" text-anchor="middle">1 diphosphate</text><g class="mark dbadd"><circle cx="1293.6" cy="365.0" r="5"/><text x="1293.6" y="368.2" text-anchor="middle">+</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_r9"><title>benzoyl-CoA -&gt; benzaldehyde [flagged: paper_supports_reaction: the kept sentence does not name the main enzyme; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1500.0" y="1465.0" width="30.0" height="20.0" rx="10"/><text x="1515.0" y="1478.6" text-anchor="middle">R9</text></g>
+<g class="n compound" data-ent="compound:c4" data-comp="Peroxisome" data-p="R9 R14"><title>benzoyl-CoA
+database name: Benzoyl-CoA</title><rect x="1286.8" y="1461.0" width="96.4" height="28.0" rx="14.0"/><text x="1335.0" y="1479.0" text-anchor="middle">benzoyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c11" data-comp="Peroxisome" data-p="R9 T1"><title>benzaldehyde
+database name: Artificial almond oil</title><rect x="1593.8" y="1461.0" width="102.3" height="28.0" rx="14.0"/><text x="1645.0" y="1479.0" text-anchor="middle">benzaldehyde</text></g>
+<g class="n protein noid" data-ent="protein:p7" data-comp="Peroxisome" data-p="R9" data-noid="1"><title>benzaldehyde synthases (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BS</title><rect x="1438.0" y="1381.0" width="154.0" height="28.0" rx="3"/><text x="1515.0" y="1399.0" text-anchor="middle">benzaldehyde synthases</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1590.0" cy="1382.0" r="5"/><text x="1590.0" y="1385.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R10" data-k="rxn_r10" data-dir="&lt;&gt;"><title>benzaldehyde + NADPH + H+ -&gt; benzyl alcohol + NADP+ [flagged: quote_organism: quote organism: paper species: E. coli; not confirmed in Petunia x hybrida: no EC number is known for the step; not checked against KEGG: no KEGG organism code; no reviewed UniProt ent]  |  both ways, stated by the paper</title><rect x="1740.0" y="865.0" width="30.0" height="20.0" rx="10"/><text x="1755.0" y="878.6" text-anchor="middle">R10</text></g>
+<g class="n compound" data-ent="compound:c11" data-comp="Cytosol" data-p="R10 T1"><title>benzaldehyde
+database name: Artificial almond oil</title><rect x="1593.8" y="861.0" width="102.3" height="28.0" rx="14.0"/><text x="1645.0" y="879.0" text-anchor="middle">benzaldehyde</text></g>
+<g class="n compound small cur side" data-ent="compound:c12" data-comp="Cytosol" data-p="R10"><title>NADPH
+database name: dihydronicotinamide-adenine dinucleotide phosphate</title><rect x="1775.9" y="914.0" width="58.3" height="22.0" rx="11.0"/><text x="1805.0" y="929.0" text-anchor="middle">1 NADPH</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c26" data-comp="Cytosol" data-p="R10" data-add="rhea"><title>H+
+added from Rhea, not stated in the paper</title><rect x="1916.3" y="914.0" width="37.4" height="22.0" rx="11.0"/><text x="1935.0" y="929.0" text-anchor="middle">1 H+</text><g class="mark dbadd"><circle cx="1951.7" cy="915.0" r="5"/><text x="1951.7" y="918.2" text-anchor="middle">+</text></g></g>
+<g class="n compound" data-ent="compound:c2" data-comp="Cytosol" data-p="R10 T2"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="1822.8" y="861.0" width="104.4" height="28.0" rx="14.0"/><text x="1875.0" y="879.0" text-anchor="middle">benzyl alcohol</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c27" data-comp="Cytosol" data-p="R10" data-add="rhea"><title>NADP+ (flagged: chebi_agrees: ChEBI calls CHEBI:58349 "NADP(3−)", which does not match "NADP+")
+added from Rhea, not stated in the paper</title><rect x="1846.0" y="914.0" width="58.0" height="22.0" rx="11.0"/><text x="1875.0" y="929.0" text-anchor="middle">1 NADP+</text><g class="mark dbadd"><circle cx="1902.0" cy="915.0" r="5"/><text x="1902.0" y="918.2" text-anchor="middle">+</text></g></g>
+<g class="n protein noid" data-ent="protein:p8" data-comp="Cytosol" data-p="R10" data-noid="1"><title>benzaldehyde reductase 1 (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PhBR1</title><rect x="1672.7" y="781.0" width="164.6" height="28.0" rx="3"/><text x="1755.0" y="799.0" text-anchor="middle">benzaldehyde reductase 1</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1835.3" cy="782.0" r="5"/><text x="1835.3" y="785.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:p9" data-comp="Cytosol" data-p="R10" data-noid="1"><title>benzaldehyde reductase 2 (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PhBR2</title><rect x="1672.7" y="951.0" width="164.6" height="28.0" rx="3"/><text x="1755.0" y="969.0" text-anchor="middle">benzaldehyde reductase 2</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1835.3" cy="952.0" r="5"/><text x="1835.3" y="955.2" text-anchor="middle">!</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R11" data-k="rxn_r11" data-pb="pathway"><title>Phe -&gt; cinnamic acid [flagged: rhea_enzyme_expects: phenylalanine ammonia lyase (UniProt Q50EX7) has 1 Rhea record(s) and none fits this step. The closest, RHEA:21384, reads L-phenylalanine -&gt; (E)-cinnamate + NH4+: it makes (E)-cin]  |  place: taken from the pathway</title><rect x="400.0" y="865.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="878.6" text-anchor="middle">R11</text><g class="badge pbnote"><rect x="400.0" y="894.0" width="122.5" height="14" rx="7"/><text x="405.0" y="904.5">place: from the pathway</text></g></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c9" data-comp="Cytosol" data-p="R11"><title>Phe (flagged: db_match_rule: "Phe" is a short abbreviation matched by name)
+database name: phenylalanine</title><rect x="272.5" y="861.0" width="45.0" height="28.0" rx="14.0"/><text x="295.0" y="879.0" text-anchor="middle">Phe</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c13" data-comp="Cytosol" data-p="R11"><title>cinnamic acid (flagged: gaps: missing_place: used in cytosol, peroxisome with no transport between them)
+database name: 3-phenyl-2-propenoic acid</title><rect x="484.9" y="861.0" width="100.2" height="28.0" rx="14.0"/><text x="535.0" y="879.0" text-anchor="middle">cinnamic acid</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p10" data-comp="Cytosol" data-p="R11"><title>phenylalanine ammonia lyase
+gene: PAL
+EC 4.3.1.24</title><rect x="339.0" y="774.0" width="152.1" height="42.0" rx="3"/><text x="415.0" y="792.0" text-anchor="middle">phenylalanine ammonia</text><text x="415.0" y="806.0" text-anchor="middle">lyase</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R12" data-k="rxn_r12"><title>cinnamic acid -&gt; cinnamoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main output; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="700.0" y="1465.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="1478.6" text-anchor="middle">R12</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c13" data-comp="Peroxisome" data-p="R12"><title>cinnamic acid (flagged: gaps: missing_place: used in cytosol, peroxisome with no transport between them)
+database name: 3-phenyl-2-propenoic acid</title><rect x="484.9" y="1461.0" width="100.2" height="28.0" rx="14.0"/><text x="535.0" y="1479.0" text-anchor="middle">cinnamic acid</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c14" data-comp="Peroxisome" data-p="R12 R13"><title>cinnamoyl-CoA
+database name: 3-phenylacryloyl-CoA</title><rect x="779.9" y="1461.0" width="110.1" height="28.0" rx="14.0"/><text x="835.0" y="1479.0" text-anchor="middle">cinnamoyl-CoA</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p11" data-comp="Peroxisome" data-p="R12"><title>cinnamate-CoA ligase
+gene: CNL
+EC 6.2.1.-, 6.2.1.12</title><rect x="644.7" y="1381.0" width="140.5" height="28.0" rx="3"/><text x="715.0" y="1399.0" text-anchor="middle">cinnamate-CoA ligase</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R13" data-k="rxn_r13"><title>cinnamoyl-CoA -&gt; 3-oxo-3-phenylpropanoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main output; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="940.0" y="1465.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="1478.6" text-anchor="middle">R13</text></g></g>
+<g class="n compound" data-ent="compound:c15" data-comp="Peroxisome" data-p="R13 R14"><title>3-oxo-3-phenylpropanoyl-CoA</title><rect x="1011.2" y="1454.0" width="147.6" height="42.0" rx="21.0"/><text x="1085.0" y="1472.0" text-anchor="middle">3-oxo-3-</text><text x="1085.0" y="1486.0" text-anchor="middle">phenylpropanoyl-CoA</text></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p12" data-comp="Peroxisome" data-p="R13"><title>cinnamoyl-CoA hydratase/dehydrogenase
+gene: CHD</title><rect x="872.9" y="1374.0" width="164.3" height="42.0" rx="3"/><text x="955.0" y="1392.0" text-anchor="middle">cinnamoyl-CoA</text><text x="955.0" y="1406.0" text-anchor="middle">hydratase/dehydrogenase</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p13" data-comp="Peroxisome" data-p="R13"><title>3-ketoacyl thiolase
+gene: KAT
+EC 2.3.1.16</title><rect x="893.3" y="1551.0" width="123.4" height="28.0" rx="3"/><text x="955.0" y="1569.0" text-anchor="middle">3-ketoacyl thiolase</text></g></g>
+<g class="jn reaction" data-p="R14" data-k="rxn_r14"><title>3-oxo-3-phenylpropanoyl-CoA -&gt; benzoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main input; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1210.0" y="1465.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="1478.6" text-anchor="middle">R14</text></g>
+<g class="n protein" data-ent="protein:p13" data-comp="Peroxisome" data-p="R14"><title>3-ketoacyl thiolase
+gene: KAT
+EC 2.3.1.16</title><rect x="1163.3" y="1381.0" width="123.4" height="28.0" rx="3"/><text x="1225.0" y="1399.0" text-anchor="middle">3-ketoacyl thiolase</text></g>
+<g class="jn reaction" data-p="R15" data-k="rxn_r15" data-pb="not_stated"><title>Phe -&gt; benzoic acid [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="940.0" y="415.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="428.6" text-anchor="middle">R15</text><g class="badge pbnote"><rect x="940.0" y="436.0" width="87.4" height="14" rx="7"/><text x="945.0" y="446.5">place: not stated</text></g></g>
+<g class="jn reaction" data-p="R17" data-k="rxn_r17" data-pb="not_stated"><title>benzyl benzoate -&gt; benzoic acid [flagged: paper_supports_reaction: the kept sentence does not name the main output; rhea_fit: Rhea was searched and no entry fits this step; gaps: missing_step: no enzyme named for this step; gaps: missing_plac]  |  place: not stated by the paper</title><rect x="940.0" y="495.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="508.6" text-anchor="middle">R17</text><g class="badge pbnote"><rect x="940.0" y="516.0" width="87.4" height="14" rx="7"/><text x="945.0" y="526.5">place: not stated</text></g></g>
+<g class="jn reaction" data-p="R18" data-k="rxn_r18" data-pb="not_stated"><title>phenylpyruvate -&gt; most measured compounds [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="235.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="248.6" text-anchor="middle">R18</text><g class="badge pbnote"><rect x="400.0" y="264.0" width="87.4" height="14" rx="7"/><text x="405.0" y="274.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c16" data-comp="location not stated" data-p="R18"><title>phenylpyruvate
+database name: &lt;em&gt;keto&lt;/em&gt;-phenylpyruvic acid</title><rect x="239.7" y="231.0" width="110.6" height="28.0" rx="14.0"/><text x="295.0" y="249.0" text-anchor="middle">phenylpyruvate</text></g>
+<g class="n compound noid" data-ent="compound:c17" data-comp="location not stated" data-p="R18" data-noid="1"><title>most measured compounds (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="479.6" y="224.0" width="110.9" height="42.0" rx="21.0"/><text x="535.0" y="242.0" text-anchor="middle">most measured</text><text x="535.0" y="256.0" text-anchor="middle">compounds</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="588.4" cy="225.0" r="5"/><text x="588.4" y="228.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:p14" data-comp="location not stated" data-p="R2"><title>benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: PhBPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="643.1" y="137.0" width="143.8" height="56.0" rx="3"/><text x="715.0" y="155.0" text-anchor="middle">benzoyl CoA:benzyl</text><text x="715.0" y="169.0" text-anchor="middle">alcohol/phenylethanol</text><text x="715.0" y="183.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="jn reaction" data-p="R20" data-k="rxn_r20" data-pb="not_stated"><title>phenylethanol + benzoyl-CoA -&gt; phenylethyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1500.0" y="325.0" width="30.0" height="20.0" rx="10"/><text x="1515.0" y="338.6" text-anchor="middle">R20</text><g class="badge pbnote"><rect x="1500.0" y="294.0" width="87.4" height="14" rx="7"/><text x="1505.0" y="304.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c18" data-comp="location not stated" data-p="R20 R21"><title>phenylethanol (flagged: chebi_agrees: ChEBI calls CHEBI:49000 "2-phenylethanol", which does not match "phenylethanol"; db_match_rule: ChEBI id came only through PubChem's synonym list)
+database name: 2-phenylethanol</title><rect x="1282.9" y="231.0" width="104.2" height="28.0" rx="14.0"/><text x="1335.0" y="249.0" text-anchor="middle">phenylethanol</text></g>
+<g class="n compound" data-ent="compound:c19" data-comp="location not stated" data-p="R20"><title>phenylethyl benzoate
+database name: phenethyl benzoate</title><rect x="1572.7" y="321.0" width="144.7" height="28.0" rx="14.0"/><text x="1645.0" y="339.0" text-anchor="middle">phenylethyl benzoate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R20" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="1493.9" y="364.0" width="42.2" height="22.0" rx="11.0"/><text x="1515.0" y="379.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="1534.1" cy="365.0" r="5"/><text x="1534.1" y="368.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p14" data-comp="location not stated" data-p="R20"><title>benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: PhBPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="1443.1" y="217.0" width="143.8" height="56.0" rx="3"/><text x="1515.0" y="235.0" text-anchor="middle">benzoyl CoA:benzyl</text><text x="1515.0" y="249.0" text-anchor="middle">alcohol/phenylethanol</text><text x="1515.0" y="263.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R21" data-k="rxn_r21" data-pb="not_stated"><title>phenylacetaldehyde -&gt; phenylethanol [flagged: rhea_fit: Rhea was searched and no entry fits this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1210.0" y="235.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="248.6" text-anchor="middle">R21</text><g class="badge pbnote"><rect x="1210.0" y="264.0" width="87.4" height="14" rx="7"/><text x="1215.0" y="274.5">place: not stated</text></g></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c21" data-comp="location not stated" data-p="R21"><title>phenylacetaldehyde
+database name: 1-Oxo-2-phenylethane</title><rect x="1016.8" y="231.0" width="136.3" height="28.0" rx="14.0"/><text x="1085.0" y="249.0" text-anchor="middle">phenylacetaldehyde</text></g></g>
+<g class="nbwrap"><g class="n protein noid" data-ent="protein:p15" data-comp="location not stated" data-p="R21" data-noid="1"><title>phenylacetaldehyde reductases (flagged: gaps: missing_id: no UniProt or gene id found)</title><rect x="1159.8" y="144.0" width="130.3" height="42.0" rx="3"/><text x="1225.0" y="162.0" text-anchor="middle">phenylacetaldehyde</text><text x="1225.0" y="176.0" text-anchor="middle">reductases</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1288.2" cy="145.0" r="5"/><text x="1288.2" y="148.2" text-anchor="middle">!</text></g></g></g>
+<g class="jn transport" data-p="T1" data-k="tr_t1"><title>transport of benzaldehyde</title><rect x="1630.0" y="1065.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1633.0" y="1068.0" width="24.0" height="14.0" rx="7"/><text x="1645.0" y="1078.6" text-anchor="middle">T1</text></g>
+<g class="jn transport prov-possible" data-p="T2" data-k="tr_t2" data-prov="possible"><title>transport of benzyl alcohol | possible: the paper does not state this transport plainly</title><rect x="1860.0" y="1065.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1863.0" y="1068.0" width="24.0" height="14.0" rx="7"/><text x="1875.0" y="1078.6" text-anchor="middle">T2</text></g>
+<g class="n compound" data-ent="compound:c2" data-comp="Peroxisome" data-p="T2"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="1822.8" y="1461.0" width="104.4" height="28.0" rx="14.0"/><text x="1875.0" y="1479.0" text-anchor="middle">benzyl alcohol</text></g>
+<g class="n compound" data-ent="compound:c20" data-comp="location not stated" data-p=""><title>ethylene
+database name: ethene</title><rect x="259.0" y="151.0" width="71.9" height="28.0" rx="14.0"/><text x="295.0" y="169.0" text-anchor="middle">ethylene</text></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="1642.0" width="1984.1" height="128.0"/><line class="sep" x1="0" x2="1984.1" y1="1642.0" y2="1642.0"/><g class="n compound"><rect x="16" y="1653" width="26" height="14" rx="7"/></g><text x="54" y="1664">molecule</text><g class="n protein"><rect x="126.979375" y="1653" width="26" height="14" rx="3"/></g><text x="164.979375" y="1664">protein / enzyme</text><g class="jn reaction"><rect x="282.8928125" y="1652" width="28" height="16" rx="8"/><text x="296.8928125" y="1663.6" text-anchor="middle">R#</text></g><text x="320.8928125" y="1664">reaction step (R + number from the data)</text><g class="jn transport"><rect x="574.22125" y="1652" width="28" height="16" rx="8"/><rect class="inner" x="577.22125" y="1655" width="22" height="10" rx="5"/><text x="588.22125" y="1663.6" text-anchor="middle">T#</text></g><text x="612.22125" y="1664">transport</text><path class="e prod" d="M685.6975,1660 h28" marker-end="url(#arr)"/><text x="723.6975" y="1664">substrate → product</text><path class="e cat" d="M859.5315625000001,1660 h28" marker-end="url(#cat)"/><text x="897.5315625000001" y="1664">catalyses</text><path class="e act" d="M969.3681250000001,1660 h28" marker-end="url(#act)"/><text x="1007.3681250000001" y="1664">activates</text><path class="e inh" d="M1078.0453125000001,1660 h28" marker-end="url(#inh)"/><text x="1116.0453125000001" y="1664">inhibits</text><path class="e prod" d="M1178.8884375000002,1660 h28" marker-end="url(#arr)" stroke-dasharray="6 4"/><text x="1216.8884375000002" y="1664">possible step: the paper calls it unclear or proposed</text><path class="e prod nb" d="M1528.0200000000002,1660 h28" marker-end="url(#arr)"/><text x="1566.0200000000002" y="1664">faded = neighbour step: stated, but part of another pathway</text><g class="badge"><rect x="16" y="1677" width="30" height="14" rx="7"/><text x="31" y="1687.5" text-anchor="middle">×N</text></g><text x="54" y="1688">×N in data = N identical steps drawn once</text><g class="n compound small cur"><rect x="313.77125" y="1677" width="26" height="14" rx="7"/></g><text x="351.77125" y="1688">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M867.75,1690 V1683 Q867.75,1679 872.75,1679 H883.75 Q888.75,1679 888.75,1683 V1688" marker-end="url(#arr)"/><text x="902.75" y="1688">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="1240.3815625" y="1677" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="1264.3815625" cy="1678" r="5"/><text x="1264.3815625" y="1681.2" text-anchor="middle">+</text></g><text x="1278.3815625" y="1688">added from Rhea, not stated in the paper</text><g class="n compound noidsym"><rect x="16" y="1701" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="40" cy="1702" r="5"/><text x="40" y="1705.2" text-anchor="middle">!</text></g><text x="54" y="1712">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="jn transport prov-inferred"><rect x="482.3278125" y="1700" width="28" height="16" rx="8"/><rect class="inner" x="485.3278125" y="1703" width="22" height="10" rx="5"/><text x="496.3278125" y="1711.6" text-anchor="middle">T#</text></g><text x="520.3278124999999" y="1712">inferred: no transport stated in the paper</text><path class="e prod" d="M771.6190624999999,1708 h28" marker-start="url(#arrs)" marker-end="url(#arr)"/><text x="809.6190624999999" y="1712">reversible step (stated by the paper)</text><g class="cpill coef"><rect x="1036.4828125" y="1701" width="26" height="14" rx="7"/><text x="1049.4828125" y="1711.5" text-anchor="middle">2×</text></g><text x="1071.4828125" y="1712">N× = number of molecules in the step</text><g class="badge pbnote"><rect x="1308.7953125" y="1701" width="30" height="14" rx="7"/><text x="1323.7953125" y="1711.5" text-anchor="middle">place</text></g><text x="1346.7953125" y="1712">place: the paper does not say where the step happens</text><text class="reghead" x="16" y="1742.0">Showing all 2 regulation links</text><g class="regtoggle" role="button" tabindex="0" aria-label="Hide regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="196.3" y="1728.0" width="118.4" height="20" rx="10"/><text x="255.4" y="1742.0" text-anchor="middle">Hide regulation links</text></g><text class="regdet" x="16" y="1762.0">1 activate, 1 inhibit; 2 exported, 0 withheld; 1 molecule appear only in them</text></g>
+</g>
+<g class="view-full">
+<rect class="canvas" x="0" y="0" width="1927" height="1684"/>
+<g class="band auto" data-role="auto" data-comp="location not stated"><rect class="bg" x="0" y="20.0" width="1927.2" height="630.0"/>
+<line class="sep" x1="0" x2="1927.2" y1="20.0" y2="20.0"/>
+<g><text class="blabel" x="18" y="339.0">location not stated</text></g>
+</g>
+<g class="band cytosol" data-role="cytosol" data-comp="Cytosol"><rect class="bg" x="0" y="650.0" width="1927.2" height="286.0"/>
+<line class="sep" x1="0" x2="1927.2" y1="650.0" y2="650.0"/>
+<g><text class="blabel" x="18" y="797.0">Cytosol</text></g>
+</g>
+<g class="band iface mt-perox" data-role="iface" data-comp="Peroxisome → Cytosol; Cytosol → Peroxisome"><rect class="bg" x="0" y="936.0" width="1927.2" height="114.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="938.0" y2="938.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="1048.0" y2="1048.0"/>
+<line class="sep" x1="0" x2="1927.2" y1="936.0" y2="936.0"/>
+<g><text class="blabel" x="18" y="989.0">Peroxisome → Cytosol;</text></g><g><text class="blabel" x="18" y="1005.0">Cytosol → Peroxisome</text></g>
+</g>
+<g class="band organelle mt-er" data-role="organelle" data-comp="Endoplasmic reticulum"><rect class="bg" x="0" y="1050.0" width="1927.2" height="200.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="1052.0" y2="1052.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="1248.0" y2="1248.0"/>
+<line class="sep" x1="0" x2="1927.2" y1="1050.0" y2="1050.0"/>
+<g><text class="blabel" x="18" y="1154.0">Endoplasmic reticulum</text></g>
+</g>
+<g class="band organelle mt-perox" data-role="organelle" data-comp="Peroxisome"><rect class="bg" x="0" y="1250.0" width="1927.2" height="286.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="1252.0" y2="1252.0"/>
+<line class="mline1" x1="0" x2="1927.2" y1="1534.0" y2="1534.0"/>
+<line class="sep" x1="0" x2="1927.2" y1="1250.0" y2="1250.0"/>
+<g><text class="blabel" x="18" y="1397.0">Peroxisome</text></g>
+</g>
+<line class="gutline" x1="190" x2="190" y1="0" y2="1556"/>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:c1" data-coef="1" d="M675.0,320.0 L675.0,264.0 Q675.0,255.0 684.0,255.0 L699.0,255.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c1"><rect x="664.5" y="287.0" width="21.0" height="14" rx="7"/><text x="675.0" y="297.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:c2" data-coef="1" d="M588.2,255.0 L660.0,255.0 Q665.0,255.0 665.0,250.0 L665.0,250.0 Q665.0,245.0 670.0,245.0 L699.0,245.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c2"><rect x="603.7" y="248.0" width="21.0" height="14" rx="7"/><text x="614.2" y="258.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:c3" data-coef="1" d="M731.0,245.0 L779.7,245.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R1" data-e="compound:c3"><rect x="744.9" y="238.0" width="21.0" height="14" rx="7"/><text x="755.4" y="248.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M715.0,255.0 L715.0,281.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:p1" d="M715.0,187.0 L715.0,234.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:c4" data-coef="1" d="M1335.0,260.0 L1335.0,466.0 Q1335.0,475.0 1326.0,475.0 L704.0,475.0 Q695.0,475.0 695.0,466.0 L695.0,454.0 Q695.0,445.0 704.0,445.0 L710.5,445.0 Q715.0,445.0 715.0,440.5 L715.0,436.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c4"><rect x="1324.5" y="279.0" width="21.0" height="14" rx="7"/><text x="1335.0" y="289.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R2" data-ek="sub" data-e="compound:c2" data-coef="1" d="M545.0,260.0 L545.0,396.0 Q545.0,405.0 554.0,405.0 L710.5,405.0 Q715.0,405.0 715.0,409.5 L715.0,414.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c2"><rect x="534.5" y="279.0" width="21.0" height="14" rx="7"/><text x="545.0" y="289.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:c5" data-coef="1" d="M731.0,425.0 L774.1,425.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R2" data-e="compound:c5"><rect x="742.1" y="418.0" width="21.0" height="14" rx="7"/><text x="752.5" y="428.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R2" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M721.0,415.0 L721.0,413.0 Q721.0,411.0 723.0,411.0 L736.0,411.0 Q745.0,411.0 745.0,402.0 L745.0,389.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p2" d="M695.0,483.0 L695.0,427.0 Q695.0,425.0 697.0,425.0 L699.0,425.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p3" d="M636.1,595.0 L624.0,595.0 Q615.0,595.0 615.0,586.0 L615.0,434.0 Q615.0,425.0 624.0,425.0 L699.0,425.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R3" data-ek="sub" data-e="compound:c5" d="M893.9,1195.0 L939.0,1195.0"></path>
+<path class="e prod" data-p="R3" data-ek="prod" data-e="compound:c6" d="M971.0,1195.0 L1024.8,1195.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R3" data-ek="cat" data-e="protein:p4" d="M955.0,1120.0 L955.0,1184.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:c6" d="M1143.2,795.0 L1209.0,795.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:c7" d="M1241.0,795.0 L1312.5,795.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:p5" d="M1225.0,720.0 L1225.0,784.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:c2" d="M481.8,245.0 L431.0,245.0"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:c8" d="M399.0,245.0 L343.6,245.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:c8" d="M295.0,267.0 L295.0,326.0 Q295.0,335.0 304.0,335.0 L399.0,335.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:c2" d="M431.0,335.0 L516.0,335.0 Q525.0,335.0 525.0,326.0 L525.0,262.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:p6" d="M395.0,410.0 L395.0,337.0 Q395.0,335.0 397.0,335.0 L399.0,335.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:c9" d="M318.5,75.0 L399.0,75.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:c2" d="M431.0,75.0 L596.0,75.0 Q605.0,75.0 605.0,84.0 L605.0,227.6 Q605.0,235.0 597.6,235.0 L590.2,235.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:c10" data-coef="1" d="M1133.0,245.0 L1209.0,245.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c10"><rect x="1148.5" y="238.0" width="21.0" height="14" rx="7"/><text x="1159.0" y="248.5" text-anchor="middle">1×</text></g>
+<path class="e sub pair" data-p="R8" data-ek="sub" data-e="compound:c23" data-coef="1" data-add="rhea" d="M1195.0,283.0 L1195.0,268.0 Q1195.0,259.0 1204.0,259.0 L1219.0,259.0 Q1221.0,259.0 1221.0,257.0 L1221.0,255.0"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:c22" data-coef="1" data-add="rhea" d="M1175.0,217.0 L1175.0,224.0 Q1175.0,231.0 1182.0,231.0 L1219.0,231.0 Q1221.0,231.0 1221.0,233.0 L1221.0,235.0"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c4" data-coef="1" d="M1241.0,245.0 L1283.8,245.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c4"><rect x="1251.9" y="238.0" width="21.0" height="14" rx="7"/><text x="1262.4" y="248.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R8" data-ek="prod" data-e="compound:c24" data-coef="1" data-add="rhea" d="M1229.0,255.0 L1229.0,257.0 Q1229.0,259.0 1231.0,259.0 L1246.0,259.0 Q1255.0,259.0 1255.0,268.0 L1255.0,281.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c25" data-coef="1" data-add="rhea" d="M1229.0,235.0 L1229.0,233.0 Q1229.0,231.0 1231.0,231.0 L1249.0,231.0 Q1255.0,231.0 1255.0,225.0 L1255.0,219.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:c4" d="M1384.2,1395.0 L1439.0,1395.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:c11" d="M1471.0,1395.0 L1530.8,1395.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:p7" d="M1455.0,1320.0 L1455.0,1384.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:c11" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1639.2,795.0 L1689.0,795.0" marker-start="url(#arrs)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R10" data-e="compound:c11"><rect x="1653.6" y="788.0" width="21.0" height="14" rx="7"/><text x="1664.1" y="798.5" text-anchor="middle">1×</text></g>
+<path class="e sub pair" data-p="R10" data-ek="sub" data-e="compound:c12" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1745.0,821.0 L1745.0,815.0 Q1745.0,809.0 1739.0,809.0 L1713.0,809.0 Q1711.0,809.0 1711.0,807.0 L1711.0,805.0" marker-start="url(#arrs)"></path>
+<path class="e sub" data-p="R10" data-ek="sub" data-e="compound:c26" data-coef="1" data-add="rhea" stroke-dasharray="6 4" data-poss="1" d="M1885.0,821.0 L1885.0,815.0 Q1885.0,809.0 1879.0,809.0 L1729.0,809.0 Q1727.0,809.0 1727.0,807.0 L1727.0,805.0" marker-start="url(#arrs)"></path>
+<path class="e prod" data-p="R10" data-ek="prod" data-e="compound:c2" data-coef="1" stroke-dasharray="6 4" data-poss="1" d="M1721.0,795.0 L1759.8,795.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R10" data-e="compound:c2"><rect x="1729.9" y="788.0" width="21.0" height="14" rx="7"/><text x="1740.4" y="798.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R10" data-ek="prod" data-e="compound:c27" data-coef="1" data-add="rhea" stroke-dasharray="6 4" data-poss="1" d="M1719.0,805.0 L1719.0,807.0 Q1719.0,809.0 1721.0,809.0 L1809.0,809.0 Q1815.0,809.0 1815.0,815.0 L1815.0,821.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:p8" d="M1705.0,720.0 L1705.0,784.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="R10" data-ek="cat" data-e="protein:p9" d="M1705.0,860.0 L1705.0,806.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R11" data-ek="sub" data-e="compound:c9" d="M318.5,795.0 L399.0,795.0"></path>
+<path class="e prod nb" data-p="R11" data-ek="prod" data-e="compound:c13" d="M431.0,795.0 L481.9,795.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R11" data-ek="cat" data-e="protein:p10" d="M415.0,727.0 L415.0,784.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R12" data-ek="sub" data-e="compound:c13" d="M586.1,1395.0 L699.0,1395.0"></path>
+<path class="e prod nb" data-p="R12" data-ek="prod" data-e="compound:c14" d="M731.0,1395.0 L776.9,1395.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R12" data-ek="cat" data-e="protein:p11" d="M715.0,1320.0 L715.0,1384.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R13" data-ek="sub" data-e="compound:c14" d="M891.1,1395.0 L939.0,1395.0"></path>
+<path class="e prod nb" data-p="R13" data-ek="prod" data-e="compound:c15" d="M971.0,1395.0 L1008.2,1395.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R13" data-ek="cat" data-e="protein:p12" d="M955.0,1327.0 L955.0,1384.0" marker-end="url(#cat)"></path>
+<path class="e cat nb" data-p="R13" data-ek="cat" data-e="protein:p13" d="M955.0,1460.0 L955.0,1406.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R14" data-ek="sub" data-e="compound:c15" d="M1159.8,1395.0 L1209.0,1395.0"></path>
+<path class="e prod" data-p="R14" data-ek="prod" data-e="compound:c4" d="M1241.0,1395.0 L1283.8,1395.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R14" data-ek="cat" data-e="protein:p13" d="M1225.0,1320.0 L1225.0,1384.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R15" data-ek="sub" data-e="compound:c9" stroke-dasharray="6 4" data-poss="1" d="M295.0,60.0 L295.0,44.0 Q295.0,35.0 304.0,35.0 L956.0,35.0 Q965.0,35.0 965.0,44.0 L965.0,64.0"></path>
+<path class="e prod" data-p="R15" data-ek="prod" data-e="compound:c10" stroke-dasharray="6 4" data-poss="1" d="M939.0,75.0 L937.0,75.0 Q935.0,75.0 935.0,77.0 L935.0,236.0 Q935.0,245.0 944.0,245.0 L1035.0,245.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R17" data-ek="sub" data-e="compound:c5" d="M893.9,425.0 L939.0,425.0"></path>
+<path class="e prod" data-p="R17" data-ek="prod" data-e="compound:c10" d="M971.0,425.0 L1076.0,425.0 Q1085.0,425.0 1085.0,416.0 L1085.0,262.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R18" data-ek="sub" data-e="compound:c16" stroke-dasharray="6 4" data-poss="1" d="M351.3,165.0 L399.0,165.0"></path>
+<path class="e prod" data-p="R18" data-ek="prod" data-e="compound:c17" stroke-dasharray="6 4" data-poss="1" d="M431.0,165.0 L476.6,165.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R2" data-ek="cat" data-e="protein:p14" d="M642.1,75.0 L624.0,75.0 Q615.0,75.0 615.0,84.0 L615.0,406.0 Q615.0,415.0 624.0,415.0 L699.0,415.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R20" data-ek="sub" data-e="compound:c18" data-coef="1" d="M1388.1,165.0 L1439.0,165.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c18"><rect x="1403.1" y="158.0" width="21.0" height="14" rx="7"/><text x="1413.5" y="168.5" text-anchor="middle">1×</text></g>
+<path class="e sub dbadd" data-p="R20" data-ek="sub" data-e="compound:c4" data-coef="1" data-add="rhea" d="M1384.2,245.0 L1406.0,245.0 Q1415.0,245.0 1415.0,236.0 L1415.0,184.0 Q1415.0,175.0 1424.0,175.0 L1439.0,175.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c4"><rect x="1399.7" y="238.0" width="21.0" height="14" rx="7"/><text x="1410.2" y="248.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R20" data-ek="prod" data-e="compound:c19" data-coef="1" d="M1471.0,165.0 L1509.7,165.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R20" data-e="compound:c19"><rect x="1479.8" y="158.0" width="21.0" height="14" rx="7"/><text x="1490.3" y="168.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R20" data-ek="prod" data-e="compound:c22" data-coef="1" data-add="rhea" d="M1455.0,175.0 L1455.0,191.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R20" data-ek="cat" data-e="protein:p14" d="M1455.0,104.0 L1455.0,154.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R21" data-ek="sub" data-e="compound:c21" d="M1154.2,165.0 L1209.0,165.0"></path>
+<path class="e prod nb" data-p="R21" data-ek="prod" data-e="compound:c18" d="M1241.0,165.0 L1279.9,165.0" marker-end="url(#arr)"></path>
+<path class="e cat nb" data-p="R21" data-ek="cat" data-e="protein:p15" d="M1225.0,97.0 L1225.0,154.0" marker-end="url(#cat)"></path>
+<path class="e xin" data-p="T1" data-ek="xin" data-e="compound:c11" d="M1585.0,1380.0 L1585.0,1006.0"></path>
+<path class="e xout" data-p="T1" data-ek="xout" data-e="compound:c11" d="M1585.0,984.0 L1585.0,812.0" marker-end="url(#arr)"></path>
+<path class="e xin" data-p="T2" data-ek="xin" data-e="compound:c2" d="M1855.0,810.0 L1855.0,986.0 Q1855.0,995.0 1846.0,995.0 L1831.0,995.0"></path>
+<path class="e xout" data-p="T2" data-ek="xout" data-e="compound:c2" d="M1815.0,1006.0 L1815.0,1378.0" marker-end="url(#arr)"></path>
+</g>
+<g class="hops"><path class="hopgap g-auto " d="M609.0,255.0 L621.0,255.0"/><path class="hopv k-cat" d="M615.0,251.0 L615.0,259.0"/><path class="hop k-sub" d="M610.0,255.0 A5,5 0 0 1 620.0,255.0"/><path class="hopgap g-auto " d="M609.0,405.0 L621.0,405.0"/><path class="hopv k-cat" d="M615.0,401.0 L615.0,409.0"/><path class="hop k-sub" d="M610.0,405.0 A5,5 0 0 1 620.0,405.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_r1" data-pb="not_stated"><title>acetyl-CoA + benzyl alcohol -&gt; benzyl acetate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="700.0" y="235.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="248.6" text-anchor="middle">R1</text><g class="badge pbnote"><rect x="700.0" y="256.0" width="87.4" height="14" rx="7"/><text x="705.0" y="266.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c1" data-comp="location not stated" data-p="R1"><title>acetyl-CoA
+database name: AcCoA</title><rect x="672.4" y="321.0" width="85.2" height="28.0" rx="14.0"/><text x="715.0" y="339.0" text-anchor="middle">acetyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c2" data-comp="location not stated" data-p="R1 R2 R5 R6 R7"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="482.8" y="231.0" width="104.4" height="28.0" rx="14.0"/><text x="535.0" y="249.0" text-anchor="middle">benzyl alcohol</text></g>
+<g class="n compound" data-ent="compound:c3" data-comp="location not stated" data-p="R1"><title>benzyl acetate
+database name: Acetic acid, benzyl ester</title><rect x="782.7" y="231.0" width="104.6" height="28.0" rx="14.0"/><text x="835.0" y="249.0" text-anchor="middle">benzyl acetate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R1" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="693.9" y="284.0" width="42.2" height="22.0" rx="11.0"/><text x="715.0" y="299.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="734.1" cy="285.0" r="5"/><text x="734.1" y="288.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p1" data-comp="location not stated" data-p="R1"><title>acetyl-CoA:benzyl alcohol acetyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BEAT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="633.8" y="144.0" width="162.4" height="42.0" rx="3"/><text x="715.0" y="162.0" text-anchor="middle">acetyl-CoA:benzyl alcohol</text><text x="715.0" y="176.0" text-anchor="middle">acetyltransferase</text></g>
+<g class="jn reaction" data-p="R2" data-k="rxn_r2 rxn_r19" data-pb="not_stated"><title>benzoyl-CoA + benzyl alcohol -&gt; benzyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step] | also stated as R19: benzyl alcohol + benzoyl-CoA -&gt; benzyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  2 identical steps in the data (R2, R19); enzymes: benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase  |  place: not stated by the paper</title><rect x="700.0" y="415.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="428.6" text-anchor="middle">R2</text><g class="badge merged"><rect x="700.0" y="436.0" width="58.0" height="14" rx="7"/><text x="705.0" y="446.5">×2 in data</text></g><g class="badge pbnote"><rect x="700.0" y="451.0" width="87.4" height="14" rx="7"/><text x="705.0" y="461.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c4" data-comp="location not stated" data-p="R2 R8 R20"><title>benzoyl-CoA
+database name: Benzoyl-CoA</title><rect x="1286.8" y="231.0" width="96.4" height="28.0" rx="14.0"/><text x="1335.0" y="249.0" text-anchor="middle">benzoyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c5" data-comp="location not stated" data-p="R2 R17"><title>benzyl benzoate
+database name: benzylbenzoate</title><rect x="777.1" y="411.0" width="115.8" height="28.0" rx="14.0"/><text x="835.0" y="429.0" text-anchor="middle">benzyl benzoate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R2" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="723.9" y="364.0" width="42.2" height="22.0" rx="11.0"/><text x="745.0" y="379.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="764.1" cy="365.0" r="5"/><text x="764.1" y="368.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p2" data-comp="location not stated" data-p="R2"><title>benzoyl-CoA:benzyl alcohol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BEBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="631.4" y="484.0" width="167.3" height="42.0" rx="3"/><text x="715.0" y="502.0" text-anchor="middle">benzoyl-CoA:benzyl</text><text x="715.0" y="516.0" text-anchor="middle">alcohol benzoyltransferase</text></g>
+<g class="n protein" data-ent="protein:p3" data-comp="location not stated" data-p="R2"><title>benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: BPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="637.1" y="567.0" width="155.7" height="56.0" rx="3"/><text x="715.0" y="585.0" text-anchor="middle">benzoyl-CoA:benzyl</text><text x="715.0" y="599.0" text-anchor="middle">alcohol/2-phenylethanol</text><text x="715.0" y="613.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="jn reaction" data-p="R3" data-k="rxn_r3"><title>benzyl benzoate -&gt; benzyl salicylate [flagged: rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="940.0" y="1185.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="1198.6" text-anchor="middle">R3</text></g>
+<g class="n compound" data-ent="compound:c5" data-comp="Endoplasmic reticulum" data-p="R3"><title>benzyl benzoate
+database name: benzylbenzoate</title><rect x="777.1" y="1181.0" width="115.8" height="28.0" rx="14.0"/><text x="835.0" y="1199.0" text-anchor="middle">benzyl benzoate</text></g>
+<g class="n compound" data-ent="compound:c6" data-comp="Endoplasmic reticulum" data-p="R3"><title>benzyl salicylate (flagged: gaps: missing_place: used in cytosol, endoplasmic_reticulum with no transport between them)
+database name: Benzyl salicylate</title><rect x="1027.8" y="1181.0" width="114.4" height="28.0" rx="14.0"/><text x="1085.0" y="1199.0" text-anchor="middle">benzyl salicylate</text></g>
+<g class="n protein noid" data-ent="protein:p4" data-comp="Endoplasmic reticulum" data-p="R3" data-noid="1"><title>benzyl benzoate oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BBO</title><rect x="877.2" y="1091.0" width="155.7" height="28.0" rx="3"/><text x="955.0" y="1109.0" text-anchor="middle">benzyl benzoate oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1030.8" cy="1092.0" r="5"/><text x="1030.8" y="1095.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_r4"><title>benzyl salicylate -&gt; SA [flagged: paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1210.0" y="785.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="798.6" text-anchor="middle">R4</text></g>
+<g class="n compound" data-ent="compound:c6" data-comp="Cytosol" data-p="R4"><title>benzyl salicylate (flagged: gaps: missing_place: used in cytosol, endoplasmic_reticulum with no transport between them)
+database name: Benzyl salicylate</title><rect x="1027.8" y="781.0" width="114.4" height="28.0" rx="14.0"/><text x="1085.0" y="799.0" text-anchor="middle">benzyl salicylate</text></g>
+<g class="n compound" data-ent="compound:c7" data-comp="Cytosol" data-p="R4"><title>SA (flagged: db_match_rule: "SA" is a short abbreviation matched by name)
+database name: salicylic acid</title><rect x="1315.5" y="781.0" width="39.0" height="28.0" rx="14.0"/><text x="1335.0" y="799.0" text-anchor="middle">SA</text></g>
+<g class="n protein noid" data-ent="protein:p5" data-comp="Cytosol" data-p="R4" data-noid="1"><title>benzyl salicylate esterase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BSE</title><rect x="1146.1" y="691.0" width="157.9" height="28.0" rx="3"/><text x="1225.0" y="709.0" text-anchor="middle">benzyl salicylate esterase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1301.9" cy="692.0" r="5"/><text x="1301.9" y="695.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_r5" data-pb="not_stated"><title>benzyl alcohol -&gt; non-volatile conjugates [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="235.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="248.6" text-anchor="middle">R5</text><g class="badge pbnote"><rect x="400.0" y="256.0" width="87.4" height="14" rx="7"/><text x="405.0" y="266.5">place: not stated</text></g></g>
+<g class="n compound noid" data-ent="compound:c8" data-comp="location not stated" data-p="R5 R6" data-noid="1"><title>non-volatile conjugates (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="249.4" y="224.0" width="91.2" height="42.0" rx="21.0"/><text x="295.0" y="242.0" text-anchor="middle">non-volatile</text><text x="295.0" y="256.0" text-anchor="middle">conjugates</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="338.6" cy="225.0" r="5"/><text x="338.6" y="228.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_r6" data-pb="not_stated"><title>non-volatile conjugates -&gt; benzyl alcohol [flagged: paper_supports_reaction: the kept sentence does not name the main input, output; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="325.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="338.6" text-anchor="middle">R6</text><g class="badge pbnote"><rect x="400.0" y="346.0" width="87.4" height="14" rx="7"/><text x="405.0" y="356.5">place: not stated</text></g></g>
+<g class="n protein noid" data-ent="protein:p6" data-comp="location not stated" data-p="R6" data-noid="1"><title>glycosidase (flagged: gaps: missing_id: no UniProt or gene id found)</title><rect x="373.7" y="411.0" width="82.6" height="28.0" rx="3"/><text x="415.0" y="429.0" text-anchor="middle">glycosidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="454.3" cy="412.0" r="5"/><text x="454.3" y="415.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_r7" data-pb="not_stated"><title>Phe -&gt; benzyl alcohol [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="65.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="78.6" text-anchor="middle">R7</text><g class="badge pbnote"><rect x="400.0" y="86.0" width="87.4" height="14" rx="7"/><text x="405.0" y="96.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c9" data-comp="location not stated" data-p="R7 R15"><title>Phe (flagged: db_match_rule: "Phe" is a short abbreviation matched by name)
+database name: phenylalanine</title><rect x="272.5" y="61.0" width="45.0" height="28.0" rx="14.0"/><text x="295.0" y="79.0" text-anchor="middle">Phe</text></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_r8" data-pb="not_stated"><title>benzoic acid + ATP + CoA -&gt; benzoyl-CoA + AMP + diphosphate [flagged: gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1210.0" y="235.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="248.6" text-anchor="middle">R8</text><g class="badge pbnote"><rect x="1186.0" y="256.0" width="87.4" height="14" rx="7"/><text x="1191.0" y="266.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c10" data-comp="location not stated" data-p="R8 R15 R17"><title>benzoic acid
+database name: acide benzoïque</title><rect x="1038.0" y="231.0" width="93.9" height="28.0" rx="14.0"/><text x="1085.0" y="249.0" text-anchor="middle">benzoic acid</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c23" data-comp="location not stated" data-p="R8" data-add="rhea"><title>ATP
+added from Rhea, not stated in the paper</title><rect x="1174.9" y="284.0" width="40.2" height="22.0" rx="11.0"/><text x="1195.0" y="299.0" text-anchor="middle">1 ATP</text><g class="mark dbadd"><circle cx="1213.1" cy="285.0" r="5"/><text x="1213.1" y="288.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R8" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="1153.9" y="194.0" width="42.2" height="22.0" rx="11.0"/><text x="1175.0" y="209.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="1194.1" cy="195.0" r="5"/><text x="1194.1" y="198.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c24" data-comp="location not stated" data-p="R8" data-add="rhea"><title>AMP
+added from Rhea, not stated in the paper</title><rect x="1232.5" y="284.0" width="44.9" height="22.0" rx="11.0"/><text x="1255.0" y="299.0" text-anchor="middle">1 AMP</text><g class="mark dbadd"><circle cx="1275.5" cy="285.0" r="5"/><text x="1275.5" y="288.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c25" data-comp="location not stated" data-p="R8" data-add="rhea"><title>diphosphate
+added from Rhea, not stated in the paper</title><rect x="1214.4" y="194.0" width="81.1" height="22.0" rx="11.0"/><text x="1255.0" y="209.0" text-anchor="middle">1 diphosphate</text><g class="mark dbadd"><circle cx="1293.6" cy="195.0" r="5"/><text x="1293.6" y="198.2" text-anchor="middle">+</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_r9"><title>benzoyl-CoA -&gt; benzaldehyde [flagged: paper_supports_reaction: the kept sentence does not name the main enzyme; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1440.0" y="1385.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="1398.6" text-anchor="middle">R9</text></g>
+<g class="n compound" data-ent="compound:c4" data-comp="Peroxisome" data-p="R9 R14"><title>benzoyl-CoA
+database name: Benzoyl-CoA</title><rect x="1286.8" y="1381.0" width="96.4" height="28.0" rx="14.0"/><text x="1335.0" y="1399.0" text-anchor="middle">benzoyl-CoA</text></g>
+<g class="n compound" data-ent="compound:c11" data-comp="Peroxisome" data-p="R9 T1"><title>benzaldehyde
+database name: Artificial almond oil</title><rect x="1533.8" y="1381.0" width="102.3" height="28.0" rx="14.0"/><text x="1585.0" y="1399.0" text-anchor="middle">benzaldehyde</text></g>
+<g class="n protein noid" data-ent="protein:p7" data-comp="Peroxisome" data-p="R9" data-noid="1"><title>benzaldehyde synthases (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: BS</title><rect x="1378.0" y="1291.0" width="154.0" height="28.0" rx="3"/><text x="1455.0" y="1309.0" text-anchor="middle">benzaldehyde synthases</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1530.0" cy="1292.0" r="5"/><text x="1530.0" y="1295.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R10" data-k="rxn_r10" data-dir="&lt;&gt;"><title>benzaldehyde + NADPH + H+ -&gt; benzyl alcohol + NADP+ [flagged: quote_organism: quote organism: paper species: E. coli; not confirmed in Petunia x hybrida: no EC number is known for the step; not checked against KEGG: no KEGG organism code; no reviewed UniProt ent]  |  both ways, stated by the paper</title><rect x="1690.0" y="785.0" width="30.0" height="20.0" rx="10"/><text x="1705.0" y="798.6" text-anchor="middle">R10</text></g>
+<g class="n compound" data-ent="compound:c11" data-comp="Cytosol" data-p="R10 T1"><title>benzaldehyde
+database name: Artificial almond oil</title><rect x="1533.8" y="781.0" width="102.3" height="28.0" rx="14.0"/><text x="1585.0" y="799.0" text-anchor="middle">benzaldehyde</text></g>
+<g class="n compound small cur side" data-ent="compound:c12" data-comp="Cytosol" data-p="R10"><title>NADPH
+database name: dihydronicotinamide-adenine dinucleotide phosphate</title><rect x="1715.9" y="824.0" width="58.3" height="22.0" rx="11.0"/><text x="1745.0" y="839.0" text-anchor="middle">1 NADPH</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c26" data-comp="Cytosol" data-p="R10" data-add="rhea"><title>H+
+added from Rhea, not stated in the paper</title><rect x="1866.3" y="824.0" width="37.4" height="22.0" rx="11.0"/><text x="1885.0" y="839.0" text-anchor="middle">1 H+</text><g class="mark dbadd"><circle cx="1901.7" cy="825.0" r="5"/><text x="1901.7" y="828.2" text-anchor="middle">+</text></g></g>
+<g class="n compound" data-ent="compound:c2" data-comp="Cytosol" data-p="R10 T2"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="1762.8" y="781.0" width="104.4" height="28.0" rx="14.0"/><text x="1815.0" y="799.0" text-anchor="middle">benzyl alcohol</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c27" data-comp="Cytosol" data-p="R10" data-add="rhea"><title>NADP+ (flagged: chebi_agrees: ChEBI calls CHEBI:58349 "NADP(3−)", which does not match "NADP+")
+added from Rhea, not stated in the paper</title><rect x="1786.0" y="824.0" width="58.0" height="22.0" rx="11.0"/><text x="1815.0" y="839.0" text-anchor="middle">1 NADP+</text><g class="mark dbadd"><circle cx="1842.0" cy="825.0" r="5"/><text x="1842.0" y="828.2" text-anchor="middle">+</text></g></g>
+<g class="n protein noid" data-ent="protein:p8" data-comp="Cytosol" data-p="R10" data-noid="1"><title>benzaldehyde reductase 1 (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PhBR1</title><rect x="1622.7" y="691.0" width="164.6" height="28.0" rx="3"/><text x="1705.0" y="709.0" text-anchor="middle">benzaldehyde reductase 1</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1785.3" cy="692.0" r="5"/><text x="1785.3" y="695.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:p9" data-comp="Cytosol" data-p="R10" data-noid="1"><title>benzaldehyde reductase 2 (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PhBR2</title><rect x="1622.7" y="861.0" width="164.6" height="28.0" rx="3"/><text x="1705.0" y="879.0" text-anchor="middle">benzaldehyde reductase 2</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1785.3" cy="862.0" r="5"/><text x="1785.3" y="865.2" text-anchor="middle">!</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R11" data-k="rxn_r11" data-pb="pathway"><title>Phe -&gt; cinnamic acid [flagged: rhea_enzyme_expects: phenylalanine ammonia lyase (UniProt Q50EX7) has 1 Rhea record(s) and none fits this step. The closest, RHEA:21384, reads L-phenylalanine -&gt; (E)-cinnamate + NH4+: it makes (E)-cin]  |  place: taken from the pathway</title><rect x="400.0" y="785.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="798.6" text-anchor="middle">R11</text><g class="badge pbnote"><rect x="400.0" y="814.0" width="122.5" height="14" rx="7"/><text x="405.0" y="824.5">place: from the pathway</text></g></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c9" data-comp="Cytosol" data-p="R11"><title>Phe (flagged: db_match_rule: "Phe" is a short abbreviation matched by name)
+database name: phenylalanine</title><rect x="272.5" y="781.0" width="45.0" height="28.0" rx="14.0"/><text x="295.0" y="799.0" text-anchor="middle">Phe</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c13" data-comp="Cytosol" data-p="R11"><title>cinnamic acid (flagged: gaps: missing_place: used in cytosol, peroxisome with no transport between them)
+database name: 3-phenyl-2-propenoic acid</title><rect x="484.9" y="781.0" width="100.2" height="28.0" rx="14.0"/><text x="535.0" y="799.0" text-anchor="middle">cinnamic acid</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p10" data-comp="Cytosol" data-p="R11"><title>phenylalanine ammonia lyase
+gene: PAL
+EC 4.3.1.24</title><rect x="339.0" y="684.0" width="152.1" height="42.0" rx="3"/><text x="415.0" y="702.0" text-anchor="middle">phenylalanine ammonia</text><text x="415.0" y="716.0" text-anchor="middle">lyase</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R12" data-k="rxn_r12"><title>cinnamic acid -&gt; cinnamoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main output; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="700.0" y="1385.0" width="30.0" height="20.0" rx="10"/><text x="715.0" y="1398.6" text-anchor="middle">R12</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c13" data-comp="Peroxisome" data-p="R12"><title>cinnamic acid (flagged: gaps: missing_place: used in cytosol, peroxisome with no transport between them)
+database name: 3-phenyl-2-propenoic acid</title><rect x="484.9" y="1381.0" width="100.2" height="28.0" rx="14.0"/><text x="535.0" y="1399.0" text-anchor="middle">cinnamic acid</text></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c14" data-comp="Peroxisome" data-p="R12 R13"><title>cinnamoyl-CoA
+database name: 3-phenylacryloyl-CoA</title><rect x="779.9" y="1381.0" width="110.1" height="28.0" rx="14.0"/><text x="835.0" y="1399.0" text-anchor="middle">cinnamoyl-CoA</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p11" data-comp="Peroxisome" data-p="R12"><title>cinnamate-CoA ligase
+gene: CNL
+EC 6.2.1.-, 6.2.1.12</title><rect x="644.7" y="1291.0" width="140.5" height="28.0" rx="3"/><text x="715.0" y="1309.0" text-anchor="middle">cinnamate-CoA ligase</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R13" data-k="rxn_r13"><title>cinnamoyl-CoA -&gt; 3-oxo-3-phenylpropanoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main output; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="940.0" y="1385.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="1398.6" text-anchor="middle">R13</text></g></g>
+<g class="n compound" data-ent="compound:c15" data-comp="Peroxisome" data-p="R13 R14"><title>3-oxo-3-phenylpropanoyl-CoA</title><rect x="1011.2" y="1374.0" width="147.6" height="42.0" rx="21.0"/><text x="1085.0" y="1392.0" text-anchor="middle">3-oxo-3-</text><text x="1085.0" y="1406.0" text-anchor="middle">phenylpropanoyl-CoA</text></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p12" data-comp="Peroxisome" data-p="R13"><title>cinnamoyl-CoA hydratase/dehydrogenase
+gene: CHD</title><rect x="872.9" y="1284.0" width="164.3" height="42.0" rx="3"/><text x="955.0" y="1302.0" text-anchor="middle">cinnamoyl-CoA</text><text x="955.0" y="1316.0" text-anchor="middle">hydratase/dehydrogenase</text></g></g>
+<g class="nbwrap"><g class="n protein" data-ent="protein:p13" data-comp="Peroxisome" data-p="R13"><title>3-ketoacyl thiolase
+gene: KAT
+EC 2.3.1.16</title><rect x="893.3" y="1461.0" width="123.4" height="28.0" rx="3"/><text x="955.0" y="1479.0" text-anchor="middle">3-ketoacyl thiolase</text></g></g>
+<g class="jn reaction" data-p="R14" data-k="rxn_r14"><title>3-oxo-3-phenylpropanoyl-CoA -&gt; benzoyl-CoA [flagged: paper_supports_reaction: the kept sentence does not name the main input; paper_supports_place: the place is not named in the kept sentence; rhea_fit: Rhea was searched and no entry fits this step]</title><rect x="1210.0" y="1385.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="1398.6" text-anchor="middle">R14</text></g>
+<g class="n protein" data-ent="protein:p13" data-comp="Peroxisome" data-p="R14"><title>3-ketoacyl thiolase
+gene: KAT
+EC 2.3.1.16</title><rect x="1163.3" y="1291.0" width="123.4" height="28.0" rx="3"/><text x="1225.0" y="1309.0" text-anchor="middle">3-ketoacyl thiolase</text></g>
+<g class="jn reaction" data-p="R15" data-k="rxn_r15" data-pb="not_stated"><title>Phe -&gt; benzoic acid [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="940.0" y="65.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="78.6" text-anchor="middle">R15</text><g class="badge pbnote"><rect x="940.0" y="86.0" width="87.4" height="14" rx="7"/><text x="945.0" y="96.5">place: not stated</text></g></g>
+<g class="jn reaction" data-p="R17" data-k="rxn_r17" data-pb="not_stated"><title>benzyl benzoate -&gt; benzoic acid [flagged: paper_supports_reaction: the kept sentence does not name the main output; rhea_fit: Rhea was searched and no entry fits this step; gaps: missing_step: no enzyme named for this step; gaps: missing_plac]  |  place: not stated by the paper</title><rect x="940.0" y="415.0" width="30.0" height="20.0" rx="10"/><text x="955.0" y="428.6" text-anchor="middle">R17</text><g class="badge pbnote"><rect x="940.0" y="436.0" width="87.4" height="14" rx="7"/><text x="945.0" y="446.5">place: not stated</text></g></g>
+<g class="jn reaction" data-p="R18" data-k="rxn_r18" data-pb="not_stated"><title>phenylpyruvate -&gt; most measured compounds [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="400.0" y="155.0" width="30.0" height="20.0" rx="10"/><text x="415.0" y="168.6" text-anchor="middle">R18</text><g class="badge pbnote"><rect x="400.0" y="184.0" width="87.4" height="14" rx="7"/><text x="405.0" y="194.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c16" data-comp="location not stated" data-p="R18"><title>phenylpyruvate
+database name: &lt;em&gt;keto&lt;/em&gt;-phenylpyruvic acid</title><rect x="239.7" y="151.0" width="110.6" height="28.0" rx="14.0"/><text x="295.0" y="169.0" text-anchor="middle">phenylpyruvate</text></g>
+<g class="n compound noid" data-ent="compound:c17" data-comp="location not stated" data-p="R18" data-noid="1"><title>most measured compounds (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="479.6" y="144.0" width="110.9" height="42.0" rx="21.0"/><text x="535.0" y="162.0" text-anchor="middle">most measured</text><text x="535.0" y="176.0" text-anchor="middle">compounds</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="588.4" cy="145.0" r="5"/><text x="588.4" y="148.2" text-anchor="middle">!</text></g></g>
+<g class="n protein" data-ent="protein:p14" data-comp="location not stated" data-p="R2"><title>benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: PhBPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="643.1" y="47.0" width="143.8" height="56.0" rx="3"/><text x="715.0" y="65.0" text-anchor="middle">benzoyl CoA:benzyl</text><text x="715.0" y="79.0" text-anchor="middle">alcohol/phenylethanol</text><text x="715.0" y="93.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="jn reaction" data-p="R20" data-k="rxn_r20" data-pb="not_stated"><title>phenylethanol + benzoyl-CoA -&gt; phenylethyl benzoate + CoA [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1440.0" y="155.0" width="30.0" height="20.0" rx="10"/><text x="1455.0" y="168.6" text-anchor="middle">R20</text><g class="badge pbnote"><rect x="1440.0" y="124.0" width="87.4" height="14" rx="7"/><text x="1445.0" y="134.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c18" data-comp="location not stated" data-p="R20 R21"><title>phenylethanol (flagged: chebi_agrees: ChEBI calls CHEBI:49000 "2-phenylethanol", which does not match "phenylethanol"; db_match_rule: ChEBI id came only through PubChem's synonym list)
+database name: 2-phenylethanol</title><rect x="1282.9" y="151.0" width="104.2" height="28.0" rx="14.0"/><text x="1335.0" y="169.0" text-anchor="middle">phenylethanol</text></g>
+<g class="n compound" data-ent="compound:c19" data-comp="location not stated" data-p="R20"><title>phenylethyl benzoate
+database name: phenethyl benzoate</title><rect x="1512.7" y="151.0" width="144.7" height="28.0" rx="14.0"/><text x="1585.0" y="169.0" text-anchor="middle">phenylethyl benzoate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c22" data-comp="location not stated" data-p="R20" data-add="rhea"><title>CoA
+added from Rhea, not stated in the paper</title><rect x="1433.9" y="194.0" width="42.2" height="22.0" rx="11.0"/><text x="1455.0" y="209.0" text-anchor="middle">1 CoA</text><g class="mark dbadd"><circle cx="1474.1" cy="195.0" r="5"/><text x="1474.1" y="198.2" text-anchor="middle">+</text></g></g>
+<g class="n protein" data-ent="protein:p14" data-comp="location not stated" data-p="R20"><title>benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase (flagged: shared_id: Q6E593 is on 4 elements: acetyl-CoA:benzyl alcohol acetyltransferase, benzoyl-CoA:benzyl alcohol benzoyltransferase, benzoyl-CoA:benzyl alcohol/2-phenylethanol benzoyltransferase, benzoyl CoA:benzyl alcohol/phenylethanol benzoyltransferase)
+gene: PhBPBT
+EC 2.3.1.196, 2.3.1.-, 2.3.1.224</title><rect x="1383.1" y="47.0" width="143.8" height="56.0" rx="3"/><text x="1455.0" y="65.0" text-anchor="middle">benzoyl CoA:benzyl</text><text x="1455.0" y="79.0" text-anchor="middle">alcohol/phenylethanol</text><text x="1455.0" y="93.0" text-anchor="middle">benzoyltransferase</text></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R21" data-k="rxn_r21" data-pb="not_stated"><title>phenylacetaldehyde -&gt; phenylethanol [flagged: rhea_fit: Rhea was searched and no entry fits this step; gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="1210.0" y="155.0" width="30.0" height="20.0" rx="10"/><text x="1225.0" y="168.6" text-anchor="middle">R21</text><g class="badge pbnote"><rect x="1186.0" y="176.0" width="87.4" height="14" rx="7"/><text x="1191.0" y="186.5">place: not stated</text></g></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c21" data-comp="location not stated" data-p="R21"><title>phenylacetaldehyde
+database name: 1-Oxo-2-phenylethane</title><rect x="1016.8" y="151.0" width="136.3" height="28.0" rx="14.0"/><text x="1085.0" y="169.0" text-anchor="middle">phenylacetaldehyde</text></g></g>
+<g class="nbwrap"><g class="n protein noid" data-ent="protein:p15" data-comp="location not stated" data-p="R21" data-noid="1"><title>phenylacetaldehyde reductases (flagged: gaps: missing_id: no UniProt or gene id found)</title><rect x="1159.8" y="54.0" width="130.3" height="42.0" rx="3"/><text x="1225.0" y="72.0" text-anchor="middle">phenylacetaldehyde</text><text x="1225.0" y="86.0" text-anchor="middle">reductases</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="1288.2" cy="55.0" r="5"/><text x="1288.2" y="58.2" text-anchor="middle">!</text></g></g></g>
+<g class="jn transport" data-p="T1" data-k="tr_t1"><title>transport of benzaldehyde</title><rect x="1570.0" y="985.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1573.0" y="988.0" width="24.0" height="14.0" rx="7"/><text x="1585.0" y="998.6" text-anchor="middle">T1</text></g>
+<g class="jn transport prov-possible" data-p="T2" data-k="tr_t2" data-prov="possible"><title>transport of benzyl alcohol | possible: the paper does not state this transport plainly</title><rect x="1800.0" y="985.0" width="30.0" height="20.0" rx="10"/><rect class="inner" x="1803.0" y="988.0" width="24.0" height="14.0" rx="7"/><text x="1815.0" y="998.6" text-anchor="middle">T2</text></g>
+<g class="n compound" data-ent="compound:c2" data-comp="Peroxisome" data-p="T2"><title>benzyl alcohol (flagged: class_term: "benzyl alcohol" reads as a class of compounds but carries one compound's id)
+database name: alcohol bencilico</title><rect x="1762.8" y="1381.0" width="104.4" height="28.0" rx="14.0"/><text x="1815.0" y="1399.0" text-anchor="middle">benzyl alcohol</text></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="1556.0" width="1927.2" height="128.0"/><line class="sep" x1="0" x2="1927.2" y1="1556.0" y2="1556.0"/><g class="n compound"><rect x="16" y="1567" width="26" height="14" rx="7"/></g><text x="54" y="1578">molecule</text><g class="n protein"><rect x="126.979375" y="1567" width="26" height="14" rx="3"/></g><text x="164.979375" y="1578">protein / enzyme</text><g class="jn reaction"><rect x="282.8928125" y="1566" width="28" height="16" rx="8"/><text x="296.8928125" y="1577.6" text-anchor="middle">R#</text></g><text x="320.8928125" y="1578">reaction step (R + number from the data)</text><g class="jn transport"><rect x="574.22125" y="1566" width="28" height="16" rx="8"/><rect class="inner" x="577.22125" y="1569" width="22" height="10" rx="5"/><text x="588.22125" y="1577.6" text-anchor="middle">T#</text></g><text x="612.22125" y="1578">transport</text><path class="e prod" d="M685.6975,1574 h28" marker-end="url(#arr)"/><text x="723.6975" y="1578">substrate → product</text><path class="e cat" d="M859.5315625000001,1574 h28" marker-end="url(#cat)"/><text x="897.5315625000001" y="1578">catalyses</text><path class="e prod" d="M969.3681250000001,1574 h28" marker-end="url(#arr)" stroke-dasharray="6 4"/><text x="1007.3681250000001" y="1578">possible step: the paper calls it unclear or proposed</text><path class="e prod nb" d="M1318.4996875000002,1574 h28" marker-end="url(#arr)"/><text x="1356.4996875000002" y="1578">faded = neighbour step: stated, but part of another pathway</text><g class="badge"><rect x="16" y="1591" width="30" height="14" rx="7"/><text x="31" y="1601.5" text-anchor="middle">×N</text></g><text x="54" y="1602">×N in data = N identical steps drawn once</text><g class="n compound small cur"><rect x="313.77125" y="1591" width="26" height="14" rx="7"/></g><text x="351.77125" y="1602">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M867.75,1604 V1597 Q867.75,1593 872.75,1593 H883.75 Q888.75,1593 888.75,1597 V1602" marker-end="url(#arr)"/><text x="902.75" y="1602">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="1240.3815625" y="1591" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="1264.3815625" cy="1592" r="5"/><text x="1264.3815625" y="1595.2" text-anchor="middle">+</text></g><text x="1278.3815625" y="1602">added from Rhea, not stated in the paper</text><g class="n compound noidsym"><rect x="16" y="1615" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="40" cy="1616" r="5"/><text x="40" y="1619.2" text-anchor="middle">!</text></g><text x="54" y="1626">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="jn transport prov-inferred"><rect x="482.3278125" y="1614" width="28" height="16" rx="8"/><rect class="inner" x="485.3278125" y="1617" width="22" height="10" rx="5"/><text x="496.3278125" y="1625.6" text-anchor="middle">T#</text></g><text x="520.3278124999999" y="1626">inferred: no transport stated in the paper</text><path class="e prod" d="M771.6190624999999,1622 h28" marker-start="url(#arrs)" marker-end="url(#arr)"/><text x="809.6190624999999" y="1626">reversible step (stated by the paper)</text><g class="cpill coef"><rect x="1036.4828125" y="1615" width="26" height="14" rx="7"/><text x="1049.4828125" y="1625.5" text-anchor="middle">2×</text></g><text x="1071.4828125" y="1626">N× = number of molecules in the step</text><g class="badge pbnote"><rect x="1308.7953125" y="1615" width="30" height="14" rx="7"/><text x="1323.7953125" y="1625.5" text-anchor="middle">place</text></g><text x="1346.7953125" y="1626">place: the paper does not say where the step happens</text><text class="reghead" x="16" y="1656.0">2 regulation links hidden</text><g class="regtoggle" role="button" tabindex="0" aria-label="Show regulation links" onclick="var s=this.ownerSVGElement,f=s.classList.toggle('show-reg'),d=s.getAttribute(f?'data-full':'data-core').split(' ');s.setAttribute('viewBox','0 0 '+d[0]+' '+d[1]);s.setAttribute('width',d[0]);s.setAttribute('height',d[1])" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.dispatchEvent(new MouseEvent('click'))}"><rect x="170.9" y="1642.0" width="122.0" height="20" rx="10"/><text x="231.9" y="1656.0" text-anchor="middle">Show regulation links</text></g><text class="regdet" x="16" y="1676.0">1 activate, 1 inhibit; 2 exported, 0 withheld; 1 molecule appear only in them</text></g>
+</g>
+</svg>

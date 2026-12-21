@@ -1,0 +1,375 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 1216 1144" width="1216" height="1144" role="img" aria-labelledby="b-t" data-style="cell" data-tiers="1" data-order="" data-core="1216 1144" onmouseover="var s=this,j=event.target.closest('.nodes .jn');s.querySelectorAll('.on').forEach(function(e){e.classList.remove('on')});s.classList.toggle('hl',!!j);if(j){s.querySelectorAll('[data-p~='+j.dataset.p+']').forEach(function(e){e.classList.add('on')})}" onmouseleave="this.classList.remove('hl')"><style>:root{
+  --bg:#F3F5F8; --panel:#FFFFFF; --ink:#1B2631; --muted:#5B6877; --rule:#D5DBE3; --accent:#1F5F8B;
+  --canvas:#FBFCFD;
+  --c-fill:#FCE9C4; --c-line:#9A6A12;
+  --p-fill:#D7E6F6; --p-line:#2F5F96;
+  --x-fill:#D3EEE3; --x-line:#25765D;
+  --n-fill:#E7DDF3; --n-line:#6D4F9C;
+  --r-extra:#E5EFF8; --r-membrane:#F1E6D2; --r-cytosol:#EBF4EA; --r-organelle:#EFE9F5; --r-auto:#ECEDEF; --r-cell:#EEF3E8; --r-periplasm:#E9F0F4; --r-iface:#F7F2E8;
+  --lipid-h:#C9A26A; --lipid-t:#D9BE90;
+  --edge:#35424F; --act:#177A62; --inh:#BE3B28; --assoc:#76818D;
+  --node-bg:#FFFFFF; --cellline:#6A7F57; --sepline:#C9D0D9;
+  --jn-fill:#FFFFFF; --jn-line:#35424F;
+  --badge-fill:#FFF3C4; --badge-line:#B08900;
+  --db-fill:#FBE3EA; --db-line:#B03A67;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#12171D; --panel:#1A2129; --ink:#E6EBF0; --muted:#9AA7B5; --rule:#2E3944; --accent:#7DB7E0;
+  --canvas:#161C23;
+  --c-fill:#5B4417; --c-line:#E0B25A;
+  --p-fill:#1F3A5C; --p-line:#7FB0E6;
+  --x-fill:#1B4A3D; --x-line:#6FCFAE;
+  --n-fill:#3A2E57; --n-line:#B79CE6;
+  --r-extra:#18283A; --r-membrane:#352B1D; --r-cytosol:#1B2B22; --r-organelle:#2A2336; --r-auto:#1F252C; --r-cell:#1C2A1F; --r-periplasm:#1B2B33; --r-iface:#2D281D;
+  --lipid-h:#9C7A45; --lipid-t:#6E5632;
+  --edge:#AEBBC8; --act:#52D1AB; --inh:#FF8A74; --assoc:#8E9AA7;
+  --node-bg:#1A2129; --cellline:#8FB07A; --sepline:#33404C;
+  --jn-fill:#1A2129; --jn-line:#AEBBC8;
+  --badge-fill:#4A3F10; --badge-line:#E0C14F;
+  --db-fill:#4A1F31; --db-line:#F08DB0;
+  color-scheme:dark;}
+
+.dg{display:block;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.dg .canvas{fill:var(--canvas)}
+.dg text{fill:var(--ink);font-size:12px}
+/* bands and regions */
+.dg .band .bg{fill:var(--r-cytosol)}
+.dg .band.extra .bg{fill:var(--r-extra)}
+.dg .band.membrane .bg{fill:var(--r-membrane)}
+.dg .band.organelle .bg{fill:var(--r-organelle)}
+.dg .band.auto .bg{fill:var(--r-auto)}
+.dg .band.cell .bg{fill:var(--r-cell)}
+.dg .band.periplasm .bg{fill:var(--r-periplasm)}
+.dg .band.iface .bg{fill:var(--r-iface)}
+.dg .sep{stroke:var(--sepline);stroke-width:1}
+.dg .gutline{stroke:var(--sepline);stroke-width:1}
+.dg .blabel{font-size:13px;font-weight:600}
+.dg .bsub{font-size:10.5px;fill:var(--muted)}
+.dg .lipid-h{fill:var(--lipid-h)}
+.dg .lipid-t{stroke:var(--lipid-t);stroke-width:1.4;fill:none;stroke-linecap:round}
+.dg .cellfill{fill:var(--r-cell)}
+.dg .cellline{fill:none;stroke:var(--cellline);stroke-width:2.5}
+.dg .celltitle{font-size:12px;font-weight:600;fill:var(--muted);letter-spacing:.02em}
+.dg .orgblob{fill:var(--r-organelle);stroke:var(--p-line);stroke-width:1.2;stroke-dasharray:none;opacity:.98}
+.dg .rlabel{font-size:11.5px;font-weight:600;fill:var(--muted)}
+.dg .ifaceline{stroke:var(--cellline);stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.dg text.ifacelbl{font-size:10.5px;font-weight:500;fill:var(--muted)}
+/* nodes */
+.dg .n text{pointer-events:none}
+.dg .n.compound rect{fill:var(--c-fill);stroke:var(--c-line);stroke-width:1.4}
+.dg .n.compound.small rect{stroke-dasharray:none;fill:var(--node-bg);stroke-width:1.6}
+.dg .n.protein rect{fill:var(--p-fill);stroke:var(--p-line);stroke-width:1.6}
+.dg .n.complex polygon{fill:var(--x-fill);stroke:var(--x-line);stroke-width:1.8}
+.dg .n.nucleic polygon{fill:var(--n-fill);stroke:var(--n-line);stroke-width:1.6}
+.dg .n .chip{font-size:9.5px;fill:var(--muted)}
+.dg .jn rect{fill:var(--jn-fill);stroke:var(--jn-line);stroke-width:1.5}
+.dg .jn.transport rect.inner{fill:none;stroke-width:1}
+.dg .jn text{font-size:10.5px;font-weight:700;fill:var(--ink)}
+/* edges */
+.dg .e{fill:none;stroke:var(--edge);stroke-width:1.5;stroke-linejoin:round}
+.dg .e.cat,.dg .e.enz{stroke-width:1.2}
+.dg .e.act{stroke:var(--act);stroke-width:1.9}
+.dg .e.inh{stroke:var(--inh);stroke-width:1.9}
+.dg .e.assoc{stroke:var(--assoc);stroke-width:1.3;stroke-dasharray:5 4}
+.dg .e.wh{opacity:.6}
+.dg .e.nb,.dg .nbwrap{opacity:.35}
+.dg .mk-fill{fill:var(--edge)}
+.dg .mk-act{fill:var(--canvas);stroke:var(--act);stroke-width:1.6}
+.dg .mk-inh{stroke:var(--inh);stroke-width:2.6;fill:none}
+.dg .mk-cat{fill:var(--canvas);stroke:var(--edge);stroke-width:1.2}
+.dg .mk-dot{fill:var(--assoc)}
+.dg .badge rect{fill:var(--badge-fill);stroke:var(--badge-line);stroke-width:1}
+.dg .badge text{font-size:10px;font-weight:600;fill:var(--ink)}
+
+.dg .spine{fill:var(--r-extra);opacity:.7}
+.dg .spinelbl{font-size:10.5px;font-weight:700;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+/* v2: directed links, merged-step badges, legend, regulation toggle, hover highlight */
+.dg .mk-dir{fill:var(--assoc)}
+.dg .e.assoc.dir{stroke-dasharray:none;stroke-width:1.4}
+.dg .e.wh{opacity:.6}
+.dg .badge.merged rect{fill:var(--p-fill);stroke:var(--p-line)}
+.dg .xcap{font-size:9.5px;fill:var(--accent);font-weight:600}
+.dg .legendbg{fill:var(--canvas)}
+.dg .legend text{font-size:12px}
+.dg .legend .jn text{font-size:10px}
+.dg .legend .xcap{font-size:10px}
+.dg .reghead{font-size:12.5px;font-weight:700;fill:var(--accent)}
+.dg .regdet{font-size:11.5px;fill:var(--muted)}
+.dg .regtoggle{cursor:pointer}
+.dg .regtoggle rect{fill:var(--panel);stroke:var(--accent);stroke-width:1.3}
+.dg .regtoggle text{font-size:11px;font-weight:600;fill:var(--accent)}
+.dg .regtoggle:hover rect,.dg .regtoggle:focus rect{fill:var(--p-fill)}
+.dg .regtoggle:focus{outline:none}
+.dg .regtoggle:focus-visible rect{stroke-width:2.5}
+.dg .view-full{display:none}
+.dg.show-reg .view-full{display:inline}
+.dg.show-reg .view-core{display:none}
+.dg .n,.dg .e,.dg .jn{transition:opacity .12s}
+.dg.hl .nodes .n,.dg.hl .nodes .jn,.dg.hl .edges .e,.dg.hl .edges .badge{opacity:.14}
+.dg.hl .nodes .on,.dg.hl .edges .on{opacity:1}
+.dg.hl .edges .e.wh.on{opacity:.85}
+.dg .jn text.xcap{font-size:9.5px;font-weight:600;fill:var(--accent);paint-order:stroke;stroke:var(--canvas);stroke-width:4px;stroke-linejoin:round}
+
+/* DRAW-RENDERER: lanes, membrane types, double membranes, line bridges, local copies */
+.dg .lane .bg{fill:none}
+.dg .lanesep{stroke:var(--sepline);stroke-width:1;stroke-dasharray:4 4}
+.dg .mt-er{--mb:#E3ECF9;--ml:#5B7FB8}
+.dg .mt-golgi{--mb:#F6E6F0;--ml:#A0588A}
+.dg .mt-mito{--mb:#FBE8DF;--ml:#B85C38}
+.dg .mt-nuc{--mb:#ECE7F8;--ml:#6E5BAA}
+.dg .mt-plastid,.dg .mt-plastid1{--mb:#E3F1DC;--ml:#4E8A3C}
+.dg .mt-vac{--mb:#E3F2F2;--ml:#3F8C8C}
+.dg .mt-lyso{--mb:#F6EDDB;--ml:#A07A2E}
+.dg .mt-perox{--mb:#EFF3DA;--ml:#7A8A2E}
+.dg .mt-outer{--mb:#EFE2CF;--ml:#9A6A12}
+.dg .mt-plasma{--mb:#F1E6D2;--ml:#9A6A12}
+@media (prefers-color-scheme: dark){
+:root:not([data-theme="light"]) .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root:not([data-theme="light"]) .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root:not([data-theme="light"]) .mt-mito{--mb:#36231B;--ml:#E59572}
+:root:not([data-theme="light"]) .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root:not([data-theme="light"]) .mt-plastid,:root:not([data-theme="light"]) .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root:not([data-theme="light"]) .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root:not([data-theme="light"]) .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root:not([data-theme="light"]) .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root:not([data-theme="light"]) .mt-outer,:root:not([data-theme="light"]) .mt-plasma{--mb:#352B1D;--ml:#E0B25A}}
+:root[data-theme="dark"] .mt-er{--mb:#1C2A3D;--ml:#7FA3D9}
+:root[data-theme="dark"] .mt-golgi{--mb:#33202D;--ml:#D58BBE}
+:root[data-theme="dark"] .mt-mito{--mb:#36231B;--ml:#E59572}
+:root[data-theme="dark"] .mt-nuc{--mb:#262036;--ml:#A795E0}
+:root[data-theme="dark"] .mt-plastid,:root[data-theme="dark"] .mt-plastid1{--mb:#1B2C1A;--ml:#86C474}
+:root[data-theme="dark"] .mt-vac{--mb:#172D2D;--ml:#71C2C2}
+:root[data-theme="dark"] .mt-lyso{--mb:#30281A;--ml:#D2AA5B}
+:root[data-theme="dark"] .mt-perox{--mb:#262B17;--ml:#B4C45B}
+:root[data-theme="dark"] .mt-outer,:root[data-theme="dark"] .mt-plasma{--mb:#352B1D;--ml:#E0B25A}
+.dg .band[class*=" mt-"] .bg,.dg .orgblob[class*=" mt-"]{fill:var(--mb)}
+.dg .orgblob[class*=" mt-"]{stroke:var(--ml);stroke-width:1.6}
+.dg .orgline2{fill:none;stroke:var(--ml);stroke-width:1.2}
+.dg .mline1,.dg .mline2{stroke:var(--ml);stroke-width:1.6}
+.dg .hopgap{fill:none;stroke:var(--canvas);stroke-width:5}
+.dg .hopgap.g-cytosol{stroke:var(--r-cytosol)}
+.dg .hopgap.g-extra{stroke:var(--r-extra)}
+.dg .hopgap.g-membrane{stroke:var(--r-membrane)}
+.dg .hopgap.g-organelle{stroke:var(--r-organelle)}
+.dg .hopgap.g-auto{stroke:var(--r-auto)}
+.dg .hopgap.g-cell{stroke:var(--r-cell)}
+.dg .hopgap.g-periplasm{stroke:var(--r-periplasm)}
+.dg .hopgap.g-iface{stroke:var(--r-iface)}
+.dg .hopgap.g-spine{stroke:var(--r-extra)}
+.dg .hopgap[class*=" mt-"]{stroke:var(--mb)}
+.dg .hop,.dg .hopv{fill:none;stroke:var(--edge);stroke-width:1.5}
+.dg .hop.k-cat,.dg .hopv.k-cat{stroke-width:1.2}
+.dg .hop.k-act,.dg .hopv.k-act{stroke:var(--act)}
+.dg .hop.k-inh,.dg .hopv.k-inh{stroke:var(--inh)}
+.dg .hop.k-assoc,.dg .hopv.k-assoc{stroke:var(--assoc)}
+.dg .spinecomp{font-size:10.5px;fill:var(--muted)}
+.dg .n.compound.cur rect{stroke-dasharray:3 2}
+.dg .n.side text{font-size:10.5px}
+.dg .n.compound.side rect{stroke-width:1.2}
+.dg .e.pair{stroke-width:1.3}
+.dg.hl .hops{opacity:.14}
+
+/* OQ-60: where a part of the drawing comes from. One family (rose): added from a database (+), an actor the paper does not state (?),
+   an inferred transport (dashed rose); a gap (not completed) is a small hollow circle; a coefficient / "or" is a small pill on the line. */
+.dg .n.dbadd rect,.dg .n.dbadd polygon,.dg .n.inf rect,.dg .n.inf polygon{stroke:var(--db-line);stroke-width:2}
+.dg .n.dbadd.compound rect{fill:var(--db-fill)}
+.dg .mark circle{fill:var(--db-fill);stroke:var(--db-line);stroke-width:1.3}
+.dg .mark text{font-size:9px;font-weight:700;fill:var(--db-line);pointer-events:none}
+.dg .mark.noid circle{fill:var(--canvas);stroke:var(--muted)}
+.dg .mark.noid text{fill:var(--muted)}
+.dg .e.dbadd{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.prov-inferred,.dg .e.prov-default,.dg .e.prov-db{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .e.alt{stroke-dasharray:4 3}
+.dg .jn.prov-inferred rect,.dg .jn.prov-default rect,.dg .jn.prov-db rect{stroke:var(--db-line);stroke-dasharray:4 3}
+.dg .nocomp circle{fill:var(--canvas);stroke:var(--muted);stroke-width:1.3}
+.dg .nocomp path{stroke:var(--muted);stroke-width:1.3}
+.dg .cpill rect{fill:var(--canvas);stroke:var(--edge);stroke-width:1}
+.dg .cpill text{font-size:10px;font-weight:700;fill:var(--ink)}
+.dg .cpill.alt rect{stroke-dasharray:3 2}
+.dg .badge.pbnote rect{fill:var(--canvas);stroke:var(--muted);stroke-dasharray:3 2}
+.dg .badge.pbnote text{font-weight:500;fill:var(--muted)}
+.dg .mnptext{font-size:11.5px;fill:var(--muted)}
+.dg.hl .edges .cpill{opacity:.14}
+</style>
+<title id="b-t">b</title>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="arrs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="mk-fill" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="act" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-act" d="M1,1.5 L11,6 L1,10.5 z"/></marker>
+<marker id="inh" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path class="mk-inh" d="M8,0.5 L8,11.5"/></marker>
+<marker id="cat" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><circle class="mk-cat" cx="5" cy="5" r="3.2"/></marker>
+<marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="mk-dir" d="M0,0 L10,5 L0,10 z"/></marker>
+<marker id="dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5"><circle class="mk-dot" cx="4" cy="4" r="3"/></marker>
+<pattern id="lipidTop" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="4" r="3"/><path class="lipid-t" d="M4.6,7 L4.6,13 M7.4,7 L7.4,13"/></pattern>
+<pattern id="lipidBot" width="12" height="14" patternUnits="userSpaceOnUse"><circle class="lipid-h" cx="6" cy="10" r="3"/><path class="lipid-t" d="M4.6,1 L4.6,7 M7.4,1 L7.4,7"/></pattern>
+</defs>
+<g class="view-core">
+<rect class="canvas" x="0" y="0" width="1216" height="1144"/>
+<g class="band auto"><rect class="bg" x="0" y="24.0" width="1215.8" height="986.0" rx="0"/></g>
+<text class="rlabel auto" x="16.0" y="41.0">location not stated</text>
+<g class="edges">
+<path class="e sub" data-p="R1" data-ek="sub" data-e="compound:c1" d="M110.8,435.0 L339.0,435.0"></path>
+<path class="e prod" data-p="R1" data-ek="prod" data-e="compound:c2" d="M371.0,435.0 L626.0,435.0 Q635.0,435.0 635.0,426.0 L635.0,362.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R1" data-ek="cat" data-e="protein:p1" d="M355.0,360.0 L355.0,424.0" marker-end="url(#cat)"></path>
+<path class="e sub nb" data-p="R2" data-ek="sub" data-e="compound:c3" stroke-dasharray="6 4" data-poss="1" d="M85.0,330.0 L85.0,264.0 Q85.0,255.0 94.0,255.0 L339.0,255.0"></path>
+<path class="e prod nb" data-p="R2" data-ek="prod" data-e="compound:c4" stroke-dasharray="6 4" data-poss="1" d="M371.0,255.0 L587.8,255.0" marker-end="url(#arr)"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:c7" data-coef="1" d="M635.0,707.0 L635.0,856.0 Q635.0,865.0 644.0,865.0 L849.0,865.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R4" data-e="compound:c7"><rect x="624.5" y="726.0" width="21.0" height="14" rx="7"/><text x="635.0" y="736.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:c12" data-coef="1" data-add="rhea" d="M785.0,827.0 L785.0,842.0 Q785.0,851.0 794.0,851.0 L855.0,851.0 Q857.0,851.0 857.0,853.0 L857.0,855.0"></path>
+<path class="e sub" data-p="R4" data-ek="sub" data-e="compound:c11" data-coef="1" data-add="rhea" d="M855.0,827.0 L855.0,846.0 Q855.0,851.0 860.0,851.0 L863.0,851.0 Q865.0,851.0 865.0,853.0 L865.0,855.0"></path>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:c6" data-coef="1" d="M881.0,865.0 L1136.0,865.0 Q1145.0,865.0 1145.0,856.0 L1145.0,644.0 Q1145.0,635.0 1136.0,635.0 L1101.5,635.0 Q1095.0,635.0 1095.0,628.5 L1095.0,622.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R4" data-e="compound:c6"><rect x="1097.5" y="628.0" width="21.0" height="14" rx="7"/><text x="1108.0" y="638.5" text-anchor="middle">1×</text></g>
+<path class="e prod dbadd" data-p="R4" data-ek="prod" data-e="compound:c14" data-coef="1" data-add="rhea" d="M865.0,854.0 L865.0,849.5 Q865.0,845.0 869.5,845.0 L1166.0,845.0 Q1175.0,845.0 1175.0,836.0 L1175.0,434.0 Q1175.0,425.0 1166.0,425.0 L1154.2,425.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R4" data-e="compound:c14"><rect x="1164.5" y="423.2" width="21.0" height="14" rx="7"/><text x="1175.0" y="433.7" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R4" data-ek="prod" data-e="compound:c4" data-coef="1" data-add="rhea" d="M873.0,855.0 L873.0,853.0 Q873.0,851.0 875.0,851.0 L926.0,851.0 Q935.0,851.0 935.0,842.0 L935.0,829.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R4" data-ek="cat" data-e="protein:p2" d="M845.0,923.0 L845.0,867.0 Q845.0,865.0 847.0,865.0 L849.0,865.0" marker-end="url(#cat)"></path>
+<path class="e sub pair" data-p="R5" data-ek="sub" data-e="compound:c8" data-coef="1" d="M295.0,633.0 L295.0,626.0 Q295.0,619.0 302.0,619.0 L345.0,619.0 Q347.0,619.0 347.0,617.0 L347.0,615.0"></path>
+<path class="e sub" data-p="R5" data-ek="sub" data-e="compound:c9" data-coef="1" d="M127.3,515.0 L266.0,515.0 Q275.0,515.0 275.0,524.0 L275.0,596.0 Q275.0,605.0 284.0,605.0 L339.0,605.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R5" data-e="compound:c9"><rect x="142.8" y="508.0" width="21.0" height="14" rx="7"/><text x="153.3" y="518.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R5" data-ek="prod" data-e="compound:c10" data-coef="1" d="M355.0,615.0 L355.0,631.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:c5" data-coef="1" d="M371.0,605.0 L559.0,605.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R5" data-e="compound:c5"><rect x="522.5" y="598.0" width="21.0" height="14" rx="7"/><text x="533.0" y="608.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R5" data-ek="prod" data-e="compound:c19" data-coef="1" data-add="rhea" d="M363.0,615.0 L363.0,617.0 Q363.0,619.0 365.0,619.0 L409.0,619.0 Q415.0,619.0 415.0,625.0 L415.0,631.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R5" data-ek="cat" data-e="protein:p3" d="M355.0,537.0 L355.0,594.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:c7" data-coef="1" d="M635.0,663.0 L635.0,644.0 Q635.0,635.0 644.0,635.0 L736.0,635.0 Q745.0,635.0 745.0,626.0 L745.0,524.0 Q745.0,515.0 754.0,515.0 L849.0,515.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R6" data-e="compound:c7"><rect x="624.5" y="630.0" width="21.0" height="14" rx="7"/><text x="635.0" y="640.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:c11" data-coef="1" d="M785.0,553.0 L785.0,538.0 Q785.0,529.0 794.0,529.0 L855.0,529.0 Q857.0,529.0 857.0,527.0 L857.0,525.0"></path>
+<path class="e sub" data-p="R6" data-ek="sub" data-e="compound:c12" data-coef="1" d="M855.0,553.0 L855.0,534.0 Q855.0,529.0 860.0,529.0 L863.0,529.0 Q865.0,529.0 865.0,527.0 L865.0,525.0"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:c6" data-coef="1" d="M881.0,505.0 L1076.0,505.0 Q1085.0,505.0 1085.0,514.0 L1085.0,588.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R6" data-e="compound:c6"><rect x="1074.5" y="555.0" width="21.0" height="14" rx="7"/><text x="1085.0" y="565.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:c13" data-coef="1" d="M873.0,525.0 L873.0,527.0 Q873.0,529.0 875.0,529.0 L926.0,529.0 Q935.0,529.0 935.0,538.0 L935.0,551.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R6" data-ek="prod" data-e="compound:c14" data-coef="1" d="M881.0,515.0 L1076.0,515.0 Q1085.0,515.0 1085.0,506.0 L1085.0,452.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R6" data-e="compound:c14"><rect x="1074.5" y="471.0" width="21.0" height="14" rx="7"/><text x="1085.0" y="481.5" text-anchor="middle">1×</text></g>
+<path class="e cat" data-p="R6" data-ek="cat" data-e="protein:p4" d="M865.0,464.0 L865.0,504.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:c5" data-coef="1" d="M709.0,605.0 L726.0,605.0 Q735.0,605.0 735.0,596.0 L735.0,374.0 Q735.0,365.0 744.0,365.0 L860.5,365.0 Q865.0,365.0 865.0,360.5 L865.0,356.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R7" data-e="compound:c5"><rect x="724.5" y="598.0" width="21.0" height="14" rx="7"/><text x="735.0" y="608.5" text-anchor="middle">1×</text></g>
+<path class="e sub" data-p="R7" data-ek="sub" data-e="compound:c12" data-coef="1" d="M865.0,373.0 L865.0,355.0"></path>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:c14" data-coef="1" d="M881.0,345.0 L1086.0,345.0 Q1095.0,345.0 1095.0,354.0 L1095.0,418.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R7" data-e="compound:c14"><rect x="1084.5" y="385.0" width="21.0" height="14" rx="7"/><text x="1095.0" y="395.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R7" data-ek="prod" data-e="compound:c6" data-coef="1" d="M881.0,335.0 L1156.0,335.0 Q1165.0,335.0 1165.0,344.0 L1165.0,611.2 Q1165.0,615.0 1161.2,615.0 L1157.3,615.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R7" data-e="compound:c6"><rect x="1154.5" y="589.7" width="21.0" height="14" rx="7"/><text x="1165.0" y="600.2" text-anchor="middle">1×</text></g>
+<path class="e cat" data-p="R7" data-ek="cat" data-e="protein:p5" d="M865.0,284.0 L865.0,334.0" marker-end="url(#cat)"></path>
+<path class="e cat" data-p="R7" data-ek="cat" data-e="protein:p2" d="M795.0,197.0 L795.0,346.0 Q795.0,355.0 804.0,355.0 L849.0,355.0" marker-end="url(#cat)"></path>
+<path class="e sub pair" data-p="R8" data-ek="sub" data-e="compound:c8" data-coef="1" d="M385.0,723.0 L385.0,708.0 Q385.0,699.0 376.0,699.0 L363.0,699.0 Q361.0,699.0 361.0,697.0 L361.0,695.0"></path>
+<path class="e sub" data-p="R8" data-ek="sub" data-e="compound:c15" data-coef="1" d="M85.0,620.0 L85.0,676.0 Q85.0,685.0 94.0,685.0 L339.0,685.0"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c15"><rect x="74.5" y="639.0" width="21.0" height="14" rx="7"/><text x="85.0" y="649.5" text-anchor="middle">1×</text></g>
+<path class="e prod pair" data-p="R8" data-ek="prod" data-e="compound:c10" data-coef="1" d="M369.0,695.0 L369.0,697.0 Q369.0,699.0 371.0,699.0 L436.0,699.0 Q445.0,699.0 445.0,708.0 L445.0,721.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c7" data-coef="1" d="M371.0,685.0 L581.8,685.0" marker-end="url(#arr)"></path>
+<g class="cpill coef" data-pc="coef" data-p="R8" data-e="compound:c7"><rect x="545.4" y="678.0" width="21.0" height="14" rx="7"/><text x="555.8" y="688.5" text-anchor="middle">1×</text></g>
+<path class="e prod" data-p="R8" data-ek="prod" data-e="compound:c19" data-coef="1" data-add="rhea" d="M377.0,695.0 L377.0,697.0 Q377.0,699.0 379.0,699.0 L496.0,699.0 Q505.0,699.0 505.0,708.0 L505.0,721.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R8" data-ek="cat" data-e="protein:p6" d="M335.0,753.0 L335.0,687.0 Q335.0,685.0 337.0,685.0 L339.0,685.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:c1" stroke-dasharray="6 4" data-poss="1" d="M59.2,435.0 L52.1,435.0 Q45.0,435.0 45.0,427.9 L45.0,184.0 Q45.0,175.0 54.0,175.0 L339.0,175.0"></path>
+<path class="e sub" data-p="R9" data-ek="sub" data-e="compound:c12" stroke-dasharray="6 4" data-poss="1" d="M355.0,203.0 L355.0,185.0"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:c2" stroke-dasharray="6 4" data-poss="1" d="M371.0,175.0 L566.0,175.0 Q575.0,175.0 575.0,184.0 L575.0,326.0 Q575.0,335.0 584.0,335.0 L608.1,335.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R9" data-ek="prod" data-e="compound:c14" stroke-dasharray="6 4" data-poss="1" d="M365.0,164.0 L365.0,154.0 Q365.0,145.0 374.0,145.0 L1066.0,145.0 Q1075.0,145.0 1075.0,154.0 L1075.0,418.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R9" data-ek="cat" data-e="protein:p1" d="M345.0,100.0 L345.0,164.0" marker-end="url(#cat)"></path>
+<path class="e sub" data-p="R11" data-ek="sub" data-e="compound:c7" stroke-dasharray="6 4" data-poss="1" d="M686.2,685.0 L849.0,685.0"></path>
+<path class="e sub" data-p="R11" data-ek="sub" data-e="compound:c17" stroke-dasharray="6 4" data-poss="1" d="M845.0,760.0 L845.0,697.0 Q845.0,695.0 847.0,695.0 L849.0,695.0"></path>
+<path class="e prod" data-p="R11" data-ek="prod" data-e="compound:c6" stroke-dasharray="6 4" data-poss="1" d="M875.0,674.0 L875.0,644.0 Q875.0,635.0 884.0,635.0 L1068.5,635.0 Q1075.0,635.0 1075.0,628.5 L1075.0,622.0" marker-end="url(#arr)"></path>
+<path class="e prod" data-p="R11" data-ek="prod" data-e="compound:c18" stroke-dasharray="6 4" data-poss="1" d="M881.0,685.0 L1033.9,685.0" marker-end="url(#arr)"></path>
+<path class="e cat" data-p="R11" data-ek="cat" data-e="protein:p7" d="M865.0,620.0 L865.0,674.0" marker-end="url(#cat)"></path>
+</g>
+<g class="hops"><path class="hopgap g-auto " d="M1139.0,845.0 L1151.0,845.0"/><path class="hopv k-prod" d="M1145.0,841.0 L1145.0,849.0"/><path class="hop k-prod" d="M1140.0,845.0 A5,5 0 0 1 1150.0,845.0"/><path class="hopgap g-auto " d="M1069.0,345.0 L1081.0,345.0"/><path class="hopv k-prod" d="M1075.0,341.0 L1075.0,349.0"/><path class="hop k-prod" d="M1070.0,345.0 A5,5 0 0 1 1080.0,345.0"/><path class="hopgap g-auto " d="M1069.0,335.0 L1081.0,335.0"/><path class="hopv k-prod" d="M1075.0,331.0 L1075.0,339.0"/><path class="hop k-prod" d="M1070.0,335.0 A5,5 0 0 1 1080.0,335.0"/></g>
+<g class="nodes">
+<g class="jn reaction" data-p="R1" data-k="rxn_r1" data-pb="not_stated"><title>PMP -&gt; PNP [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="340.0" y="425.0" width="30.0" height="20.0" rx="10"/><text x="355.0" y="438.6" text-anchor="middle">R1</text><g class="badge pbnote"><rect x="340.0" y="446.0" width="87.4" height="14" rx="7"/><text x="345.0" y="456.5">place: not stated</text></g></g>
+<g class="n compound noid" data-ent="compound:c1" data-comp="location not stated" data-p="R1 R9" data-noid="1"><title>PMP (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="60.2" y="421.0" width="49.7" height="28.0" rx="14.0"/><text x="85.0" y="439.0" text-anchor="middle">PMP</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="107.8" cy="422.0" r="5"/><text x="107.8" y="425.2" text-anchor="middle">!</text></g></g>
+<g class="n compound noid" data-ent="compound:c2" data-comp="location not stated" data-p="R1 R9" data-noid="1"><title>PNP (flagged: gaps: missing_id: no database id found; kept because the paper states it)</title><rect x="611.1" y="331.0" width="47.8" height="28.0" rx="14.0"/><text x="635.0" y="349.0" text-anchor="middle">PNP</text><g class="mark noid"><title>no database id: no ChEBI id in the data</title><circle cx="656.9" cy="332.0" r="5"/><text x="656.9" y="335.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:p1" data-comp="location not stated" data-p="R1" data-noid="1"><title>PMP/PNP oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PDX3</title><rect x="295.9" y="331.0" width="118.3" height="28.0" rx="3"/><text x="355.0" y="349.0" text-anchor="middle">PMP/PNP oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="412.1" cy="332.0" r="5"/><text x="412.1" y="335.2" text-anchor="middle">!</text></g></g>
+<g class="nbwrap"><g class="jn reaction" data-p="R2" data-k="rxn_r2" data-pb="not_stated"><title>nitrate -&gt; ammonium [flagged: gaps: missing_participant: only side molecules as output; gaps: missing_step: no enzyme named for this step; gaps: missing_place: no place stated for this step; off_route: the model labelled it a neig]  |  place: not stated by the paper</title><rect x="340.0" y="245.0" width="30.0" height="20.0" rx="10"/><text x="355.0" y="258.6" text-anchor="middle">R2</text><g class="badge pbnote"><rect x="340.0" y="266.0" width="87.4" height="14" rx="7"/><text x="345.0" y="276.5">place: not stated</text></g></g></g>
+<g class="nbwrap"><g class="n compound" data-ent="compound:c3" data-comp="location not stated" data-p="R2"><title>nitrate
+database name: nitrate(1−)</title><rect x="54.8" y="331.0" width="60.5" height="28.0" rx="14.0"/><text x="85.0" y="349.0" text-anchor="middle">nitrate</text></g></g>
+<g class="nbwrap"><g class="n compound small" data-ent="compound:c4" data-comp="location not stated" data-p="R2"><title>ammonium
+database name: Ammonium(1+)</title><rect x="590.8" y="241.0" width="88.3" height="28.0" rx="14.0"/><text x="635.0" y="259.0" text-anchor="middle">ammonium</text></g></g>
+<g class="jn reaction" data-p="R4" data-k="rxn_r4" data-pb="not_stated"><title>pyridoxamine phosphate + Oxygen + H2O -&gt; pyridoxal phosphate + Hydrogen peroxide + ammonium [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="850.0" y="855.0" width="30.0" height="20.0" rx="10"/><text x="865.0" y="868.6" text-anchor="middle">R4</text><g class="badge pbnote"><rect x="850.0" y="876.0" width="87.4" height="14" rx="7"/><text x="855.0" y="886.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c7" data-comp="location not stated" data-p="R4 R6 R8 R11"><title>pyridoxamine phosphate
+database name: Pyridoxamine phosphate</title><rect x="584.8" y="664.0" width="100.3" height="42.0" rx="21.0"/><text x="635.0" y="682.0" text-anchor="middle">pyridoxamine</text><text x="635.0" y="696.0" text-anchor="middle">phosphate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c12" data-comp="location not stated" data-p="R4" data-add="rhea"><title>Oxygen
+database name: singlet dioxygen
+added from Rhea, not stated in the paper</title><rect x="755.8" y="804.0" width="58.4" height="22.0" rx="11.0"/><text x="785.0" y="819.0" text-anchor="middle">1 Oxygen</text><g class="mark dbadd"><circle cx="812.2" cy="805.0" r="5"/><text x="812.2" y="808.2" text-anchor="middle">+</text></g></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c11" data-comp="location not stated" data-p="R4" data-add="rhea"><title>H2O
+database name: water
+added from Rhea, not stated in the paper</title><rect x="833.1" y="804.0" width="43.8" height="22.0" rx="11.0"/><text x="855.0" y="819.0" text-anchor="middle">1 H2O</text><g class="mark dbadd"><circle cx="874.9" cy="805.0" r="5"/><text x="874.9" y="808.2" text-anchor="middle">+</text></g></g>
+<g class="n compound" data-ent="compound:c6" data-comp="location not stated" data-p="R4 R6 R7 R11"><title>pyridoxal phosphate
+database name: Pyridoxal phosphate</title><rect x="1015.7" y="591.0" width="138.6" height="28.0" rx="14.0"/><text x="1085.0" y="609.0" text-anchor="middle">pyridoxal phosphate</text></g>
+<g class="n compound" data-ent="compound:c14" data-comp="location not stated" data-p="R4 R6 R7 R9"><title>Hydrogen peroxide
+database name: hydrogen peroxide</title><rect x="1018.8" y="421.0" width="132.5" height="28.0" rx="14.0"/><text x="1085.0" y="439.0" text-anchor="middle">Hydrogen peroxide</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c4" data-comp="location not stated" data-p="R4" data-add="rhea"><title>ammonium
+database name: Ammonium(1+)
+added from Rhea, not stated in the paper</title><rect x="896.9" y="804.0" width="76.2" height="22.0" rx="11.0"/><text x="935.0" y="819.0" text-anchor="middle">1 ammonium</text><g class="mark dbadd"><circle cx="971.1" cy="805.0" r="5"/><text x="971.1" y="808.2" text-anchor="middle">+</text></g></g>
+<g class="n protein noid" data-ent="protein:p2" data-comp="location not stated" data-p="R4" data-noid="1"><title>Pyridoxine/pyridoxamine phosphate oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: AtPPOX
+EC 1.4.3.5</title><rect x="786.1" y="924.0" width="157.8" height="42.0" rx="3"/><text x="865.0" y="942.0" text-anchor="middle">Pyridoxine/pyridoxamine</text><text x="865.0" y="956.0" text-anchor="middle">phosphate oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="941.9" cy="925.0" r="5"/><text x="941.9" y="928.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R5" data-k="rxn_r5" data-pb="not_stated"><title>ATP + Pyridoxine -&gt; ADP + pyridoxine phosphate + H+ [flagged: gaps: missing_place: no place stated for this step] | added from KEGG (R01909, KEGG reaction R01909, found by the search loop: R01909 | ATP:pyridoxine 5'-phosphotransferase | ATP + Pyridoxine &lt;=&gt; ADP + Pyridoxine phosphate | EC 2.7.1.35), not stated in the paper  |  place: not stated by the paper</title><rect x="340.0" y="595.0" width="30.0" height="20.0" rx="10"/><text x="355.0" y="608.6" text-anchor="middle">R5</text><g class="badge pbnote"><rect x="340.0" y="564.0" width="87.4" height="14" rx="7"/><text x="345.0" y="574.5">place: not stated</text></g></g>
+<g class="n compound small cur side" data-ent="compound:c8" data-comp="location not stated" data-p="R5"><title>ATP
+database name: Adenosine 5'-triphosphate</title><rect x="274.9" y="634.0" width="40.2" height="22.0" rx="11.0"/><text x="295.0" y="649.0" text-anchor="middle">1 ATP</text></g>
+<g class="n compound" data-ent="compound:c9" data-comp="location not stated" data-p="R5"><title>Pyridoxine
+database name: pyridoxine</title><rect x="43.7" y="501.0" width="82.5" height="28.0" rx="14.0"/><text x="85.0" y="519.0" text-anchor="middle">Pyridoxine</text></g>
+<g class="n compound small cur side" data-ent="compound:c10" data-comp="location not stated" data-p="R5"><title>ADP
+database name: 5'-adenylphosphoric acid</title><rect x="333.6" y="634.0" width="42.8" height="22.0" rx="11.0"/><text x="355.0" y="649.0" text-anchor="middle">1 ADP</text></g>
+<g class="n compound" data-ent="compound:c5" data-comp="location not stated" data-p="R5 R7"><title>pyridoxine phosphate
+database name: Pyridoxine phosphate</title><rect x="562.0" y="591.0" width="146.0" height="28.0" rx="14.0"/><text x="635.0" y="609.0" text-anchor="middle">pyridoxine phosphate</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c19" data-comp="location not stated" data-p="R5" data-add="rhea"><title>H+
+added from Rhea, not stated in the paper</title><rect x="396.3" y="634.0" width="37.4" height="22.0" rx="11.0"/><text x="415.0" y="649.0" text-anchor="middle">1 H+</text><g class="mark dbadd"><circle cx="431.7" cy="635.0" r="5"/><text x="431.7" y="638.2" text-anchor="middle">+</text></g></g>
+<g class="n protein noid" data-ent="protein:p3" data-comp="location not stated" data-p="R5" data-noid="1"><title>ATP:pyridoxine 5'-phosphotransferase (flagged: gaps: missing_id: no UniProt or gene id found)
+EC 2.7.1.35</title><rect x="290.5" y="494.0" width="129.1" height="42.0" rx="3"/><text x="355.0" y="512.0" text-anchor="middle">ATP:pyridoxine 5'-</text><text x="355.0" y="526.0" text-anchor="middle">phosphotransferase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="417.5" cy="495.0" r="5"/><text x="417.5" y="498.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R6" data-k="rxn_r6" data-pb="not_stated"><title>pyridoxamine phosphate + H2O + Oxygen -&gt; pyridoxal phosphate + Ammonia + Hydrogen peroxide [flagged: gaps: missing_place: no place stated for this step] | added from KEGG (R00277, KEGG reaction R00277, found by the search loop: R00277 | pyridoxamine-5'-phosphate:oxygen oxidoreductase), not stated in the paper  |  place: not stated by the paper</title><rect x="850.0" y="505.0" width="30.0" height="20.0" rx="10"/><text x="865.0" y="518.6" text-anchor="middle">R6</text><g class="badge pbnote"><rect x="850.0" y="526.0" width="87.4" height="14" rx="7"/><text x="855.0" y="536.5">place: not stated</text></g></g>
+<g class="n compound small cur side" data-ent="compound:c11" data-comp="location not stated" data-p="R6"><title>H2O
+database name: water</title><rect x="763.1" y="554.0" width="43.8" height="22.0" rx="11.0"/><text x="785.0" y="569.0" text-anchor="middle">1 H2O</text></g>
+<g class="n compound small cur side" data-ent="compound:c12" data-comp="location not stated" data-p="R6"><title>Oxygen
+database name: singlet dioxygen</title><rect x="825.8" y="554.0" width="58.4" height="22.0" rx="11.0"/><text x="855.0" y="569.0" text-anchor="middle">1 Oxygen</text></g>
+<g class="n compound small cur side" data-ent="compound:c13" data-comp="location not stated" data-p="R6"><title>Ammonia
+database name: ammonia</title><rect x="901.1" y="554.0" width="67.9" height="22.0" rx="11.0"/><text x="935.0" y="569.0" text-anchor="middle">1 Ammonia</text></g>
+<g class="n protein noid" data-ent="protein:p4" data-comp="location not stated" data-p="R6" data-noid="1"><title>pyridoxamine-5'-phosphate:oxygen oxidoreductase (deaminating) (flagged: gaps: missing_id: no UniProt or gene id found)
+EC 1.4.3.5</title><rect x="772.3" y="407.0" width="185.4" height="56.0" rx="3"/><text x="865.0" y="425.0" text-anchor="middle">pyridoxamine-5'-</text><text x="865.0" y="439.0" text-anchor="middle">phosphate:oxygen</text><text x="865.0" y="453.0" text-anchor="middle">oxidoreductase (deaminating)</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="955.7" cy="408.0" r="5"/><text x="955.7" y="411.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R7" data-k="rxn_r7" data-pb="not_stated"><title>pyridoxine phosphate + Oxygen -&gt; Hydrogen peroxide + pyridoxal phosphate [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="850.0" y="335.0" width="30.0" height="20.0" rx="10"/><text x="865.0" y="348.6" text-anchor="middle">R7</text><g class="badge pbnote"><rect x="874.0" y="356.0" width="87.4" height="14" rx="7"/><text x="879.0" y="366.5">place: not stated</text></g></g>
+<g class="n compound small cur side" data-ent="compound:c12" data-comp="location not stated" data-p="R7"><title>Oxygen
+database name: singlet dioxygen</title><rect x="835.8" y="374.0" width="58.4" height="22.0" rx="11.0"/><text x="865.0" y="389.0" text-anchor="middle">1 Oxygen</text></g>
+<g class="n protein noid" data-ent="protein:p5" data-comp="location not stated" data-p="R7" data-noid="1"><title>pyridoxine 5'-phosphate:oxygen oxidoreductase (flagged: gaps: missing_id: no UniProt or gene id found)
+EC 1.4.3.5</title><rect x="804.4" y="227.0" width="121.3" height="56.0" rx="3"/><text x="865.0" y="245.0" text-anchor="middle">pyridoxine 5'-</text><text x="865.0" y="259.0" text-anchor="middle">phosphate:oxygen</text><text x="865.0" y="273.0" text-anchor="middle">oxidoreductase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="923.6" cy="228.0" r="5"/><text x="923.6" y="231.2" text-anchor="middle">!</text></g></g>
+<g class="n protein noid" data-ent="protein:p2" data-comp="location not stated" data-p="R7" data-noid="1"><title>Pyridoxine/pyridoxamine phosphate oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: AtPPOX
+EC 1.4.3.5</title><rect x="786.1" y="154.0" width="157.8" height="42.0" rx="3"/><text x="865.0" y="172.0" text-anchor="middle">Pyridoxine/pyridoxamine</text><text x="865.0" y="186.0" text-anchor="middle">phosphate oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="941.9" cy="155.0" r="5"/><text x="941.9" y="158.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R8" data-k="rxn_r8" data-pb="not_stated"><title>ATP + Pyridoxamine -&gt; ADP + pyridoxamine phosphate + H+ [flagged: gaps: missing_place: no place stated for this step] | added from KEGG (R02493, KEGG reaction R02493, found by the search loop: R02493 | ATP:pyridoxal 5'-phosphotransferase | ATP + Pyridoxamine &lt;=&gt; ADP + Pyridoxamine phosphate | EC 2.7.1.35), not stated in the paper  |  place: not stated by the paper</title><rect x="340.0" y="675.0" width="30.0" height="20.0" rx="10"/><text x="355.0" y="688.6" text-anchor="middle">R8</text><g class="badge pbnote"><rect x="340.0" y="696.0" width="87.4" height="14" rx="7"/><text x="345.0" y="706.5">place: not stated</text></g></g>
+<g class="n compound small cur side" data-ent="compound:c8" data-comp="location not stated" data-p="R8"><title>ATP
+database name: Adenosine 5'-triphosphate</title><rect x="364.9" y="724.0" width="40.2" height="22.0" rx="11.0"/><text x="385.0" y="739.0" text-anchor="middle">1 ATP</text></g>
+<g class="n compound" data-ent="compound:c15" data-comp="location not stated" data-p="R8"><title>Pyridoxamine
+database name: pyridoxamine</title><rect x="35.0" y="591.0" width="100.0" height="28.0" rx="14.0"/><text x="85.0" y="609.0" text-anchor="middle">Pyridoxamine</text></g>
+<g class="n compound small cur side" data-ent="compound:c10" data-comp="location not stated" data-p="R8"><title>ADP
+database name: 5'-adenylphosphoric acid</title><rect x="423.6" y="724.0" width="42.8" height="22.0" rx="11.0"/><text x="445.0" y="739.0" text-anchor="middle">1 ADP</text></g>
+<g class="n compound small cur side dbadd" data-ent="compound:c19" data-comp="location not stated" data-p="R8" data-add="rhea"><title>H+
+added from Rhea, not stated in the paper</title><rect x="486.3" y="724.0" width="37.4" height="22.0" rx="11.0"/><text x="505.0" y="739.0" text-anchor="middle">1 H+</text><g class="mark dbadd"><circle cx="521.7" cy="725.0" r="5"/><text x="521.7" y="728.2" text-anchor="middle">+</text></g></g>
+<g class="n protein noid" data-ent="protein:p6" data-comp="location not stated" data-p="R8" data-noid="1"><title>ATP:pyridoxal 5'-phosphotransferase (flagged: gaps: missing_id: no UniProt or gene id found)
+EC 2.7.1.35</title><rect x="290.5" y="754.0" width="129.1" height="42.0" rx="3"/><text x="355.0" y="772.0" text-anchor="middle">ATP:pyridoxal 5'-</text><text x="355.0" y="786.0" text-anchor="middle">phosphotransferase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="417.5" cy="755.0" r="5"/><text x="417.5" y="758.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R9" data-k="rxn_r9" data-pb="not_stated"><title>PMP + Oxygen -&gt; PNP + Hydrogen peroxide [flagged: gaps: missing_place: no place stated for this step]  |  place: not stated by the paper</title><rect x="340.0" y="165.0" width="30.0" height="20.0" rx="10"/><text x="355.0" y="178.6" text-anchor="middle">R9</text><g class="badge pbnote"><rect x="340.0" y="186.0" width="87.4" height="14" rx="7"/><text x="345.0" y="196.5">place: not stated</text></g></g>
+<g class="n compound small cur side" data-ent="compound:c12" data-comp="location not stated" data-p="R9"><title>Oxygen
+database name: singlet dioxygen</title><rect x="330.1" y="204.0" width="49.8" height="22.0" rx="11.0"/><text x="355.0" y="219.0" text-anchor="middle">Oxygen</text></g>
+<g class="n protein noid" data-ent="protein:p1" data-comp="location not stated" data-p="R9" data-noid="1"><title>PMP/PNP oxidase (flagged: gaps: missing_id: no UniProt or gene id found)
+gene: PDX3</title><rect x="295.9" y="71.0" width="118.3" height="28.0" rx="3"/><text x="355.0" y="89.0" text-anchor="middle">PMP/PNP oxidase</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="412.1" cy="72.0" r="5"/><text x="412.1" y="75.2" text-anchor="middle">!</text></g></g>
+<g class="jn reaction" data-p="R11" data-k="rxn_r11" data-pb="not_stated"><title>pyridoxamine phosphate + 2-Oxoglutarate -&gt; pyridoxal phosphate + D-Glutamate [flagged: gaps: missing_place: no place stated for this step] | added from KEGG (R01580, KEGG reaction R01580, found by the search loop: a reply of its kegg tool listed it and the model never proposed it: R01580 | pyridoxamine-5'-phosphate:2-oxoglutarate aminotransferase), not stated in the paper  |  place: not stated by the paper</title><rect x="850.0" y="675.0" width="30.0" height="20.0" rx="10"/><text x="865.0" y="688.6" text-anchor="middle">R11</text><g class="badge pbnote"><rect x="850.0" y="696.0" width="87.4" height="14" rx="7"/><text x="855.0" y="706.5">place: not stated</text></g></g>
+<g class="n compound" data-ent="compound:c17" data-comp="location not stated" data-p="R11"><title>2-Oxoglutarate
+database name: 2-oxoglutarate(2−)</title><rect x="810.4" y="761.0" width="109.2" height="28.0" rx="14.0"/><text x="865.0" y="779.0" text-anchor="middle">2-Oxoglutarate</text></g>
+<g class="n compound" data-ent="compound:c18" data-comp="location not stated" data-p="R11"><title>D-Glutamate (flagged: chebi_agrees: ChEBI calls CHEBI:29986 "&lt;small&gt;D&lt;/small&gt;-glutamate(1−)", which does not match "D-Glutamate")
+database name: &lt;small&gt;D&lt;/small&gt;-glutamate(1−)</title><rect x="1036.9" y="671.0" width="96.2" height="28.0" rx="14.0"/><text x="1085.0" y="689.0" text-anchor="middle">D-Glutamate</text></g>
+<g class="n protein noid" data-ent="protein:p7" data-comp="location not stated" data-p="R11" data-noid="1"><title>EC 2.6.1.54 (flagged: gaps: missing_id: no UniProt or gene id found)
+EC 2.6.1.54</title><rect x="825.8" y="591.0" width="78.4" height="28.0" rx="3"/><text x="865.0" y="609.0" text-anchor="middle">EC 2.6.1.54</text><g class="mark noid"><title>no database id: no UniProt id in the data</title><circle cx="902.2" cy="592.0" r="5"/><text x="902.2" y="595.2" text-anchor="middle">!</text></g></g>
+</g>
+<g class="legend"><rect class="legendbg" x="0" y="1036.0" width="1215.8" height="108.0"/><line class="sep" x1="0" x2="1215.8" y1="1036.0" y2="1036.0"/><g class="n compound"><rect x="16" y="1047" width="26" height="14" rx="7"/></g><text x="54" y="1058">molecule</text><g class="n protein"><rect x="126.979375" y="1047" width="26" height="14" rx="3"/></g><text x="164.979375" y="1058">protein / enzyme</text><g class="jn reaction"><rect x="282.8928125" y="1046" width="28" height="16" rx="8"/><text x="296.8928125" y="1057.6" text-anchor="middle">R#</text></g><text x="320.8928125" y="1058">reaction step (R + number from the data)</text><path class="e prod" d="M574.22125,1054 h28" marker-end="url(#arr)"/><text x="612.22125" y="1058">substrate → product</text><path class="e cat" d="M748.0553125000001,1054 h28" marker-end="url(#cat)"/><text x="786.0553125000001" y="1058">catalyses</text><path class="e prod" d="M857.8918750000001,1054 h28" marker-end="url(#arr)" stroke-dasharray="6 4"/><text x="895.8918750000001" y="1058">possible step: the paper calls it unclear or proposed</text><path class="e prod nb" d="M16,1078 h28" marker-end="url(#arr)"/><text x="54" y="1082">faded = neighbour step: stated, but part of another pathway</text><g class="n compound small cur"><rect x="414.438125" y="1071" width="26" height="14" rx="7"/></g><text x="452.438125" y="1082">dashed = side molecule, drawn on each step that uses it (ATP, NADH, water, H+, ions ...)</text><path class="e prod" d="M19,1108 V1101 Q19,1097 24,1097 H35 Q40,1097 40,1101 V1106" marker-end="url(#arr)"/><text x="54" y="1106">curved arrow = cofactor pair: in at its start, out at its end</text><g class="n compound dbadd"><rect x="391.63156250000003" y="1095" width="26" height="14" rx="7"/></g><g class="mark dbadd"><circle cx="415.63156250000003" cy="1096" r="5"/><text x="415.63156250000003" y="1099.2" text-anchor="middle">+</text></g><text x="429.63156250000003" y="1106">added from Rhea, not stated in the paper</text><g class="n compound noidsym"><rect x="683.6721875000001" y="1095" width="26" height="14" rx="7"/></g><g class="mark noid"><circle cx="707.6721875000001" cy="1096" r="5"/><text x="707.6721875000001" y="1099.2" text-anchor="middle">!</text></g><text x="721.6721875000001" y="1106">no database id: no ChEBI id (molecule) or UniProt id (protein) in the data</text><g class="cpill coef"><rect x="19" y="1119" width="26" height="14" rx="7"/><text x="32" y="1129.5" text-anchor="middle">2×</text></g><text x="54" y="1130">N× = number of molecules in the step</text><g class="badge pbnote"><rect x="291.3125" y="1119" width="30" height="14" rx="7"/><text x="306.3125" y="1129.5" text-anchor="middle">place</text></g><text x="329.3125" y="1130">place: the paper does not say where the step happens</text></g>
+</g>
+</svg>
