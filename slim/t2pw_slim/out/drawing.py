@@ -1,8 +1,7 @@
 """Drawing: Pathway -> the vendored renderer's input -> pathway.svg and pathway.html.
 
 The renderer (vendor/diagram, copied from src/t2pw/vision/diagram at 7d6d9dce; edits listed in vendor/__init__.py)
-reads the drawing model
-that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
+reads the drawing model that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
 from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
 Everything is drawn but summary steps (shown as their chain) and, above DRAW_MAX steps, the possible ones (see draw): possible steps and possible transports dashed (by the renderer), proteins without UniProt with the no-id mark, flagged checks in hover.
 """
