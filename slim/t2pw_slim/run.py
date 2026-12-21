@@ -292,7 +292,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     try:
         if not settings.openrouter_api_key and llm is None:
             raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
-        f = fetcher or make_fetcher(str(settings.cache_dir))
+        f = fetcher or make_fetcher(str(settings.cache_dir), interval=settings.http_interval)
         llm = llm or LLM(settings)
         timer.run("organism", lambda: _soft(pw, "organism", lambda: stage_organism(pw, f)))
         papers = timer.run("papers", lambda: stage_papers(pw, req, settings, f, llm, run_dir))

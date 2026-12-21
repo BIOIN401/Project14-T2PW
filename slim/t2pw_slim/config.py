@@ -22,6 +22,7 @@ SPEC: dict[str, tuple[str, str]] = {
     "SLIM_TEMPERATURE": ("0", "sampling temperature"),
     "SLIM_CHUNK_WORDS": ("12000", "paper size above which the text is split"),
     "SLIM_SEARCH_PAPERS": ("3", "papers a name-only run keeps"),
+    "SLIM_HTTP_INTERVAL": ("0.34", "seconds between two requests to one host (per process)"),
     "NCBI_EMAIL": ("", "sent to NCBI"),
     "NCBI_API_KEY": ("", "NCBI key, raises the rate from 3 to 10 per second"),
     "SLIM_CACHE_DIR": (str(SLIM_DIR / ".cache"), "HTTP and LLM reply cache"),
@@ -77,6 +78,7 @@ class Settings:
     temperature: float
     chunk_words: int
     search_papers: int
+    http_interval: float
     ncbi_email: str
     ncbi_api_key: str
     core_api_key: str
@@ -154,6 +156,7 @@ def load(env_file: Path | None = None, environ: dict | None = None) -> Settings:
         temperature=float(vals["SLIM_TEMPERATURE"]),
         chunk_words=int(vals["SLIM_CHUNK_WORDS"]),
         search_papers=int(vals["SLIM_SEARCH_PAPERS"]),
+        http_interval=max(0.0, float(vals["SLIM_HTTP_INTERVAL"])),
         ncbi_email=vals["NCBI_EMAIL"],
         ncbi_api_key=vals["NCBI_API_KEY"],
         core_api_key=vals["CORE_API_KEY"],
@@ -184,7 +187,7 @@ def mask(name: str, value: str) -> str:
 def describe(s: Settings) -> list[str]:
     raw = {"OPENROUTER_API_KEY": s.openrouter_api_key, "SLIM_MODEL": s.model,
            "SLIM_TEMPERATURE": str(s.temperature), "SLIM_CHUNK_WORDS": str(s.chunk_words),
-           "SLIM_SEARCH_PAPERS": str(s.search_papers), "NCBI_EMAIL": s.ncbi_email,
+           "SLIM_SEARCH_PAPERS": str(s.search_papers), "SLIM_HTTP_INTERVAL": str(s.http_interval), "NCBI_EMAIL": s.ncbi_email,
            "NCBI_API_KEY": s.ncbi_api_key, "CORE_API_KEY": s.core_api_key, "UNPAYWALL_EMAIL": s.unpaywall_email, "SLIM_CACHE_DIR": str(s.cache_dir), "SLIM_OUT_DIR": str(s.out_dir),
            "SLIM_RAG": "on" if s.rag else "off", "RAG_EMBEDDING_BASE_URL": s.rag_embedding_base_url,
            "RAG_EMBEDDING_MODEL": s.rag_embedding_model, "SLIM_VERIFY": "on" if s.verify else "off",

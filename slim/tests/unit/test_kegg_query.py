@@ -17,3 +17,9 @@ def test_dash_words_parens_and_non_ascii():
 def test_plain_names_unchanged():
     assert _q("Arabidopsis thaliana") == "Arabidopsis+thaliana"
     assert _q("d-galactose") == "d-galactose"
+
+
+def test_http_interval_setting_is_read(tmp_path):
+    from t2pw_slim import config
+    assert config.load(tmp_path / "none.env", {}).http_interval == 0.34
+    assert config.load(tmp_path / "none.env", {"SLIM_HTTP_INTERVAL": "1.0"}).http_interval == 1.0
