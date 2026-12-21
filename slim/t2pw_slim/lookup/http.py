@@ -15,6 +15,9 @@ from typing import Any, Callable, Dict, Optional, Protocol, Tuple
 USER_AGENT = "t2pw-slim/0.1 (research tool)"
 MIN_INTERVAL = 0.34  # seconds: at most 3 requests per second per host (UniProt, EBI, NCBI eutils without a key, Rhea)
 RETRY_STATUS = (429, 500, 502, 503, 504)
+MAX_WAIT = 60.0  # seconds: the longest pause between two tries
+# job 51: a host that keeps answering 429 (OpenAlex, 95 of 100 plant rows) is skipped for the rest of the run; KEGG, NCBI and Europe PMC are needed, so never
+GIVE_UP_HOSTS = frozenset({"api.openalex.org"})
 
 
 HIDDEN_PARAMS = {"email", "api_key", "apikey", "key", "token", "password"}
@@ -90,12 +93,15 @@ class UrllibFetcher:
                  sleep: Callable[[float], None] = time.sleep) -> None:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
         self.timeout, self._open, self._sleep = timeout, opener, sleep
+        self.given_up: set[str] = set()  # per fetcher (run.py builds one per run)
 
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
              extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         host = urllib.parse.urlsplit(url).netloc
+        if host in self.given_up:  # raised, so CachedFetcher never stores it
+            raise FetchError(f"{host} is skipped for the rest of this run (it kept answering HTTP 429)", 429)
         headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}  # extra: e.g. Authorization (never in the URL)
         status = 0
         for attempt in range(self.retries + 1):
@@ -115,7 +121,12 @@ class UrllibFetcher:
                     wait = float(hdrs.get("Retry-After", ""))
                 except ValueError:
                     wait = self.backoff * 2 ** attempt
-                self._sleep(min(wait, 60.0))
+                if status == 429 and host in GIVE_UP_HOSTS and wait > MAX_WAIT:
+                    break  # asked to wait longer than we ever do: give up now instead of sleeping and asking again
+                self._sleep(min(wait, MAX_WAIT))
+        if status == 429 and host in GIVE_UP_HOSTS:
+            self.given_up.add(host)
+            raise FetchError(f"{host} is rate-limited (HTTP 429) and is skipped for the rest of this run", 429)
         raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}", status)
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
