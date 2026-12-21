@@ -30,3 +30,8 @@ Per-commit sums (360 / 342) exceed the total diff because the repairs rewrote li
 Cleanup so far (54 + 55): net -108 lines. Fixes (49a, 51, 52, 53): net +126 lines.
 Not done: D (kegg_hold.py kept; analysis B shows the general arrow check leaves R02287 backwards), F and G (wait for
 the 36-pathway and plant reruns).
+
+Pterin, by hand: the new filled steps are the folate branch (dihydroneopterin triphosphate to dihydropteroate, and
+4-aminobenzoate from aminodeoxychorismate). They are real biology but most are outside this gold. One new filled step
+runs backwards: dihydroxanthopterin + glycolaldehyde + formate to dihydroneopterin + O2 (the oxygenase runs the other
+way). Logged for the comparison round, no fix yet.
