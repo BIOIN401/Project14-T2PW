@@ -279,7 +279,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
             why += "; " + REVERSED[rid]
-        if sure and unchemical({c for c, _ in right}, set(ec)):  # job 56: written that way it would make O2 from an oxygenase or water from a hydrolase
+        if sure and not is_module and unchemical({c for c, _ in right}, set(ec)):  # job 56: written that way it would make O2 from an oxygenase or water from a hydrolase
             sure, why = False, why + "; written that way it makes oxygen or water against its enzyme class, so it is only possible"
         if (rv := reverse_of(pw, *find(frm, to, rns)[:2])) is not None and old is None:  # the paper states it the other way round
             sure = False
