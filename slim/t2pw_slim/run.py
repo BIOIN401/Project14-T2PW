@@ -243,8 +243,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         if rescue:  # B5: the model asks for searches itself, at most SLIM_AGENT_CALLS tool calls (never run at 0)
             from .llm.agent import run_agent
             _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
-        solid = [x for x in pw.reactions + pw.transports if x.status != "possible"]
-        if rescue and stop and (not (pw.reactions or pw.transports) or (not blocked and not solid)):  # nothing at all, or only possible steps for a run no database frame covers
+        if rescue and stop and not (pw.reactions or pw.transports):  # job 49: nothing at all stops; a run with only possible steps is kept, dashed, and says so at the end
             raise Stop(stop)
 
 
@@ -367,6 +366,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             timer.run("verify", lambda: _soft(pw, "verify", verify))
         for p in pw.check():
             pw.note("pathway", "warn", f"Model problem: {p}")
+        if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports):
+            pw.note("pathway", "warn", "No step is confirmed: every step is only possible (dashed in the drawing), so the SBML holds no reaction.")
         _scrub(pw, settings, "")
         failed = timer.run("write", lambda: write_outputs(pw, run_dir))
         if failed:
