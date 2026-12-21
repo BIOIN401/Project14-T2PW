@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from ..model import Evidence, Pathway, Reaction
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, is_currency, pair_group
 from .schema import Step
 from .second_look import MIN_QUOTE, _norm, _says
 
@@ -85,6 +85,18 @@ def check_quote(st: Step, pmid: str, quote: str, shown: dict[str, list[str]]) ->
     return "", ""
 
 
+def no_main_side(inputs: list[str], outputs: list[str]) -> str:
+    """Job 52, rule 3: "input" or "output" when that side of a step has no main compound, else "". A side has none when it is empty or holds only
+    water, gases, ions, phosphate, or a cofactor whose pair (ATP -> ADP, NAD+ -> NADH) is on the other side. CoA and a nucleotide that only
+    one side has (AMP -> IMP) are substrates."""
+    fi, fo = [family(n) for n in inputs], [family(n) for n in outputs]
+
+    def has(fs: list, other: list) -> bool:
+        groups = {pair_group(g) for g in other if g not in ("pi", "ppi")}
+        return any(f is None or f == "coa" or (pair_group(f) and pair_group(f) not in groups) for f in fs)
+    return "input" if not has(fi, fo) else "output" if not has(fo, fi) else ""
+
+
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     """('', '') when a tool returned the id, its line names a compound of the step, the reaction has a compound that is not
     currency and the organism check passes; else (reason, tag)."""
@@ -95,6 +107,8 @@ def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
         return f"the result line of {ident} names none of the step's compounds", ""
     if not any(not is_currency(n) for n in seen.parts.get(ident, [])):
         return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
+    if side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs]):  # job 52: row 14 r2 was only water -> ACP + acid
+        return f"the step has no main {side}: its {side}s are only water, ions, cofactors or their partners, so an id cannot make it solid", "currency"
     why = seen.organism(ident)
     return (f"{ident}: {why}", "organism") if why else ("", "")
 
