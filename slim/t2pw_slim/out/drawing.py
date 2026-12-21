@@ -279,7 +279,6 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
         if left == n:  # no solid step: an empty drawing fails, so the first DRAW_MAX (all dashed) are drawn
             q.reactions = pw.reactions[:DRAW_MAX]
             q.transports = pw.transports[:DRAW_MAX - len(q.reactions)]
-            left = n - DRAW_MAX
             what = f"only the first {DRAW_MAX} of {n} steps are drawn, all dashed (possible)"
             title += f" [{DRAW_MAX} dashed steps of {n} drawn]"
         else:
