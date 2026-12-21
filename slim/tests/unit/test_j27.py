@@ -168,10 +168,9 @@ def test_stereo_is_found_anywhere_in_a_name():
         assert not STEREO_NAME.search(n), n
 
 
-def test_rejoin_folds_a_hedged_copy_into_its_one_sure_twin_and_never_the_other_way_round():
+def test_rejoin_never_joins_a_hedged_step_with_a_sure_one_and_as_a_c3_candidate():
     from t2pw_slim.build.rejoin import rejoin
     from t2pw_slim.model import Participant as P, Reaction
     pw = _pw()
     pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None, status="possible")
-    rejoin(pw)  # job 52: the possible copy folds into the sure step, which keeps its status and place
-    assert [(r.id, r.status, r.place) for r in pw.reactions] == [("r1", "stated", "cytosol")]
+    assert rejoin(pw) == [] and len(pw.reactions) == 2  # C3 candidate, but one is possible
