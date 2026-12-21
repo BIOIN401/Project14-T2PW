@@ -12,12 +12,10 @@ from typing import Any, Dict, List, Optional
 UNIPROT = "https://rest.uniprot.org/uniprotkb"
 CHEBI = "https://www.ebi.ac.uk/chebi/backend/api/public/compound/"
 OLS4 = "https://www.ebi.ac.uk/ols4/api/search"  # the current ChEBI API has no exact label/synonym search; OLS4 does
-QUICKGO = "https://www.ebi.ac.uk/QuickGO/services/ontology/go/"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
 RHEA = "https://www.rhea-db.org/rhea"
 
 _SAFE = re.compile(r"^[A-Za-z0-9_.\-]+$")
-_EC = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
 _CHARGED = re.compile(r"\(\d*[+\-−]\)$")
 CHEBI_FAMILY_RELATIONS = ("is conjugate acid of", "is conjugate base of", "is tautomer of")  # one molecule, two forms (OQ-40)
 
@@ -144,42 +142,6 @@ def chebi_by_name(f: Any, name: str) -> List[Dict[str, Any]]:
     return list(out.values())
 
 
-# ---- Gene Ontology (QuickGO) --------------------------------------------------------------------------------------
-
-def go_cc_by_name(f: Any, name: str) -> List[Dict[str, Any]]:
-    """Cellular-component terms whose label or exact synonym equals ``name``."""
-    q = _cf(name)
-    if not q:
-        return []
-    s = f.get_json(QUICKGO + "search", {"query": name, "limit": 25, "page": 1})
-    ids = [r["id"] for r in (s or {}).get("results") or []
-           if r.get("aspect") == "cellular_component" and not r.get("isObsolete")]
-    if not ids:
-        return []
-    t = f.get_json(QUICKGO + "terms/" + ",".join(ids))
-    out = []
-    for r in (t or {}).get("results") or []:
-        if r.get("isObsolete") or r.get("aspect") != "cellular_component":
-            continue
-        if _cf(r.get("name")) == q:
-            mt = "exact_label"
-        elif q in [_cf(x.get("name")) for x in r.get("synonyms") or [] if x.get("type") == "exact"]:
-            mt = "exact_synonym"
-        else:
-            continue
-        out.append({"id": r["id"], "name": r["name"], "match_type": mt})
-    return out
-
-
-def go_ancestors(f: Any, ids: List[str]) -> Dict[str, List[str]]:
-    """GO id -> ancestor ids over part_of only (self excluded): the SBML writes the parent as bqbiol:isPartOf, so is_a
-    ancestors (a membrane is_a membrane-bounded thing) must not mix in. Verified live 2026-11-10: cytosol -> cytoplasm."""
-    if not ids:
-        return {}
-    d = f.get_json(QUICKGO + "terms/" + ",".join(ids) + "/ancestors", {"relations": "part_of"})
-    return {r["id"]: [a for a in r.get("ancestors") or [] if a != r["id"]] for r in (d or {}).get("results") or []}
-
-
 # ---- NCBI ---------------------------------------------------------------------------------------------------------
 
 def ncbi_taxids(f: Any, organism: str) -> List[str]:
@@ -187,35 +149,7 @@ def ncbi_taxids(f: Any, organism: str) -> List[str]:
     return [str(x) for x in ((d or {}).get("esearchresult") or {}).get("idlist") or []]
 
 
-def ncbi_article(f: Any, pmcid: Any = None, pmid: Any = None) -> Optional[Dict[str, Any]]:
-    if pmcid:
-        db, uid = "pmc", re.sub(r"\D", "", str(pmcid))
-    elif pmid:
-        db, uid = "pubmed", re.sub(r"\D", "", str(pmid))
-    else:
-        return None
-    if not uid:
-        return None
-    d = f.get_json(EUTILS + "esummary.fcgi", {"db": db, "id": uid, "retmode": "json"})
-    r = ((d or {}).get("result") or {}).get(uid)
-    if not isinstance(r, dict) or r.get("error") or not r.get("title"):
-        return None
-    ids = {a.get("idtype"): a.get("value") for a in r.get("articleids") or []}
-    m = re.match(r"(\d{4})", str(r.get("pubdate") or ""))
-    return {"title": r["title"], "authors": [a["name"] for a in r.get("authors") or [] if a.get("name")],
-            "year": int(m.group(1)) if m else None, "doi": ids.get("doi"),
-            "pmid": ids.get("pmid") or ids.get("pubmed"), "pmcid": ids.get("pmcid")}
-
-
 # ---- Rhea ---------------------------------------------------------------------------------------------------------
-
-def rhea_by_ec(f: Any, ec: str) -> List[str]:
-    if not _EC.match(str(ec)):
-        return []
-    t = f.get_text(RHEA, {"query": f"ec:{ec}", "columns": "rhea-id,equation,ec", "format": "tsv"})
-    rows = [ln.split("\t")[0] for ln in (t or "").splitlines()[1:] if ln.strip()]
-    return [r for r in rows if r.startswith("RHEA:")]
-
 
 _RHEA_PART = re.compile(r'<span class="participant"><span class="stoichiometry">(.*?)</span><a data-molid="([^"]*)">(.*?)</a>'
                         r'<span class="location">(.*?)</span></span>', re.S)
