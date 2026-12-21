@@ -11,8 +11,15 @@ KEEP = {"ENTRY", "NAME", "EQUATION", "ENZYME", "REACTION", "ORTHOLOGY", "RCLASS"
 CID = re.compile(r"[CG]\d{5}")
 
 
+ODD = re.compile(r"[^A-Za-z0-9 .\-_()\[\]';]+")  # job 51: KEGG's find answers HTTP 400 to a comma, colon, slash, = & # % * < ! @ ~ ^ | \\ $ { } any non-ASCII letter (tested live), and see _q
+
+
 def _q(s: str) -> str:
-    return quote(s).replace("%20", "+")
+    """A find/ query: every character KEGG refuses becomes a space, so "1,2-diacylglycerol" asks for "1 2-diacylglycerol".
+    Only the query changes; callers still compare the hits with the original name."""
+    s = re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", ODD.sub(" ", s)))  # "(2 )" is a 400 as well
+    words = (w.lstrip("-") for w in s.split())  # a word that starts with "-" or holds no letter or digit is a 400 too ("a -b", "a )")
+    return quote(" ".join(w for w in words if any(c.isalnum() for c in w))).replace("%20", "+")
 
 
 def _get(f: Any, path: str) -> str:
