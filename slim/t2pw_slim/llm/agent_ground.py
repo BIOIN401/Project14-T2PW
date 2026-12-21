@@ -86,14 +86,12 @@ def check_quote(st: Step, pmid: str, quote: str, shown: dict[str, list[str]]) ->
 
 
 def no_main_side(inputs: list[str], outputs: list[str]) -> str:
-    """Job 52, rule 3: "input" or "output" when that side of a step has no main compound, else "". A side has none when it is empty or holds only
-    water, gases, ions, phosphate, or a cofactor whose pair (ATP -> ADP, NAD+ -> NADH) is on the other side. CoA and a nucleotide that only
-    one side has (AMP -> IMP) are substrates."""
+    """Job 52: "input" or "output" when that side is empty or only water, H+ or cofactors whose pair is on the other side, else ""."""
     fi, fo = [family(n) for n in inputs], [family(n) for n in outputs]
 
     def has(fs: list, other: list) -> bool:
         groups = {pair_group(g) for g in other if g not in ("pi", "ppi")}
-        return any(f is None or f == "coa" or (pair_group(f) and pair_group(f) not in groups) for f in fs)
+        return any(f is None or (f not in ("h2o", "h+") and not (pair_group(f) and pair_group(f) in groups)) for f in fs)
     return "input" if not has(fi, fo) else "output" if not has(fo, fi) else ""
 
 

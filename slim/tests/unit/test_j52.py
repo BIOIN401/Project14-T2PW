@@ -1,27 +1,29 @@
-from t2pw_slim.build.merge import Merger
+from t2pw_slim.build.rejoin import rejoin
 from t2pw_slim.llm.agent_ground import no_main_side
-from t2pw_slim.llm.schema import Part, Step
-from t2pw_slim.model import Pathway
+from t2pw_slim.model import Compound, Participant as P, Pathway, Reaction
 
 
 def test_no_main_side():
     assert no_main_side(["water"], ["Acyl-carrier protein", "Dodecanoic acid"]) == "input"
     assert no_main_side([], ["x"]) == "input"
     assert no_main_side(["AMP"], ["IMP"]) == ""
-    assert no_main_side(["Dephospho-CoA", "ATP", "GTP"], ["ADP", "CoA", "GDP"]) == ""
+    assert no_main_side(["ATP", "CO2", "H2O", "NH3"], ["Carbamoyl phosphate", "ADP"]) == ""
     assert no_main_side(["ATP", "NADH"], ["ADP", "NAD+"]) == "input"
 
 
-def _step(ins, outs, place=None):
-    return Step(kind="reaction", inputs=[Part(n) for n in ins], outputs=[Part(n) for n in outs], enzymes=[], place=place,
-                from_place=None, to_place=None, cargo=[], reversible=None, certainty="stated", quote="")
-
-
-def test_copies_join_on_missing_place_but_not_nad_forms():
+def _pw(second_side):
     pw = Pathway(name="t", organism="x")
-    m = Merger(pw, [])
-    m.add_step(_step(["A", "NAD+"], ["B", "NADH"], "cytosol"))
-    m.add_step(_step(["A"], ["B"]))  # no place: the same step
-    m.add_step(_step(["A", "NADP+"], ["B", "NADPH"], "cytosol"))  # the other cofactor: its own step
-    m.add_step(_step(["A"], ["B"], "plastid"))  # a different stated place: its own step
-    assert len(pw.reactions) == 3
+    pw.compounds += [Compound(id="c1", name="A"), Compound(id="c2", name="B"), Compound(id="c3", name="NAD+", side=True),
+                     Compound(id="c4", name="NADP+", side=True), Compound(id="c5", name="NADH", side=True)]
+    pw.reactions += [Reaction(id="r1", inputs=[P("c1"), P("c3")], outputs=[P("c2"), P("c5")], status="stated", place="cytosol"),
+                     Reaction(id="r2", inputs=[P("c1"), P(second_side)], outputs=[P("c2")], status="possible", place=None)]
+    return pw
+
+
+def test_possible_copy_folds_into_its_solid_twin_but_not_the_other_cofactor_form():
+    pw = _pw("c3")
+    rejoin(pw)
+    assert [(r.id, r.status) for r in pw.reactions] == [("r1", "stated")]
+    pw = _pw("c4")
+    rejoin(pw)
+    assert [r.id for r in pw.reactions] == ["r1", "r2"]

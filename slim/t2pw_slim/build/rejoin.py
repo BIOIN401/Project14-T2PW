@@ -11,12 +11,13 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    same place or none, and that names no enzyme the fuller step lacks, is the short form of it: it joins the fuller one.
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
-A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
+A hedged (possible) step joins a sure one only by the job 52 fold (exactly one sure twin: same main molecules, EC and cofactor pairs); C1 needs exactly one fuller step.
 Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
 """
 from __future__ import annotations
 
 from ..model import Pathway
+from ..vendor.currency import family, pair_group
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -94,6 +95,26 @@ def _absorb(pw: Pathway, keep, drop) -> None:
     pw.reactions.remove(drop)
 
 
+def _carriers(pw: Pathway, r) -> set:
+    """Job 52: the cofactor pairs a step uses (NAD, NADP, ATP, GTP ...) and its side molecules that are no currency (ferredoxin)."""
+    out = set()
+    for p in r.inputs + r.outputs:
+        if (c := pw.compound(p.ref)) is not None and c.side:
+            f = family(c.name, None, c.kegg)
+            if f is None or (pair_group(f) and f not in ("pi", "ppi")):
+                out.add(pair_group(f) if f else c.id)
+    return out
+
+
+def _twin(pw: Pathway, a, key) -> list:
+    """The solid steps a possible step ``a`` is a copy of: the same main molecules, the same EC set or none on one, the same place or none
+    on one, and cofactor pairs that do not clash (one the subset of the other)."""
+    ca = _carriers(pw, a)
+    return [b for b in pw.reactions if b is not a and b.status != "possible" and key[b.id] == key[a.id]
+            and (not a.ec or not b.ec or set(a.ec) == set(b.ec)) and (a.place is None or b.place is None or a.place == b.place)
+            and ((cb := _carriers(pw, b)) <= ca or ca <= cb)]
+
+
 def _joins(pw: Pathway) -> list[tuple]:
     """(keep, drop, why) for the first join the rules find, else []. A hedged (possible) step and a sure one never join:
     that would make the hedge a statement."""
@@ -109,6 +130,9 @@ def _joins(pw: Pathway) -> list[tuple]:
             alike = [b for b in rx if b is not a and key[b.id] == key[a.id] and same(a, b)]
             if len(alike) == 1 and alike[0].place is not None:
                 return [(alike[0], a, "the same main molecules; this copy gave no place and only one step could match")]
+    for a in rx:  # job 52: a possible copy folds into its one solid twin (the solid step keeps its status, place and sources)
+        if a.status == "possible" and len(twin := _twin(pw, a, key)) == 1:
+            return [(twin[0], a, "a possible copy of this solid step (the same main molecules, EC and cofactors)")]
     for a in rx:  # C1: the short copy of exactly one fuller step
         ai, ao = {p.ref for p in a.inputs}, {p.ref for p in a.outputs}
         fuller = [b for b in rx if b is not a and same(a, b) and ai <= {p.ref for p in b.inputs}

@@ -18,13 +18,12 @@ from typing import Optional
 
 from ..llm.schema import Extraction, Step
 from ..model import Compound, Evidence, Participant, Pathway, Place, Protein, Reaction, Regulation, Transport
-from ..vendor.currency import family, is_currency
+from ..vendor.currency import is_currency
 from . import places as P
 
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta",
          "θ": "theta", "κ": "kappa", "λ": "lambda", "μ": "mu", "ω": "omega", "ψ": "psi", "σ": "sigma"}
 MAX_QUOTE_WORDS = 40
-_NAD = {"nad+": "nad", "nadh": "nad", "nadp+": "nadp", "nadph": "nadp"}
 
 
 def name_key(name: str) -> str:
@@ -188,8 +187,6 @@ class Merger:
                     have[p.ref].coef = p.coef
         if dup.reversible is None:
             dup.reversible = r.reversible
-        if dup.place is None:
-            dup.place = r.place  # job 52: the copy that has a place gives it
         if status == "stated":
             dup.status = "stated"
         if st.scope == "core":
@@ -219,32 +216,17 @@ class Merger:
                 out.add(c.id)
         return frozenset(out)
 
-    def _forms(self, r: Reaction) -> frozenset[str]:
-        """Job 52: which of the two nicotinamide cofactors a step names, "nad" and/or "nadp" (NAD+/NADH, NADP+/NADPH)."""
-        out = set()
-        for p in r.inputs + r.outputs:
-            c = self.pw.compound(p.ref)
-            if c is not None and (fam := family(c.name, None, c.kegg)) in _NAD:
-                out.add(_NAD[fam])
-        return frozenset(out)
-
     def _same_reaction(self, r: Reaction) -> Optional[Reaction]:
-        """The step that has these main compounds and this place. Job 52: a copy with no place and one with a place are one step (the
-        exact place is tried first), and the NAD+ form and the NADP+ form of one reaction stay two steps."""
         mi, mo = self._main(r.inputs), self._main(r.outputs)
         if not mi and not mo:  # only side molecules: compare everything
             mi, mo = frozenset(p.ref for p in r.inputs), frozenset(p.ref for p in r.outputs)
-        forms = self._forms(r)
-        alike = []
         for old in self.pw.reactions:
             oi, oo = self._main(old.inputs), self._main(old.outputs)
             if not oi and not oo:
                 oi, oo = frozenset(p.ref for p in old.inputs), frozenset(p.ref for p in old.outputs)
-            if oi == mi and oo == mo and (old.place == r.place or old.place is None or r.place is None):
-                of = self._forms(old)
-                if not (forms and of and forms != of):
-                    alike.append(old)
-        return next((o for o in alike if o.place == r.place), alike[0] if alike else None)
+            if oi == mi and oo == mo and old.place == r.place:
+                return old
+        return None
 
     def _same_transport(self, t: Transport) -> Optional[Transport]:
         for old in self.pw.transports:
