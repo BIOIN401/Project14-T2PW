@@ -98,9 +98,9 @@ def names(pw, parts):
 
 def test_pick_and_organism_code():
     rows = [ln.split("\t") for ln in FIND_MODULE.splitlines()]
-    assert K.pick_module(rows, "Histidine biosynthesis") == ("M00026", "Histidine biosynthesis, PRPP => histidine")
-    assert K.pick_module(rows, "Histidine degradation")[0] == "M00045"
-    assert K.pick_module(rows, "Glycine biosynthesis") is None
+    assert next(K.modules(rows, "Histidine biosynthesis")) == ("M00026", "Histidine biosynthesis, PRPP => histidine")
+    assert next(K.modules(rows, "Histidine degradation"))[0] == "M00045"
+    assert next(K.modules(rows, "Glycine biosynthesis"), None) is None
     assert K.organism_code(FakeFetcher({"find/genome": GENOMES}), "Arabidopsis thaliana") == "ath"
     assert K.organism_code(FakeFetcher({"find/genome": "T00007\teco; Escherichia coli K-12 MG1655\n"}),
                            "Escherichia coli") == "eco"

@@ -61,10 +61,6 @@ def modules(rows: list[list[str]], name: str):
     yield from later
 
 
-def pick_module(rows: list[list[str]], name: str) -> Optional[tuple[str, str]]:
-    return next(modules(rows, name), None)
-
-
 def module_ecs(f: Any, mid: str) -> list[str]:
     route, _ = parse_module(_get(f, "get/" + mid))
     rn = entries(f, "rn", [x for r in route[:MAX_STEPS] for x in r[0]])

@@ -5,7 +5,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 from .client import LLM, LLMError
 from .schema import Extraction, fill, load_prompt, parse_extraction
@@ -96,8 +96,3 @@ def extract_papers(llm: LLM, papers: list[tuple[str, str, str]], pathway: str, o
             if ex.organism_in_text and not res.extraction.organism_in_text:
                 res.extraction.organism_in_text = ex.organism_in_text
     return res
-
-
-def as_dict(ex: Extraction) -> dict[str, Any]:
-    from dataclasses import asdict
-    return asdict(ex)
