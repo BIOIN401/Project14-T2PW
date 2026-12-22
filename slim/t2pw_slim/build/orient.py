@@ -89,7 +89,8 @@ def _unchemical(pw: Any, r: Any) -> bool:
 
 
 def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:
-    """(keep the direction, the route asks for the turn). A possible step keeps it when the route fits it as it is and not turned; a solid step
+    """(keep the direction, the route asks for the turn). A possible step keeps it when the route fits it as it is and not turned; so does a
+    solid step whose direction only came from KEGG's writing (run["weak_direction"], passed as possible). Any other solid step
     is turned only when the paper's own (stated) steps ask for it and nothing fits it as it is."""
     fits_now, fits_turned = bool(left & made or right & eaten), bool(right & made or left & eaten)
     if status != "possible":
@@ -127,7 +128,7 @@ def orient(pw: Any, f: Any) -> dict:
         if _unchemical(pw, r):
             out["kept_by_chemistry"].append(r.id)
             continue
-        keep, fits_turned = _keep(r.status, left, right, made, eaten, s_made, s_eaten)
+        keep, fits_turned = _keep("possible" if r.id in weak else r.status, left, right, made, eaten, s_made, s_eaten)
         if keep:
             out["kept_by_route"].append(r.id)  # the route outranks the map arrow; a solid step is turned only when a stated step asks for it alone
             continue
