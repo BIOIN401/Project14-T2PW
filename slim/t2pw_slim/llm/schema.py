@@ -83,7 +83,6 @@ class Step:
     scope: str = "core"  # "core" or "neighbour" (a step of another pathway the text also describes)
     chunk: int = 0
     joins: list = field(default_factory=list)  # job 92, search loop only: the model's links, {"to", "via", "why"}
-    rid: str = ""  # search loop only: the reaction it became at the last merge
 
 
 @dataclass
@@ -153,7 +152,7 @@ def step_from(raw: Any) -> tuple[Optional[Step], str]:
               else "core")
     if "joins" in raw:  # kept even when unreadable: the model was asked, and this step has no valid link
         js = raw["joins"] if isinstance(raw["joins"], list) else [raw["joins"]]
-        st.joins = [{"to": str(j.get("step") or "").strip().lower(), "via": _s(j.get("compound")) or "",
+        st.joins = [{"to": str(j.get("step") or "").strip().lower()[:80], "via": (_s(j.get("compound")) or "")[:80],
                      "why": " ".join((_s(j.get("why")) or "").split())[:200]} for j in js if isinstance(j, dict)] or [{"to": "", "via": "", "why": ""}]
     if kind == "reaction":
         if not ins or not outs:

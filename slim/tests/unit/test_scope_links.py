@@ -1,4 +1,6 @@
-"""Job 92: the model's link for a database step of the search loop, on literal pathways and replies; no network."""
+"""Job 92: a database step of the search loop must share a compound with a step that belongs; the model's join is tried first."""
+import pytest
+
 from t2pw_slim import config
 from t2pw_slim.build import scope
 from t2pw_slim.llm import agent
@@ -20,89 +22,92 @@ def _pw(names, *steps, name="omega biosynthesis"):
     return pw
 
 
-def _link(to, via, why="", first=False):
-    return {"to": to, "via": via, "why": why, "first": first}
+def _join(to, why="", first=False):
+    return {"to": to, "via": "", "why": why, "first": first}
 
 
-def test_a_true_link_keeps_the_step_and_shows_the_models_words():
-    pw = _pw("a omega b".split(), ("a", "omega", False), ("b", "a", True))
-    pw.run["links"] = {"r2": [_link("r1", "A", "it makes the precursor")]}
+def test_the_named_step_is_tried_first_and_code_finds_the_link_otherwise():
+    pw = _pw("a omega b".split(), ("a", "omega", False), ("b", "a", False), ("b", "a", True))
+    pw.run["links"] = {"r3": [_join("r2", "it makes the precursor")]}
     assert scope.mark(pw) == []
-    assert pw.reactions[1].why == 'it joins step r1 through a; the model\'s own words: "it makes the precursor"'
+    assert pw.reactions[2].why == 'it joins step r2 through a; the model\'s own words: "it makes the precursor"'
+    for said in ([], [_join("")], [_join("r9")], [_join("new")], [_join("subject")]):
+        pw.run["links"] = {"r3": said}
+        assert scope.mark(pw) == [], said
+        assert pw.reactions[2].why == "it joins step r1 through a (found by code, not named by the model)"
 
 
-def test_no_link_a_false_compound_or_a_step_that_is_not_there_stays_possible():
-    for link in ([], [_link("r1", "b")], [_link("r9", "a")], [_link("subject", "a")], [_link("r2", "b")]):
-        pw = _pw("a omega b".split(), ("a", "omega", False), ("b", "a", True))
-        pw.run["links"] = {"r2": link}
-        assert scope.mark(pw) == ["r2"], link
-        assert pw.reactions[1].why.startswith("no link") and pw.reactions[0].status == "filled"
+def test_a_step_that_shares_nothing_is_dashed_and_one_with_only_common_compounds_is_left_to_job_88():
+    pw = _pw("a omega x y".split(), ("a", "omega", False), ("x", "y", True))
+    pw.run["links"] = {"r2": [_join("r1")]}
+    assert scope.mark(pw) == ["r2"] and pw.reactions[1].why.startswith("no link")
+    for c in pw.compounds[2:]:
+        c.side = True
+    assert scope.mark(pw) == [] and pw.reactions[1].why.startswith("not judged: it has only side")
 
 
-def test_two_new_steps_count_from_the_grounded_one_and_a_circle_counts_for_nothing():
-    pw = _pw("a omega b d".split(), ("d", "b", True), ("b", "a", True), ("a", "omega", False))
-    pw.run["links"] = {"r1": [_link("r2", "b")], "r2": [_link("r3", "a")]}
-    assert scope.mark(pw) == [] and pw.reactions[0].why == "it joins step r2 through b"
-    pw.run["links"] = {"r1": [_link("r2", "b")], "r2": [_link("r1", "b")]}
-    assert scope.mark(pw) == ["r1", "r2"]
+def test_a_circle_is_no_link_and_a_quoted_step_is_shown_never_dashed():
+    pw = _pw("a omega x y".split(), ("a", "omega", False), ("x", "y", True), ("y", "x", True))
+    pw.run["links"] = {"r2": [_join("r3")], "r3": [_join("r2")]}
+    assert scope.mark(pw) == ["r2", "r3"]
+    pw.reactions[1].evidence.append(Evidence("paper", paper="PMID:1", quote="x gives y", note="from another paper, found by the search loop"))
+    pw.run["links"] = {"r2": [_join("r1", "w")], "r3": []}
+    assert scope.mark(pw) == []  # r3 now hangs on the quoted step, which belongs on its quote
+    assert pw.reactions[1].why.endswith('; no link found; the model\'s own words: "w"') and pw.notes[0].about == "r2"
 
 
-def test_a_hub_is_no_link_a_frame_step_needs_none_and_a_paper_quote_lifts_the_rule():
-    pw = _pw("a omega h x y z w".split(), ("a", "omega", False), *[("h", n, False) for n in "a x y z w".split()], ("h", "x", True))
-    pw.run["links"] = {"r7": [_link("r2", "h")]}
-    assert scope.mark(pw) == ["r7"]
-    pw.reactions[6].evidence.append(Evidence("paper", paper="PMID:1", quote="h gives x"))
-    assert scope.mark(pw) == []
-
-
-def test_the_subject_and_a_first_step_of_an_empty_file():
-    pw = _pw("a omega b".split(), ("a", "omega", True), ("b", "a", True))
-    pw.run["links"] = {"r1": [], "r2": [_link("r1", "a")]}
-    assert scope.mark(pw) == [] and pw.reactions[0].why.endswith("the pathway's subject")
-    pw = _pw("p q".split(), ("p", "q", True), name="Omega metabolism and sigma transport")  # no subject compound in the file
-    pw.run["links"] = {"r1": [_link("subject", "p", first=True)]}
-    assert scope.mark(pw) == [] and pw.reactions[0].why == "it is a first step and joins the subject"
-
-
-def test_a_step_joined_after_the_lookups_keeps_its_link():
-    pw = _pw("a omega b".split(), ("a", "omega", False), ("b", "a", True))
-    pw.run["links"] = {"r2": [_link("r4", "a")]}
-    pw.run["rejoined"] = [{"kept": "r1", "joined": "r4"}]
+def test_nothing_to_join_is_judged_as_job_88_and_a_first_step_grounds_the_rest():
+    pw = _pw("p q x y".split(), ("p", "q", True), ("x", "y", True), name="Omega metabolism and sigma transport")
+    pw.run["links"] = {"r1": [_join("glycolysis")], "r2": []}
+    assert scope.mark(pw) == [] and pw.reactions[0].why.startswith("not judged")
+    pw.run["links"] = {"r1": [_join("subject", first=True)], "r2": []}
+    assert scope.mark(pw) == ["r2"] and pw.reactions[0].why == "it is a first step and joins the subject"
+    pw.reactions[0].status = "possible"  # a first step that is not solid grounds nothing
     assert scope.mark(pw) == []
 
 
-def _step(a, b, to, via, ident="RHEA:1"):
-    return {"inputs": [{"name": a}], "outputs": [{"name": b}], "source": {"id": ident}, "joins": {"step": to, "compound": via, "why": "w"}}
+def _step(a, b, joins, ident="RHEA:1"):
+    return {"inputs": [{"name": a}], "outputs": [{"name": b}], "source": {"id": ident}, **joins}
 
 
-def test_parse_and_a_reply_of_the_old_form():
-    st, _ = step_from(_step("b", "a", "R3", "a"))
-    assert st.joins == [{"to": "r3", "via": "a", "why": "w"}]
-    st, _ = step_from({"inputs": ["b"], "outputs": ["a"], "joins": None})
-    assert st.joins == [{"to": "", "via": "", "why": ""}]
-    assert step_from({"inputs": ["b"], "outputs": ["a"]})[0].joins == []
-
-
-def test_links_through_the_loops_own_merge(tmp_path):
-    """Reply 1 names the second step of the same reply and a base step; reply 2 names a step the loop itself added."""
+def _loop(tmp_path, base, *replies):
+    """The replies through the loop's own take and merge, as agent._loop runs them."""
     s = config.load(tmp_path / "none", environ={})
-    base = _pw("a omega".split(), ("a", "omega", False))
     pw = Pathway.from_dict(base.to_dict())
     tools = Tools(pw, None, s)
     tools.seen = Seen(lines={"RHEA:1": "x"}, parts={"RHEA:1": ["a", "b", "d", "e", "x", "y"]})
     items, keys, st = [], {}, dict.fromkeys("turns steps_proposed stated filled possible demoted_k4".split(), 0)
-    say = lambda raw: agent._anchor(base, items, [agent._take(base, x, tools, items, keys, st, tmp_path / "log", s) for x in raw],  # noqa: E731
-                                    all(r.status == "possible" for r in pw.reactions))
-    merge = lambda: agent._merge(pw, base, items, tools, [], tmp_path, st, s)  # noqa: E731
-    say([_step("d", "b", "new 2", "b"), _step("b", "a", "r1", "a"), _step("x", "y", "r1", "a")])
-    merge()
-    assert [(r.status, r.why.split(";")[0]) for r in pw.reactions[1:3]] == [
-        ("filled", "it joins step r3 through b"), ("filled", "it joins step r1 through a")]
-    assert pw.reactions[3].status == "possible"
-    say([_step("e", "d", "r2", "d")])
-    merge()
-    assert pw.reactions[4].status == "filled" and pw.reactions[4].why.startswith("it joins step r2 through d")
-    say([_step("x", "y", "r5", "y")])  # still no shared compound: the repeat adds a link that does not hold
-    merge()
-    assert pw.reactions[3].status == "possible" and len(pw.run["links"]["r4"]) == 2
+    for reply in replies:
+        empty = all(r.status == "possible" for r in pw.reactions)
+        for raw in reply:
+            agent._take(base, raw, tools, items, keys, st, tmp_path / "log", s)
+        for j in (j for x, _, _ in items for j in x.joins):
+            j.setdefault("first", empty and j["to"] == "subject")
+        agent._merge(pw, base, items, tools, [], tmp_path, st, s)
+    return pw
+
+
+@pytest.mark.parametrize("joins", [
+    "step r1", "r1:", 1, ["r1"], "r1", None, {}, {"step": "R1"}, {"step": "r1", "compound": {"name": "a"}},
+    {"step": "r1", "compound": "L-Alpha acid"}, {"step": "subject"}, [{"step": None}, "x"]])
+def test_however_the_model_writes_the_join_a_true_step_holds(tmp_path, joins):
+    base = _pw("a omega".split(), ("a", "omega", False))
+    pw = _loop(tmp_path, base, [_step("b", "a", {"joins": joins}), _step("d", "b", {})])
+    assert [r.status for r in pw.reactions] == ["filled"] * 3
+    assert set(pw.run["links"]) == {"r2", "r3"}
+
+
+def test_an_empty_file_never_ends_empty(tmp_path):
+    base = _pw("a omega".split(), name="Omega metabolism and sigma transport")
+    for joins in ({"joins": None}, {"joins": {"step": "Omega metabolism"}}):
+        pw = _loop(tmp_path, base, [_step("b", "a", joins), _step("x", "y", joins)])
+        assert [r.status for r in pw.reactions] == ["filled", "filled"]
+    pw = _loop(tmp_path, base, [_step("b", "a", {"joins": {"step": "subject"}})], [_step("x", "y", {"joins": {"step": "subject"}})])
+    assert [r.status for r in pw.reactions] == ["filled", "possible"]  # "subject" no longer holds once the file has a solid step
     assert Pathway.load(tmp_path / "pathway.json").run["links"] == pw.run["links"]
+
+
+def test_long_fields_are_cut_and_a_reply_of_the_old_form_has_none():
+    st, _ = step_from(_step("b", "a", {"joins": {"step": "r" * 900, "compound": "c" * 900, "why": "w" * 900}}))
+    assert [len(st.joins[0][k]) for k in ("to", "via", "why")] == [80, 80, 200]
+    assert step_from(_step("b", "a", {}))[0].joins == []

@@ -7,15 +7,13 @@ every main compound has a KEGG id; without ids two names for one compound look l
 each time: a step it dashed (``scoped`` keeps the status it had) comes back once a later step links it. It never raises any
 other possible step. A transport gets a reason and is never dashed.
 
-Job 92: a database step the search loop added (``run["links"]``, no paper evidence) needs the model's link instead, unless it has the
-subject: a solid step that holds the named main compound, which the new step holds too, or the subject for the first steps of an
-empty file. Without one it is dashed, ids or not. Steps of papers and of the frame are judged as above.
+Job 92: a database step the search loop added (``run["links"]``, no paper evidence) is held to more, ids or not: it must
+share a main compound, by element or KEGG id, with a solid step that belongs (the step the model named is tried first), or
+be a first step of an empty file. When the file has nothing to join, or the step has no main compound, the rule above judges.
+The model's reason is shown for every step of the loop; a quoted one is never dashed for having no link.
 """
 from __future__ import annotations
 
-import re
-
-from ..build.merge import name_key
 from ..checks.off_route import _goal, main_compounds
 from ..lookup.kegg_solid import MAP, own_map, unresolved
 from ..model import Pathway, Reaction
@@ -37,35 +35,16 @@ def _curated(pw: Pathway, r: Reaction, asked: bool) -> str:
     return ""
 
 
-def _claims(pw: Pathway) -> dict[str, list[dict]]:
-    """{step id: the model's links} for the steps the link rule covers, followed through the joins made after the loop."""
-    alias = {j["joined"]: j["kept"] for j in pw.run.get("rejoined", [])}
-
-    def now(i: str) -> str:
-        while i in alias:
-            i = alias[i]
-        return i
-    raw = pw.run.get("links") or {}
-    out = {i: [{**x, "to": now(x["to"])} for x in ls] for i, ls in raw.items()}
-    for i, ls in list(out.items()):
-        if now(i) != i and now(i) in out:
-            out[now(i)] += ls
-    loop = {r.id for r in pw.reactions if not any(e.kind == "paper" for e in r.evidence)
-            and any(LOOP in (e.note or "") for e in r.evidence)}  # an id can be used again after a join
-    return {i: ls for i, ls in out.items() if i in loop}
+def _said(pw: Pathway) -> dict[str, list[dict]]:
+    """{step id: the model's joins} for the steps of the search loop."""
+    loop = {r.id for r in pw.reactions if any(LOOP in (e.note or "") for e in r.evidence)}  # an id can be used again
+    return {i: ls for i, ls in (pw.run.get("links") or {}).items() if i in loop}
 
 
-def _key(name: str) -> str:
-    return name_key(re.sub(r"^(l|d|dl)-", "", name.strip().casefold()))
-
-
-def _shared(pw: Pathway, a: set[str], b: set[str], via: str):
-    """The main compound of the named step (``b``) that the file calls ``via`` and the new step (``a``) holds too."""
-    for x in (pw.compound(c) for c in b):
-        if _key(via) in {_key(n) for n in [x.name, *x.synonyms]} and any(
-                c == x.id or (x.kegg and pw.compound(c).kegg == x.kegg) for c in a):
-            return x
-    return None
+def _shared(pw: Pathway, a: set[str], b: set[str]):
+    """The main compound both steps hold, by element or by KEGG id."""
+    ids = {pw.compound(c).kegg for c in a} - {None, ""}
+    return next((x for x in map(pw.compound, sorted(b)) if x.id in a or x.kegg in ids), None)
 
 
 def restore(pw: Pathway) -> None:
@@ -82,8 +61,10 @@ def restore(pw: Pathway) -> None:
 def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
-    goal, claims = _goal(pw), _claims(pw)
-    if not goal and not claims:
+    goal, said = _goal(pw), _said(pw)
+    quoted = {r.id for r in pw.reactions if r.id in said and any(e.kind == "paper" for e in r.evidence)}
+    claims = {i: ls for i, ls in said.items() if i not in quoted}  # the steps the link rule covers
+    if not goal and not said:
         for s in pw.reactions + pw.transports:
             s.why = "not judged: no compound of the pathway is its subject"
         return []
@@ -106,15 +87,29 @@ def mark(pw: Pathway) -> list[str]:
     def dashable(r: Reaction) -> bool:
         return bool(goal and mains[r.id]) and not unresolved(pw, r.inputs + r.outputs)
 
+    def ties(t: Reaction) -> bool:
+        """It belongs, or this rule never dashes it."""
+        return bool(t.why) or (t.id not in claims and not dashable(t))
+
+    on: dict[str, str] = {}  # step -> the step it was joined through, so nothing hangs on itself
+
+    def under(t: str, r: str) -> bool:
+        while t != r and t in on:
+            t = on[t]
+        return t == r
+
     def joined(r: Reaction) -> str:
-        """The first of the model's links that holds. A step it names counts once it has a reason, or is one this rule never dashes."""
-        for x in claims[r.id]:
-            if x["to"] == "subject" and x["first"]:
-                return "it is a first step and joins the subject"
-            t = steps.get(x["to"])
-            if t and t is not r and (t.why or (t.id not in claims and not dashable(t))) and (c := _shared(pw, mains[r.id], mains[t.id], x["via"])):
-                return f"it joins step {t.id} through {c.name}"
+        """The step the model named when it holds, else any solid step that belongs: ids decide, not how the model wrote it."""
+        if any(x.get("first") for x in said[r.id]):
+            return "it is a first step and joins the subject"
+        named = {x["to"] for x in said[r.id]}
+        for t in sorted(solid, key=lambda t: t.id not in named):
+            if not under(t.id, r.id) and ties(t) and (c := _shared(pw, mains[r.id], mains[t.id])):
+                on[r.id] = t.id
+                return f"it joins step {t.id} through {c.name}" + ("" if t.id in named else " (found by code, not named by the model)")
         return ""
+    if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
+        claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
     found = True
     while found:  # walk out from what belongs, through solid steps only
         found = False
@@ -132,10 +127,8 @@ def mark(pw: Pathway) -> list[str]:
                         link.setdefault(c, f"step {r.id}")
     dashed = []
     for r in (r for r in pw.reactions if not r.why):
-        if r.id in claims:
-            x = next((x for x in claims[r.id] if x["to"] or x["via"]), None)
-            r.why = "no link: " + (f"the step the model named ({x['to'] or 'none'}, through {x['via'] or 'no compound'}) is not a solid "
-                                   "step that shares that main compound with it" if x else "the model named no step it joins")
+        if r.id in claims and mains[r.id]:
+            r.why = "no link: no step that belongs shares a main compound with it, by element or KEGG id"
         elif not goal:
             r.why = "not judged: no compound of the pathway is its subject"
             continue
@@ -153,7 +146,10 @@ def mark(pw: Pathway) -> list[str]:
             so = "it is" if r.id in claims else "it is taken for a step of another pathway:"
             pw.note(r.id, "info", f"Scope: {r.why}, so {so} possible (dashed, not in the SBML).")
     for r in pw.reactions:
-        if words := next((x["why"] for x in claims.get(r.id, []) if x["why"]), ""):
+        if r.id in quoted and not joined(r):
+            r.why += "; no link found"
+            pw.note(r.id, "info", "Scope: no link found for this step of the search loop; a paper quote backs it, so it stays.")
+        if words := next((x["why"] for x in said.get(r.id, []) if x["why"]), ""):
             r.why += f'; the model\'s own words: "{words}"'
     for t in pw.transports:
         t.why = next((f"it carries {pw.compound(c).name}, which ties to {link[c]}" for c in t.cargo if c in link),
