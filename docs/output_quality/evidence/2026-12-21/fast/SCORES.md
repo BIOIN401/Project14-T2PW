@@ -94,3 +94,12 @@ Reports: `job65_absent_audit.md`, `job67_review.md`. Job 67 replay, 55 rows: onl
 Live row 12, one run (`C:/t/fast/j67/pb36`): 12 to 23 of 28 found, extras 5 to 13, now passing. It also kept other paper steps, so
 part of the gain and of the extras comes from the paper search. The run is on 55911b7e; the reviewer's later one-line condition
 does not touch this name. Hold rows not run on this code.
+
+## Job 68, KEGG steps written backwards (merged)
+Reports: `job68_result.md`, `job68_review.md`. Live, nine rows, one run each (`C:/t/fast/j68/{pb36,set32}`), on b4838af7. The reviewer's
+later condition (a module votes only through the step's own enzyme) leaves the 55-row replay unchanged.
+- pb36 found, extras: row 4 15 to 16, 15 to 14; row 5 61 to 60, 34 to 35; row 6 44 to 45, 12 to 11; row 9 33 to 35, 8 to 6;
+  row 12 23 to 23, 13 to 12 (against job 67's run); row 18 unchanged at 1/31, 41. Row 5's lost step is written backwards in PathBank.
+- Scored rows: s_folate 8 to 7 of 15 and no longer passing (R00943, our error); s_b6 and s_pantothenate unchanged.
+- Checkpoint with these rows and job 67's row 12 put in: tuning 439/672 found, 314 extras, 14/23 passing; 32 scored rows
+  211/289, 234 extras, 27 passing. An estimate: the other rows were not rerun. Hold rows not run on this code.
