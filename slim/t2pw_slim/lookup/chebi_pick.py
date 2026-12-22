@@ -99,7 +99,7 @@ def pathbank_ids() -> set[str]:
 
 
 def family_kegg(pw: Pathway, records: Callable[[str], Optional[dict[str, Any]]]) -> None:
-    """Job 77: a compound whose ChEBI entry has no KEGG id takes the one its conjugate acids, bases and tautomers hold, two
+    """Job 77: a compound with no KEGG id takes the one its ChEBI entry, conjugate acids, bases and tautomers hold, two
     links out (the radius compounds.family_near joins at). Two ids in that family (sulfite reaches KEGG's sulfurous acid),
     an id another compound has, or one that two compounds would take: none. ``records``: ChEBI number -> its record."""
     rec = lambda n: records(n) or {}  # noqa: E731
@@ -110,7 +110,7 @@ def family_kegg(pw: Pathway, records: Callable[[str], Optional[dict[str, Any]]])
         if not n or c.kegg:
             continue
         one = near(n)
-        kin = sorted((one | {y for x in one for y in near(x)}) - {n})
+        kin = sorted((one | {y for x in one for y in near(x)}) | {n})
         ids = {k: x for x in kin for k in (rec(x).get("xrefs") or {}).get("kegg_compound") or []}
         if len(ids) == 1:
             k, x = ids.popitem()
