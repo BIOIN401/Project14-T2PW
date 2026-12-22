@@ -185,3 +185,8 @@ Reports: `job79_result.md`, `job79_review.md`. Replays score lower than live run
 ## Job 80, dashed steps (nothing built; measured on saved runs)
 Report: `job80_result.md` (not reviewed, no code). Making all joining steps solid would add 12 found and 168 extras over the four sets; both ends on solid steps
 +8, +71; all held Rhea steps +9, +29; map steps of maps that are not the pathway's own +28, +144. No condition gives as many found as extra on both pairs of sets.
+
+## Job 82, places (merged f9f7c612; replays only, no live run)
+Reports: `job82_result.md`, `job82_review.md`. Replays score lower than live runs; compare before with after only.
+- Placed steps that agree with PathBank or UniProt: 175 of 225 (78%) to 198 of 236 (84%), over 2015 solid steps of the saved rows. Steps with a place: 385 to 402. About 80% still have none.
+- fresh24 solid 83/197 to 83/196, dashed 53/226 to 53/220. dev24 solid unchanged (117/257), dashed 31/344 to 31/339. pb36 and set32 places were checked on saved rows, not fully replayed.
