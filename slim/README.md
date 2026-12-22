@@ -40,7 +40,7 @@ source, and code checks it (`llm/agent_ground.py`): a quote found in one passage
 naming two of the step's compounds, or a compound and its enzyme) gives `stated` and cites the paper; a KEGG R, Rhea or Reactome
 id that a tool returned (on a line naming one of the step's compounds, for a reaction that is not only currency compounds, and
 only when the run's organism has a KEGG gene for its EC number, the KEGG frame's check; Reactome is human only) gives `filled`; anything else is `possible` (dashed, not in SBML). Nothing is
-dropped; steps join through the Merger, so a duplicate gains evidence and an existing step keeps its status. A step the pathway already has gains only evidence and a note. The loop stops at 600 s of wall clock. A run with no steps (a name-only run with no paper and no database step, or a paper that gave none) no longer stops before the loop has had its turn. Every call is one line of `<run>/agent.jsonl`
+dropped; steps join through the Merger, so a duplicate gains evidence and an existing step keeps its status. A step the pathway already has gains only evidence and a note. The loop stops at 1200 s of wall clock, at its call cap (40), or after 4 searches in a row that add no step and raise no status (tool errors, repeated calls and finder calls that list something new are not counted). A run with no steps (a name-only run with no paper and no database step, or a paper that gave none) no longer stops before the loop has had its turn. Every call is one line of `<run>/agent.jsonl`
 (turn, tool, args, ok/error, size, ids, ms) and every proposed step one line with its verdict; `pathway.json` has
 `run.agent` (`calls`, `cap`, `stated`, `filled`, `possible`, `joined`). `checks_live/pathways.py` prints `agent_calls`.
 
@@ -93,7 +93,7 @@ never changes which rules apply.
 | `RAG_EMBEDDING_BASE_URL`, `RAG_EMBEDDING_MODEL` | LM Studio on 127.0.0.1:1234 | only with `SLIM_RAG=on` |
 | `SLIM_VERIFY` | `off` | `on` adds the LLM step verifier as one more check |
 | `SLIM_EXTEND` | `off` | `on` asks Reactome for possible extra steps (drawn dashed, never in SBML) |
-| `SLIM_AGENT_CALLS` | `20` | most tool calls of the search loop per pathway; `0` = the loop makes none (a limit, not a rule) |
+| `SLIM_AGENT_CALLS` | `40` | most tool calls of the search loop per pathway; `0` = the loop makes none (a limit, not a rule) |
 | `PATHBANK_DB_*` | | optional read-only PathBank MySQL check (SELECT only) |
 
 With `SLIM_RAG=on`, if the embedding server cannot be reached the run uses the whole paper and says so in
