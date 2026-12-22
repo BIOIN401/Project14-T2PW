@@ -103,3 +103,10 @@ later condition (a module votes only through the step's own enzyme) leaves the 5
 - Scored rows: s_folate 8 to 7 of 15 and no longer passing (R00943, our error); s_b6 and s_pantothenate unchanged.
 - Checkpoint with these rows and job 67's row 12 put in: tuning 439/672 found, 314 extras, 14/23 passing; 32 scored rows
   211/289, 234 extras, 27 passing. An estimate: the other rows were not rerun. Hold rows not run on this code.
+
+## Job 69, KEGG's other names for the pathway's compound (merged d7f0ac65)
+Review: `job69_review.md`. "Citric acid cycle" now finds KEGG's citrate cycle module and map. Live row 3, one run (`C:/t/fast/j69/pb36`):
+found 6 to 10 of 11, extras 5 to 15. One of the 10 counts only because PathBank writes fumarate and malate backwards: read it as 9.
+Of the 10 replayed extras 1 is right, 7 are part reactions of two enzyme complexes, 2 are gluconeogenesis; none is wrong.
+The run is on 5ab14915; the reviewer's condition after it (own maps only) leaves the 55-row replay unchanged.
+Plant row g_18 of that batch is void: KEGG refused requests (HTTP 403) while it ran.
