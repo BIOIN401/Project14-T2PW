@@ -81,3 +81,34 @@ def test_a_tissue_or_species_stays_on_the_step_but_is_no_place():
     assert not any("melon" in str(s.get("name", "")).lower() for s in dm["biological_states"])  # no area
     assert not any("tomato" in str(s.get("name", "")).lower() for s in dm["subcellular_locations"] + dm["cell_types"])
     assert Pathway.from_dict(pw.to_dict()).by_id()["r1"].place is None
+
+
+def test_a_steps_place_is_a_compartment():
+    """Job 82: a cell, a body fluid or a bare "membrane" is no place; a qualified compartment is the compartment."""
+    for name in ("cells", "intracellular", "glial cells", "human feces", "urine", "membrane", "total membrane fraction"):
+        assert P.is_context(name), name
+    assert not P.is_context("cells", ends=True)  # a transport end is unchanged
+    for name in ("follicle lumen", "secretory granules", "nuclear envelope", "bloodstream", "lipid droplets"):
+        assert not P.is_context(name), name
+    assert P.key_for("brain mitochondria") == P.key_for("Mitochondrion matrix") == "mitochondrion"
+    assert P.key_for("liver microsomes") == "er_membrane" and P.key_for("plant cell wall") == "cell_wall"
+    assert P.key_for("IMM") == "mitochondrial_inner_membrane" and P.key_for("cell matrix") == "cell_matrix"
+
+
+def test_one_place_from_uniprot_values():
+    from t2pw_slim.lookup.db_place import one_place
+    assert one_place([["Cytoplasm, cytosol"]]) == "cytosol" == one_place([["Cytoplasm", "Nucleus"]])
+    assert one_place([["Plastid, chloroplast membrane"]]) == "plastid"
+    assert one_place([["Mitochondrion", "Mitochondrion inner membrane"]]) == "mitochondrion"
+    assert one_place([["Cytoplasm", "Mitochondrion"]]) is None is one_place([["Membrane"]])
+    assert one_place([["Cytoplasm", "Nucleus"], ["Nucleus"]]) is None
+    assert one_place([["Cytoplasmic vesicle, secretory vesicle lumen"]]) is None
+
+
+def test_a_tissue_end_of_a_transport_gives_no_step_a_place():
+    pw = build([step(["A"], ["B"], "E1"),
+                {"kind": "transport", "cargo": ["B"], "from_place": "hepatocytes", "to_place": "cytosol", "quote": "q"}])
+    assert infer(pw) == [] and pw.by_id()["r1"].place is None
+    pw = build([{"kind": "transport", "cargo": ["A"], "from_place": "cytosol", "to_place": "blood", "quote": "q"},
+                step(["A"], ["B"], "E1")])
+    assert infer(pw) == [] and pw.by_id()["r1"].place is None  # a guess never goes outside the cell

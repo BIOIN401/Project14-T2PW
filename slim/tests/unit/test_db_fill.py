@@ -43,10 +43,10 @@ def test_f2_one_location_gives_the_place_marked_from_uniprot():
 
 def test_f2_two_locations_set_nothing_and_note_them():
     pw = melatonin()
-    db_place.fill(pw, FakeFetcher({"Q16613.json": uniprot("Cytoplasm", "Nucleus")}))
+    db_place.fill(pw, FakeFetcher({"Q16613.json": uniprot("Cytoplasm", "Mitochondrion")}))
     r = pw.reactions[0]
     assert r.place is None and not r.place_inferred and r.place_from is None and not pw.places
-    assert any("Cytoplasm, Nucleus" in n.text and "no place was set" in n.text for n in pw.notes)
+    assert any("Cytoplasm, Mitochondrion" in n.text and "no place was set" in n.text for n in pw.notes)
 
 
 def test_f2_unknown_location_sets_nothing():
