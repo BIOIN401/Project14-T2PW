@@ -148,3 +148,13 @@ def test_gap_kinds_of_one_step_are_all_kept():
     gaps.run(pw)
     kinds = {c.field for c in pw.checks if c.name == "gaps" and c.about == "r1"}
     assert {"missing_step", "missing_place", "missing_direction"} <= kinds
+
+
+def test_json_punctuation_at_the_end_of_a_name_goes():
+    st, why = step_from({"inputs": [{"name": "NAD+}"}, "(R)-mevalonate}],", "Hexadecanoyl-[acp}", "}"],
+                         "outputs": [{"name": "(3S)-citramalyl-[acp]"}, "Ubiquinone (Q)"],
+                         "quote": "see Fig. 1a)"})
+    assert why == "" and st is not None
+    assert [p.name for p in st.inputs] == ["NAD+", "(R)-mevalonate", "Hexadecanoyl-[acp]"]
+    assert [p.name for p in st.outputs] == ["(3S)-citramalyl-[acp]", "Ubiquinone (Q)"]
+    assert st.quote == "see Fig. 1a)"

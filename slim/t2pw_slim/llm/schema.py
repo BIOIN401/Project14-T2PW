@@ -33,6 +33,9 @@ def _s(v: Any) -> Optional[str]:
     if v is None:
         return None
     s = clean(str(v), "\ufffd").strip()  # job 29b: the PDF reader already replaced control characters; this catches a model's own
+    if "}" in s and "{" not in s:  # job 64: JSON punctuation a model typed into a name: "NAD+}", "x}],", "[acp}"
+        s = s.rstrip("}], ")
+        s += "]" * (s.count("[") - s.count("]"))
     return s or None
 
 
@@ -104,8 +107,8 @@ class Extraction:
 def _parts(raw: Any) -> list[Part]:
     out: list[Part] = []
     for x in raw if isinstance(raw, list) else []:
-        if isinstance(x, str) and x.strip():
-            out.append(Part(x.strip()))
+        if isinstance(x, str) and _s(x):
+            out.append(Part(_s(x)))  # type: ignore[arg-type]
         elif isinstance(x, dict) and _s(x.get("name")):
             out.append(Part(_s(x.get("name")), _coef(x.get("coef"))))  # type: ignore[arg-type]
     return out
@@ -114,8 +117,8 @@ def _parts(raw: Any) -> list[Part]:
 def _enzymes(raw: Any) -> list[Enzyme]:
     out: list[Enzyme] = []
     for x in raw if isinstance(raw, list) else []:
-        if isinstance(x, str) and x.strip():
-            out.append(Enzyme(x.strip()))
+        if isinstance(x, str) and _s(x):
+            out.append(Enzyme(_s(x)))  # type: ignore[arg-type]
         elif isinstance(x, dict) and (_s(x.get("name")) or _s(x.get("gene"))):
             out.append(Enzyme(_s(x.get("name")) or _s(x.get("gene")), _s(x.get("gene")), _s(x.get("ec"))))  # type: ignore
     return out
@@ -126,7 +129,7 @@ def _cargo_name(c: Any) -> Optional[str]:
     if isinstance(c, dict):
         return _s(c.get("name"))
     if isinstance(c, (str, int)) and not isinstance(c, bool):
-        return str(c).strip() or None
+        return _s(c)
     return None
 
 
