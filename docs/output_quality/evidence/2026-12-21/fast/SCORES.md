@@ -154,3 +154,12 @@ final code db6ac6cc (`C:/t/fast/j72c`), against d7f0ac65. The other 12 rows were
 | dev24 | 49 / 106 | 17 / 102 | 28 / 32 | 7 / 14 |
 | pb36 tuning | 346 / 198 | 27 / 76 | 8 / 21 | 22 / 27 |
 An extra is a step PathBank does not have; it can still be a real step. Job 73 sorts the paper ones.
+
+## Third random set, first run (fresh24, code 9c3fdda6 = jobs 71 and 72 in), before anyone read its rows
+`C:/t/fast/ck72/fresh24`, table `fresh24_first_run.txt`, seed 20261223 (`fresh_pick.py`). None of its names is in pb36, set32 or dev24. Two entries that are
+no pathway names and three citric acid cycle variants were excluded before the run. One run each, no KEGG refusals.
+- 96 of 277 found (35%), 212 extras, 7 of 24 passing. dev24's first run gave 37%, the hold rows 37%.
+- The sets hold different pathways, so this neither shows nor rules out a gain from jobs 71 and 72 on new names.
+- 11 rows ended "abstract only".
+- The path rule of job 73, fixed in a script before scoring: 18 of 115 paper-only steps picked, 18 extras removed, 0 found lost. But read by hand,
+  about half of the 18 are steps that belong to the pathway (cardiolipin, yeast ubiquinone) with a name that has no id. So it is not proposed.
