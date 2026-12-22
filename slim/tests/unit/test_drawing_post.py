@@ -42,7 +42,7 @@ def test_draw_a_real_pathway(tmp_path):  # a markup change in the renderer break
     ET.fromstring(svg)
     dashed = [x for x in svg.split("<path") if 'data-poss="1"' in x]
     assert dashed and all(x.startswith(' class="e x') for x in dashed)  # only the transports' lines (no reaction is possible here)
-    assert "possible step: unclear, or from a database only" in svg  # the renderer's legend line, reworded by draw()
+    assert "possible step: unclear, unconfirmed, or not in the paper" in svg  # the renderer's legend line
     assert 'data-poss="1"' in (tmp_path / "pathway.html").read_text(encoding="utf-8")
     for t in pw.transports:
         t.status = "stated"
@@ -75,7 +75,7 @@ def test_drawing_model_follows_the_payload():
 
     pw = make()
     pw.places.append(Place(key="urine", name="Urine", kind="tissue"))
-    db = [Evidence(kind="db", db="Reactome", accession="R-1")]
+    db = [Evidence(kind="db", db="Rhea", accession="RHEA:1")]
     pw.reactions.append(Reaction(id="r2", inputs=[Participant("c2")], outputs=[Participant("c1")], place="urine",
                                  status="filled", evidence=db))
     pw.reactions.append(Reaction(id="r3", inputs=[Participant("c1")], outputs=[Participant("c1")]))  # changes nothing
@@ -84,7 +84,7 @@ def test_drawing_model_follows_the_payload():
     dm = to_drawing_model(pw)
     rx = {x["key"]: x for x in dm["processes"]["reactions"]}
     assert set(rx) == {"rxn_r1", "rxn_r2"}
-    assert rx["rxn_r2"]["db_step"]["source"] == "Reactome" and "db_step" not in rx["rxn_r1"]
+    assert rx["rxn_r2"]["db_step"]["source"] == "Rhea" and "db_step" not in rx["rxn_r1"]
     assert rx["rxn_r2"]["biological_state_key"] == "bs_urine"  # a tissue a step names is drawn
     [i] = dm["processes"]["interactions"]
     assert i["key"] == "int_g2" and i["right_biological_state_key"] == "bs_cytosol"  # where the enzyme is drawn
@@ -93,3 +93,15 @@ def test_drawing_model_follows_the_payload():
 def test_post_widens_for_a_box_past_the_edge():
     out = _post(SVG.replace('<rect x="1"', '<rect x="900"', 1), "t", "")
     assert int(out.split('data-core="')[1].split()[0]) >= 902
+
+
+def test_a_step_that_changes_nothing_is_named(tmp_path):
+    from sample import make
+
+    from t2pw_slim.model import Participant, Reaction
+    from t2pw_slim.out.drawing import draw
+
+    pw = make()
+    pw.reactions.append(Reaction(id="r2", inputs=[Participant("c1")], outputs=[Participant("c1")], enzymes=["p1"]))
+    assert draw(pw, tmp_path) == ["Not drawn and not in the SBML, because no compound changes: R2 (A -> A, enzyme enzyme A)"]
+    assert 'class="capnote"' in (tmp_path / "pathway.svg").read_text(encoding="utf-8")

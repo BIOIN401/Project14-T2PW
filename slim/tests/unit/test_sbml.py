@@ -55,3 +55,14 @@ def test_regulation_on_a_protein(tmp_path):
     m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
     assert m.getReaction("r1").getNumModifiers() == 2 and m.getReaction("r2").getNumModifiers() == 1
     assert "A activates this protein" in (tmp_path / "p.sbml").read_text()
+
+
+def test_regulation_of_a_protein_with_no_step_is_a_model_note(tmp_path):
+    from t2pw_slim.model import Protein, Regulation
+
+    pw = make()
+    pw.proteins.append(Protein(id="p2", name="sensor"))
+    pw.regulations.append(Regulation(id="g2", regulator="c1", target="p2", effect="inhibits"))
+    write_sbml(pw, tmp_path / "p.sbml")
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert "A inhibits sensor; sensor works in no written step" in m.getNotesString()

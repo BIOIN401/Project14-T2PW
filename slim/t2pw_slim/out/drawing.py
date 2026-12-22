@@ -11,14 +11,11 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from ..lookup.backbone import SOURCES
 from ..model import Pathway, clean
-from .sbml import shown
+from .sbml import RECORDS, shown
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
-# the renderer's legend line is about steps a paper calls unclear; most dashed steps here come from a database alone
-POSSIBLE_WAS, POSSIBLE_IS = "possible step: the paper calls it unclear or proposed", "possible step: unclear, or from a database only"
 
 
 def _clean(name: str) -> str:
@@ -204,7 +201,7 @@ def _db_only(step: Any) -> Any:
     """The database record a step comes from when no paper quote backs it, else None."""
     if step.status == "stated" or any(e.kind == "paper" for e in step.evidence):
         return None
-    return next((e for e in step.evidence if e.kind == "db" and e.db in SOURCES), None)
+    return next((e for e in step.evidence if e.kind == "db" and e.db in RECORDS), None)
 
 
 def _pbasis(r: Any) -> str:
@@ -315,13 +312,20 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
                         "pathway.json holds every step, pathway.sbml only the steps that are not possible")
     else:
         dm = to_drawing_model(pw)
+    idle = [r for r in pw.reactions if not shown(r) and not r.summary_of]
+    if idle:  # said, not dropped in silence: the step's enzyme may be in no output
+        line = "Not drawn and not in the SBML, because no compound changes: " + "; ".join(
+            f"{r.id.upper()} ({' + '.join(_n(pw, p.ref) for p in r.inputs)} -> {' + '.join(_n(pw, p.ref) for p in r.outputs)}"
+            + (f", enzyme {', '.join(_n(pw, e) for e in r.enzymes)})" if r.enzymes else ")") for r in idle)
+        cap = f"{cap} {line}.".strip()
+        problems.append(line)  # after the cap line: problems[0] gets the style
     need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
     try:
         if n > DRAW_MAX:
             style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
             problems[0] += f" (style {style})"
         title += f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""
-        html = diagram.render_html(dm, title=title, style=style).replace(POSSIBLE_WAS, POSSIBLE_IS)
+        html = diagram.render_html(dm, title=title, style=style)
         m = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
         if m is None:
             raise ValueError("no svg in the page")

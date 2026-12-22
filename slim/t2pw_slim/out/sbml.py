@@ -20,6 +20,7 @@ from . import sbo
 
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
 NOWHERE = "not_stated"
+RECORDS = (*SOURCES, "Rhea")  # the databases a step can come from
 
 
 def shown(r: Reaction) -> bool:
@@ -108,8 +109,6 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     model.setVolumeUnits("litre")
     if pw.taxon:
         _cv(libsbml, model, [f"https://identifiers.org/taxonomy:{pw.taxon}"], libsbml.BQB_OCCURS_IN)
-    _notes(model, [f"Organism: {pw.organism}", f"Papers: {', '.join(p.id for p in pw.papers)}",
-                   "Made by t2pw_slim from pathway.json."])
     checks_by: dict[str, list] = {}
     for ck in pw.checks:
         checks_by.setdefault(ck.about, []).append(ck)
@@ -144,13 +143,19 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             works_in.setdefault(e, set()).add(s.id)
     regs_by: dict[str, list] = {}  # step id -> its regulations
     reg_notes: dict[str, list[str]] = {}  # protein -> regulations no one step can take
+    unplaced: list[str] = []  # regulations of a molecule that works in no written step: only the model can say them
     for g in pw.regulations:
         steps = works_in.get(g.target, ())
         if len(steps) > 1:
             reg_notes.setdefault(g.target, []).append(f"Regulation: {elements[g.regulator].name} {g.effect} this protein; "
                                                       "it works in several steps and no one of them is named.")
+        elif not steps and isinstance(elements.get(g.target), (Compound, Protein)):
+            unplaced.append(f"Regulation: {elements[g.regulator].name} {g.effect} {elements[g.target].name}; "
+                            f"{elements[g.target].name} works in no written step.")
         else:
             regs_by.setdefault(next(iter(steps), g.target), []).append(g)
+    _notes(model, [f"Organism: {pw.organism}", f"Papers: {', '.join(p.id for p in pw.papers)}",
+                   "Made by t2pw_slim from pathway.json.", *unplaced])
     species: dict[tuple[str, str], str] = {}
 
     def sp(eid: str, place: Optional[str]) -> str:
@@ -222,7 +227,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             [f"https://identifiers.org/ec-code:{e}" for e in r.ec]
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
-        lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in SOURCES][:3]
+        lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in RECORDS][:3]
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if r.place_from and r.place_from.startswith("the one step"):
@@ -260,7 +265,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             m.setSBOTerm(sbo.MODIFIER)
         regulators(re_, t.id, t.from_place)
         lines = [f"{e.paper}: {e.quote}" for e in t.evidence if e.kind == "paper" and e.quote][:3]
-        lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in SOURCES][:3]
+        lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in RECORDS][:3]
         if t.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if t.inferred_side:
