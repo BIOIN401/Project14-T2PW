@@ -80,3 +80,9 @@ def test_a_title_with_every_main_word_in_any_order_is_taken_and_one_word_is_not(
     p = pw()
     p.name, p.run["kegg_own"] = "Glycine and serine metabolism", ["Glycine, serine and threonine metabolism"]
     assert own_map(p, "Glycine, serine and threonine metabolism") and not own_map(p, "Glyoxylate metabolism")
+
+
+def test_a_one_letter_kegg_name_is_dropped_unless_it_is_the_only_one():
+    from t2pw_slim.lookup.kegg_parse import parse_flat
+    text = "ENTRY       C00028\nNAME        Acceptor;\n            Hydrogen-acceptor;\n            A;\n            Oxidized donor\n///\nENTRY       C99999\nNAME        Z\n///\n"
+    assert [e["NAME"] for e in parse_flat(text)] == [["Acceptor;", "Hydrogen-acceptor;", "Oxidized donor"], ["Z"]]

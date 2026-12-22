@@ -124,7 +124,7 @@ def _genes(f: Any, code: str, rn: dict, rids: list[str]) -> tuple[dict, dict]:
 
 def _by_name(f: Any, names: list[str]) -> Any:
     """The KEGG compound that lists one of these names exactly (find/compound), else None; KEGG's 400 for an odd name is no outage."""
-    for name in names:
+    for name in (n for n in names if len(n) > 1):  # job 67: nor is a one-letter name of ours looked up (kegg_parse)
         try:
             lines = _get(f, "find/compound/" + _q(name)).splitlines()
         except FetchError as e:
