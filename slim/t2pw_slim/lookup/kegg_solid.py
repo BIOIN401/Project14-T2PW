@@ -27,6 +27,11 @@ def _way(s: str) -> str:
     return "make" if re.search(r"(?i)synthesis|anabolism", s) else "break" if re.search(r"(?i)degradation|catabolism", s) else ""
 
 
+def same_way(name: str, title: str) -> bool:
+    """Both say making, or both say breaking (job 71): silence on either side is not agreement."""
+    return bool(_way(name)) and _way(name) == _way(title)
+
+
 def own_map(pw: Pathway, title: str) -> bool:
     """The KEGG map ``title`` is the pathway's own, not a neighbour's or a bigger map that holds it: the title is the name, or (job 60)
     the title names one pathway (no "/", "," or "and") and no products "from" it, its main words end with the name's ("One carbon pool by folate" for Folate
