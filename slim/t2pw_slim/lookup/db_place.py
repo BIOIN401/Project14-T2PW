@@ -10,7 +10,8 @@ the paper), place_from = "UniProt <accession>", and carries a UniProt evidence l
 Job 85: when no enzyme of the step has an accession but the step's EC numbers are known (the step's own, or an
 enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries of those ECs in the organism (strains
 included) are asked. The place is set only when every one of them states a location and one_place() reads one
-compartment from all of them; an entry with no location may be the isoform that sits elsewhere.
+compartment from all of them; an entry with no location may be the isoform that sits elsewhere. Such a step gets
+no evidence line: the entries are a source for the place, not for the step.
 """
 from __future__ import annotations
 
@@ -123,7 +124,8 @@ def fill(pw: Pathway, f: Any) -> list[str]:
                                    evidence=[Evidence(kind="db", db="UniProt", accession=src,
                                                       note=f"place from {origin}")]))
         r.place, r.place_inferred, r.place_from = key, True, origin
-        r.evidence.append(Evidence(kind="db", db="UniProt", accession=src, note=f"place from {origin}"))
+        if accs:  # not for an EC: checks/off_route.py takes database evidence on a step to mean a database holds the step
+            r.evidence.append(Evidence(kind="db", db="UniProt", accession=src, note=f"place from {origin}"))
         pw.note(r.id, "info", f"Place from {origin}: the paper gives no place for this step; the enzyme is "
                               f"annotated in {P.display(key, key)}.")
         done.append(r.id)
