@@ -170,3 +170,9 @@ Folders `C:/t/fast/ck72/{fresh24,pb36,set32}`, one run each, no KEGG refusals, a
 - Hold rows: 50 of 135 found, 77 extras, 5 of 10 passing. The same totals for the third checkpoint in a row.
 - 32 scored rows: 211 to 215 of 289 found, 234 to 237 extras, 27 to 28 passing (phaseic 1 to 4, plastoquinol 3 to 4; spermidine 3 more extras).
 - fresh24: 96 of 277, see above.
+
+## Job 74, amounts read off the search loop's equations (merged; usage 26%)
+Reports: `job74_result.md`, `job74_review.md`. Live, six rows, one run each on 3f9b41d1 (`C:/t/fast/j74`): dev 110 2 of 6, extras 18 to 16;
+dev 117 8 of 12, 9; pb30 3 of 7, 10 to 11; sulfate 4 of 8, 2 to 0; gibberellin 6 of 6, 2; pb34 has no gold. Compounds named with an amount: 31 to 0.
+The dev rows are compared with d7f0ac65, the others with 9c3fdda6. The extras move because the loop took another path: the corrected
+step text changes its prompt. On pb34 it did not propose episterol -> 5-dehydroepisterol this time; the change did not remove it.
