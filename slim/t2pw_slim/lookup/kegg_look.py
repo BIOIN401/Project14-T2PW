@@ -68,3 +68,11 @@ def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optio
         return read[j], *sides[j]
     left, right = ([t for t in sides[0][i] if t[0] in shared[i]] for i in (0, 1))
     return None, left, right
+
+
+def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool) -> bool:
+    """Does a step of ours already make the product ``made``, so that a route step would be a near-duplicate (job 14)? The step of ours
+    that lumps this part of the route (``lumper``) is not counted. For a further module of the pathway's name (``extra``, job 72)
+    only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost."""
+    return bool(made) and any(made & {p.ref for p in x.outputs} for x in reactions
+                              if x.id not in lumper and (not extra or x.status == "stated"))

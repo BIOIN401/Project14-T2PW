@@ -1,5 +1,6 @@
 """Job 72: the step a module's route line of several reactions makes."""
-from t2pw_slim.lookup.kegg_look import one_equation
+from t2pw_slim.lookup.kegg_look import already_made, one_equation
+from t2pw_slim.model import Participant, Reaction
 
 CUR = {"nad", "nadh", "nadp", "nadph", "h", "nh3", "water"}.__contains__
 side = lambda *x: [(c, None) for c in x]  # noqa: E731
@@ -16,3 +17,12 @@ def test_alternatives_that_differ_in_a_molecule_keep_what_they_share():
     ammonia = (side("chorismate", "nh3"), side("anthranilate", "pyruvate", "water"))
     amide = (side("chorismate", "glutamine"), side("anthranilate", "pyruvate", "glutamate"))
     assert one_equation(["R1", "R2"], [ammonia, amide], CUR, {"R2"}) == (None, side("chorismate"), side("anthranilate", "pyruvate"))
+
+
+def test_a_further_module_keeps_its_last_step_unless_the_paper_states_one_that_makes_the_product():
+    step = lambda status: Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], status=status)  # noqa: E731
+    assert already_made([step("filled")], {"c2"}, set(), False)
+    assert not already_made([step("filled")], {"c2"}, set(), True)
+    assert not already_made([step("possible")], {"c2"}, set(), True)
+    assert already_made([step("stated")], {"c2"}, set(), True)
+    assert not already_made([step("stated")], {"c2"}, {"r1"}, True)

@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import ec_of, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import already_made, ec_of, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -162,6 +162,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
     other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing.
     loose (job 71): they are a model's names: a module that runs the name's way, never a map; a step needs an organism gene."""
+    extra = bool(given and not given[2])  # job 72: a further module of the pathway's name
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
@@ -179,7 +180,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
-        if given and not given[2]:  # job 72: a module's first ortholog name may be another clade's ("actinobacteria type"): the EC names it
+        if extra:  # job 72: a module's first ortholog name may be another clade's ("actinobacteria type"): the EC names it
             enz_names = {}
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
@@ -268,7 +269,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
-        dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions if x.id not in lumper)
+        dup = old is None and already_made(pw.reactions, made, lumper, extra)
         if dup or (between and (old is not None or not lo <= i <= hi or nogene(rns))):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)
