@@ -533,6 +533,9 @@ def build(ir):
                          enz=[ent[(e[0], e[1])]["name"] for e in J.trn_ents if (e[0], e[1]) in ent],
                          notr=not trs)
         m.procs.append(J.procrec)
+    for e in m.edges:  # slim: the lines of a possible transport are dashed like a possible step's (a stated copy merged in clears J.prov)
+        if e.kind in ("xin", "xout"):
+            e.poss = (e.b if e.kind == "xin" else e.a).prov == "possible"
     for r, J, ck in late_regs:
         add_regulators(r, J, ck)
     # interactions
