@@ -25,9 +25,22 @@ def test_the_step_is_turned_by_the_arrow_of_its_own_ec_only():
     pw, a = heme(), parse_kgml(KGML, {})
     r = pw.reactions[0]
     # R02394 (EC 1.3.3.5, oxygen) draws bilirubin -> biliverdin, the same way as the step; it is not the NAD step and must not count
-    assert _verdict(pw, r, a, _cites(r))[0] == "opposite"
+    assert _verdict(pw, r, a, _cites(r), {})[0] == "opposite"
     r.ec = []  # no EC to tell them apart: the arrows disagree, so nothing is said
-    assert _verdict(pw, r, a, _cites(r))[0] == ""
+    assert _verdict(pw, r, a, _cites(r), {})[0] == ""
+
+
+def test_a_module_of_the_steps_map_speaks_only_where_no_irreversible_arrow_does():
+    pw = heme()
+    r = pw.reactions[0]  # bilirubin -> biliverdin, read from map00860
+    back = (["R02391"], ["C00500"], ["C00486"])  # a module that runs biliverdin -> bilirubin
+    assert _verdict(pw, r, {}, _cites(r), {"00860": [back]})[0] == "opposite"
+    assert _verdict(pw, r, {}, _cites(r), {"00860": [(["R02394"], *back[1:])]})[0] == ""  # another enzyme's reaction (EC 1.3.3.5) has no vote
+    assert _verdict(pw, r, {}, _cites(r), {"00010": [back]})[0] == ""  # a module of another map says nothing
+    assert _verdict(pw, r, {}, _cites(r), {"00860": [back, (["R02391"], ["C00486"], ["C00500"])]})[0] == ""  # modules that disagree
+    same = {"R02394": [("irreversible", {"C00486"}, {"C00500"})]}
+    r.ec = []
+    assert _verdict(pw, r, same, _cites(r), {"00860": [back]})[0] == "same"  # the map's arrow outranks the module
 
 
 def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidase():
@@ -76,9 +89,10 @@ def test_a_solid_step_whose_direction_only_came_from_keggs_writing_turns_against
     """Literal KGML in the in-memory cache: nothing is fetched."""
     from t2pw_slim.build.orient import orient
     from t2pw_slim.lookup.cache import Cache, CachedFetcher, request_key
-    url = "https://rest.kegg.jp/get/rn00860/kgml"
     cache = Cache(None)
-    cache.put(request_key("text", url, None), url, None, KGML, "2026-12-22")
+    for path, text in (("get/rn00860/kgml", KGML), ("link/module/map00860", "")):
+        url = "https://rest.kegg.jp/" + path
+        cache.put(request_key("text", url, None), url, None, text, "2026-12-22")
 
     def run(weak: list) -> str:
         pw = heme()
