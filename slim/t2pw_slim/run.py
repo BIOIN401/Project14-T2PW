@@ -311,11 +311,11 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         def kegg_check() -> None:  # every unblocked run is compared to KEGG, after the compound ids (job 17)
             from .lookup.kegg import connect, frame, look_up_added
             from .lookup.kegg_split import split
-            from .build.orient import orient
+            from .lookup.kegg_promote import promote
             if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
                 connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
                 split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
-                orient(pw, f)  # job 44: turn a map step that runs against KEGG's arrow and the route
+                promote(pw, f)  # job 33: the gene record of the possible steps, and the spontaneous rule
                 return
             old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
             if (frame(pw, f, between=True) or {}).get("added"):
@@ -323,7 +323,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                                                                  lambda: look_up_added(pw, f, texts.values(), old_c, old_p)))
             connect(pw, f, texts.values())
             split(pw, f, texts.values())
-            orient(pw, f)
+            promote(pw, f)
         timer.run("kegg check", lambda: _soft(pw, "KEGG skipped-step check", kegg_check))
         from .lookup.kegg_hold import hold  # job 36: R00220 never solid, R02287 biosynthetic, whatever put them there
         timer.run("kegg hold", lambda: _soft(pw, "KEGG held reactions", lambda: hold(pw, f)))
