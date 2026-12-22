@@ -88,3 +88,9 @@ Folders `C:/t/fast/ck66/{pb36,set32}`, one run each, against the job 58 baseline
 - Row 3 citric acid is back at 6/11 with the pick-up restored.
 - 32 scored rows: 204 to 212 of 289 found, 217 to 234 extras, 27 to 28 passing. All from folate (1 to 8, extras 12 to 30)
   and heme (17 to 18, extras 12 to 11). The other found counts are unchanged.
+
+## Job 65, audit of absent steps, and job 67, KEGG map by the name's words in any order (merged)
+Reports: `job65_absent_audit.md`, `job67_review.md`. Job 67 replay, 55 rows: only pb36 row 12 changes, 12 to 20 of 28 found, extras 5 to 9.
+Live row 12, one run (`C:/t/fast/j67/pb36`): 12 to 23 of 28 found, extras 5 to 13, now passing. It also kept other paper steps, so
+part of the gain and of the extras comes from the paper search. The run is on 55911b7e; the reviewer's later one-line condition
+does not touch this name. Hold rows not run on this code.
