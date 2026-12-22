@@ -304,7 +304,7 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
             if s != keep.name and s not in keep.synonyms:
                 keep.synonyms.append(s)
         keep.evidence += c.evidence
-        keep.side, keep.kegg = keep.side or c.side, keep.kegg or c.kegg
+        keep.side = keep.side or c.side
         gone[c.id] = keep.id
         pw.compounds.remove(c)
         same = "the same ChEBI id" if chebi_num(keep.chebi) == n else f"ChEBI ids of one molecule ({keep.chebi}, {c.chebi})"
