@@ -1,7 +1,8 @@
 """Stage 6: every database lookup, in order, on the merged Pathway.
 
 Places (OLS4, Cellosaurus) -> compounds (ChEBI, PubChem, HMDB, NCBI Gene, RNAcentral) -> proteins (UniProt)
--> PathBank files -> PathBank database (only with a login). A database that cannot be reached gives one warn
+-> PathBank files -> PathBank database (only with a login)
+-> the KEGG id a compound lacks, from its ChEBI relatives. A database that cannot be reached gives one warn
 note and Check records with verdict unknown; the run goes on. Nothing is removed or renamed.
 pw.run["databases"] records which databases answered.
 """
@@ -10,7 +11,8 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable, Optional
 
 from ..model import Pathway
-from . import abbrev, compounds, ontology, pathbank_db, pathbank_local, proteins
+from . import abbrev, chebi_pick, compounds, ontology, pathbank_db, pathbank_local, proteins
+from . import sources as S
 from .http import FetchError
 
 
@@ -24,6 +26,7 @@ def annotate(pw: Pathway, f: Any, settings: Any, texts: Optional[Iterable[str]] 
         ("proteins", lambda: proteins.fill_proteins(pw, f, table)),
         ("pathbank_files", lambda: pathbank_local.fill(pw)),
         ("pathbank_db", lambda: pathbank_db.fill(pw, settings)),
+        ("kegg_by_family", lambda: chebi_pick.family_kegg(pw, lambda n: S.chebi_compound(f, n))),  # job 77
     ]
     for name, fn in steps:
         try:
