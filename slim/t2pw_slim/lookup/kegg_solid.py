@@ -32,10 +32,15 @@ def own_map(pw: Pathway, title: str) -> bool:
     the title names one pathway (no "/", "," or "and") and no products "from" it, its main words end with the name's ("One carbon pool by folate" for Folate
     metabolism) and it does not say less or other than the name about making or breaking."""
     words = lambda s: re.findall(r"[a-z0-9]+", s.casefold())  # noqa: E731
-    if words(title) == words(pw.name):
+    if title in pw.run.get("kegg_own", ()) or words(title) == words(pw.name):  # kegg_own: chosen as own by the frame (job 67)
         return True
     name, main = words(target_of(pw.name)), words(target_of(title))
     return bool(name) and not re.search(r"(?i)[/,]|\b(and|from)\b", title) and main[-len(name):] == name and _way(pw.name) in ("", _way(title))
+
+
+def same_kind(name: str, title: str) -> bool:
+    """A map title that says the same as the name about making or breaking (a "metabolism" does not own a biosynthesis map), and names no products "from" it."""
+    return _way(name) == _way(title) and not re.search(r"(?i)\bfrom\b", title)
 
 
 def _kegg_ids(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:

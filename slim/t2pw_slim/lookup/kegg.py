@@ -24,7 +24,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from .kegg_solid import own_map
+from .kegg_solid import own_map, same_kind
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
@@ -58,10 +58,23 @@ def modules(rows: list[list[str]], name: str):
     yield from later
 
 
-def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> Optional[list[str]]:
-    """The map with the pathway's exact name, else the first that is its own by main words (job 60), else the first whose title holds the target."""
+def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> list[list[str]]:
+    """The candidate maps, best first: the pathway's exact name, then its own by main words (job 60), then a title that holds the target."""
     fit = [m for m in maps if own_map(pw, m[1]) or f" {_t(target)} " in f" {_t(m[1])} "]
-    return min(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])), default=None)
+    return sorted(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])))
+
+
+def read_map(maps: list[list[str]], text_of: Any) -> tuple[Optional[list[str]], list[str]]:
+    """(map, its reaction ids) of the first candidate that lists a reaction (job 67): a signalling map with none is never the pick."""
+    return next(((m, ids) for m in maps if (ids := list(dict.fromkeys(re.findall(r"R\d{5}", text_of(m[0])))))), (None, []))
+
+
+def word_maps(name: str, maps: list[list[str]], target: str) -> list[list[str]]:
+    """Job 67: the maps whose title holds every main word of a two-or-more-word target, in any order; those of the name's kind first."""
+    words = lambda s: set(re.findall(r"[a-z0-9]+", s.casefold())) - {"and", "of", "the", "l", "d", "dl"}  # noqa: E731
+    want = words(target)
+    fit = [m for m in maps if len(want) > 1 and want <= words(m[1])]
+    return sorted(fit, key=lambda m: not same_kind(name, m[1]))
 
 
 def module_ecs(f: Any, mid: str) -> list[str]:
@@ -141,8 +154,13 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
-        mod = pick_map(pw, maps, target)
-        ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
+        links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
+        mod, ids = read_map(pick_map(pw, maps, target), links)
+        if not mod and not use_map:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
+            every = [ln.split("\t") for ln in _get(f, "list/pathway").splitlines() if "\t" in ln]
+            mod, ids = read_map(word_maps(pw.name, every, target), links)
+            if mod and same_kind(pw.name, mod[1]):
+                pw.run.setdefault("kegg_own", []).append(mod[1])
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
         pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')

@@ -39,6 +39,8 @@ def parse_flat(text: str) -> list[dict[str, list[str]]]:
                     d.setdefault(key, []).append(rest.strip())
             elif line.strip() and key in KEEP:
                 d[key].append(line.strip())
+        if "NAME" in d:  # job 67: a one-letter name is a symbol ("A" is Acceptor, and ChEBI's code for L-alanine), unless it is all there is
+            d["NAME"] = [n for n in d["NAME"] if len(n.rstrip(";").strip()) > 1] or d["NAME"]
         if d:
             out.append(d)
     return out

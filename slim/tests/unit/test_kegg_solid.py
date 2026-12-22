@@ -57,8 +57,34 @@ def test_the_frame_takes_the_exact_title_then_the_own_map_then_the_first_that_ho
     maps = [["map00670", "One carbon pool by folate"], ["map00790", "Folate biosynthesis"], ["map09999", "Antifolate resistance of folate"]]
     p = pw()
     p.name = "Folate biosynthesis"
-    assert pick_map(p, maps, "folate")[0] == "map00790"
+    assert pick_map(p, maps, "folate")[0][0] == "map00790"
     p.name = "Folate metabolism"
-    assert pick_map(p, maps, "folate")[0] == "map00670"
+    assert pick_map(p, maps, "folate")[0][0] == "map00670"
     p.name = "Folate degradation"  # no map is its own: the first whose title holds the target, as before
-    assert pick_map(p, maps[1:], "folate")[0] == "map00790" and pick_map(p, maps, "biotin") is None
+    assert pick_map(p, maps[1:], "folate")[0][0] == "map00790" and pick_map(p, maps, "biotin") == []
+
+
+def test_a_map_with_no_reactions_is_never_the_pick():
+    from t2pw_slim.lookup.kegg import read_map
+    maps = [["map04913", "Ovarian steroidogenesis"], ["map00140", "Steroidogenesis"]]
+    links = {"map00140": "path:map00140\trn:R00001\npath:map00140\trn:R00001"}
+    assert read_map(maps, lambda m: links.get(m, "")) == (maps[1], ["R00001"])
+    assert read_map(maps[:1], lambda m: "") == (None, [])
+
+
+def test_a_title_with_every_main_word_in_any_order_is_taken_and_one_word_is_not():
+    from t2pw_slim.lookup.kegg import word_maps
+    from t2pw_slim.lookup.kegg_solid import same_kind
+    maps = [["map00260", "Glycine, serine and threonine metabolism"], ["map00630", "Glyoxylate metabolism"], ["map09999", "Serine and glycine degradation"]]
+    assert [m[0] for m in word_maps("Serine and glycine degradation pathway", maps, "serine and glycine")] == ["map09999", "map00260"]
+    assert word_maps("Glycine metabolism", maps, "glycine") == []
+    p = pw()
+    p.name, p.run["kegg_own"] = "Glycine and serine metabolism", ["Glycine, serine and threonine metabolism"]
+    assert own_map(p, "Glycine, serine and threonine metabolism") and not own_map(p, "Glyoxylate metabolism")
+    assert same_kind("Glycine and serine metabolism", maps[0][1]) and not same_kind("Phenylalanine and tyrosine metabolism", "Phenylalanine, tyrosine and tryptophan biosynthesis")
+
+
+def test_a_one_letter_kegg_name_is_dropped_unless_it_is_the_only_one():
+    from t2pw_slim.lookup.kegg_parse import parse_flat
+    text = "ENTRY       C00028\nNAME        Acceptor;\n            Hydrogen-acceptor;\n            A;\n            Oxidized donor\n///\nENTRY       C99999\nNAME        Z\n///\n"
+    assert [e["NAME"] for e in parse_flat(text)] == [["Acceptor;", "Hydrogen-acceptor;", "Oxidized donor"], ["Z"]]
