@@ -186,7 +186,7 @@ class Tools:
                     d[k] = " ".join(v.split())
             if d.get("ENTRY"):
                 rid = d["ENTRY"].split()[0]
-                self.seen.cids.update(term_ids(blob.strip()))
+                term_ids(blob.strip(), self.seen.cids)
                 sides = [[re.sub(r"^\d+\s+", "", x.strip()) for x in re.split(r"\s\+\s", h) if x.strip()]
                          for h in (d.get("DEFINITION", "").split("<=>") + ["", ""])[:2]]
                 rows.append((rid, f"{rid} | {d.get('NAME', '')} | {d.get('DEFINITION', '')} | EC {d.get('ENZYME', '-')}",

@@ -158,9 +158,16 @@ def test_term_ids_pairs_definition_names_with_equation_ids():
 DEFINITION  Dodecanoyl-[acyl-carrier protein] + KDO2-lipid IVA <=> Acyl-carrier
             protein + 2 H2O
 EQUATION    C05223 + C06025 <=> C00229 + 2 C00001"""
-    assert term_ids(entry) == {"Dodecanoyl-[acyl-carrier protein]": "C05223", "KDO2-lipid IVA": "C06025",
+    assert term_ids(entry, {}) == {"Dodecanoyl-[acyl-carrier protein]": "C05223", "KDO2-lipid IVA": "C06025",
                                "Acyl-carrier protein": "C00229", "H2O": "C00001"}
 
 
 def test_term_ids_gives_nothing_for_a_side_whose_lines_do_not_match():
-    assert term_ids("DEFINITION  A + B <=> Glycan\nEQUATION    C00001 <=> G00001") == {}
+    assert term_ids("DEFINITION  A + B <=> Glycan\nEQUATION    C00001 <=> G00001", {}) == {}
+
+
+def test_term_ids_sets_no_id_for_a_name_read_with_two_c_numbers():
+    seen = {}
+    for cid in ("C00146", "C15584", "C00146"):
+        term_ids(f"DEFINITION  Phenol <=> Catechol\nEQUATION    {cid} <=> C00090", seen)
+    assert seen == {"Phenol": "", "Catechol": "C00090"}

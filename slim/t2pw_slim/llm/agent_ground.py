@@ -61,16 +61,18 @@ class Verdict:
     tags: set[str] = field(default_factory=set)                  # which new check failed: organism, currency, table
 
 
-def term_ids(entry: str) -> dict[str, str]:
+def term_ids(entry: str, into: dict[str, str]) -> dict[str, str]:
     """Job 81: {name: C number} of one KEGG reaction entry. DEFINITION names the compounds in EQUATION's order; a side whose
-    two lines do not have the same number of terms gives nothing."""
+    two lines do not have the same number of terms gives nothing. ``into`` collects what was read; a name seen with two C numbers
+    holds "", so it sets no id."""
     text = dict(re.findall(r"^(DEFINITION|EQUATION)\s+(.*(?:\n[ \t]+.*)*)", entry, re.M))
-    out: dict[str, str] = {}
     for side, ids in zip(" ".join(text.get("DEFINITION", "").split()).split("<=>"), equation(" ".join(text.get("EQUATION", "").split()))):
         names = [re.sub(r"^\d+\s+", "", x.strip()) for x in re.split(r"\s\+\s", side) if x.strip()]
         if len(names) == len(ids):
-            out.update({n: c for n, (c, _) in zip(names, ids) if c.startswith("C")})
-    return out
+            for n, (c, _) in zip(names, ids):
+                if c.startswith("C"):
+                    into[n] = c if into.get(n, c) == c else ""
+    return into
 
 
 def canon_id(raw: object) -> str:
