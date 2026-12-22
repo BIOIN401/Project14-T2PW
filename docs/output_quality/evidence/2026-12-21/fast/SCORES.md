@@ -215,3 +215,25 @@ Reports: `job85_result.md`, `job85_review.md`. The rules were chosen on these ro
 ## Job 77, missing KEGG ids (merged; replay of 106 rows made before jobs 78 to 85 were merged, no live run)
 Reports: `job77_result.md`, `job77_review.md`. Replays score lower than live runs; compare before with after only.
 - 70 new ids, all right by KEGG's own names. Solid found +1 (dev24 117 to 118), solid extra unchanged; dashed found +3, dashed extra +8. No solid step lost.
+
+# From here the target is backed steps that belong to the pathway (product owner, 2026-12-22), on branch slim/loop
+
+## Job 86, GO process tool of the search loop (merged on slim/loop; real UniProt and QuickGO answers, no model run)
+Reports: `job86_result.md`, `job86_review.md` (the review is of 981bc517; its five conditions are fixed in 2b93ebd9).
+- 61 of 121 lines the tool lists belong to the named pathway, by hand reading over 10 process lookups. All pass the species check. Nothing but the prompt keeps the other half out until the scope rule is built.
+- Grounding: an id's equation, not its enzyme's name, must name a compound of the step. 1 of 676 saved id-backed steps loses its id.
+
+## Job 87, steps merge inside the turn (merged on slim/loop; recorded replies of 44 saved runs, no model run)
+Reports: `job87_result.md`, `job87_review.md` (the review is of b3b9eb71; fixes in 91ec0c44 and e9d55b40).
+- With the stop rule off, old and new give the same 1100 steps, 617 solid, 341 calls, row by row.
+- Stop after 4 searches that add nothing (product owner's number; errors, repeats and finder calls that list something new do not count): 1040 steps, 580 solid, 275 calls. It keeps 18 of 37 real steps that the first form lost. Number 6: 33 of 37 with 333 calls. The replies come from the old prompt.
+
+## Job 88, scope rule by code (merged on slim/loop; saved rows and go lists, four rows through the real run(), no model run)
+Reports: `job88_result.md`, `job88_review.md` (the review is of bd14869e; its five conditions are done in b932da71).
+- 2042 solid steps of 106 saved rows: 16 dashed, by the coder's reading 13 neighbours, 1 real (ergosterol), 2 borderline. 0 PathBank steps lost. 42 rows have no subject compound and are not judged.
+- go lists: 23 of 63 off-pathway lines caught, 3 of 60 good ones lost (3 of 26 dashed, over the 1 in 10 limit; two come from the hub limit).
+- Known loss: a real step stays dashed when the next step of the route is missing from the file.
+
+## Job 94, a location source or a bare Rhea record is no proof that a step belongs (merged on slim/loop; saved rows recomputed, three rows replayed)
+Reports: `job94_result.md`, `job94_review.md` (the review is of d42358f6; its two conditions are in 74feb96d).
+- 106 saved rows: 6 solid steps turn dashed, all neighbouring pathways, checked online by the reviewer (five of them; the sixth, s_omega3 r1, by both readers). Known steps found unchanged; extras down 6.

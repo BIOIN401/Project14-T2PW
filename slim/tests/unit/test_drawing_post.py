@@ -105,3 +105,14 @@ def test_a_step_that_changes_nothing_is_named(tmp_path):
     pw.reactions.append(Reaction(id="r2", inputs=[Participant("c1")], outputs=[Participant("c1")], enzymes=["p1"]))
     assert draw(pw, tmp_path) == ["Not drawn and not in the SBML, because no compound changes: R2 (A -> A, enzyme enzyme A)"]
     assert 'class="capnote"' in (tmp_path / "pathway.svg").read_text(encoding="utf-8")
+
+
+def test_the_drawing_names_who_gave_a_place():
+    from t2pw_slim.model import Compound, Participant, Pathway, Place, Reaction
+    from t2pw_slim.out.drawing import to_drawing_model
+
+    pw = Pathway(name="x", organism="Homo sapiens", compounds=[Compound(id="c1", name="a"), Compound(id="c2", name="b")],
+                 places=[Place(key="cytosol", name="Cytosol")],
+                 reactions=[Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], place="cytosol",
+                                     place_inferred=True, place_from="UniProt Q16613")])
+    assert to_drawing_model(pw)["processes"]["reactions"][0]["place_from"] == "UniProt Q16613"

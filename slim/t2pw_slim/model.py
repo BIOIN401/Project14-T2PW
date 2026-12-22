@@ -140,6 +140,8 @@ class Reaction:
     summary_of: list[str] = field(default_factory=list)  # set: sums up these steps, which are shown instead
     place_inferred: bool = False  # place taken from the stated steps on either side (build/place_infer.py)
     place_from: Optional[str] = None  # a database gave the place, e.g. "UniProt P12345" (lookup/db_place.py)
+    why: str = ""  # why it belongs to the named pathway, or why it was not judged (build/scope.py)
+    scoped: str = ""  # set: the status it had before the scope rule made it possible
 
 
 @dataclass
@@ -153,6 +155,7 @@ class Transport:
     evidence: list[Evidence] = field(default_factory=list)
     scope: str = "core"
     inferred_side: Optional[str] = None  # "from" or "to": that side is the other side of a named membrane (build/place_infer.py)
+    why: str = ""  # build/scope.py, as on a Reaction
 
 
 @dataclass

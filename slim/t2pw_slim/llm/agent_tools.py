@@ -6,11 +6,13 @@ kegg           lookup/kegg.py (find/reaction, link/rn, get/rn)                ->
                (a pathway id such as hsa00232 or map00232 lists that map's reactions, job 40)
 kegg_map       lookup/kegg.py (list/pathway, find/pathway)                    -> the KEGG pathway ids whose name matches (job 40)
 rhea           lookup/sources.py rhea_reactions                               -> one line per record, with its Rhea id
+go             lookup/uniprot_go.py (QuickGO, UniProt)                       -> the organism's enzymes of one GO process, a line per Rhea id
 reactome       lookup/reactome.py (human only: Plant Reactome's search is down) -> one line per reaction, with its stId
 Every result is trimmed to a few thousand characters. ``Tools.seen`` remembers only what the model was shown after the trim:
 ``shown`` (PMID -> passages), ``lines`` (id -> the result line) and ``parts`` (id -> the reaction's compound names), which
 llm/agent_ground.py checks a step against, and ``organism`` (a KEGG or Rhea id passes when the run's organism has a gene for the
-reaction's EC, the KEGG frame's check in lookup/kegg.py; Reactome answers for humans only).
+reaction's EC, the KEGG frame's check in lookup/kegg.py; an id ``go`` listed passes as it is: a reviewed entry of the organism
+carries it; Reactome answers for humans only).
 """
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..inputs import pubmed, search as S
-from ..lookup import kegg as K, reactome as R, sources
+from ..lookup import kegg as K, reactome as R, sources, uniprot_go as U
 from ..lookup.http import FetchError
 from ..model import Pathway
 from ..rag.chunk import windows
@@ -44,6 +46,7 @@ class ToolError(Exception):
 class Out:
     text: str
     ids: list[str] = field(default_factory=list)
+    finder: bool = False   # only says where to look (papers, maps, processes to choose from): no step can come from it
 
 
 def _words(s: str) -> set[str]:
@@ -57,22 +60,23 @@ class Tools:
         self.seen = Seen(organism=self.organism_reason)
         self._org: dict[str, str] = {}
         self._code: list = []               # [KEGG organism code or None], once
+        self.proven: set[str] = set()       # Rhea ids a reviewed entry of the organism carries (go)
 
     def call(self, name: str, args: dict) -> Out:
         fn = {"pubmed_search": self.pubmed_search, "read_paper": self.read_paper, "kegg": self.kegg, "kegg_map": self.kegg_map,
-              "rhea": self.rhea, "reactome": self.reactome}.get(name)
+              "rhea": self.rhea, "go": self.go, "reactome": self.reactome}.get(name)
         if fn is None:
-            raise ToolError(f"{name!r} is not a tool; use pubmed_search, read_paper, kegg, kegg_map, rhea or reactome")
+            raise ToolError(f"{name!r} is not a tool; use pubmed_search, read_paper, kegg, kegg_map, rhea, go or reactome")
         out = fn(args if isinstance(args, dict) else {})
         out.text = out.text[:PAPER_CAP if name == "read_paper" else CAP]
         return out
 
-    def _list(self, rows: list[tuple]) -> Out:
-        """(id, line, compound names[, (left names, right names)]) -> a result. Only the rows that fit CAP are shown, and only those are remembered."""
+    def _list(self, rows: list[tuple], cap: int = CAP) -> Out:
+        """(id, line, compound names[, (left names, right names)]) -> a result. Only the rows that fit ``cap`` are shown, and only those are remembered."""
         kept, size = [], 0
         for r in rows:
             size += len(r[1]) + 1
-            if size > CAP and kept:
+            if size > cap and kept:
                 break
             kept.append(r)
         for i, ln, names, *sides in kept:
@@ -84,6 +88,8 @@ class Tools:
     def organism_reason(self, ident: str) -> str:
         """'' when the run's organism can have this reaction, else why not (the step stays possible). As the KEGG frame
         (lookup/kegg.py): the organism's KEGG code, and a gene for one of the reaction's EC numbers (link/<code>/ec:...)."""
+        if ident in self.proven:
+            return ""
         if ident in self._org:
             return self._org[ident]
         why = ""
@@ -131,7 +137,7 @@ class Tools:
         cands = sorted(S.dedupe(groups), key=lambda c: (-c.full_text, -len(c.sources)))[:HITS]
         ft = {3: "open full text", 2: "in PMC", 1: "PDF", 0: "full text unknown"}
         return Out("\n".join(f"PMID {c.pmid} | {c.year} | {c.title[:150]} | {ft[c.full_text]} | {c.abstract[:220]}" for c in cands)
-                   or "(no paper)", [c.pmid for c in cands])
+                   or "(no paper)", [c.pmid for c in cands], bool(cands))
 
     def read_paper(self, a: dict) -> Out:
         pmid = pubmed.clean_pmid(a.get("pmid"))
@@ -212,7 +218,7 @@ class Tools:
         except FetchError as e:
             raise ToolError(f"KEGG could not be reached ({e})") from e
         return Out("\n".join(rows) or f"(no KEGG pathway is named like {q!r}. KEGG names a map by its main compound or class and files a cycle inside a larger map, "
-                                     "for example the urea cycle is in Arginine biosynthesis; search the compound name)", [r.split(" | ")[0] for r in rows])
+                                     "for example the urea cycle is in Arginine biosynthesis; search the compound name)", [r.split(" | ")[0] for r in rows], bool(rows))
 
     def rhea(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()
@@ -227,6 +233,50 @@ class Tools:
         return self._list([(h["rhea_id"], f"{h['rhea_id']} | {h['equation']} | {h.get('status') or ''}",
                             [p["name"] for p in (h.get("left") or []) + (h.get("right") or [])] or [h["equation"]],
                             ([p["name"] for p in h.get("left") or []], [p["name"] for p in h.get("right") or []])) for h in hits])
+
+    def go(self, a: dict) -> Out:
+        """The reviewed enzymes of the run's organism in one GO process, a line per Rhea reaction. Never another organism: the
+        listed ids count as proven for this one."""
+        q = str(a.get("q") or a.get("id") or a.get("query") or "").strip() or self.pw.name
+        if not self.pw.taxon:
+            raise ToolError("the run has no organism with a taxon id, so its enzymes cannot be listed")
+        try:
+            if U.GO_ID.fullmatch(q.upper()):
+                pick, choices = U.term(self.f, q.upper()), []
+                if pick and (pick.get("aspect") != "biological_process" or pick.get("isObsolete")):
+                    raise ToolError(f"{q} is not a current GO biological process")
+            else:
+                pick, choices = U.choose(q, U.search(self.f, q))
+            other = "; ".join(f"{c['id']} {c['name']}" for c in choices if not pick or c["id"] != pick["id"])
+            if not pick:
+                if not other:
+                    return Out(f"(no GO process is named like {q!r}; use other words)")
+                return Out(f"No one GO process is named {q!r}. Call go again with the id of the one you mean: {other}",
+                           [c["id"] for c in choices], True)
+            found = U.entries(self.f, pick["id"], self.pw.taxon)
+        except FetchError as e:
+            raise ToolError(f"GO or UniProt could not be reached ({e})") from e
+        rxns, bare, n = U.reactions(found)
+        want = str(a.get("find") or "").casefold().strip()
+        rows = [(r["id"], f"{r['id']} | {', '.join(r['genes'][:4])}: {r['protein'][:60]} | EC {r['ec']} | {r['equation']}",
+                 r["left"] + r["right"], (r["left"], r["right"])) for r in rxns]
+        rows = [r for r in rows if want in r[1].casefold()]
+        head = (f"{pick['id']} {pick['name']} in {self.pw.organism}: {n} reviewed gene(s), {len(rxns)} Rhea reaction(s)"
+                + (f", {len(rows)} with {want!r}" if want else "") + ".")
+        if not found:
+            head += " UniProt files none under this organism's taxon (a strain's entries may sit under another strain): not proof of absence."
+        if len(found) >= U.SIZE:
+            head += f" Too broad: only the first {U.SIZE} UniProt entries were read, so ask a narrower process id."
+        tail = f"\nGenes with no listed reaction: {', '.join(bare[:30])}{' ...' if len(bare) > 30 else ''}" if bare and not want else ""
+        if other:
+            tail += f"\nOther processes: {other}"
+        out = self._list(rows, CAP - len(head) - len(tail) - 200)
+        self.proven.update(out.ids)
+        if left := len(rows) - len(out.ids):
+            head += (f"\n{left} reaction(s) left out. To see them, add \"find\": \"a compound or gene word\", or ask a "
+                     "narrower process id.")
+        out.text = f"{head}\n{out.text if rows else '(no result)'}{tail}"
+        return out
 
     def reactome(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()

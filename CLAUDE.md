@@ -1,8 +1,10 @@
 # CLAUDE.md: T2PW slim
 
-**Goal.** A pathway name goes in. A pathway model, SBML and a drawing come out that match PathBank on
-about 80% of its steps, running locally on Windows. Judge every change by one test: does it find more
-real steps without adding wrong ones? A fix that adds more wrong steps than it finds is not a win.
+**Goal (product owner, 2026-12-22).** A pathway name goes in. A pathway model, SBML and a drawing come out, running
+locally on Windows. A step counts when a paper or a database backs it for the species and it belongs to the pathway.
+Matching PathBank is no longer the target. The model keeps updating one working pathway file, with light checks on each
+addition. Report two scores with every change: **backed** (solid steps that hold up) and **covered** (known steps found).
+Judge every change by one test: does it find more real steps of this pathway without adding wrong ones?
 
 We work only in `slim/`. The old package (`src/t2pw/`), the web-server track and the PWML sprint are
 closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recovery_sprint/`.
@@ -19,7 +21,7 @@ closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recover
 
 ## How work runs
 
-- Integration branch: `slim/build-kdfkfd`. Each job: branch `slim/fetch-jNN`, worktree `C:/t/slimfetch/wtNN`,
+- Integration branch: `slim/loop` (from `slim/build-kdfkfd`, 2026-12-22). Each job: branch `slim/fetch-jNN`, worktree `C:/t/slimfetch/wtNN`,
   scratch `C:/t/slimfetch/jNN/` (brief `JOB.md`, record `RESULT.md`), review `C:/t/slimfetch/jNNrev/VERDICT.md`.
 - Each job gets one `slim-coder` (Sonnet) and one `slim-reviewer` (Opus). No swarms, no review loops, no
   agents that wait or poll. Jobs that touch different files may run in parallel.

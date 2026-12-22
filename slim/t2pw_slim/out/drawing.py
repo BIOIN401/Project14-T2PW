@@ -127,6 +127,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                "spontaneous": False}
         if r.status == "possible":
             rec["possible"] = True
+        if r.place_from:  # who gave the place, shown in the hover text
+            rec["place_from"] = r.place_from
         if db is not None:  # F19: the step itself is from a database, not from the paper
             rec["db_step"] = {"source": db.db, "accession": f"{db.accession}, {(db.note or '').split(' (')[0]}"}
         if r.scope == "neighbour":
