@@ -58,10 +58,15 @@ def modules(rows: list[list[str]], name: str):
     yield from later
 
 
-def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> Optional[list[str]]:
-    """The map with the pathway's exact name, else the first that is its own by main words (job 60), else the first whose title holds the target."""
+def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> list[list[str]]:
+    """The candidate maps, best first: the pathway's exact name, then its own by main words (job 60), then a title that holds the target."""
     fit = [m for m in maps if own_map(pw, m[1]) or f" {_t(target)} " in f" {_t(m[1])} "]
-    return min(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])), default=None)
+    return sorted(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])))
+
+
+def read_map(maps: list[list[str]], text_of: Any) -> tuple[Optional[list[str]], list[str]]:
+    """(map, its reaction ids) of the first candidate that lists a reaction (job 67): a signalling map with none is never the pick."""
+    return next(((m, ids) for m in maps if (ids := list(dict.fromkeys(re.findall(r"R\d{5}", text_of(m[0])))))), (None, []))
 
 
 def module_ecs(f: Any, mid: str) -> list[str]:
@@ -141,8 +146,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
-        mod = pick_map(pw, maps, target)
-        ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
+        mod, ids = read_map(pick_map(pw, maps, target), lambda m: _get(f, f"link/rn/{m}"))
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
         pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
