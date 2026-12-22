@@ -40,3 +40,29 @@ def test_steps_that_change_nothing_left_out(tmp_path):
     write_sbml(pw, tmp_path / "p.sbml")
     m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
     assert m.getReaction("r1") is not None and m.getReaction("r2") is None and m.getReaction("r3") is None
+
+
+def test_regulation_on_a_protein(tmp_path):
+    from t2pw_slim.model import Regulation
+
+    pw = make()
+    pw.regulations.append(Regulation(id="g2", regulator="c1", target="p1", effect="activates"))
+    write_sbml(pw, tmp_path / "p.sbml")  # p1 works in one step: a modifier of that step
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert m.getReaction("r1").getNumModifiers() == 3
+    pw.reactions.append(Reaction(id="r2", inputs=[Participant("c2")], outputs=[Participant("c1")], enzymes=["p1"]))
+    write_sbml(pw, tmp_path / "p.sbml")  # two steps and none named: a note on the protein, on no step
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert m.getReaction("r1").getNumModifiers() == 2 and m.getReaction("r2").getNumModifiers() == 1
+    assert "A activates this protein" in (tmp_path / "p.sbml").read_text()
+
+
+def test_regulation_of_a_protein_with_no_step_is_a_model_note(tmp_path):
+    from t2pw_slim.model import Protein, Regulation
+
+    pw = make()
+    pw.proteins.append(Protein(id="p2", name="sensor"))
+    pw.regulations.append(Regulation(id="g2", regulator="c1", target="p2", effect="inhibits"))
+    write_sbml(pw, tmp_path / "p.sbml")
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert "A inhibits sensor; sensor works in no written step" in m.getNotesString()
