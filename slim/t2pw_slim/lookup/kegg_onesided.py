@@ -58,8 +58,8 @@ def one_sided(pw: Pathway, out: dict, todo: dict, passed: dict, code: str, hubs:
         else:
             done.append(r)
             g = todo.pop(sid)
-            make_solid(pw, r, weak, f"KEGG promote: {passed[sid][0]} has a gene in {code} ({', '.join(g[:4])}) and touches a solid step of the pathway; the run holds no paper "
+            if make_solid(pw, r, weak, f"KEGG promote: {passed[sid][0]} has a gene in {code} ({', '.join(g[:4])}) and touches a solid step of the pathway; the run holds no paper "
                        "text to state a step, so it is a filled step, not only a possible one. KEGG's written direction is kept.", passed[sid][0],
-                       f"; {RULE}: organism genes {', '.join(g[:4])}")  # kegg_promote.confirmed() skips RULE: such a step vouches for nothing
-            out["promoted"].append({"step": sid, "reaction": passed[sid][0], "rule": "one side, no paper", "genes": g[:4]})
+                       f"; {RULE}: organism genes {', '.join(g[:4])}"):  # kegg_promote.confirmed() skips RULE: such a step vouches for nothing
+                out["promoted"].append({"step": sid, "reaction": passed[sid][0], "rule": "one side, no paper", "genes": g[:4]})
 

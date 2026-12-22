@@ -7,9 +7,8 @@ reaction (substrate -> product, ``irreversible``), which is the physiological di
 2. the route: a step whose substrate a solid step makes, or whose product a solid step uses, keeps its direction (the chain was built on it);
    one that only fits the chain turned round is turned;
 3. KEGG's map arrow (every irreversible arrow of the reactions that share the step's EC says the other way, none says the same way).
-A turned step swaps its inputs and outputs whole, so the cofactors go with it (NAD+ and NADH). Nothing is deleted. A `possible` step that
-the turn puts next to the chain on one side, with a gene in the organism, becomes `filled` with the rule of the frame's ``kegg_map.grow``
-(it would have been taken had the frame known the direction). run["orient"] lists every step.
+A turned step swaps its inputs and outputs whole, so the cofactors go with it (NAD+ and NADH). Nothing is deleted, and a turn never makes a step
+solid (job 58: kegg_solid.py decides that). run["orient"] lists every step.
 """
 from __future__ import annotations
 
@@ -22,12 +21,11 @@ from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from ..lookup.kegg_onesided import GUARD
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_promote import _kegg_ids, _plain
-from ..lookup.kegg_solid import copy_of, hub_ids, make_solid
+from ..lookup.kegg_solid import hub_ids
 
 RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
 EC_OF = re.compile(r"reaction (R\d{5}), EC ([\d.\-]+(?: [\d.\-]+)*)")
-GENES = re.compile(r"\b[a-z]{3,4} genes for EC")
 
 
 def parse_kgml(text: str, out: dict) -> dict:
@@ -102,7 +100,7 @@ def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set
 
 def orient(pw: Any, f: Any) -> dict:
     """Turn the database steps that run against KEGG's map arrow and against the route. Records run["orient"]."""
-    out: dict = {"turned": [], "promoted": [], "kept_by_route": [], "kept_by_chemistry": []}
+    out: dict = {"turned": [], "kept_by_route": [], "kept_by_chemistry": []}
     pw.run["orient"] = out
     cand = {}
     for r in pw.reactions:
@@ -140,22 +138,4 @@ def orient(pw: Any, f: Any) -> dict:
         r.evidence = [dataclasses.replace(e, note=(e.note or "") + "; direction turned: " + why) if e.accession in cand[r.id] else e for e in r.evidence]
         pw.note(r.id, "info", f"Direction turned ({why}); it was written {was}.")
         out["turned"].append(r.id)
-        if r.status == "possible":
-            _promote(pw, r, right, left, [x for x in solid if x.id != r.id], made, eaten, out)
     return out
-
-
-def _promote(pw: Any, r: Any, left: set, right: set, solid: list, made: set, eaten: set, out: dict) -> None:
-    """The grow rule for a step just turned (left, right: its KEGG ids now): its substrate is made or used by a solid step, or its product is
-    used by one, and not both sides touch the chain; the organism has a gene (the KEGG evidence says so); no solid step has its main
-    compounds or runs it back."""
-    li, ri = _kegg_ids(pw, r.inputs)[0], _kegg_ids(pw, r.outputs)[0]
-    tl, tr = left & (made | eaten), right & (made | eaten)
-    if not (bool(tl) != bool(tr) and (tl or tr & eaten)) or li & ri:
-        return
-    if not any(GENES.search(e.note or "") for e in r.evidence if _plain(e)):
-        return
-    if copy_of(pw, li, ri, solid):
-        return
-    make_solid(pw, r, set(), "Direction turned, then taken as the frame takes a map step chained to a solid step (a shared compound, KEGG's direction, a gene in the organism): it is filled.")
-    out["promoted"].append(r.id)

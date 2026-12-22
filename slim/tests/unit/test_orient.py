@@ -1,5 +1,5 @@
 """Job 44 (ERRORS D8): the arrow reading, the EC filter and the promotion rule of build/orient.py are pure; the turning of whole runs is checked by the replay on the final43 runs."""
-from t2pw_slim.build.orient import _cites, _promote, _verdict, parse_kgml
+from t2pw_slim.build.orient import _cites, _verdict, parse_kgml
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
 KGML = '''<reaction id="1" name="rn:R02391 rn:R02393" type="irreversible"><substrate id="2" name="cpd:C00500"/><product id="3" name="cpd:C00486"/></reaction>
@@ -28,19 +28,6 @@ def test_the_step_is_turned_by_the_arrow_of_its_own_ec_only():
     assert _verdict(pw, r, a, _cites(r))[0] == "opposite"
     r.ec = []  # no EC to tell them apart: the arrows disagree, so nothing is said
     assert _verdict(pw, r, a, _cites(r))[0] == ""
-
-
-def test_a_turned_step_is_filled_only_next_to_the_chain_with_a_gene():
-    pw = heme()
-    r = pw.reactions[0]
-    r.inputs, r.outputs = r.outputs, r.inputs  # turned: biliverdin -> bilirubin, and r2 makes biliverdin
-    out: dict = {"promoted": []}
-    _promote(pw, r, {"C00500"}, {"C00486"}, [pw.reactions[1]], {"C00500"}, {"C00032"}, out)
-    assert r.status == "filled" and out["promoted"] == ["r1"]
-    r.status = "possible"
-    r.evidence = [Evidence(kind="db", db="KEGG", accession="R02391", note="KEGG map map00860, reaction R02391, EC 1.3.1.24")]  # no gene named
-    _promote(pw, r, {"C00500"}, {"C00486"}, [pw.reactions[1]], {"C00500"}, {"C00032"}, {"promoted": []})
-    assert r.status == "possible"
 
 
 def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidase():

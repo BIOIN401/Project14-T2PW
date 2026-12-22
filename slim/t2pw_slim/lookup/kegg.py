@@ -12,7 +12,6 @@ steps we have, or that one of our lumped steps (A -> C) skips (A -> B -> C), is 
 from __future__ import annotations
 
 import re
-from collections import Counter
 from typing import Any, Optional
 from urllib.parse import quote
 
@@ -22,12 +21,11 @@ from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
-from ..checks.shape import HUB
 from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from .kegg_map import grow, on_route
+from .kegg_solid import own_map
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, is_class, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
@@ -164,17 +162,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
         for cid, e in entries(f, pre, grp).items():
             names[cid] = [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()]
-    onroute: set[str] = set()
-    classed: set[str] = set()
-    if not is_module and code:  # job 18: map reactions that lead to the target, in KEGG's direction and with a gene, are steps
-        cur = {c for c, ns in names.items() if ns and is_currency(ns[0])}
-        # job 25: one route search per target, so one target (pantothenate) is not "already needed" for the other (CoA);
-        # a target that is itself currency (CoA) is not skipped, or no reaction makes it
-        aims = [{c for c, ns in names.items() if any(_t(n) == _t(t) for n in ns)} for t in target.split(" and ")]
-        onroute = set().union(*(on_route(eqs, a, cur - a, ok) for a in aims))
-        parts = target.split(" and ")
-        if not any(aims) and is_class("".join(_get(f, "find/compound/" + _q(t)) for t in parts), parts, _t):
-            classed, onroute = set(ok), set()  # job 29: the map is named for a class (carotenoid, porphyrin): its gene-backed reactions are the pathway
     joins = [(a, b) for a, b, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
     joins += [(n[0], x) for n in names.values() for x in n[1:4]]
     m = Merger(pw, joins)
@@ -185,20 +172,6 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     known = lambda cid: next((c for c in pw.compounds if c.kegg == cid), None) or next(  # noqa: E731
         (c for n in names.get(cid, []) if (c := m.comp_by_key.get(m.keys.find(name_key(n))))), None)
     added = joined = 0
-    grown: set[str] = set()  # job 29: the rest of the map, chained to solid steps (kegg_map.grow)
-    weak = set(pw.run.get("weak_direction", []))  # steps whose direction no step of ours decided: never a direction source
-    if not is_module and code and not classed:
-        ours: dict[str, set[str]] = {}  # our compound id -> its KEGG ids
-        for cid in names:
-            if (k := known(cid)) is not None:
-                ours.setdefault(k.id, set()).add(cid)
-        mk, ea = {c for rid in onroute for c, _ in eqs[rid][1]}, {c for rid in onroute for c, _ in eqs[rid][0]}
-        for r in (r for r in pw.reactions if r.status != "possible" and r.id not in weak):
-            ea |= {c for p in r.inputs for c in ours.get(p.ref, ())}
-            mk |= {c for p in r.outputs for c in ours.get(p.ref, ())}
-        uses = Counter(c for rid in ok for side in eqs[rid] for c in {c for c, _ in side})
-        grown = grow(eqs, mk, ea, (cur | {c for c, n in uses.items() if n >= HUB}) - set().union(*aims), ok - onroute)
-
     def back_ok(r, rns):  # job 27: a step of ours written the other way round is this map reaction run backwards when their
         # ECs share one; with no EC on one side, when every molecule of ours is in KEGG's equation (R03036 has H2O and AMP, PPAT ATP)
         ours = ec_of(pw, r)
@@ -262,19 +235,14 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
-        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or rid in onroute or rid in grown or rid in classed
+        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if is_module and not sure:
             why += f"; {code} has no gene for it, so it is only possible"
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
-        if rid in onroute:
-            why = f"from {why}; on a route to {target}"
-        elif rid in classed:
-            why = (f"from {why}; the map is named for a class, \"{target}\", that is no single compound, so every reaction of it with a gene in "
-                   f"{code} is taken in KEGG's written direction (no step of ours decided it)")
-        elif rid in grown:
-            why = f"from {why}; chained to the pathway's stated and filled steps through a shared compound, in KEGG's written direction"
+        if sure and not is_module:
+            why = f"from {why}; the map is the pathway's own (its title is the pathway name) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
         if rid in NEVER_SOLID:
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
@@ -309,7 +277,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                         certainty="stated" if sure else "possible", quote="", scope="core"), ev)
         for r in pw.reactions:
             r.status = statuses.get(r.id, "filled" if sure else "possible")
-            if r.id not in statuses and (rid in classed or rid in grown):
+            if r.id not in statuses and (sure and not is_module):
                 pw.run.setdefault("weak_direction", []).append(r.id)
         for c, _ in left + right:
             if (k := known(c)) is not None:
@@ -324,11 +292,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         if got:
             pw.note(ours, "info", f"KEGG module {mid} ({mname}) reaches this step's product through {b - a + 1} steps; "
                     f"{', '.join(got)} were added from KEGG, and this step was kept as the paper gave it.")
-    promoted = [x for _, x in put if x in onroute]
-    chained = [x for _, x in put if x in grown]
-    by_class = [x for _, x in put if x in classed]
-    out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined,
-           "organism_code": code, **({"on_route": promoted, "chained": chained, "class_map": by_class} if not is_module else {})}
+    out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined, "organism_code": code}
     if between:  # not pw.run["kegg"]: that key means the whole frame ran
         pw.run["kegg_between"] = [out]
         if added:
@@ -343,9 +307,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
            "No paper was read, " if not pw.papers else "The name was searched without a paper given, ")
     pw.note("pathway", "info", f"{why}so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
             + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
-            + ("." if is_module else f". A map is undirected and broader than the route: {len(promoted)} of them lie on a route to {target}, "
-               f"{len(chained)} are chained to a solid step and {len(by_class)} come from a map named for a class; those are filled. "
-               f"The other {added - len(promoted) - len(chained) - len(by_class)} are only possible (dashed, not in the SBML)."))
+            + ("." if is_module else ". A map is undirected and broader than the route: its steps are filled only when the map is the pathway's own "
+               "(its title is the pathway name), the organism has a gene for the reaction and KEGG's direction stands; the others are only possible (dashed, not in the SBML)."))
     return out
 
 

@@ -26,9 +26,8 @@ from .kegg import BATCH, MAX_GENES, _get, entries, equation, genes, organism_cod
 from .kegg_free import kos, spontaneous, unchecked
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_look import reverse_of
-from .kegg_map import DEPTH
 from .kegg_onesided import RULE
-from .kegg_solid import _kegg_ids, copy_of, hub_ids, make_solid, unresolved
+from .kegg_solid import DEPTH, _kegg_ids, copy_of, hub_ids, make_solid, unresolved
 
 HELD = set(NEVER_SOLID)  # R00220 is never solid (job 36); R02287 is promoted like any step, in the direction kegg_hold gives it
 
@@ -134,14 +133,14 @@ def promote(pw: Pathway, f: Any) -> dict:
         if not got:
             break
         for sid, left, right in got:
-            eaten |= left
-            made |= right
             g = todo.pop(sid)
-            make_solid(pw, pw.by_id()[sid], weak, f"KEGG promote: {passed[sid][0]} is a step of a KEGG map or search that the organism ({code}) has a "
+            if make_solid(pw, pw.by_id()[sid], weak, f"KEGG promote: {passed[sid][0]} is a step of a KEGG map or search that the organism ({code}) has a "
                        f"gene for ({', '.join(g[:4])}) and that joins the pathway's stated steps through a shared compound in KEGG's "
                        "written direction; it is a filled step, not only a possible one.", passed[sid][0],
-                       f"; KEGG promote (bridge between two stated steps): {code} genes {', '.join(g[:4])}")
-            out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
+                       f"; KEGG promote (bridge between two stated steps): {code} genes {', '.join(g[:4])}"):
+                eaten |= left
+                made |= right
+                out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
     out["refused"] = sorted(refused)
     from .kegg_onesided import one_sided  # job 41: a run with no paper has no stated step to bridge
     one_sided(pw, out, todo, passed, code, hubs, weak)
@@ -204,9 +203,9 @@ def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str
             got.append((sid, sp))
         for sid, sp in got:
             why = f'KEGG calls it "{sp}" and its substrate and product sit on confirmed steps'
-            make_solid(pw, pw.by_id()[sid], weak, f"KEGG promote: {', '.join(cand[sid])} has no KO and no EC number, so no gene can be checked; it is solid because {why}. KEGG's written direction is kept.",
-                       cand[sid][0], f"; {FREE}: {why}")
-            out["promoted"].append({"step": sid, "reaction": cand[sid][0], "rule": "spontaneous", "genes": []})
+            if make_solid(pw, pw.by_id()[sid], weak, f"KEGG promote: {', '.join(cand[sid])} has no KO and no EC number, so no gene can be checked; it is solid because {why}. KEGG's written direction is kept.",
+                       cand[sid][0], f"; {FREE}: {why}"):
+                out["promoted"].append({"step": sid, "reaction": cand[sid][0], "rule": "spontaneous", "genes": []})
             todo.remove(sid)
         if not got:
             break
