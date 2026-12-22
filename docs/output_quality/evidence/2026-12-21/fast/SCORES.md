@@ -227,3 +227,9 @@ Reports: `job86_result.md`, `job86_review.md` (the review is of 981bc517; its fi
 Reports: `job87_result.md`, `job87_review.md` (the review is of b3b9eb71; fixes in 91ec0c44 and e9d55b40).
 - With the stop rule off, old and new give the same 1100 steps, 617 solid, 341 calls, row by row.
 - Stop after 4 searches that add nothing (product owner's number; errors, repeats and finder calls that list something new do not count): 1040 steps, 580 solid, 275 calls. It keeps 18 of 37 real steps that the first form lost. Number 6: 33 of 37 with 333 calls. The replies come from the old prompt.
+
+## Job 88, scope rule by code (merged on slim/loop; saved rows and go lists, four rows through the real run(), no model run)
+Reports: `job88_result.md`, `job88_review.md` (the review is of bd14869e; its five conditions are done in b932da71).
+- 2042 solid steps of 106 saved rows: 16 dashed, by the coder's reading 13 neighbours, 1 real (ergosterol), 2 borderline. 0 PathBank steps lost. 42 rows have no subject compound and are not judged.
+- go lists: 23 of 63 off-pathway lines caught, 3 of 60 good ones lost (3 of 26 dashed, over the 1 in 10 limit; two come from the hub limit).
+- Known loss: a real step stays dashed when the next step of the route is missing from the file.
