@@ -7,7 +7,7 @@ in that compartment, so both stay one model. Rules:
 - neighbours are the steps that make a main input of the step or use a main output of it, plus transports that
   bring a main input into a place or take a main output out of one;
 - only stated neighbours with a stated place count; possible steps and transports never count, and an inferred
-  place never spreads further;
+  place never spreads further by these rules (spread(), below, is the one that passes places on);
 - a busy compound links nothing: one that stated steps use in more than one place, or that more than BUSY other
   steps use (glutamate, for example, touches many steps that sit in different places);
 - both sides must be heard: at least one counted neighbour makes a main input of the step AND at least one
@@ -19,8 +19,9 @@ in that compartment, so both stay one model. Rules:
   breakdown route does next to synthesis) is never counted;
 - summary steps are skipped, both as the step and as neighbours;
 - last (job 85, spread()): a step still without a place takes the one place all its placed neighbours have, a database's
-  or an inferred one too, repeated until nothing changes. Only for the places in POOL, never through a compound
-  that a transport moves, and never to a step whose own enzymes UniProt puts elsewhere.
+  or an inferred one too (not a route-end guess), repeated until nothing changes. Only for the places in POOL, never
+  through a compound that a transport moves. UniProt must list the place for the step's own enzyme; with no UniProt
+  location only the cytosol and the plastid pass.
 Main compounds only: side molecules (ATP, water, NAD(P)H ...) are made and used everywhere.
 """
 from __future__ import annotations
@@ -63,9 +64,11 @@ def _cell(pw: Pathway, key) -> bool:
 
 
 def _fits(pw: Pathway, rid: str, place: str) -> bool:
-    """False when UniProt names places for the step's enzymes (lookup/db_place.py keeps them) and none is this one."""
+    """Whether a neighbour's place may be the step's. UniProt's places for the step's own enzymes (lookup/db_place.py keeps
+    them) must name it; only the cytosol and the plastid are taken when UniProt says nothing."""
     seen = pw.run.get("uniprot_places", {}).get(rid)
-    return not seen or any(k == place or INSIDE.get(k) == place for k in seen)
+    return (not seen and place in ("cytosol", "plastid", "chloroplast_stroma")) \
+        or any(k == place or INSIDE.get(k) == place for k in seen or ())
 
 
 def spread(pw: Pathway) -> list[str]:
@@ -93,7 +96,7 @@ def spread(pw: Pathway) -> list[str]:
         for r in steps:
             if r.place:
                 continue
-            placed = [s for s in near[r.id] if s.place]
+            placed = [s for s in near[r.id] if s.place and not (s.place_from or "").startswith("the one step")]  # no guess passes on
             places = {s.place for s in placed}
             if len(places) == 1 and (place := places.pop()) in POOL and _fits(pw, r.id, place):
                 found.append((r, place, ", ".join(s.id for s in placed)))
@@ -101,9 +104,8 @@ def spread(pw: Pathway) -> list[str]:
             return done
         for r, place, by in found:
             r.place, r.place_inferred, r.place_from = place, True, f"the steps next to it ({by})"
-            pl = pw.place(place)
             pw.note(r.id, "info", f"Place inferred: the paper gives no place for this step; it is drawn in "
-                                  f"{pl.name if pl else place} because every placed step next to it ({by}) is there.")
+                                  f"{pw.place(place).name} because every placed step next to it ({by}) is there.")
             done.append(r.id)
 
 

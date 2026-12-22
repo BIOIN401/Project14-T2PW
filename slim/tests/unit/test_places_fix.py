@@ -171,3 +171,13 @@ def test_no_place_spreads_against_what_uniprot_says_of_the_step():
         pw = build([step(["A"], ["B"], "E1", "mitochondrion"), step(["B"], ["C"], "E2")])
         pw.run["uniprot_places"] = {"r2": seen}
         assert spread(pw) == got, seen
+
+
+def test_an_organelle_spreads_only_to_an_enzyme_uniprot_puts_there_and_a_guess_spreads_nowhere():
+    from t2pw_slim.build.place_infer import spread
+    for place in ("mitochondrion", "peroxisome"):
+        assert spread(build([step(["A"], ["B"], "E1", place), step(["B"], ["C"], "E2")])) == [], place
+    assert spread(build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])) == ["r2"]
+    pw = build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2")])
+    pw.by_id()["r1"].place_from = "the one step next to it (a guess)"
+    assert spread(pw) == []
