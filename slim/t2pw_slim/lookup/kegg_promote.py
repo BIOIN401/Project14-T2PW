@@ -23,10 +23,9 @@ from typing import Any
 from ..model import Pathway
 from .http import FetchError
 from .kegg import BATCH, MAX_GENES, _get, entries, equation, genes, organism_code
-from .kegg_free import kos, spontaneous, unchecked
+from .kegg_free import kos
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_look import reverse_of
-from .kegg_onesided import RULE
 from .kegg_solid import DEPTH, _kegg_ids, copy_of, hub_ids, make_solid, unresolved
 
 HELD = set(NEVER_SOLID)  # R00220 is never solid (job 36); R02287 is promoted like any step, in the direction kegg_hold gives it
@@ -144,7 +143,6 @@ def promote(pw: Pathway, f: Any) -> dict:
     out["refused"] = sorted(refused)
     from .kegg_onesided import one_sided  # job 41: a run with no paper has no stated step to bridge
     one_sided(pw, out, todo, passed, code, hubs, weak)
-    free_steps(pw, out, cand, rn, ko, code, hubs, weak, blind, written)
     out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
@@ -152,60 +150,3 @@ def promote(pw: Pathway, f: Any) -> dict:
             + (" (the run holds no paper text, so a step that touches one solid step counts: the one-sided rule)" if out.get("no_paper") else "")
             + (f", {len(refused)} were refused (a stated step runs them the other way or cannot be checked)" if refused else "") + ".")
     return out
-
-
-FREE = "KEGG promote (no EC number or KO to check a gene against)"  # the note free_steps writes; such a step is never confirmed
-
-
-def confirmed(pw: Pathway, code: str) -> set[str]:
-    """KEGG ids of the main compounds on the steps the organism is known to run: stated steps, and filled ones whose evidence names an
-    organism gene (``hsa genes``, ``hsa:10720``). A step ``free_steps`` or the one-sided rule promoted does not count: it would vouch for the next one."""
-    out: set[str] = set()
-    for r in pw.reactions:
-        notes = [e.note or "" for e in r.evidence]
-        if r.status == "stated" or (r.status == "filled" and any(m in n for n in notes for m in (f"{code} genes", f"{code}:")) and not any(FREE in n or RULE in n for n in notes)):
-            out |= _kegg_ids(pw, r.inputs)[1] | _kegg_ids(pw, r.outputs)[1]
-    return out
-
-
-GENERIC = {"C00028", "C00030"}  # KEGG's "acceptor" (A) and "reduced acceptor" (AH2): they say nothing about which way a step runs
-
-
-def _main(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:
-    """``_kegg_ids`` without the generic acceptors (R04971 Uroporphyrinogen I + AH2 looked like the reverse of R03195 A + Uroporphyrinogen III)."""
-    ids, ks = _kegg_ids(pw, parts)
-    gen = {c.id for c in (pw.compound(p.ref) for p in parts) if c is not None and c.kegg in GENERIC}
-    return ids - gen, ks - GENERIC
-
-
-def free_steps(pw: Pathway, out: dict, cand: dict, rn: dict, ko: dict, code: str, hubs: set, weak: set, blind: Any, written: Any) -> None:
-    """Job 36, ruling 1 (kegg_free.py): a possible step whose KEGG reactions have no KO and no EC number becomes `filled` when KEGG calls
-    it spontaneous and its substrate and product sit on confirmed steps. The direction and copy checks of the bridge rule apply too. A step
-    that spends the generic reduced acceptor (AH2) and makes the generic acceptor (A), KEGG's R04971 with the pair the wrong way round,
-    stays possible: nothing here says which compound is oxidised. (The own-map branch of the ruling admitted nothing and is gone, job 55.)"""
-    todo = [sid for sid in out["no_gene"] if all(unchecked(rn.get(x, {}), ko.get(x)) for x in cand[sid])]
-    for _ in range(DEPTH):
-        conf, solid, got = confirmed(pw, code) - hubs, [r for r in pw.reactions if r.status != "possible"], []
-        for sid in todo:
-            r = pw.by_id()[sid]
-            (li, left), (ri, right) = _main(pw, r.inputs), _main(pw, r.outputs)
-            left, right = left - hubs, right - hubs
-            sp = next((w for x in cand[sid] if (w := spontaneous(rn.get(x, {})))), None)
-            if not (sp and left and right and left <= conf and right <= conf) or li & ri or not all(written(r, x) for x in cand[sid]):
-                continue
-            if "C00030" in _kegg_ids(pw, r.inputs)[1] and "C00028" in _kegg_ids(pw, r.outputs)[1]:
-                continue
-            if reverse_of(pw, li, ri) is not None or blind(left, right):
-                out["refused"].append(sid)
-                continue
-            if copy_of(pw, li, ri, solid, _main):
-                continue  # a solid step is a copy of it, or runs it the other way
-            got.append((sid, sp))
-        for sid, sp in got:
-            why = f'KEGG calls it "{sp}" and its substrate and product sit on confirmed steps'
-            if make_solid(pw, pw.by_id()[sid], weak, f"KEGG promote: {', '.join(cand[sid])} has no KO and no EC number, so no gene can be checked; it is solid because {why}. KEGG's written direction is kept.",
-                       cand[sid][0], f"; {FREE}: {why}"):
-                out["promoted"].append({"step": sid, "reaction": cand[sid][0], "rule": "spontaneous", "genes": []})
-            todo.remove(sid)
-        if not got:
-            break
