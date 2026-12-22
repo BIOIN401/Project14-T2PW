@@ -39,8 +39,8 @@ def own_map(pw: Pathway, title: str) -> bool:
 
 
 def same_kind(name: str, title: str) -> bool:
-    """A map title that does not say less or other than the name about making or breaking, and names no products "from" it."""
-    return _way(name) in ("", _way(title)) and not re.search(r"(?i)\bfrom\b", title)
+    """A map title that says the same as the name about making or breaking (a "metabolism" does not own a biosynthesis map), and names no products "from" it."""
+    return _way(name) == _way(title) and not re.search(r"(?i)\bfrom\b", title)
 
 
 def _kegg_ids(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:
