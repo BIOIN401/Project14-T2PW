@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent.parent
 DATA_DIRS = (HERE / "data", HERE.parent.parent / "data")
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ω": "omega"}
 STEREO = re.compile(r"^(l|d|\(r\)|\(s\)|\(e\)|\(z\)|\(\+\)|\(-\))-")
+OPPOSITE = {"l": "d", "d": "l", "(r)": "(s)", "(s)": "(r)"}
 
 
 def data_file(name: str) -> Optional[Path]:
@@ -68,6 +69,25 @@ def names_index() -> dict[str, list[tuple[int, str]]]:
 
 
 @lru_cache(maxsize=1)
+def row_forms() -> dict[int, set[str]]:
+    """PathBank compound id -> the stereo prefixes its names carry."""
+    out: dict[int, set[str]] = {}
+    for rows in names_index().values():
+        for cid, prefix in rows:
+            out.setdefault(cid, set()).add(prefix)
+    return out
+
+
+def _hits(name: str) -> list[int]:
+    """The rows one name fits. Two different stereo descriptors (L- and D-) never match and one side stating none is
+    fine, but a stated L- or (R)- also refuses a row whose names carry only the D- or (S)- form."""
+    prefix, key = name_parts(name)
+    rows = dict.fromkeys(x for x, p in names_index().get(key, []) if not prefix or not p or p == prefix)
+    other = OPPOSITE.get(prefix)
+    return [x for x in rows if not other or prefix in row_forms()[x] or other not in row_forms()[x]]
+
+
+@lru_cache(maxsize=1)
 def confirmations() -> dict[str, tuple[int, str]]:
     p = data_file("compound_confirmations.json")
     rows = json.loads(p.read_text(encoding="utf-8")).get("rows", []) if p else []
@@ -96,13 +116,17 @@ def _by_ids(c: Any) -> Optional[tuple[int, str]]:
 
 
 def _by_name(c: Any) -> tuple[Optional[int], list[int]]:
-    """(the one id, all candidates) from c.name and its synonyms; stereo descriptors must not clash."""
+    """(the one id, all candidates) from c.name and its synonyms; stereo descriptors must not clash. A short symbol ("THF",
+    "Cr") decides only when a longer name of the compound fits the same row, or the row holds that very L- or D- form."""
+    from .compounds import guarded  # here: compounds imports chebi_pick, which imports this module
     idx = names_index()
     conf = confirmations()
     cands: list[int] = []
-    for n in [c.name] + list(c.synonyms):
+    names = [c.name] + list(c.synonyms)
+    longer = {x for n in names if len(name_parts(n)[1]) > 3 for x in _hits(n)}
+    for n in names:
         prefix, key = name_parts(n)
-        if not key:
+        if len(key) < 2:  # job 81: one letter is an amino acid code, not a name ("e-" took glutamate's id)
             continue
         if key in conf:
             cid, verdict = conf[key]
@@ -110,10 +134,10 @@ def _by_name(c: Any) -> tuple[Optional[int], list[int]]:
                 return cid, [cid]
             cands = [x for x in cands if x != cid]
             continue
-        # two different stereo descriptors (L- and D-) never match; one side stating none is fine
-        hits = list(dict.fromkeys(x for x, p in idx.get(key, []) if not prefix or not p or p == prefix))
+        hits = _hits(n)
         cands += [x for x in hits if x not in cands]
-        if len(set(hits)) == 1:
+        if len(hits) == 1 and (len(key) > 3 or hits[0] in longer or (prefix and (hits[0], prefix) in idx[key])
+                               or not guarded(unicodedata.normalize("NFKC", n))):  # NFKC: "N₂" is the formula N2
             return hits[0], cands
     return None, cands
 

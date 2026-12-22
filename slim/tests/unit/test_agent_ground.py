@@ -1,5 +1,5 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts
+from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts, term_ids
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -151,3 +151,23 @@ def test_amount_is_read_off_a_shown_equation_only():
     assert (s.inputs[2].name, s.inputs[2].coef) == ("H(+)", 4.0)  # the model's own coef stays
     # the database writes 17beta-estradiol, so "17 beta-estradiol" is no term and stays a name
     assert [p.name for p in s.outputs][1:] == ["H2O", "2 H2O", "n H2O"]  # not shown, and "n" is no amount
+
+
+def test_term_ids_pairs_definition_names_with_equation_ids():
+    entry = """ENTRY       R05146                      Reaction
+DEFINITION  Dodecanoyl-[acyl-carrier protein] + KDO2-lipid IVA <=> Acyl-carrier
+            protein + 2 H2O
+EQUATION    C05223 + C06025 <=> C00229 + 2 C00001"""
+    assert term_ids(entry, {}) == {"Dodecanoyl-[acyl-carrier protein]": "C05223", "KDO2-lipid IVA": "C06025",
+                               "Acyl-carrier protein": "C00229", "H2O": "C00001"}
+
+
+def test_term_ids_gives_nothing_for_a_side_whose_lines_do_not_match():
+    assert term_ids("DEFINITION  A + B <=> Glycan\nEQUATION    C00001 <=> G00001", {}) == {}
+
+
+def test_term_ids_sets_no_id_for_a_name_read_with_two_c_numbers():
+    seen = {}
+    for cid in ("C00146", "C15584", "C00146"):
+        term_ids(f"DEFINITION  Phenol <=> Catechol\nEQUATION    {cid} <=> C00090", seen)
+    assert seen == {"Phenol": "", "Catechol": "C00090"}

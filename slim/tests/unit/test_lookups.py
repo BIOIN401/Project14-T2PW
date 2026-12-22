@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from sample import FakeFetcher, make
 
-from t2pw_slim.lookup import compounds, pathbank_db
+from t2pw_slim.lookup import compounds, pathbank_db, pathbank_local
 from t2pw_slim.lookup.http import FetchError
 from t2pw_slim.model import Compound, Pathway
 
@@ -90,3 +90,15 @@ def test_sample_pathway_untouched_by_no_login():
     pw = make()
     st = pathbank_db.fill(pw, SimpleNamespace(pathbank_db_host="", pathbank_db_user="", pathbank_db_schema=""))
     assert st == {"pathbank_db": "no login set"}
+
+
+def test_one_letter_is_no_pathbank_name():
+    assert pathbank_local._by_name(Compound(id="c1", name="e-")) == (None, [])
+
+
+def test_short_symbol_needs_a_longer_name_and_a_stereo_form_refuses_the_opposite_row():
+    by = lambda name: pathbank_local._by_name(Compound(id="c1", name=name))[0]  # noqa: E731
+    assert by("THF") is None and by("Cr") is None  # alone they are tetrahydrofuran and chromium
+    assert by("N₂") == by("Nitrogen") is not None  # a formula with a digit is no guarded symbol
+    asp = lambda d: pathbank_local._by_name(Compound(id="c1", name=f"{d}-aspartate", synonyms=[f"{d}-Asp"]))[0]  # noqa: E731
+    assert asp("L") == 123 and asp("D") != 123  # "Asp" alone is the L row; a stated D- refuses it
