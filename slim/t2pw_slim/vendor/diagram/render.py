@@ -3390,7 +3390,7 @@ def node_svg(n, style, m=None):
                 da += f' data-mism="{len(n.mism)}"'
         if pbn:  # a step, or a transport with an end, whose place is the pathway's or not stated
             da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
-            tipt += "  |  place: " + ((getattr(n, "pwhy", "") or "not stated by the paper") if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
+            tipt += "  |  place: " + ((getattr(n, "pwhy", "") or "not stated by the paper") if n.pbs[0] == "not_stated" else "from " + (n.merged[0].get("place_from") or "the pathway")) + (" (an end of the transport)" if n.jkind == "transport" else "")
             tip = f"<title>{escape(tipt)}</title>"
         if n.prov:
             da += f' data-prov="{n.prov}"'

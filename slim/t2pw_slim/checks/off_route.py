@@ -3,8 +3,8 @@
 A paper about the target organism also describes steps of other pathways (galactose: the UDP-uronic-acid steps r7 to r13). The organism
 gates do not catch them, the organism is right. A step becomes `possible` (dashed, left out of the SBML, a note and a flag check) when ALL hold:
 - the model labelled it a neighbour (scope "neighbour", after route_scope has moved the ones that lead to the target to core), it is solid
-  (stated or filled), no step it sums up or is summed by is involved, and its evidence is paper only (a step a database also holds is left
-  to the database gates);
+  (stated or filled), no step it sums up or is summed by is involved, and its evidence is paper or Rhea only. A step that KEGG or Reactome
+  also holds is left to the database gates; a Rhea record has no pathway, so it says nothing about where a step belongs (job 94);
 - the route is the target compound plus every solid core step. The graph joins the main compounds of each solid step. A currency or side
   compound, a GUARD compound (job 41) and a hub (used by HUB or more solid steps, the target itself excepted) join nothing;
 - none of the step's remaining main compounds is in the same piece of that graph as the route.
@@ -72,7 +72,7 @@ def off_route(pw: Pathway) -> dict[str, str]:
     for r in solid:
         if r.scope != "neighbour" or r.id in summed or not mains[r.id] or any(find(m) in route for m in mains[r.id]):
             continue
-        if r.evidence and all(e.kind == "paper" for e in r.evidence):
+        if r.evidence and all(e.kind == "paper" or e.db == "Rhea" for e in r.evidence):
             names = ", ".join(sorted(pw.compound(m).name for m in mains[r.id]))[:120]
             out[r.id] = (f"the model labelled it a neighbour step, and its compounds ({names}) join neither the target nor any core step "
                          "except through currency, hub or shared compounds, so it is part of another pathway")

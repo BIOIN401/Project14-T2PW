@@ -233,3 +233,7 @@ Reports: `job88_result.md`, `job88_review.md` (the review is of bd14869e; its fi
 - 2042 solid steps of 106 saved rows: 16 dashed, by the coder's reading 13 neighbours, 1 real (ergosterol), 2 borderline. 0 PathBank steps lost. 42 rows have no subject compound and are not judged.
 - go lists: 23 of 63 off-pathway lines caught, 3 of 60 good ones lost (3 of 26 dashed, over the 1 in 10 limit; two come from the hub limit).
 - Known loss: a real step stays dashed when the next step of the route is missing from the file.
+
+## Job 94, a location source or a bare Rhea record is no proof that a step belongs (merged on slim/loop; saved rows recomputed, three rows replayed)
+Reports: `job94_result.md`, `job94_review.md` (the review is of d42358f6; its two conditions are in 74feb96d).
+- 106 saved rows: 6 solid steps turn dashed, all neighbouring pathways, checked online by the reviewer (five of them; the sixth, s_omega3 r1, by both readers). Known steps found unchanged; extras down 6.
