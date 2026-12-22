@@ -76,3 +76,10 @@ def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], ex
     only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost."""
     return bool(made) and any(made & {p.ref for p in x.outputs} for x in reactions
                               if x.id not in lumper and (not extra or x.status == "stated"))
+
+
+def acceptor_dropped(sides: list, left: list, right: list, cur: Any) -> bool:
+    """``left`` -> ``right`` is a transfer with the acceptor gone (SAM -> SAH): every alternative reaction of ``sides`` loses a
+    molecule that is not currency on both sides of it. One that loses only currency (NH3 for glutamine) leaves a whole step."""
+    kept = [{c for c, _ in x} for x in (left, right)]
+    return all(all(any(c not in kept[i] and not cur(c) for c, _ in s[i]) for i in (0, 1)) for s in sides)

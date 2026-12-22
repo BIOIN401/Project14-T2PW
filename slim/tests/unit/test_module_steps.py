@@ -1,5 +1,5 @@
 """Job 72: the step a module's route line of several reactions makes."""
-from t2pw_slim.lookup.kegg_look import already_made, one_equation
+from t2pw_slim.lookup.kegg_look import acceptor_dropped, already_made, one_equation
 from t2pw_slim.model import Participant, Reaction
 
 CUR = {"nad", "nadh", "nadp", "nadph", "h", "nh3", "water"}.__contains__
@@ -26,3 +26,14 @@ def test_a_further_module_keeps_its_last_step_unless_the_paper_states_one_that_m
     assert not already_made([step("possible")], {"c2"}, set(), True)
     assert already_made([step("stated")], {"c2"}, set(), True)
     assert not already_made([step("stated")], {"c2"}, {"r1"}, True)
+
+
+def test_a_transfer_whose_alternatives_share_no_acceptor_is_not_a_whole_step():
+    glycine = (side("sam", "glycine"), side("sah", "sarcosine"))
+    dna = (side("sam", "cytosine"), side("sah", "methylcytosine"))
+    cur = {"sam", "sah", "nh3", "water"}.__contains__
+    assert acceptor_dropped([glycine, dna], side("sam"), side("sah"), cur)
+    ammonia = (side("chorismate", "nh3"), side("anthranilate", "pyruvate", "water"))
+    amide = (side("chorismate", "glutamine"), side("anthranilate", "pyruvate", "glutamate"))
+    assert not acceptor_dropped([ammonia, amide], side("chorismate"), side("anthranilate", "pyruvate"), cur)
+    assert not acceptor_dropped([NADH, NADPH], *NADPH, CUR)
