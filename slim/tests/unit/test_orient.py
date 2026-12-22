@@ -33,8 +33,9 @@ def test_the_step_is_turned_by_the_arrow_of_its_own_ec_only():
 def test_a_module_of_the_steps_map_speaks_only_where_no_irreversible_arrow_does():
     pw = heme()
     r = pw.reactions[0]  # bilirubin -> biliverdin, read from map00860
-    back = (["R02394"], ["C00500"], ["C00486"])  # a module that runs biliverdin -> bilirubin
+    back = (["R02391"], ["C00500"], ["C00486"])  # a module that runs biliverdin -> bilirubin
     assert _verdict(pw, r, {}, _cites(r), {"00860": [back]})[0] == "opposite"
+    assert _verdict(pw, r, {}, _cites(r), {"00860": [(["R02394"], *back[1:])]})[0] == ""  # another enzyme's reaction (EC 1.3.3.5) has no vote
     assert _verdict(pw, r, {}, _cites(r), {"00010": [back]})[0] == ""  # a module of another map says nothing
     assert _verdict(pw, r, {}, _cites(r), {"00860": [back, (["R02391"], ["C00486"], ["C00500"])]})[0] == ""  # modules that disagree
     same = {"R02394": [("irreversible", {"C00486"}, {"C00500"})]}

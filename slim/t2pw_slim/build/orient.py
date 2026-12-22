@@ -89,9 +89,8 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]], lines: dict
     mine = set(r.ec) | {x for pid in r.enzymes if (p := pw.protein(pid)) is not None for x in p.ec}
     ki, ko = _kegg_ids(pw, r.inputs)[1], _kegg_ids(pw, r.outputs)[1]
     say, drawn = set(), set()
-    for rid, ec in ecs.items():
-        if mine and ec and not mine & ec:  # R02394 (EC 1.3.3.5, oxygen) is not the NAD step the run has (EC 1.3.1.24)
-            continue
+    own = {rid for rid, ec in ecs.items() if not (mine and ec) or mine & ec}  # R02394 (EC 1.3.3.5, oxygen) is not the NAD step the run has (EC 1.3.1.24)
+    for rid in own:
         for kind, sub, prod in arrow.get(rid, []):
             if kind == "irreversible" and ki and ko:
                 drawn |= sub | prod
@@ -101,7 +100,7 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]], lines: dict
         who = "the KEGG modules of its map run"
         for mp in {m for e in r.evidence for m in MAPNOTE.findall(e.note or "")}:
             for rns, frm, to in lines.get(mp, []):
-                if ecs.keys() & set(rns):
+                if own & set(rns):
                     drawn |= set(frm) | set(to)
                     say |= _say(ki, ko, set(frm), set(to))
     return (say.pop() if len(say) == 1 else ""), drawn, who
