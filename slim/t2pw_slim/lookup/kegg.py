@@ -179,6 +179,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
+        if given and not given[2]:  # job 72: a module's first ortholog name may be another clade's ("actinobacteria type"): the EC names it
+            enz_names = {}
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
