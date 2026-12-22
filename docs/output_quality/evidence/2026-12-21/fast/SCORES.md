@@ -200,3 +200,8 @@ Reports: `job78_result.md`, `job78_review.md`. Replays score lower than live run
 Reports: `job83_result.md`, `job83_review.md` (the review is of 72901207; its conditions C1 to C4 are fixed in 71c9f378).
 - Steps already agreed in payload, SBML and drawing on all 106 rows. Fixed: false "the paper states it" notes 236 to 0, regulations in the drawing only 171 to 0, steps with no named source 0 (39 solid ones were Rhea only), libsbml unit warnings 6962 to 0.
 - No scored step changes. One payload step changes: dev24 107 r13 (nitrite to nitrite) no longer gains an H+ from Rhea.
+
+## Job 81, compound names and ids (merged; replays only, no live run)
+Reports: `job81_result.md`, `job81_review.md`. Replays score lower than live runs; compare before with after only.
+- 98 saved rows: solid found 863 to 866, solid extra 1022 to 1019; dashed found 301 unchanged, dashed extra 1505 to 1509. No solid step added or removed: three steps already drawn now carry the id that matches. Replayed on the job's first commit; the later id rules move no score on the saved rows.
+- Of the 23 right steps scored as missed, at most 10 are the scorer's own. Scorer not changed.
