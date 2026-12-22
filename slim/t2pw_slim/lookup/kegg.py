@@ -77,6 +77,25 @@ def word_maps(name: str, maps: list[list[str]], target: str) -> list[list[str]]:
     return sorted(fit, key=lambda m: not same_kind(name, m[1]))
 
 
+def other_names(text: str, name: str, target: str) -> list[tuple[str, str]]:
+    """Job 67: from KEGG find/compound text, (the pathway name, the target) under every other name of a compound that carries the
+    target exactly ("citric acid": "citrate"). Only those names are searched for, never the maps the compound is in."""
+    out: dict[str, str] = {}
+    for line in text.splitlines():
+        names = [n.strip().casefold() for n in line.partition("\t")[2].split(";")]
+        for syn in names if target in names else []:
+            alias = re.sub(re.escape(target), lambda _: syn, name, flags=re.I)
+            if syn != target and alias != name and sum(c.isalpha() for c in syn) >= 4:
+                out[syn] = alias
+    return [(alias, syn) for syn, alias in out.items()]
+
+
+def own_alias(names: list[tuple[str, str]], title: str) -> bool:
+    """Is the map own (job 60's rule) under one of the other names? A bracketed gloss is not read: "Citrate cycle (TCA cycle)"."""
+    bare = re.sub(r"\s*\([^)]*\)", "", title)
+    return any(own_map(Pathway(name=n, organism=""), bare) for n, _ in names)
+
+
 def module_ecs(f: Any, mid: str) -> list[str]:
     route, _ = parse_module(_get(f, "get/" + mid))
     rn = entries(f, "rn", [x for r in route[:MAX_STEPS] for x in r[0]])
@@ -120,7 +139,7 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
         if out is not None:
             if out.get("kind") == "module" and not between:  # job 29: the map's other reactions chain to the module's steps
                 try:
-                    _frame(pw, f, target, use_map=True)
+                    _frame(pw, f, target, use_map=True, other=out.get("search"))
                 except FetchError as e:
                     pw.note("pathway", "warn", f"KEGG map: KEGG could not be reached ({e}); the module's steps stay, no map step was taken.")
             return out
@@ -130,17 +149,22 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
         return {}
 
 
-def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False) -> Optional[dict]:
+def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False,
+           other: Any = None) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
-    None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found."""
+    None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
+    other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing."""
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
-    q = _q(re.sub(r"^(l|d|dl)-", "", target, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
-    rows = [] if use_map else [ln.split("\t") for ln in _get(f, "find/module/" + q).splitlines() if "\t" in ln]
+    def find(db: str, t: str) -> list[list[str]]:
+        q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
+        return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
+    terms = other or [(pw.name, target)]
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(find("module", t), name))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
-    for cand in [given] if given else () if use_map else ((m, n, None) for m, n in modules(rows, pw.name)):
+    for cand in [given] if given else named:
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
@@ -153,19 +177,29 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
-        maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
+        if other:  # job 67: own under the other name first, else a title that holds it
+            fit = [m for _, t in other for m in find("pathway", t) if own_alias(other, m[1]) or f" {_t(t)} " in f" {_t(m[1])} "]
+            maps = sorted(fit, key=lambda m: not own_alias(other, m[1]))
+        else:
+            maps = pick_map(pw, find("pathway", target), target)
         links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
-        mod, ids = read_map(pick_map(pw, maps, target), links)
-        if not mod and not use_map:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
+        mod, ids = read_map(maps, links)
+        if mod and other and own_alias(other, mod[1]):
+            pw.run.setdefault("kegg_own", []).append(mod[1])
+        if not mod and not use_map and not other:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
             every = [ln.split("\t") for ln in _get(f, "list/pathway").splitlines() if "\t" in ln]
             mod, ids = read_map(word_maps(pw.name, every, target), links)
             if mod and same_kind(pw.name, mod[1]):
                 pw.run.setdefault("kegg_own", []).append(mod[1])
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
-    if not mod or not route:
+    if not mod or not route:  # job 67: the last try, KEGG's other names for the target compound
+        if not (other or use_map or between) and (alt := other_names(_get(f, "find/compound/" + _q(target)), pw.name, target)):
+            return _frame(pw, f, target, other=alt)
         pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
         return {}
     mid, mname = mod
+    if other and not use_map:
+        pw.note("pathway", "info", f'KEGG frame: nothing is named for "{target}", so KEGG\'s other names for that compound were searched: {mid} ({mname}).')
     is_module = mid.startswith("M")
     rn = entries(f, "rn", [x for r in route for x in r[0]])
     eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
@@ -316,6 +350,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             pw.note(ours, "info", f"KEGG module {mid} ({mname}) reaches this step's product through {b - a + 1} steps; "
                     f"{', '.join(got)} were added from KEGG, and this step was kept as the paper gave it.")
     out = {"id": mid, "name": mname, "kind": "module" if is_module else "map", "added": added, "joined": joined, "organism_code": code}
+    if other:
+        out["search"] = other
     if between:  # not pw.run["kegg"]: that key means the whole frame ran
         pw.run["kegg_between"] = [out]
         if added:

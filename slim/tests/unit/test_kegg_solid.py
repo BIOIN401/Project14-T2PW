@@ -88,3 +88,13 @@ def test_a_one_letter_kegg_name_is_dropped_unless_it_is_the_only_one():
     from t2pw_slim.lookup.kegg_parse import parse_flat
     text = "ENTRY       C00028\nNAME        Acceptor;\n            Hydrogen-acceptor;\n            A;\n            Oxidized donor\n///\nENTRY       C99999\nNAME        Z\n///\n"
     assert [e["NAME"] for e in parse_flat(text)] == [["Acceptor;", "Hydrogen-acceptor;", "Oxidized donor"], ["Z"]]
+
+
+
+def test_the_other_names_of_a_compound_named_exactly_as_the_target_and_own_under_one_of_them():
+    from t2pw_slim.lookup.kegg import other_names, own_alias
+    text = "cpd:C00158\tCitrate; Citric acid; 2-Hydroxy-1,2,3-propanetricarboxylate\ncpd:C99999\tCitric acid ester; Ester\n"
+    names = other_names(text, "Citric acid cycle", "citric acid")
+    assert names[0] == ("citrate cycle", "citrate") and "ester" not in [n for _, n in names]
+    assert own_alias(names, "Citrate cycle (TCA cycle)") and not own_alias(names, "Glyoxylate and dicarboxylate metabolism")
+    assert other_names(text, "Citric cycle", "citric") == []
