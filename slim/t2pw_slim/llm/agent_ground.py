@@ -4,7 +4,7 @@ A step the model proposes keeps its status only when its source points at someth
 - a quote (six words or more) that occurs, punctuation and whitespace folded, in ONE passage a tool showed for that PMID, that
   is running text (never a table row: EC numbers, locus tags, tabs or bars, mostly names and ids), and that names two of the
   step's compounds, or one compound and its enzyme (enzyme names do not count as the compound), as the gap search requires;
-- a KEGG R number, a Rhea id or a Reactome id that a tool returned, on a result line that names one of the step's compounds,
+- a KEGG R number, a Rhea id or a Reactome id that a tool returned, whose equation names one of the step's compounds,
   whose reaction has at least one compound that is not currency (ATP, H2O, NAD+, CoA ...), and whose organism check passes (the
   KEGG frame's rule: the run's organism has a gene for the reaction's EC number; a reaction that cannot be checked fails).
 Quote passes: `stated` (the paper says it, as in the gap search). Only an id passes: `filled` (a database says it, as in the
@@ -80,8 +80,11 @@ def canon_id(raw: object) -> str:
     return "RHEA:" + s[4:].lstrip(":") if s.startswith("RHEA") else s
 
 
+GREEK = str.maketrans({"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ω": "omega"})
+
+
 def _bare(n: str) -> str:
-    return re.sub(r"^(l|d|dl) ", "", _norm(n))
+    return re.sub(r"^(l|d|dl) ", "", _norm(n.translate(GREEK)))
 
 
 def is_table(quote: str) -> bool:
@@ -125,15 +128,15 @@ def no_main_side(inputs: list[str], outputs: list[str]) -> str:
 
 
 def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
-    """('', '') when a tool returned the id, its line names a compound of the step, the reaction has a compound that is not
+    """('', '') when a tool returned the id, its equation (never the enzyme's name) names a compound of the step, the reaction has a compound that is not
     currency and the organism check passes; else (reason, tag)."""
     if ident not in seen.lines:
         return f"no tool returned {ident or 'an id'}", ""
-    line = _norm(seen.lines[ident])
-    if not any(_bare(p.name) and f" {_bare(p.name)} " in f" {line} " for p in st.inputs + st.outputs if not is_currency(p.name)):
-        return f"the result line of {ident} names none of the step's compounds", ""
     if not any(not is_currency(n) for n in seen.parts.get(ident, [])):
         return f"{ident} names only currency compounds (ATP, water, NAD+, CoA ...)", "currency"
+    equation = _norm(" + ".join(seen.parts.get(ident, [])).translate(GREEK))
+    if not any(_bare(p.name) and f" {_bare(p.name)} " in f" {equation} " for p in st.inputs + st.outputs if not is_currency(p.name)):
+        return f"the equation of {ident} names none of the step's compounds", ""
     if side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs]):  # job 52: row 14 r2 was only water -> ACP + acid
         return f"the step has no main {side}: its {side}s are only water, ions, cofactors or their partners, so an id cannot make it solid", "currency"
     why = seen.organism(ident)

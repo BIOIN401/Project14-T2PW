@@ -215,3 +215,10 @@ Reports: `job85_result.md`, `job85_review.md`. The rules were chosen on these ro
 ## Job 77, missing KEGG ids (merged; replay of 106 rows made before jobs 78 to 85 were merged, no live run)
 Reports: `job77_result.md`, `job77_review.md`. Replays score lower than live runs; compare before with after only.
 - 70 new ids, all right by KEGG's own names. Solid found +1 (dev24 117 to 118), solid extra unchanged; dashed found +3, dashed extra +8. No solid step lost.
+
+# From here the target is backed steps that belong to the pathway (product owner, 2026-12-22), on branch slim/loop
+
+## Job 86, GO process tool of the search loop (merged on slim/loop; real UniProt and QuickGO answers, no model run)
+Reports: `job86_result.md`, `job86_review.md` (the review is of 981bc517; its five conditions are fixed in 2b93ebd9).
+- 61 of 121 lines the tool lists belong to the named pathway, by hand reading over 10 process lookups. All pass the species check. Nothing but the prompt keeps the other half out until the scope rule is built.
+- Grounding: an id's equation, not its enzyme's name, must name a compound of the step. 1 of 676 saved id-backed steps loses its id.
