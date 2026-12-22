@@ -1,8 +1,8 @@
 """Is a quoted reaction confirmed in the target organism? (job 35, ERRORS.md A21; the caller is quote_org.py.)
 
 ``confirm`` returns (True, what confirmed it) or (False, what was tried). Any one of these confirms, in this order, and each reuses the existing check:
-0. evidence the step already carries: a KEGG reaction accession (its EC or ortholog has a gene in the organism, as in 2.), a UniProt accession of the
-   organism's taxon, or an enzyme matched exactly to a UniProt entry of that taxon (``rhea_ec.ec_source``);
+0. what the step already carries: a KEGG reaction accession (its EC or ortholog has a gene in the organism, as in 2.), or an enzyme matched
+   exactly to a UniProt entry of the organism's taxon (``rhea_ec.ec_source``);
 1. an EC number of the step (its own, a trusted enzyme's (rhea_ec.ec_source), or its Rhea record's) has a gene in the organism (``kegg.genes``,
    the KEGG organism code from ``kegg.organism_code``);
 2. a KEGG reaction found by the step's compounds (``kegg_link.links``: a reaction linked to every main compound, with the inputs on one side of its
@@ -31,7 +31,6 @@ from .kegg_parse import equation
 from .kegg_parse import ko_genes
 from .kegg_solid import _kegg_ids
 from .rhea_ec import ec_source
-from .sources import uniprot_entry
 from .sources_more import uniprot_search
 
 FULL_EC = re.compile(r"\d+\.\d+\.\d+\.\d+")
@@ -94,9 +93,6 @@ def _given(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> str:
         rid, why = _genes_of(f, code, entries(f, "rn", rids))
         if rid:
             return f"the step carries KEGG reaction {rid}; KEGG {why}"
-    for e in r.evidence:
-        if e.db == "UniProt" and e.accession and pw.taxon and (u := uniprot_entry(f, e.accession)) and u.get("taxon_id") == str(pw.taxon):
-            return f"the step carries UniProt entry {e.accession} of taxon {pw.taxon}"
     for pid in r.enzymes:
         p = pw.by_id().get(pid)
         if p is not None and p.uniprot and p.taxon == pw.taxon and (ec_source(p) or "").startswith("UniProt"):

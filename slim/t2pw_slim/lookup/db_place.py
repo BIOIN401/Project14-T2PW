@@ -5,13 +5,15 @@ Only a step with no place is touched, so a paper place (or a neighbour place) is
 UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when one_place() reads one known
 compartment from them. Two or more places, or a value places.py does not know, give a note and no place.
 The step is marked place_inferred (so the drawing shows its "place" badge and the checks flag it as not stated by
-the paper), place_from = "UniProt <accession>", and carries a UniProt evidence line.
+the paper) and place_from = "UniProt <accession>".
+
+The step gets no evidence line (jobs 85 and 94): UniProt is a source for the place, not for the step, and database evidence
+on a step is read as "a database holds this step" (checks/off_route.py).
 
 Job 85: when no enzyme of the step has an accession but the step's EC numbers are known (the step's own, or an
 enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries of those ECs in the organism (strains
 included) are asked. The place is set only when every one of them states a location and one_place() reads one
-compartment from all of them; an entry with no location may be the isoform that sits elsewhere. Such a step gets
-no evidence line: the entries are a source for the place, not for the step.
+compartment from all of them; an entry with no location may be the isoform that sits elsewhere.
 Every location read for a step is also kept in run["uniprot_places"], so no neighbour's place is spread against it
 (build/place_infer.py).
 """
@@ -133,8 +135,6 @@ def fill(pw: Pathway, f: Any) -> list[str]:
                                    evidence=[Evidence(kind="db", db="UniProt", accession=src,
                                                       note=f"place from {origin}")]))
         r.place, r.place_inferred, r.place_from = key, True, origin
-        if accs:  # not for an EC: checks/off_route.py takes database evidence on a step to mean a database holds the step
-            r.evidence.append(Evidence(kind="db", db="UniProt", accession=src, note=f"place from {origin}"))
         pw.note(r.id, "info", f"Place from {origin}: the paper gives no place for this step; the enzyme is "
                               f"annotated in {P.display(key, key)}.")
         done.append(r.id)
