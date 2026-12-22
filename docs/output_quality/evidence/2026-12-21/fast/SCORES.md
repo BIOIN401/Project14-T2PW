@@ -163,3 +163,10 @@ no pathway names and three citric acid cycle variants were excluded before the r
 - 11 rows ended "abstract only".
 - The path rule of job 73, fixed in a script before scoring: 18 of 115 paper-only steps picked, 18 extras removed, 0 found lost. But read by hand,
   about half of the 18 are steps that belong to the pathway (cardiolipin, yeast ubiquinone) with a name that has no id. So it is not proposed.
+
+## Checkpoint on 9c3fdda6 (jobs 71 and 72), run 2026-12-22, usage 26%
+Folders `C:/t/fast/ck72/{fresh24,pb36,set32}`, one run each, no KEGG refusals, against the d7f0ac65 checkpoint.
+- pb36 tuning: 443 to 448 of 672 found (67%), 324 to 334 extras, 14 of 23 passing. Rows changed: 4, 7, 11, 14.
+- Hold rows: 50 of 135 found, 77 extras, 5 of 10 passing. The same totals for the third checkpoint in a row.
+- 32 scored rows: 211 to 215 of 289 found, 234 to 237 extras, 27 to 28 passing (phaseic 1 to 4, plastoquinol 3 to 4; spermidine 3 more extras).
+- fresh24: 96 of 277, see above.
