@@ -222,3 +222,8 @@ Reports: `job77_result.md`, `job77_review.md`. Replays score lower than live run
 Reports: `job86_result.md`, `job86_review.md` (the review is of 981bc517; its five conditions are fixed in 2b93ebd9).
 - 61 of 121 lines the tool lists belong to the named pathway, by hand reading over 10 process lookups. All pass the species check. Nothing but the prompt keeps the other half out until the scope rule is built.
 - Grounding: an id's equation, not its enzyme's name, must name a compound of the step. 1 of 676 saved id-backed steps loses its id.
+
+## Job 87, steps merge inside the turn (merged on slim/loop; recorded replies of 44 saved runs, no model run)
+Reports: `job87_result.md`, `job87_review.md` (the review is of b3b9eb71; fixes in 91ec0c44 and e9d55b40).
+- With the stop rule off, old and new give the same 1100 steps, 617 solid, 341 calls, row by row.
+- Stop after 4 searches that add nothing (product owner's number; errors, repeats and finder calls that list something new do not count): 1040 steps, 580 solid, 275 calls. It keeps 18 of 37 real steps that the first form lost. Number 6: 33 of 37 with 333 calls. The replies come from the old prompt.
