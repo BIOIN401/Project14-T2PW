@@ -29,10 +29,10 @@ def test_database_evidence_and_core_label_keep_a_step():
     assert off_route(pw) == {}  # a core step makes the chain part of the route
 
 
-def test_no_target_compound_changes_nothing():
+def test_name_that_is_no_compound_uses_the_core_steps_as_the_route():
     pw = _pw(Reaction(id="r5", inputs=[Participant("c1")], outputs=[Participant("c3")], evidence=P))
-    pw.name = "Something else"
-    assert off_route(pw) == {}
+    pw.name = "Glycolysis"  # no compound by that name: the solid core step r1 is the route, r3 and r4 are off it
+    assert set(off_route(pw)) == {"r3", "r4"}
 
 
 def test_empty_route_changes_nothing():
