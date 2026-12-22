@@ -29,10 +29,24 @@ def fill(template: str, **values: str) -> str:
     return out
 
 
-def _s(v: Any) -> Optional[str]:
+def _text(v: Any) -> Optional[str]:
     if v is None:
         return None
     s = clean(str(v), "\ufffd").strip()  # job 29b: the PDF reader already replaced control characters; this catches a model's own
+    return s or None
+
+
+_CLOSERS = {")": "(", "]": "[", "}": "{"}
+
+
+def _s(v: Any) -> Optional[str]:
+    """A name: _text without the JSON punctuation a model leaves at its end ("NAD+}", "x}],"). Only a closing bracket
+    with no opener goes; "[acp}" becomes "[acp]". Quotes are read with _text, as written."""
+    s = _text(v)
+    while s and (s[-1] == "," or (s[-1] in _CLOSERS and s.count(s[-1]) > s.count(_CLOSERS[s[-1]]))):
+        if s[-1] == "}" and s.count("[") > s.count("]"):
+            return s[:-1] + "]"
+        s = s[:-1].rstrip()
     return s or None
 
 
@@ -104,8 +118,8 @@ class Extraction:
 def _parts(raw: Any) -> list[Part]:
     out: list[Part] = []
     for x in raw if isinstance(raw, list) else []:
-        if isinstance(x, str) and x.strip():
-            out.append(Part(x.strip()))
+        if isinstance(x, str) and _s(x):
+            out.append(Part(_s(x)))  # type: ignore[arg-type]
         elif isinstance(x, dict) and _s(x.get("name")):
             out.append(Part(_s(x.get("name")), _coef(x.get("coef"))))  # type: ignore[arg-type]
     return out
@@ -114,8 +128,8 @@ def _parts(raw: Any) -> list[Part]:
 def _enzymes(raw: Any) -> list[Enzyme]:
     out: list[Enzyme] = []
     for x in raw if isinstance(raw, list) else []:
-        if isinstance(x, str) and x.strip():
-            out.append(Enzyme(x.strip()))
+        if isinstance(x, str) and _s(x):
+            out.append(Enzyme(_s(x)))  # type: ignore[arg-type]
         elif isinstance(x, dict) and (_s(x.get("name")) or _s(x.get("gene"))):
             out.append(Enzyme(_s(x.get("name")) or _s(x.get("gene")), _s(x.get("gene")), _s(x.get("ec"))))  # type: ignore
     return out
@@ -126,7 +140,7 @@ def _cargo_name(c: Any) -> Optional[str]:
     if isinstance(c, dict):
         return _s(c.get("name"))
     if isinstance(c, (str, int)) and not isinstance(c, bool):
-        return str(c).strip() or None
+        return _s(c)
     return None
 
 
@@ -137,7 +151,7 @@ def step_from(raw: Any) -> tuple[Optional[Step], str]:
     kind = str(raw.get("kind") or "reaction").strip().lower()
     if kind not in {"reaction", "transport"}:
         kind = "transport" if raw.get("cargo") else "reaction"
-    quote = _s(raw.get("quote")) or ""
+    quote = _text(raw.get("quote")) or ""
     cargo = [n for n in (_cargo_name(c) for c in raw.get("cargo") or []) if n] if isinstance(raw.get("cargo"), list) else []
     ins, outs = _parts(raw.get("inputs")), _parts(raw.get("outputs"))
     cert = str(raw.get("certainty") or "stated").strip().lower()
@@ -182,7 +196,7 @@ def parse_extraction(data: Any) -> Extraction:
         ex.regulations.append(Reg(regulator=_s(raw.get("regulator")),  # type: ignore[arg-type]
                                   target_enzyme=_s(raw.get("target_enzyme")), target_step=_s(raw.get("target_step")),
                                   effect=eff if eff in {"activates", "inhibits"} else "other",
-                                  quote=_s(raw.get("quote")) or "", kind=_kind(raw.get("regulator_kind"))))
+                                  quote=_text(raw.get("quote")) or "", kind=_kind(raw.get("regulator_kind"))))
     for pair in data.get("synonyms") or []:
         if isinstance(pair, list) and len(pair) >= 2 and _s(pair[0]) and _s(pair[1]):
             ex.synonyms.append((_s(pair[0]), _s(pair[1])))  # type: ignore[arg-type]
