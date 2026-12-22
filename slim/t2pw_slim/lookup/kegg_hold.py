@@ -21,7 +21,7 @@ OXYGENASE = re.compile(r"1\.(\d+\.3|1[34])\.")  # EC 1.x.3 oxidases and EC 1.13 
 
 def unchemical(made: set, ecs: set) -> bool:
     """A step that makes (KEGG ids ``made``) water from an EC 3 hydrolase, or oxygen from an oxidase or oxygenase, runs against its enzyme class
-    (job 56, ERRORS.md A39). The one check of orient (a turn), kegg_link (a flip), and the frame (a written direction)."""
+    (job 56, ERRORS.md A39). The one check of orient (a turn), kegg_link (a flip), the frame and kegg_promote (a written direction)."""
     return ("C00001" in made and any(x.startswith("3.") for x in ecs)) or ("C00007" in made and any(OXYGENASE.match(x) for x in ecs))
 
 
