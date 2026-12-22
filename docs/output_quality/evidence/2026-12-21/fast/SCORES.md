@@ -114,3 +114,12 @@ Plant row g_18 of that batch is void: KEGG refused requests (HTTP 403) while it 
 ## Job 70, the same step drawn twice (not merged)
 Report and review: `job70_result.md`, `job70_review.md`. First form rejected by the reviewer (unsafe joins). The safe form, replay of 55 rows with
 later stages undone: found 654 unchanged, extras 557 to 552, solid steps 1288 to 1273, for +64 -15 lines. Not worth it. See ERRORS A51.
+
+## Checkpoint on d7f0ac65 (jobs 67, 68, 69), run 2026-12-22
+Folders `C:/t/fast/ck69/{pb36,set32,plants}`, one run each, against the 731c340c checkpoint.
+- pb36 tuning: 425 to 443 of 672 found, 310 to 324 extras, 13 to 14 passing. Rows changed: 3, 4, 5, 6, 9, 12.
+- Hold rows: 50 of 135 found, 77 extras, 5 passing, the same totals as before. Three general rules gained nothing there.
+- A second development set follows from this: `dev24.txt`, 24 curated PathBank pathways (12 human, 8 E. coli, 4 yeast) picked by a fixed seed
+  (`dev_pick.py`), none in pb36 or set32.
+- 32 scored rows: 212 to 211 of 289 found, 234 extras, 28 to 27 passing; only folate changed (job 68, R00943).
+- Plant rows 18, 27, 39, 84, reached by job 69's rule: solid and dashed counts as without it.
