@@ -88,3 +88,8 @@ def test_drawing_model_follows_the_payload():
     assert rx["rxn_r2"]["biological_state_key"] == "bs_urine"  # a tissue a step names is drawn
     [i] = dm["processes"]["interactions"]
     assert i["key"] == "int_g2" and i["right_biological_state_key"] == "bs_cytosol"  # where the enzyme is drawn
+
+
+def test_post_widens_for_a_box_past_the_edge():
+    out = _post(SVG.replace('<rect x="1"', '<rect x="900"', 1), "t", "")
+    assert int(out.split('data-core="')[1].split()[0]) >= 902

@@ -232,7 +232,7 @@ CAP_ROW = 18  # px per line of the cap notice
 
 
 def _post(svg: str, title: str, cap: str) -> str:
-    """The renderer's SVG, finished: the legend widened when one of its lines runs off the right edge, the cap notice (cap, ""
+    """The renderer's SVG, finished: the canvas widened when a legend line or a box runs off the right edge, the cap notice (cap, ""
     for none) on a strip above the drawing, and the title. The canvas grows for each; nothing is drawn over the drawing. Both
     views (regulation shown / hidden) are done."""
     import html
@@ -249,7 +249,8 @@ def _post(svg: str, title: str, cap: str) -> str:
         li = v.find('<g class="legend">')
         w, h = dims[k]
         need = max(float(x) + tw(html.unescape(t)) for x, t in re.findall(r'<text x="([\d.]+)" y="[\d.]+">([^<]*)</text>', v[li:])) + 16
-        w2 = max(w, int(need) + 1)
+        box = max((float(x) + float(wd) for x, wd in re.findall(r'<rect x="([\d.]+)" y="[-\d.]+" width="([\d.]+)"', v[:li])), default=0)
+        w2 = max(w, int(need) + 1, int(box) + 9 if box > w else 0)  # the layout can put a side molecule past the right edge
         if w2 > w:  # the canvas and every band that reached the old right edge grow with it, so no seam shows
             def grow(m):
                 at = dict(re.findall(r' (\w+)="([^"]*)"', m.group(0)))
