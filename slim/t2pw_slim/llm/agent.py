@@ -4,8 +4,8 @@ Runs at the end of run.py stage_extract, after the paper extraction, the second 
 and before the lookups, so a step it adds gets ids, enzymes and checks like any other. Each turn the model answers one JSON
 object: a tool call (llm/agent_tools.py: pubmed_search, read_paper, kegg, rhea, reactome) or {"done": true}, with the steps it
 can source from the result it just saw. No native tool calling: the model is gemma on OpenRouter. At most SLIM_AGENT_CALLS tool
-calls per pathway (run.py does not call the loop when it is 0), at most WALL seconds, and it ends after MAX_DRY searches in a
-row that add nothing. Every call goes to <run>/agent.jsonl.
+calls per pathway (run.py does not call the loop when it is 0) and at most WALL seconds. It also ends after MAX_DRY searches that
+add nothing (_counts says which count) or MAX_AGAIN repeated calls in a row. Every call goes to <run>/agent.jsonl.
 
 A step is checked in code (llm/agent_ground.py): a quote found in text a tool showed is `stated` and cites the paper, a tool-returned
 database id is `filled`, anything else is `possible` (dashed, not in SBML). Nothing is dropped. Steps join the pathway through the
@@ -42,7 +42,8 @@ MAX_LISTED = 40    # the newest steps the model is shown; older ones are shown t
 OLD_CHARS = 500    # an older tool result is shown this short (the latest ones in full)
 KEEP_FULL = 2
 WALL = 1200.0    # seconds of wall clock for the whole loop, checked each turn: 40 calls are about 55 turns, a slow live turn 16 s
-MAX_DRY = 4      # searches in a row that add no step and raise no status before the loop ends; a repeated call is such a search
+MAX_AGAIN = 4    # repeated calls in a row (answered from memory) before the loop ends
+MAX_DRY = 4      # counted searches in a row that add no step and raise no status before the loop ends
 RANK = {"possible": 0, "filled": 1, "stated": 2}
 
 
@@ -105,6 +106,8 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
                 base.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
             merge()
         finally:
+            for n in base.notes:  # a merge that raised must not lose the loop's notes (run.py reads "LLM call failed")
+                pw.note(n.about, n.level, n.text)
             pw.note("pathway", "info", f"Search loop: {st['calls']} tool call(s) of {cap} allowed; {st['steps_proposed']} step(s) proposed: "
                     f"{st['stated']} stated by a paper it read, {st['filled']} filled from a database result, {st['possible']} possible "
                     f"(no tool result backs them: dashed, not in SBML); {st['joined']} already in the pathway and now cite the loop's source; "
@@ -119,14 +122,25 @@ def _tally(pw: Pathway) -> tuple[int, int]:
     return len(pw.reactions), sum(RANK[r.status] for r in pw.reactions)
 
 
+def _counts(out: Out, err: str, listed: set[str]) -> bool:
+    """Whether a live search counts toward MAX_DRY. A tool error does not. A finder (Out.finder: it lists where to look, so it
+    cannot give a step by itself) that listed something new does not; one that came back with nothing new does."""
+    if not out.finder:
+        return not err
+    new = set(out.ids) - listed
+    listed.update(new)
+    return not new
+
+
 def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: dict, items: list,
           merge: Callable[[], None], fresh: bool, t0: float) -> None:
     version, template = load_prompt("agent")
     history: list[tuple[str, str]] = []
     keys: dict[str, int] = {}
-    cap, bad, dry, searched, mem = st["cap"], 0, 0, False, Memory()
+    cap, bad, again, dry, searched, mem = st["cap"], 0, 0, 0, False, Memory()
+    listed: set[str] = set()  # what the finder calls have listed so far
     merge()  # the working file exists before the first prompt
-    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_DRY):
+    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN):
         if time.monotonic() - t0 > WALL:
             base.note("pathway", "warn", f"Search loop: stopped after {int(WALL)} s of wall clock.")
             _log(path, {"turn": st["turns"], "error": "wall clock budget used"}, settings)
@@ -148,7 +162,7 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
             merge()
         if any(new > old for new, old in zip(_tally(pw), had)):
             dry = 0
-        elif searched:  # this reply is the first to see the last search's result
+        elif searched:  # this reply is the first to see the last counted search's result
             dry += 1
         searched = False
         name = str(data.get("tool") or "")
@@ -169,11 +183,14 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
         key, label = key_of(name, args), f"{name} {json.dumps(args, ensure_ascii=False)[:200]}"
         if mem.seen_before(key):  # job 40: the same tool with the same arguments is answered from memory: no live call, none of the budget
             st["repeats"] += 1
+            again += 1
             _log(path, {"turn": st["turns"], "tool": name, "args": args, "repeat": True, "of_call": mem.calls[key][0]}, settings)
             history.append((label, mem.again(key)))
-            searched = True
+            if again >= MAX_AGAIN:
+                base.note("pathway", "warn", f"Search loop: stopped, the model repeated earlier calls {MAX_AGAIN} times in a row.")
+                return
             continue
-        searched = True
+        again = 0
         st["calls"] += 1
         t1 = time.monotonic()
         try:
@@ -185,6 +202,7 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
              settings)
         if is_empty(out.text, err):
             st["empty"] += 1
+        searched = _counts(out, err, listed)
         shown = out.text or f"ERROR: {err}"
         mem.remember(key, st["calls"], shown)
         history.append((label, shown))
@@ -238,6 +256,7 @@ def _merge(pw: Pathway, base: Pathway, items: list, tools: Tools, papers: list, 
     work, got = copy.deepcopy(base), []
     st.update(joined=0, skipped=0, papers={})
     _apply(work, items, tools, got, run_dir, st)
+    # job 88's scope rule goes here: over all of ``work``, so a step a later one connects is judged again at the next merge
     for k in ("papers", "places", "compounds", "proteins", "reactions", "transports", "notes"):
         setattr(pw, k, getattr(work, k))
     papers.extend(x for x in got if x[0] not in {p[0] for p in papers})
@@ -252,13 +271,7 @@ def _save(pw: Pathway, base: Pathway, run_dir: Path, settings: Any) -> None:
         shown.save(tmp)
         tmp.replace(run_dir / "pathway.json")  # atomic: a reader sees the old file or the new one
     except OSError as e:  # a reader holding the file open (Windows) costs one write, not the loop
-        base.note("pathway", "warn", f"Search loop: pathway.json could not be written after a merge ({e}).")
-
-
-def admit(pw: Pathway, step: Step, v: Verdict) -> Verdict:
-    """The one gate a step passes before it is merged (job 88 puts its scope rule here). ``pw`` is the pathway merged so far.
-    It runs again at every merge, so it must depend on its arguments only. It may lower a status; it never drops a step."""
-    return v
+        base.note("pathway", "warn", f"Search loop: pathway.json could not be written after a merge ({type(e).__name__}).")
 
 
 def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, st: dict) -> None:
@@ -271,7 +284,6 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
     had = len(pw.compounds)
     joins = [(a, b) for a, b, _ in pairs(names + [c.name for c in pw.compounds])]
     for step, v, text in items:
-        v = admit(pw, step, v)
         known = {p.id for p in pw.papers}
         evs = v.evidence if v.status != "possible" else [e for e in v.evidence if not (e.kind == "paper" and e.paper not in known)] or [
             Evidence(kind="common_sense", note="proposed by the search loop; the paper it names is not one this run keeps")]

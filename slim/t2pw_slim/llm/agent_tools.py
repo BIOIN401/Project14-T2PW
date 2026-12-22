@@ -46,6 +46,7 @@ class ToolError(Exception):
 class Out:
     text: str
     ids: list[str] = field(default_factory=list)
+    finder: bool = False   # only says where to look (papers, maps, processes to choose from): no step can come from it
 
 
 def _words(s: str) -> set[str]:
@@ -136,7 +137,7 @@ class Tools:
         cands = sorted(S.dedupe(groups), key=lambda c: (-c.full_text, -len(c.sources)))[:HITS]
         ft = {3: "open full text", 2: "in PMC", 1: "PDF", 0: "full text unknown"}
         return Out("\n".join(f"PMID {c.pmid} | {c.year} | {c.title[:150]} | {ft[c.full_text]} | {c.abstract[:220]}" for c in cands)
-                   or "(no paper)", [c.pmid for c in cands])
+                   or "(no paper)", [c.pmid for c in cands], bool(cands))
 
     def read_paper(self, a: dict) -> Out:
         pmid = pubmed.clean_pmid(a.get("pmid"))
@@ -217,7 +218,7 @@ class Tools:
         except FetchError as e:
             raise ToolError(f"KEGG could not be reached ({e})") from e
         return Out("\n".join(rows) or f"(no KEGG pathway is named like {q!r}. KEGG names a map by its main compound or class and files a cycle inside a larger map, "
-                                     "for example the urea cycle is in Arginine biosynthesis; search the compound name)", [r.split(" | ")[0] for r in rows])
+                                     "for example the urea cycle is in Arginine biosynthesis; search the compound name)", [r.split(" | ")[0] for r in rows], bool(rows))
 
     def rhea(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()
@@ -248,8 +249,10 @@ class Tools:
                 pick, choices = U.choose(q, U.search(self.f, q))
             other = "; ".join(f"{c['id']} {c['name']}" for c in choices if not pick or c["id"] != pick["id"])
             if not pick:
-                return Out(f"No one GO process is named {q!r}. Call go again with the id of the one you mean: {other}" if other
-                           else f"(no GO process is named like {q!r}; use other words)")
+                if not other:
+                    return Out(f"(no GO process is named like {q!r}; use other words)")
+                return Out(f"No one GO process is named {q!r}. Call go again with the id of the one you mean: {other}",
+                           [c["id"] for c in choices], True)
             found = U.entries(self.f, pick["id"], self.pw.taxon)
         except FetchError as e:
             raise ToolError(f"GO or UniProt could not be reached ({e})") from e

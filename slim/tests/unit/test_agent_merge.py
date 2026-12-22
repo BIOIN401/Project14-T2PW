@@ -4,7 +4,7 @@ import copy
 from t2pw_slim import config
 from t2pw_slim.llm import agent
 from t2pw_slim.llm.agent_ground import Verdict
-from t2pw_slim.llm.agent_tools import Tools
+from t2pw_slim.llm.agent_tools import Out, Tools
 from t2pw_slim.llm.schema import step_from
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
@@ -24,6 +24,15 @@ def test_solid_and_newest_steps_are_shown():
     assert "- r3:" in shown and f"- r{agent.MAX_LISTED + 3}:" in shown  # old and solid, newest and possible
     assert shown.endswith("(2 older possible step(s) not shown)")
     assert agent._steps(_pw(0)) == "(no step yet)"
+
+
+def test_which_searches_count_toward_the_stop():
+    listed: set[str] = set()
+    assert not agent._counts(Out("PMID 1", ["1"], True), "", listed)   # a finder that listed something new
+    assert agent._counts(Out("PMID 1", ["1"], True), "", listed)       # the same list again
+    assert agent._counts(Out("(no paper)"), "", listed)                # a finder that came back empty
+    assert not agent._counts(Out(""), "ToolError: x", listed)          # a tool error
+    assert agent._counts(Out("R00001 | a", ["R00001"]), "", listed)    # a result a step can come from
 
 
 def test_merge_again_with_a_better_source_raises_the_step_and_writes_the_file(tmp_path):
