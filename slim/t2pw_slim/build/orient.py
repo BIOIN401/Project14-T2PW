@@ -11,7 +11,8 @@ reaction (substrate -> product, ``irreversible``), which is the physiological di
    does (job 68: fatty acid elongation) and outrank arrows that say the opposite (job 78: sulfite reductase).
 A side made of currency alone (ammonia, CO2) is read with all its compounds (job 78: nitrite reductase).
 A turned step swaps its inputs and outputs whole, so the cofactors go with it (NAD+ and NADH). Nothing is deleted, and a turn never makes a step
-solid (job 58: kegg_solid.py decides that). Last, one reaction solid both ways is one step (job 78). run["orient"] lists every step.
+solid (job 58: kegg_solid.py decides that). run["orient"] lists every step. ``one_way``, which run.py calls once the steps have their places
+and no later lookup adds one, then keeps one of two solid steps that mirror each other (job 78).
 """
 from __future__ import annotations
 
@@ -139,15 +140,17 @@ def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set
     return fits_now and not fits_turned, fits_turned
 
 
-def one_way(pw: Any, against: Any = (), agreed: Any = ()) -> list[str]:
+def one_way(pw: Any) -> None:
     """Job 78 (ERRORS.md A50 a): two solid steps that are each other's mirror in every molecule but water and H+, not in two different
-    places, are one reaction. One database step is made `possible`: the one in ``against`` (it runs against KEGG's direction and only its
-    mirror kept it from being turned), else the later one. Never one in ``agreed`` (KEGG runs it that way: a paper reading of NADase run
-    backwards must not dash it), and two steps of the paper both stay. Returns the ids."""
+    places, are one reaction. One database step is made `possible`: the one orient kept against KEGG's direction (only its mirror held it),
+    else the later one. Never one KEGG agrees with (a paper reading of NADase run backwards must not dash it), and two steps of the paper
+    both stay. Records run["orient"]["mirrored"]."""
+    o = pw.run.setdefault("orient", {})
+    against, agreed = o.get("kept_by_route", []) + o.get("kept_by_chemistry", []), o.get("agreed", [])
     def side(parts: Any) -> frozenset:
         return frozenset(c.kegg or c.id for p in parts if (c := pw.compound(p.ref)) and c.kegg not in ("C00001", "C00080")
                          and c.name.casefold() not in ("water", "h2o", "h+", "proton", "hydron", "hydrogen ion"))
-    out: list[str] = []
+    out = o["mirrored"] = []
     solid = [r for r in pw.reactions if r.status != "possible"]
     for i, a in enumerate(solid):
         for b in solid[i + 1:]:
@@ -160,19 +163,12 @@ def one_way(pw: Any, against: Any = (), agreed: Any = ()) -> list[str]:
             drop.status = "possible"
             pw.note(drop.id, "info", f"This is step {(a if drop is b else b).id} written the other way round, so it is only possible: one reaction is one step.")
             out.append(drop.id)
-    return out
 
 
 def orient(pw: Any, f: Any) -> dict:
-    """Turn the database steps that run against KEGG's direction and against the route, then keep one of two mirrored steps. Records run["orient"]."""
+    """Turn the database steps that run against KEGG's direction and against the route. Records run["orient"]."""
     out: dict = {"turned": [], "kept_by_route": [], "kept_by_chemistry": [], "agreed": []}
     pw.run["orient"] = out
-    _turn(pw, f, out)
-    out["mirrored"] = one_way(pw, out["kept_by_route"] + out["kept_by_chemistry"], out["agreed"])
-    return out
-
-
-def _turn(pw: Any, f: Any, out: dict) -> None:
     cand = {}
     for r in pw.reactions:
         ecs, ev = _cites(r), r.evidence
@@ -181,7 +177,7 @@ def _turn(pw: Any, f: Any, out: dict) -> None:
             cand[r.id] = ecs
     maps = {m for r in pw.reactions if r.id in cand for e in r.evidence for m in MAPNOTE.findall(e.note or "")}
     if not cand or not maps:
-        return
+        return out
     arrow, lines = arrows(f, maps, pw), module_lines(f, maps, pw)
     weak = set(pw.run.get("weak_direction", []))
     solid = [x for x in pw.reactions if x.status != "possible"]  # built once: orient promotes nothing, so this stays as the pass began
@@ -210,3 +206,4 @@ def _turn(pw: Any, f: Any, out: dict) -> None:
         r.evidence = [dataclasses.replace(e, note=(e.note or "") + "; direction turned: " + why) if e.accession in cand[r.id] else e for e in r.evidence]
         pw.note(r.id, "info", f"Direction turned ({why}); it was written {was}.")
         out["turned"].append(r.id)
+    return out

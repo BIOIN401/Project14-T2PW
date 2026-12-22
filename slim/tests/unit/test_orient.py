@@ -127,7 +127,9 @@ def test_one_reaction_solid_both_ways_is_one_step():
         return Reaction(id=i, inputs=[Participant(x) for x in ins], outputs=[Participant(x) for x in outs], status=status, place=place)
 
     def run(*steps, against=(), agreed=()):
-        return one_way(Pathway(name="x", organism="o", compounds=cs, reactions=list(steps)), against, agreed)
+        pw = Pathway(name="x", organism="o", compounds=cs, reactions=list(steps), run={"orient": {"kept_by_route": list(against), "agreed": list(agreed)}})
+        one_way(pw)
+        return pw.run["orient"]["mirrored"]
 
     assert run(step("r1", ["c1"], ["c2", "c3"]), step("r2", ["c2"], ["c1"])) == ["r2"]  # water does not count
     assert run(step("r1", ["c1"], ["c2"]), step("r2", ["c2"], ["c1"], "stated")) == ["r1"]  # the paper's step stays
