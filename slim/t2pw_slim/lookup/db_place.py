@@ -12,6 +12,8 @@ enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries o
 included) are asked. The place is set only when every one of them states a location and one_place() reads one
 compartment from all of them; an entry with no location may be the isoform that sits elsewhere. Such a step gets
 no evidence line: the entries are a source for the place, not for the step.
+Every location read for a step is also kept in run["uniprot_places"], so no neighbour's place is spread against it
+(build/place_infer.py).
 """
 from __future__ import annotations
 
@@ -85,6 +87,11 @@ def one_place(enzymes: list[list[str]]) -> str | None:
     return next(iter(keys)) if len(keys) == 1 and keys <= set(P.KNOWN) else None
 
 
+def _keep(pw: Pathway, rid: str, values: list[list[str]]) -> None:
+    if keys := sorted({_key(v) for own in values for v in own}):
+        pw.run.setdefault("uniprot_places", {})[rid] = keys
+
+
 def fill(pw: Pathway, f: Any) -> list[str]:
     """Set place on the placeless steps it can, and return their ids. FetchError goes up to the caller's soft stage."""
     seen: dict[str, list[str]] = {}
@@ -99,12 +106,14 @@ def fill(pw: Pathway, f: Any) -> list[str]:
                 if a not in seen:
                     seen[a] = locations(f, a)
             values = [seen[a] for a in accs]
+            _keep(pw, r.id, values)
             src = next((a for a in accs if seen[a]), accs[0])
             who, origin = f"UniProt {_named(accs)}", f"UniProt {src}"
         elif pw.taxon and (ecs := step_ecs(pw, r)):
             for e in ecs:
                 if e not in by_ec:
                     by_ec[e] = ec_entries(f, e, pw.taxon)
+            _keep(pw, r.id, [own for e in ecs for own in (by_ec[e] or {}).values()])
             if not (entries := joined([by_ec[e] for e in ecs])):
                 continue
             values, src = list(entries.values()), next(iter(entries))

@@ -17,7 +17,10 @@ in that compartment, so both stay one model. Rules:
   from it (else it is a middle step). That is a guess: place_inferred, place_from says so, and a note;
 - a neighbour that runs the other way (it makes this step's input from this step's output, as the proline
   breakdown route does next to synthesis) is never counted;
-- summary steps are skipped, both as the step and as neighbours.
+- summary steps are skipped, both as the step and as neighbours;
+- last (job 85, spread()): a step still without a place takes the one place all its placed neighbours have, a database's
+  or an inferred one too, repeated until nothing changes. Only for the places in POOL, never through a compound
+  that a transport moves, and never to a step whose own enzymes UniProt puts elsewhere.
 Main compounds only: side molecules (ATP, water, NAD(P)H ...) are made and used everywhere.
 """
 from __future__ import annotations
@@ -25,9 +28,15 @@ from __future__ import annotations
 import re
 
 from ..model import Pathway, Place
+from ..vendor.currency import is_currency
 from . import places as P
+from .rejoin import INSIDE
 
 BUSY = 3
+# job 85: the places that pass from step to step, the cell's own soluble compartments. A membrane is where one enzyme sits,
+# not where its substrates are; outside the cell and names places.py does not know are never assumed.
+POOL = ("cytosol", "mitochondrion", "chloroplast_stroma", "plastid", "endoplasmic_reticulum", "golgi", "peroxisome",
+        "nucleus", "vacuole", "lysosome")
 
 # job 47 (F5): membrane -> its two sides, as place keys (a side may have two keys for the same space). The sides of a
 # transport that names one side are completed from this table: the other side is marked inferred.
@@ -51,6 +60,51 @@ def _main(pw: Pathway, parts) -> set[str]:
 def _cell(pw: Pathway, key) -> bool:
     """A transport end a step can take as its place: a compartment, not the tissue or body fluid a transport may name."""
     return bool(key) and not P.is_context(pl.name if (pl := pw.place(key)) else key)
+
+
+def _fits(pw: Pathway, rid: str, place: str) -> bool:
+    """False when UniProt names places for the step's enzymes (lookup/db_place.py keeps them) and none is this one."""
+    seen = pw.run.get("uniprot_places", {}).get(rid)
+    return not seen or any(k == place or INSIDE.get(k) == place for k in seen)
+
+
+def spread(pw: Pathway) -> list[str]:
+    """Give each unplaced solid step the one place its placed neighbours share, until nothing changes; return their ids.
+    Neighbours make a main input of the step or use a main output of it (not both: that one runs the other way). A busy
+    compound, a currency compound and a transport's cargo link nothing."""
+    steps = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
+    users: dict[str, int] = {}
+    for s in steps:
+        for c in _main(pw, s.inputs) | _main(pw, s.outputs):
+            users[c] = users.get(c, 0) + 1
+    moved = {c for t in pw.transports if t.status != "possible" for c in t.cargo}
+
+    def links(parts) -> set[str]:
+        return {c for c in _main(pw, parts) if c not in moved and users[c] <= BUSY + 1
+                and not is_currency((x := pw.compound(c)).name, kegg=x.kegg)}
+
+    near: dict[str, list] = {}
+    for r in steps:
+        ins, outs = links(r.inputs), links(r.outputs)
+        near[r.id] = [s for s in steps if s is not r and bool(links(s.outputs) & ins) != bool(links(s.inputs) & outs)]
+    done: list[str] = []
+    while True:  # a whole round at a time, so the order of the steps does not matter
+        found = []
+        for r in steps:
+            if r.place:
+                continue
+            placed = [s for s in near[r.id] if s.place]
+            places = {s.place for s in placed}
+            if len(places) == 1 and (place := places.pop()) in POOL and _fits(pw, r.id, place):
+                found.append((r, place, ", ".join(s.id for s in placed)))
+        if not found:
+            return done
+        for r, place, by in found:
+            r.place, r.place_inferred, r.place_from = place, True, f"the steps next to it ({by})"
+            pl = pw.place(place)
+            pw.note(r.id, "info", f"Place inferred: the paper gives no place for this step; it is drawn in "
+                                  f"{pl.name if pl else place} because every placed step next to it ({by}) is there.")
+            done.append(r.id)
 
 
 def infer(pw: Pathway, guess: bool = True) -> list[str]:
@@ -119,6 +173,7 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
                               + (", and it is the first or last step of the route, so that is the only neighbour." if one_side else "."))
         done.append(r.id)
     if guess:
+        done += spread(pw)
         sides(pw)  # after the route-end guesses, so an inferred side never feeds them
     return done
 
