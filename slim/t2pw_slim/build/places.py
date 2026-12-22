@@ -81,14 +81,14 @@ def norm(name: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" .,;")
 
 
-def key_for(name: Optional[str]) -> Optional[str]:
-    """Return a place key for a spelling, or None for no place."""
+def key_for(name: Optional[str], peel: bool = True) -> Optional[str]:
+    """Return a place key for a spelling, or None for no place. peel=False reads no tissue or cell word off the front."""
     if not name or not name.strip():
         return None
     n = s = norm(name)
-    while s not in _BY_SPELLING and (m := _QUALIFIER.match(s)):  # "brain mitochondria", "liver microsomes": the compartment
+    while peel and s not in _BY_SPELLING and (m := _QUALIFIER.match(s)):  # "brain mitochondria", "liver microsomes"
         s = s[m.end():]
-    if s in _BY_SPELLING and (s == n or s != "matrix"):
+    if s in _BY_SPELLING and (s == n or s not in _PLANT_OR_ORGANELLE):
         return _BY_SPELLING[s]
     return re.sub(r"[^a-z0-9]+", "_", n).strip("_") or None
 
@@ -102,11 +102,16 @@ _OLD = (r"leaf|leaves|fruits?|petals?|flowers?|roots?|seeds?|seedlings?|stems?|t
 _NEW = (r"hepatocytes?|neurons?|astrocytes?|adipocytes?|enterocytes?|myocytes?|erythrocytes?|rptecs?|"
         r"tubules?|tubular|glands?|liver|kidneys?|brain|gut|intestines?|intestinal")
 _CONTEXT_OLD = re.compile(rf"\b({_OLD})\b")
-_QUALIFIER = re.compile(rf"(?:{_OLD}|{_NEW}|neuronal|hepatic|renal|cardiac|thyrocyte|cellular|cell|human|mammalian|host)\s+")
+_QUALIFIER = re.compile(rf"(?!(?:bacteria|bacterial|yeasts?)\b)(?:{_OLD}|{_NEW}|neuronal|hepatic|renal|cardiac|thyrocyte|cellular|cell|human|mammalian)\s+")
+# words that mean a plant or organelle place only on their own: "cell envelope" and "tissue stroma" are not those
+_PLANT_OR_ORGANELLE = {"matrix", "stroma", "envelope", "inner envelope", "outer envelope"}
+# the whole body, a ketone body and an organ's wall hold a compartment word but are no compartment
+_NOT_ONE = re.compile(r"\b(whole|human) body\b|ketone bod|\b(gastric|stomach|gut|intestinal|bladder|arterial|vascular|vessel) wall\b")
 # a word for some membrane or space, none in particular
 _VAGUE = re.compile(r"(total |cellular |cell )?(membranes?|lumen|organelles?|compartments?)( fraction)?$")
 _COMPARTMENT = re.compile(r"membrane|lumen|matrix|stroma|envelope|space|reticulum|vacuol|plastid|chloroplast|mitochond|"
-                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm|plast|somes?\b|\bt tubules?|transverse|bod(y|ies)|droplet|tonoplast|granule|cili|flagell|synap|capsule|surface|\ber\b")
+                          r"cytosol|cytoplasm|nucle|peroxisom|golgi|thylakoid|apoplast|vesicle|organelle|lysosom|wall|periplasm|plast|somes?\b|\bt tubules?|transverse|bod(y|ies)|droplet|tonoplast|granule|cili|flagell|synap|capsule|surface|\ber\b|"
+                          r"lemma|crista|caveol|\brafts?\b|microvill|cisterna|plasmodesm|pyrenoid|chromatophor|cytoskelet|\b(imm|omm|ims)\b")
 
 
 def is_context(name: Optional[str], ends: bool = False) -> bool:
@@ -119,7 +124,13 @@ def is_context(name: Optional[str], ends: bool = False) -> bool:
     n = norm(name)
     if ends:
         return bool(_CONTEXT_OLD.search(n)) and not _COMPARTMENT.search(n)
-    return bool(_VAGUE.match(n)) or not _COMPARTMENT.search(n)
+    return bool(_VAGUE.match(n) or _NOT_ONE.search(n)) or not _COMPARTMENT.search(n)
+
+
+def peeled_together(a: Optional[str], b: Optional[str]) -> bool:
+    """True when two names are one key only because their cell or tissue words were read off ("astrocyte cytosol",
+    "neuronal cytosol"): as the two ends of a transport they are two places."""
+    return key_for(a) == key_for(b) and key_for(a, False) != key_for(b, False)
 
 
 def display(key: str, original: str) -> str:

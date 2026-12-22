@@ -112,3 +112,17 @@ def test_a_tissue_end_of_a_transport_gives_no_step_a_place():
     pw = build([{"kind": "transport", "cargo": ["A"], "from_place": "cytosol", "to_place": "blood", "quote": "q"},
                 step(["A"], ["B"], "E1")])
     assert infer(pw) == [] and pw.by_id()["r1"].place is None  # a guess never goes outside the cell
+
+
+def test_reading_off_a_cell_word_makes_no_new_place():
+    """Job 82 review: C1 to C3."""
+    for name in ("cell envelope", "bacterial envelope", "tissue stroma"):
+        assert P.key_for(name) not in P.KNOWN and not P.is_context(name), name
+    assert P.key_for("host cytosol") != P.key_for("bacterial cytoplasm")
+    for name in ("sarcolemma", "cristae", "lipid rafts", "microvilli", "plasmodesmata", "IMS side"):
+        assert not P.is_context(name), name
+    for name in ("whole body", "ketone bodies", "gastric wall"):
+        assert P.is_context(name), name
+    pw = build([{"kind": "transport", "cargo": ["glutamine"], "from_place": "astrocyte cytosol",
+                 "to_place": "neuronal cytosol", "quote": "q"}])
+    assert (pw.transports[0].from_place, pw.transports[0].to_place) == ("astrocyte_cytosol", "neuronal_cytosol")
