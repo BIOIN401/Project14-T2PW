@@ -35,3 +35,30 @@ def test_one_rule_a_step_goes_solid_only_from_the_pathways_own_map():
     assert (p.reactions[0].status, p.reactions[0].reversible, weak) == ("possible", True, set())
     p.reactions[0].evidence[0].note = "KEGG map map00230 (Purine metabolism), reaction R00001"
     assert make_solid(p, p.reactions[0], weak, "why") and p.reactions[0].status == "filled"
+
+
+def test_own_map_matches_one_pathway_by_its_main_words_and_never_a_neighbour():
+    p = pw()
+    for name, title in [("Folate metabolism", "One carbon pool by folate"), ("Bile acid biosynthesis", "Primary bile acid biosynthesis")]:
+        p.name = name
+        assert own_map(p, title), name
+    for name, title in [("Cysteine metabolism", "Cysteine and methionine metabolism"), ("Glycolysis", "Glycolysis / Gluconeogenesis"),
+                        ("Tryptophan biosynthesis", "Phenylalanine, tyrosine and tryptophan biosynthesis"),
+                        ("Tryptophan biosynthesis", "Tryptophan metabolism"), ("D-galactose degradation", "Galactose metabolism"),
+                        ("Lysine degradation", "Lysine biosynthesis"), ("Indole biosynthesis", "Indole diterpene alkaloid biosynthesis"),
+                        ("Metabolism", "Purine metabolism"),
+                        ("Shikimate pathway", "Biosynthesis of alkaloids derived from shikimate pathway")]:
+        p.name = name
+        assert not own_map(p, title), (name, title)
+
+
+def test_the_frame_takes_the_exact_title_then_the_own_map_then_the_first_that_holds_the_target():
+    from t2pw_slim.lookup.kegg import pick_map
+    maps = [["map00670", "One carbon pool by folate"], ["map00790", "Folate biosynthesis"], ["map09999", "Antifolate resistance of folate"]]
+    p = pw()
+    p.name = "Folate biosynthesis"
+    assert pick_map(p, maps, "folate")[0] == "map00790"
+    p.name = "Folate metabolism"
+    assert pick_map(p, maps, "folate")[0] == "map00670"
+    p.name = "Folate degradation"  # no map is its own: the first whose title holds the target, as before
+    assert pick_map(p, maps[1:], "folate")[0] == "map00790" and pick_map(p, maps, "biotin") is None

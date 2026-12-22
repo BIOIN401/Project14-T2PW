@@ -59,6 +59,12 @@ def modules(rows: list[list[str]], name: str):
     yield from later
 
 
+def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> Optional[list[str]]:
+    """The map with the pathway's exact name, else the first that is its own by main words (job 60), else the first whose title holds the target."""
+    fit = [m for m in maps if own_map(pw, m[1]) or f" {_t(target)} " in f" {_t(m[1])} "]
+    return min(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])), default=None)
+
+
 def module_ecs(f: Any, mid: str) -> list[str]:
     route, _ = parse_module(_get(f, "get/" + mid))
     rn = entries(f, "rn", [x for r in route[:MAX_STEPS] for x in r[0]])
@@ -136,7 +142,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
-        mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
+        mod = pick_map(pw, maps, target)
         ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
@@ -242,7 +248,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if sure and not is_module:
-            why = f"from {why}; the map is the pathway's own (its title is the pathway name) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
+            why = f"from {why}; the map is the pathway's own (by its title) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
         if rid in NEVER_SOLID:
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
@@ -308,7 +314,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     pw.note("pathway", "info", f"{why}so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
             + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
             + ("." if is_module else ". A map is undirected and broader than the route: its steps are filled only when the map is the pathway's own "
-               "(its title is the pathway name), the organism has a gene for the reaction and KEGG's direction stands; the others are only possible (dashed, not in the SBML)."))
+               "(by its title), the organism has a gene for the reaction and KEGG's direction stands; the others are only possible (dashed, not in the SBML)."))
     return out
 
 
