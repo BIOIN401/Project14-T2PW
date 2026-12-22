@@ -69,3 +69,13 @@ Rule table: `job62_rules_table.md`. Review: `job62_review.md`. The bridge and on
 A step an exactly named Reactome pathway gives goes solid though a dashed KEGG copy came first.
 Review: `job66_review.md`. The second half, wider KEGG map titles, was dropped: +6 found and +2 extras on the
 tuning rows for 38 or more lines. It stays on `slim/fetch-j66`.
+
+## OpenAlex, kept (job 62 part C, `slim/fetch-j62c` not merged)
+10 plant rows run with and without it on job 58's code (`C:/t/fast/j62c/{ctl,plants}`), one run each. The rows were picked
+because they had changed in the 100-row run, so this shows that something is lost, not how much on average.
+- Solid steps 126 with it, 99 without; dashed 294 and 267. Correctness of those steps was not judged.
+- Four papers had their full text from OpenAlex. Without it one came from Semantic Scholar and three fell to abstract only
+  (row 24: 9 solid steps to 1; row 71: 11 to 6; row 15: 14 to 14).
+- Its paper search found one lost paper that no other source had, abstract only. Rows 2, 6 and 12 also lost a readable
+  paper that the other sources still found, so its hits seem to move the ranking. Not proved.
+Rule was: drop it if nothing is lost. Something is lost, so it stays.
