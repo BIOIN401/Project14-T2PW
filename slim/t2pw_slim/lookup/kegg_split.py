@@ -28,6 +28,7 @@ from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
 from .kegg_link import CPD, PAIR, links
 from .kegg_look import ec_of
+from .kegg_parse import ko_genes
 
 CAP = 12       # steps with no single KEGG reaction examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split; 5 * CAP pairs are asked
 MAX_RN = 80    # reactions read per step
@@ -69,6 +70,9 @@ def _paths(adj: dict, a: str, c: str) -> list[list[tuple[str, str]]]:
 # ubiquinone/-ol, FMN/FMNH2, ferredoxins, the acceptor pair (the carriers of score.py's CURRENCY_IDS, plus the ids KEGG gave the run)
 CARRIERS = {"C02061", "C16693", "C10385", "C16695", "C00472", "C00530", "C15602", "C15603", "C00399", "C00390", "C00061", "C01847",
             "C00138", "C00139", "C00028", "C00030"}
+# glutamate, 2-oxoglutarate, pyruvate, acetyl-CoA, glycine, serine, glutamine, alanine, oxaloacetate, succinate, PEP, succinyl-CoA, aspartate:
+# they join nothing and decide no direction (job 41)
+GUARD = CARRIERS | {"C00025", "C00026", "C00022", "C00024", "C00037", "C00065", "C00064", "C00041", "C00036", "C00042", "C00074", "C00091", "C00049"}
 
 
 def _graph_sides(e: dict) -> tuple[set, set]:
@@ -113,7 +117,6 @@ def _net_ecs(direct: list[dict]) -> list[str]:
 
 def _genes(f: Any, code: str, rn: dict, rids: list[str]) -> tuple[dict, dict]:
     """(EC -> the organism's genes, reaction -> the genes of its KOs): a reaction with no EC (R08754) is checked by its KO, as promote does."""
-    from .kegg_promote import ko_genes  # lazy: kegg_promote imports kegg_onesided, which imports CARRIERS from here
     gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}))
     ko, has = ko_genes(f, code, rids)
     return gene, {r: [g for k in ko.get(r, []) for g in has.get(k, [])] for r in rids}
@@ -198,7 +201,6 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
             for best in [ch for ch in ranked if len(ch) == len(ranked[0]) and (ch is ranked[0] or (solid and have(ch) == len(ch)))][:ALT]:
                 mids = [y for y, _ in best[:-1]]
                 names = {cid: [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()] for cid, e in entries(f, "cpd", [a, c, *mids]).items()}
-                from .kegg_onesided import GUARD  # job 41's hubs: no split through glutamate, pyruvate, acetyl-CoA ...
                 if hub := [m for m in mids if is_currency(names.get(m, [m])[0], kegg=m) or m in GUARD]:
                     pw.note(r.id, "info", f"KEGG split: not split through {', '.join(hub)} ({a} -> {c}): a currency or hub compound sits in the middle.")
                     continue

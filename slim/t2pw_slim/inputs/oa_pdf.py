@@ -14,7 +14,7 @@ import re
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, List, Optional, Tuple
+from typing import Any, Callable, List, Tuple
 
 from ..lookup.http import FetchError, safe_url
 from .pdf import read_pdf

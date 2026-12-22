@@ -315,7 +315,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             if pw.run.get("kegg") or any(p.text_source == "abstract_only" for p in pw.papers):
                 connect(pw, f, texts.values())  # job 21 runs either way; the full frame ran in stage_extract (a blocked paper, or a name-only run with a frame), or found nothing
                 split(pw, f, texts.values())  # job 31: a lumped step A -> C that KEGG writes as A -> B -> C
-                promote(pw, f)  # job 33: a possible database step that bridges two solid steps and has a gene
+                promote(pw, f)  # job 33: the gene record of the possible steps, and the spontaneous rule
                 return
             old_c, old_p = {c.id for c in pw.compounds}, {p.id for p in pw.proteins}
             if (frame(pw, f, between=True) or {}).get("added"):

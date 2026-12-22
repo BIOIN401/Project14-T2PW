@@ -3,8 +3,9 @@
 The rule: a map step is solid when the map is the pathway's own (its title is the pathway name, or one pathway about the same main words: ``own_map``) and the organism has a gene for
 the reaction; it is written in KEGG's direction and a step of ours never decides it. Any other database step stays `possible`: the table of
 saved runs (job 58) shows chains, routes and joins to solid steps are right about half the time or less, an own map's gene-backed steps a little over half (214 right, 176 wrong), a bigger map's about one in six.
-The frame (kegg.py) applies it to the steps it adds; ``make_solid``, which the later rules (bridge, spontaneous, one-sided in kegg_promote.py and
-kegg_onesided.py) call, applies it to the `possible` steps they find. The copy test and the hubs they all use live here too.
+The frame (kegg.py) applies it to the steps it adds; ``make_solid``, which the spontaneous rule (kegg_promote.py) calls, applies it to the
+`possible` steps it finds. kegg_split.py (a lumped step written as a chain) makes steps of its own and can promote a `possible` one. The copy test
+and the hubs live here too.
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from ..model import Pathway
 from ..vendor.currency import is_currency
 
 
-DEPTH = 2  # hops from the solid steps that the bridge and spontaneous rules may chain (kegg_promote.py)
+DEPTH = 2  # passes of the spontaneous rule (kegg_promote.py)
 MAP = re.compile(r"KEGG map map\d+ \((.*?)\), reaction")
 
 

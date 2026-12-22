@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import re
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 from ..lookup.http import FetchError
 from .oa_pdf import MIN_CHARS, PdfFound, _download, _d

@@ -24,7 +24,6 @@ from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from .agent_ground import Verdict, copy_of_solid, ground
 from .agent_memory import Memory, is_empty, key_of
-from .agent_pick import pick_up
 from .agent_tools import Out, Tools
 from .client import LLMError
 from .gap_papers import Doc, _adopt
@@ -73,7 +72,7 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     """Returns pw.run["agent"]: {calls, cap, turns, steps_proposed, stated, filled, possible, joined, demoted_*}."""
     cap = settings.agent_calls
     st: dict = {"calls": 0, "cap": cap, "turns": 0, "steps_proposed": 0, "stated": 0, "filled": 0, "possible": 0, "joined": 0,
-                "skipped": 0, "repeats": 0, "empty": 0, "picked": 0, "demoted_organism": 0, "demoted_currency": 0, "demoted_table": 0, "papers": {}}
+                "skipped": 0, "repeats": 0, "empty": 0, "demoted_organism": 0, "demoted_currency": 0, "demoted_table": 0, "papers": {}}
     pw.run["agent"] = st
     path = run_dir / "agent.jsonl"
     path.write_text("", encoding="utf-8")
@@ -83,12 +82,6 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
         _loop(pw, llm, settings, tools, path, st, items, fresh, time.monotonic())
     finally:  # whatever the loop did, the steps it proposed are merged and the note says so
         try:
-            try:  # job 40: reactions a tool reply listed that the model never wrote down join as possible steps
-                got = pick_up(pw, tools.seen, items)
-                items.extend(got)
-                st["picked"] = len(got)
-            except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
-                pw.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
             _apply(pw, items, tools, papers, run_dir, st)
         finally:
             pw.note("pathway", "info", f"Search loop: {st['calls']} tool call(s) of {cap} allowed; {st['steps_proposed']} step(s) proposed: "
@@ -96,7 +89,7 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
                     f"(no tool result backs them: dashed, not in SBML); {st['joined']} already in the pathway and now cite the loop's source; "
                     f"demoted to possible or lower by the table, currency and organism checks: {st['demoted_table']}, "
                     f"{st['demoted_currency']}, {st['demoted_organism']}. {st['repeats']} call(s) repeated an earlier one and were answered from memory, "
-                    f"{st['empty']} live call(s) came back empty, {st['picked']} listed reaction(s) the model never proposed were added as possible.")
+                    f"{st['empty']} live call(s) came back empty.")
     return st
 
 
@@ -230,7 +223,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             o = old[r.id]
             cited = [e for e in r.enzymes if e not in o.enzymes] if v.status != "possible" else []
             r.inputs, r.outputs, r.reversible, r.scope, r.status, r.ec, r.place = o.inputs, o.outputs, o.reversible, o.scope, o.status, o.ec, o.place
-            # job 40: a `possible` KEGG step is read by kegg_promote._plain(), which wants every evidence to be a plain KEGG citation. The loop's
+            # job 40: a `possible` KEGG step is read by orient._plain(), which wants every evidence to be a plain KEGG citation. The loop's
             # "common sense" (why it held the step) and a Rhea or Reactome id would make it fail (heme R03197 lost its promotion that way), so
             # such a step gets no Rhea or Reactome evidence from the loop (a quote still counts); the note below names the other source. Any other step gets every source but
             # the "common sense"
@@ -254,9 +247,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
                 r_.status = "possible"
                 pw.note(r_.id, "info", f"Search loop: a database result names this step, but it stays possible: {dup}.")
             else:
-                pw.note(r_.id, "info", "Search loop: a KEGG tool reply listed this reaction between compounds already in the pathway and the model "
-                        "never proposed it, so it is possible (dashed, not in SBML); the KEGG gates decide whether it goes solid." if "picked" in v.tags else
-                        "Search loop: " + {
+                pw.note(r_.id, "info", "Search loop: " + {
                     "stated": "a paper the loop read states this step (the quote is in a passage a tool showed).",
                     "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
                     "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])

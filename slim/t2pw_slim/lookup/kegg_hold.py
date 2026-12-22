@@ -31,7 +31,7 @@ def hold(pw: Any, f: Any) -> dict:
     then R02287, which needs KEGG's equation, so an outage leaves it as it was and a warning."""
     from .http import FetchError
     from .kegg_parse import entries, equation
-    from .kegg_promote import _kegg_ids  # here, not at the top: kegg.py imports this file
+    from .kegg_solid import _kegg_ids  # here, not at the top: kegg.py imports this file
     out: dict = {"demoted": [], "turned": []}
     pw.run["kegg_hold"] = out
     cites = [(r, {e.accession for e in r.evidence if e.db == "KEGG"}) for r in pw.reactions]

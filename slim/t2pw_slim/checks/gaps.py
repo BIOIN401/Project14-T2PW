@@ -31,7 +31,6 @@ def run(pw: Pathway) -> None:
                 _gap(pw, r.id, "flag", "rule", f"missing_participant: only side molecules as {side}", f"missing_participant_{side}")
     # 3. missing_step: a main output that nothing uses and that no later step starts from, between two steps
     produced = {x.ref for r in pw.reactions for x in r.outputs}
-    consumed = {x.ref for r in pw.reactions for x in r.inputs} | {c for t in pw.transports for c in t.cargo}
     for r in pw.reactions:
         if not r.enzymes and r.status == "stated" and not r.summary_of:
             _gap(pw, r.id, "flag", "rule", "missing_step: no enzyme named for this step")
@@ -70,4 +69,3 @@ def run(pw: Pathway) -> None:
             _gap(pw, el.id, "flag", "rule", "unsourced: no paper, database or common-sense source recorded")
         elif el.id in rhea_added and not any(e.kind == "paper" for e in el.evidence):
             _gap(pw, el.id, "pass", "rhea", "filled from Rhea; the paper does not name it", "unsourced")
-    _ = consumed  # kept for a later dead-end check

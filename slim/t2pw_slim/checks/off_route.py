@@ -16,7 +16,7 @@ import re
 
 from ..build.merge import name_key
 from ..inputs.target import target_of
-from ..lookup.kegg_onesided import GUARD
+from ..lookup.kegg_split import GUARD
 from ..model import Pathway
 from ..vendor.currency import is_currency
 from .shape import HUB

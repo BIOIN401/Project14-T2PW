@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import re
 from typing import Any, Optional
-from urllib.parse import quote
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
@@ -126,13 +125,13 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     q = _q(re.sub(r"^(l|d|dl)-", "", target, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
     rows = [] if use_map else [ln.split("\t") for ln in _get(f, "find/module/" + q).splitlines() if "\t" in ln]
-    mod, via = None, None
+    mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else () if use_map else ((m, n, None) for m, n in modules(rows, pw.name)):
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
-        mod, via = cand[:2], cand[2]
+        mod = cand[:2]
         break
     enz_names: dict[str, str] = {}
     if mod:
