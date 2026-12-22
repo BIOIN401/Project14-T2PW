@@ -1,4 +1,4 @@
-"""Two helpers of the KEGG frame, moved out of kegg.py (job 27) to keep that file under 400 lines; kegg.py re-exports both."""
+"""Helpers of the KEGG frame, moved out of kegg.py (job 27) to keep that file under 400 lines; kegg.py imports them."""
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -56,3 +56,15 @@ def reverse_of(pw: Pathway, a: Optional[set[str]], b: Optional[set[str]]) -> Any
     """Job 29: the paper's own step that runs from b to a, for a database step from a to b (the paper contradicts its direction)."""
     return next((r for r in pw.reactions if r.status == "stated" and a and b and
                  b <= {p.ref for p in r.inputs} and a <= {p.ref for p in r.outputs}), None)
+
+
+def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optional[str], list, list]:
+    """One step for a route line of several reactions (``sides[i]``: (left, right) of (compound, coefficient) of ``read[i]``).
+    When they differ only in currency (``cur``: NADH or NADPH) one whole equation, of the first reaction the organism has a gene
+    for by EC (``ok``), else of the first listed: (that reaction, left, right). Else only what all share: (None, left, right)."""
+    shared = [{c for c, _ in sides[0][i]}.intersection(*({c for c, _ in s[i]} for s in sides)) for i in (0, 1)]
+    if all(cur(c) for s in sides for i in (0, 1) for c, _ in s[i] if c not in shared[i]):
+        j = next((j for j, x in enumerate(read) if x in ok), 0)
+        return read[j], *sides[j]
+    left, right = ([t for t in sides[0][i] if t[0] in shared[i]] for i in (0, 1))
+    return None, left, right

@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import ec_of, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -284,16 +284,18 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                 lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
             sides.append((lf, rt))
         left, right = sides[0]
-        if len(sides) > 1:  # alternatives (R00985,R00986): only the molecules every one of them has; Rhea fills the rest
-            left = [t for t in left if all(t[0] in {c for c, _ in s[0]} for s in sides)]
-            right = [t for t in right if all(t[0] in {c for c, _ in s[1]} for s in sides)]
-            pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; only the "
-                    "molecules they share were kept, and Rhea may add the rest.")
+        if len(sides) > 1:  # alternatives (R00985,R00986; R04429,R04430)
+            cur = lambda c: is_currency((names.get(c) or [""])[0], kegg=c)  # noqa: E731
+            pick, left, right = one_equation([y for y in rns if y in rn], sides, cur, ok)
+            rid = pick or rid
+            pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; " + (
+                f"they differ only in cofactors, so the equation of {pick} was taken (the first with an organism gene, else the first)."
+                if pick else "only the molecules they share were kept, and Rhea may add the rest."))
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
         old = find(frm, to, rns)[2]
-        ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
+        ec = list(dict.fromkeys(x for y in [rid, *rns] if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
         sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
