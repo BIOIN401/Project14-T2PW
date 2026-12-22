@@ -201,8 +201,10 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 ## Where this differs from the old repo
 
 - The web page uses the standard library's `http.server`, not Streamlit or FastAPI.
-- `SLIM_EXTEND` asks Reactome only. The old WikiPathways and PathBank candidate code is not ported yet;
-  MetaCyc and KEGG pathway files are not used (policy P-17: no KEGG REST calls). KEGG ids still come in by ChEBI cross-reference.
+- `SLIM_EXTEND` asks Reactome only. The old WikiPathways and PathBank candidate code is not ported yet.
+- KEGG is used throughout through its REST API (`rest.kegg.jp`, cached): modules and maps for the database
+  frame, reactions, compounds and the organism's genes (`lookup/kegg*.py`), and the search loop's `kegg` tool.
+  KEGG ids also come in by ChEBI cross-reference. MetaCyc is not used; AraCyc is read from the PMN data dump.
 - Many old files became one file each (lookups, checks, writer sections). No file is over 400 lines,
   except `t2pw_slim/vendor/`, which is the drawing code copied from t2pw (changes noted in `vendor/__init__.py`).
 - `data/` files (PathBank short names, the PW_C skip list) are read from the repo's `data/` folder, or
@@ -210,8 +212,8 @@ left out; a PathBank id matched only by short name is stripped unless the local 
   PWML layer then leaves those ids out and warns.
 - The vendored renderer is imported only when a drawing is made.
 - PWML simplifications: one place per reaction, so wildcard places become a warning and coupled
-  transport reactions are not needed; tissue and cell type are not written; the writer lays steps out in
-  plain rows (PathWhiz can re-lay them out); visible-state and enzyme-visualization rules are done by the
+  transport reactions are not needed; a place that is a tissue or cell type gets its own state and is not
+  combined with a compartment; the writer lays steps out in plain rows (PathWhiz can re-lay them out); visible-state and enzyme-visualization rules are done by the
   writer rather than as rules.
 - Nucleic-acid locations in the PWML writer use template 81 by guess. They are untested against PathWhiz.
 - `pathway.pwml` has not been imported into PathWhiz yet. Do that once with a passing run before
@@ -220,7 +222,7 @@ left out; a PathBank id matched only by short name is stripped unless the local 
 ## What is not built
 
 - Step 25 (optional): side-by-side comparison of slim's PWML against the old writer's on the same run.
-- No PathWhiz import test, no live-service tests. The unit tests cover structure and rules only.
+- No PathWhiz import test. The unit tests are offline; live services are checked by hand with `checks_live/` (below).
 
 ## Live checks (no mocks)
 
