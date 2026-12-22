@@ -34,6 +34,7 @@ class Seen:
     shown: dict[str, list[str]] = field(default_factory=dict)    # PMID -> passages
     lines: dict[str, str] = field(default_factory=dict)          # id -> the result line
     parts: dict[str, list[str]] = field(default_factory=dict)    # id -> the names of the reaction's compounds
+    sides: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)  # id -> (left names, right names) as the tool wrote them
     organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
 
 
