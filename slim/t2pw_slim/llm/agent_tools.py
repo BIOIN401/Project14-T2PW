@@ -75,10 +75,8 @@ class Tools:
             if size > CAP and kept:
                 break
             kept.append(r)
-        for i, ln, names, *sides in kept:
+        for i, ln, names in kept:
             self.seen.lines[i], self.seen.parts[i] = ln, names
-            if sides:
-                self.seen.sides[i] = sides[0]
         return Out("\n".join(r[1] for r in kept) or "(no result)", [r[0] for r in kept])
 
     def organism_reason(self, ident: str) -> str:
@@ -189,7 +187,7 @@ class Tools:
                 sides = [[re.sub(r"^\d+\s+", "", x.strip()) for x in re.split(r"\s\+\s", h) if x.strip()]
                          for h in (d.get("DEFINITION", "").split("<=>") + ["", ""])[:2]]
                 rows.append((rid, f"{rid} | {d.get('NAME', '')} | {d.get('DEFINITION', '')} | EC {d.get('ENZYME', '-')}",
-                             [x for h in sides for x in h], (sides[0], sides[1])))
+                             [x for h in sides for x in h]))
         return self._list(rows)
 
     def kegg_map(self, a: dict) -> Out:
@@ -224,8 +222,7 @@ class Tools:
         if hits is None:
             raise ToolError("Rhea gave no usable answer to this query")
         return self._list([(h["rhea_id"], f"{h['rhea_id']} | {h['equation']} | {h.get('status') or ''}",
-                            [p["name"] for p in (h.get("left") or []) + (h.get("right") or [])] or [h["equation"]],
-                            ([p["name"] for p in h.get("left") or []], [p["name"] for p in h.get("right") or []])) for h in hits])
+                            [p["name"] for p in (h.get("left") or []) + (h.get("right") or [])] or [h["equation"]]) for h in hits])
 
     def reactome(self, a: dict) -> Out:
         q = str(a.get("q") or a.get("query") or "").strip()
@@ -245,8 +242,7 @@ class Tools:
                     continue
                 names = [x["name"] for s in sides for x in s]
                 rows.append((e["stId"], f"{e['stId']} | {' + '.join(x['name'] for x in sides[0])} => "
-                                        f"{' + '.join(x['name'] for x in sides[1])} | {re.sub('<[^>]+>', '', e.get('name') or '')[:120]}", names,
-                             ([x["name"] for x in sides[0]], [x["name"] for x in sides[1]])))
+                                        f"{' + '.join(x['name'] for x in sides[1])} | {re.sub('<[^>]+>', '', e.get('name') or '')[:120]}", names))
         except FetchError as e:
             raise ToolError(f"Reactome could not be reached ({e})") from e
         return self._list(rows)
