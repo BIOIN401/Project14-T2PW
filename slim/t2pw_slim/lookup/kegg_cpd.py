@@ -56,6 +56,25 @@ def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:
     return out
 
 
+def whole(route: list, has: dict[str, bool]) -> bool:
+    """Every step of a module's route that lists orthologs has a gene for one of its reactions (``has``: ``ortho_steps``). A step
+    with no ortholog (a spontaneous one) does not count against it; a module that lists none is not known to be whole."""
+    return bool(has) and all(any(has.get(r) for r in rns) for rns, _, _ in route if has.keys() & set(rns))
+
+
+def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, str, list[str]]]:
+    """Job 72: the other modules named for the pathway (an alternative route) that the organism has whole, as ``_frame`` takes a
+    given module (see ``whole``). A module it has in part would add another organism's route."""
+    from .kegg import MAX_STEPS, _get, modules, organism_code, parse_module, search
+    code = organism_code(f, pw.organism) if pw.organism else None
+    got: dict[str, tuple[str, str, list[str]]] = {}
+    for name, t in (out.get("search") or [(pw.name, target)]) if code else []:
+        for mid, mname in modules(search(f, "module", t), name):
+            if mid != out["id"] and mid not in got and whole(parse_module(_get(f, "get/" + mid))[0][:MAX_STEPS], ortho_steps(f, code, mid)):
+                got[mid] = (mid, mname, [])
+    return list(got.values())
+
+
 def between(pw: Pathway, f: Any, target: str) -> dict:
     """The skipped-step check when the name found no usable module: apply the modules that hold two of our compounds, best
     first (most shared compounds, then most steps the organism has an ortholog gene for, then module id), up to CAP. Each

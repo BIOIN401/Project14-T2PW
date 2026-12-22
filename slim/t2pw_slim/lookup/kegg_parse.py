@@ -26,6 +26,12 @@ def _get(f: Any, path: str) -> str:
     return f.get_text(BASE + path) or ""
 
 
+def search(f: Any, db: str, t: str) -> list[list[str]]:
+    """The [id, name] rows of find/<db>/<t>."""
+    q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
+    return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
+
+
 def parse_flat(text: str) -> list[dict[str, list[str]]]:
     """KEGG flat files (entries end with ///) -> one {KEY: [lines]} per entry, only the keys in KEEP."""
     out = []

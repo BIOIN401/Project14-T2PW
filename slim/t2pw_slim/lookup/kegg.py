@@ -22,10 +22,10 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import between as between_modules, ortho_steps
+from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
-from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module  # noqa: F401
+from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
@@ -137,8 +137,14 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     try:
         out = _frame(pw, f, target, between)
         if out is not None:
-            if out.get("kind") == "module" and not between:  # job 29: the map's other reactions chain to the module's steps
-                try:
+            if out.get("kind") == "module" and not between:
+                try:  # job 72: the other modules of the same name (NAD from tryptophan as well as from aspartate)
+                    for more in also_named(pw, f, target, out):
+                        _frame(pw, f, target, given=more)
+                except FetchError as e:
+                    pw.note("pathway", "warn", f"KEGG modules: KEGG could not be reached ({e}); the first module's steps stay.")
+                pw.run["kegg"] = out  # the module the run is named after stays the first one
+                try:  # job 29: the map's other reactions chain to the module's steps
                     _frame(pw, f, target, use_map=True, other=out.get("search"))
                 except FetchError as e:
                     pw.note("pathway", "warn", f"KEGG map: KEGG could not be reached ({e}); the module's steps stay, no map step was taken.")
@@ -159,11 +165,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
-    def search(db: str, t: str) -> list[list[str]]:
-        q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
-        return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search("module", t), name) if not loose or same_way(pw.name, n))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or same_way(pw.name, n))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
@@ -180,7 +183,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         # job 69: under another name only the pathway's own map, never a title that merely holds it
-        maps = [m for _, t in other for m in search("pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search("pathway", target), target)
+        maps = [m for _, t in other for m in search(f, "pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search(f, "pathway", target), target)
         links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
         own = bool(mod and other)
@@ -254,7 +257,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         pw.note("pathway", "info", f"KEGG check: module {mid} ({mname}) has {len(route)} steps, but {len(anchors)} could be "
                 "matched to this pathway's steps (by KEGG compound id, then by name), so no skipped step was looked for.")
         return {}
-    if given:
+    if given and given[2]:  # found from our compounds; a module of the same name (job 72) lists none
         pw.note("pathway", "info", f"KEGG check: no usable KEGG module is named for \"{target}\"; module {mid} ({mname}) was found "
                 f"from the pathway's compounds, not from its name: it holds {', '.join(given[2])}.")
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
