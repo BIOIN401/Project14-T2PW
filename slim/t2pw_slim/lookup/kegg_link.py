@@ -70,7 +70,7 @@ def _plan(pw: Pathway, f: Any) -> dict:
     used = {p.ref for r in pw.reactions for p in r.inputs + r.outputs}
     ours: dict[str, Any] = {}  # KEGG id -> our first main compound with it, in our order (it names the part)
     for c in pw.compounds:
-        if c.kegg and CPD.fullmatch(c.kegg) and not c.side and not is_currency(c.name) and c.id in used:
+        if c.kegg and CPD.fullmatch(c.kegg) and not c.side and not is_currency(c.name, kegg=c.kegg) and c.id in used:
             ours.setdefault(c.kegg, c)
     plan["ours"] = ours
     ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}  # every compound of ours with that id

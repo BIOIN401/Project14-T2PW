@@ -22,7 +22,7 @@ def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
     mods: dict[str, list[str]] = {}
     try:
         for c in pw.compounds:
-            if c.id in used and c.kegg and c.kegg[0] == "C" and not c.side and not is_currency(c.name):
+            if c.id in used and c.kegg and c.kegg[0] == "C" and not c.side and not is_currency(c.name, kegg=c.kegg):
                 for line in _get(f, f"link/module/cpd:{c.kegg}").splitlines():
                     mid = line.partition("\t")[2].split(":")[-1].strip()
                     if mid.startswith("M") and c.name not in mods.setdefault(mid, []):

@@ -13,8 +13,9 @@ The ChEBI record has no "major species at pH 7.3" field and roles are not fetche
 from __future__ import annotations
 
 import re
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
+from ..model import Evidence, Pathway
 from . import pathbank_local
 from . import sources as S
 
@@ -95,3 +96,29 @@ def pick(hits: list[dict[str, Any]], infos: dict[str, dict[str, Any]],
 def pathbank_ids() -> set[str]:
     """ChEBI numbers that PathBank's own compounds carry (data/pathwhiz_id_db.json)."""
     return {re.sub(r"\D", "", k) for k in (pathbank_local.id_db().get("compounds") or {}).get("chebi") or {}}
+
+
+def family_kegg(pw: Pathway, records: Callable[[str], Optional[dict[str, Any]]]) -> None:
+    """Job 77: a compound with no KEGG id takes the one its ChEBI entry, conjugate acids, bases and tautomers hold, two
+    links out (the radius compounds.family_near joins at). Two ids in that family (sulfite reaches KEGG's sulfurous acid),
+    an id another compound has, or one that two compounds would take: none. ``records``: ChEBI number -> its record."""
+    rec = lambda n: records(n) or {}  # noqa: E731
+    near = lambda n: {r["id"] for r in rec(n).get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS}  # noqa: E731
+    want: dict[str, list] = {}
+    for c in pw.compounds:
+        n = re.sub(r"\D", "", c.chebi or "")
+        if not n or c.kegg:
+            continue
+        one = near(n)
+        kin = sorted((one | {y for x in one for y in near(x)}) | {n})
+        ids = {k: x for x in kin for k in (rec(x).get("xrefs") or {}).get("kegg_compound") or []}
+        if len(ids) == 1:
+            k, x = ids.popitem()
+            want.setdefault(k, []).append((c, x))
+    taken = {c.kegg for c in pw.compounds}
+    for k, got in want.items():
+        if k not in taken and len(got) == 1:
+            c, x = got[0]
+            c.kegg = k
+            c.evidence.append(Evidence(kind="db", db="ChEBI", accession="CHEBI:" + x,  # the ending: pwml/rules_ids.py
+                                       note=f"kegg {k} of this conjugate acid, base or tautomer, from ChEBI cross-reference"))
