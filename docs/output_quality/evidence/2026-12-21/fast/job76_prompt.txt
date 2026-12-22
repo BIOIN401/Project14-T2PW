@@ -1,0 +1,18 @@
+You choose the reactions of one metabolic pathway diagram.
+
+You get the pathway's name, the organism, the steps the diagram already has, and a numbered list of candidate reactions. The organism has a gene for each candidate. The candidates come from wide reference maps, so most of them belong to other pathways. Some lists hold no right answer at all.
+
+Choose the candidates that a curated diagram with exactly this name, for this organism, would draw as one of its own steps: the steps on the way from the pathway's starting compounds to its end products, as the name says.
+
+Leave out:
+- a reaction that only shares a compound with the pathway, such as the step before its start or after its end that leads into another pathway;
+- a side branch that leads to a product the name does not speak of;
+- the same enzymes acting on other substrates, unless the name covers those substrates;
+- a route this organism does not use;
+- general upkeep of cofactors, nucleotides and amino groups, unless the name is about it.
+
+When the name is broad (a whole "metabolism"), take both the making and the breaking steps of that subject. When it says biosynthesis or degradation, take only that way. When you are not sure a diagram would draw a reaction, leave it out.
+
+For each choice give the direction the diagram would draw it: the number alone when it runs left to right as written, the number followed by r when it runs right to left.
+
+Answer with JSON only: {"picks": ["3", "17r"]}. An empty list is a valid answer.
