@@ -37,18 +37,18 @@ def _t(s: str) -> str:
     return re.sub(r"^(l|d|dl) ", "", _norm(s))
 
 
-
 def modules(rows: list[list[str]], name: str):
     """The modules whose name is about the target, in KEGG's order: a biosynthesis name needs a module that makes it (its
-    product is the target), a degradation name one that starts from it, any other name either. A module whose name says
-    neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
+    product is the target), a degradation name one that starts from it, any other name either, but by its product only a
+    biosynthesis module (job 79: "Histidine degradation ... => glutamate" is not glutamate metabolism). A module whose name
+    says neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
     target = _t(target_of(name))
     bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
     later = []  # job 27: "Gibberellin A12 biosynthesis, plants, GAPP => GA12" is the biosynthesis of its subject, though the
     for mid, mname in rows:  # product is written "GA12": taken after every module that fits as before, so no earlier pick changes
         parts = [p.strip() for p in mname.split("=>")]
         subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
-        made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
+        made, uses = len(parts) > 1 and _t(parts[-1]) == target and bool(bio or deg or "biosynthesis" in mname.lower()), subj == target
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
         if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):

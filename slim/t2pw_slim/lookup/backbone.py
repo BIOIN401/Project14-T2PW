@@ -27,15 +27,23 @@ def counts(pw: Pathway) -> dict:
 
 def by_model_names(pw: Pathway, f: Any, llm: Any) -> None:
     """Job 71: KEGG answered and has nothing under the name: a module under a model's other names. Only for a name that says
-    making or breaking (a module must say the same) and an organism with a KEGG code (a step needs a gene)."""
+    making or breaking (a module must say the same) and an organism with a KEGG code (a step needs a gene). Job 79: as job
+    72, the further modules under those names that the organism has whole are read too (another route: rut for uracil)."""
     from .kegg import _frame, organism_code
-    from .kegg_solid import _way
+    from .kegg_cpd import also_named
+    from .kegg_solid import _way, same_way
     if pw.run.get("kegg") or pw.run.get("kegg_error") or not (llm and pw.organism and target_of(pw.name)):
         return
     if _way(pw.name) and organism_code(f, pw.organism):
         other = [(n, t) for n in model_names(llm, pw.name, pw.organism) if (t := target_of(n))]
         if other:
-            _frame(pw, f, target_of(pw.name), other=other, loose=True)
+            t = target_of(pw.name)
+            _frame(pw, f, t, other=other, loose=True)
+            if first := pw.run.get("kegg"):
+                for mid, mname, _ in also_named(pw, f, t, first):
+                    if same_way(pw.name, mname):
+                        _frame(pw, f, t, other=other, loose=True, given=(mid, mname, []))
+                pw.run["kegg"] = first  # the module the run is named after stays the first one
 
 
 def backbone(pw: Pathway, f: Any, soft: Callable[..., Any], llm: Any = None) -> dict:
