@@ -4,7 +4,7 @@ from t2pw_slim.build import places as P
 from t2pw_slim.build.merge import merge
 from t2pw_slim.build.place_infer import infer
 from t2pw_slim.llm.schema import parse_extraction
-from t2pw_slim.model import Pathway
+from t2pw_slim.model import Evidence, Pathway
 from t2pw_slim.out.drawing import to_drawing_model
 
 
@@ -126,3 +126,19 @@ def test_reading_off_a_cell_word_makes_no_new_place():
     pw = build([{"kind": "transport", "cargo": ["glutamine"], "from_place": "astrocyte cytosol",
                  "to_place": "neuronal cytosol", "quote": "q"}])
     assert (pw.transports[0].from_place, pw.transports[0].to_place) == ("astrocyte_cytosol", "neuronal_cytosol")
+
+
+def test_the_reviewed_entries_of_an_ec_decide_only_when_every_one_has_a_location():
+    """Job 85: an entry with no location may be the isoform that sits elsewhere; a cut answer decides nothing."""
+    from t2pw_slim.lookup.db_place import joined, one_place, step_ecs
+    cyt, mito = {"P1": ["Cytoplasm, cytosol"]}, {"P2": ["Mitochondrion matrix"]}
+    assert one_place(list(joined([cyt]).values())) == "cytosol"
+    assert one_place(list(joined([cyt, mito]).values())) is None
+    assert joined([{**cyt, "P3": []}]) == {} == joined([cyt, None]) == joined([{}])
+    pw = build([step(["A"], ["B"], "E1")])
+    r = pw.by_id()["r1"]
+    p = pw.protein(r.enzymes[0])
+    r.ec, p.ec = ["1.1.1.1", "1.1.1.-"], ["2.7.1.1", "1.1.1.1"]
+    assert step_ecs(pw, r) == ["1.1.1.1", "2.7.1.1"]  # a paper enzyme's EC counts, a partial one does not
+    p.evidence.append(Evidence(kind="db", db="UniProt", accession="Q1", note="name search, score 0.8"))
+    assert step_ecs(pw, r) == ["1.1.1.1"]  # a loose UniProt name match is not trusted
