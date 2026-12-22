@@ -13,12 +13,11 @@ from . import sources as S
 
 QUICKGO = "https://www.ebi.ac.uk/QuickGO/services/ontology/go/"
 GO_ID = re.compile(r"GO:\d{7}")
-CHOICES = 8
+CHOICES = 6
 SIZE = 500  # UniProt's largest page; a process with more entries is too broad to list
-NOT_METABOLIC = re.compile(r"\b(regulation|response|transport|import|export|peptidyl|homeostasis)\b")
+NOT_METABOLIC = re.compile(r"\b(regulation|response|(?<!electron )transport|import|export|peptidyl|homeostasis)\b")
 DIRECTIONS = ((r"bio ?synthe(?:sis|tic process)|synthesis", "make"), (r"degradation|catabolism|catabolic process", "break"),
               (r"metabolism|metabolic process", "turnover"))
-FILLER = {"make", "break", "turnover", "pathway", "process", "cycle", "of", "and", "the", "acid", "compound"}
 COEF = re.compile(r"^(?:\d+|n|\(n[+-]\d+\))\s+")
 
 
@@ -27,19 +26,16 @@ def key(name: str) -> str:
     s = " ".join(name.casefold().split())
     for pattern, word in DIRECTIONS:
         s = re.sub(rf"\b(?:{pattern})\b", word, s)
-    s = re.sub(r"\b(?:l|d)-|\b(?:pathway|i{1,3}|iv)\b", "", s)
+    s = re.sub(r"\bl-|\b(?:pathway|i{1,3}|iv)\b", "", s)  # never "d-": a D- acid is another molecule
     return " ".join(s.split())
 
 
 def choose(query: str, results: list[dict]) -> tuple[Optional[dict], list[dict]]:
-    """(the one process whose name is the query's, or None; the processes that fit, best first). A near name is only a choice."""
+    """(the one process whose name is the query's, or None; the first processes in QuickGO's own order). A near name is only a choice."""
     found = [r for r in results if r.get("aspect") == "biological_process" and not r.get("isObsolete")
              and not NOT_METABOLIC.search(r.get("name") or "")]
-    want = set(key(query).split()) - FILLER
-    shared = lambda r: len(want & set(key(r["name"]).split()))  # noqa: E731
-    ranked = sorted((r for r in found if shared(r)), key=lambda r: -shared(r)) or found
     exact = [r for r in found if key(r["name"]) == key(query)]
-    return (exact[0] if len(exact) == 1 else None), ranked[:CHOICES]
+    return (exact[0] if len(exact) == 1 else None), found[:CHOICES]
 
 
 def search(f: Any, query: str) -> list[dict]:
@@ -63,7 +59,8 @@ def entries(f: Any, go_id: str, taxon: Any) -> list[dict]:
 def reactions(found: list[dict]) -> tuple[list[dict], list[str], int]:
     """(one record per Rhea id: {id, genes, protein, ec, equation, left, right}, the genes whose entry gives no Rhea
     reaction, the number of genes). Entries of several strains count once. Each enzyme's first reaction comes before any enzyme's second, so a cut list keeps the most enzymes; changes
-    to a protein come last. The equation is turned round only when UniProt states the reaction runs right to left and never the other way."""
+    to a protein come last. A transport ("(in)", "(out)") is left out: the loop writes reactions, so it would read as a conversion.
+    The equation keeps Rhea's written order, which is no direction."""
     out: dict[str, dict] = {}
     bare: list[str] = []
     for e in found:
@@ -74,7 +71,7 @@ def reactions(found: list[dict]) -> tuple[list[dict], list[str], int]:
         for c in e.get("comments") or []:
             rx = c.get("reaction") or {}
             rhea = next((x["id"] for x in rx.get("reactionCrossReferences") or [] if x.get("database") == "Rhea"), None)
-            if not rhea or not rx.get("name"):
+            if not rhea or not rx.get("name") or "(in)" in rx["name"] or "(out)" in rx["name"]:
                 continue
             had = True
             if rhea in out:
@@ -82,12 +79,9 @@ def reactions(found: list[dict]) -> tuple[list[dict], list[str], int]:
                     out[rhea]["genes"].append(gene)
                 continue
             left, _, right = rx["name"].partition(" = ")
-            ways = {p.get("directionType") for p in c.get("physiologicalReactions") or []}
-            if ways == {"right-to-left"}:
-                left, right = right, left
             sides = [[COEF.sub("", x.strip()) for x in half.split(" + ") if x.strip()] for half in (left, right)]
             out[rhea] = {"id": rhea, "genes": [gene], "protein": protein, "ec": rx.get("ecNumber") or "-",
-                         "equation": f"{left} = {right}", "left": sides[0], "right": sides[1]}
+                         "equation": rx["name"], "left": sides[0], "right": sides[1]}
         if not had:
             bare.append(gene)
     nth: dict[str, int] = {}

@@ -13,6 +13,7 @@ def test_pathway_and_go_names_fold_together():
     assert key("Heme Biosynthesis") == key("heme biosynthetic process")
     assert key("Uracil Degradation III") == key("uracil catabolic process")
     assert key("Sulfur Metabolism") != key("sulfur compound metabolic process")
+    assert key("D-Proline Degradation") != key("L-proline catabolic process")
 
 
 def test_only_an_exact_name_is_picked_and_noise_is_no_choice():
@@ -20,6 +21,9 @@ def test_only_an_exact_name_is_picked_and_noise_is_no_choice():
              bp("GO:4", "heme catabolic process"), bp("GO:5", "heme binding", aspect="molecular_function")]
     pick, choices = choose("Heme Biosynthesis", found)
     assert pick["id"] == "GO:1" and [c["id"] for c in choices] == ["GO:1", "GO:4"]
+    pick, choices = choose("Citric acid cycle", [bp("GO:6", "tricarboxylic acid cycle"), bp("GO:7", "citric acid secretion"),
+                                                  bp("GO:8", "electron transport chain")])
+    assert pick is None and [c["id"] for c in choices] == ["GO:6", "GO:7", "GO:8"]
     pick, choices = choose("Porphyrin and Heme Metabolism", found)
     assert pick is None and [c["id"] for c in choices] == ["GO:1", "GO:4"]
 
@@ -29,18 +33,18 @@ def entry(gene, *comments, protein="An enzyme"):
             "proteinDescription": {"recommendedName": {"fullName": {"value": protein}}}}
 
 
-def activity(rhea, name, way=None, ec=None):
-    return {"reaction": {"name": name, "reactionCrossReferences": [{"database": "Rhea", "id": rhea}], **({"ecNumber": ec} if ec else {})},
-            "physiologicalReactions": [{"directionType": way}] if way else []}
+def activity(rhea, name, ec=None):
+    return {"reaction": {"name": name, "reactionCrossReferences": [{"database": "Rhea", "id": rhea}], **({"ecNumber": ec} if ec else {})}}
 
 
-def test_reactions_join_genes_turn_right_to_left_and_count_strains_once():
+def test_reactions_join_genes_skip_transports_and_count_strains_once():
     a = activity("RHEA:1", "4 porphobilinogen + H2O = hydroxymethylbilane + 4 NH4(+)", ec="2.5.1.61")
-    b = activity("RHEA:2", "b + NADP(+) = a + NADPH", way="right-to-left")
-    rx, bare, genes = reactions([entry("g1", a, b), entry("g1", a), entry("g2", a), entry("g3"), entry("g3")])
+    b = activity("RHEA:2", "b + NADP(+) = a + NADPH")
+    t = activity("RHEA:5", "H(+)(in) = H(+)(out)")
+    rx, bare, genes = reactions([entry("g1", a, b, t), entry("g1", a), entry("g2", a), entry("g3"), entry("g3")])
     assert [r["id"] for r in rx] == ["RHEA:1", "RHEA:2"] and rx[0]["genes"] == ["g1", "g2"] and rx[0]["ec"] == "2.5.1.61"
     assert rx[0]["left"] == ["porphobilinogen", "H2O"] and rx[0]["right"] == ["hydroxymethylbilane", "NH4(+)"]
-    assert rx[1]["equation"] == "a + NADPH = b + NADP(+)" and rx[1]["ec"] == "-"
+    assert rx[1]["equation"] == "b + NADP(+) = a + NADPH" and rx[1]["ec"] == "-"
     assert bare == ["g3"] and genes == 3
 
 

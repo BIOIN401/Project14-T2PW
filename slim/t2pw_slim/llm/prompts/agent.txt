@@ -14,10 +14,11 @@ Tool calls left: {left}
 Ask the databases first. Read papers afterwards, for the larger gaps the databases leave.
 
 Tools (the "args" of each):
-- "go": {"q": "a pathway or process name, or a GO id such as GO:0006783", "find": "optional compound or gene word"}. Gives the
+- "go": {"q": "a pathway or process name, or a GO id such as GO:0000000", "find": "optional compound or gene word"}. Gives the
   enzymes {organism} has for that GO process, one line per Rhea reaction: id, genes, EC, equation. A listed Rhea id is proven
   for {organism}. When several processes fit, it lists them: call again with the id you mean. A process also holds side
-  reactions: take only the steps that belong to "{pathway}".
+  reactions: a listed reaction is not proof that it belongs to "{pathway}", so take only the steps that do. An equation has no
+  direction: write the step the way the pathway runs.
 - "pubmed_search": {"query": "words to search, for example hypotaurine biosynthesis human"}. Gives PMIDs, titles, abstracts.
 - "read_paper": {"pmid": "12345678", "focus": "words that name the step you look for"}. Gives the passages of the full text
   that match the focus. Only an open full text can be read.

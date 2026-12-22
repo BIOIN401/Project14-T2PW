@@ -237,21 +237,20 @@ class Tools:
         """The reviewed enzymes of the run's organism in one GO process, a line per Rhea reaction. Never another organism: the
         listed ids count as proven for this one."""
         q = str(a.get("q") or a.get("id") or a.get("query") or "").strip() or self.pw.name
-        if not self.pw.organism:
-            raise ToolError("the run has no organism, so its enzymes cannot be listed")
+        if not self.pw.taxon:
+            raise ToolError("the run has no organism with a taxon id, so its enzymes cannot be listed")
         try:
-            taxon = self.pw.taxon or next(iter(sources.ncbi_taxids(self.f, self.pw.organism)), None)
-            if not taxon:
-                raise ToolError(f"NCBI Taxonomy has no id for {self.pw.organism}")
             if U.GO_ID.fullmatch(q.upper()):
                 pick, choices = U.term(self.f, q.upper()), []
+                if pick and (pick.get("aspect") != "biological_process" or pick.get("isObsolete")):
+                    raise ToolError(f"{q} is not a current GO biological process")
             else:
                 pick, choices = U.choose(q, U.search(self.f, q))
-            other = "; ".join(f"{c['id']} {c['name']}" for c in [c for c in choices if not pick or c["id"] != pick["id"]][:6])
+            other = "; ".join(f"{c['id']} {c['name']}" for c in choices if not pick or c["id"] != pick["id"])
             if not pick:
                 return Out(f"No one GO process is named {q!r}. Call go again with the id of the one you mean: {other}" if other
                            else f"(no GO process is named like {q!r}; use other words)")
-            found = U.entries(self.f, pick["id"], taxon)
+            found = U.entries(self.f, pick["id"], self.pw.taxon)
         except FetchError as e:
             raise ToolError(f"GO or UniProt could not be reached ({e})") from e
         rxns, bare, n = U.reactions(found)
@@ -261,9 +260,11 @@ class Tools:
         rows = [r for r in rows if want in r[1].casefold()]
         head = (f"{pick['id']} {pick['name']} in {self.pw.organism}: {n} reviewed gene(s), {len(rxns)} Rhea reaction(s)"
                 + (f", {len(rows)} with {want!r}" if want else "") + ".")
+        if not found:
+            head += " UniProt files none under this organism's taxon (a strain's entries may sit under another strain): not proof of absence."
         if len(found) >= U.SIZE:
             head += f" Too broad: only the first {U.SIZE} UniProt entries were read, so ask a narrower process id."
-        tail = f"\nGenes with no Rhea reaction: {', '.join(bare[:30])}{' ...' if len(bare) > 30 else ''}" if bare and not want else ""
+        tail = f"\nGenes with no listed reaction: {', '.join(bare[:30])}{' ...' if len(bare) > 30 else ''}" if bare and not want else ""
         if other:
             tail += f"\nOther processes: {other}"
         out = self._list(rows, CAP - len(head) - len(tail) - 200)
