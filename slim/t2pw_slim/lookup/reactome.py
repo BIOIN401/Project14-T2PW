@@ -4,7 +4,8 @@ The pathway is found by name in the species' event hierarchy (one call; the Cont
 Reactome and answers HTTP 500). Its reactions come from the ContentService; each gives inputs, outputs, catalysts and
 compartments. A compound's names and its ChEBI reference come from its own record. Same shape as lookup/kegg.py: every
 step is `filled`, the db evidence names the database and the reaction id (R-HSA-..., R-ATH-...), a step the paper
-already gave is joined (evidence added, the paper's status kept), and nothing is ever `stated`.
+already gave is joined (evidence added, the paper's status kept; a dashed database-only copy goes solid, job 66), and
+nothing is ever `stated`.
 A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
 """
 from __future__ import annotations
@@ -132,6 +133,8 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:
                 x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
+                if x.status == "possible" and ev in x.evidence and all(e.kind == "db" for e in x.evidence):  # job 66: the exactly named pathway
+                    x.status, x.reversible = "filled", None  # gives it too, so a dashed database copy that came first does not hold it back
         for e in list(ins.values()) + list(outs.values()):
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
                 c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
