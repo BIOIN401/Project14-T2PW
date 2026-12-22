@@ -73,7 +73,7 @@ Not merged (branches pushed):
 ### How to work (PO rules, all binding)
 - Each job: one Sonnet coder and one Opus reviewer (Sonnet reviewer if Opus is flagged). Reads by Haiku. Parallel
   jobs fine when files differ. No swarms, no review loops, no idle or polling agents.
-- Weekly usage stop 37%: `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row (par scripts do).
+- Weekly usage stop 45% (raised from 37% on 2026-12-21): `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row (par scripts do).
 - Code general and small: no pathway, compound, reaction, EC, gene id or PMID added to make a row pass; reviewers
   report lines added and removed. No file over 400 lines; only config.py reads the environment; nothing imports t2pw.
 - Tests run the real thing, no mocks. Every test and run through

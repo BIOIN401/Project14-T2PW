@@ -1,136 +1,80 @@
-# CLAUDE.md
+# CLAUDE.md: T2PW slim
 
-Project instructions for T2PW (Text-to-PathWhiz) live in **`AGENT_INSTRUCTIONS.md`**
-(pipeline architecture, key source files, stage contracts, conventions). Read that first
-for anything about how the pipeline itself works.
+**Goal.** A pathway name goes in. A pathway model, SBML and a drawing come out that match PathBank on
+about 80% of its steps, running locally on Windows. Judge every change by one test: does it find more
+real steps without adding wrong ones? A fix that adds more wrong steps than it finds is not a win.
 
----
+We work only in `slim/`. The old package (`src/t2pw/`), the web-server track and the PWML sprint are
+closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recovery_sprint/`.
 
-## Active track: T2PW Web Server (NAR Web Server Issue)
+## Read first
 
-Goal: a stand-alone, public T2PW web server, live and working for the NAR Web Server
-Issue letter of intent (**Dec 15, 2026**), and tested ready for the paper (**~Feb 15, 2027**).
-
-Integration branch: **`webserver/refactor`**, cut from `main`. Task branches are
-`ws/<TASK-ID>-<slug>` and merge into `webserver/refactor`. Only the product owner merges
-`webserver/refactor` into `main`.
-
-**Read before doing any web-server work:**
-
-| Document | Why |
+| File | Why |
 |---|---|
-| [`docs/webserver/PLAN.md`](docs/webserver/PLAN.md) | Scope, architecture, the refactor steps (R1–R6), the web workstreams (W1–W9), timeline |
-| [`docs/webserver/DECISIONS.md`](docs/webserver/DECISIONS.md) | Product decisions already made. Product owner only; never append yourself |
-| [`docs/webserver/LEDGER.md`](docs/webserver/LEDGER.md) | Live task state: dispatched, in review, merged, blocked. Single source of truth |
-| [`docs/webserver/ORCHESTRATOR.md`](docs/webserver/ORCHESTRATOR.md) | How the orchestrator runs the track, including model and effort routing |
-| [`docs/pwml_recovery_sprint/PRODUCT_CONTRACT.md`](docs/pwml_recovery_sprint/PRODUCT_CONTRACT.md) | Still the definition of biological correctness. Outranks any test or benchmark |
+| `slim/RULES.md` | The standing rules. Read before any code change |
+| `slim/ERRORS.md` | Known errors by cause. Large, with very long lines: read by row (`grep -n '^| A42 '`) |
+| newest `docs/output_quality/evidence/<date>/HANDOFF.md` | State, scores, open decisions, next step |
+| `slim/README.md` | What a run does, settings, commands |
+| `slim/jobs/` | Past job and reviewer rule files. The standing part is now in `.claude/agents/slim-*.md` |
 
-### Roles
+## How work runs
 
-The main session is the **Orchestrator**. It plans, dispatches, routes reviews and merges.
-**It writes no code and never approves its own work.** The only files it edits are
-`docs/webserver/LEDGER.md` and task RESULT docs.
+- Integration branch: `slim/build-kdfkfd`. Each job: branch `slim/fetch-jNN`, worktree `C:/t/slimfetch/wtNN`,
+  scratch `C:/t/slimfetch/jNN/` (brief `JOB.md`, record `RESULT.md`), review `C:/t/slimfetch/jNNrev/VERDICT.md`.
+- Each job gets one `slim-coder` (Sonnet) and one `slim-reviewer` (Opus). No swarms, no review loops, no
+  agents that wait or poll. Jobs that touch different files may run in parallel.
+- The main session creates the worktree, routes the review, merges, pushes, and records scores. It does not
+  approve its own code. Merge only after the reviewer approves the diff and the unit tests pass on the result.
+- Weekly usage stop: 45%. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
+- `git worktree remove` and `prune` are denied to Claude. Angad clears old worktrees.
 
-Subagents (`.claude/agents/`):
+## Code rules
 
-| Agent | Does | Default model / effort |
-|---|---|---|
-| `ws-scout` | Read-only code mapping: find symbols, callers, coupling. Returns short summaries | haiku / low |
-| `ws-implementer` | One task, one branch, isolated worktree, inside a declared file boundary | sonnet / medium |
-| `ws-ui-builder` | Front-end templates, CSS and JS for the public site | sonnet / high |
-| `ws-reviewer` | Independent review of the actual diff. No edit tools | opus / high |
-| `ws-test-runner` | Runs tests through the bounded wrapper, reports numbers. Fixes nothing | haiku / medium |
+- General: no pathway, compound, reaction, EC, gene id or PMID added to make a row pass, in code, a list, a
+  regex or a prompt. Never tune on the held-out rows (`C:/t/fast/hold10.txt`): totals only, at checkpoints.
+- Small: reuse, delete what a change replaces. Report lines added and removed, `t2pw_slim/` and `tests/` apart.
+- No file over 400 lines. Only `config.py` reads the environment. Nothing imports `t2pw`.
+- No mocks, fake replies or monkeypatching. Unit tests use pure functions on literal inputs; behaviour is
+  proved by replays of saved runs and by real runs.
+- Correctness: no new gold files. Compare finished output with online references. If a page cannot be read,
+  say so; never judge from memory. No quoted paper text in replies. Plain short sentences, no em dashes.
 
-The orchestrator **overrides model and effort per task** using the routing table in
-`docs/webserver/ORCHESTRATOR.md` § 3.
+## Safety rules (unbounded runs once filled this machine's memory)
 
-### Merge gates (web-server track)
+- Every test, replay and pipeline run goes through `docs/pwml_recovery_sprint/evidence/bounded_run.py`, with
+  zero surviving processes. pytest also needs `--basetemp` with its parent created first. Never `-n auto`.
+- No `&`, `nohup`, `Start-Process`, `python -` or heredoc into python. Long jobs: the Bash tool's
+  `run_in_background`. Kill only exact PIDs your job created, never python by name.
+- Never open, print or copy `.env` or a key. Never commit `.env`, or the caches under `data/`, `out/`,
+  `outputs/`, `tmp/` (tracked and always dirty). Stage files by name, never `git commit -a`.
+- `.claude/hooks/guard.py` enforces part of this. It matches text, so a harmless command that names pytest or
+  `python -` can be blocked: use Read, Grep or Write, and `git commit -F <file>`. Never route around a real block.
 
-No task branch merges into `webserver/refactor` unless **all** of these hold:
-
-1. Its dependencies are merged.
-2. Its diff stays inside the task's declared file boundary.
-3. Its focused tests pass, run through the bounded wrapper with **zero surviving processes**.
-4. The SMOKE suite (**511** tests, ~45 s, command in `docs/pwml_recovery_sprint/TEST_MATRIX.md`
-   "Commands") passes on the merge result.
-5. **Refactor tasks (R-series) change no behaviour.** The golden-seam tests pass unchanged:
-   `test_batch_driver_seam_golden.py`, `test_c011_freeze_seam_golden_equivalence.py`,
-   `test_streamlit_stage8_export_contract.py`, `test_streamlit_quarantine_boundary.py`.
-   From R3 on, the app-vs-`run_pathway` equivalence test also passes. A test that had to be
-   edited to pass is a reject unless the reviewer confirms the edit is only an import path.
-6. **No biology changes.** Logic under `src/t2pw/pipeline/`, `pwml/`, `mapping/`, `rag/`,
-   `curation/` and `llm/prompts/` is not changed by this track. Moving code out of
-   `streamlit_app.py` is allowed; changing what it does is not. If a web feature needs
-   a biology change, stop and record it as an open question for the product owner.
-7. An independent `ws-reviewer` approved the **actual diff**, not the implementer's report.
-8. A RESULT doc exists (`docs/webserver/results/<TASK-ID>.md`) and a LEDGER row was appended.
-
-### Commands
+## Commands (Bash, from the repo root)
 
 ```bash
-# Focused tests / SMOKE: the pinned form, through the wrapper (TEST_MATRIX "Commands" has the
-# SMOKE file list and the chunk-D AppTest runner). PYTHONPATH is required (exit 98 without it);
-# pinned_pytest takes no `--` separator.
-PYTHONPATH=<tree>/src .venv/Scripts/python.exe docs/pwml_recovery_sprint/evidence/bounded_run.py \
-  --label <l> --timeout <s> --json docs/webserver/evidence/<ID>/<l>.json -- \
-  .venv/Scripts/python.exe -u docs/pwml_recovery_sprint/evidence/pinned_pytest.py \
-  --pin-verdict docs/webserver/evidence/<ID>/<l>.pin.json -q --basetemp=C:/t/<short> <tests...>
+M=C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW; PY=$M/slim/.venv/Scripts/python.exe
+WT=$M   # or a worktree. PYTHONPATH and --cwd must both name it, or the wrong tree is tested.
 
-# Fatal lint (undefined names, syntax errors). Runs automatically on every edited .py file.
-.venv/Scripts/python.exe -m ruff check --select E9,F63,F7,F82 <paths>
+# unit tests (about 10 s)
+mkdir -p C:/t/unit
+PYTHONPATH=$WT/slim PYTHONUTF8=1 $PY $M/docs/pwml_recovery_sprint/evidence/bounded_run.py --label unit \
+  --timeout 300 --cwd $WT/slim --json C:/t/unit/unit.json -- $PY -m pytest -q --basetemp=C:/t/unit/pt tests/unit
+
+# frozen worktree for a batch, then the batch: 4 rows at once, each row wrapped, finished rows skipped
+git worktree add --detach C:/t/frz-<sha4> <sha>
+bash C:/t/fast/par2.sh C:/t/fast/fast12.txt C:/t/fast/<out> C:/t/frz-<sha4> 4
+# two batches side by side: set PAR_TOTAL to the total number of rows running
+
+# scores
+$PY C:/t/fast/fastscore.py C:/t/fast/<out> [C:/t/fast/<baseline>]              # s_ and p_ rows, every changed step
+$PY C:/t/fast/pbscore.py C:/t/fast/<out>/runs C:/t/fast/pb36_map.csv [--hold]   # PathBank rows, folders 1 to 36
 ```
 
-Full `ruff check` reports ~12k style findings; they are not a gate, so don't fix them.
-Grep skips `runs*/`, `docs/**/evidence/` and the caches (`.rgignore`); pass a path to search there.
+Copies of these scripts and sets: `docs/output_quality/evidence/2026-12-21/fast/`. Identical runs can differ at
+temperature 0: rerun before calling one run a regression. An LLM cache hit makes a code-only rerun cheap.
 
-**Hooks enforce part of the rules below** (`.claude/hooks/guard.py`, run its `--selftest` after
-editing it): pytest outside the wrapper or without `--basetemp`, `-n auto`, `taskkill /IM`,
-kill-python-by-name, `nohup`, `python -` on stdin, committing a cache, `.env` or a new
-`*quarantine_report.json`, and biology-path edits on `ws/*` branches. A `[guard.py]` block is
-a rule, not a glitch. Fix the command; never route around the hook.
+## Records
 
-### Standing rules (carried over from the PWML recovery sprint, still binding)
-
-- **Every test, benchmark and pipeline command runs through the bounded wrapper**
-  `docs/pwml_recovery_sprint/evidence/bounded_run.py`. No detached processes, no `nohup`.
-  Cleanup targets only PIDs the job created; `taskkill /IM python.exe` and `pkill python`
-  are forbidden. One heavy job at a time; never `pytest -n auto`.
-  Full policy: `docs/pwml_recovery_sprint/TEST_MATRIX.md` § 0.
-- **`--basetemp=<dir>` on every pytest run, and create its parent directory first.**
-  Without it, 83 tests error and you will report a false regression. Never run the full
-  suite unchunked (~16 GB).
-- **`T2PW_OFFLINE_CURATOR=1`** on any deterministic AppTest run (see TEST_MATRIX "Commands").
-- **Never commit a cache change.** `data/enrichment_cache.json` is 39 MB and tracked.
-- **Never commit secrets.** `.env` is gitignored and holds the OpenRouter key and the
-  PathBank MySQL credentials. The server gets its own read-only DB user.
-- **Do not rebuild what exists.** `docs/pwml_recovery_sprint/MASTER_PLAN.md` § 2 lists
-  what is already implemented: fetch, RAG, PDF parsing, PWML export, rendering, batch runner.
-- Identical runs give different Stage-1 results at temperature 0. Re-run before calling
-  a single run a regression.
-
-### Logging
-
-Work that only exists in a chat transcript is lost. Before a task is reported done:
-
-| what | where |
-|---|---|
-| the task record, including what failed and dead ends | `docs/webserver/results/<TASK-ID>.md` |
-| live state | one appended row in `docs/webserver/LEDGER.md` |
-| test reports, proofs, verdicts | `docs/webserver/evidence/<TASK-ID>/`, committed, never pasted |
-| an open product question | the RESULT doc, under **Open questions**, with options and costs |
-
-Docs-only commits are separate from code commits. Check `git status --porcelain` afterwards.
-
----
-
-## Archived: PWML Recovery Sprint (closed 2026-11-05)
-
-The sprint ran on `sprint/pwml-recovery` and is fully merged into `main` (`06a0b8c0`).
-Its documents stay in `docs/pwml_recovery_sprint/` as reference: `PRODUCT_CONTRACT.md`
-(still binding for biology), `TEST_MATRIX.md` (still binding for test discipline),
-`FINDINGS.md`, `DECISIONS.md` and `LEDGER.md` (history). Its `pwml-*` subagents remain
-available for biology work, which is outside the web-server track.
-
-Left open at close: `ORCH-804` (`orch804/ir-empty-state`) is **held, not merged** after a
-reviewer REJECT. Its record is on that branch (`ORCH-804-RESULT.md` § 9) and its last
-`LEDGER.md` row is on `main`.
+Scores, reviews and verdicts go in `docs/output_quality/evidence/<date>/`. A fault goes in `slim/ERRORS.md` as one
+row. Docs-only commits stay apart from code commits. Push often.
