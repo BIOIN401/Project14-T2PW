@@ -452,8 +452,6 @@ def build(ir):
         J.tip = r.get("name", "")
         if r.get("db_step"):  # F19: the step itself is from a database
             J.tip += " | added from %s (%s), not stated in the paper" % (str(r["db_step"].get("source") or "a database").replace("rhea", "Rhea"), r["db_step"]["accession"])
-        if r.get("place_from"):
-            J.tip += " | place from " + r["place_from"]
         J.dir = d
         J.dq = d == "<>" and r.get("direction_stated") is False  # two-way without its quote (a model that does not say: as before, stated)
         cm = r.get("completion") or {}
@@ -3392,7 +3390,7 @@ def node_svg(n, style, m=None):
                 da += f' data-mism="{len(n.mism)}"'
         if pbn:  # a step, or a transport with an end, whose place is the pathway's or not stated
             da += f' data-pb="{escape(getattr(n, "pbs", [""])[0])}"'
-            tipt += "  |  place: " + ((getattr(n, "pwhy", "") or "not stated by the paper") if n.pbs[0] == "not_stated" else "taken from the pathway") + (" (an end of the transport)" if n.jkind == "transport" else "")
+            tipt += "  |  place: " + ((getattr(n, "pwhy", "") or "not stated by the paper") if n.pbs[0] == "not_stated" else "from " + (n.merged[0].get("place_from") or "the pathway")) + (" (an end of the transport)" if n.jkind == "transport" else "")
             tip = f"<title>{escape(tipt)}</title>"
         if n.prov:
             da += f' data-prov="{n.prov}"'
