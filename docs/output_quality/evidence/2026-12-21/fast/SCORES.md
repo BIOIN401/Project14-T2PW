@@ -79,3 +79,12 @@ because they had changed in the 100-row run, so this shows that something is los
 - Its paper search found one lost paper that no other source had, abstract only. Rows 2, 6 and 12 also lost a readable
   paper that the other sources still found, so its hits seem to move the ranking. Not proved.
 Rule was: drop it if nothing is lost. Something is lost, so it stays.
+
+## Checkpoint on 731c340c (jobs 58, 60, 62, 64, 66), run 2026-12-22
+Folders `C:/t/fast/ck66/{pb36,set32}`, one run each, against the job 58 baselines.
+- pb36 tuning, 23 rows: 405 to 425 of 672 found, 303 to 310 extras, 12 to 13 passing.
+  Up: row 14 19 to 32, row 9 28 to 33, rows 8 and 16 +2, rows 1 and 2 +1. Down: row 5 -2, rows 10 and 17 -1; row 10 extras 3 to 17.
+- Hold rows, 10: 49 to 50 of 135 found, 78 to 77 extras, 5 passing. The tuning gains do not carry over.
+- Row 3 citric acid is back at 6/11 with the pick-up restored.
+- 32 scored rows: 204 to 212 of 289 found, 217 to 234 extras, 27 to 28 passing. All from folate (1 to 8, extras 12 to 30)
+  and heme (17 to 18, extras 12 to 11). The other found counts are unchanged.
