@@ -16,6 +16,15 @@ def step(ins, outs, enz=(), certainty="stated"):
     return s
 
 
+def test_an_id_is_matched_on_its_equation_and_greek_letters_are_spelled_out():
+    s = Seen(lines={"RHEA:2": "RHEA:2 | trpB: Tryptophan synthase | EC 4.2.1.20 | indole + serine = water"},
+             parts={"RHEA:2": ["indole", "serine", "H2O"]})
+    assert "names none" in ground(step(["Prephenate"], ["Tryptophan"]), {"id": "RHEA:2"}, s).reasons[0]
+    g = Seen(lines={"RHEA:3": "RHEA:3 | α-D-glucose 1-phosphate = α-D-glucose 6-phosphate"},
+             parts={"RHEA:3": ["α-D-glucose 1-phosphate", "α-D-glucose 6-phosphate"]})
+    assert ground(step(["alpha-D-glucose 6-phosphate"], ["alpha-D-glucose 1-phosphate"]), {"id": "RHEA:3"}, g).status == "filled"
+
+
 def test_quote_found_names_compounds_is_stated():
     v = ground(step(["Hypotaurine"], ["Taurine"]), {"pmid": "PMID:123", "quote": QUOTE}, SEEN)
     assert v.status == "stated" and v.evidence[0].paper == "PMID:123" and not v.reasons
