@@ -190,3 +190,8 @@ Report: `job80_result.md` (not reviewed, no code). Making all joining steps soli
 Reports: `job82_result.md`, `job82_review.md`. Replays score lower than live runs; compare before with after only.
 - Placed steps that agree with PathBank or UniProt: 175 of 225 (78%) to 198 of 236 (84%), over 2015 solid steps of the saved rows. Steps with a place: 385 to 402. About 80% still have none.
 - fresh24 solid 83/197 to 83/196, dashed 53/226 to 53/220. dev24 solid unchanged (117/257), dashed 31/344 to 31/339. pb36 and set32 places were checked on saved rows, not fully replayed.
+
+## Job 78, step directions (merged; replays and saved-row simulation only, no live run)
+Reports: `job78_result.md`, `job78_review.md`. Replays score lower than live runs; compare before with after only.
+- Solid found and extras, change over 106 saved rows: fresh24 +2/-4, dev24 +1/-2, pb36 -2/-7, set32 0/-1, total +1/-14. The final late join was simulated on saved payloads and fully replayed on four rows.
+- The two pb36 steps lost are ones PathBank draws backwards. 6 solid steps turned, 18 dashed.
