@@ -25,6 +25,7 @@ from typing import Any, Callable
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
+from ..build.scope import judge, restore
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from ..run import _scrub
@@ -105,6 +106,7 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
             except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
                 base.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
             merge()
+            restore(pw)  # the lookups and database checks must see each step's own status; run.py judges again after them
         finally:
             for n in base.notes:  # a merge that raised must not lose the loop's notes (run.py reads "LLM call failed")
                 pw.note(n.about, n.level, n.text)
@@ -256,7 +258,7 @@ def _merge(pw: Pathway, base: Pathway, items: list, tools: Tools, papers: list, 
     work, got = copy.deepcopy(base), []
     st.update(joined=0, skipped=0, papers={})
     _apply(work, items, tools, got, run_dir, st)
-    # job 88's scope rule goes here: over all of ``work``, so a step a later one connects is judged again at the next merge
+    judge(work, tools.f)  # job 88, over all of ``work``: a step a later one connects is judged again at the next merge
     for k in ("papers", "places", "compounds", "proteins", "reactions", "transports", "notes"):
         setattr(pw, k, getattr(work, k))
     papers.extend(x for x in got if x[0] not in {p[0] for p in papers})

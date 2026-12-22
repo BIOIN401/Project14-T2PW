@@ -28,6 +28,19 @@ def _goal(pw: Pathway) -> set[str]:
     return {c.id for c in pw.compounds if wanted & {strip(x) for x in [c.name, *c.synonyms]}}
 
 
+def main_compounds(pw: Pathway, r, goal: set, uses: dict) -> set[str]:
+    """The step's compounds that can join it to another step: no side, currency, GUARD or hub compound (the target excepted)."""
+    out = set()
+    for p in r.inputs + r.outputs:
+        c = pw.compound(p.ref)
+        if c is None or c.side or is_currency(c.name, kegg=c.kegg):
+            continue
+        if c.id not in goal and (c.kegg in GUARD or uses.get(c.id, 0) >= HUB):
+            continue
+        out.add(c.id)
+    return out
+
+
 def off_route(pw: Pathway) -> dict[str, str]:
     """{step id: why} for the steps the text above makes possible. Changes nothing."""
     goal = _goal(pw)
@@ -39,16 +52,6 @@ def off_route(pw: Pathway) -> dict[str, str]:
         for p in r.inputs + r.outputs:
             uses[p.ref] = uses.get(p.ref, 0) + 1
 
-    def main(r) -> set[str]:
-        out = set()
-        for p in r.inputs + r.outputs:
-            c = pw.compound(p.ref)
-            if c is None or c.side or is_currency(c.name, kegg=c.kegg):
-                continue
-            if c.id not in goal and (c.kegg in GUARD or uses.get(c.id, 0) >= HUB):
-                continue
-            out.add(c.id)
-        return out
     parent: dict[str, str] = {}
 
     def find(x: str) -> str:
@@ -57,7 +60,7 @@ def off_route(pw: Pathway) -> dict[str, str]:
             parent[x] = parent[parent[x]]
             x = parent[x]
         return x
-    mains = {r.id: main(r) for r in solid}
+    mains = {r.id: main_compounds(pw, r, goal, uses) for r in solid}
     for ms in mains.values():
         for m in ms:
             parent[find(m)] = find(next(iter(ms)))
