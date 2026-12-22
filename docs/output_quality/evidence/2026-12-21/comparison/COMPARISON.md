@@ -11,9 +11,11 @@ Every drawing in a chunk was rendered and opened. The method is in `BRIEF.md`; p
 | plant02 | plant 21-40 | 75 | 44 | 8 | 23 | 58 |
 | plant03 | plant 41-60 | 48 | 25 | 6 | 17 | 85 |
 | plant04 | plant 61-80 | 61 | 41 | 3 | 17 | 66 |
+| plant05 | plant 81-100 | 104 | 62 | 8 | 34 | 112 |
+| **plants** | **1-100** | **434** | **262** | **32** | **139** | **478** |
 | pb01 | PathBank-style 1-9 (human) | 297 | 84 | 196 | 17 | 30 |
 
-Plant rows 81-100 and PathBank-style rows 10-36 are still being checked. PathBank holds no plant entry for any plant
+PathBank-style rows 10-36 are still being checked. "Wrong solid" counts every solid step outside the reference pathway. Chunks plant04 and plant05 split it: of 178 such steps, 36 are true errors (wrong chemistry, wrong organism or wrong direction) and 142 are real reactions that belong to a neighbouring pathway (outside). Plant05 alone: 26 true, 86 outside. PathBank holds no plant entry for any plant
 row checked so far.
 
 ## What the chunks agree on
@@ -32,5 +34,6 @@ row checked so far.
 5. Fatty acid rows (plants 4, 11, 13, 14, 17) miss the shared synthase core when the paper does not state it.
 6. Five plant names lost their leading locant in the batch list ("Methyl-1-propanol" for 2-methyl-1-propanol and
    similar, rows 30, 33, 34, 35, 38); searches for them came back empty. This is a fault of the input list.
-7. Drawing: pathway row 9 (52 steps, all possible) wrote no drawing, because the step cap left nothing to draw and the
+7. Plant row 100 (prostaglandin E2 in Arabidopsis) still holds one wrong solid step, PGH2 to PGE2, made solid by the search loop (KEGG R02265 and Rhea). Arabidopsis has no cyclooxygenase, so the substrate is never made; the organism check passes on a homolog for EC 5.3.99.3. Not fixed this round (the ortholog check of job 52 was dropped because it lost two gold steps).
+8. Drawing: pathway row 9 (52 steps, all possible) wrote no drawing, because the step cap left nothing to draw and the
    renderer failed on the empty model. Being fixed in job 57.
