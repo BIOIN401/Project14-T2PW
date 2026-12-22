@@ -137,6 +137,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["completion"] = {"source": "rhea"}
         if r.id in other:
             rec["name"] += f" [{other[r.id]}]"
+        if r.why:
+            rec["name"] += f" [{r.why[:300]}]"
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)

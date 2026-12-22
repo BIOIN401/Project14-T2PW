@@ -228,6 +228,8 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
         lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in RECORDS][:3]
+        if r.why:
+            lines.append(f"Scope: {r.why}.")
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if r.place_from and r.place_from.startswith("the one step"):
@@ -269,6 +271,8 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         regulators(re_, t.id, t.from_place)
         lines = [f"{e.paper}: {e.quote}" for e in t.evidence if e.kind == "paper" and e.quote][:3]
         lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in RECORDS][:3]
+        if t.why:
+            lines.append(f"Scope: {t.why}.")
         if t.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if t.inferred_side:
