@@ -40,7 +40,8 @@ def test_a_module_of_the_steps_map_speaks_only_where_no_irreversible_arrow_does(
     assert _verdict(pw, r, {}, _cites(r), {"00860": [back, (["R02391"], ["C00486"], ["C00500"])]})[0] == ""  # modules that disagree
     same = {"R02394": [("irreversible", {"C00486"}, {"C00500"})]}
     r.ec = []
-    assert _verdict(pw, r, same, _cites(r), {"00860": [back]})[0] == "same"  # the map's arrow outranks the module
+    assert _verdict(pw, r, same, _cites(r), {"00860": [back]})[0] == "opposite"  # the module outranks an arrow that says otherwise
+    assert _verdict(pw, r, same, _cites(r), {"00860": [back, (["R02391"], ["C00486"], ["C00500"])]})[0] == "same"  # modules that disagree do not
 
 
 def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidase():
@@ -105,3 +106,38 @@ def test_a_solid_step_whose_direction_only_came_from_keggs_writing_turns_against
 
     assert run(["r1"]) == "c2"  # turned
     assert run([]) == "c1"  # a solid step the paper's steps do not ask to turn stays
+
+
+def test_a_side_of_currency_alone_is_judged_with_all_its_compounds():
+    ev = [Evidence(kind="db", db="KEGG", accession="R00787", note="KEGG map map00910 (N), reaction R00787")]
+    pw = Pathway(name="x", organism="o", compounds=[Compound(id="c1", name="ammonia", kegg="C00014"), Compound(id="c2", name="nitrite", kegg="C00088")])
+    r = Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], evidence=ev)
+    arrow = {"R00787": [("irreversible", {"C00088"}, {"C00014"})]}
+    assert _verdict(pw, r, arrow, _cites(r), {})[0] == "opposite"
+    module = {"00910": [(["R00787"], ["C00088"], ["C00014"])]}
+    assert _verdict(pw, r, {}, _cites(r), module)[0] == ""  # a module speaks only for a step with a main compound on both sides
+
+
+def test_one_reaction_solid_both_ways_is_one_step():
+    from t2pw_slim.build.orient import one_way
+    cs = [Compound(id="c1", name="malate", kegg="C00149"), Compound(id="c2", name="fumarate", kegg="C00122"), Compound(id="c3", name="water", kegg="C00001"),
+          Compound(id="c4", name="ATP", kegg="C00002")]
+
+    def step(i, ins, outs, status="filled", place=None):
+        return Reaction(id=i, inputs=[Participant(x) for x in ins], outputs=[Participant(x) for x in outs], status=status, place=place)
+
+    def run(*steps, against=(), agreed=()):
+        pw = Pathway(name="x", organism="o", compounds=cs, reactions=list(steps), run={"orient": {"kept_by_route": list(against), "agreed": list(agreed)}})
+        one_way(pw)
+        return pw.run["orient"]["mirrored"]
+
+    assert run(step("r1", ["c1"], ["c2", "c3"]), step("r2", ["c2"], ["c1"])) == ["r2"]  # water does not count
+    assert run(step("r1", ["c1"], ["c2"]), step("r2", ["c2"], ["c1"], "stated")) == ["r1"]  # the paper's step stays
+    assert run(step("r1", ["c1"], ["c2"]), step("r2", ["c2"], ["c1"]), against=["r1"]) == ["r1"]  # KEGG runs it the other way
+    assert run(step("r1", ["c1"], ["c2"]), step("r2", ["c2"], ["c1"], "stated"), agreed=["r1"]) == []  # KEGG agrees with the database step
+    assert run(step("r1", ["c1"], ["c2"], "stated"), step("r2", ["c2"], ["c1"], "stated")) == []
+    assert run(step("r1", ["c1"], ["c2"], place="cytosol"), step("r2", ["c2"], ["c1"], place="mitochondrion")) == []
+    assert run(step("r1", ["c1", "c4"], ["c2"]), step("r2", ["c2"], ["c1"])) == []  # another cofactor pair is another reaction
+    quoted = step("r1", ["c1"], ["c2"])
+    quoted.evidence = [Evidence(kind="paper", quote="x")]
+    assert run(quoted, step("r2", ["c2"], ["c1"], "stated")) == []  # a paper's step is never dashed, filled or not

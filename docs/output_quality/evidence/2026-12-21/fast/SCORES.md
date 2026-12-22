@@ -176,3 +176,38 @@ Reports: `job74_result.md`, `job74_review.md`. Live, six rows, one run each on 3
 dev 117 8 of 12, 9; pb30 3 of 7, 10 to 11; sulfate 4 of 8, 2 to 0; gibberellin 6 of 6, 2; pb34 has no gold. Compounds named with an amount: 31 to 0.
 The dev rows are compared with d7f0ac65, the others with 9c3fdda6. The extras move because the loop took another path: the corrected
 step text changes its prompt. On pb34 it did not propose episterol -> 5-dehydroepisterol this time; the change did not remove it.
+
+## Job 79, wrong module picks (merged ef354598; replays only, no live run)
+Reports: `job79_result.md`, `job79_review.md`. Replays score lower than live runs because some model replies are not cached; compare before with after only.
+- fresh24 solid: 83 to 84 found, 197 to 189 extras; dashed 53 to 55, 226 to 222. dev24 unchanged (117, 257). pb36: no module pick changes.
+- 205 7/8 to 6/4 (the lost step stays dashed), 213 0/4 to 2/0, 214 5/11 unchanged. s_spermidine 4/11 to 4/10, mostly from two uncached model calls.
+
+## Job 80, dashed steps (nothing built; measured on saved runs)
+Report: `job80_result.md` (not reviewed, no code). Making all joining steps solid would add 12 found and 168 extras over the four sets; both ends on solid steps
++8, +71; all held Rhea steps +9, +29; map steps of maps that are not the pathway's own +28, +144. No condition gives as many found as extra on both pairs of sets.
+
+## Job 82, places (merged f9f7c612; replays only, no live run)
+Reports: `job82_result.md`, `job82_review.md`. Replays score lower than live runs; compare before with after only.
+- Placed steps that agree with PathBank or UniProt: 175 of 225 (78%) to 198 of 236 (84%), over 2015 solid steps of the saved rows. Steps with a place: 385 to 402. About 80% still have none.
+- fresh24 solid 83/197 to 83/196, dashed 53/226 to 53/220. dev24 solid unchanged (117/257), dashed 31/344 to 31/339. pb36 and set32 places were checked on saved rows, not fully replayed.
+
+## Job 78, step directions (merged; replays and saved-row simulation only, no live run)
+Reports: `job78_result.md`, `job78_review.md`. Replays score lower than live runs; compare before with after only.
+- Solid found and extras, change over 106 saved rows: fresh24 +2/-4, dev24 +1/-2, pb36 -2/-7, set32 0/-1, total +1/-14. The final late join was simulated on saved payloads and fully replayed on four rows.
+- The two pb36 steps lost are ones PathBank draws backwards. 6 solid steps turned, 18 dashed.
+
+## Job 83, SBML and drawing show the same steps (merged; saved rows, no live run)
+Reports: `job83_result.md`, `job83_review.md` (the review is of 72901207; its conditions C1 to C4 are fixed in 71c9f378).
+- Steps already agreed in payload, SBML and drawing on all 106 rows. Fixed: false "the paper states it" notes 236 to 0, regulations in the drawing only 171 to 0, steps with no named source 0 (39 solid ones were Rhea only), libsbml unit warnings 6962 to 0.
+- No scored step changes. One payload step changes: dev24 107 r13 (nitrite to nitrite) no longer gains an H+ from Rhea.
+
+## Job 81, compound names and ids (merged; replays only, no live run)
+Reports: `job81_result.md`, `job81_review.md`. Replays score lower than live runs; compare before with after only.
+- 98 saved rows: solid found 863 to 866, solid extra 1022 to 1019; dashed found 301 unchanged, dashed extra 1505 to 1509. No solid step added or removed: three steps already drawn now carry the id that matches. Replayed on the job's first commit; the later id rules move no score on the saved rows.
+- Of the 23 right steps scored as missed, at most 10 are the scorer's own. Scorer not changed.
+
+## Job 85, places by EC and from neighbours (merged; saved rows and an 8-row replay, no live run)
+Reports: `job85_result.md`, `job85_review.md`. The rules were chosen on these rows, so the agreement figures are upper estimates.
+- Solid steps with a place, of 2015 on the saved rows: 401 to 1107. Agreement with PathBank 149/25 (86%) to 459/67 (87%). Places taken from neighbours alone: 303, 134/15 (90%).
+- Linked step pairs that share a species in the SBML: 1103 to 1011 of 1366. Drawings are larger, in compartment bands.
+- Found and extra unchanged: 8-row replay solid 136/132, dashed 20/124, before and after.

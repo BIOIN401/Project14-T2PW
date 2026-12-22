@@ -3720,7 +3720,7 @@ def legend_plan(m, lay):
     if any(e.kind == "assoc" and getattr(e, "directed", False) for e in m.edges):
         items.append(("dir", "acts on (direction stated)"))
     if any(e.poss for e in m.edges):
-        items.append(("poss", "possible step: the paper calls it unclear or proposed"))
+        items.append(("poss", "possible step: unclear, unconfirmed, or not in the paper"))
     if any(e.withheld for e in m.edges):
         items.append(("wh", "paler = in the text, withheld from the export"))
     if any(getattr(e, "nb", False) for e in m.edges):
@@ -3744,7 +3744,7 @@ def legend_plan(m, lay):
     if any(n.noid for n in mol):
         items.append(("noid", "no database id: no ChEBI id (molecule) or UniProt id (protein) in the data"))
     if any(n.jkind == "transport" and n.prov for n in m.nodes.values() if n.kind == "junction"):
-        items.append(("xinf", "inferred: no transport stated in the paper"))
+        items.append(("xinf", "inferred: no transport stated plainly in the paper"))
     if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
         items.append(("nocomp", "not completed: no database reaction found, only the paper's molecules"))
     rev_ = [e for e in m.edges if e.kind == "sub" and e.rev and not any(p.nofwd for p in m.edges if p.kind == "prod" and p.a is e.b)]
@@ -3818,8 +3818,6 @@ def legend_svg(m, lay):
         if reg["other"]:
             bits.append(f'{reg["other"]} bind or act on')
         det = ", ".join(bits)
-        if reg["exported"] or reg["withheld"]:
-            det += f'; {reg["exported"]} exported, {reg["withheld"]} withheld'
         if reg.get("steps"):
             det += f'; {reg["steps"]} stated on a reaction step'
         if reg["molecules"]:

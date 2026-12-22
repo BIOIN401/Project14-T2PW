@@ -7,7 +7,7 @@ in that compartment, so both stay one model. Rules:
 - neighbours are the steps that make a main input of the step or use a main output of it, plus transports that
   bring a main input into a place or take a main output out of one;
 - only stated neighbours with a stated place count; possible steps and transports never count, and an inferred
-  place never spreads further;
+  place never spreads further by these rules (spread(), below, is the one that passes places on);
 - a busy compound links nothing: one that stated steps use in more than one place, or that more than BUSY other
   steps use (glutamate, for example, touches many steps that sit in different places);
 - both sides must be heard: at least one counted neighbour makes a main input of the step AND at least one
@@ -17,7 +17,11 @@ in that compartment, so both stay one model. Rules:
   from it (else it is a middle step). That is a guess: place_inferred, place_from says so, and a note;
 - a neighbour that runs the other way (it makes this step's input from this step's output, as the proline
   breakdown route does next to synthesis) is never counted;
-- summary steps are skipped, both as the step and as neighbours.
+- summary steps are skipped, both as the step and as neighbours;
+- last (job 85, spread()): a step still without a place takes the one place all its placed neighbours have, a database's
+  or an inferred one too (not a route-end guess), repeated until nothing changes. Only for the places in POOL, never
+  through a compound that a transport moves. UniProt must list the place for the step's own enzyme; with no UniProt
+  location only the cytosol and the plastid pass.
 Main compounds only: side molecules (ATP, water, NAD(P)H ...) are made and used everywhere.
 """
 from __future__ import annotations
@@ -25,9 +29,15 @@ from __future__ import annotations
 import re
 
 from ..model import Pathway, Place
+from ..vendor.currency import is_currency
 from . import places as P
+from .rejoin import INSIDE
 
 BUSY = 3
+# job 85: the places that pass from step to step, the cell's own soluble compartments. A membrane is where one enzyme sits,
+# not where its substrates are; outside the cell and names places.py does not know are never assumed.
+POOL = ("cytosol", "mitochondrion", "chloroplast_stroma", "plastid", "endoplasmic_reticulum", "golgi", "peroxisome",
+        "nucleus", "vacuole", "lysosome")
 
 # job 47 (F5): membrane -> its two sides, as place keys (a side may have two keys for the same space). The sides of a
 # transport that names one side are completed from this table: the other side is marked inferred.
@@ -46,6 +56,57 @@ MEMBRANES = (
 
 def _main(pw: Pathway, parts) -> set[str]:
     return {p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side}
+
+
+def _cell(pw: Pathway, key) -> bool:
+    """A transport end a step can take as its place: a compartment, not the tissue or body fluid a transport may name."""
+    return bool(key) and not P.is_context(pl.name if (pl := pw.place(key)) else key)
+
+
+def _fits(pw: Pathway, rid: str, place: str) -> bool:
+    """Whether a neighbour's place may be the step's. UniProt's places for the step's own enzymes (lookup/db_place.py keeps
+    them) must name it; only the cytosol and the plastid are taken when UniProt says nothing."""
+    seen = pw.run.get("uniprot_places", {}).get(rid)
+    return (not seen and place in ("cytosol", "plastid", "chloroplast_stroma")) \
+        or any(k == place or INSIDE.get(k) == place for k in seen or ())
+
+
+def spread(pw: Pathway) -> list[str]:
+    """Give each unplaced solid step the one place its placed neighbours share, until nothing changes; return their ids.
+    Neighbours make a main input of the step or use a main output of it (not both: that one runs the other way). A busy
+    compound, a currency compound and a transport's cargo link nothing."""
+    steps = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
+    users: dict[str, int] = {}
+    for s in steps:
+        for c in _main(pw, s.inputs) | _main(pw, s.outputs):
+            users[c] = users.get(c, 0) + 1
+    moved = {c for t in pw.transports if t.status != "possible" for c in t.cargo}
+
+    def links(parts) -> set[str]:
+        return {c for c in _main(pw, parts) if c not in moved and users[c] <= BUSY + 1
+                and not is_currency((x := pw.compound(c)).name, kegg=x.kegg)}
+
+    near: dict[str, list] = {}
+    for r in steps:
+        ins, outs = links(r.inputs), links(r.outputs)
+        near[r.id] = [s for s in steps if s is not r and bool(links(s.outputs) & ins) != bool(links(s.inputs) & outs)]
+    done: list[str] = []
+    while True:  # a whole round at a time, so the order of the steps does not matter
+        found = []
+        for r in steps:
+            if r.place:
+                continue
+            placed = [s for s in near[r.id] if s.place and not (s.place_from or "").startswith("the one step")]  # no guess passes on
+            places = {s.place for s in placed}
+            if len(places) == 1 and (place := places.pop()) in POOL and _fits(pw, r.id, place):
+                found.append((r, place, ", ".join(s.id for s in placed)))
+        if not found:
+            return done
+        for r, place, by in found:
+            r.place, r.place_inferred, r.place_from = place, True, f"the steps next to it ({by})"
+            pw.note(r.id, "info", f"Place inferred: the paper gives no place for this step; it is drawn in "
+                                  f"{pw.place(place).name} because every placed step next to it ({by}) is there.")
+            done.append(r.id)
 
 
 def infer(pw: Pathway, guess: bool = True) -> list[str]:
@@ -84,9 +145,9 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
             if t.status == "possible":
                 continue
             cargo = set(t.cargo)
-            if t.to_place and cargo & ins:
+            if _cell(pw, t.to_place) and cargo & ins:
                 up.setdefault(t.to_place, []).append(t.id)
-            if t.from_place and cargo & outs:
+            if _cell(pw, t.from_place) and cargo & outs:
                 down.setdefault(t.from_place, []).append(t.id)
         found = {k: up.get(k, []) + down.get(k, []) for k in up.keys() | down.keys()}
         one_side = bool(up) != bool(down)  # one side has no stated place at all: the first or last step of a route
@@ -102,6 +163,8 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
         elif not up or len(found) != 1:
             continue
         (place, by), = found.items()
+        if place == "extracellular" and not stated_ids & set(by):
+            continue  # transports in and out of the cell do not say an enzyme works outside it
         r.place, r.place_inferred = place, True
         pl = pw.place(place)
         if one_side:
@@ -112,6 +175,7 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
                               + (", and it is the first or last step of the route, so that is the only neighbour." if one_side else "."))
         done.append(r.id)
     if guess:
+        done += spread(pw)
         sides(pw)  # after the route-end guesses, so an inferred side never feeds them
     return done
 

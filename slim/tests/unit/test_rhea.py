@@ -243,3 +243,16 @@ def test_count_per_query_and_names_compared_too():
     d = next(c.detail for c in pw.checks if c.name == "rhea_enzyme_expects")
     assert d.startswith("aspartate kinase (UniProt P00001) has 1 Rhea record(s)")
     assert "it makes 4-phospho-L-aspartate, which the step does not name" in d and "it uses" not in d
+
+
+def test_nothing_is_added_to_a_step_that_changes_nothing():
+    from t2pw_slim.lookup.rhea import apply
+
+    pw = pathway()
+    r = pw.reactions[0]
+    r.outputs = [Participant("c1")]  # the same compound on both sides
+    water = [{"molid": "chebi:16630", "name": "3-dehydroshikimate"}, {"molid": "chebi:15377", "name": "H2O"}]
+    best = {"hit": {"rhea_id": "RHEA:1", "equation": "eq"}, "matched": {"c1": ("in", 0)}, "orientation": "forward",
+            "in_side": water, "out_side": water}
+    apply(pw, r, best, {}, "ec:1.1.1.25", sure=True)
+    assert [p.ref for p in r.inputs] == ["c1"] == [p.ref for p in r.outputs]

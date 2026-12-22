@@ -3,8 +3,9 @@
 Reads places as compartments, compounds and proteins as species (one species per element per place it is used
 in), reactions and transports as reactions, enzymes, transporters and regulators as modifiers, every database
 id as a bqbiol:is annotation, and every flagged check as a t2pw:check annotation.
-Skips steps with status "possible", summary steps (build/summary.py), steps that change nothing (a side empty or both sides equal), and species used only by them. A compound with no id is still a species,
-with a note that says so.
+Skips steps with status "possible", steps that are never shown (see ``shown``, which the drawing uses too) and species used only by
+them. A compound with no id is still a species, with a note that says so. A regulation aimed at a protein goes on the one step that
+protein works in; with several steps it is a note on the protein's species (the paper names none of them).
 """
 from __future__ import annotations
 
@@ -13,11 +14,19 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from ..model import Compound, Pathway, Protein, clean
+from ..lookup.backbone import SOURCES
+from ..model import Compound, Pathway, Protein, Reaction, clean
 from . import sbo
 
 NS = "https://t2pw.wishartlab.com/slim"  # our own annotation namespace
 NOWHERE = "not_stated"
+RECORDS = (*SOURCES, "Rhea")  # the databases a step can come from
+
+
+def shown(r: Reaction) -> bool:
+    """A step of the SBML and the drawing: not a summary of other steps, and it changes something (no empty side, not the same
+    compounds on both sides; pwml's reaction_sides leaves that out too)."""
+    return bool(not r.summary_of and r.inputs and r.outputs and {p.ref for p in r.inputs} != {p.ref for p in r.outputs})
 
 
 def _sid(s: str) -> str:
@@ -97,17 +106,14 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     model.setSubstanceUnits("mole")
     model.setTimeUnits("second")
     model.setExtentUnits("mole")
+    model.setVolumeUnits("litre")
     if pw.taxon:
         _cv(libsbml, model, [f"https://identifiers.org/taxonomy:{pw.taxon}"], libsbml.BQB_OCCURS_IN)
-    _notes(model, [f"Organism: {pw.organism}", f"Papers: {', '.join(p.id for p in pw.papers)}",
-                   "Made by t2pw_slim from pathway.json."])
     checks_by: dict[str, list] = {}
     for ck in pw.checks:
         checks_by.setdefault(ck.about, []).append(ck)
 
-    # a step with an empty side, or the same compounds on both sides, changes nothing (pwml reaction_sides leaves it out too)
-    rx = [r for r in pw.reactions if r.status != "possible" and not r.summary_of
-          and r.inputs and r.outputs and {p.ref for p in r.inputs} != {p.ref for p in r.outputs}]
+    rx = [r for r in pw.reactions if r.status != "possible" and shown(r)]
     tx = [t for t in pw.transports if t.status != "possible"]
     used_places = {r.place or NOWHERE for r in rx}
     for t in tx:
@@ -131,6 +137,25 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         comp_ids[key] = cid
 
     elements = pw.by_id()
+    works_in: dict[str, set[str]] = {}  # protein -> the written steps it catalyses or carries
+    for s in rx + tx:
+        for e in s.enzymes if isinstance(s, Reaction) else s.transporters:
+            works_in.setdefault(e, set()).add(s.id)
+    regs_by: dict[str, list] = {}  # step id -> its regulations
+    reg_notes: dict[str, list[str]] = {}  # protein -> regulations no one step can take
+    unplaced: list[str] = []  # regulations of a molecule that works in no written step: only the model can say them
+    for g in pw.regulations:
+        steps = works_in.get(g.target, ())
+        if len(steps) > 1:
+            reg_notes.setdefault(g.target, []).append(f"Regulation: {elements[g.regulator].name} {g.effect} this protein; "
+                                                      "it works in several steps and no one of them is named.")
+        elif not steps and isinstance(elements.get(g.target), (Compound, Protein)):
+            unplaced.append(f"Regulation: {elements[g.regulator].name} {g.effect} {elements[g.target].name}; "
+                            f"{elements[g.target].name} works in no written step.")
+        else:
+            regs_by.setdefault(next(iter(steps), g.target), []).append(g)
+    _notes(model, [f"Organism: {pw.organism}", f"Papers: {', '.join(p.id for p in pw.papers)}",
+                   "Made by t2pw_slim from pathway.json.", *unplaced])
     species: dict[tuple[str, str], str] = {}
 
     def sp(eid: str, place: Optional[str]) -> str:
@@ -141,7 +166,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         s = model.createSpecies()
         sid = _sid(f"{eid}_{place or NOWHERE}")
         s.setId(sid)
-        s.setName(el.name)
+        s.setName(clean(el.name))
         s.setCompartment(comp_ids[place or NOWHERE])
         s.setHasOnlySubstanceUnits(False)
         s.setBoundaryCondition(False)
@@ -155,12 +180,13 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         _cv(libsbml, s, uris, libsbml.BQB_IS)
         lines = []
         if not uris:
-            lines.append("No database id found; kept because the paper states it.")
+            lines.append("No database id found" + ("; kept because the paper states it." if any(
+                e.kind == "paper" for e in el.evidence) else "."))
         if getattr(el, "synonyms", None):
             lines.append("Also called: " + ", ".join(el.synonyms[:8]))
         if isinstance(el, Compound) and el.formula:
             lines.append(f"Formula: {el.formula}")
-        _notes(s, lines)
+        _notes(s, lines + reg_notes.get(eid, []))
         _check_ann(libsbml, s, checks_by.get(eid, []))
         species[key] = sid
         return sid
@@ -168,16 +194,18 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     def coef(v: Optional[float]) -> float:
         return float(v) if v is not None else 1.0
 
-    regs_by: dict[str, list] = {}
-    for g in pw.regulations:
-        regs_by.setdefault(g.target, []).append(g)
+    def regulators(re_, sid: str, place: Optional[str]) -> None:
+        for g in regs_by.get(sid, []):
+            m = re_.createModifier()
+            m.setSpecies(sp(g.regulator, place))
+            m.setSBOTerm(sbo.role_sbo({"activates": "activator", "inhibits": "inhibitor"}.get(g.effect, "")))
 
     for r in rx:
         re_ = model.createReaction()
         re_.setId(_sid(r.id))
         names = " + ".join(elements[p.ref].name for p in r.inputs) + " -> " + \
             " + ".join(elements[p.ref].name for p in r.outputs)
-        re_.setName(names[:250])
+        re_.setName(clean(names)[:250])
         re_.setReversible(bool(r.reversible))
         re_.setSBOTerm("SBO:0000176")
         for p in r.inputs:
@@ -194,20 +222,20 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             m = re_.createModifier()
             m.setSpecies(sp(e, r.place))
             m.setSBOTerm(sbo.ROLE_SBO["catalyst"])
-        for g in regs_by.get(r.id, []):
-            m = re_.createModifier()
-            m.setSpecies(sp(g.regulator, r.place))
-            m.setSBOTerm(sbo.role_sbo({"activates": "activator", "inhibits": "inhibitor"}.get(g.effect, "")))
+        regulators(re_, r.id, r.place)
         uris = ([f"https://identifiers.org/rhea:{r.rhea.split(':')[-1]}"] if r.rhea else []) + \
             [f"https://identifiers.org/ec-code:{e}" for e in r.ec]
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
-        lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in ("KEGG", "Reactome", "Plant Reactome")][:3]
+        lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in RECORDS][:3]
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if r.place_from and r.place_from.startswith("the one step"):
             lines.append("Place guessed: the paper gives no place for this first or last step of the route; its "
                          "compartment is the one of the only step next to it.")
+        elif r.place_from and r.place_from.startswith("the steps next"):
+            lines.append(f"Place from {r.place_from}: the paper gives no place for this step; its compartment is the one the "
+                         "placed steps next to it share. This is an inference.")
         elif r.place_from:
             lines.append(f"Place from {r.place_from}: the paper gives no place for this step; its compartment is the "
                          "one the enzyme is annotated in.")
@@ -222,7 +250,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     for t in tx:
         re_ = model.createReaction()
         re_.setId(_sid(t.id))
-        re_.setName(("transport of " + ", ".join(elements[c].name for c in t.cargo))[:250])
+        re_.setName(clean("transport of " + ", ".join(elements[c].name for c in t.cargo))[:250])
         re_.setReversible(False)
         re_.setSBOTerm("SBO:0000655")
         for c in t.cargo:
@@ -238,8 +266,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
             m = re_.createModifier()
             m.setSpecies(sp(x, t.from_place))
             m.setSBOTerm(sbo.MODIFIER)
+        regulators(re_, t.id, t.from_place)
         lines = [f"{e.paper}: {e.quote}" for e in t.evidence if e.kind == "paper" and e.quote][:3]
-        lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in ("KEGG", "Reactome", "Plant Reactome")][:3]
+        lines += [f"{e.db} {e.accession}" for e in t.evidence if e.kind == "db" and e.db in RECORDS][:3]
         if t.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if t.inferred_side:

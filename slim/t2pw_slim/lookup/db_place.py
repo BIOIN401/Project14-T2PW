@@ -2,57 +2,140 @@
 
 Order of sources for a step's place: the paper, then the stated steps on either side (build/place_infer.py), then this.
 Only a step with no place is touched, so a paper place (or a neighbour place) is never overwritten. The enzymes'
-UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when they all land on one
-known compartment key. Two or more keys, or a value places.py does not know, give a note and no place.
+UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when one_place() reads one known
+compartment from them. Two or more places, or a value places.py does not know, give a note and no place.
 The step is marked place_inferred (so the drawing shows its "place" badge and the checks flag it as not stated by
 the paper), place_from = "UniProt <accession>", and carries a UniProt evidence line.
+
+Job 85: when no enzyme of the step has an accession but the step's EC numbers are known (the step's own, or an
+enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries of those ECs in the organism (strains
+included) are asked. The place is set only when every one of them states a location and one_place() reads one
+compartment from all of them; an entry with no location may be the isoform that sits elsewhere. Such a step gets
+no evidence line: the entries are a source for the place, not for the step.
+Every location read for a step is also kept in run["uniprot_places"], so no neighbour's place is spread against it
+(build/place_infer.py).
 """
 from __future__ import annotations
 
 from typing import Any
 
 from ..build import places as P
+from ..build.rejoin import INSIDE
 from ..model import Evidence, Pathway, Place
 from . import sources as S
+from .quote_confirm import FULL_EC
+from .rhea_ec import ec_source
+
+CUT = 500  # UniProt's largest page; a full one may be cut, so it decides nothing
+NAMED = 5  # accessions written into a note or place_from
 
 
-def locations(f: Any, accession: str) -> list[str]:
-    d = f.get_json(f"{S.UNIPROT}/{accession}.json", {"fields": "cc_subcellular_location"})
-    return [x["location"]["value"] for c in (d or {}).get("comments") or []
+def _values(entry: Any) -> list[str]:
+    return [x["location"]["value"] for c in (entry or {}).get("comments") or []
             if c.get("commentType") == "SUBCELLULAR LOCATION"
             for x in c.get("subcellularLocations") or []
             if isinstance(x.get("location"), dict) and x["location"].get("value")]
 
 
+def locations(f: Any, accession: str) -> list[str]:
+    return _values(f.get_json(f"{S.UNIPROT}/{accession}.json", {"fields": "cc_subcellular_location"}))
+
+
+def ec_entries(f: Any, ec: str, taxon: int) -> dict[str, list[str]] | None:
+    """{accession: location values} of the reviewed entries with this EC in the organism, or None for a cut answer."""
+    d = f.get_json(f"{S.UNIPROT}/search", {"query": f"ec:{ec} AND taxonomy_id:{taxon} AND reviewed:true",
+                                           "fields": "accession,cc_subcellular_location", "format": "json", "size": CUT})
+    rows = (d or {}).get("results") or []
+    return None if len(rows) >= CUT else {r["primaryAccession"]: _values(r) for r in rows}
+
+
+def joined(answers: list[dict[str, list[str]] | None]) -> dict[str, list[str]]:
+    """The entries of a step's ECs as one dict, or {} when they cannot decide: a cut answer, or an entry with no location."""
+    if any(a is None for a in answers):
+        return {}
+    entries = {acc: values for a in answers for acc, values in a.items()}
+    return entries if all(entries.values()) else {}
+
+
+def step_ecs(pw: Pathway, r: Any) -> list[str]:
+    """The step's complete EC numbers: its own, and its enzymes' from a source that can be trusted."""
+    own = [e for x in r.enzymes if (p := pw.protein(x)) and ec_source(p) for e in p.ec]
+    return [e for e in dict.fromkeys(list(r.ec) + own) if FULL_EC.fullmatch(e)]
+
+
+def _named(accs: list[str]) -> str:
+    more = len(accs) - NAMED
+    return ", ".join(accs[:NAMED]) + (f" and {more} more" if more > 0 else "")
+
+
+def _key(value: str) -> str:
+    """The place key of one UniProt value, which is written broad to exact: "Cytoplasm, cytosol",
+    "Plastid, chloroplast membrane". The most exact part places.py knows wins."""
+    first, *rest = value.split(", ")
+    return next((k for p in (value, *reversed(rest), first) if (k := P.key_for(p)) in P.KNOWN), P.key_for(value) or "")
+
+
+def one_place(enzymes: list[list[str]]) -> str | None:
+    """The one compartment the enzymes' UniProt values (one list each) name, or None. A place inside another listed one
+    is that one. An enzyme annotated in cytosol and nucleus counts as cytosol (small molecules pass the nuclear pore);
+    one enzyme in the nucleus only and another in the cytosol are two places."""
+    keys: set[str] = set()
+    for values in enzymes:
+        own = {_key(v) for v in values}
+        keys |= own - {"nucleus"} if "cytosol" in own else own
+    keys = {k for k in keys if INSIDE.get(k) not in keys}
+    return next(iter(keys)) if len(keys) == 1 and keys <= set(P.KNOWN) else None
+
+
+def _keep(pw: Pathway, rid: str, values: list[list[str]]) -> None:
+    if keys := sorted({_key(v) for own in values for v in own}):
+        pw.run.setdefault("uniprot_places", {})[rid] = keys
+
+
 def fill(pw: Pathway, f: Any) -> list[str]:
     """Set place on the placeless steps it can, and return their ids. FetchError goes up to the caller's soft stage."""
     seen: dict[str, list[str]] = {}
+    by_ec: dict[str, dict[str, list[str]] | None] = {}
     done: list[str] = []
     for r in pw.reactions:
         if r.place or r.summary_of or r.status == "possible":
             continue
         accs = list(dict.fromkeys(p.uniprot for e in r.enzymes if (p := pw.protein(e)) and p.uniprot))
-        locs: list[str] = []
-        for a in accs:
-            if a not in seen:
-                seen[a] = locations(f, a)
-            locs += seen[a]
+        if accs:
+            for a in accs:
+                if a not in seen:
+                    seen[a] = locations(f, a)
+            values = [seen[a] for a in accs]
+            _keep(pw, r.id, values)
+            src = next((a for a in accs if seen[a]), accs[0])
+            who, origin = f"UniProt {_named(accs)}", f"UniProt {src}"
+        elif pw.taxon and (ecs := step_ecs(pw, r)):
+            for e in ecs:
+                if e not in by_ec:
+                    by_ec[e] = ec_entries(f, e, pw.taxon)
+            _keep(pw, r.id, [own for e in ecs for own in (by_ec[e] or {}).values()])
+            if not (entries := joined([by_ec[e] for e in ecs])):
+                continue
+            values, src = list(entries.values()), next(iter(entries))
+            who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))})"
+        else:
+            continue
+        locs = [v for own in values for v in own]
         if not locs:
             continue
-        keys = {P.key_for(x) for x in locs}
-        if len(keys) != 1 or next(iter(keys)) not in P.KNOWN:
-            pw.note(r.id, "info", f"UniProt {', '.join(accs)} gives these places: {', '.join(dict.fromkeys(locs))}. "
+        key = one_place(values)
+        if key is None:
+            pw.note(r.id, "info", f"{who} gives these places: {', '.join(dict.fromkeys(locs))}. "
                                   "They are not one known compartment, so no place was set.")
             continue
-        key = next(iter(keys))
-        src = next(a for a in accs if seen[a])
         if pw.place(key) is None:
             pw.places.append(Place(key=key, name=P.display(key, key), go=P.seed_go(key),
                                    evidence=[Evidence(kind="db", db="UniProt", accession=src,
-                                                      note=f"place from UniProt {src}")]))
-        r.place, r.place_inferred, r.place_from = key, True, f"UniProt {src}"
-        r.evidence.append(Evidence(kind="db", db="UniProt", accession=src, note=f"place from UniProt {src}"))
-        pw.note(r.id, "info", f"Place from UniProt {src}: the paper gives no place for this step; the enzyme is "
+                                                      note=f"place from {origin}")]))
+        r.place, r.place_inferred, r.place_from = key, True, origin
+        if accs:  # not for an EC: checks/off_route.py takes database evidence on a step to mean a database holds the step
+            r.evidence.append(Evidence(kind="db", db="UniProt", accession=src, note=f"place from {origin}"))
+        pw.note(r.id, "info", f"Place from {origin}: the paper gives no place for this step; the enzyme is "
                               f"annotated in {P.display(key, key)}.")
         done.append(r.id)
     return done

@@ -205,6 +205,7 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
                               "synthetase is named, so its side molecules were not added.")
     have = {CUR.family(c.name, c.chebi) for p in r.inputs + r.outputs if (c := pw.compound(p.ref))} - {None}
     stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
+    idle = {p.ref for p in r.inputs} == {p.ref for p in r.outputs}  # changes nothing: an added H+ or water must not hide that
     for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
         used = {i for ref, (s, i) in matched.items() if s == side_name}
         # a stated molecule that Rhea could not match and that has no id or family may be the very one the record
@@ -220,7 +221,7 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
                     if c:
                         c.evidence.append(Evidence(kind="db", db="Rhea", accession=hit["rhea_id"],
                                                    note=f"coefficient {coef} in {r.id}"))
-        for i, part in enumerate(rec):
+        for i, part in enumerate(() if idle else rec):
             if i in used:
                 continue
             if not is_currency(part.get("name") or ""):

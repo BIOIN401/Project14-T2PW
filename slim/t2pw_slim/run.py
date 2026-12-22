@@ -338,9 +338,9 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         def uniprot_place() -> None:  # last of the three place sources: paper, neighbours, then UniProt (F2)
             from .lookup.db_place import fill as place_from_uniprot
             place_from_uniprot(pw, f)
-            from .build.place_infer import infer
-            infer(pw, guess=True)  # the one-sided route-end guesses, only where UniProt gave no place
         timer.run("uniprot place", lambda: _soft(pw, "place from UniProt", uniprot_place))
+        from .build.place_infer import infer  # its own stage: route-end guesses, spread and transport sides run when UniProt fails too
+        timer.run("uniprot place", lambda: _soft(pw, "place guess", lambda: infer(pw, guess=True)))
 
         def rhea() -> None:
             from .lookup.rhea import fill
@@ -350,8 +350,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             from .lookup.rhea_ec import fill_enzymes
             fill_enzymes(pw, f)
         timer.run("rhea enzymes", lambda: _soft(pw, "Rhea enzyme fill", rhea_enzymes))
-        from .lookup.quote_org import quote_organism  # job 35: a quoted step about another organism stays solid only when the target organism has it
-        timer.run("quote organism", lambda: _soft(pw, "quote organism", lambda: quote_organism(pw, f, texts)))
+        from .lookup.quote_org import quote_organism; from .build.orient import one_way  # noqa: E702  job 35: organism of a quote; job 78: mirrors
+        timer.run("quote organism", lambda: (_soft(pw, "quote organism", lambda: quote_organism(pw, f, texts)), _soft(pw, "mirrored steps", lambda: one_way(pw))))
         if settings.extend:
             def extend() -> None:
                 from .possible.extend import extend as ext

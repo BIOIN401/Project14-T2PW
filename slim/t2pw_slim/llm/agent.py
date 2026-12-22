@@ -209,6 +209,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
     if not items:
         return
     names = [p.name for s, _, _ in items for p in s.inputs + s.outputs]
+    had = len(pw.compounds)
     joins = [(a, b) for a, b, _ in pairs(names + [c.name for c in pw.compounds])]
     for step, v, text in items:
         known = {p.id for p in pw.papers}
@@ -269,3 +270,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             if e.kind == "paper" and pid not in known and pid.removeprefix("PMID:") in tools.fetched:
                 _adopt(pw, Doc(pid, tools.fetched[pid.removeprefix("PMID:")], "species not stated", False), papers, run_dir, st,
                        found_by="agent")
+    for c in pw.compounds[had:]:  # job 81: a KEGG reaction the loop read names this very compound, so its KEGG id is read, not guessed
+        if not c.kegg and (cid := tools.seen.cids.get(c.name)):
+            c.kegg = cid
+            c.evidence.append(Evidence(kind="db", db="KEGG", accession=cid, note="the KEGG compound of this name in a KEGG reaction the search loop read"))
