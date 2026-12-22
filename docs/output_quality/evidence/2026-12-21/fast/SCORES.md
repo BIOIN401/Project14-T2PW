@@ -211,3 +211,7 @@ Reports: `job85_result.md`, `job85_review.md`. The rules were chosen on these ro
 - Solid steps with a place, of 2015 on the saved rows: 401 to 1107. Agreement with PathBank 149/25 (86%) to 459/67 (87%). Places taken from neighbours alone: 303, 134/15 (90%).
 - Linked step pairs that share a species in the SBML: 1103 to 1011 of 1366. Drawings are larger, in compartment bands.
 - Found and extra unchanged: 8-row replay solid 136/132, dashed 20/124, before and after.
+
+## Job 77, missing KEGG ids (merged; replay of 106 rows made before jobs 78 to 85 were merged, no live run)
+Reports: `job77_result.md`, `job77_review.md`. Replays score lower than live runs; compare before with after only.
+- 70 new ids, all right by KEGG's own names. Solid found +1 (dev24 117 to 118), solid extra unchanged; dashed found +3, dashed extra +8. No solid step lost.
