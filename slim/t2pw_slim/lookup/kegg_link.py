@@ -3,9 +3,8 @@
 The paper can name both compounds and give no step between them (DAHP and 3-dehydroquinate in shikimate, uroporphyrinogen III
 and coproporphyrinogen III in heme). For every pair of our main compounds with a KEGG id, a KEGG reaction joins them when
 one of its RCLASS lines (KEGG's main-pair field) lists the pair, so cofactor links stay out. It is added when no step of ours
-already goes from one to the other (one step, or a chain of our steps: a KEGG step that sums up our chain is no gap), and the organism has a gene for one of its EC numbers. Our own steps decide the
-direction the way lookup/rhea_ec.py does (a compound a step makes and none uses is upstream): `filled`. When they do not,
-the step is `possible` in KEGG's written direction. At most CAP steps are added per run. Nothing of ours is changed.
+already goes from one to the other (one step, or a chain of our steps: a KEGG step that sums up our chain is no gap), and the organism has a gene for one of its EC numbers. The step is `possible`, in KEGG's written
+direction (job 58: a join is right about one time in six in the saved runs, so kegg_solid.py never makes it solid). At most CAP steps are added per run. Nothing of ours is changed.
 Everything is fetched before the first step is added, so a FetchError leaves the pathway as it was.
 """
 from __future__ import annotations
@@ -19,7 +18,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_hold import NEVER_SOLID, unchemical
+from .kegg_hold import NEVER_SOLID
 from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
 
@@ -103,14 +102,6 @@ def _plan(pw: Pathway, f: Any) -> dict:
         # step A -> D that sums up our A -> B -> C -> D is no gap; R10067 GA12 -> kaurenoic acid was drawn backwards)
         ea, eb = (ids_of[a], ids_of[b]) if wide[a] & wide[b] else (wide[a], wide[b])
         return any(s & ea and s & eb for s in sides) or _reach(edges, ea, eb, hubs) or _reach(edges, eb, ea, hubs)
-    # job 29: only stated and filled steps say which way a compound runs; a dashed step (a map reaction in KEGG's written
-    # direction) made R04391 run backwards: R02972 eats pantothenoyl-cysteine, so it looked downstream of its own product
-    weak = set(pw.run.get("weak_direction", []))  # class-map and chained map steps: KEGG's written direction, decided by no step of ours
-    solid = [r for r in pw.reactions if r.status != "possible" and r.id not in weak]
-    def roles(rs):  # +: a step of rs makes the compound and none eats it. A hub compound (Glu) decides nothing.
-        made, eaten = {p.ref for r in rs for p in r.outputs}, {p.ref for r in rs for p in r.inputs}
-        return lambda k: sum((c in made and c not in eaten) - (c in eaten and c not in made) for c in ids_of[k] - hubs)
-    role, role_stated = roles(solid), roles([r for r in solid if r.status == "stated"])
     taken, cand = set(), []  # one step per reaction id: its first pair that no step of ours already joins
     for _, rid, a, b, left, right in sorted(found, key=lambda t: t[:2]):
         if rid in taken or rid in NEVER_SOLID:  # job 36: R00220 is never solid
@@ -129,15 +120,8 @@ def _plan(pw: Pathway, f: Any) -> dict:
             plan["no_gene"].append(rid)
         elif frozenset((a, b)) not in seen:
             seen.add(frozenset((a, b)))
-            side = lambda g: sum(g(c) for c in left if c in ours) - sum(g(c) for c in right if c in ours)  # > 0: left is upstream
-            turn, said = side(role), side(role_stated)
-            # job 29b: KEGG writes many reactions against the cell's way, so a stated step (or two database signals) turns a step
-            # and fills it; one database signal alone, either way, leaves it possible in KEGG's direction (R02237, R00782)
-            flip = (said < 0 or (said == 0 and turn <= -2)) and not unchemical(left, set(got))  # job 56: not a turn that makes O2 from an oxygenase
-            sure = said > 0 or (said == 0 and turn >= 2) or flip
-            frm, to = (right, left) if flip else (left, right)
-            picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to, "flip": flip,
-                          "against": turn < 0 and not sure, "sure": sure, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
+            frm, to = left, right  # job 58: a join of two compounds of ours is never solid, so no turn: KEGG's written direction, only possible
+            picks.append({"rid": rid, "a": ours[a].name, "b": ours[b].name, "ecs": got, "from": frm, "to": to, "genes": {x: gene[x] for x in got}, "pair": (a, b)})
     keep = picks[:CAP]
     cids = sorted({c for p in keep for c in p["from"] | p["to"]})
     for pre, grp in (("cpd", [c for c in cids if c[0] == "C"]), ("gl", [c for c in cids if c[0] == "G"])):
@@ -197,12 +181,7 @@ def _add(pw: Pathway, plan: dict) -> dict:
         a, b = p["pair"]
         gl = ", ".join(f"{code}:{g}" for x in p["ecs"] for g in p["genes"][x])
         why = (f"KEGG {p['rid']} (EC {' '.join(p['ecs'])}, {gl}) joins {p['a']} and {p['b']}, which the pathway already has")
-        if p["flip"]:
-            why += "; the pathway's steps run it the other way, so KEGG's written direction is turned"
-        elif p["against"]:
-            why += "; the pathway's steps suggest the reverse of KEGG's direction, which is kept, so the step is only possible"
-        elif not p["sure"]:
-            why += "; the pathway does not say which way it runs, so KEGG's written direction is used and the step is only possible"
+        why += "; a step that only joins two compounds of the pathway is only possible, in KEGG's written direction"
         ev = Evidence(kind="db", db="KEGG", accession=p["rid"], note=why)
         one = lambda x: p["genes"][x][0] if len(p["genes"][x]) == 1 and not p["genes"][x][0].isdigit() else None  # noqa: E731
         have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731  as rhea_ec.fill_enzymes does
@@ -223,14 +202,14 @@ def _add(pw: Pathway, plan: dict) -> dict:
         if len(pw.reactions) == n0:
             continue  # the Merger found an old step with the same main compounds and place: it only gained the evidence
         r = pw.reactions[-1]
-        r.status = "filled" if p["sure"] else "possible"  # the Step is always sent as possible: nothing here becomes `stated`
+        r.status = "possible"  # job 58: one rule (kegg_solid.py) makes a database step solid, and a join is not it
         for q in pw.proteins:
             if q.id not in old_p:
                 pw.note(q.id, "info", f"No protein of the run carries this EC number, so it is named from KEGG: {r.id}'s "
                         f"EC {', '.join(p['ecs'])}; {code} genes: {gl}.")
         pw.note(r.id, "info", why + ".")
         done.append({"reaction": p["rid"], "step": r.id, "from": p["a"] if a in p["from"] else p["b"], "to": p["b"] if a in p["from"] else p["a"],
-                     "status": r.status, "ec": p["ecs"], "direction": "turned" if p["flip"] else "kept"})
+                     "status": r.status, "ec": p["ecs"], "direction": "kept"})
     out = {"organism_code": code, "added": done, "not_added_cap": plan["more"], "no_gene": plan["no_gene"],
            "already_had_step": plan["skipped"]}
     pw.run["kegg_connect"] = out
