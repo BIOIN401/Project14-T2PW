@@ -205,3 +205,9 @@ Reports: `job83_result.md`, `job83_review.md` (the review is of 72901207; its co
 Reports: `job81_result.md`, `job81_review.md`. Replays score lower than live runs; compare before with after only.
 - 98 saved rows: solid found 863 to 866, solid extra 1022 to 1019; dashed found 301 unchanged, dashed extra 1505 to 1509. No solid step added or removed: three steps already drawn now carry the id that matches. Replayed on the job's first commit; the later id rules move no score on the saved rows.
 - Of the 23 right steps scored as missed, at most 10 are the scorer's own. Scorer not changed.
+
+## Job 85, places by EC and from neighbours (merged; saved rows and an 8-row replay, no live run)
+Reports: `job85_result.md`, `job85_review.md`. The rules were chosen on these rows, so the agreement figures are upper estimates.
+- Solid steps with a place, of 2015 on the saved rows: 401 to 1107. Agreement with PathBank 149/25 (86%) to 459/67 (87%). Places taken from neighbours alone: 303, 134/15 (90%).
+- Linked step pairs that share a species in the SBML: 1103 to 1011 of 1366. Drawings are larger, in compartment bands.
+- Found and extra unchanged: 8-row replay solid 136/132, dashed 20/124, before and after.
