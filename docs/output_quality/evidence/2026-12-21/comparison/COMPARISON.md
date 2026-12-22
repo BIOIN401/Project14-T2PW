@@ -14,8 +14,9 @@ Every drawing in a chunk was rendered and opened. The method is in `BRIEF.md`; p
 | plant05 | plant 81-100 | 104 | 62 | 8 | 34 | 112 |
 | **plants** | **1-100** | **434** | **262** | **32** | **139** | **478** |
 | pb01 | PathBank-style 1-9 (human) | 297 | 84 | 196 | 17 | 30 |
+| pb02 | PathBank-style 10-18 (human) | 295 | 151 | 72 | 72 | 20 |
 
-PathBank-style rows 10-36 are still being checked. "Wrong solid" counts every solid step outside the reference pathway. Chunks plant04 and plant05 split it: of 178 such steps, 36 are true errors (wrong chemistry, wrong organism or wrong direction) and 142 are real reactions that belong to a neighbouring pathway (outside). Plant05 alone: 26 true, 86 outside. PathBank holds no plant entry for any plant
+PathBank-style rows 19-36 were not checked by hand: they are scored by script instead (pb36_score_tune_ce01af6b.md: 240/672 found, 260 extras, 7/23 passing on the tuning rows; the 10 held-out rows only as a total, 47/135 found, 95 extras, 4/10 passing). Three names have no PathBank pathway entry: row 26 Phenylketonuria (disease page only), row 34 yeast Ergosterol biosynthesis and row 35 yeast Trehalose biosynthesis. Row 13 Cholesterol biosynthesis was matched to PW000050 Steroid Biosynthesis. "Wrong solid" counts every solid step outside the reference pathway. Chunks plant04 and plant05 split it: of 178 such steps, 36 are true errors (wrong chemistry, wrong organism or wrong direction) and 142 are real reactions that belong to a neighbouring pathway (outside). Plant05 alone: 26 true, 86 outside. PathBank holds no plant entry for any plant
 row checked so far.
 
 ## What the chunks agree on
