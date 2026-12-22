@@ -114,6 +114,8 @@ def test_a_side_of_currency_alone_is_judged_with_all_its_compounds():
     r = Reaction(id="r1", inputs=[Participant("c1")], outputs=[Participant("c2")], evidence=ev)
     arrow = {"R00787": [("irreversible", {"C00088"}, {"C00014"})]}
     assert _verdict(pw, r, arrow, _cites(r), {})[0] == "opposite"
+    module = {"00910": [(["R00787"], ["C00088"], ["C00014"])]}
+    assert _verdict(pw, r, {}, _cites(r), module)[0] == ""  # a module speaks only for a step with a main compound on both sides
 
 
 def test_one_reaction_solid_both_ways_is_one_step():
@@ -134,3 +136,6 @@ def test_one_reaction_solid_both_ways_is_one_step():
     assert run(step("r1", ["c1"], ["c2"], "stated"), step("r2", ["c2"], ["c1"], "stated")) == []
     assert run(step("r1", ["c1"], ["c2"], place="cytosol"), step("r2", ["c2"], ["c1"], place="mitochondrion")) == []
     assert run(step("r1", ["c1", "c4"], ["c2"]), step("r2", ["c2"], ["c1"])) == []  # another cofactor pair is another reaction
+    quoted = step("r1", ["c1"], ["c2"])
+    quoted.evidence = [Evidence(kind="paper", quote="x")]
+    assert run(quoted, step("r2", ["c2"], ["c1"], "stated")) == []  # a paper's step is never dashed, filled or not

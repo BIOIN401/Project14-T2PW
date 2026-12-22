@@ -102,9 +102,10 @@ def _verdict(pw: Any, r: Any, arrow: dict, ecs: dict[str, set[str]], lines: dict
                 drawn |= sub | prod
                 say |= _say(ki, ko, sub, prod)
     who, listed = "KEGG's map arrow (KGML) runs", set()
+    main = _kegg_ids(pw, r.inputs)[1] and _kegg_ids(pw, r.outputs)[1]  # modules list main compounds: they cannot speak for a currency side
     for mp in {m for e in r.evidence for m in MAPNOTE.findall(e.note or "")}:
         for rns, frm, to in lines.get(mp, []):
-            if own & set(rns):
+            if main and own & set(rns):
                 listed |= set(frm) | set(to)
                 mods |= _say(ki, ko, set(frm), set(to))
     if not say or (len(say) == len(mods) == 1 and say != mods):
@@ -153,7 +154,7 @@ def one_way(pw: Any, against: Any = (), agreed: Any = ()) -> list[str]:
             x, y = side(a.inputs), side(a.outputs)
             if "possible" in (a.status, b.status) or not (x and y) or (side(b.outputs), side(b.inputs)) != (x, y) or (a.place and b.place and a.place != b.place):
                 continue
-            if not (database := [s for s in (a, b) if s.status == "filled" and s.id not in agreed]):
+            if not (database := [s for s in (a, b) if s.status == "filled" and s.id not in agreed and all(e.kind == "db" for e in s.evidence)]):
                 continue
             drop = max(database, key=lambda s: (s.id in against, s is b))
             drop.status = "possible"
