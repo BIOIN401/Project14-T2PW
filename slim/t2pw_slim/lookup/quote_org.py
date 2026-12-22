@@ -1,6 +1,6 @@
 """Quote organism check (job 35, ERRORS.md A21): a step the paper states about ANOTHER organism needs the target organism to have it too.
 
-A quoted step is `stated`, and none of the organism gates (kegg.py, kegg_split.py, kegg_promote.py, agent_tools.organism_reason) looks at it. A review of the
+A quoted step is `stated`, and none of the organism gates (kegg.py, kegg_split.py, agent_tools.organism_reason) looks at it. A review of the
 shikimate pathway gave 34 bacterial, fungal and other-plant steps to Arabidopsis (job 34, causes C1 and C2). The product owner's rule:
 - a quote from a paper (or a passage) about the target organism keeps today's behaviour, the paper wins;
 - any other quote stays solid only when the same reaction is confirmed in the target organism (lookup/quote_confirm.py: evidence already on the step,
@@ -29,7 +29,7 @@ def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     """What a demotion changes elsewhere: (a) a summary step whose chain holds a possible step no longer sums up a drawn chain, so it is
     shown again, and ``check`` (the stage's own judge and confirm) runs on it first, as it was never looked at; (b) a filled step that KEGG connect or promote added, whose every main compound is otherwise touched only by demoted steps,
     went back to possible (it bridged a step the paper no longer carries)."""
-    out: dict = {"summary_shown": [], "back_to_possible": [], "demoted_again": []}
+    out: dict = {"summary_shown": [], "demoted_again": []}
     by = pw.by_id()
     for r in pw.reactions:
         if r.summary_of and any(getattr(by.get(i), "status", "") == "possible" for i in r.summary_of):
@@ -39,19 +39,6 @@ def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
             r.summary_of = []
             if check(r):
                 out["demoted_again"].append(r.id)
-    added = {x["step"] for x in (pw.run.get("kegg_promote") or {}).get("promoted", [])} | {x["step"] for x in (pw.run.get("kegg_connect") or {}).get("added", [])}
-    for sid in sorted(added, key=lambda s: int(s[1:])):
-        r = by.get(sid)
-        if r is None or r.status != "filled":
-            continue
-        mains = {p.ref for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) is not None and not c.side}
-        touched = {c: [x for x in pw.reactions if x.id != sid and x.status == "stated" and c in {p.ref for p in x.inputs + x.outputs}] for c in mains}
-        hit = {c for c in mains if any(x.id in demoted for x in pw.reactions if c in {p.ref for p in x.inputs + x.outputs})}
-        if hit and all(not touched[c] for c in hit):
-            r.status = "possible"
-            out["back_to_possible"].append(sid)
-            pw.note(sid, "warn", "Made possible: the only solid step that carried a main compound of this KEGG step was made possible by the quote organism check, so the "
-                    "bridge it was added for is gone.")
     return out
 
 

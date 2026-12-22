@@ -6,7 +6,7 @@
 1. an EC number of the step (its own, a trusted enzyme's (rhea_ec.ec_source), or its Rhea record's) has a gene in the organism (``kegg.genes``,
    the KEGG organism code from ``kegg.organism_code``);
 2. a KEGG reaction found by the step's compounds (``kegg_link.links``: a reaction linked to every main compound, with the inputs on one side of its
-   EQUATION and the outputs on the other, either way round) has an EC with a gene, or an ortholog with a gene (``kegg_promote.ko_genes``);
+   EQUATION and the outputs on the other, either way round) has an EC with a gene, or an ortholog with a gene (``kegg_parse.ko_genes``);
 2b. when no single KEGG reaction fits, a chain of 2 or 3 KEGG reactions, written forward, that ends in a main output, in which EVERY reaction has a gene
    or ortholog in the organism and every main substrate of every reaction is a main input of the step or a product of an earlier reaction of the chain
    (IPP + DMAPP -> GGPP is R01658, R02003, R02061 with DMAPP + IPP -> GPP first). A co-substrate the step does not have (2-oxoglutarate
@@ -28,7 +28,8 @@ from .kegg import MAX_GENES, _get, entries, genes
 from .kegg_link import PAIR, links
 from .kegg_split import CARRIERS, MAX_RN, _graph_sides
 from .kegg_parse import equation
-from .kegg_promote import _kegg_ids, ko_genes
+from .kegg_parse import ko_genes
+from .kegg_solid import _kegg_ids
 from .rhea_ec import ec_source
 from .sources import uniprot_entry
 from .sources_more import uniprot_search

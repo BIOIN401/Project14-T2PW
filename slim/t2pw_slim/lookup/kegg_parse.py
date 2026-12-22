@@ -84,3 +84,28 @@ def equation(eq: str) -> tuple[list[tuple[str, Optional[float]]], list[tuple[str
         return out
     left, _, right = eq.partition("<=>")
     return side(left), side(right)
+
+
+def kos(f: Any, rids: list[str]) -> dict[str, list[str]]:
+    """{reaction: its KOs} (link/ko in batches)."""
+    out: dict[str, list[str]] = {}
+    for i in range(0, len(rids), BATCH):
+        for ln in _get(f, "link/ko/" + "+".join("rn:" + x for x in rids[i:i + BATCH])).splitlines():
+            a, _, b = ln.partition("\t")
+            if b:
+                out.setdefault(a.removeprefix("rn:"), []).append(b.removeprefix("ko:"))
+    return out
+
+
+def ko_genes(f: Any, code: str, rids: list[str]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """({reaction: its KOs}, {KO: the organism's genes for it}): the ortholog test of ``kegg_cpd.ortho_steps``, per reaction. It stands in
+    for the EC check where the EC is partial or missing (R08754 EC 1.3.1.-, K10960 has an Arabidopsis gene)."""
+    ko = kos(f, rids)
+    ks = sorted({k for v in ko.values() for k in v})
+    has: dict[str, list[str]] = {}
+    for i in range(0, len(ks), BATCH):
+        for ln in _get(f, f"link/{code}/" + "+".join("ko:" + k for k in ks[i:i + BATCH])).splitlines():
+            a, _, b = ln.partition("\t")
+            if b:
+                has.setdefault(a.removeprefix("ko:"), []).append(b.split(":", 1)[-1])
+    return ko, has

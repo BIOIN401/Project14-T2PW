@@ -21,7 +21,7 @@ OXYGENASE = re.compile(r"1\.(\d+\.3|1[34])\.")  # EC 1.x.3 oxidases and EC 1.13 
 
 def unchemical(made: set, ecs: set) -> bool:
     """A step that makes (KEGG ids ``made``) water from an EC 3 hydrolase, or oxygen from an oxidase or oxygenase, runs against its enzyme class
-    (job 56, ERRORS.md A39). The one check of orient (a turn), kegg_link (a flip), the frame and kegg_promote (a written direction)."""
+    (job 56, ERRORS.md A39). The one check of orient (a turn), kegg_link (a flip), and the frame (a written direction)."""
     return ("C00001" in made and any(x.startswith("3.") for x in ecs)) or ("C00007" in made and any(OXYGENASE.match(x) for x in ecs))
 
 
@@ -31,7 +31,7 @@ def hold(pw: Any, f: Any) -> dict:
     then R02287, which needs KEGG's equation, so an outage leaves it as it was and a warning."""
     from .http import FetchError
     from .kegg_parse import entries, equation
-    from .kegg_promote import _kegg_ids  # here, not at the top: kegg.py imports this file
+    from .kegg_solid import _kegg_ids  # here, not at the top: kegg.py imports this file
     out: dict = {"demoted": [], "turned": []}
     pw.run["kegg_hold"] = out
     cites = [(r, {e.accession for e in r.evidence if e.db == "KEGG"}) for r in pw.reactions]

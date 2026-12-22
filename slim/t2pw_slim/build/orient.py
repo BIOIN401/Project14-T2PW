@@ -20,8 +20,7 @@ from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from ..lookup.kegg_split import GUARD
 from ..lookup.kegg_parse import _get
-from ..lookup.kegg_promote import _kegg_ids, _plain
-from ..lookup.kegg_solid import hub_ids
+from ..lookup.kegg_solid import _kegg_ids, hub_ids
 
 RID = re.compile(r"R\d{5}")
 MAPNOTE = re.compile(r"KEGG map map(\d{5})")
@@ -86,6 +85,13 @@ def _unchemical(pw: Any, r: Any) -> bool:
     ecs = set(r.ec) | {x for pid in r.enzymes if (p := pw.protein(pid)) is not None for x in p.ec}
     new = {c.kegg for p in r.inputs if (c := pw.compound(p.ref)) is not None}
     return unchemical(new, ecs)
+
+
+def _plain(e: Any) -> bool:
+    """A KEGG reaction the frame (map or module) or the search loop cited, with no doubt written on it. The steps `connect` and
+    `split` added possible on purpose (direction against the pathway's, no gene, middle compound unnamed) say "only possible"."""
+    return (e.kind == "db" and e.db == "KEGG" and bool(e.accession) and (e.note or "").startswith(("KEGG map", "KEGG module", "from KEGG", "KEGG reaction"))
+            and "only possible" not in (e.note or ""))
 
 
 def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:

@@ -28,6 +28,7 @@ from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
 from .kegg_link import CPD, PAIR, links
 from .kegg_look import ec_of
+from .kegg_parse import ko_genes
 
 CAP = 12       # steps with no single KEGG reaction examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split; 5 * CAP pairs are asked
 MAX_RN = 80    # reactions read per step
@@ -116,7 +117,6 @@ def _net_ecs(direct: list[dict]) -> list[str]:
 
 def _genes(f: Any, code: str, rn: dict, rids: list[str]) -> tuple[dict, dict]:
     """(EC -> the organism's genes, reaction -> the genes of its KOs): a reaction with no EC (R08754) is checked by its KO, as promote does."""
-    from .kegg_promote import ko_genes  # lazy: kegg_promote imports kegg_onesided, which imports CARRIERS from here
     gene = genes(f, code, sorted({x for r in rids for ln in rn[r].get("ENZYME", []) for x in ln.split()}))
     ko, has = ko_genes(f, code, rids)
     return gene, {r: [g for k in ko.get(r, []) for g in has.get(k, [])] for r in rids}
