@@ -22,7 +22,7 @@ from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
-from .agent_ground import Verdict, copy_of_solid, ground
+from .agent_ground import Verdict, copy_of_solid, ground, split_amounts
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
 from .agent_tools import Out, Tools
@@ -170,6 +170,7 @@ def _take(pw: Pathway, raw: Any, tools: Tools, items: list, keys: dict[str, int]
         pw.note("pathway", "info", f"Search loop: a proposed step could not be read and was not used: {why}")
         _log(path, {"turn": st["turns"], "unreadable_step": why}, settings)
         return
+    split_amounts(step, tools.seen.lines.values())  # before the source check and the merge: "2 H2O" is water, a currency molecule
     key = " + ".join(sorted(name_key(p.name) for p in step.inputs)) + ">" + " + ".join(sorted(name_key(p.name) for p in step.outputs))
     v = ground(step, src, tools.seen)
     text = " + ".join(p.name for p in step.inputs) + " -> " + " + ".join(p.name for p in step.outputs)
