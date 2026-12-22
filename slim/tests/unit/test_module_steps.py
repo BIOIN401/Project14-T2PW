@@ -39,3 +39,10 @@ def test_a_transfer_whose_alternatives_share_no_acceptor_is_not_a_whole_step():
     assert not acceptor_dropped([NADH, NADPH], *NADPH, CUR)
     donors = [(side("homocysteine", d), side("methionine", d + " product")) for d in ("methylfolate", "triglutamate")]
     assert not acceptor_dropped(donors, side("homocysteine"), side("methionine"), cur)
+
+
+def test_an_enzymes_own_reactions_are_those_before_other():
+    from t2pw_slim.lookup.kegg_look import own_reactions
+    from t2pw_slim.lookup.kegg_parse import parse_flat
+    text = "ENTRY       EC 1.3.1.21\nALL_REAC    R01456 > R07215;\n            (other) R01451 R05703\n///\n"
+    assert own_reactions(parse_flat(text)) == {"R01456", "R07215"} and own_reactions([{}]) == set()

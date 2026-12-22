@@ -1,6 +1,7 @@
 """Helpers of the KEGG frame, moved out of kegg.py (job 27) to keep that file under 400 lines; kegg.py imports them."""
 from __future__ import annotations
 
+import re
 from typing import Any, Optional
 
 from ..build.summary import _chain
@@ -56,6 +57,20 @@ def reverse_of(pw: Pathway, a: Optional[set[str]], b: Optional[set[str]]) -> Any
     """Job 29: the paper's own step that runs from b to a, for a database step from a to b (the paper contradicts its direction)."""
     return next((r for r in pw.reactions if r.status == "stated" and a and b and
                  b <= {p.ref for p in r.inputs} and a <= {p.ref for p in r.outputs}), None)
+
+
+def own_reactions(enzymes: list[dict]) -> set[str]:
+    """The reactions KEGG's enzyme entries list as the enzyme's own, not after "(other)"."""
+    return {x for e in enzymes for x in re.findall(r"R\d{5}", " ".join(e.get("ALL_REAC", [])).split("(other)")[0])}
+
+
+def main_ones(f: Any, rn: dict, read: list[str], ok: set) -> set:
+    """``ok`` narrowed for ``one_equation``: of several alternatives with an organism gene, the enzyme's own (EC 1.3.1.21 runs on NADPH;
+    its NADH reaction is an "(other)"). ``ok`` as it is when KEGG's enzyme entry does not tell them apart."""
+    from .kegg_parse import _get, parse_flat
+    have = {x for x in read if x in ok}
+    ecs = sorted({e for x in have for ln in rn[x].get("ENZYME", []) for e in ln.split() if "-" not in e}) if len(have) > 1 else []
+    return have & own_reactions(parse_flat(_get(f, "get/" + "+".join("ec:" + e for e in ecs[:10]))) if ecs else []) or ok
 
 
 def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optional[str], list, list]:

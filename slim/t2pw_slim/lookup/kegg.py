@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import acceptor_dropped, already_made, ec_of, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -287,7 +287,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         (left, right), cut = sides[0], False
         if len(sides) > 1:  # alternatives (R00985,R00986; R04429,R04430)
             cur = lambda c: is_currency((names.get(c) or [""])[0], kegg=c)  # noqa: E731
-            pick, left, right = one_equation([y for y in rns if y in rn], sides, cur, ok)
+            pick, left, right = one_equation([y for y in rns if y in rn], sides, cur, main_ones(f, rn, [y for y in rns if y in rn], ok))
             rid, cut = pick or rid, acceptor_dropped(sides, left, right, cur)
             pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; " + (
                 f"they differ only in cofactors, so the equation of {pick} was taken (the first with an organism gene, else the first)."
