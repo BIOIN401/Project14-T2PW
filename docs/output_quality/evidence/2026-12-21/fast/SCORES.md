@@ -36,3 +36,23 @@ Plant judgement (`model_test_judgement.md`): of the solid steps found by only on
 51 outside the pathway, 12 wrong; sonnet has 9 right, 50 outside, 10 wrong, 5 not judged. Wrong steps from papers
 do not fall (5 against 6). Kept papers differed in all 8 judged rows, so paper choice drives most of the change.
 One run each.
+
+## Job 58 merged (1134335a, on top of job 59), full baselines, run 2026-12-21 to 22
+Folders `C:/t/fast/m58/{fast,pb36,set32}`. Tables: `m58_pb36_tune.md`, `m58_set32.txt`.
+- Fast set, 8 scored rows, against job 59: found 91 to 115 of 193, extras 90 to 89, passing 4 to 5.
+- pb36 tuning, 23 rows: 405/672 found, 303 extras, 12 passing (ce01af6b: 240/672, 260, 7).
+- Hold rows: 49/135, 78 extras, 5/10 (ce01af6b: 47/135, 95, 4/10).
+- 32 scored rows: 204/289, 217 extras, 27 passing (final55: 205/289, 240, 28). Cysteine falls 6 to 2 of 9 (joint map title).
+
+## Job 60, own map by main words, and orient on weak directions (merged bc210c4d)
+Folders `C:/t/fast/j60/{fast,pb36}`. Live, against the job 58 baselines:
+- Fast set: found 115 to 127, extras 89 to 103, passing 5 to 6. s_folate 1/15 (12) to 8/15 (30), p_9 28/40 (12) to 33/40 (8), others unchanged.
+- pb36 rows 5, 8, 9, 10, 14, 16, 17: found 212 to 230 of 282, extras 135 to 149, passing 6 to 7. Row 14 19 to 32 of 41; row 10
+  8 to 7 of 11 with extras 3 to 17 (it now reads KEGG's lysine degradation map, not the biosynthesis map).
+- Hold rows not run live on this code yet. Review: `job60_review.md`.
+
+## Job 64, stray brace in names (merged 26901be9)
+Replay only: p_15 extras 17 to 10, found 16/43 unchanged. Review: `job64_review.md`.
+
+## Job 61, audit of dashed steps (no code)
+`job61_possible_audit.md`, `job61_review.md`. After job 58, tuning rows: 405 found, 88 dashed, 179 absent.

@@ -7,7 +7,7 @@ these runs, so compare only runs scored the same way.
 |---|---|---|---|---|---|---|---|---|
 | first | 2026-12-18 | `8984dba4` (job 13) | `google/gemma-4-31b-it` | 12 rows | 35/139 | not recorded | 5 of 12 | `docs/output_quality/evidence/2026-12-18/live-checks/SCORES.md` |
 | final55 | 2026-12-21 | `ce01af6b` | `google/gemma-4-31b-it` | 32 rows | 205/289 | 240 | 28 of 32 | `docs/output_quality/evidence/2026-12-21/SCORE_FINAL55.md` |
-| job 58 baseline (main session fills) | | `1134335a` | | 32 rows | | | | |
+| job 58 baseline | 2026-12-22 | `1134335a` | google/gemma-4-31b-it | 32 rows | 204/289 | 217 | 27/32 | `docs/output_quality/evidence/2026-12-21/fast/m58_set32.txt` |
 
 Rows of final55 that do not pass: folate, omega3, phaseic, pterin.
 
