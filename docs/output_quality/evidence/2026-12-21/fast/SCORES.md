@@ -130,3 +130,11 @@ The hold rows give the same 37%; the tuning rows 66%. So about 37% is what a new
 - 12 rows read a KEGG module or map: 76 of 161 found (47%), 216 extras.
 - 12 rows read none: 34 of 139 found (24%), 44 extras. 8 rows kept no paper; the exact name is in no title or abstract.
 From here on dev24 is a tuning set. A fresh checkpoint set needs a new seed in `dev_pick.py`.
+
+## Job 71, other names when KEGG has none (merged)
+Reports: `job71_result.md`, `job71_review.md`. Live rows, one run each (`C:/t/fast/j71b`), against d7f0ac65:
+dev 116 1 to 3 of 8, extras 5 to 3; s_phaseic 1 to 4 of 8, now passing; s_plastoquinol 3 to 4 of 5; s_spermidine 4 of 5, extras 8 to 11;
+dev 104, s_sulfate and the controls dev 106 and pb 3 unchanged. Together 6 more found, 1 more extra.
+The first form, with the label dropped, gave dev 120 5 to 14 of 30 and extras 5 to 12 (`C:/t/fast/j71`); that part is not merged.
+The 72 absent steps on the 12 dev24 rows that read KEGG: class-level reaction only 17, map not read 14, name the scorer misses 10,
+gold odd 9, gold reversed 8, second module not read 6, ours wrong way 3, `MAP_CAP` 2, no source 2, reversible 1.
