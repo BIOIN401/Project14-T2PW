@@ -1,5 +1,5 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table
+from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -139,3 +139,15 @@ def test_k4_tag_only_when_an_id_outweighs_the_models_possible():
     seen = Seen(lines=ln, parts=PARTS)
     assert "k4" in ground(step(["Hypotaurine"], ["Taurine"], certainty="possible"), {"id": "R12959"}, seen).tags
     assert "k4" not in ground(step(["Hypotaurine"], ["Taurine"], certainty="stated"), {"id": "R12959"}, seen).tags
+
+
+def test_amount_is_read_off_a_shown_equation_only():
+    lines = ["R07644 | ligase | 6 ATP + 3 L-Serine <=> Enterochelin + 6 AMP | EC 6.3.2.14",
+             "RHEA:1 | 2 H(+) + 17beta-estradiol = 3 H2O + n H2O | Approved"]
+    s = step(["6 ATP", "3 L-Serine", {"name": "2 H(+)", "coef": 4}], ["17 beta-estradiol", "3 H2O", "2 H2O", "n H2O"])
+    split_amounts(s, lines[:1])
+    assert [(p.name, p.coef) for p in s.inputs] == [("ATP", 6.0), ("L-Serine", 3.0), ("2 H(+)", 4.0)]
+    split_amounts(s, lines)
+    assert (s.inputs[2].name, s.inputs[2].coef) == ("H(+)", 4.0)  # the model's own coef stays
+    # the database writes 17beta-estradiol, so "17 beta-estradiol" is no term and stays a name
+    assert [p.name for p in s.outputs][1:] == ["H2O", "2 H2O", "n H2O"]  # not shown, and "n" is no amount

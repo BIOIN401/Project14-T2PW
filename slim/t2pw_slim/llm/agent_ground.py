@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Callable
+from typing import Callable, Iterable
 
 from ..model import Evidence, Pathway, Reaction
 from ..vendor.currency import family, is_currency, pair_group
@@ -26,6 +26,19 @@ LOOP = "found by the search loop"
 EC = re.compile(r"\bEC\s*\d+\.[\d\-]+\.[\d\-]+\.[\dn\-]+", re.I)
 LOCUS = re.compile(r"\b(?:At[1-5CM]g\d{4,5}|AT[1-5CM]G\d{4,5}|Os\d{2}g\d{5,7}|LOC_Os\d+g\d+|Rv\d{4}c?|Solyc\d{2}g\d+|Zm\d{5,}|b\d{4}|[A-Z]{3}\d{5,}\w*)\b")
 WORDS = {"the", "of", "is", "are", "was", "were", "by", "to", "in", "a", "an", "and", "from", "into", "that", "which", "with", "for", "as", "it"}
+
+
+AMOUNT = re.compile(r"([2-9]|[1-9]\d+)\s+(\S.*)")
+TERM = re.compile(r"\s+(?:\+|<?=>?)\s+|\s+\|\s+")  # what stands between the molecules of a shown result line
+
+
+def split_amounts(st: Step, lines: Iterable[str]) -> None:
+    """Job 74 (A55): the model copies an equation a tool showed, amount and all ("3 L-Serine"). Only a whole term of a shown
+    line is read as amount plus name, so the database decides; a name that merely starts with a number stays. A coef the model gave stays."""
+    terms = {t for ln in lines for t in TERM.split(ln)}
+    for p in st.inputs + st.outputs:
+        if p.name in terms and (m := AMOUNT.fullmatch(p.name)):
+            p.name, p.coef = m[2], p.coef or float(m[1])
 
 
 @dataclass
