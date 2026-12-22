@@ -138,3 +138,19 @@ dev 104, s_sulfate and the controls dev 106 and pb 3 unchanged. Together 6 more 
 The first form, with the label dropped, gave dev 120 5 to 14 of 30 and extras 5 to 12 (`C:/t/fast/j71`); that part is not merged.
 The 72 absent steps on the 12 dev24 rows that read KEGG: class-level reaction only 17, map not read 14, name the scorer misses 10,
 gold odd 9, gold reversed 8, second module not read 6, ours wrong way 3, `MAP_CAP` 2, no source 2, reversible 1.
+
+## Job 72, the other modules of the name, and cofactors kept (merged 9c3fdda6)
+Reports: `job72_result.md`, `job72_review.md`. Live, one run each: 14 rows on b5623a64 (`C:/t/fast/j72b`), rows 13 and 14 again on the
+final code db6ac6cc (`C:/t/fast/j72c`), against d7f0ac65. The other 12 rows were not rerun on db6ac6cc.
+- Found, extras: pb4 16 to 17 of 18, 14 to 22; pb7 28 to 30 of 40, 12; pb11 7 to 9 of 19, 4; pb14 32 of 41, 10 to 12;
+  dev 124 6 to 11 of 16, 4 to 5, now passing. The other rows and the controls pb32 and s_urea keep their scores. Together 10 more found,
+  11 more extra. The 10 extras on pb4 and pb14 come from the search loop, which took another path in these runs.
+- All 7 fatty acid reductions on pb18 have their cofactor. pb13 stays 26 of 33, 10 extras; its last step has NADPH once.
+- Hold rows not run on this code.
+
+## What each source brings (steps that rest on that source alone, d7f0ac65), found / extra
+| set | KEGG map | papers | search loop | Reactome |
+|---|---|---|---|---|
+| dev24 | 49 / 106 | 17 / 102 | 28 / 32 | 7 / 14 |
+| pb36 tuning | 346 / 198 | 27 / 76 | 8 / 21 | 22 / 27 |
+An extra is a step PathBank does not have; it can still be a real step. Job 73 sorts the paper ones.
