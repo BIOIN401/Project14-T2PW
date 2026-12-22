@@ -50,3 +50,15 @@ def test_own_map_matches_one_pathway_by_its_main_words_and_never_a_neighbour():
                         ("Shikimate pathway", "Biosynthesis of alkaloids derived from shikimate pathway")]:
         p.name = name
         assert not own_map(p, title), (name, title)
+
+
+def test_the_frame_takes_the_exact_title_then_the_own_map_then_the_first_that_holds_the_target():
+    from t2pw_slim.lookup.kegg import pick_map
+    maps = [["map00670", "One carbon pool by folate"], ["map00790", "Folate biosynthesis"], ["map09999", "Antifolate resistance of folate"]]
+    p = pw()
+    p.name = "Folate biosynthesis"
+    assert pick_map(p, maps, "folate")[0] == "map00790"
+    p.name = "Folate metabolism"
+    assert pick_map(p, maps, "folate")[0] == "map00670"
+    p.name = "Folate degradation"  # no map is its own: the first whose title holds the target, as before
+    assert pick_map(p, maps[1:], "folate")[0] == "map00790" and pick_map(p, maps, "biotin") is None

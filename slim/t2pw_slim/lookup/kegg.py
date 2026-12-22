@@ -59,6 +59,12 @@ def modules(rows: list[list[str]], name: str):
     yield from later
 
 
+def pick_map(pw: Pathway, maps: list[list[str]], target: str) -> Optional[list[str]]:
+    """The map with the pathway's exact name, else the first that is its own by main words (job 60), else the first whose title holds the target."""
+    fit = [m for m in maps if own_map(pw, m[1]) or f" {_t(target)} " in f" {_t(m[1])} "]
+    return min(fit, key=lambda m: (_t(m[1]) != _t(pw.name), not own_map(pw, m[1])), default=None)
+
+
 def module_ecs(f: Any, mid: str) -> list[str]:
     route, _ = parse_module(_get(f, "get/" + mid))
     rn = entries(f, "rn", [x for r in route[:MAX_STEPS] for x in r[0]])
@@ -136,7 +142,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         maps = [ln.split("\t") for ln in _get(f, "find/pathway/" + q).splitlines() if "\t" in ln]
-        mod = next((m for m in maps if f" {_t(target)} " in f" {_t(m[1])} "), None)
+        mod = pick_map(pw, maps, target)
         ids = list(dict.fromkeys(re.findall(r"R\d{5}", _get(f, f"link/rn/{mod[0]}")))) if mod else []
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:
