@@ -157,11 +157,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
-    def find(db: str, t: str) -> list[list[str]]:
+    def search(db: str, t: str) -> list[list[str]]:
         q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
         return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(find("module", t), name))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search("module", t), name))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
@@ -177,20 +177,17 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
-        if other:  # job 67: own under the other name first, else a title that holds it
-            fit = [m for _, t in other for m in find("pathway", t) if own_alias(other, m[1]) or f" {_t(t)} " in f" {_t(m[1])} "]
-            maps = sorted(fit, key=lambda m: not own_alias(other, m[1]))
-        else:
-            maps = pick_map(pw, find("pathway", target), target)
+        # job 69: under another name only the pathway's own map, never a title that merely holds it
+        maps = [m for _, t in other for m in search("pathway", t) if own_alias(other, m[1])] if other else pick_map(pw, search("pathway", target), target)
         links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
-        if mod and other and own_alias(other, mod[1]):
-            pw.run.setdefault("kegg_own", []).append(mod[1])
+        own = bool(mod and other)
         if not mod and not use_map and not other:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
             every = [ln.split("\t") for ln in _get(f, "list/pathway").splitlines() if "\t" in ln]
             mod, ids = read_map(word_maps(pw.name, every, target), links)
-            if mod and same_kind(pw.name, mod[1]):
-                pw.run.setdefault("kegg_own", []).append(mod[1])
+            own = bool(mod) and same_kind(pw.name, mod[1])
+        if own:
+            pw.run.setdefault("kegg_own", []).append(mod[1])
         route = [([x], [], []) for x in ids]  # job 29: the whole map; the organism check below picks the steps
     if not mod or not route:  # job 67: the last try, KEGG's other names for the target compound
         if not (other or use_map or between) and (alt := other_names(_get(f, "find/compound/" + _q(target)), pw.name, target)):
