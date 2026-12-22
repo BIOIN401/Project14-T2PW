@@ -1,7 +1,7 @@
 """KEGG promote (job 33, ERRORS.md A19): a `possible` database step the organism has a gene for and that bridges two stated steps.
 
 The frame (kegg.py) runs before the compound lookups, so it matches our compounds to KEGG's by name only, and a map reaction between
-two compounds of the chain was never taken (`kegg_map.grow` wants exactly one side on the chain). By the time this runs the lookups have given
+two compounds of the chain was never taken (the frame no longer chains map steps, job 58). By the time this runs the lookups have given
 most compounds their KEGG id (a step next to one that has none is refused, rule 4). A `possible` step whose every evidence is a KEGG reaction (no paper, which would be a hedge) becomes
 `filled` (not reversible: the direction is KEGG's) when
 1. the organism has a gene for it: for a reaction that lists KEGG orthologs, one of them (the same test as ``ortho_steps``); else one
@@ -10,7 +10,7 @@ most compounds their KEGG id (a step next to one that has none is refused, rule 
    direction, not the model's), and
 3. it is a bridge between two compounds of the stated steps, in KEGG's written direction: its substrate is made by a stated step
    and its product is used by one (uroporphyrinogen III to coproporphyrinogen III), and the stated steps do not also make the
-   product and use the substrate. A step that only touches the chain on one side is the frame's ``kegg_map.grow`` rule and is not decided here, and
+   product and use the substrate. A step that only touches the chain on one side is not a bridge and is not decided here, and
 4. no solid step runs it the other way (loosely: a step that makes its substrate from its product) or already has its main
    compounds (a copy), it does not make a compound out of itself (a name join gone wrong), and no stated step next to it has a main
    compound with no KEGG id (the reverse could not be checked: folate MTHFR with a methyleneTHF that has no id).

@@ -84,12 +84,3 @@ def equation(eq: str) -> tuple[list[tuple[str, Optional[float]]], list[tuple[str
         return out
     left, _, right = eq.partition("<=>")
     return side(left), side(right)
-
-
-
-
-def is_class(find_text: str, targets: list[str], norm: Any) -> bool:
-    """Job 29: is the target a class (carotenoid, porphyrin) and no single compound? ``find_text`` is KEGG's ``find/compound/<target>``:
-    it names hits but none of them is named exactly like a target. No hit at all says nothing (False)."""
-    names = [n.strip() for ln in find_text.splitlines() if "\t" in ln for n in ln.split("\t", 1)[1].split(";")]
-    return bool(names) and not any(norm(n) == norm(t) for n in names for t in targets)

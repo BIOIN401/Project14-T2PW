@@ -3,18 +3,6 @@
 HEAD = "Compound_id\tCompound_common_name\tCompound_synonyms\tMW\tFormula\tSmiles\tLinks\tEC\tReaction_equation\tPathway\n"
 
 
-CAROTENOID = "C19811\t9-cis-Epoxycarotenoid\nC21915\tCarotenoid beta-end group\nC21916\tCarotenoid phi-end group\n"  # real find/compound/carotenoid
-HEME = "C00032\tHeme; Haem; Protoheme; Heme B; Protoheme IX\nC00748\tSiroheme\n"  # real find/compound/heme
-
-
-def test_a_target_is_a_class_when_kegg_finds_compounds_but_none_named_like_it():
-    from t2pw_slim.lookup.kegg import _t
-    from t2pw_slim.lookup.kegg_parse import is_class
-    assert is_class(CAROTENOID, ["carotenoid"], _t)
-    assert not is_class(HEME, ["heme"], _t)  # Heme is a compound: no class, whatever the map holds
-    assert not is_class("", ["histidine"], _t)  # no hit says nothing
-
-
 def test_reverse_of_finds_the_paper_step_that_runs_the_other_way():
     from t2pw_slim.lookup.kegg_look import reverse_of
     from t2pw_slim.model import Participant, Pathway, Reaction

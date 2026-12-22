@@ -113,7 +113,7 @@ def orient(pw: Any, f: Any) -> dict:
         return out
     arrow = arrows(f, maps, pw)
     weak = set(pw.run.get("weak_direction", []))
-    solid = [x for x in pw.reactions if x.status != "possible"]  # built once: a step orient promotes below does not count
+    solid = [x for x in pw.reactions if x.status != "possible"]  # built once: orient promotes nothing, so this stays as the pass began
     skip = GUARD | hub_ids(pw)  # as kegg_onesided: hubs and job 41's GUARD decide nothing
     chain = lambda xs: ({k for x in xs for k in _kegg_ids(pw, x.outputs)[1]} - skip, {k for x in xs for k in _kegg_ids(pw, x.inputs)[1]} - skip)  # noqa: E731
     base = [x for x in solid if x.id not in weak]
