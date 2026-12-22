@@ -8,7 +8,7 @@ gates do not catch them, the organism is right. A step becomes `possible` (dashe
 - the route is the target compound plus every solid core step. The graph joins the main compounds of each solid step. A currency or side
   compound, a GUARD compound (job 41) and a hub (used by HUB or more solid steps, the target itself excepted) join nothing;
 - none of the step's remaining main compounds is in the same piece of that graph as the route.
-A step whose compounds are all hubs or currency cannot be judged and stays. A pathway whose target no compound matches has no route: nothing is changed.
+A step whose compounds are all hubs or currency cannot be judged and stays. A pathway whose name is not a compound (Glycolysis) has the solid core steps alone as its route; with no core step either, nothing is changed.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def off_route(pw: Pathway) -> dict[str, str]:
     """{step id: why} for the steps the text above makes possible. Changes nothing."""
     goal = _goal(pw)
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
-    if not goal or not solid:
+    if not solid:
         return {}
     uses: dict[str, int] = {}
     for r in solid:

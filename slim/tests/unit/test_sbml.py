@@ -31,3 +31,12 @@ def test_possible_steps_left_out(tmp_path):
     write_sbml(pw, tmp_path / "p.sbml")
     m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
     assert m.getReaction("r2") is None
+
+
+def test_steps_that_change_nothing_left_out(tmp_path):
+    pw = make()
+    pw.reactions.append(Reaction(id="r2", inputs=[Participant("c1")], outputs=[Participant("c1")]))  # same compound both sides
+    pw.reactions.append(Reaction(id="r3", inputs=[Participant("c1")], outputs=[]))  # empty side
+    write_sbml(pw, tmp_path / "p.sbml")
+    m = libsbml.readSBMLFromFile(str(tmp_path / "p.sbml")).getModel()
+    assert m.getReaction("r1") is not None and m.getReaction("r2") is None and m.getReaction("r3") is None
