@@ -2,8 +2,8 @@
 
 Order of sources for a step's place: the paper, then the stated steps on either side (build/place_infer.py), then this.
 Only a step with no place is touched, so a paper place (or a neighbour place) is never overwritten. The enzymes'
-UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when they all land on one
-known compartment key. Two or more keys, or a value places.py does not know, give a note and no place.
+UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when one_place() reads one known
+compartment from them. Two or more places, or a value places.py does not know, give a note and no place.
 The step is marked place_inferred (so the drawing shows its "place" badge and the checks flag it as not stated by
 the paper), place_from = "UniProt <accession>", and carries a UniProt evidence line.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any
 
 from ..build import places as P
+from ..build.rejoin import INSIDE
 from ..model import Evidence, Pathway, Place
 from . import sources as S
 
@@ -22,6 +23,25 @@ def locations(f: Any, accession: str) -> list[str]:
             if c.get("commentType") == "SUBCELLULAR LOCATION"
             for x in c.get("subcellularLocations") or []
             if isinstance(x.get("location"), dict) and x["location"].get("value")]
+
+
+def _key(value: str) -> str:
+    """The place key of one UniProt value, which is written broad to exact: "Cytoplasm, cytosol",
+    "Plastid, chloroplast membrane". The most exact part places.py knows wins."""
+    first, *rest = value.split(", ")
+    return next((k for p in (value, *reversed(rest), first) if (k := P.key_for(p)) in P.KNOWN), P.key_for(value) or "")
+
+
+def one_place(enzymes: list[list[str]]) -> str | None:
+    """The one compartment the enzymes' UniProt values (one list each) name, or None. A place inside another listed one
+    is that one. An enzyme annotated in cytosol and nucleus counts as cytosol (small molecules pass the nuclear pore);
+    one enzyme in the nucleus only and another in the cytosol are two places."""
+    keys: set[str] = set()
+    for values in enzymes:
+        own = {_key(v) for v in values}
+        keys |= own - {"nucleus"} if "cytosol" in own else own
+    keys = {k for k in keys if INSIDE.get(k) not in keys}
+    return next(iter(keys)) if len(keys) == 1 and keys <= set(P.KNOWN) else None
 
 
 def fill(pw: Pathway, f: Any) -> list[str]:
@@ -39,12 +59,11 @@ def fill(pw: Pathway, f: Any) -> list[str]:
             locs += seen[a]
         if not locs:
             continue
-        keys = {P.key_for(x) for x in locs}
-        if len(keys) != 1 or next(iter(keys)) not in P.KNOWN:
+        key = one_place([seen[a] for a in accs])
+        if key is None:
             pw.note(r.id, "info", f"UniProt {', '.join(accs)} gives these places: {', '.join(dict.fromkeys(locs))}. "
                                   "They are not one known compartment, so no place was set.")
             continue
-        key = next(iter(keys))
         src = next(a for a in accs if seen[a])
         if pw.place(key) is None:
             pw.places.append(Place(key=key, name=P.display(key, key), go=P.seed_go(key),
