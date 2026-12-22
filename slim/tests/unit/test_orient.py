@@ -54,6 +54,10 @@ def test_chemistry_guard_blocks_water_from_a_hydrolase_and_oxygen_from_an_oxidas
     assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.4.3.2"))  # oxygen made by an oxidase (R00648)
     assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "2.6.1.5"))  # a transferase may make water
     assert not _unchemical(pw, step(["c1", "c2"], ["c4"], "1.3.1.24"))  # not an EC 1.x.3 oxidase
+    assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.13.11.81"))  # oxygen made by a dioxygenase (pterin R11037)
+    assert _unchemical(pw, step(["c4", "c3"], ["c1"], "1.14.13.39"))  # oxygen made by a monooxygenase
+    assert not _unchemical(pw, step(["c4", "c3"], ["c1"], "1.11.1.6"))  # a catalase is not an oxygenase
+    assert not _unchemical(pw, step(["c4"], ["c1", "c3"], "1.13.11.49"))  # chlorite dismutase written as it runs: orient allows it (the frame and kegg_promote refuse it, O2 being made by EC 1.13)
 
 
 def test_a_solid_step_turns_only_when_a_stated_step_gives_the_support():
@@ -73,3 +77,9 @@ def test_the_chain_guard_is_job_41s_set():
     from t2pw_slim.build.orient import GUARD
     from t2pw_slim.lookup.kegg_onesided import GUARD as G41
     assert GUARD is G41 and {"C00025", "C00022"} <= GUARD  # glutamate and pyruvate decide nothing about a direction
+
+
+def test_the_one_chemistry_check_is_shared_by_kegg_link_frame_and_promote():
+    from t2pw_slim.lookup.kegg_hold import unchemical
+    assert unchemical({"C00007", "C00001"}, {"1.13.11.81"}) and unchemical({"C00001"}, {"3.5.3.1"})  # pterin R11037, arginase R00551
+    assert not unchemical({"C00007"}, {"1.11.1.6"}) and not unchemical({"C00001"}, {"2.6.1.5"})  # catalase, a transferase
