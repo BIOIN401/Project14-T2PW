@@ -9,6 +9,10 @@ Retry table (plan, stage 4):
   empty content, {}, [], or no required key -> retry; the 2nd retry adds provider.ignore=[last provider]; 2 extra
   JSON that does not parse -> local repair first, then one re-ask with "Return only the JSON object"
 Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
+
+Job 95. HTTP 401, 402 or 403 (the key or the money) sets ``refused``: that call and every later live one fail at once,
+cached replies still answer. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
+as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage object) for out/report.py.
 """
 from __future__ import annotations
 
@@ -30,6 +34,11 @@ HTTP_WAITS = (2, 4, 8, 16)
 EMPTY_EXTRA_TRIES = 2
 REASK = "\n\nReturn only the JSON object, with no other text."
 TIMEOUT = 300
+CUT = "the reply was cut by the provider at its length limit"
+# fixed words: the provider's own text can hold balance or key figures, so none of it is written
+REFUSED = {401: "OpenRouter refused the API key (HTTP 401)",
+           402: "the OpenRouter credit is out (HTTP 402)",
+           403: "OpenRouter refused the call (HTTP 403): the key is not allowed to make it, or its spending limit is used up"}
 
 # (url, headers, body) -> (status, headers, text). Tests pass a fake.
 Transport = Callable[[str, dict, dict, float], "tuple[int, dict, str]"]
@@ -71,6 +80,47 @@ def _is_empty(data: Any, require: Optional[str]) -> bool:
     return False
 
 
+def refusal(status: int, meta: dict) -> str:
+    """Why no later call can work, or "". A 403 for this one text (moderation, a model refusal) is not that."""
+    if status == 403 and (meta.get("error_type") in ("content_policy_violation", "refusal") or "flagged_input" in meta):
+        return ""
+    return REFUSED.get(status, "")
+
+
+@dataclass
+class Answer:
+    """What one HTTP answer of OpenRouter says."""
+    status: int             # 200 only for a reply; else the HTTP status, or the code of an error body sent with a 200
+    content: str = ""
+    provider: str = ""
+    model: str = ""
+    cut: bool = False       # finish_reason "length"
+    usage: Optional[dict] = None
+    error: str = ""
+    refused: str = ""       # why no later call can work
+    busy: bool = False      # a 402 for requests still in flight: it clears by itself (OpenRouter's limits page)
+
+
+def read_answer(status: int, text: str) -> Answer:
+    try:
+        d = json.loads(text)
+    except json.JSONDecodeError:
+        d = {}
+    d = d if isinstance(d, dict) else {}
+    err = d.get("error")
+    meta = (err.get("metadata") or {}) if isinstance(err, dict) else {}
+    if status == 200 and not err:
+        choice = (d.get("choices") or [{}])[0] or {}
+        return Answer(200, ((choice.get("message") or {}).get("content")) or "", str(d.get("provider") or ""),
+                      str(d.get("model") or ""), choice.get("finish_reason") == "length", d.get("usage"))
+    error = f"HTTP {status}: {text[:300]}"
+    if status == 200:
+        status = (int(err.get("code") or 0) if isinstance(err, dict) else 0) or 400
+        error = f"provider error {status}: {str(err)[:200]}"
+    return Answer(status, error=error, refused=refusal(status, meta),
+                  busy=status == 402 and meta.get("limit_source") == "openrouter_in_flight_budget")
+
+
 class LLM:
     def __init__(self, settings: Any, transport: Optional[Transport] = None,
                  sleep: Callable[[float], None] = time.sleep, cache_dir: Optional[Path] = None):
@@ -80,6 +130,8 @@ class LLM:
         self.cache_dir = Path(cache_dir or Path(settings.cache_dir) / "llm")
         self.last_provider = ""
         self.last_model = ""
+        self.refused = ""
+        self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
 
     # ---- cache ----
     def _key(self, prompt_version: str, text: str) -> str:
@@ -105,7 +157,9 @@ class LLM:
             pass
 
     # ---- one HTTP call with the HTTP retry rows ----
-    def _post(self, messages: list[dict], ignore: Optional[list[str]]) -> tuple[str, str, str]:
+    def _post(self, messages: list[dict], ignore: Optional[list[str]]) -> Answer:
+        if self.refused:
+            raise LLMError(self.refused)
         key = self.settings.openrouter_api_key
         if not key:
             raise LLMError("OPENROUTER_API_KEY is not set (put it in slim/.env)")
@@ -124,27 +178,16 @@ class LLM:
             except (socket.timeout, TimeoutError, urllib.error.URLError, ConnectionError, OSError) as e:
                 status, hdrs, text = 0, {}, ""
                 last_err = f"{e.__class__.__name__}: {e}"
-            if status == 200:
-                try:
-                    d = json.loads(text)
-                except json.JSONDecodeError:
-                    d = {}
-                if isinstance(d, dict) and d.get("error"):
-                    err = d["error"]
-                    code = int(err.get("code") or 0) if isinstance(err, dict) else 0
-                    last_err = f"provider error {code}: {str(err)[:200]}"
-                    if code == 429 or code >= 500:
-                        status = code or 502
-                    else:
-                        raise LLMError(last_err)
-                else:
-                    choice = ((d.get("choices") or [{}])[0] or {}) if isinstance(d, dict) else {}
-                    content = ((choice.get("message") or {}).get("content")) or ""
-                    return content, str(d.get("provider") or ""), str(d.get("model") or self.settings.model)
-            elif status and not (status == 429 or status >= 500):
-                raise LLMError(f"OpenRouter answered HTTP {status}: {text[:300]}")
-            else:
-                last_err = last_err if status == 0 else f"HTTP {status}"
+            if status:
+                a = read_answer(status, text)
+                if a.status == 200:
+                    return a
+                last_err = a.error
+                if a.refused and not (a.busy and attempt < len(HTTP_WAITS)):
+                    self.refused = a.refused
+                    raise LLMError(a.refused)
+                if not (a.busy or a.status == 429 or a.status >= 500):
+                    raise LLMError(f"OpenRouter answered {a.error}")
             if attempt >= len(HTTP_WAITS):
                 break
             wait = HTTP_WAITS[attempt] + random.uniform(0, 1)
@@ -161,22 +204,30 @@ class LLM:
     def ask_json(self, system: str, user: str, prompt_version: str, require: Optional[str] = None,
                  fresh: bool = False) -> Reply:
         key = self._key(prompt_version, system + "\n\n" + user)
+        kind = prompt_version.split(":")[0]  # some callers add the paper or step id
         if not fresh:
             hit = self._cache_get(key)
             if hit is not None:
+                self.calls.append((kind, True, bool(hit.get("cut")), None))
                 return Reply(data=hit.get("data"), raw=hit.get("raw", ""), provider=hit.get("provider", ""),
-                             model=hit.get("model", ""), cached=True)
+                             model=hit.get("model", ""), cached=True, problems=[CUT] if hit.get("cut") else [])
         rep = Reply()
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         ignore: Optional[list[str]] = None
         reasked = False
         empty_retries = 0
         while True:
-            content, provider, model = self._post(messages, ignore)
+            a = self._post(messages, ignore)
+            content, provider, model, cut = a.content, a.provider, a.model or self.settings.model, a.cut
+            self.calls.append((kind, False, cut, a.usage))
+            if cut:
+                rep.problems.append(CUT)
             rep.tries += 1
             rep.raw, rep.provider, rep.model = content, provider, model
             self.last_provider, self.last_model = provider, model
             data = json_fix.parse(content) if content.strip() else None
+            if cut and content.strip() and _is_empty(data, require):
+                return rep  # asking again would cut again
             if data is None and content.strip():
                 if not reasked:  # JSON does not parse: one re-ask
                     reasked = True
@@ -197,5 +248,5 @@ class LLM:
                     ignore = sorted(set((ignore or []) + [provider]))
                 continue
             rep.data = data
-            self._cache_put(key, {"data": data, "raw": content, "provider": provider, "model": model})
+            self._cache_put(key, {"data": data, "raw": content, "provider": provider, "model": model, "cut": cut})
             return rep

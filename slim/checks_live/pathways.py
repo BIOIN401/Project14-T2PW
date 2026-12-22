@@ -75,7 +75,7 @@ def main() -> int:
         gene = f" kegg_genes={c['kegg_genes']}" if "kegg_genes" in c else ""
         print(settings.scrub(f"{k:<12} steps={c['steps']} filled={c['filled']} possible={c['possible']} status={res.status}"
                              f" agent_calls={c['agent_calls']}{gene} backbone={c.get('backbone', '-')} run={res.run_dir}"))
-        if res.status == "failed":
+        if res.status in ("failed", "incomplete"):
             print(settings.scrub(f"{k}: {res.message}"))
             bad += 1
     subprocess.run([sys.executable, str(RUN_SET), "--score-only", *keys], cwd=config.SLIM_DIR, check=False)

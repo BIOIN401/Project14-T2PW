@@ -8,6 +8,60 @@ from typing import Any, Optional
 
 from ..model import Pathway
 
+NOT_REPORTED = "not reported"
+FIELDS = {"prompt_tokens": "prompt_tokens", "completion_tokens": "completion_tokens", "cost_credits": "cost"}  # ours: OpenRouter's
+
+
+def _tally(calls: list) -> dict[str, Any]:
+    live = [u for _, cached, _, u in calls if not cached]
+    out: dict[str, Any] = {"live_calls": len(live), "cached_calls": len(calls) - len(live),
+                           "cut_replies": sum(bool(c[2]) for c in calls)}
+    for name, key in FIELDS.items():
+        got = [u[key] for u in live if isinstance(u, dict) and isinstance(u.get(key), (int, float))]
+        out[name] = round(sum(got), 8) if got or not live else NOT_REPORTED  # no live call: nothing was used
+        if got and len(got) < len(live):
+            out[f"{name}_missing_from_calls"] = len(live) - len(got)  # the sum is then a floor
+    return out
+
+
+def llm_use(calls: list) -> dict[str, Any]:
+    """Totals of one run's model calls (LLM.calls), and the same by prompt kind."""
+    return {**_tally(calls), "by_kind": {k: _tally([c for c in calls if c[0] == k]) for k in sorted({c[0] for c in calls})}}
+
+
+def use_line(use: dict[str, Any]) -> str:
+    part = lambda k: f"{use[k]}" + (f" (missing from {n} call(s))" if (n := use.get(f"{k}_missing_from_calls")) else "")  # noqa: E731
+    return (f"model calls: {use['live_calls']} live, {use['cached_calls']} cached, {use['cut_replies']} cut; "
+            f"tokens in {part('prompt_tokens')}, out {part('completion_tokens')}; cost in credits {part('cost_credits')}")
+
+
+def llm_notes(pw: Pathway, llm: Any) -> str:
+    """Before the files are written: the run's use goes into pw.run, cut and refused calls into notes.
+    Returns why the model refused the run, or ""."""
+    calls = getattr(llm, "calls", None)
+    if calls is not None:
+        pw.run["llm_use"] = use = llm_use(calls)
+        if use["cut_replies"]:
+            kinds = ", ".join(f"{k} {v['cut_replies']}" for k, v in use["by_kind"].items() if v["cut_replies"])
+            pw.note("pathway", "warn", f"{use['cut_replies']} model reply(ies) were cut by the provider at the length "
+                    f"limit, so steps may be missing ({kinds}).")
+    refused = getattr(llm, "refused", "")
+    if refused:
+        pw.note("pathway", "warn", f"The run is incomplete: {refused}. No further model call was made.")
+    return refused
+
+
+def unfinished(run_dir: Path) -> str:
+    """"" for a finished run folder, else why not. A killed run has the search loop's pathway.json and no summary.json."""
+    summ = Path(run_dir) / "summary.json"
+    if not summ.exists():
+        return "no finished run" if (Path(run_dir) / "agent.jsonl").exists() else ""
+    try:
+        status = json.loads(summ.read_text(encoding="utf-8")).get("status")
+    except (OSError, ValueError):
+        return "no finished run"
+    return "incomplete run" if status == "incomplete" else ""
+
 
 def _name(pw: Pathway, eid: str) -> str:
     el = pw.by_id().get(eid)
@@ -76,6 +130,8 @@ def summary(pw: Optional[Pathway], status: str, stage: str, message: str, timing
         out["checks"] = dict(Counter(c.verdict for c in pw.checks))
         out["databases"] = pw.run.get("databases", {})
         out["llm"] = {"model": pw.run.get("model"), "providers": pw.run.get("providers", [])}
+        if "llm_use" in pw.run:
+            out["llm"]["use"] = pw.run["llm_use"]
     if extra:
         out.update(extra)
     return out
@@ -91,4 +147,6 @@ def write_all(pw: Optional[Pathway], run_dir: Path, summ: dict[str, Any]) -> lis
             except Exception as e:  # noqa: BLE001 - a report file must not stop the others
                 problems.append(f"{name} failed: {e}")
     (run_dir / "summary.json").write_text(json.dumps(summ, indent=2, default=str), encoding="utf-8")
+    if use := (summ.get("llm") or {}).get("use"):
+        print(use_line(use))
     return problems

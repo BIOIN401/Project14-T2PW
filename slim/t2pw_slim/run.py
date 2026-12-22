@@ -11,6 +11,7 @@ import datetime as _dt
 import re
 import time
 import traceback
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
@@ -33,7 +34,7 @@ class Request:
 
 @dataclass
 class RunResult:
-    status: str             # ok | abstract_only (finished, but a paper was read as its abstract only) | failed
+    status: str             # ok | abstract_only (a paper was read as its abstract only) | incomplete (model refused) | failed
     stage: str
     message: str
     run_dir: Path
@@ -245,7 +246,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
             from .llm.agent import run_agent
             _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
         dead = any("LLM call failed" in n.text for n in pw.notes) and not (pw.run.get("agent") or {}).get("steps_proposed")  # the model gave no step and a call failed
-        if rescue and stop and (not (pw.reactions or pw.transports) or (dead and not blocked and all(x.status == "possible" for x in pw.reactions + pw.transports))):
+        if rescue and stop and not getattr(llm, "refused", "") and (not (pw.reactions or pw.transports) or (dead and not blocked and all(x.status == "possible" for x in pw.reactions + pw.transports))):
             raise Stop("The LLM failed (its calls returned errors) and gave no step; what is left is only database copies." if dead else stop)  # job 49: only possible steps from the model are kept
 
 
@@ -277,11 +278,12 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         fetcher: Any = None, llm: Any = None) -> RunResult:
     """``fetcher`` and ``llm`` let tests run the whole thing with no network."""
     from .lookup.net import fetcher as make_fetcher
-    from .out.report import summary, write_all
+    from .out.report import llm_notes, summary, write_all
     from .llm.client import LLM
 
     run_dir = Path(out_dir) if out_dir else new_run_dir(settings, req)
     run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "summary.json").unlink(missing_ok=True)  # an old one would make a killed run look finished
     timer = _Timer()
     pw = Pathway(name=req.pathway_name or "", organism=req.organism)
     pw.run.update({"started": _dt.datetime.now().isoformat(timespec="seconds"), "model": settings.model,
@@ -295,8 +297,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         llm = llm or LLM(settings)
         timer.run("organism", lambda: _soft(pw, "organism", lambda: stage_organism(pw, f)))
         papers = timer.run("papers", lambda: stage_papers(pw, req, settings, f, llm, run_dir))
-        if not pw.name:
-            pw.name = papers[0][1][:80] or "unnamed pathway"
+        pw.name = pw.name or papers[0][1][:80] or "unnamed pathway"
         if settings.rag and papers:  # A9: a frame-only run has no paper text to narrow
             papers = timer.run("rag", lambda: stage_rag(pw, papers, settings))
         timer.run("extract", lambda: stage_extract(pw, papers, settings, llm, run_dir, fresh, f))
@@ -370,31 +371,30 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         for p in pw.check():
             pw.note("pathway", "warn", f"Model problem: {p}")
         if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)
-        _scrub(pw, settings, "")
-        failed = timer.run("write", lambda: write_outputs(pw, run_dir))
-        if failed:
-            status, message = "failed", "; ".join(failed)[:600]
-            timer.stage = "write"
     except Stop as e:
         status, message = "failed", str(e)
-        try:
-            _scrub(pw, settings, "")
-            pw.save(run_dir / "pathway.json")
-        except Exception:  # noqa: BLE001
-            pass
     except Exception as e:  # noqa: BLE001 - last resort, so summary.json always exists
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
+    refused, stopped_at = llm_notes(pw, llm), timer.stage
+    _scrub(pw, settings, "")
+    if status == "ok" or refused:  # a refused run writes every output from what it has, whatever else happened
+        if failed := timer.run("write", lambda: write_outputs(pw, run_dir)):
+            status, message, stopped_at = "failed", "; ".join(failed)[:600], "write"
+    elif "crash" not in pw.run:
+        with suppress(Exception):
+            pw.save(run_dir / "pathway.json")
+    if refused:
+        status, message = "incomplete", f"incomplete: {refused}" + ("" if message == "finished" else f". {message}")
     need = pw.run.get("needs_pdf") or {}
     if status == "ok" and need:
         status = "abstract_only"
         message = "abstract only, needs PDF: " + "; ".join(
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
     if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += ". " + NOSTEP  # job 49
-    stage = "done" if status in ("ok", "abstract_only") else timer.stage
+    stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,
                    {"needs_pdf": [{"pmid": k, "reason": v} for k, v in need.items()]} if need else None)
-    for p in write_all(pw, run_dir, summ):
-        pw.note("pathway", "warn", p)
+    for p in write_all(pw, run_dir, summ): pw.note("pathway", "warn", p)  # noqa: E701
     return RunResult(status=status, stage=stage, message=message, run_dir=run_dir, pathway=pw)
