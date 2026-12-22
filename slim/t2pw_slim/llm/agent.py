@@ -4,24 +4,30 @@ Runs at the end of run.py stage_extract, after the paper extraction, the second 
 and before the lookups, so a step it adds gets ids, enzymes and checks like any other. Each turn the model answers one JSON
 object: a tool call (llm/agent_tools.py: pubmed_search, read_paper, kegg, rhea, reactome) or {"done": true}, with the steps it
 can source from the result it just saw. No native tool calling: the model is gemma on OpenRouter. At most SLIM_AGENT_CALLS tool
-calls per pathway (run.py does not call the loop when it is 0) and at most WALL seconds. Every call goes to <run>/agent.jsonl.
+calls per pathway (run.py does not call the loop when it is 0), at most WALL seconds, and it ends after MAX_DRY searches in a
+row that add nothing. Every call goes to <run>/agent.jsonl.
 
 A step is checked in code (llm/agent_ground.py): a quote found in text a tool showed is `stated` and cites the paper, a tool-returned
 database id is `filled`, anything else is `possible` (dashed, not in SBML). Nothing is dropped. Steps join the pathway through the
 Merger, so a step the pathway already has gains evidence and is not added twice; an existing step keeps its status.
+
+Job 87: steps join after each reply, so the model sees one working pathway, also written to <run>/pathway.json. The pathway is
+rebuilt each time from the one the loop found plus every step proposed so far, so a later, better source just raises its step.
 """
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
+from ..run import _scrub
 from .agent_ground import Verdict, copy_of_solid, ground, split_amounts
 from .agent_memory import Memory, is_empty, key_of
 from .agent_pick import pick_up
@@ -32,11 +38,11 @@ from .schema import Step, fill, load_prompt, step_from
 from .second_look import _name, gaps
 
 MAX_BAD = 3        # replies that were no tool call and no "done" (the loop ends after this many)
-MAX_LISTED = 40    # steps shown to the model
+MAX_LISTED = 40    # the newest steps the model is shown; older ones are shown too unless they are only possible
 OLD_CHARS = 500    # an older tool result is shown this short (the latest ones in full)
 KEEP_FULL = 2
-WALL = 600.0     # seconds of wall clock for the whole loop, checked each turn
-MAX_AGAIN = 4    # repeated calls in a row (answered from memory) before the loop ends
+WALL = 1200.0    # seconds of wall clock for the whole loop, checked each turn: 40 calls are about 55 turns, a slow live turn 16 s
+MAX_DRY = 4      # searches in a row that add no step and raise no status before the loop ends; a repeated call is such a search
 RANK = {"possible": 0, "filled": 1, "stated": 2}
 
 
@@ -46,21 +52,27 @@ def _line(pw: Pathway, r: Any) -> str:
             + f" [{enz}] ({r.status})")
 
 
+def _steps(pw: Pathway) -> str:
+    old = len(pw.reactions) - MAX_LISTED
+    lines = [_line(pw, r) for i, r in enumerate(pw.reactions) if i >= old or r.status != "possible"]
+    if hidden := len(pw.reactions) - len(lines):
+        lines.append(f"({hidden} older possible step(s) not shown)")
+    return "\n".join(lines) or "(no step yet)"
+
+
 def _system(pw: Pathway, template: str, left: int) -> str:
     unmade, unused = gaps(pw)
     names = lambda ids: ", ".join(_name(pw, c) for c in ids[:12]) or "(none)"  # noqa: E731
     return fill(template, pathway=pw.name, organism=pw.organism or "an unknown organism", target=target_of(pw.name) or pw.name,
-                steps="\n".join(_line(pw, r) for r in pw.reactions[:MAX_LISTED]) or "(no step yet)",
+                steps=_steps(pw),
                 unmade=names(unmade), unused=names(unused), left=left,
                 papers="; ".join(f"{p.id} {p.title[:60]}" for p in pw.papers) or "(none)")
 
 
-def _user(history: list[tuple[str, str]], got: list[str]) -> str:
+def _user(history: list[tuple[str, str]]) -> str:
     out = []
     for i, (call, text) in enumerate(history):
         out.append(f"CALL {i + 1}: {call}\nRESULT:\n" + (text if i >= len(history) - KEEP_FULL else text[:OLD_CHARS] + (" ..." if len(text) > OLD_CHARS else "")))
-    if got:
-        out.append("Steps you have already proposed (do not repeat them):\n" + "\n".join(got))
     return "\n\n".join(out) or "No tool call yet. Make the first one."
 
 
@@ -79,17 +91,19 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
     path.write_text("", encoding="utf-8")
     tools = Tools(pw, f, settings)
     items: list[tuple[Step, Verdict, str]] = []
+    base = copy.deepcopy(pw)  # the pathway as the loop found it; the loop's own notes go here
+    merge = lambda: _merge(pw, base, items, tools, papers, run_dir, st, settings)  # noqa: E731
     try:
-        _loop(pw, llm, settings, tools, path, st, items, fresh, time.monotonic())
+        _loop(pw, base, llm, settings, tools, path, st, items, merge, fresh, time.monotonic())
     finally:  # whatever the loop did, the steps it proposed are merged and the note says so
         try:
-            try:  # job 40: reactions a tool reply listed that the model never wrote down join as possible steps
-                got = pick_up(pw, tools.seen, items)
+            try:  # job 40: reactions a tool reply listed that the model never wrote down join as possible steps. At the end only, when
+                got = pick_up(base, tools.seen, items)  # "never proposed" is known; against the compounds the loop found, not its own
                 items.extend(got)
                 st["picked"] = len(got)
             except Exception as e:  # noqa: BLE001 - the pick-up is a bonus; the model's own steps are merged whatever happens
-                pw.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
-            _apply(pw, items, tools, papers, run_dir, st)
+                base.note("pathway", "warn", f"Search loop: reactions the tools listed could not be picked up ({type(e).__name__}: {e}).")
+            merge()
         finally:
             pw.note("pathway", "info", f"Search loop: {st['calls']} tool call(s) of {cap} allowed; {st['steps_proposed']} step(s) proposed: "
                     f"{st['stated']} stated by a paper it read, {st['filled']} filled from a database result, {st['possible']} possible "
@@ -97,33 +111,52 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
                     f"demoted to possible or lower by the table, currency and organism checks: {st['demoted_table']}, "
                     f"{st['demoted_currency']}, {st['demoted_organism']}. {st['repeats']} call(s) repeated an earlier one and were answered from memory, "
                     f"{st['empty']} live call(s) came back empty, {st['picked']} listed reaction(s) the model never proposed were added as possible.")
+            _save(pw, base, run_dir, settings)
     return st
 
 
-def _loop(pw: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: dict, items: list, fresh: bool, t0: float) -> None:
+def _tally(pw: Pathway) -> tuple[int, int]:
+    return len(pw.reactions), sum(RANK[r.status] for r in pw.reactions)
+
+
+def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: dict, items: list,
+          merge: Callable[[], None], fresh: bool, t0: float) -> None:
     version, template = load_prompt("agent")
     history: list[tuple[str, str]] = []
     keys: dict[str, int] = {}
-    cap, bad, again, mem = st["cap"], 0, 0, Memory()
-    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_AGAIN):
+    cap, bad, dry, searched, mem = st["cap"], 0, 0, False, Memory()
+    merge()  # the working file exists before the first prompt
+    while st["turns"] < cap + MAX_BAD + 2 + min(st["repeats"], 2 * MAX_DRY):
         if time.monotonic() - t0 > WALL:
-            pw.note("pathway", "warn", f"Search loop: stopped after {int(WALL)} s of wall clock.")
+            base.note("pathway", "warn", f"Search loop: stopped after {int(WALL)} s of wall clock.")
             _log(path, {"turn": st["turns"], "error": "wall clock budget used"}, settings)
             return
         st["turns"] += 1
         left = cap - st["calls"]
         try:
-            rep = llm.ask_json(_system(pw, template, left), _user(history, [x[2] for x in items]), version, fresh=fresh)
+            rep = llm.ask_json(_system(pw, template, left), _user(history), version, fresh=fresh)
         except LLMError as e:
-            pw.note("pathway", "warn", f"Search loop: the LLM call failed, so the loop stopped: {e}")
+            base.note("pathway", "warn", f"Search loop: the LLM call failed, so the loop stopped: {e}")
             _log(path, {"turn": st["turns"], "error": f"LLM call failed: {e}"}, settings)
             return
         data = rep.data if isinstance(rep.data, dict) else {}
         steps = data.get("steps")
-        for raw in steps if isinstance(steps, list) else []:
-            _take(pw, raw, tools, items, keys, st, path, settings)
+        had = _tally(pw)
+        if isinstance(steps, list) and steps:
+            for raw in steps:
+                _take(base, raw, tools, items, keys, st, path, settings)
+            merge()
+        if any(new > old for new, old in zip(_tally(pw), had)):
+            dry = 0
+        elif searched:  # this reply is the first to see the last search's result
+            dry += 1
+        searched = False
         name = str(data.get("tool") or "")
         if data.get("done") or left <= 0:
+            return
+        if dry >= MAX_DRY:
+            base.note("pathway", "info", f"Search loop: stopped, {MAX_DRY} searches in a row added no step and raised no status.")
+            _log(path, {"turn": st["turns"], "error": f"{MAX_DRY} searches in a row added nothing"}, settings)
             return
         if not name:
             bad += 1
@@ -136,14 +169,11 @@ def _loop(pw: Pathway, llm: Any, settings: Any, tools: Tools, path: Path, st: di
         key, label = key_of(name, args), f"{name} {json.dumps(args, ensure_ascii=False)[:200]}"
         if mem.seen_before(key):  # job 40: the same tool with the same arguments is answered from memory: no live call, none of the budget
             st["repeats"] += 1
-            again += 1
             _log(path, {"turn": st["turns"], "tool": name, "args": args, "repeat": True, "of_call": mem.calls[key][0]}, settings)
             history.append((label, mem.again(key)))
-            if again >= MAX_AGAIN:
-                pw.note("pathway", "warn", f"Search loop: stopped, the model repeated earlier calls {MAX_AGAIN} times in a row.")
-                return
+            searched = True
             continue
-        again = 0
+        searched = True
         st["calls"] += 1
         t1 = time.monotonic()
         try:
@@ -202,6 +232,35 @@ def _unused(pw: Pathway, c0: int, p0: int) -> None:
     pw.proteins[p0:] = [p for p in pw.proteins[p0:] if p.id in prot]
 
 
+def _merge(pw: Pathway, base: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, st: dict, settings: Any) -> None:
+    """pw = the pathway the loop found plus every step proposed so far, then <run>/pathway.json = pw. Both change only when the
+    whole merge worked, so a crash keeps what the last merge wrote."""
+    work, got = copy.deepcopy(base), []
+    st.update(joined=0, skipped=0, papers={})
+    _apply(work, items, tools, got, run_dir, st)
+    for k in ("papers", "places", "compounds", "proteins", "reactions", "transports", "notes"):
+        setattr(pw, k, getattr(work, k))
+    papers.extend(x for x in got if x[0] not in {p[0] for p in papers})
+    _save(pw, base, run_dir, settings)
+
+
+def _save(pw: Pathway, base: Pathway, run_dir: Path, settings: Any) -> None:
+    shown = copy.deepcopy(pw)
+    _scrub(shown, settings, "")  # no key or login in a file on disk, as at the run's end
+    tmp = run_dir / "pathway.json.tmp"
+    try:
+        shown.save(tmp)
+        tmp.replace(run_dir / "pathway.json")  # atomic: a reader sees the old file or the new one
+    except OSError as e:  # a reader holding the file open (Windows) costs one write, not the loop
+        base.note("pathway", "warn", f"Search loop: pathway.json could not be written after a merge ({e}).")
+
+
+def admit(pw: Pathway, step: Step, v: Verdict) -> Verdict:
+    """The one gate a step passes before it is merged (job 88 puts its scope rule here). ``pw`` is the pathway merged so far.
+    It runs again at every merge, so it must depend on its arguments only. It may lower a status; it never drops a step."""
+    return v
+
+
 def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, st: dict) -> None:
     """Merge the steps (as possible, so the Merger never promotes a step), then set each new step's status from its verdict.
     A step the pathway already has gains evidence and a note and nothing else: no side molecule, no scope change, no status;
@@ -212,6 +271,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
     had = len(pw.compounds)
     joins = [(a, b) for a, b, _ in pairs(names + [c.name for c in pw.compounds])]
     for step, v, text in items:
+        v = admit(pw, step, v)
         known = {p.id for p in pw.papers}
         evs = v.evidence if v.status != "possible" else [e for e in v.evidence if not (e.kind == "paper" and e.paper not in known)] or [
             Evidence(kind="common_sense", note="proposed by the search loop; the paper it names is not one this run keeps")]
@@ -219,7 +279,7 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
         for c in pw.compounds:
             for s in c.synonyms:
                 m.comp_by_key.setdefault(m.keys.find(name_key(s)), c)
-        step.certainty, step.paper = "possible", ""
+        step = dataclasses.replace(step, certainty="possible", paper="")  # the stored step stays as proposed for the next merge
         snap, before, c0, p0 = copy.deepcopy(pw.reactions), len(pw.reactions), len(pw.compounds), len(pw.proteins)
         m.add_step(step, evs[0])
         new = pw.reactions[-1] if len(pw.reactions) > before else None

@@ -32,7 +32,7 @@ SPEC: dict[str, tuple[str, str]] = {
     "RAG_EMBEDDING_MODEL": ("text-embedding-nomic-embed-text-v1.5", "embedding model, only when SLIM_RAG=on"),
     "SLIM_VERIFY": ("off", "on = optional LLM step verifier as an extra check"),
     "SLIM_EXTEND": ("off", "on = ask Reactome for possible extra steps (drawn dashed)"),
-    "SLIM_AGENT_CALLS": ("20", "most tool calls of the search loop per pathway; 0 = the loop makes none"),
+    "SLIM_AGENT_CALLS": ("40", "most tool calls of the search loop per pathway; 0 = the loop makes none"),
     # PathBank MySQL login (lookup/pathbank_db.py). Empty host = PathBank db lookups write verdict unknown.
     "CORE_API_KEY": ("", "CORE (core.ac.uk) key: one more full-text source; without it CORE is skipped"),
     "UNPAYWALL_EMAIL": ("", "email Unpaywall asks for in each request; without it Unpaywall is skipped (one note per paper)"),
