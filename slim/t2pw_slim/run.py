@@ -366,7 +366,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                 from .checks.verify import verify as ver
                 ver(pw, llm, texts)
             timer.run("verify", lambda: _soft(pw, "verify", verify))
-        from .build.scope import judge; timer.run("scope", lambda: _soft(pw, "scope rule", lambda: judge(pw, f)))  # noqa: E702  job 88: after every stage that adds or raises a step
+        from .build.scope import mark; timer.run("scope", lambda: _soft(pw, "scope rule", lambda: mark(pw)))  # noqa: E702  job 88: after every stage that adds or raises a step
         for p in pw.check():
             pw.note("pathway", "warn", f"Model problem: {p}")
         if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)

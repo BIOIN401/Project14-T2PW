@@ -155,6 +155,7 @@ class Transport:
     evidence: list[Evidence] = field(default_factory=list)
     scope: str = "core"
     inferred_side: Optional[str] = None  # "from" or "to": that side is the other side of a named membrane (build/place_infer.py)
+    why: str = ""  # build/scope.py, as on a Reaction
 
 
 @dataclass
