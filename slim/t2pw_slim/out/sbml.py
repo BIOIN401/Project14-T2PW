@@ -233,6 +233,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         if r.place_from and r.place_from.startswith("the one step"):
             lines.append("Place guessed: the paper gives no place for this first or last step of the route; its "
                          "compartment is the one of the only step next to it.")
+        elif r.place_from and r.place_from.startswith("the steps next"):
+            lines.append(f"Place from {r.place_from}: the paper gives no place for this step; its compartment is the one the "
+                         "placed steps next to it share. This is an inference.")
         elif r.place_from:
             lines.append(f"Place from {r.place_from}: the paper gives no place for this step; its compartment is the "
                          "one the enzyme is annotated in.")

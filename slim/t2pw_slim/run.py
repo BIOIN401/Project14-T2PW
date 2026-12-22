@@ -338,9 +338,9 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         def uniprot_place() -> None:  # last of the three place sources: paper, neighbours, then UniProt (F2)
             from .lookup.db_place import fill as place_from_uniprot
             place_from_uniprot(pw, f)
-            from .build.place_infer import infer
-            infer(pw, guess=True)  # the one-sided route-end guesses, only where UniProt gave no place
         timer.run("uniprot place", lambda: _soft(pw, "place from UniProt", uniprot_place))
+        from .build.place_infer import infer  # its own stage: route-end guesses, spread and transport sides run when UniProt fails too
+        timer.run("uniprot place", lambda: _soft(pw, "place guess", lambda: infer(pw, guess=True)))
 
         def rhea() -> None:
             from .lookup.rhea import fill

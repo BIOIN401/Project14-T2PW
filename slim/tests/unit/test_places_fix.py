@@ -4,7 +4,7 @@ from t2pw_slim.build import places as P
 from t2pw_slim.build.merge import merge
 from t2pw_slim.build.place_infer import infer
 from t2pw_slim.llm.schema import parse_extraction
-from t2pw_slim.model import Pathway
+from t2pw_slim.model import Evidence, Pathway
 from t2pw_slim.out.drawing import to_drawing_model
 
 
@@ -41,8 +41,9 @@ def test_one_side_only_gives_a_place_only_at_the_end_of_the_route_and_disagreein
     pw = build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])  # last step: a guess (job 14)
     assert infer(pw) == ["r2"] and pw.by_id()["r2"].place_from
     assert infer(build([step(["A"], ["B"], "E1"), step(["B"], ["C"], "E2", "plastid")])) == ["r1"]
-    # two stated neighbours on the one side are not "exactly one neighbour"
-    assert infer(build([step(["A"], ["B"], "E1", "plastid"), step(["X"], ["B"], "E4", "plastid"), step(["B"], ["C"], "E2")])) == []
+    # two stated neighbours on the one side are no route-end guess; job 85 then spreads the place they share
+    pw = build([step(["A"], ["B"], "E1", "plastid"), step(["X"], ["B"], "E4", "plastid"), step(["B"], ["C"], "E2")])
+    assert infer(pw, guess=False) == [] and infer(pw) == ["r3"]
     assert infer(build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"),
                         step(["C"], ["D"], "E3", "plastid")])) == []
 
@@ -126,3 +127,57 @@ def test_reading_off_a_cell_word_makes_no_new_place():
     pw = build([{"kind": "transport", "cargo": ["glutamine"], "from_place": "astrocyte cytosol",
                  "to_place": "neuronal cytosol", "quote": "q"}])
     assert (pw.transports[0].from_place, pw.transports[0].to_place) == ("astrocyte_cytosol", "neuronal_cytosol")
+
+
+def test_the_reviewed_entries_of_an_ec_decide_only_when_every_one_has_a_location():
+    """Job 85: an entry with no location may be the isoform that sits elsewhere; a cut answer decides nothing."""
+    from t2pw_slim.lookup.db_place import joined, one_place, step_ecs
+    cyt, mito = {"P1": ["Cytoplasm, cytosol"]}, {"P2": ["Mitochondrion matrix"]}
+    assert one_place(list(joined([cyt]).values())) == "cytosol"
+    assert one_place(list(joined([cyt, mito]).values())) is None
+    assert joined([{**cyt, "P3": []}]) == {} == joined([cyt, None]) == joined([{}])
+    pw = build([step(["A"], ["B"], "E1")])
+    r = pw.by_id()["r1"]
+    p = pw.protein(r.enzymes[0])
+    r.ec, p.ec = ["1.1.1.1", "1.1.1.-"], ["2.7.1.1", "1.1.1.1"]
+    assert step_ecs(pw, r) == ["1.1.1.1", "2.7.1.1"]  # a paper enzyme's EC counts, a partial one does not
+    p.evidence.append(Evidence(kind="db", db="UniProt", accession="Q1", note="name search, score 0.8"))
+    assert step_ecs(pw, r) == ["1.1.1.1"]  # a loose UniProt name match is not trusted
+
+
+def test_a_soluble_place_spreads_along_the_route_from_any_placed_neighbour():
+    """Job 85: repeated until nothing changes, labelled as taken from the neighbours, never as paper or database."""
+    from t2pw_slim.build.place_infer import spread
+    pw = build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"), step(["C"], ["D"], "E3")])
+    assert spread(pw) == ["r2", "r3"]
+    r = pw.by_id()["r3"]
+    assert r.place == "cytosol" and r.place_inferred and r.place_from == "the steps next to it (r2)"
+    assert not any(e.kind == "db" for e in r.evidence)
+
+
+def test_a_place_does_not_spread_from_a_membrane_across_a_transport_or_between_two_places():
+    from t2pw_slim.build.place_infer import spread
+    for place in ("plasma membrane", "mitochondrial outer membrane", "extracellular", "follicle lumen"):
+        assert spread(build([step(["A"], ["B"], "E1", place), step(["B"], ["C"], "E2")])) == [], place
+    moved = {"kind": "transport", "cargo": ["B"], "from_place": "cytosol", "to_place": "mitochondrion", "quote": "q"}
+    assert spread(build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"), moved])) == []
+    assert spread(build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2"),
+                         step(["C"], ["D"], "E3", "plastid")])) == []
+
+
+def test_no_place_spreads_against_what_uniprot_says_of_the_step():
+    from t2pw_slim.build.place_infer import spread
+    for seen, got in ((["plasma_membrane"], []), (["mitochondrial_outer_membrane"], []), (["mitochondrial_inner_membrane"], ["r2"])):
+        pw = build([step(["A"], ["B"], "E1", "mitochondrion"), step(["B"], ["C"], "E2")])
+        pw.run["uniprot_places"] = {"r2": seen}
+        assert spread(pw) == got, seen
+
+
+def test_an_organelle_spreads_only_to_an_enzyme_uniprot_puts_there_and_a_guess_spreads_nowhere():
+    from t2pw_slim.build.place_infer import spread
+    for place in ("mitochondrion", "peroxisome"):
+        assert spread(build([step(["A"], ["B"], "E1", place), step(["B"], ["C"], "E2")])) == [], place
+    assert spread(build([step(["A"], ["B"], "E1", "plastid"), step(["B"], ["C"], "E2")])) == ["r2"]
+    pw = build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2")])
+    pw.by_id()["r1"].place_from = "the one step next to it (a guess)"
+    assert spread(pw) == []
