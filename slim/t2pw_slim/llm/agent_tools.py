@@ -23,7 +23,7 @@ from ..lookup import kegg as K, reactome as R, sources
 from ..lookup.http import FetchError
 from ..model import Pathway
 from ..rag.chunk import windows
-from .agent_ground import Seen
+from .agent_ground import Seen, term_ids
 from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
@@ -186,6 +186,7 @@ class Tools:
                     d[k] = " ".join(v.split())
             if d.get("ENTRY"):
                 rid = d["ENTRY"].split()[0]
+                self.seen.cids.update(term_ids(blob.strip()))
                 sides = [[re.sub(r"^\d+\s+", "", x.strip()) for x in re.split(r"\s\+\s", h) if x.strip()]
                          for h in (d.get("DEFINITION", "").split("<=>") + ["", ""])[:2]]
                 rows.append((rid, f"{rid} | {d.get('NAME', '')} | {d.get('DEFINITION', '')} | EC {d.get('ENZYME', '-')}",
