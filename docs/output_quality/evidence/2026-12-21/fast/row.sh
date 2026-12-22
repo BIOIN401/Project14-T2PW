@@ -5,7 +5,7 @@ IFS='|' read -r n pm name org <<< "$line"
 [ -z "$n" ] && exit 0
 [ -f "$W/$n.json" ] && { echo "skip $n (already run)"; exit 0; }
 u=$(bash C:/t/vis-runs/test-build/usage.sh < /dev/null 2>/dev/null | grep -oE '[0-9]+% used' | head -1 | grep -oE '[0-9]+')
-if [ -n "$u" ] && [ "$u" -ge 45 ]; then echo "STOPPED before $n: weekly usage $u%"; exit 255; fi
+if [ -n "$u" ] && [ "$u" -ge 70 ]; then echo "STOPPED before $n: weekly usage $u%"; exit 255; fi
 M=C:/Users/Angad/Desktop/SummerBIOIN/Project14-T2PW
 echo "$(date +%H:%M) start $n $name (usage ${u:-unknown}%)"
 pm_arg=(); [ -n "$pm" ] && pm_arg=(--pmid "$pm")

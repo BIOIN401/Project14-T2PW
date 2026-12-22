@@ -14,7 +14,7 @@ Read `MAIN/slim/jobs/COMMON_39_43.md` first. It binds, with these changes:
 - `t2pw_slim/vendor/` may be edited inside slim; note each change in `vendor/__init__.py` (RULES.md).
 - ERRORS.md: one docs-only commit, one row for your job with the table's real cell count (A34 for job 50, A35 job 51, A36 job 52, A37 job 53). Any fault you find outside your job: report it, do not fix it.
 - `tests/unit` in full on your **final** code, after the last edit.
-- Check `bash C:/t/vis-runs/test-build/usage.sh` before live rows. At 45% or more, stop and report.
+- Check `bash C:/t/vis-runs/test-build/usage.sh` before live rows. At 70% or more, stop and report.
 - Do not push, merge or spawn agents. Report in at most 30 lines: commits, files with line counts, numbers, open questions. No quoted paper text. Full record in `C:/t/slimfetch/jNN/RESULT.md`.
 
 ## Product owner rule, 2026-12-21: general and small

@@ -12,7 +12,7 @@ Read `MAIN/slim/jobs/COMMON_39_43.md` first. It still binds, with these changes.
 - **`run.py` is at 396 lines.** Job 39 and job 43 each own one line there. Jobs 44 to 47 add no line to `run.py`: call your code from an existing stage function in your own files.
 - **ERRORS.md**: update the Status column of your job's existing row (D8, D9, F2, F5) or add the one new row your brief names. The orchestrator renumbers or resolves conflicts at merge.
 - Stay inside your declared files. If you need a file outside them, stop and report it as an open question instead.
-- Weekly usage stop is 45% (`bash C:/t/vis-runs/test-build/usage.sh`). If it reads 45% or more, stop and report.
+- Weekly usage stop is 70% (`bash C:/t/vis-runs/test-build/usage.sh`). If it reads 70% or more, stop and report.
 
 ## The standard
 A fix that adds more wrong steps than it finds is not a win. Label every step your change makes solid, demotes, adds or removes across the 32 rows: right, real but not in PathBank, or wrong, with its source. Report found, extras and wrong against final43.

@@ -25,7 +25,7 @@ closed; their rules are in `docs/webserver/CLAUDE_OLD.md` and `docs/pwml_recover
   agents that wait or poll. Jobs that touch different files may run in parallel.
 - The main session creates the worktree, routes the review, merges, pushes, and records scores. It does not
   approve its own code. Merge only after the reviewer approves the diff and the unit tests pass on the result.
-- Weekly usage stop: 45%. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
+- Weekly usage stop: 70%, a ceiling and not a target. Report the reading with each job. Check `bash C:/t/vis-runs/test-build/usage.sh` before each job and each batch row.
 - `git worktree remove` and `prune` are denied to Claude. Angad clears old worktrees.
 
 ## Code rules
