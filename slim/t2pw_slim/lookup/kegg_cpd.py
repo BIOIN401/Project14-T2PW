@@ -56,21 +56,26 @@ def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:
     return out
 
 
-def whole(route: list, has: dict[str, bool]) -> bool:
-    """Every step of a module's route that lists orthologs has a gene for one of its reactions (``has``: ``ortho_steps``). A step
-    with no ortholog (a spontaneous one) does not count against it; a module that lists none is not known to be whole."""
-    return bool(has) and all(any(has.get(r) for r in rns) for rns, _, _ in route if has.keys() & set(rns))
+def whole(text: str, has: dict[str, bool]) -> bool:
+    """Every step of a module (``text``: its KEGG entry) that lists orthologs has a gene for one of its reactions (``has``:
+    ``ortho_steps``). A step with no ortholog (a spontaneous one) does not count against it. Not whole: a REACTION line the parser
+    cannot read (that step cannot be judged), no step at all, or no step that lists an ortholog."""
+    from .kegg_parse import parse_flat, parse_module
+    route = parse_module(text)[0]
+    judged = [rns for rns, _, _ in route if has.keys() & set(rns)]
+    lines = (parse_flat(text) or [{}])[0].get("REACTION", [])
+    return len(route) == len(lines) and bool(judged) and all(any(has.get(r) for r in rns) for rns in judged)
 
 
 def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, str, list[str]]]:
     """Job 72: the other modules named for the pathway (an alternative route) that the organism has whole, as ``_frame`` takes a
     given module (see ``whole``). A module it has in part would add another organism's route."""
-    from .kegg import MAX_STEPS, _get, modules, organism_code, parse_module, search
+    from .kegg import _get, modules, organism_code, search
     code = organism_code(f, pw.organism) if pw.organism else None
     got: dict[str, tuple[str, str, list[str]]] = {}
     for name, t in (out.get("search") or [(pw.name, target)]) if code else []:
         for mid, mname in modules(search(f, "module", t), name):
-            if mid != out["id"] and mid not in got and whole(parse_module(_get(f, "get/" + mid))[0][:MAX_STEPS], ortho_steps(f, code, mid)):
+            if mid != out["id"] and mid not in got and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
                 got[mid] = (mid, mname, [])
     return list(got.values())
 
