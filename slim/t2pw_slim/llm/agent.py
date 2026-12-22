@@ -44,7 +44,7 @@ OLD_CHARS = 500    # an older tool result is shown this short (the latest ones i
 KEEP_FULL = 2
 WALL = 1200.0    # seconds of wall clock for the whole loop, checked each turn: 40 calls are about 55 turns, a slow live turn 16 s
 MAX_AGAIN = 4    # repeated calls in a row (answered from memory) before the loop ends
-MAX_DRY = 4      # counted searches in a row that add no step and raise no status before the loop ends
+MAX_DRY = 6      # counted searches in a row that add no step and raise no status before the loop ends
 RANK = {"possible": 0, "filled": 1, "stated": 2}
 
 
