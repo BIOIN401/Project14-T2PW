@@ -181,3 +181,7 @@ step text changes its prompt. On pb34 it did not propose episterol -> 5-dehydroe
 Reports: `job79_result.md`, `job79_review.md`. Replays score lower than live runs because some model replies are not cached; compare before with after only.
 - fresh24 solid: 83 to 84 found, 197 to 189 extras; dashed 53 to 55, 226 to 222. dev24 unchanged (117, 257). pb36: no module pick changes.
 - 205 7/8 to 6/4 (the lost step stays dashed), 213 0/4 to 2/0, 214 5/11 unchanged. s_spermidine 4/11 to 4/10, mostly from two uncached model calls.
+
+## Job 80, dashed steps (nothing built; measured on saved runs)
+Report: `job80_result.md` (not reviewed, no code). Making all joining steps solid would add 12 found and 168 extras over the four sets; both ends on solid steps
++8, +71; all held Rhea steps +9, +29; map steps of maps that are not the pathway's own +28, +144. No condition gives as many found as extra on both pairs of sets.
