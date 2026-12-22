@@ -48,7 +48,7 @@ def modules(rows: list[list[str]], name: str):
     for mid, mname in rows:  # product is written "GA12": taken after every module that fits as before, so no earlier pick changes
         parts = [p.strip() for p in mname.split("=>")]
         subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
-        made, uses = len(parts) > 1 and _t(parts[-1]) == target and bool(bio or deg or "biosynthesis" in mname.lower()), subj == target
+        made, uses = len(parts) > 1 and _t(parts[-1]) == target and "biosynthesis" in mname.lower(), subj == target
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
         if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):
@@ -157,7 +157,7 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
 
 
 def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False,
-           other: Any = None, loose: bool = False) -> Optional[dict]:
+           other: Any = None, loose: bool = False, skip: Any = ()) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
     None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
     other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing.
@@ -167,7 +167,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or same_way(pw.name, n))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or (same_way(pw.name, n) and m not in skip))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
