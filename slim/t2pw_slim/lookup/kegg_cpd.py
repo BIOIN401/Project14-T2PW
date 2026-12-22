@@ -67,6 +67,14 @@ def whole(text: str, has: dict[str, bool]) -> bool:
     return len(route) == len(lines) and bool(judged) and all(any(has.get(r) for r in rns) for rns in judged)
 
 
+def rivals(way: str, whole_ids: set[str], texts: dict[str, str]) -> set[str]:
+    """Job 79: the modules of ``texts`` ({id: KEGG entry}) held only in part that share, with a whole one, the end the name fixes:
+    what a breakdown starts from (``way`` "break"), else what a synthesis makes. Another route to the same job, not a piece of it."""
+    from .kegg_parse import parse_module
+    ends = {m: set(r[0][1] if way == "break" else r[-1][2]) if (r := parse_module(x)[0]) else set() for m, x in texts.items()}
+    return {m for m in ends if m not in whole_ids and any(ends[m] & ends.get(w, set()) for w in whole_ids)}
+
+
 def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, str, list[str]]]:
     """Job 72: the other modules named for the pathway (an alternative route) that the organism has whole, as ``_frame`` takes a
     given module (see ``whole``). A module it has in part would add another organism's route."""

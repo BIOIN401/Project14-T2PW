@@ -37,18 +37,18 @@ def _t(s: str) -> str:
     return re.sub(r"^(l|d|dl) ", "", _norm(s))
 
 
-
 def modules(rows: list[list[str]], name: str):
     """The modules whose name is about the target, in KEGG's order: a biosynthesis name needs a module that makes it (its
-    product is the target), a degradation name one that starts from it, any other name either. A module whose name says
-    neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
+    product is the target), a degradation name one that starts from it, any other name either, but by its product only a
+    biosynthesis module (job 79: "Histidine degradation ... => glutamate" is not glutamate metabolism). A module whose name
+    says neither (M00047 "Creatine pathway") also fits a biosynthesis or degradation name when its subject is the target."""
     target = _t(target_of(name))
     bio, deg = re.search(r"(?i)synthesis|anabolism", name), re.search(r"(?i)degradation|catabolism", name)
     later = []  # job 27: "Gibberellin A12 biosynthesis, plants, GAPP => GA12" is the biosynthesis of its subject, though the
     for mid, mname in rows:  # product is written "GA12": taken after every module that fits as before, so no earlier pick changes
         parts = [p.strip() for p in mname.split("=>")]
         subj = _t(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|pathway|cycle)\b", " ", parts[0].split(",")[0]))
-        made, uses = len(parts) > 1 and _t(parts[-1]) == target, subj == target
+        made, uses = len(parts) > 1 and _t(parts[-1]) == target and "biosynthesis" in mname.lower(), subj == target
         kind_ok = ("biosynthesis" in mname.lower()) if bio else ("degradation" in mname.lower()) if deg else True
         plain = (bio or deg) and not re.search(r"(?i)synthesis|degradation|catabolism|anabolism", mname)
         if (kind_ok and ((uses if deg else made) or (not bio and not deg and (made or uses)))) or (plain and uses):
@@ -157,7 +157,7 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
 
 
 def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False,
-           other: Any = None, loose: bool = False) -> Optional[dict]:
+           other: Any = None, loose: bool = False, skip: Any = ()) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
     None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
     other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing.
@@ -167,7 +167,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or same_way(pw.name, n))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or (same_way(pw.name, n) and m not in skip))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:

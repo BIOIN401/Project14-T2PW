@@ -48,6 +48,11 @@ def _main(pw: Pathway, parts) -> set[str]:
     return {p.ref for p in parts if (c := pw.compound(p.ref)) is not None and not c.side}
 
 
+def _cell(pw: Pathway, key) -> bool:
+    """A transport end a step can take as its place: a compartment, not the tissue or body fluid a transport may name."""
+    return bool(key) and not P.is_context(pl.name if (pl := pw.place(key)) else key)
+
+
 def infer(pw: Pathway, guess: bool = True) -> list[str]:
     """Set place on the steps it can, and return their ids. guess=False leaves out the one-sided route-end guesses
     (run.py runs it that way first, so the UniProt place can come before a guess, then once more with guess=True)."""
@@ -84,9 +89,9 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
             if t.status == "possible":
                 continue
             cargo = set(t.cargo)
-            if t.to_place and cargo & ins:
+            if _cell(pw, t.to_place) and cargo & ins:
                 up.setdefault(t.to_place, []).append(t.id)
-            if t.from_place and cargo & outs:
+            if _cell(pw, t.from_place) and cargo & outs:
                 down.setdefault(t.from_place, []).append(t.id)
         found = {k: up.get(k, []) + down.get(k, []) for k in up.keys() | down.keys()}
         one_side = bool(up) != bool(down)  # one side has no stated place at all: the first or last step of a route
@@ -102,6 +107,8 @@ def infer(pw: Pathway, guess: bool = True) -> list[str]:
         elif not up or len(found) != 1:
             continue
         (place, by), = found.items()
+        if place == "extracellular" and not stated_ids & set(by):
+            continue  # transports in and out of the cell do not say an enzyme works outside it
         r.place, r.place_inferred = place, True
         pl = pw.place(place)
         if one_side:
