@@ -110,3 +110,7 @@ found 6 to 10 of 11, extras 5 to 15. One of the 10 counts only because PathBank 
 Of the 10 replayed extras 1 is right, 7 are part reactions of two enzyme complexes, 2 are gluconeogenesis; none is wrong.
 The run is on 5ab14915; the reviewer's condition after it (own maps only) leaves the 55-row replay unchanged.
 Plant row g_18 of that batch is void: KEGG refused requests (HTTP 403) while it ran.
+
+## Job 70, the same step drawn twice (not merged)
+Report and review: `job70_result.md`, `job70_review.md`. First form rejected by the reviewer (unsafe joins). The safe form, replay of 55 rows with
+later stages undone: found 654 unchanged, extras 557 to 552, solid steps 1288 to 1273, for +64 -15 lines. Not worth it. See ERRORS A51.
