@@ -123,3 +123,10 @@ Folders `C:/t/fast/ck69/{pb36,set32,plants}`, one run each, against the 731c340c
   (`dev_pick.py`), none in pb36 or set32.
 - 32 scored rows: 212 to 211 of 289 found, 234 extras, 28 to 27 passing; only folate changed (job 68, R00943).
 - Plant rows 18, 27, 39, 84, reached by job 69's rule: solid and dashed counts as without it.
+
+## Second development set, first run (dev24, code d7f0ac65), before anyone read its rows
+`C:/t/fast/dev/ck69`, table `dev24_first_run.txt`. 24 rows, one run each: 110 of 300 found (37%), 260 extras, 7 passing.
+The hold rows give the same 37%; the tuning rows 66%. So about 37% is what a new pathway name gets on this code.
+- 12 rows read a KEGG module or map: 76 of 161 found (47%), 216 extras.
+- 12 rows read none: 34 of 139 found (24%), 44 extras. 8 rows kept no paper; the exact name is in no title or abstract.
+From here on dev24 is a tuning set. A fresh checkpoint set needs a new seed in `dev_pick.py`.
