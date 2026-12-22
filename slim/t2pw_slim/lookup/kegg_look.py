@@ -79,7 +79,9 @@ def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], ex
 
 
 def acceptor_dropped(sides: list, left: list, right: list, cur: Any) -> bool:
-    """``left`` -> ``right`` is a transfer with the acceptor gone (SAM -> SAH): every alternative reaction of ``sides`` loses a
-    molecule that is not currency on both sides of it. One that loses only currency (NH3 for glutamine) leaves a whole step."""
+    """``left`` -> ``right`` is a transfer with the acceptor gone (SAM -> SAH): one side of it is left with only currency, and
+    every alternative reaction of ``sides`` loses a molecule that is not currency on both sides. One that loses only currency (NH3
+    for glutamine) leaves a whole step; so does a kept acceptor whose donor went (homocysteine -> methionine)."""
     kept = [{c for c, _ in x} for x in (left, right)]
-    return all(all(any(c not in kept[i] and not cur(c) for c, _ in s[i]) for i in (0, 1)) for s in sides)
+    return any(all(cur(c) for c in k) for k in kept) and all(
+        all(any(c not in kept[i] and not cur(c) for c, _ in s[i]) for i in (0, 1)) for s in sides)
