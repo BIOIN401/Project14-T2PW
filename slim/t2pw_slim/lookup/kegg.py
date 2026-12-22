@@ -22,11 +22,11 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import between as between_modules, ortho_steps
+from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
-from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module  # noqa: F401
-from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -137,8 +137,14 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     try:
         out = _frame(pw, f, target, between)
         if out is not None:
-            if out.get("kind") == "module" and not between:  # job 29: the map's other reactions chain to the module's steps
-                try:
+            if out.get("kind") == "module" and not between:
+                try:  # job 72: the other modules of the same name (NAD from tryptophan as well as from aspartate)
+                    for more in also_named(pw, f, target, out):
+                        _frame(pw, f, target, given=more)
+                except FetchError as e:
+                    pw.note("pathway", "warn", f"KEGG modules: KEGG could not be reached ({e}); the first module's steps stay.")
+                pw.run["kegg"] = out  # the module the run is named after stays the first one
+                try:  # job 29: the map's other reactions chain to the module's steps
                     _frame(pw, f, target, use_map=True, other=out.get("search"))
                 except FetchError as e:
                     pw.note("pathway", "warn", f"KEGG map: KEGG could not be reached ({e}); the module's steps stay, no map step was taken.")
@@ -156,14 +162,12 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
     other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing.
     loose (job 71): they are a model's names: a module that runs the name's way, never a map; a step needs an organism gene."""
+    extra = bool(given and not given[2])  # job 72: a further module of the pathway's name
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
-    def search(db: str, t: str) -> list[list[str]]:
-        q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
-        return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search("module", t), name) if not loose or same_way(pw.name, n))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search(f, "module", t), name) if not loose or same_way(pw.name, n))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
@@ -176,11 +180,13 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if mod:
         route, enz_names = parse_module(_get(f, "get/" + mod[0]))
         route = route[:MAX_STEPS]
+        if extra:  # job 72: a module's first ortholog name may be another clade's ("actinobacteria type"): the EC names it
+            enz_names = {}
     elif between:  # a map is undirected, so it cannot say what lies between two steps
         return {} if given else None
     else:
         # job 69: under another name only the pathway's own map, never a title that merely holds it
-        maps = [m for _, t in other for m in search("pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search("pathway", target), target)
+        maps = [m for _, t in other for m in search(f, "pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search(f, "pathway", target), target)
         links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
         own = bool(mod and other)
@@ -254,7 +260,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         pw.note("pathway", "info", f"KEGG check: module {mid} ({mname}) has {len(route)} steps, but {len(anchors)} could be "
                 "matched to this pathway's steps (by KEGG compound id, then by name), so no skipped step was looked for.")
         return {}
-    if given:
+    if given and given[2]:  # found from our compounds; a module of the same name (job 72) lists none
         pw.note("pathway", "info", f"KEGG check: no usable KEGG module is named for \"{target}\"; module {mid} ({mname}) was found "
                 f"from the pathway's compounds, not from its name: it holds {', '.join(given[2])}.")
     lo, hi, put = min(anchors, default=0), max(anchors, default=0), []
@@ -263,7 +269,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # a step that already makes this product is the same step under other names: no near-duplicate (job 14), unless
         # the step is the one of ours that lumps this part of the route
         lumper = {rid for rid, (a, b) in lumps.items() if a <= i <= b}
-        dup = old is None and made and any(made & {p.ref for p in x.outputs} for x in pw.reactions if x.id not in lumper)
+        dup = old is None and already_made(pw.reactions, made, lumper, extra)
         if dup or (between and (old is not None or not lo <= i <= hi or nogene(rns))):
             continue  # first, so the check emits none of the frame's per-step notes for a step it never adds
         rid = next((x for x in rns if x in rn), None)
@@ -278,17 +284,19 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             if is_module and set(to) & {c for c, _ in lf} and not set(frm) & {c for c, _ in lf}:
                 lf, rt = rt, lf  # KEGG writes the equation either way round; the module gives the direction
             sides.append((lf, rt))
-        left, right = sides[0]
-        if len(sides) > 1:  # alternatives (R00985,R00986): only the molecules every one of them has; Rhea fills the rest
-            left = [t for t in left if all(t[0] in {c for c, _ in s[0]} for s in sides)]
-            right = [t for t in right if all(t[0] in {c for c, _ in s[1]} for s in sides)]
-            pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; only the "
-                    "molecules they share were kept, and Rhea may add the rest.")
+        (left, right), cut = sides[0], False
+        if len(sides) > 1:  # alternatives (R00985,R00986; R04429,R04430)
+            cur = lambda c: is_currency((names.get(c) or [""])[0], kegg=c)  # noqa: E731
+            pick, left, right = one_equation([y for y in rns if y in rn], sides, cur, main_ones(f, rn, [y for y in rns if y in rn], ok))
+            rid, cut = pick or rid, acceptor_dropped(sides, left, right, cur)
+            pw.note("pathway", "info", f"KEGG frame: {', '.join(rns)} are alternatives for one step of {mid}; " + (
+                f"they differ only in cofactors, so the equation of {pick} was taken (the first with an organism gene, else the first)."
+                if pick else "only the molecules they share were kept, and Rhea may add the rest."))
         main = lambda xs: [c for c, _ in xs if names.get(c) and not is_currency(names[c][0])] or [c for c, _ in xs]  # noqa: E731
         frm, to = (frm, to) if is_module else (main(left), main(right))
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
         old = find(frm, to, rns)[2]
-        ec = list(dict.fromkeys(x for y in rns if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
+        ec = list(dict.fromkeys(x for y in [rid, *rns] if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
         sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
@@ -300,6 +308,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if sure and not is_module:
             why = f"from {why}; the map is the pathway's own (by its title) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
+        if cut:
+            sure, why = False, why + "; its alternatives share no acceptor, so what they share is not a whole step and is only possible"
         if rid in NEVER_SOLID:
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:

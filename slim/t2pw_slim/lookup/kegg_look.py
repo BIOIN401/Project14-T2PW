@@ -1,6 +1,7 @@
-"""Two helpers of the KEGG frame, moved out of kegg.py (job 27) to keep that file under 400 lines; kegg.py re-exports both."""
+"""Helpers of the KEGG frame, moved out of kegg.py (job 27) to keep that file under 400 lines; kegg.py imports them."""
 from __future__ import annotations
 
+import re
 from typing import Any, Optional
 
 from ..build.summary import _chain
@@ -56,3 +57,46 @@ def reverse_of(pw: Pathway, a: Optional[set[str]], b: Optional[set[str]]) -> Any
     """Job 29: the paper's own step that runs from b to a, for a database step from a to b (the paper contradicts its direction)."""
     return next((r for r in pw.reactions if r.status == "stated" and a and b and
                  b <= {p.ref for p in r.inputs} and a <= {p.ref for p in r.outputs}), None)
+
+
+def own_reactions(enzymes: list[dict]) -> set[str]:
+    """The reactions KEGG's enzyme entries list as the enzyme's own, not after "(other)"."""
+    return {x for e in enzymes for x in re.findall(r"R\d{5}", " ".join(e.get("ALL_REAC", [])).split("(other)")[0])}
+
+
+def main_ones(f: Any, rn: dict, read: list[str], ok: set) -> set:
+    """``ok`` narrowed for ``one_equation``: of several alternatives with an organism gene, the enzyme's own (EC 1.3.1.21 runs on NADPH;
+    its NADH reaction is an "(other)"). ``ok`` as it is when KEGG's enzyme entry does not tell them apart."""
+    from .kegg_parse import _get, parse_flat
+    have = {x for x in read if x in ok}
+    ecs = sorted({e for x in have for ln in rn[x].get("ENZYME", []) for e in ln.split() if "-" not in e}) if len(have) > 1 else []
+    return have & own_reactions(parse_flat(_get(f, "get/" + "+".join("ec:" + e for e in ecs[:10]))) if ecs else []) or ok
+
+
+def one_equation(read: list[str], sides: list, cur: Any, ok: set) -> tuple[Optional[str], list, list]:
+    """One step for a route line of several reactions (``sides[i]``: (left, right) of (compound, coefficient) of ``read[i]``).
+    When they differ only in currency (``cur``: NADH or NADPH) one whole equation, of the first reaction the organism has a gene
+    for by EC (``ok``), else of the first listed: (that reaction, left, right). Else only what all share: (None, left, right)."""
+    shared = [{c for c, _ in sides[0][i]}.intersection(*({c for c, _ in s[i]} for s in sides)) for i in (0, 1)]
+    if all(cur(c) for s in sides for i in (0, 1) for c, _ in s[i] if c not in shared[i]):
+        j = next((j for j, x in enumerate(read) if x in ok), 0)
+        return read[j], *sides[j]
+    left, right = ([t for t in sides[0][i] if t[0] in shared[i]] for i in (0, 1))
+    return None, left, right
+
+
+def already_made(reactions: list, made: Optional[set[str]], lumper: set[str], extra: bool) -> bool:
+    """Does a step of ours already make the product ``made``, so that a route step would be a near-duplicate (job 14)? The step of ours
+    that lumps this part of the route (``lumper``) is not counted. For a further module of the pathway's name (``extra``, job 72)
+    only a stated step counts: a second route ends in a product the first module makes, and its last step must not be lost."""
+    return bool(made) and any(made & {p.ref for p in x.outputs} for x in reactions
+                              if x.id not in lumper and (not extra or x.status == "stated"))
+
+
+def acceptor_dropped(sides: list, left: list, right: list, cur: Any) -> bool:
+    """``left`` -> ``right`` is a transfer with the acceptor gone (SAM -> SAH): one side of it is left with only currency, and
+    every alternative reaction of ``sides`` loses a molecule that is not currency on both sides. One that loses only currency (NH3
+    for glutamine) leaves a whole step; so does a kept acceptor whose donor went (homocysteine -> methionine)."""
+    kept = [{c for c, _ in x} for x in (left, right)]
+    return any(all(cur(c) for c in k) for k in kept) and all(
+        all(any(c not in kept[i] and not cur(c) for c, _ in s[i]) for i in (0, 1)) for s in sides)
