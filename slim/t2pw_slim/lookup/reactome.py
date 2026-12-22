@@ -4,7 +4,8 @@ The pathway is found by name in the species' event hierarchy (one call; the Cont
 Reactome and answers HTTP 500). Its reactions come from the ContentService; each gives inputs, outputs, catalysts and
 compartments. A compound's names and its ChEBI reference come from its own record. Same shape as lookup/kegg.py: every
 step is `filled`, the db evidence names the database and the reaction id (R-HSA-..., R-ATH-...), a step the paper
-already gave is joined (evidence added, the paper's status kept), and nothing is ever `stated`.
+already gave is joined (evidence added, the paper's status kept; a dashed database-only copy goes solid, job 66), and
+nothing is ever `stated`.
 A reaction whose inputs and outputs are the same molecules in two compartments is a transport.
 """
 from __future__ import annotations
@@ -29,6 +30,13 @@ def site_for(pw: Pathway) -> Optional[str]:
     if pw.taxon and "Viridiplantae" in (pw.lineage or ""):
         return "Plant Reactome"
     return "Reactome" if pw.taxon == HUMAN else None
+
+
+def goes_solid(x: Any, ev: Evidence) -> bool:
+    """Job 66: the dashed step ``x``, which the exactly named pathway also gives (``ev``), goes solid: a dashed database copy that came
+    first does not hold it back. A paper's hedge holds it, and so does a database that wrote why it is "only possible" (no organism gene,
+    the enzyme class, the paper states the reverse step)."""
+    return x.status == "possible" and ev in x.evidence and all(e.kind == "db" and "only possible" not in (e.note or "") for e in x.evidence)
 
 
 def _walk(nodes: Any):
@@ -132,6 +140,8 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
                 new.place_inferred, new.place_from = True, f"{site} {rid}"
             for x in pw.reactions + pw.transports:
                 x.status = old.get(x.id, "filled")  # a new frame step is filled, never stated; a joined one keeps its status
+                if goes_solid(x, ev):
+                    x.status, x.reversible = "filled", None
         for e in list(ins.values()) + list(outs.values()):
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
                 c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
