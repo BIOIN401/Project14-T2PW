@@ -62,7 +62,7 @@ def test_a_solid_step_turns_only_when_a_stated_step_gives_the_support():
 
 def test_the_chain_guard_is_job_41s_set():
     from t2pw_slim.build.orient import GUARD
-    from t2pw_slim.lookup.kegg_onesided import GUARD as G41
+    from t2pw_slim.lookup.kegg_split import GUARD as G41
     assert GUARD is G41 and {"C00025", "C00022"} <= GUARD  # glutamate and pyruvate decide nothing about a direction
 
 

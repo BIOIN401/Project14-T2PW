@@ -69,6 +69,9 @@ def _paths(adj: dict, a: str, c: str) -> list[list[tuple[str, str]]]:
 # ubiquinone/-ol, FMN/FMNH2, ferredoxins, the acceptor pair (the carriers of score.py's CURRENCY_IDS, plus the ids KEGG gave the run)
 CARRIERS = {"C02061", "C16693", "C10385", "C16695", "C00472", "C00530", "C15602", "C15603", "C00399", "C00390", "C00061", "C01847",
             "C00138", "C00139", "C00028", "C00030"}
+# glutamate, 2-oxoglutarate, pyruvate, acetyl-CoA, glycine, serine, glutamine, alanine, oxaloacetate, succinate, PEP, succinyl-CoA, aspartate:
+# they join nothing and decide no direction (job 41)
+GUARD = CARRIERS | {"C00025", "C00026", "C00022", "C00024", "C00037", "C00065", "C00064", "C00041", "C00036", "C00042", "C00074", "C00091", "C00049"}
 
 
 def _graph_sides(e: dict) -> tuple[set, set]:
@@ -198,7 +201,6 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
             for best in [ch for ch in ranked if len(ch) == len(ranked[0]) and (ch is ranked[0] or (solid and have(ch) == len(ch)))][:ALT]:
                 mids = [y for y, _ in best[:-1]]
                 names = {cid: [n.rstrip(";").strip() for n in e.get("NAME", []) if n.strip()] for cid, e in entries(f, "cpd", [a, c, *mids]).items()}
-                from .kegg_onesided import GUARD  # job 41's hubs: no split through glutamate, pyruvate, acetyl-CoA ...
                 if hub := [m for m in mids if is_currency(names.get(m, [m])[0], kegg=m) or m in GUARD]:
                     pw.note(r.id, "info", f"KEGG split: not split through {', '.join(hub)} ({a} -> {c}): a currency or hub compound sits in the middle.")
                     continue

@@ -141,12 +141,9 @@ def promote(pw: Pathway, f: Any) -> dict:
                 made |= right
                 out["promoted"].append({"step": sid, "reaction": passed[sid][0], "genes": g[:4]})
     out["refused"] = sorted(refused)
-    from .kegg_onesided import one_sided  # job 41: a run with no paper has no stated step to bridge
-    one_sided(pw, out, todo, passed, code, hubs, weak)
     out["not_chained"] = sorted(set(todo) - refused)
     pw.note("pathway", "info", f"KEGG promote: {len(out['promoted'])} possible KEGG step(s) became filled"
             + (f" ({', '.join(p['step'] for p in out['promoted'])})" if out["promoted"] else "")
             + f"; {len(out['no_gene'])} have no gene or no ortholog or EC to check in {code}, {len(out['not_chained'])} are not a bridge between stated steps"
-            + (" (the run holds no paper text, so a step that touches one solid step counts: the one-sided rule)" if out.get("no_paper") else "")
             + (f", {len(refused)} were refused (a stated step runs them the other way or cannot be checked)" if refused else "") + ".")
     return out

@@ -18,7 +18,7 @@ from typing import Any
 
 from ..lookup.http import FetchError
 from ..lookup.kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from ..lookup.kegg_onesided import GUARD
+from ..lookup.kegg_split import GUARD
 from ..lookup.kegg_parse import _get
 from ..lookup.kegg_promote import _kegg_ids, _plain
 from ..lookup.kegg_solid import hub_ids
@@ -114,7 +114,7 @@ def orient(pw: Any, f: Any) -> dict:
     arrow = arrows(f, maps, pw)
     weak = set(pw.run.get("weak_direction", []))
     solid = [x for x in pw.reactions if x.status != "possible"]  # built once: orient promotes nothing, so this stays as the pass began
-    skip = GUARD | hub_ids(pw)  # as kegg_onesided: hubs and job 41's GUARD decide nothing
+    skip = GUARD | hub_ids(pw)  # hubs and job 41's GUARD decide nothing
     chain = lambda xs: ({k for x in xs for k in _kegg_ids(pw, x.outputs)[1]} - skip, {k for x in xs for k in _kegg_ids(pw, x.inputs)[1]} - skip)  # noqa: E731
     base = [x for x in solid if x.id not in weak]
     for r in [x for x in pw.reactions if x.id in cand]:
