@@ -1,8 +1,15 @@
 # Test set baseline
 
-No runs yet. This page holds the first full result of `tests/set/run_set.py`, so later changes can be
-compared against it. Copy `runs/set-RESULTS.md` here after the first run, with the date, the commit and
-the model.
+Results of `tests/set/run_set.py` against PathBank gold. The scorer, the gold and the set changed between
+these runs, so compare only runs scored the same way.
+
+| result | date | code | model | set | found | extras | rows passing | table |
+|---|---|---|---|---|---|---|---|---|
+| first | 2026-12-18 | `8984dba4` (job 13) | `google/gemma-4-31b-it` | 12 rows | 35/139 | not recorded | 5 of 12 | `docs/output_quality/evidence/2026-12-18/live-checks/SCORES.md` |
+| final55 | 2026-12-21 | `ce01af6b` | `google/gemma-4-31b-it` | 32 rows | 205/289 | 240 | 28 of 32 | `docs/output_quality/evidence/2026-12-21/SCORE_FINAL55.md` |
+| job 58 baseline (main session fills) | | `1134335a` | | 32 rows | | | | |
+
+Rows of final55 that do not pass: folate, omega3, phaseic, pterin.
 
 What the old pipeline did on these pathways (from docs/output_quality/LEDGER.md and the Dec 14 reports),
 for reference only, since it used a different scorer:
