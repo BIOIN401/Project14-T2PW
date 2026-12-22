@@ -56,3 +56,16 @@ Replay only: p_15 extras 17 to 10, found 16/43 unchanged. Review: `job64_review.
 
 ## Job 61, audit of dashed steps (no code)
 `job61_possible_audit.md`, `job61_review.md`. After job 58, tuning rows: 405 found, 88 dashed, 179 absent.
+
+## Job 62, which rules pay (merged 1d3d7dcb, partly reverted in 9fb871fe)
+Rule table: `job62_rules_table.md`. Review: `job62_review.md`. The bridge and one-sided rules are gone.
+- The pick-up of listed reactions was deleted too, then restored. Live, p_3 citric acid fell 6/11 to 4/11 and failed:
+  the dashed step the pick-up adds is an anchor for the KEGG between-modules check. The replay and the review missed it.
+- Four optional stages switched off one at a time, live, fast set 8 scored rows, against 113 found and 89 extras:
+  second look 113/88, gap search 113/89, open papers 113/89, KEGG split 113/89 (plant g_20 loses 2 solid steps).
+  None gains a found step here. Eight rows are too few to delete a stage, so all four stay until a wider test.
+
+## Job 66, Reactome admission (first half merged b733c3e4)
+A step an exactly named Reactome pathway gives goes solid though a dashed KEGG copy came first.
+Review: `job66_review.md`. The second half, wider KEGG map titles, was dropped: +6 found and +2 extras on the
+tuning rows for 38 or more lines. It stays on `slim/fetch-j66`.
