@@ -3,7 +3,7 @@
 The renderer (vendor/diagram, copied from src/t2pw/vision/diagram at 7d6d9dce; edits listed in vendor/__init__.py)
 reads the drawing model that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
 from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
-Everything is drawn but summary steps (shown as their chain) and, above DRAW_MAX steps, the possible ones (see draw): possible steps and possible transports dashed (by the renderer), proteins without UniProt with the no-id mark, flagged checks in hover.
+Everything is drawn but the steps sbml.shown leaves out and, above DRAW_MAX steps, the possible ones (see draw): possible steps and possible transports dashed (by the renderer), proteins without UniProt with the no-id mark, flagged checks in hover.
 """
 from __future__ import annotations
 
@@ -11,10 +11,14 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from ..lookup.backbone import SOURCES
 from ..model import Pathway, clean
+from .sbml import shown
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
+# the renderer's legend line is about steps a paper calls unclear; most dashed steps here come from a database alone
+POSSIBLE_WAS, POSSIBLE_IS = "possible step: the paper calls it unclear or proposed", "possible step: unclear, or from a database only"
 
 
 def _clean(name: str) -> str:
@@ -84,10 +88,11 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
 
     locs, ctypes, states = [], [], []
     state_of: dict[str, str] = {}
+    used = {r.place for r in pw.reactions} | {p for t in pw.transports for p in (t.from_place, t.to_place)}
     for pl in pw.places:
-        if pl.kind == "tissue":
-            continue  # a tissue or species is context, not an area (F4); a step never names it as its place
-        if pl.kind == "compartment":
+        if pl.kind == "tissue" and pl.key not in used:
+            continue  # a tissue or species that no step names is context, not an area (F4)
+        if pl.kind in ("compartment", "tissue"):
             locs.append({"key": f"scl_{pl.key}", "name": pl.name})
             states.append({"key": f"bs_{pl.key}", "name": pl.name, "subcellular_location_key": f"scl_{pl.key}",
                            "cell_type_key": None, "place": pl.name,
@@ -110,10 +115,10 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         return {"entity_type": etype.get(eid, "compound"), "entity_key": eid}
 
     reactions = []
-    shown = [r for r in pw.reactions if not r.summary_of]  # a summary step is drawn as the chain it sums up
-    for r in shown:
+    steps = [r for r in pw.reactions if shown(r)]
+    for r in steps:
         filled = {e.accession for e in r.evidence if e.kind == "db" and e.db == "Rhea"}
-        kegg = next((e for e in r.evidence if e.kind == "db" and e.db == "KEGG"), None)
+        db = _db_only(r)
         quote = next((e.quote for e in r.evidence if e.quote), "")
         left = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.inputs]
         right = [dict(ref(p.ref), coef=p.coef, added=_added(pw, r.id, p.ref)) for p in r.outputs]
@@ -125,8 +130,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                "spontaneous": False}
         if r.status == "possible":
             rec["possible"] = True
-        if kegg is not None and r.status != "stated":  # F19: the step itself is from KEGG, not from the paper
-            rec["db_step"] = {"source": "KEGG", "accession": f"{kegg.accession}, {(kegg.note or '').split(' (')[0]}"}
+        if db is not None:  # F19: the step itself is from a database, not from the paper
+            rec["db_step"] = {"source": db.db, "accession": f"{db.accession}, {(db.note or '').split(' (')[0]}"}
         if r.scope == "neighbour":
             rec["neighbour"] = True
         if r.rhea:
@@ -138,7 +143,15 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)
-    by_rx = {f"rxn_{r.id}": rec for r, rec in zip(shown, reactions)}
+    by_rx = {f"rxn_{r.id}": rec for r, rec in zip(steps, reactions)}
+    drawn_at: dict[str, Any] = {}  # element -> the place of the first step that draws it
+    for r in steps:
+        for eid in [p.ref for p in r.inputs + r.outputs] + r.enzymes:
+            drawn_at.setdefault(eid, r.place)
+    for t in pw.transports:
+        for eid in t.cargo:
+            drawn_at.setdefault(eid, t.from_place)
+    molecules = {x.id for x in pw.compounds} | {x.id for x in pw.proteins}
     interactions = []
     for g in pw.regulations:
         role = {"activates": "activator", "inhibits": "inhibitor"}.get(g.effect, "modifier")
@@ -147,15 +160,15 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rx = by_rx[f"rxn_{g.target}"]
             rx["regulators"].append(dict(ref(g.regulator), key=f"{rx['key']}.m{len(rx['regulators']) + 1}",
                                          role=role, evidence=quote or ""))
-        elif g.target in {r.id for r in pw.reactions if r.summary_of}:
-            continue  # cannot happen through merge (a summary names no enzyme of its own); never point at a hidden step
-        else:
-            st = skey(None)
+        elif g.target in molecules:  # else its step is not drawn: nothing to point at
+            # each end goes where a step already draws it (one node, not a second one in "location not stated")
+            a = skey(drawn_at.get(g.regulator, drawn_at.get(g.target)))
+            b = skey(drawn_at.get(g.target, drawn_at.get(g.regulator)))
             interactions.append({"key": f"int_{g.id}", "type": "interaction", "name": f"{_n(pw, g.regulator)} {g.effect}",
                                  "interaction_type": {"activates": "activation", "inhibits": "inhibition"}.get(
                                      g.effect, "interaction"),
-                                 "biological_state_key": st, "left_biological_state_key": st,
-                                 "right_biological_state_key": st, "left": ref(g.regulator), "right": ref(g.target)})
+                                 "biological_state_key": b, "left_biological_state_key": a,
+                                 "right_biological_state_key": b, "left": ref(g.regulator), "right": ref(g.target)})
     transports = []
     for t in pw.transports:
         a, b = skey(t.from_place), skey(t.to_place)
@@ -164,6 +177,9 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
                                            left_place_basis=_tbasis(t, "from"), right_place_basis=_tbasis(t, "to"))
                                       for c in t.cargo],
                "transporters": [dict(ref(x), biological_state_key=a, place_basis=_tbasis(t, "from")) for x in t.transporters]}
+        db = _db_only(t)
+        if db is not None:
+            rec["name"] += f" | added from {db.db} ({db.accession}), not stated in the paper"
         if t.scope == "neighbour":
             rec["neighbour"] = True
         if t.status == "possible":
@@ -182,6 +198,13 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
 def _n(pw: Pathway, eid: str) -> str:
     el = pw.by_id().get(eid)
     return getattr(el, "name", eid)
+
+
+def _db_only(step: Any) -> Any:
+    """The database record a step comes from when no paper quote backs it, else None."""
+    if step.status == "stated" or any(e.kind == "paper" for e in step.evidence):
+        return None
+    return next((e for e in step.evidence if e.kind == "db" and e.db in SOURCES), None)
 
 
 def _pbasis(r: Any) -> str:
@@ -270,14 +293,15 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     from ..vendor import diagram
     problems: list[str] = []
     style, title, cap = None, pw.name, ""
-    n = len(pw.reactions) + len(pw.transports)
+    steps = [r for r in pw.reactions if shown(r)]
+    n = len(steps) + len(pw.transports)
     if n > DRAW_MAX:  # job 29: the renderer's routing grows steeply with steps (55 steps took ~19 min with every style tried)
         q = copy.copy(pw)
-        q.reactions = [r for r in pw.reactions if r.status != "possible"]
+        q.reactions = [r for r in steps if r.status != "possible"]
         q.transports = [t for t in pw.transports if t.status != "possible"]
         left = n - len(q.reactions) - len(q.transports)
         if left == n:  # no solid step: an empty drawing fails, so the first DRAW_MAX (all dashed) are drawn
-            q.reactions = pw.reactions[:DRAW_MAX]
+            q.reactions = steps[:DRAW_MAX]
             q.transports = pw.transports[:DRAW_MAX - len(q.reactions)]
             what = f"only the first {DRAW_MAX} of {n} steps are drawn, all dashed (possible)"
             title += f" [{DRAW_MAX} dashed steps of {n} drawn]"
@@ -296,7 +320,7 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
             style = diagram._R.pick_style(diagram._R.metrics(dm))[0]
             problems[0] += f" (style {style})"
         title += f" [ABSTRACT ONLY, needs PDF: {need}]" if need else ""
-        html = diagram.render_html(dm, title=title, style=style)
+        html = diagram.render_html(dm, title=title, style=style).replace(POSSIBLE_WAS, POSSIBLE_IS)
         m = re.search(r'<div class="scroll">(<svg .*</svg>)</div></body>', html, re.S)  # the same drawing, as render_svg wraps it
         if m is None:
             raise ValueError("no svg in the page")
