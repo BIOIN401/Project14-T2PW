@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from sample import FakeFetcher, make
 
-from t2pw_slim.lookup import compounds, pathbank_db
+from t2pw_slim.lookup import compounds, pathbank_db, pathbank_local
 from t2pw_slim.lookup.http import FetchError
 from t2pw_slim.model import Compound, Pathway
 
@@ -90,3 +90,7 @@ def test_sample_pathway_untouched_by_no_login():
     pw = make()
     st = pathbank_db.fill(pw, SimpleNamespace(pathbank_db_host="", pathbank_db_user="", pathbank_db_schema=""))
     assert st == {"pathbank_db": "no login set"}
+
+
+def test_one_letter_is_no_pathbank_name():
+    assert pathbank_local._by_name(Compound(id="c1", name="e-")) == (None, [])

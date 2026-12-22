@@ -102,7 +102,7 @@ def _by_name(c: Any) -> tuple[Optional[int], list[int]]:
     cands: list[int] = []
     for n in [c.name] + list(c.synonyms):
         prefix, key = name_parts(n)
-        if not key:
+        if len(key) < 2:  # job 81: one letter is an amino acid code, not a name ("e-" took glutamate's id)
             continue
         if key in conf:
             cid, verdict = conf[key]
