@@ -1,6 +1,6 @@
 """The one place a KEGG database step goes solid (job 55, ERRORS.md A38; one rule since job 58, A41).
 
-The rule: a map step is solid when the map is the pathway's own (its title is the pathway name: ``own_map``) and the organism has a gene for
+The rule: a map step is solid when the map is the pathway's own (its title is the pathway name, or one pathway about the same main words: ``own_map``) and the organism has a gene for
 the reaction; it is written in KEGG's direction and a step of ours never decides it. Any other database step stays `possible`: the table of
 saved runs (job 58) shows chains, routes and joins to solid steps are right about half the time or less, an own map's gene-backed steps a little over half (214 right, 176 wrong), a bigger map's about one in six.
 The frame (kegg.py) applies it to the steps it adds; ``make_solid``, which the spontaneous rule (kegg_promote.py) calls, applies it to the
@@ -14,6 +14,7 @@ import re
 from typing import Any
 
 from ..checks.shape import HUB
+from ..inputs.target import target_of
 from ..model import Pathway
 from ..vendor.currency import is_currency
 
@@ -22,13 +23,19 @@ DEPTH = 2  # passes of the spontaneous rule (kegg_promote.py)
 MAP = re.compile(r"KEGG map map\d+ \((.*?)\), reaction")
 
 
-def _same(a: str, b: str) -> bool:
-    return re.sub(r"[^a-z0-9]+", " ", a.casefold()).strip() == re.sub(r"[^a-z0-9]+", " ", b.casefold()).strip()
+def _way(s: str) -> str:
+    return "make" if re.search(r"(?i)synthesis|anabolism", s) else "break" if re.search(r"(?i)degradation|catabolism", s) else ""
 
 
 def own_map(pw: Pathway, title: str) -> bool:
-    """The KEGG map ``title`` is the pathway itself: its name is the pathway's name (Purine metabolism), not a bigger map that holds it."""
-    return _same(title, pw.name)
+    """The KEGG map ``title`` is the pathway's own, not a neighbour's or a bigger map that holds it: the title is the name, or (job 60)
+    the title names one pathway (no "/", "," or "and") and no products "from" it, its main words end with the name's ("One carbon pool by folate" for Folate
+    metabolism) and it does not say less or other than the name about making or breaking."""
+    words = lambda s: re.findall(r"[a-z0-9]+", s.casefold())  # noqa: E731
+    if words(title) == words(pw.name):
+        return True
+    name, main = words(target_of(pw.name)), words(target_of(title))
+    return bool(name) and not re.search(r"(?i)[/,]|\b(and|from)\b", title) and main[-len(name):] == name and _way(pw.name) in ("", _way(title))
 
 
 def _kegg_ids(pw: Pathway, parts: Any) -> tuple[set[str], set[str]]:
