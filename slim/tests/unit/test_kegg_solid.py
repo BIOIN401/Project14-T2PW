@@ -70,3 +70,13 @@ def test_a_map_with_no_reactions_is_never_the_pick():
     links = {"map00140": "path:map00140\trn:R00001\npath:map00140\trn:R00001"}
     assert read_map(maps, lambda m: links.get(m, "")) == (maps[1], ["R00001"])
     assert read_map(maps[:1], lambda m: "") == (None, [])
+
+
+def test_a_title_with_every_main_word_in_any_order_is_taken_and_one_word_is_not():
+    from t2pw_slim.lookup.kegg import word_maps
+    maps = [["map00260", "Glycine, serine and threonine metabolism"], ["map00630", "Glyoxylate metabolism"], ["map09999", "Serine and glycine degradation"]]
+    assert [m[0] for m in word_maps("Serine and glycine degradation pathway", maps, "serine and glycine")] == ["map09999", "map00260"]
+    assert word_maps("Glycine metabolism", maps, "glycine") == []
+    p = pw()
+    p.name, p.run["kegg_own"] = "Glycine and serine metabolism", ["Glycine, serine and threonine metabolism"]
+    assert own_map(p, "Glycine, serine and threonine metabolism") and not own_map(p, "Glyoxylate metabolism")
