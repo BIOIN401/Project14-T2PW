@@ -39,7 +39,8 @@ def main() -> None:
         if not row["pw"] or (row["set"] == "hold") != hold:
             continue
         pj = runs / row["n"] / "pathway.json"
-        if not pj.exists():
+        died = pj.with_name("agent.jsonl").exists() and not pj.with_name("summary.json").exists()  # the loop wrote pathway.json
+        if died or not pj.exists():
             print(f"| {row['n']} | {row['pw']} | {row['set']} | no run | | |")
             continue
         try:

@@ -29,6 +29,8 @@ def row(d: Path, q_box: list) -> tuple[str, dict]:
     pj = d / "pathway.json"
     if not pj.exists():
         return "no pathway.json", {}
+    if (d / "agent.jsonl").exists() and not (d / "summary.json").exists():  # died after the search loop wrote pathway.json
+        return "no finished run", {}
     pw = json.loads(pj.read_text(encoding="utf-8"))
     st = steps(pw)
     solid = sum(1 for s in st.values() if s != "possible")
