@@ -112,8 +112,8 @@ class Merger:
         _add_ev(p.evidence, ev)
         return p
 
-    def place(self, name: Optional[str], ev: Optional[Evidence], end: bool = False) -> Optional[str]:
-        key = P.key_for(name)
+    def place(self, name: Optional[str], ev: Optional[Evidence], end: bool = False, peel: bool = True) -> Optional[str]:
+        key = P.key_for(name, peel)
         if key is None:
             return None
         if P.is_context(name, end):  # a tissue, species or experiment: a place of kind tissue, never a step's place
@@ -148,8 +148,9 @@ class Merger:
         enz = [self.protein(e.name, e.gene, e.ec, ev).id for e in st.enzymes]
         if st.kind == "transport":
             cargo = [self.compound(n, ev).id for n in st.cargo]
-            t = Transport(id=self.pw.next_id("t"), cargo=_uniq(cargo), from_place=self.place(st.from_place, ev, True),
-                          to_place=self.place(st.to_place, ev, True), transporters=_uniq(enz), status=status, evidence=[ev],
+            peel = not P.peeled_together(st.from_place, st.to_place)
+            t = Transport(id=self.pw.next_id("t"), cargo=_uniq(cargo), from_place=self.place(st.from_place, ev, True, peel),
+                          to_place=self.place(st.to_place, ev, True, peel), transporters=_uniq(enz), status=status, evidence=[ev],
                           scope=st.scope)
             dup = self._same_transport(t)
             self._flush_context(t.id if dup is None else dup.id)
