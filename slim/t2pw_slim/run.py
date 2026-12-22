@@ -228,7 +228,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
         pw.note("pathway", "warn", stop + " The search loop was asked to find steps.")
     if framed and f is not None:
         from .lookup.backbone import backbone
-        backbone(pw, f, _soft)
+        backbone(pw, f, _soft, llm)
         if stop and not (pw.reactions or pw.transports or rescue):
             raise Stop(stop)
         if stop and (pw.reactions or pw.transports):  # a database rescued an empty extraction: say so, so a full-text paper that gave nothing is not hidden

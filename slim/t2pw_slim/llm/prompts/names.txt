@@ -1,0 +1,12 @@
+# prompt version: names-1
+The {pathway} pathway in {organism} was searched for by that name and nothing was found. Papers and databases
+may call it something else. Give the other names that the scientific literature and KEGG (module and pathway
+map titles) use for this pathway in this organism.
+
+Answer with one JSON object and nothing else:
+{"names": ["..."]}
+
+- At most 4 names, the closest to the same set of reactions first.
+- Only names that are really in use. Do not invent one, and do not just reorder the words of the name above.
+- Each name is a name of a pathway or process, not of a single enzyme, gene or compound.
+- If you know no other name, answer {"names": []}.

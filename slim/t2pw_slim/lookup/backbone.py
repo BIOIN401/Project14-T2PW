@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ..inputs.other_names import model_names
+from ..inputs.target import target_of
 from ..model import Pathway
 from . import plantcyc, reactome
 
@@ -23,10 +25,24 @@ def counts(pw: Pathway) -> dict:
     return out
 
 
-def backbone(pw: Pathway, f: Any, soft: Callable[..., Any]) -> dict:
+def by_model_names(pw: Pathway, f: Any, llm: Any) -> None:
+    """Job 71: KEGG answered and has nothing under the name: a module under a model's other names. Only for a name that says
+    making or breaking (a module must say the same) and an organism with a KEGG code (a step needs a gene)."""
+    from .kegg import _frame, organism_code
+    from .kegg_solid import _way
+    if pw.run.get("kegg") or pw.run.get("kegg_error") or not (llm and pw.organism and target_of(pw.name)):
+        return
+    if _way(pw.name) and organism_code(f, pw.organism):
+        other = [(n, t) for n in model_names(llm, pw.name, pw.organism) if (t := target_of(n))]
+        if other:
+            _frame(pw, f, target_of(pw.name), other=other, loose=True)
+
+
+def backbone(pw: Pathway, f: Any, soft: Callable[..., Any], llm: Any = None) -> dict:
     """``soft`` is run.py _soft: a source that fails leaves one warn note and the others still run."""
     from .kegg import frame as kegg
     soft(pw, "KEGG frame", lambda: kegg(pw, f))
+    soft(pw, "KEGG module under other names", lambda: by_model_names(pw, f, llm))
     if reactome.site_for(pw) is not None:
         soft(pw, "Reactome frame", lambda: reactome.frame(pw, f))
     if plantcyc.site_for(pw):

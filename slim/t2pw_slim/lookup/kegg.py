@@ -24,7 +24,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg_cpd import between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
-from .kegg_solid import own_map, same_kind
+from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module  # noqa: F401
 from .kegg_look import ec_of, look_up_added, locate, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
 
@@ -145,15 +145,17 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
             return out
         return between_modules(pw, f, target)  # job 23: the name gave no usable module
     except FetchError as e:
+        pw.run["kegg_error"] = str(e)  # job 71: an outage is not "no such name"
         pw.note("pathway", "warn", f"KEGG frame: KEGG could not be reached ({e}), so no step was taken from it.")
         return {}
 
 
 def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any = None, use_map: bool = False,
-           other: Any = None) -> Optional[dict]:
+           other: Any = None, loose: bool = False) -> Optional[dict]:
     """given: a module (id, name, our compounds it holds) found from the pathway's compounds, used instead of the name search.
     None: between, and the name gave no usable module. use_map (job 29): the map even when a module was found.
-    other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing."""
+    other (job 67): the (name, target) pairs to search under KEGG's other names, when the name itself gave nothing.
+    loose (job 71): they are a model's names: a module that runs the name's way, never a map; a step needs an organism gene."""
     code = organism_code(f, pw.organism) if pw.organism else None
     if not code:
         pw.note("pathway", "info", f'KEGG frame: no KEGG organism code for "{pw.organism}", so no genes are listed.')
@@ -161,7 +163,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         q = _q(re.sub(r"^(l|d|dl)-", "", t, flags=re.I))  # job 25: KEGG find has no hit for "d-galactose", only "galactose"
         return [ln.split("\t") for ln in _get(f, f"find/{db}/{q}").splitlines() if "\t" in ln]
     terms = other or [(pw.name, target)]
-    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search("module", t), name))
+    named = () if use_map else ((m, n, None) for name, t in terms for m, n in modules(search("module", t), name) if not loose or same_way(pw.name, n))
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
@@ -178,7 +180,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {} if given else None
     else:
         # job 69: under another name only the pathway's own map, never a title that merely holds it
-        maps = [m for _, t in other for m in search("pathway", t) if own_alias(other, m[1])] if other else pick_map(pw, search("pathway", target), target)
+        maps = [m for _, t in other for m in search("pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search("pathway", target), target)
         links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
         own = bool(mod and other)
@@ -196,7 +198,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         return {}
     mid, mname = mod
     if other and not use_map:
-        pw.note("pathway", "info", f'KEGG frame: nothing is named for "{target}", so KEGG\'s other names for that compound were searched: {mid} ({mname}).')
+        pw.note("pathway", "info", f'KEGG frame: nothing is named for "{target}", so other names were searched ({", ".join(n for n, _ in other)}): {mid} ({mname}).')
     is_module = mid.startswith("M")
     rn = entries(f, "rn", [x for r in route for x in r[0]])
     eqs = {k: equation(" ".join(v.get("EQUATION", []))) for k, v in rn.items()}
@@ -290,6 +292,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
         orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
         sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
+        sure = sure and (not loose or any(gene.get(x) for x in ec))  # job 71: under a model's name, no EC or no gene is possible
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
         if is_module and not sure:
             why += f"; {code} has no gene for it, so it is only possible"
