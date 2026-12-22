@@ -40,7 +40,7 @@ from score import CURRENCY, CURRENCY_IDS, GREEK, loose_name, match, norm  # noqa
 
 from t2pw_slim.inputs.target import target_of  # noqa: E402
 from t2pw_slim.lookup import plantcyc, reactome, sources  # noqa: E402
-from t2pw_slim.lookup.http import FetchError  # noqa: E402
+from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher  # noqa: E402
 from t2pw_slim.lookup.kegg import genes, organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
 from t2pw_slim.lookup.kegg_parse import BASE, entries, equation, ko_genes  # noqa: E402
@@ -369,7 +369,7 @@ def main(argv=None) -> int:
     maps = a.map or [f"C:/t/fast/{m}_map.csv" for m in ("pb36", "fresh24", "dev24")]
     pb = {r["n"]: r for m in maps for r in csv.DictReader(open(m, encoding="utf-8"))}
     sets = {r["key"]: r for r in csv.DictReader((HERE / "set.csv").open(encoding="utf-8"))}
-    rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache"))
+    rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", UrllibFetcher(Throttle(), timeout=90)))  # Rhea can take 40 s
     detail = []
     for batch in map(Path, a.batch):
         total, rows = Counter(), 0
