@@ -11,11 +11,7 @@ verbatim.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict
-
-
-def _canonical(value: Any) -> str:
-    return re.sub(r"\s+", " ", str(value or "").strip())
+from typing import Any
 
 
 #: The only interaction types PathWhiz stores (``interactions.interaction_type``
@@ -65,11 +61,6 @@ def _interaction_type_key(raw_type: Any) -> str:
     dropped -- and nothing else. The lookup that follows is exact.
     """
     return re.sub(r"\s+", " ", str(raw_type or "")).casefold().strip(" \"'`“”‘’.")
-
-
-def interaction_relationship_word(raw: Dict[str, Any]) -> str:
-    """The relationship word an interaction row carries, read the way the exporter reads it."""
-    return _canonical(raw.get("interaction_type") or raw.get("relationship") or raw.get("class") or "interaction")
 
 
 def pwml_interaction_type(raw_type: Any) -> str:
