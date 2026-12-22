@@ -242,7 +242,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if sure and not is_module:
-            why = f"from {why}; the map is the pathway's own (its title is the pathway name) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
+            why = f"from {why}; the map is the pathway's own (by its title) and {code} has a gene for it, so every such reaction is taken in KEGG's written direction"
         if rid in NEVER_SOLID:
             sure, why = False, why + "; " + NEVER_SOLID[rid]
         if rid in REVERSED:
@@ -308,7 +308,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     pw.note("pathway", "info", f"{why}so {added} step(s) came from KEGG {out['kind']} {mid} ({mname})"
             + (f"; {joined} more were already in the paper text and now cite KEGG too" if joined else "")
             + ("." if is_module else ". A map is undirected and broader than the route: its steps are filled only when the map is the pathway's own "
-               "(its title is the pathway name), the organism has a gene for the reaction and KEGG's direction stands; the others are only possible (dashed, not in the SBML)."))
+               "(by its title), the organism has a gene for the reaction and KEGG's direction stands; the others are only possible (dashed, not in the SBML)."))
     return out
 
 
