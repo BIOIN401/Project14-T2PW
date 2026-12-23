@@ -16,7 +16,7 @@ from .sbml import RECORDS, shown
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
-UNCONFIRMED = "no database confirms it"
+UNCONFIRMED = "no database record on it"
 
 
 def _clean(name: str) -> str:
@@ -311,7 +311,7 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
             what = f"only the first {DRAW_MAX} of {n} steps are drawn, all dashed (possible)"
             title += f" [{DRAW_MAX} dashed steps of {n} drawn]"
         elif left:
-            also = " and those no database confirms" if any(s.unconfirmed for s in q.reactions + q.transports) else ""
+            also = " and those with no database record" if any(s.unconfirmed for s in q.reactions + q.transports) else ""
             what = f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the solid ones{also}"
             title += f" [{left} dashed steps of {n} not drawn]"
         else:
