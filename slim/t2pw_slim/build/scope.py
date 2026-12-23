@@ -18,6 +18,8 @@ neighbour. A database step tied only through a step dashed this way falls with i
 
 Job 120: a part marked neighbour of such a step (its ``summary_of``) is judged as that step. A shared compound ties it only
 when the part or the step supplies one; with no reason it is dashed, ids or not. A part with a reason of its own keeps it.
+
+Job 121: a reaction with the same compounds in and out changes nothing: it is `possible` and ties no other step.
 """
 from __future__ import annotations
 
@@ -82,6 +84,10 @@ def restore(pw: Pathway) -> None:
 def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
+    for r in pw.reactions:  # job 121: out/sbml.py never shows such a step
+        if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}:
+            r.scoped, r.status = r.status, "possible"
+            pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible, not drawn and not in the SBML.")
     goal, said = _goal(pw), _said(pw)
     claims = {r.id: said.get(r.id, []) for r in pw.reactions  # the steps the link rule covers
               if _listed_only(r) and (r.id in said or any(LINE in (e.note or "") for e in r.evidence))}
