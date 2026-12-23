@@ -297,6 +297,14 @@ def row_number(folder: str) -> str:
     return m[1] if m else ""
 
 
+def unscored(run: Path) -> str:
+    """Why a run is not scored: it died mid-loop (the rule of fastscore.py), or the model refused it (pbscore.py)."""
+    s = run / "summary.json"
+    if not s.exists():
+        return "no finished run" if (run / "agent.jsonl").exists() else ""
+    return "incomplete run" if json.loads(s.read_text(encoding="utf-8")).get("status") == "incomplete" else ""
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("batch", nargs="+")
@@ -313,13 +321,13 @@ def main(argv=None) -> int:
     rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", UrllibFetcher(Throttle(), timeout=90)))  # Rhea can take 40 s
     detail = []
     for batch in map(Path, a.batch):
-        total, rows = Counter(), 0
+        total, rows, apart = Counter(), 0, []
         for d in sorted((batch / "runs").iterdir(), key=lambda p: (len(p.name), p.name)):
             n = row_number(d.name)
             if (n in held) != a.hold or not (d / "pathway.json").exists():
                 continue
-            if (d / "agent.jsonl").exists() and not (d / "summary.json").exists():  # the rule of fastscore.py
-                print("a held row: no finished run" if a.hold else f"{d.name}: no finished run")
+            if why := unscored(d):
+                apart.append(f"{d.name} ({why})")
                 continue
             mine = sets.get(d.name[2:], {}).get("pathbank") if d.name.startswith("s_") else None
             gf = HERE.parent / "gold" / f"{mine}.json" if mine else None
@@ -337,6 +345,8 @@ def main(argv=None) -> int:
                 print(f"{d.name}: {line(t)}")
                 detail += [{"batch": str(batch), "row": d.name, "pathway": pw.get("name"), "organism": pw.get("organism"), **s} for s in steps]
         print(f"ALL {batch} ({'hold, ' if a.hold else ''}{rows} rows): {line(total)}")
+        if apart:  # a hold run names no row
+            print(f"not scored, listed apart: {len(apart) if a.hold else ', '.join(apart)}")
     if a.detail and not a.hold:
         Path(a.detail).write_text(json.dumps(detail, indent=1), encoding="utf-8")
     return 0

@@ -87,3 +87,13 @@ def test_an_outside_compound_with_no_id_cannot_be_judged_not_failed():
 def test_a_run_folder_names_its_map_row_however_it_is_written():
     assert [B.row_number(n) for n in ("19", "p_19", "019", "19_rerun", "p_019")] == ["19"] * 5
     assert B.row_number("s_urea") == B.row_number("g_19") == ""
+
+
+def test_a_run_that_died_or_was_refused_is_not_scored(tmp_path):
+    assert B.unscored(tmp_path) == ""
+    (tmp_path / "agent.jsonl").write_text("", encoding="utf-8")
+    assert B.unscored(tmp_path) == "no finished run"
+    (tmp_path / "summary.json").write_text('{"status": "incomplete"}', encoding="utf-8")
+    assert B.unscored(tmp_path) == "incomplete run"
+    (tmp_path / "summary.json").write_text('{"status": "ok"}', encoding="utf-8")
+    assert B.unscored(tmp_path) == ""
