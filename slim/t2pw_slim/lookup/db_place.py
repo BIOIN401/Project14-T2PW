@@ -15,6 +15,7 @@ Job 85: when no enzyme of the step has an accession but the step's EC numbers ar
 enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries of those ECs in the organism (strains
 included) are asked. The place is set only when every one of them states a location and one_place() reads one
 compartment from all of them; an entry with no location may be the isoform that sits elsewhere.
+Job 110: an entry that states no location is read by its GO component terms (go_places), and place_from says so.
 Every location read for a step is also kept in run["uniprot_places"], so no neighbour's place is spread against it
 (build/place_infer.py).
 """
@@ -42,6 +43,19 @@ def _values(entry: Any) -> list[str]:
 
 def locations(f: Any, accession: str) -> list[str]:
     return _values(f.get_json(f"{S.UNIPROT}/{accession}.json", {"fields": "cc_subcellular_location"}))
+
+
+def go_components(d: Any) -> list[str]:
+    """A full entry's GO cellular component terms that are not electronic. A complex is no compartment, and
+    "extracellular exosome" is a by-catch of proteomics."""
+    xs = [{q["key"]: q["value"] for q in x.get("properties") or []} for x in (d or {}).get("uniProtKBCrossReferences") or []]
+    return [t[2:] for x in xs if (t := x.get("GoTerm", "")).startswith("C:") and not x.get("GoEvidenceType", "IEA").startswith("IEA")
+            and "complex" not in t and t != "C:extracellular exosome"]
+
+
+def go_places(f: Any, accession: str) -> list[str]:
+    """For an entry that states no location (job 110). The full entry is sources.uniprot_entry's request, often cached."""
+    return go_components(f.get_json(f"{S.UNIPROT}/{accession}.json"))
 
 
 def ec_entries(f: Any, ec: str, taxon: int) -> dict[str, list[str]] | None:
@@ -114,15 +128,23 @@ def fill(pw: Pathway, f: Any) -> list[str]:
             _keep(pw, r.id, values)
             src = next((a for a in accs if seen[a]), accs[0])
             who, origin = f"UniProt {_named(accs)}", f"UniProt {src}"
+            if not any(values):  # only when no enzyme states one, so a stated location is never outvoted by a GO term
+                values = [go_places(f, a) for a in accs]
+                src = next((a for a, v in zip(accs, values) if v), accs[0])
+                who, origin = f"{who} (GO component)", f"UniProt {src} (GO component)"
         elif pw.taxon and (ecs := step_ecs(pw, r)):
             for e in ecs:
                 if e not in by_ec:
                     by_ec[e] = ec_entries(f, e, pw.taxon)
             _keep(pw, r.id, [own for e in ecs for own in (by_ec[e] or {}).values()])
-            if not (entries := joined([by_ec[e] for e in ecs])):
+            answers, how = [by_ec[e] for e in ecs], ""
+            stated = [v for a in answers if a for v in a.values() if v]
+            if not joined(answers) and None not in answers and (not stated or one_place(stated)):  # not already two places
+                answers, how = [{acc: v or go_places(f, acc) for acc, v in a.items()} for a in answers], ", GO component"
+            if not (entries := joined(answers)):
                 continue
             values, src = list(entries.values()), next(iter(entries))
-            who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))})"
+            who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))}{how})"
         else:
             continue
         locs = [v for own in values for v in own]
