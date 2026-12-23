@@ -288,7 +288,7 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
     and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead)."""
     by: dict[str, Compound] = {}
     gone: dict[str, str] = {}
-    for c in list(pw.compounds):
+    for c in sorted(pw.compounds, key=lambda c: (not family(None, None, c.kegg), not is_currency(c.name))):  # the plain side molecule is kept
         n = chebi_num(c.chebi)
         if not n or c.is_class:
             continue
