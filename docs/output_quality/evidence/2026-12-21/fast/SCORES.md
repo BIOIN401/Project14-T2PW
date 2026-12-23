@@ -242,3 +242,9 @@ Reports: `job94_result.md`, `job94_review.md` (the review is of d42358f6; its tw
 Reports: `job92_result.md`, `job92_review.md` (the review is of acacc995; its findings are fixed in da65170b, and f529e258 limits the rule to steps only a go list backs, decided by the main session).
 - go lists with hand-made links: 45 of 63 off-pathway lines caught (job 88 alone 23), 6 of 38 good ones lost.
 - 44 rows of recorded replies: no step changes against job 88. No recorded reply used the go tool, so the first live run is the first real test.
+
+## Job 95, cost per run and a clean stop when the key or credit is refused (merged on slim/loop; offline replays, no model run)
+Reports: `job95_result.md`, `job95_review.md` (the review is of fdbd9553; its five conditions are in 7ea100d0, checked by the main session).
+- No step changes: three replayed rows gave the same output as base. No backed or covered change to report.
+- By name with no key: s_shikimate 0 to 7 steps and a drawing, s_pterin keeps 3 papers where it kept none.
+- Cost and token fields follow OpenRouter's documentation. No live reply has been read yet, so the first paid run is the first real test.
