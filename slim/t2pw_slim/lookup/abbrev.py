@@ -15,12 +15,15 @@ import re
 import unicodedata
 from typing import Iterable, Optional
 
+from ..build.merge import GREEK
+
 _PAREN = re.compile(r"\s\(([^()]*)\)")
 _DASHES = {**dict.fromkeys(range(0x2010, 0x2016), "-"), 0x2212: "-"}
 # Words that say what kind of protein it is but not which one; a fit needs more than these.
 _WEAK = {"protein", "enzyme", "the", "of", "and", "a", "chloroplastic", "mitochondrial", "cytosolic", "plastidic",
          "peroxisomal", "putative", "probable", "like", "family", "subunit", "chain", "large", "small", "isoform",
          "soluble", "type"}
+_GREEK = str.maketrans(GREEK)
 _SAME = {"synthetase": "synthase", "oxoacyl": "ketoacyl"}
 
 
@@ -77,7 +80,9 @@ def pairs(text: str) -> list[tuple[str, str]]:
         short = short.strip()
         if not short or not any(c.isalpha() for c in short) or not short[0].isalnum():
             continue
-        long = _valid_pair(short, long_cand.strip())
+        long_cand = long_cand.strip()  # job 130: "BHB" abbreviates "β-hydroxybutyrate" only with the Greek letter spelled out
+        found = [x for x in (_valid_pair(short, long_cand), _valid_pair(short, long_cand.translate(_GREEK))) if x]
+        long = min(found, key=lambda x: len(x.split()), default=None)  # the fewest words; a tie keeps the paper's spelling
         if long:
             out.append((_clean(short), _clean(long.lstrip("("))))
     return out

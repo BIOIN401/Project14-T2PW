@@ -23,7 +23,7 @@ def test_two_database_records_with_other_cofactors_do_not_add_up():
         _add(m, ["a", "ATP"], ["b", "ADP"], "one", kind)
         r = _add(m, ["a", "GTP"], ["b", "GDP"], "two")
         assert len(pw.reactions) == 1 and _sides(pw, r) == want
-        assert len(r.evidence) == 2 and len(r.enzymes) == 2  # sources and enzymes join either way
+        assert len(r.evidence) == 2 and len(r.enzymes) == (1 if kind == "db" else 2)  # sources join; job 130: enzymes follow the molecules
     pw = Pathway(name="x", organism="y")  # one record only says more (and water says nothing): they still add up
     m = Merger(pw, [])
     _add(m, ["a"], ["b", "H+"], "one")
