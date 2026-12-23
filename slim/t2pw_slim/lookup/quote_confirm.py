@@ -1,6 +1,9 @@
 """Is a quoted reaction confirmed in the target organism? (job 35, ERRORS.md A21; the caller is quote_org.py.)
 
-``confirm`` returns (True, what confirmed it) or (False, what was tried). Any one of these confirms, in this order, and each reuses the existing check:
+``confirm`` returns (passed, why, by conservation). Routes 0 to 4 below are direct: each shows the reaction itself in the
+target organism, and each reuses the existing check. Any one of them confirms, in this order. Only when every one has
+failed does ``conserved.py`` run its two conservation routes, which show the enzyme conserved in the organism rather
+than the reaction recorded in it; a pass from there comes back with ``by conservation`` True (job 89).
 0. evidence the step already carries: a KEGG reaction accession (its EC or ortholog has a gene in the organism, as in 2.), a UniProt accession of the
    organism's taxon, or an enzyme matched exactly to a UniProt entry of that taxon (``rhea_ec.ec_source``);
 1. an EC number of the step (its own, a trusted enzyme's (rhea_ec.ec_source), or its Rhea record's) has a gene in the organism (``kegg.genes``,
@@ -24,6 +27,7 @@ from typing import Any, Optional
 
 from ..model import Pathway, Reaction
 from ..vendor.currency import is_currency
+from .conserved import conserved
 from .kegg import MAX_GENES, _get, entries, genes
 from .kegg_link import PAIR, links
 from .kegg_split import CARRIERS, MAX_RN, _graph_sides
@@ -163,16 +167,30 @@ def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
     return ""
 
 
-def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:
+def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str, bool, str]:
+    """(passed, why, by conservation, our gene or accession). ``by conservation`` is True only when every direct route
+    above failed and conserved.py then showed the enzyme conserved in the organism (job 89): a weaker pass, which the
+    caller words as such, naming the source species and the gene or accession that carried it."""
+    ok, how, ecs = _direct(pw, f, code, r)
+    if ok:
+        return True, how, False, ""
+    yes, why, mine, tried = conserved(pw, f, code, r, ecs)
+    if yes:
+        return True, why, True, mine
+    return False, "; ".join(x for x in (how, *tried) if x) or "nothing to check it against", False, ""
+
+
+def _direct(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str, list[str]]:
+    """Routes 0 to 4, which all show the reaction itself in the organism: (passed, why or what was tried, its EC numbers)."""
     tried: list[str] = []
     if given := _given(pw, f, code, r):
-        return True, given
+        return True, given, []
     ecs = _ecs(pw, f, r)
     if code and ecs:
         got = {e: g for e, g in genes(f, code, ecs).items() if g}
         if got:
             e, g = next(iter(got.items()))
-            return True, f"KEGG {code} has genes for EC {e}: {', '.join(g)}"
+            return True, f"KEGG {code} has genes for EC {e}: {', '.join(g)}", ecs
         tried.append(f"{code} has no gene for EC {' '.join(ecs)}")
     elif not ecs:
         tried.append(_untrusted(pw, r) or "no EC number is known for the step")
@@ -186,12 +204,12 @@ def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool
         tried.append(("not checked against KEGG by compounds: no KEGG id for " + missing) if missing else
                      "KEGG has no reaction with these compounds on its two sides")
     if code and not rxn and (chain := _chain(pw, f, code, r)):
-        return True, chain
+        return True, chain, ecs
     if rxn:
         by_ec = {rid: [x for ln in e.get("ENZYME", []) for x in ln.split() if FULL_EC.fullmatch(x)] for rid, e in rxn.items()}
         rid, why = _genes_of(f, code, rxn)
         if rid:
-            return True, f"KEGG reaction {rid}, {why}"
+            return True, f"KEGG reaction {rid}, {why}", ecs
         ko, _ = ko_genes(f, code, sorted(rxn))
         tried.append(f"KEGG reaction {', '.join(sorted(rxn))} has no gene in {code}")
     taxon = pw.taxon
@@ -199,7 +217,7 @@ def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool
         for q in ([f"rhea:{r.rhea.split(':')[-1]}"] if r.rhea else []) + [f"ec:{e}" for e in ecs]:
             hit = uniprot_search(f, f"{q} AND taxonomy_id:{taxon} AND reviewed:true", 1)
             if hit:
-                return True, f"reviewed UniProt entry {hit[0]['accession']} ({hit[0]['organism']}) has {q}"
+                return True, f"reviewed UniProt entry {hit[0]['accession']} ({hit[0]['organism']}) has {q}", ecs
         if r.rhea or ecs:
             tried.append(f"no reviewed UniProt entry of taxon {taxon} has " + ("Rhea " + r.rhea if r.rhea else "its EC number"))
     bare = [rid for rid in rxn if not by_ec.get(rid) and not ko.get(rid)]
@@ -209,6 +227,6 @@ def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool
             rid, _, m = ln.partition("\t")
             n = m.removeprefix("path:map")
             if n.isdigit() and not 1100 <= int(n) < 1400 and n in mine:
-                return True, f"KEGG reaction {rid.removeprefix('rn:')} lists no EC or ortholog and sits on map {n}, which {code} has ({code}{n})"
+                return True, f"KEGG reaction {rid.removeprefix('rn:')} lists no EC or ortholog and sits on map {n}, which {code} has ({code}{n})", ecs
         tried.append("its KEGG reaction lists no EC or ortholog and sits on no map of the organism")
-    return False, "; ".join(tried) or "nothing to check it against"
+    return False, "; ".join(tried), ecs

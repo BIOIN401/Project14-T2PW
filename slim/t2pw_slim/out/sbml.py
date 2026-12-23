@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..lookup.backbone import SOURCES
+from ..lookup.conserved import conserved_steps
 from ..model import Compound, Pathway, Protein, Reaction, clean
 from . import sbo
 
@@ -109,6 +110,7 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
     model.setVolumeUnits("litre")
     if pw.taxon:
         _cv(libsbml, model, [f"https://identifiers.org/taxonomy:{pw.taxon}"], libsbml.BQB_OCCURS_IN)
+    by_cons = conserved_steps(pw)
     checks_by: dict[str, list] = {}
     for ck in pw.checks:
         checks_by.setdefault(ck.about, []).append(ck)
@@ -228,6 +230,9 @@ def write_sbml(pw: Pathway, path: Path) -> list[str]:
         _cv(libsbml, re_, uris, libsbml.BQB_IS)
         lines = [f"{e.paper}: {e.quote}" for e in r.evidence if e.kind == "paper" and e.quote][:3]
         lines += [f"{e.db} {e.accession}" for e in r.evidence if e.kind == "db" and e.db in RECORDS][:3]
+        if r.id in by_cons:  # job 89: the step passed the species check by conservation, not by a record of our own
+            lines.append("Species check " + by_cons[r.id] + ". The source above is the record for that other species, "
+                         "not for " + (pw.organism or "the target organism") + ".")
         if r.scope == "neighbour":
             lines.append("Neighbour step: stated in the paper, but part of another pathway the paper also describes.")
         if r.place_from and r.place_from.startswith("the one step"):

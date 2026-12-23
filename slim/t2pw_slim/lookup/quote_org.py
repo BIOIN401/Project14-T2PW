@@ -63,7 +63,8 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
     if pat is None:
         pw.note("pathway", "info", "Quote organism check: the run has no organism, so no quoted step was checked.")
         return rec
-    counts = {"quoted": 0, "target": 0, "target_by_paper": 0, "other": 0, "unknown": 0, "confirmed": 0, "demoted": 0, "unchecked": 0}
+    counts = {"quoted": 0, "target": 0, "target_by_paper": 0, "other": 0, "unknown": 0, "confirmed": 0,
+              "by_conservation": 0, "demoted": 0, "unchecked": 0}
     rec["counts"] = counts
     try:
         code = organism_code(f, pw.organism)
@@ -101,7 +102,7 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
                 return False
             i, e, _, names, _ = other or verdicts[0]  # the quote that decided
             counts["other" if other else "unknown"] += 1
-            ok, how = confirm(pw, f, code, r)
+            ok, how, by_cons, mine = confirm(pw, f, code, r)
         except FetchError as err:
             counts["unchecked"] += 1
             pw.note(r.id, "warn", f"Quote organism check: a lookup failed ({err}), so this quoted step was not checked and stays solid.")
@@ -109,7 +110,16 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
             rec["steps"].append({"step": r.id, "result": "unchecked", "why": str(err)})
             return False
         named = ("paper species: " + ", ".join(names)) if names else "the passage names no organism, and the paper names other species more often than " + pw.organism
-        if ok:
+        if ok and by_cons:
+            counts["confirmed"] += 1
+            counts["by_conservation"] += 1
+            src = ", ".join(names) if names else "another species"
+            text = (f"quote organism: {named}; NOT recorded in {pw.organism}: passed by conservation only, from {src}: {how}")
+            pw.note(r.id, "info", f"The quote is about {src}, not {pw.organism}, and the reaction itself is not recorded in "
+                    f"{pw.organism}. It is taken because the enzyme is conserved in {pw.organism}: {how}. The source stays "
+                    f"{src}; this is not a record of the reaction in {pw.organism}.")
+            verdict, res = "pass", "conserved"
+        elif ok:
             counts["confirmed"] += 1
             text = f"quote organism: {named}; confirmed in {pw.organism}: {how}"
             pw.note(r.id, "info", f"The quote is not about {pw.organism} ({named}); the reaction is confirmed in {pw.organism}: {how}.")
@@ -124,7 +134,8 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
             verdict, res = "flag", "demoted"
         r.evidence[i] = dataclasses.replace(e, note="; ".join(x for x in (e.note, text) if x))  # a new object: evidence is shared
         pw.add_check("quote_organism", r.id, verdict, "KEGG, UniProt", text)
-        rec["steps"].append({"step": r.id, "result": res, "judged": "other" if other else "unknown", "species": names, "how": how})
+        rec["steps"].append({"step": r.id, "result": res, "judged": "other" if other else "unknown", "species": names,
+                             "how": how, "by_conservation": bool(ok and by_cons), "mine": mine})
         return r.id in demoted
 
     for r in list(pw.reactions):

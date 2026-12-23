@@ -11,6 +11,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from ..lookup.conserved import conserved_steps
 from ..model import Pathway, clean
 from .sbml import RECORDS, shown
 
@@ -57,6 +58,7 @@ def _other_paper(pw: Pathway) -> dict[str, str]:
 def to_drawing_model(pw: Pathway) -> dict[str, Any]:
     flags = _flags(pw)
     other = _other_paper(pw)
+    by_cons = conserved_steps(pw)
     complexes = {p.id for p in pw.proteins if p.members}
     ents: dict[str, list[dict]] = {"compounds": [], "proteins": [], "protein_complexes": [], "nucleic_acids": []}
     etype: dict[str, str] = {}
@@ -137,6 +139,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["completion"] = {"source": "rhea"}
         if r.id in other:
             rec["name"] += f" [{other[r.id]}]"
+        if r.id in by_cons:  # job 89: drawn so the reader sees the step is not our own record
+            rec["name"] += f" [{by_cons[r.id]}]"
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)
