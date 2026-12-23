@@ -9,9 +9,12 @@ from __future__ import annotations
 import re
 from typing import Any, Iterator
 
+from ..inputs.target import target_of
+from ..llm.second_look import _norm
 from ..model import Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from .kegg_parse import CID, _get, _q
 
 
 def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
@@ -37,6 +40,42 @@ def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
 
 
 CAP = 10 # modules tried from the compounds
+MARK = re.compile(r"(?<![a-z0-9])(dl|d|l)-(?=\w)")  # a D-, L- or DL- written in a name ("vitamin D" has none)
+
+
+def unmarked(name: str) -> tuple[str, list[str]]:
+    """(the name without its D/L marks and its alpha-/beta-, the marks in order)."""
+    s = re.sub(r"\b(alpha|beta)-", "", name.casefold())
+    return _norm(MARK.sub(" ", s)), MARK.findall(s)
+
+
+def isomers(name: str, found: str) -> tuple[set[str], set[str]]:
+    """From KEGG find/compound text: (ids of the compound ``name`` writes, ids of it under other D/L marks only)."""
+    key, marks = unmarked(name)
+    mine, theirs = set(), set()
+    for line in found.splitlines():
+        cid, _, names = line.partition("\t")
+        for k, m in map(unmarked, names.split(";")):
+            if k == key and "dl" not in m and len(m) == len(marks):  # fewer marks than KEGG writes is not the other isomer
+                (mine if m == marks else theirs).add(cid.split(":")[-1])
+    return mine, theirs - mine
+
+
+def other_mark(name: str, names: list[str]) -> bool:
+    """``names`` write the compound of ``name`` only under another D/L mark (``isomers``); a DL- name is no isomer of anything."""
+    return "dl" not in unmarked(name)[1] and bool(isomers(name, "\t" + ";".join(names))[1])
+
+
+def other_isomer(f: Any, pathway: str, path: str) -> bool:
+    """A module or map (``path``: its get/ or link/cpd/ request) holds the stereoisomer of a compound the pathway name marks
+    D or L, and not that compound: it is the other compound's route. A name with no mark asks nothing."""
+    for part in target_of(pathway).split(" and "):
+        key, marks = unmarked(part)
+        if marks and "dl" not in marks:
+            mine, theirs = isomers(part, _get(f, "find/compound/" + _q(key)))
+            if theirs and (ids := set(CID.findall(_get(f, path)))) & theirs and not ids & mine:
+                return True
+    return False
 
 
 def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:
@@ -83,7 +122,8 @@ def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, s
     got: dict[str, tuple[str, str, list[str]]] = {}
     for name, t in (out.get("search") or [(pw.name, target)]) if code else []:
         for mid, mname in modules(search(f, "module", t), name):
-            if mid != out["id"] and mid not in got and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
+            # job 102: filtered here too, since a ``given`` module that _frame refused would send _frame on to the maps
+            if mid != out["id"] and mid not in got and not other_isomer(f, pw.name, "get/" + mid) and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
                 got[mid] = (mid, mname, [])
     return list(got.values())
 
