@@ -163,3 +163,16 @@ def test_rejoin_never_joins_a_hedged_step_with_a_sure_one_and_as_a_c3_candidate(
     pw = _pw()
     pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None, status="possible")
     assert rejoin(pw) == [] and len(pw.reactions) == 2  # C3 candidate, but one is possible
+
+
+def test_rejoin_keeps_a_hydrolysis_apart_from_the_step_that_makes_atp():
+    from t2pw_slim.build.rejoin import rejoin
+    from t2pw_slim.model import Compound, Participant as P, Pathway, Reaction
+    pw = Pathway(name="T", organism="x")
+    pw.compounds += [Compound(id=i, name=n, side=n not in ("succinyl-CoA", "succinate")) for i, n in
+                     (("a", "succinyl-CoA"), ("b", "succinate"), ("c", "ADP"), ("d", "ATP"), ("e", "H2O"), ("f", "CoA"))]
+    pw.reactions += [Reaction(id="r1", inputs=[P("a"), P("c")], outputs=[P("b"), P("d"), P("f")]),
+                     Reaction(id="r2", inputs=[P("a"), P("e")], outputs=[P("b"), P("f")])]
+    assert rejoin(pw) == [] and len(pw.reactions) == 2
+    pw.reactions[1].inputs.pop()  # written with no water it is only the short form, and joins
+    assert [d["joined"] for d in rejoin(pw)] == ["r2"]

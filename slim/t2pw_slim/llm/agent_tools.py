@@ -11,8 +11,9 @@ reactome       lookup/reactome.py (human only: Plant Reactome's search is down) 
 Every result is trimmed to a few thousand characters. ``Tools.seen`` remembers only what the model was shown after the trim:
 ``shown`` (PMID -> passages), ``lines`` (id -> the result line) and ``parts`` (id -> the reaction's compound names), which
 llm/agent_ground.py checks a step against, and ``organism`` (a KEGG or Rhea id passes when the run's organism has a gene for the
-reaction's EC, the KEGG frame's check in lookup/kegg.py; an id ``go`` listed passes as it is: a reviewed entry of the organism
-carries it; Reactome answers for humans only).
+reaction's EC, the KEGG frame's check in lookup/kegg.py, or a reviewed UniProt entry of the organism catalyses its Rhea
+reaction (in the compartment the pathway's name says, when it says one), job 109; an id ``go`` listed passes as it is: a
+reviewed entry of the organism carries it; Reactome answers for humans only).
 """
 from __future__ import annotations
 
@@ -22,11 +23,13 @@ from typing import Any
 
 from ..inputs import pubmed, search as S
 from ..lookup import kegg as K, reactome as R, sources, uniprot_go as U
+from ..lookup.db_place import _key, locations
 from ..lookup.http import FetchError
 from ..lookup.sources_more import uniprot_search
+from ..build.rejoin import INSIDE
 from ..model import Pathway
 from ..rag.chunk import windows
-from .agent_ground import Seen, rhea_query, term_ids
+from .agent_ground import Seen, named_places, rhea_query, term_ids
 from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
@@ -121,10 +124,11 @@ class Tools:
     def _catalyst(self, ident: str) -> str:
         entry = "" if ident.startswith("RHEA:") else K._get(self.f, "get/rn:" + ident)
         query = rhea_query(ident, entry, self.pw.taxon)
-        hit = uniprot_search(self.f, query, 1) if query else []
-        if not hit:
+        there = named_places(self.pw.name)  # a pathway whose name says a compartment needs an enzyme located in it
+        hits = uniprot_search(self.f, query, 500 if there else 1) if query else []
+        h = next((h for h in hits if not there or there & {x for v in locations(self.f, h["accession"]) for x in (_key(v), INSIDE.get(_key(v)))}), None)
+        if h is None:
             return ""
-        h = hit[0]
         return (f"reviewed UniProt entry {h['accession']} ({', '.join(h['gene_names'][:1] + [h['protein_name'] or ''])}) "
                 f"of {h['organism']} catalyses this Rhea reaction")
 

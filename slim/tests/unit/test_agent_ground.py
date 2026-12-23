@@ -1,5 +1,5 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, rhea_query, split_amounts, term_ids
+from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, named_places, rhea_query, split_amounts, term_ids
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -183,10 +183,15 @@ def test_term_ids_sets_no_id_for_a_name_read_with_two_c_numbers():
 
 
 def test_species_query_reads_the_rhea_link_and_folds_the_four_directions():
-    entry = "ENTRY       R00001\nDBLINKS     RHEA: 10229 10231\nORTHOLOGY   K00001"
-    assert rhea_query("R00001", entry, 9606) == "(rhea:10228) AND taxonomy_id:9606 AND reviewed:true"
-    assert rhea_query("RHEA:36175", "", 9606) == "(rhea:36172) AND taxonomy_id:9606 AND reviewed:true"
-    assert rhea_query("R00001", "ENTRY       R00001", 9606) == "" and rhea_query("RHEA:36175", "", None) == ""
+    entry = "ENTRY       R01268\nDBLINKS     RHEA: 14548\nORTHOLOGY   K00001"  # KEGG's link for master 14545
+    assert rhea_query("R01268", entry, 9606) == "(rhea:14545) AND taxonomy_id:9606 AND reviewed:true"
+    assert rhea_query("RHEA:36175", "", 9606) == "(rhea:36175) AND taxonomy_id:9606 AND reviewed:true"  # a master as it is
+    assert rhea_query("R01268", "ENTRY       R01268", 9606) == "" and rhea_query("RHEA:36175", "", None) == ""
+
+
+def test_a_pathway_name_gives_its_compartment():
+    assert named_places("Mitochondrial Beta-Oxidation") == {"mitochondrion"} and named_places("Phytanic acid peroxisomal oxidation") == {"peroxisome"}
+    assert named_places("Glutathione metabolism") == set()
 
 
 def test_a_species_test_passed_by_an_enzyme_is_named_on_the_step():

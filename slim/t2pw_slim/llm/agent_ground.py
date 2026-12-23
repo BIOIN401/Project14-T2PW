@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
+from ..build.places import KNOWN, key_for
 from ..lookup.kegg_cpd import other_mark
 from ..lookup.kegg_parse import equation
 from ..model import Evidence, Pathway, Reaction
@@ -79,11 +80,16 @@ def term_ids(entry: str, into: dict[str, str]) -> dict[str, str]:
 
 def rhea_query(ident: str, entry: str, taxon: object) -> str:
     """Job 109: the UniProt query for a reviewed enzyme of the taxon (strains included) that catalyses this reaction, "" when it cannot be asked.
-    ``entry`` is the KEGG record of an R id (its DBLINKS name the Rhea reaction). Rhea numbers a reaction in fours (undirected, left, right,
-    both); UniProt files it under the first."""
-    nums = [ident[5:]] if ident.startswith("RHEA:") else " ".join(re.findall(r"\bRHEA:((?:[ \t]+\d+)+)", entry)).split()
-    ors = " OR ".join(f"rhea:{m}" for m in sorted({int(n) - int(n) % 4 for n in nums}))
+    UniProt files a reaction under its undirected (master) Rhea id. A Rhea id a tool returned is one; the DBLINKS of a KEGG record ``entry``
+    name the both-ways id, three above its master."""
+    nums = [int(ident[5:])] if ident.startswith("RHEA:") else [int(n) - 3 for n in " ".join(re.findall(r"\bRHEA:((?:[ \t]+\d+)+)", entry)).split()]
+    ors = " OR ".join(f"rhea:{n}" for n in sorted(set(nums)))
     return f"({ors}) AND taxonomy_id:{taxon} AND reviewed:true" if ors and taxon else ""
+
+
+def named_places(name: str) -> set[str]:
+    """The compartments a pathway's name says, word by word, as build/places.py reads a place."""
+    return {k for w in re.findall(r"[A-Za-z]+", name) if (k := key_for(w)) in KNOWN}
 
 
 def canon_id(raw: object) -> str:
