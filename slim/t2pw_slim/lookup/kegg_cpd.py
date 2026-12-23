@@ -9,9 +9,11 @@ from __future__ import annotations
 import re
 from typing import Any, Iterator
 
+from ..inputs.target import target_of
 from ..model import Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from .kegg_parse import CID
 
 
 def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
@@ -37,6 +39,38 @@ def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
 
 
 CAP = 10 # modules tried from the compounds
+MARK = re.compile(r"(?<![a-z0-9])(dl|d|l)-(?=\w)")  # a D-, L- or DL- written in a name ("vitamin D" has none)
+
+
+def unmarked(name: str) -> tuple[str, list[str]]:
+    """(the name without its D/L marks and its alpha-/beta-, the marks in order)."""
+    s = re.sub(r"\b(alpha|beta)-", "", name.casefold())
+    return " ".join(re.findall(r"[a-z0-9]+", MARK.sub(" ", s))), MARK.findall(s)
+
+
+def isomers(name: str, found: str) -> tuple[set[str], set[str]]:
+    """From KEGG find/compound text: (ids of the compound ``name`` writes, ids of it under other D/L marks only)."""
+    key, marks = unmarked(name)
+    mine, theirs = set(), set()
+    for line in found.splitlines():
+        cid, _, names = line.partition("\t")
+        for k, m in map(unmarked, names.split(";")):
+            if k == key and m and "dl" not in m:
+                (mine if m == marks else theirs).add(cid.split(":")[-1])
+    return mine, theirs - mine
+
+
+def other_isomer(f: Any, pathway: str, path: str) -> bool:
+    """A module or map (``path``: its get/ or link/cpd/ request) holds the stereoisomer of a compound the pathway name marks
+    D or L, and not that compound: it is the other compound's route. A name with no mark asks nothing."""
+    from .kegg import _get, _q
+    for part in target_of(pathway).split(" and "):
+        key, marks = unmarked(part)
+        if marks and "dl" not in marks:
+            mine, theirs = isomers(part, _get(f, "find/compound/" + _q(key)))
+            if theirs and (ids := set(CID.findall(_get(f, path)))) & theirs and not ids & mine:
+                return True
+    return False
 
 
 def ortho_steps(f: Any, code: str, mid: str) -> dict[str, bool]:

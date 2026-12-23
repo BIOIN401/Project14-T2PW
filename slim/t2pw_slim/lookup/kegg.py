@@ -22,7 +22,7 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import also_named, between as between_modules, ortho_steps
+from .kegg_cpd import also_named, between as between_modules, ortho_steps, other_isomer
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
@@ -171,6 +171,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
+        if other_isomer(f, pw.name, "get/" + cand[0]):
+            pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: it is about another stereoisomer than the name writes.")
+            continue
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: {code} has no gene for any of its steps.")
             continue
@@ -187,7 +190,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     else:
         # job 69: under another name only the pathway's own map, never a title that merely holds it
         maps = [m for _, t in other for m in search(f, "pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search(f, "pathway", target), target)
-        links = lambda m: _get(f, f"link/rn/{m}")  # noqa: E731
+        links = lambda m: "" if other_isomer(f, pw.name, f"link/cpd/{m}") else _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
         own = bool(mod and other)
         if not mod and not use_map and not other:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
