@@ -22,7 +22,7 @@ from ..llm.second_look import _norm
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_cpd import also_named, between as between_modules, ortho_steps, titled
+from .kegg_cpd import also_named, between as between_modules, ortho_steps
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
@@ -69,14 +69,11 @@ def read_map(maps: list[list[str]], text_of: Any) -> tuple[Optional[list[str]], 
     return next(((m, ids) for m in maps if (ids := list(dict.fromkeys(re.findall(r"R\d{5}", text_of(m[0])))))), (None, []))
 
 
-def main_words(s: str) -> set[str]:
-    return set(re.findall(r"[a-z0-9]+", s.casefold())) - {"and", "of", "the", "l", "d", "dl"}
-
-
 def word_maps(name: str, maps: list[list[str]], target: str) -> list[list[str]]:
     """Job 67: the maps whose title holds every main word of a two-or-more-word target, in any order; those of the name's kind first."""
-    want = main_words(target)
-    fit = [m for m in maps if len(want) > 1 and want <= main_words(m[1])]
+    words = lambda s: set(re.findall(r"[a-z0-9]+", s.casefold())) - {"and", "of", "the", "l", "d", "dl"}  # noqa: E731
+    want = words(target)
+    fit = [m for m in maps if len(want) > 1 and want <= words(m[1])]
     return sorted(fit, key=lambda m: not same_kind(name, m[1]))
 
 
@@ -140,14 +137,13 @@ def frame(pw: Pathway, f: Any, between: bool = False) -> dict:
     try:
         out = _frame(pw, f, target, between)
         if out is not None:
-            if not between:
-                try:  # job 72: the other modules of the same name (NAD from tryptophan as well as from aspartate); job 99: of a title in it
-                    for m in {m[0]: m for m in (also_named(pw, f, target, out) if out.get("kind") == "module" else []) + titled(pw, f, out.get("id"))}.values():
-                        _frame(pw, f, target, given=m)
+            if out.get("kind") == "module" and not between:
+                try:  # job 72: the other modules of the same name (NAD from tryptophan as well as from aspartate)
+                    for more in also_named(pw, f, target, out):
+                        _frame(pw, f, target, given=more)
                 except FetchError as e:
                     pw.note("pathway", "warn", f"KEGG modules: KEGG could not be reached ({e}); the first module's steps stay.")
-                pw.run.update({"kegg": out} if out else {})  # the module or map the run is named after stays the first one
-            if out.get("kind") == "module" and not between:
+                pw.run["kegg"] = out  # the module the run is named after stays the first one
                 try:  # job 29: the map's other reactions chain to the module's steps
                     _frame(pw, f, target, use_map=True, other=out.get("search"))
                 except FetchError as e:

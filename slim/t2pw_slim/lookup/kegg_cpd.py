@@ -12,7 +12,6 @@ from typing import Any, Iterator
 from ..model import Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
-from .kegg_solid import _way
 
 
 def from_compounds(pw: Pathway, f: Any) -> Iterator[tuple[str, str, list[str]]]:
@@ -87,21 +86,6 @@ def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, s
             if mid != out["id"] and mid not in got and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
                 got[mid] = (mid, mname, [])
     return list(got.values())
-
-
-def title_in(name: str, title: str) -> bool:
-    """Job 99: ``title`` before "=>", making and breaking words aside, is two main words or more, all in ``name``, and no other way."""
-    from .kegg import main_words
-    own = main_words(re.sub(r"(?i)\b(biosynthesis|synthesis|degradation|catabolism|anabolism|pathway|cycle)\b", " ", title.split("=>")[0]))
-    return len(own) > 1 and own <= main_words(name) and not (_way(name) and _way(title) not in ("", _way(name)))
-
-
-def titled(pw: Pathway, f: Any, first: Any) -> list[tuple[str, str, list[str]]]:
-    """Job 99: the modules titled inside the pathway name (``title_in``) that the organism has whole, ``first`` (already taken) aside."""
-    from .kegg import _get, organism_code
-    code = organism_code(f, pw.organism) if pw.organism else None
-    rows = [ln.split("\t", 1) for ln in (_get(f, "list/module").splitlines() if code else []) if "\t" in ln]
-    return [(m, n, []) for m, n in rows if m != first and title_in(pw.name, n) and whole(_get(f, "get/" + m), ortho_steps(f, code, m))]
 
 
 def between(pw: Pathway, f: Any, target: str) -> dict:
