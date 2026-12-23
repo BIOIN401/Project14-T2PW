@@ -16,7 +16,8 @@ import re
 from typing import Any, Callable, Optional
 
 from ..model import Evidence, Pathway
-from . import pathbank_local
+from ..vendor.currency import family, is_currency
+from . import abbrev, pathbank_local
 from . import sources as S
 
 MAX_HITS = 8
@@ -36,6 +37,26 @@ def _stereo(info: dict[str, Any]) -> str:
     """The InChIKey stereo block, or "" when the record states no stereo or has no key."""
     ik = info.get("inchikey") or ""
     return ik[15:25] if IK.fullmatch(ik) and ik[15:25] != NO_STEREO else ""
+
+
+def _symbol(name: str) -> bool:
+    return abbrev.looks_abbrev(name) or len(name) <= 3 and is_currency(name)  # "pi" has no capital
+
+
+def unguessed(name: str, hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The hits `name` may take unproven: a currency symbol its own molecule or exact label, another short one a single hit."""
+    if not _symbol(name):
+        return hits
+    fam = family(name)
+    if fam:
+        return [h for h in hits if family(None, h["id"]) == fam] or [h for h in hits if h.get("match_type") == "exact_label"]
+    return hits if len(hits) == 1 else []
+
+
+def stranger(name: str, suggestions: list[str], chebis: list[str]) -> bool:
+    """A refused short symbol: no PubChem id for a currency ("CL" is not dichlorine), else only one of ChEBI's entries."""
+    mine = {s for s in suggestions if s.startswith("CHEBI:")}
+    return bool(mine) and _symbol(name) and (is_currency(name) or not mine & set(chebis))
 
 
 def one_molecule(infos: dict[str, dict[str, Any]]) -> bool:
