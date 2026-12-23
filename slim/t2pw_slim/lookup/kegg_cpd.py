@@ -61,6 +61,11 @@ def isomers(name: str, found: str) -> tuple[set[str], set[str]]:
     return mine, theirs - mine
 
 
+def other_mark(name: str, names: list[str]) -> bool:
+    """``names`` write the compound of ``name`` only under another D/L mark (``isomers``); a DL- name is no isomer of anything."""
+    return "dl" not in unmarked(name)[1] and bool(isomers(name, "\t" + ";".join(names))[1])
+
+
 def other_isomer(f: Any, pathway: str, path: str) -> bool:
     """A module or map (``path``: its get/ or link/cpd/ request) holds the stereoisomer of a compound the pathway name marks
     D or L, and not that compound: it is the other compound's route. A name with no mark asks nothing."""
