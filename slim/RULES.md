@@ -9,7 +9,8 @@ and from Angad. Read this page before changing any code under `slim/`.
 2. Obvious elements can just be right. Water in a hydrolysis needs no source beyond `common_sense`.
 3. Rhea is a backup source for reactions. It fills gaps. It never overrides the paper.
 4. Flesh out every step the paper states. Merge only true duplicates.
-5. Steps the paper calls unclear or proposed are `possible`: drawn dashed, left out of SBML.
+5. Steps the paper calls unclear or proposed are `possible`: drawn dashed, left out of SBML. So is a step that no database
+   confirms (no database record and no Rhea match), whatever the papers say (product owner, 2026-12-23).
 6. Every element is backed by a paper, a database or common sense, simplest source first.
 7. It runs locally on Windows. No Linux-only tools, no Docker needed.
 8. No feature flags for behaviour. A setting may change a model name, a limit or a path, never which rules apply.

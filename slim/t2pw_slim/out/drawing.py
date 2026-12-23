@@ -3,7 +3,7 @@
 The renderer (vendor/diagram, copied from src/t2pw/vision/diagram at 7d6d9dce; edits listed in vendor/__init__.py)
 reads the drawing model that src/t2pw/vision/drawing_model.py:1113-1298 (from_payload) builds. This file builds the same shape straight
 from the Pathway, with no resolution step, because the Pathway already holds resolved elements.
-Everything is drawn but the steps sbml.shown leaves out and, above DRAW_MAX steps, the possible ones (see draw): possible steps and possible transports dashed (by the renderer), proteins without UniProt with the no-id mark, flagged checks in hover.
+Everything is drawn but the steps sbml.shown leaves out and, above DRAW_MAX steps, the possible ones but the unconfirmed (see draw): possible steps and possible transports dashed (by the renderer), proteins without UniProt with the no-id mark, flagged checks in hover.
 """
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from .sbml import RECORDS, shown
 
 AUTO = "__auto_state__"
 DRAW_MAX = 40  # steps drawn with every style tried; above it see draw()
+UNCONFIRMED = "no database record on it"
 
 
 def _clean(name: str) -> str:
@@ -141,6 +142,8 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["name"] += f" [{other[r.id]}]"
         if r.why:
             rec["name"] += f" [{r.why}]"
+        if r.unconfirmed:
+            rec["name"] += f" [{UNCONFIRMED}]"
         if flags.get(r.id):
             rec["name"] += " [flagged: " + "; ".join(flags[r.id])[:200] + "]"
         reactions.append(rec)
@@ -185,7 +188,7 @@ def to_drawing_model(pw: Pathway) -> dict[str, Any]:
             rec["neighbour"] = True
         if t.status == "possible":
             rec["provenance"] = "possible"
-            rec["basis"] = "possible: the paper does not state this transport plainly"
+            rec["basis"] = f"possible: {UNCONFIRMED}" if t.unconfirmed else "possible: the paper does not state this transport plainly"
         transports.append(rec)
     if need_auto[0]:
         states.append({"key": "bs_auto", "name": AUTO, "subcellular_location_key": None, "cell_type_key": None,
@@ -286,8 +289,8 @@ def _post(svg: str, title: str, cap: str) -> str:
 
 def draw(pw: Pathway, out_dir: Path) -> list[str]:
     """Write pathway.svg and pathway.html from one render. Returns problems (empty when both were written).
-    Above DRAW_MAX steps only stated and filled steps are drawn, in the one style the renderer picks from counts. A problem
-    line says how many dashed steps were left out, and so does a notice on the picture (pathway.json holds every step;
+    Above DRAW_MAX steps only the solid and the unconfirmed steps (job 126, dashed) are drawn, in the one style the renderer
+    picks from counts. A problem line says how many dashed steps were left out, and so does a notice on the picture (pathway.json holds every step;
     the SBML holds only the steps that are not possible)."""
     import copy
     import re
@@ -299,19 +302,22 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
     n = len(steps) + len(pw.transports)
     if n > DRAW_MAX:  # job 29: the renderer's routing grows steeply with steps (55 steps took ~19 min with every style tried)
         q = copy.copy(pw)
-        q.reactions = [r for r in steps if r.status != "possible"]
-        q.transports = [t for t in pw.transports if t.status != "possible"]
+        q.reactions = [r for r in steps if r.status != "possible" or r.unconfirmed]
+        q.transports = [t for t in pw.transports if t.status != "possible" or t.unconfirmed]
         left = n - len(q.reactions) - len(q.transports)
         if left == n:  # no solid step: an empty drawing fails, so the first DRAW_MAX (all dashed) are drawn
             q.reactions = steps[:DRAW_MAX]
             q.transports = pw.transports[:DRAW_MAX - len(q.reactions)]
             what = f"only the first {DRAW_MAX} of {n} steps are drawn, all dashed (possible)"
             title += f" [{DRAW_MAX} dashed steps of {n} drawn]"
-        else:
-            what = f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the solid ones"
+        elif left:
+            also = " and those with no database record" if any(s.unconfirmed for s in q.reactions + q.transports) else ""
+            what = f"{left} dashed (possible) steps of {n} are not drawn: a drawing of more than {DRAW_MAX} steps shows only the solid ones{also}"
             title += f" [{left} dashed steps of {n} not drawn]"
+        else:
+            what = f"all {n} steps are drawn"
         dm = to_drawing_model(q)
-        cap = f"{what}. pathway.json lists every step."
+        cap = f"{what}. pathway.json lists every step." if left else ""
         problems.append(f"{n} steps are more than {DRAW_MAX}: {what}, and one style was used so it renders in useful time; "
                         "pathway.json holds every step, pathway.sbml only the steps that are not possible")
     else:

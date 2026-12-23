@@ -8,4 +8,5 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
 - diagram/render.py, Router and hops_svg: same routes and same SVG, faster: the search numbers grid cells instead of using tuples and
   dicts, and arrowhead distances are measured only where two lines cross (job 97).
 - diagram/: render returns the first view; the toggle's view is routed (model.whole) only for a candidate that would win on the rest of
-  its score, and for the ring gate, because the score counts the texts of both views (job 97)."""
+  its score, and for the ring gate, because the score counts the texts of both views (job 97).
+- diagram/render.py and selfcheck.py, the legend line of a marked transport also covers one no database confirms (job 126)."""

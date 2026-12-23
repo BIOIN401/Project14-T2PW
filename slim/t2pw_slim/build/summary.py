@@ -86,7 +86,7 @@ def mark(pw: Pathway) -> list[str]:
         r = by[sid]
         r.summary_of = _flat(sid, chains)
         pw.note(r.id, "info", "Summary step: the paper's sentence sums up " + ", ".join(r.summary_of)
-                + ", which are drawn and exported instead.")
+                + ", which are shown in its place.")
     for g in pw.regulations:
         if g.target in chains:
             pw.note(g.id, "warn", f"This regulation points at the summary step {g.target}, which is not drawn or "
