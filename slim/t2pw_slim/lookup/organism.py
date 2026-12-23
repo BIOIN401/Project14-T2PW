@@ -21,7 +21,8 @@ def resolve(pw: Pathway, f: Any) -> None:
     list the nearest ancestor up to the species that it does. The typed name is kept in run["organism_typed"] and a note."""
     db, typed = pw.run.setdefault("databases", {}), pw.organism
     try:
-        ids = sources.ncbi_taxids(f, typed) or sources.ncbi_taxids(f, typed, "All Names")  # the second: a common name, a synonym
+        sci = sources.ncbi_taxids(f, typed)
+        ids = sci or sources.ncbi_taxids(f, typed, "All Names")  # a common name, a synonym
         db["ncbi_taxonomy"] = "answered"
     except Exception as e:  # noqa: BLE001
         db["ncbi_taxonomy"] = f"not reached: {e}"
@@ -30,7 +31,16 @@ def resolve(pw: Pathway, f: Any) -> None:
     if not ids:
         pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{typed}".')
         return
-    found = {i: sources_more.ncbi_taxon_lineage(f, i) or {} for i in ids[:10]}
+    try:
+        found = {i: sources_more.ncbi_taxon_lineage(f, i) for i in ids[:10]}
+    except FetchError:
+        found = {}
+    if not found or not all(found.values()):  # a record missing: no choosing among the rest
+        if len(sci) == 1:  # the typed name is NCBI's own name of one taxon, so the id stands without the record
+            pw.taxon = int(sci[0])
+        pw.note("pathway", "warn", f'NCBI\'s record of "{typed}" could not be read, ' +
+                ("so only its taxon id is known." if pw.taxon else "so the organism has no taxon id."))
+        return
     one = the_one(found)
     if not one:
         many = ", ".join(x.get("name") or i for i, x in found.items() if x.get("rank") == "species" or x.get("up"))
