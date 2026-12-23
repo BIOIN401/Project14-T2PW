@@ -40,5 +40,7 @@ Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscript
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | fresh24/210 | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
 | fresh24/210 | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
-| All | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
-| All | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
+| dev24/104 | Sonnet | 2/9 (3) | 7 | 7 | 0 | 0 | 1 | 10 | 9 | 0 | 0 | 0 | 12 | 85k characters in, 5k out |
+| dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
+| All | Sonnet | 3/14 (4) | 9 | 9 | 0 | 0 | 1 | 18 | 16 | 0 | 0 | 0 | 21 | 145k characters in, 7k out |
+| All | Gemma | 2/14 (2) | 2 | 2 | 0 | 0 | 0 | 26 | 19 | 0 | 0 | 0 | 27 | $0.0110 |
