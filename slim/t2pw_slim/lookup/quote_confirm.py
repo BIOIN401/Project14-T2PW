@@ -25,6 +25,7 @@ from typing import Any, Optional
 from ..model import Pathway, Reaction
 from ..vendor.currency import is_currency
 from .kegg import MAX_GENES, _get, entries, genes
+from .kegg_hold import NEVER_SOLID, unchemical
 from .kegg_link import PAIR, links
 from .kegg_split import CARRIERS, MAX_RN, _graph_sides
 from .kegg_parse import equation
@@ -157,6 +158,24 @@ def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
         if all(g[0] for g in got):
             return "KEGG chain " + ", ".join(f"{rid} ({code} {why.split(' has ', 1)[-1]})" for rid, (_, why) in zip(ch, got))
     return ""
+
+
+def _backwards(e: dict, outs: set) -> bool:
+    """The step's products are on the side the enzyme class consumes: KEGG's side that holds them, currency and all, has water and the
+    reaction is a hydrolase's, or oxygen and it is an oxidase's or oxygenase's (kegg_hold.unchemical, job 56)."""
+    sides = [{c for c, _ in s} for s in equation(" ".join(e.get("EQUATION", [])))]
+    return unchemical(next(s for s in sides if outs <= s), set(" ".join(e.get("ENZYME", [])).split()))
+
+
+def one_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str]:
+    """(KEGG reaction, its genes in the organism) when ONE reaction is the step (job 129), else ("", ""). Every main compound has a KEGG
+    id of its own, so none is left out of the comparison and no two are read as one. Not a held reaction, nor one the step runs against
+    its enzyme class. That is all the direction test there is: KEGG's equation marks none one-way."""
+    sides = [_kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)]
+    if any(len(ours) != len(ids) for ours, ids in sides) or sides[0][1] & sides[1][1]:
+        return "", ""
+    rxn = _reactions(pw, f, r)
+    return _genes_of(f, code, {k: e for k, e in rxn.items() if k not in NEVER_SOLID and not _backwards(e, sides[1][1])})
 
 
 def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:

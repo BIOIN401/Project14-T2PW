@@ -12,16 +12,20 @@ Which organism a quote is about is lookup/quote_judge.py. Afterwards, a demotion
 holds a possible step shows itself again, and a KEGG connect or promote step that only a demoted step supported goes back to possible.
 A lookup that fails leaves the step solid, with a warn note and an `unknown` check, and is counted as `unchecked`.
 Transports and summary steps are not looked at.
+
+Job 129 (``kegg_lines``, after the check above): a solid paper step with no database record gets one KEGG line when one KEGG reaction is
+the step and the organism has a gene for it (quote_confirm.one_reaction), so the job 126 rule (build/scope.py) keeps it. A step the model
+called a neighbour gets none: scope.py and off_route.py would read the line as a pathway record, and a KEGG reaction names no pathway.
 """
 from __future__ import annotations
 
 import dataclasses
 from typing import Any
 
-from ..model import Pathway
+from ..model import Evidence, Pathway
 from .http import FetchError
 from .kegg import organism_code
-from .quote_confirm import confirm
+from .quote_confirm import confirm, one_reaction
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
 
@@ -53,6 +57,26 @@ def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
             pw.note(sid, "warn", "Made possible: the only solid step that carried a main compound of this KEGG step was made possible by the quote organism check, so the "
                     "bridge it was added for is gone.")
     return out
+
+
+def kegg_lines(pw: Pathway, f: Any, code: str) -> list[dict]:
+    """Give each solid paper step that one KEGG reaction confirms that record as `db` evidence. Returns what was added."""
+    added = []
+    for r in pw.reactions:
+        kinds = {e.kind for e in r.evidence}
+        if r.status == "possible" or r.summary_of or r.rhea or r.scope == "neighbour" or "db" in kinds or "paper" not in kinds:
+            continue
+        try:
+            rid, why = one_reaction(pw, f, code, r)
+        except FetchError as e:
+            pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so no KEGG record was looked for.")
+            continue
+        if rid:
+            text = f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. It does not show the direction."
+            r.evidence = r.evidence + [Evidence(kind="db", db="KEGG", accession=rid, note=text)]  # a new list: evidence is shared
+            pw.note(r.id, "info", "Confirmed by a database: " + text)
+            added.append({"step": r.id, "reaction": rid, "why": why})
+    return added
 
 
 def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
@@ -135,6 +159,8 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
             fo = follow(pw, demoted, step)
             for k, v in fo.items():
                 rec["follow"][k] += [x for x in v if x not in rec["follow"][k]]
+    if code:
+        pw.run["kegg_lines"] = kegg_lines(pw, f, code)
     pw.note("pathway", "info", "Quote organism check: " + ", ".join(f"{v} {k}" for k, v in counts.items()) + f" (target organism {pw.organism}"
             + (f", KEGG {code}" if code else ", no KEGG organism code") + ").")
     return rec
