@@ -78,12 +78,13 @@ def fill_enzymes(pw: Pathway, f: Any) -> None:
                                   note=f"Rhea {h['rhea_id']}, EC {ec} (EC from {src})")
                     part = lambda xs: [Participant(ref=_compound_for(pw, x, families, h["rhea_id"]).id,  # noqa: E731
                                                    coef=float(x["coef"]) if x.get("coef") else None) for x in xs]
-                    r = Reaction(id=pw.next_id("r"), inputs=part(ins), outputs=part(outs), enzymes=[p.id], status="filled",
+                    r = Reaction(id=pw.next_id("r"), inputs=part(ins), outputs=part(outs), enzymes=[p.id], status="filled" if pw.taxon else "possible",  # job 117
                                  rhea=h["rhea_id"], ec=[ec], evidence=[ev])
                     pw.reactions.append(r)
                     pw.run.setdefault("rhea_ec_fill", {})[r.id] = {"protein": p.id, "ec": ec, "rhea": h["rhea_id"], "ec_from": src}
                     pw.note(r.id, "info", f'Added from Rhea: "{p.name}" is named with EC {ec} (from {src}) but had no step; '
-                            f"{h['rhea_id']} is the only Rhea record of that EC that shares a main compound with the pathway.")
+                            f"{h['rhea_id']} is the only Rhea record of that EC that shares a main compound with the pathway."
+                            + ("" if pw.taxon else " The organism has no taxon id, so it is only possible."))
                     continue
                 why = (f"{have} already has this reaction" if have else "the record has a generic part with no ChEBI id" if generic
                        else "the pathway's steps do not say which way it runs")

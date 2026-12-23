@@ -6,6 +6,24 @@ from typing import Any, Optional
 
 from ..build.summary import _chain
 from ..model import Pathway
+from .http import FetchError
+from .sources_more import uniprot_search
+
+
+def taxon_backs(pw: Pathway, f: Any, ecs: list[str]) -> tuple[bool, str]:
+    """Job 117: KEGG has no genome for the species, so a module step is solid only when UniProt has an entry, reviewed or not, of the
+    taxon (its strains and subspecies included) with one of the step's EC numbers. (solid, what the step's ``why`` adds)."""
+    lead, full = "; KEGG has no genome for the species", [x for x in ecs if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x)]
+    if not pw.taxon:
+        return False, lead + " and it has no taxon id, so it is only possible"
+    try:
+        hit = uniprot_search(f, f"({' OR '.join('ec:' + x for x in full)}) AND taxonomy_id:{pw.taxon}", 1) if full else []
+    except FetchError as e:
+        pw.note("pathway", "warn", f"UniProt could not be reached ({e}), so the species' enzyme for a KEGG step was not looked up and the step is only possible.")
+        return False, lead + " and UniProt could not be asked, so it is only possible"
+    if hit:
+        return True, f"{lead}; UniProt entry {hit[0]['accession']} ({hit[0]['organism']}) has its EC number"
+    return False, lead + " and UniProt names no such enzyme, so it is only possible"
 
 
 def ec_of(pw: Pathway, r: Any) -> set[str]:
