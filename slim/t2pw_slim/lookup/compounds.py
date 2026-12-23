@@ -28,16 +28,16 @@ HMDB_SEARCH = "https://hmdb.ca/unearth/q"
 HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
-STEREO_NAME = re.compile(r"(?:^|[\s(,-])(?:\(\d*[RSEZ](?:,\d*[RSEZ])*\)|[DL]|cis|trans|ent|meso|rac)-")
-FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?")
+FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\(\d*[+-]\)|\d*[+-])?")  # "SO4(2-)" too
 
 
-def guarded(name: str) -> bool:
+def guarded(name: str, respelled: bool = False) -> bool:
     """A short name that must not take an id from a database alias alone (ASA is not aspirin, FAs is not ferrous
-    ammonium sulfate). Currency molecules (ATP, CoA, Pi) and formulas with a digit or charge (H2O2, NO3-) are exempt."""
+    ammonium sulfate). Currency molecules (ATP, CoA, Pi) and formulas with a digit or charge (H2O2, NO3-) are exempt.
+    ``respelled``: a digit that was a subscript proves no formula (P4 may be progesterone); only a charge does."""
     if not abbrev.looks_abbrev(name) or is_currency(name):
         return False
-    return not (FORMULA.fullmatch(name) and re.search(r"[\d+-]", name))
+    return not (FORMULA.fullmatch(name) and re.search(r"[+-]" if respelled else r"[\d+-]", name))
 
 
 LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
@@ -112,16 +112,19 @@ def _details(pw: Pathway, c: Compound, info: dict[str, Any], families: dict[str,
         r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS)
 
 
-def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str]) -> None:
+def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str],
+           respell: bool = False) -> None:
+    """``respell``: the second pass, after PubChem, which asks only for ChEBI's spelling of the names (job 137)."""
     if not c.chebi:
         long = (abbrev.expand(c.name, table) or abbrev.COMMON.get(c.name)) if guarded(c.name) else None
-        if long:
+        if long and not respell:
             if long not in c.synonyms:
                 c.synonyms.insert(0, long)
             pw.note(c.id, "info", f'The paper defines "{c.name}" as "{long}"; the long name is looked up first.')
-        for name in list(dict.fromkeys(([long] if long else []) + [c.name] + c.synonyms)):
+        names = ([long] if long else []) + [c.name] + c.synonyms
+        for name in dict.fromkeys([S.respelled(x) for x in names if S.respelled(x) != x] if respell else names):
             hits = S.chebi_by_name(f, name)
-            if hits and guarded(name):
+            if hits and guarded(name, respell):
                 labels = [h for h in hits if h["match_type"] == "exact_label"]
                 if len(labels) != 1:  # only an alias matched the short name: a suggestion, never the id
                     c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + h["id"] for h in hits]))
@@ -152,18 +155,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
                 elif real := [x for x in mine if _structured(S.chebi_compound(f, x["id"]))]:
-                    # not provably one molecule: PO rule. Salts and structureless group entries are left out; of the
-                    # rest the one whose label carries no charge, else the first
-                    plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
-                    # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an
-                    # entry without one exists: ChEBI "(R)-lactic acid" is not "lactic acid"
-                    flat = [x for x in (plain or real) if not chebi_pick._stereo(S.chebi_compound(f, x["id"]) or {})]
-                    unstated = not STEREO_NAME.search(name)  # anywhere in the name
-                    pool = flat if flat and unstated and len(flat) < len(plain or real) else (plain or real)
-                    h = pool[0]
-                    why = ("no stereo is stated and this entry has none" if pool is flat else
-                           "label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
-                           else f"first of {len(real)} with a structure")
+                    h, why = chebi_pick.fallback(name, real, lambda n: S.chebi_compound(f, n) or {})
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
                                                note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen because: {why}"))
@@ -366,6 +358,7 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
     for c in pw.compounds:
         for db, fn in (("chebi", lambda: _chebi(pw, c, f, families, table)),
                        ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
+                       ("chebi", lambda: None if c.chebi else _chebi(pw, c, f, families, table, respell=True)),
                        ("ncbi_gene", lambda: _nucleic(pw, c, f))):
             if status.get(db, "").startswith("not reached"):
                 pw.add_check(f"{db}_lookup", c.id, "unknown", db, "the database could not be reached")
@@ -386,11 +379,14 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
             except FetchError as e:
                 status["hmdb"] = f"not reached: {e}"
                 pw.add_check("hmdb_lookup", c.id, "unknown", "hmdb", "HMDB could not be reached")
-    if not status.get("chebi", "").startswith("not reached"):
+    if pw.run.get("name_joins"):
         try:
+            if status.get("chebi", "").startswith("not reached"):  # not asked again in this run
+                raise FetchError(status["chebi"])
             check_joins(pw, f, families)
-        except FetchError:
-            pass
+        except FetchError:  # job 137 (A124): an outage is not "the two names agree"
+            pw.add_check("name_join_lookup", "pathway", "unknown", "chebi",
+                         "ChEBI could not be reached, so compounds joined from two names were not checked")
     joined = remerge_same_ids(pw, families)
     pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
     if joined:

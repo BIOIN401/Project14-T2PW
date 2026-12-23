@@ -2,6 +2,7 @@
 from sample import FakeFetcher
 
 from t2pw_slim.lookup import chebi_pick, compounds
+from t2pw_slim.lookup.http import FetchError
 from t2pw_slim.model import Compound, Pathway
 
 
@@ -123,3 +124,30 @@ def test_a_short_symbol_is_not_guessed():
     assert not chebi_pick.stranger("T4", ["CHEBI:75602", "CHEBI:18332"], ["CHEBI:18332"])
     assert not chebi_pick.stranger("T4", ["PW_C000169"], []) and not chebi_pick.stranger("thyroxine", ["CHEBI:1"], [])
     assert ids("zinc", "30185", "27363") == ["30185", "27363"]  # a word, not a symbol
+
+
+def test_fallback_takes_the_one_hit_whose_label_is_the_name():  # job 137
+    reduced = rec(2, "other form", 0, "AAAAAAAAAAAAAA-UHFFFAOYSA-N")
+    own = rec(1, "thing III", 0, "BBBBBBBBBBBBBB-KQSRLDGLSA-N")
+    records = {"1": own, "2": reduced}.get
+    assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing III", "exact_label")], records)[0]["id"] == "1"
+    assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing 3")], records)[0]["id"] == "2"
+
+
+def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
+    from t2pw_slim.lookup.sources import respelled
+    for name, want in (("N₂", "N2"), ("γ-butyrobetaine", "gamma-butyrobetaine"), ("Δ12-x", "delta12-x"),
+                       ("D-arabinose-5-phosphate", "D-arabinose 5-phosphate"), ("para-amino benzoic acid", "para-aminobenzoic acid"),
+                       ("4-hydroxy-phenylpyruvate", "4-hydroxyphenylpyruvate"), ("D-amino acid", "D-amino acid"),
+                       ("3-hydroxy-β-ionone", "3-hydroxy-beta-ionone"), ("glucose 6-phosphate", "glucose 6-phosphate")):
+        assert respelled(name) == want, name
+    assert not compounds.guarded("SO4(2-)") and compounds.guarded("Pi(x)")
+    assert all(compounds.guarded(n, True) for n in ("P4", "B2", "D2")) and not any(compounds.guarded(n, True) for n in ("SO4(2-)", "NH3", "CO2"))
+
+
+def test_joined_names_that_could_not_be_checked_say_so():  # job 137
+    pw = Pathway(name="x", organism="y", run={"name_joins": [["a", "b", "r"]], "compounds": {}})
+    fetch = FakeFetcher({"ebi.ac.uk": FetchError("timeout")})
+    pw.compounds.append(Compound(id="c1", name="a", synonyms=["b"]))
+    compounds.fill_compounds(pw, fetch)
+    assert [(c.about, c.verdict) for c in pw.checks if c.name == "name_join_lookup"] == [("pathway", "unknown")]
