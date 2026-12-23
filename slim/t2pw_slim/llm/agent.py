@@ -25,7 +25,7 @@ from typing import Any, Callable
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
-from ..build.scope import mark, restore
+from ..build.scope import GO, LOOP, mark, restore
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from ..run import _scrub
@@ -298,6 +298,8 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
         known = {p.id for p in pw.papers}
         evs = v.evidence if v.status != "possible" else [e for e in v.evidence if not (e.kind == "paper" and e.paper not in known)] or [
             Evidence(kind="common_sense", note="proposed by the search loop; the paper it names is not one this run keeps")]
+        evs = [dataclasses.replace(e, note=e.note.replace(LOOP, GO)) if e.accession in tools.proven and LOOP in (e.note or "")
+               else e for e in evs]  # job 92: the go tool listed this id (it may be a later call), so the link rule covers the step
         m = Merger(pw, joins)
         for c in pw.compounds:
             for s in c.synonyms:
