@@ -28,6 +28,10 @@ the parts bin. Read `RULES.md` before changing anything here.
 `python -m t2pw_slim pwml <run folder>` then applies the PWML rules to a **copy** and writes
 `pathway.pwml`. See "PWML" below.
 
+**Papers alone do not make a step solid** (job 126). Last of all, after the scope rule, a reaction or transport with no database
+record and no Rhea match becomes `possible`, with a note: it stays in `pathway.json` and the drawing (dashed, also above 40
+steps) and leaves the SBML. A summary step a database backs is shown again when a step it sums up is dashed this way.
+
 ## The search loop (job 26)
 
 After the paper extraction, the second look, the gap search and the database frame, and before the lookups, the model
@@ -51,7 +55,7 @@ module, then the map as well), Reactome (human; Plant Reactome for plants) and A
 reaction with a gene in the organism can be solid. It is `filled` when it lies on a route to the target, when the map is named
 for a class that is no single compound (carotenoid, porphyrin), or when a stated or filled step reaches it within two hops
 through a shared compound; the last two keep KEGG's written direction (a reaction that would need turning stays `possible`).
-Reactions with no EC or no gene stay `possible` (dashed, not in SBML). Above 40 steps the drawing shows only stated and filled steps. A step the paper also gives stays `stated` and gains the database as a
+Reactions with no EC or no gene stay `possible` (dashed, not in SBML). Above 40 steps the drawing shows only stated and filled steps, and those no database confirms (dashed). A step the paper also gives stays `stated` and gains the database as a
 second source; a database step whose reverse the paper states is `possible` with a note; a different EC is a note. Nothing is
 deleted. `pathway.json` `run.backbone` counts steps per source (steps, stated, filled, possible). AraCyc is read from the open
 PMN data dump (the PMN web site and web services need a bot challenge and an account, see ERRORS.md B7).
