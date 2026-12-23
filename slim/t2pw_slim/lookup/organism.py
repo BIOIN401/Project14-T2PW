@@ -34,7 +34,9 @@ def resolve(pw: Pathway, f: Any) -> None:
     db, typed = pw.run.setdefault("databases", {}), pw.organism
     try:
         sci = sources.ncbi_taxids(f, typed)
-        ids = sci or sources.ncbi_taxids(f, typed, "All Names") or renamed(f.get_json(DATASETS + quote(typed, safe="")))  # common, synonym, old name
+        ids = sci or sources.ncbi_taxids(f, typed, "All Names")  # a common name, a synonym
+        if not ids and len(typed.split()) > 1:  # an old name; Datasets reads one bare number (a strain's) as a taxon id
+            ids = renamed(f.get_json(DATASETS + quote(typed, safe="")))
         db["ncbi_taxonomy"] = "answered"
     except Exception as e:  # noqa: BLE001
         db["ncbi_taxonomy"] = f"not reached: {e}"
