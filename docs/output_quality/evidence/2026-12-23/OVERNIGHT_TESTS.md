@@ -33,6 +33,8 @@ Base commit `6a05e6de` (slim/loop). No OpenRouter call. Times are local. This fi
 | 4 | 118: the organism a person typed is read through NCBI (break test) | "human", "E. coli", "baker's yeast": 0 solid; "onion" ran on a bacterium's genes | same as the full names (8, 9, 9); onion 0; a genus or a kingdom is refused with a note; 130 names, no wrong organism | kept `352fd16e` (A100) | +112 -54 / +32 | 50% |
 | 5 | 120: the parts of another pathway's step (hand check) | 5 wrong solid steps | 0; 0 right lost on 103 rows | kept `eddec2dd` (A102) | +12 -4 / +33 | 50% |
 | 5 | 122: a short symbol took a stranger's id (hand check) | 8 wrong ids | 0; 0 right ids lost, no step changed | kept `951f9a34` (A104) | +32 -12 / +15 | 50% |
+| 5 | 121: the same compounds in and out (hand check) | 5 empty solid steps | 0; no other status changed on 103 rows | kept `90a25ef9` (A103) | +6 -0 / +17 | 51% |
+| 6 | 123: a generic Reactome compound became a specific one (hand check) | pb36/17 85 solid, ceramide steps doubled; human heme: 2 wrong steps | pb36/17 79 solid, the ceramide steps joined; both heme steps right; 0 right lost on 19 rows | kept `395ccada` (A105). A smaller version left the 2 heme steps wrong | +20 -0 / +40 | 51% |
 
 ## 3. Baseline: every saved run replayed on `6a05e6de`
 113 rows (103 open, 10 hold), 0 crashes. Not replayable, no cached replies: set32 s_urea, pb36 11 and 16.
@@ -129,9 +131,9 @@ All 68 changed lines since the baseline: 21 only changed a name or charge form; 
 | An inner stage of one enzyme kept as a step | 2 | open |
 | Products of an engineered yeast given to yeast | 2 | open |
 | A passage about bacteria given to human, no Latin name in it | 2 | open |
-| A generic Reactome compound became a specific one | 2 | job 123 |
+| A generic Reactome compound became a specific one | 2 | fixed, job 123 |
 | Many steps drawn as one, with an enzyme that does one part | 2 | Angad's call |
-| Same compound on both sides | 1, and 4 more rows | job 121 |
+| Same compound on both sides | 1, and 4 more rows | fixed, job 121 |
 | "Pi" read as phenyl isocyanate | 1 | fixed, job 122 |
 | Sharing glycine was enough to belong (tRNA charging) | 1 | Angad's call |
 
