@@ -3739,7 +3739,7 @@ def legend_plan(m, lay):
     if any(n.noid for n in mol):
         items.append(("noid", "no database id: no ChEBI id (molecule) or UniProt id (protein) in the data"))
     if any(n.jkind == "transport" and n.prov for n in m.nodes.values() if n.kind == "junction"):
-        items.append(("xinf", "possible transport: unclear, or no database confirms it"))
+        items.append(("xinf", "possible transport: unclear, or no database record on it"))
     if any(getattr(n, "nocomp", False) for n in m.nodes.values() if n.kind == "junction"):
         items.append(("nocomp", "not completed: no database reaction found, only the paper's molecules"))
     rev_ = [e for e in m.edges if e.kind == "sub" and e.rev and not any(p.nofwd for p in m.edges if p.kind == "prod" and p.a is e.b)]

@@ -50,7 +50,7 @@ def test_above_the_cap_the_unconfirmed_steps_are_still_drawn(tmp_path):
     dash_unconfirmed(pw)
     [line] = draw(pw, tmp_path)
     svg = (tmp_path / "pathway.svg").read_text(encoding="utf-8")
-    assert f"1 dashed (possible) steps of {n + 2} are not drawn" in line and "no database confirms" in line
+    assert f"1 dashed (possible) steps of {n + 2} are not drawn" in line and "with no database record" in line
     assert "rxn_r0" in svg and "rxn_r90" in svg and "rxn_r91" not in svg
 
 
@@ -68,5 +68,5 @@ def test_a_dashed_transport_says_why_and_its_legend_line_passes_the_selfcheck(tm
     dm = to_drawing_model(pw)
     assert dm["processes"]["transports"][0]["basis"] == f"possible: {UNCONFIRMED}"
     svg = diagram.render_svg(dm)
-    assert "possible transport: unclear, or no database confirms it" in svg
+    assert "possible transport: unclear, or no database record on it" in svg
     assert not [x for x in diagram.selfcheck(dm, svg)["failures"] if "legend" in x]
