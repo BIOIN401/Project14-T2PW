@@ -23,6 +23,13 @@ def test_different_main_compounds_stay_apart_and_nothing_dropped():
     assert len(pw.reactions) == 3
 
 
+def test_brackets_round_the_whole_name_are_dropped_and_no_others():
+    assert name_key("[Protein N6-(lipoyl)lysine]") == name_key("protein N6-(lipoyl)lysine")
+    assert name_key("[[2Fe-2S] cluster]") == name_key("[2Fe-2S] cluster")
+    for name in ("[acyl-carrier protein] S-acetyltransferase", "[2Fe-2S] cluster", "[a]-[b]", "S-acyl-[protein]"):
+        assert "[" in name_key(name)
+
+
 def test_synonyms_join_and_greek_letters():
     assert name_key("α-ketoglutarate") == name_key("alpha-Ketoglutarate")
     data = {"steps": [step(["2-oxoglutarate"], ["glutamate"]), step(["alpha-ketoglutarate"], ["glutamate"])],
