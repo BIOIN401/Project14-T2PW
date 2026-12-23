@@ -75,7 +75,8 @@ def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]]) -> None:
             of.setdefault(name_key(n), set()).add(mine)
     for e in ents:
         mine = e["chebi"] or e["id"]
-        theirs = {name_key(n) for name, syns in compounds if mine not in of.get(name_key(name), {mine}) for n in [name, *syns]}
+        theirs = ({name_key(n) for name, syns in compounds if mine not in of.get(name_key(name), {mine}) for n in [name, *syns]}
+                  - {name_key(name) for name, _ in compounds})  # a compound's own name is never lost to another's wrong synonym
         e["syns"] = [s if mine in full.get(name_key(s), {mine}) and name_key(s) not in theirs else e["name"]  # its place is kept:
                      for s in e["syns"]]  # the join below takes the first few, and a later name must not move up into them
 

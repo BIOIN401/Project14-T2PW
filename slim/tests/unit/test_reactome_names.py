@@ -31,3 +31,10 @@ def test_one_entry_keeps_its_charge_form_and_other_names():
     again = _e("ATP(4-)", "CHEBI:1", "ATP", "ATP(4-)")
     own_names([atp, again], [("ATP", ["adenosine triphosphate"])])
     assert atp["syns"] == ["ATP", "ATP(4-)"]
+
+
+def test_a_wrong_synonym_on_a_compound_does_not_take_another_compounds_name():
+    dhce = _e("dihydroceramide", "CHEBI:1", "DHCE", "dihydroceramide")
+    cera = _e("N-acylsphingoid", "CHEBI:2", "CERA", "ceramide")
+    own_names([dhce, cera], [("dihydroceramide", ["ceramide"]), ("ceramide", [])])
+    assert cera["syns"] == ["CERA", "ceramide"]
