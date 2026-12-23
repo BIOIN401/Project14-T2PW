@@ -50,11 +50,12 @@ def _ring_rows(ir, ident, best):
         return
     for shape in _R.RING_SHAPES:
         try:  # the drawing, its numbers, the gate and the score: whatever raises, this ring is simply not a candidate
-            svg, m, lay = _R.render(ir, "ring", ident, order=shape)
+            _, m, lay = _R.render(ir, "ring", ident, order=shape)
+            svg = m.whole()
             q = svg_layout_metrics(svg)
-            other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
+            other = _R.node_overlaps(m.full) if getattr(m, "full", None) is not None else 0
             if best is not None:
-                fails, fails_best = len(check_svg(ir, svg)), len(check_svg(ir, best[3]))
+                fails, fails_best = len(check_svg(ir, svg)), len(check_svg(ir, best[4].whole()))
                 if (q["crossings"] > best[6]["crossings"] or q["backward_products"] > best[6]["backward_products"]
                         or fails and fails >= fails_best):  # a ring with a selfcheck failure must have strictly fewer than the best drawing
                     continue
@@ -68,7 +69,8 @@ def candidates(ir, style=None, ident="b"):
     """Every drawing _draw ranks: (style, order, tiers, svg, model, layout, svg metrics, score). For each style and band
     order the UNWRAPPED drawing (tiers=1) is always a candidate; wrapped ones (2..6 tiers, bands and spine only) are
     added next to it when it is wider than 2.5:1. A wrap never replaces the unwrapped drawing, it competes with it.
-    OQ-61: a pathway with a closed loop the ring layout can take (render.ring_pick) gets its ring drawings last (see _ring_rows)."""
+    OQ-61: a pathway with a closed loop the ring layout can take (render.ring_pick) gets its ring drawings last (see _ring_rows).
+    A row that could not beat the best so far keeps the first view only, and a score without the toggle view's texts (never too high)."""
     from ..layout_metrics import svg_layout_metrics
     ring = style in (None, "ring")  # OQ-61: the ring is one more candidate of the automatic choice; style="ring" asks for it outright
     if style == "ring":
@@ -91,8 +93,12 @@ def candidates(ir, style=None, ident="b"):
                 break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
             # OQ-60: svg_layout_metrics reads the first view only; a node overlap in the toggle's other view counts the same
-            other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
+            other = _R.node_overlaps(m.full) if getattr(m, "full", None) is not None else 0
             row = (s, order, t, svg, m, lay, q, _score(q, m, lay, other))
+            if m.full is not None and (best is None or row[7] < best[7]):  # jargon_text counts the texts of both views
+                svg = m.whole()
+                q = svg_layout_metrics(svg)
+                row = (s, order, t, svg, m, lay, q, _score(q, m, lay, other))
             if best is None or row[7] < best[7]:
                 best = row
             yield row
