@@ -3,7 +3,8 @@
 The pairs go to the merger as synonym pairs, so the two names become one element and every reference joins.
 Rules, each over the names of this run only:
 1. A trailing "(ABBR)" that abbreviates words of the same name: "malonyl-acyl carrier protein (ACP)" is
-   "malonyl-ACP", and the long form is read as the short one in every other name ("acyl carrier protein").
+   "malonyl-ACP", and the long form is read as the short one in every other name ("acyl carrier protein"). The bracket
+   stands alone, after a space: "glutaminyl-tRNA(Gln)" defines nothing.
 2. A three-letter amino acid code is the amino acid: "Lys" is "lysine".
 3. An L- or trans- prefix joins the bare name only when the run uses no other prefix for it: "L-proline" and
    "proline" join; "lysine" never joins when "D-lysine" is also named; D-, cis-, (R)/(S) and (E)/(Z) never join.
@@ -11,8 +12,8 @@ Rules, each over the names of this run only:
    "glutamic semialdehyde" and "glutamic-5-semialdehyde". A leading locant (2-hydroxybenzoate), a trailing
    number (GA3, NO3-) or a locant list (1,6-) never counts.
 5. A one-letter typo in a name over 12 characters: two swapped letters, or a doubled letter added or dropped;
-   never a changed letter, a digit or the first letter ("carboxlyate" and "carboxylate" join; "hexadecanoate"
-   and "hexadecenoate", "sulfide" and "sulfite" never).
+   never a changed letter, a digit, a Roman numeral, a chain of four or the first letter ("carboxlyate" and
+   "carboxylate" join; "hexadecanoate" and "hexadecenoate", "sulfide" and "sulfite", "Fe(II)" and "Fe(III)" never).
 Currency molecules are left to their own rules. Ids are not known yet; after the ChEBI lookup a joined pair
 whose names map to different molecules gets a warn note (lookup/compounds.py check_joins).
 # New code; the old code had a fixed alias list instead (src/t2pw/pipeline/name_keys.py:147).
@@ -26,7 +27,7 @@ from ..lookup import abbrev
 from ..vendor.currency import is_currency
 from .merge import name_key
 
-TRAIL = re.compile(r"^(.*\S)\s*\(([^()]+)\)$")
+TRAIL = re.compile(r"^(.*\S)\s+\(([^()]+)\)$")
 STEREO = re.compile(r"^(l|d|trans|cis|\([rsez]\))-(?=\w)", re.I)
 JOINABLE = {"l", "trans"}  # the other prefixes only block a join (D-serine, cis-zeatin, (R)-lactate)
 AMINO = {k: v for k, v in abbrev.COMMON.items() if len(k) == 3 and k[0].isupper() and k[1:].islower()
@@ -71,7 +72,8 @@ def _canon(name: str, defs: dict[str, str]) -> str:
 
 def _one_edit(a: str, b: str) -> bool:
     """Two swapped letters, or a doubled letter added or dropped; never at the start and no digit. A changed
-    letter is chemistry, not a typo: sulfide and sulfite, amine and amide, (R)- and (S)-."""
+    letter is chemistry, not a typo: sulfide and sulfite, amine and amide, (R)- and (S)-. So are letters that
+    count: a Roman numeral (Fe(II), Fe(III)) and four in a row (a chain, SSS and SSSS; "acetyllysine" has three)."""
     if a == b or abs(len(a) - len(b)) > 1 or re.sub(r"\D", "", a) != re.sub(r"\D", "", b):
         return False
     i = 0
@@ -79,10 +81,13 @@ def _one_edit(a: str, b: str) -> bool:
         i += 1
     if i == 0:
         return False
-    if len(a) == len(b):
-        return a[i:i + 2] == b[i + 1:i - 1:-1] and a[i + 2:] == b[i + 2:] and a[i:i + 2].isalpha()
     long, short = (a, b) if len(a) > len(b) else (b, a)
-    return long[i].isalpha() and long[i + 1:] == short[i:] and long[i] in (long[i - 1], long[i + 1:i + 2])
+    changed = a[i:i + 2] if len(a) == len(b) else long[i]
+    if not changed.isalpha() or set(changed) <= set("ivx"):
+        return False
+    if len(a) == len(b):
+        return a[i:i + 2] == b[i + 1:i - 1:-1] and a[i + 2:] == b[i + 2:]
+    return long[i + 1:] == short[i:] and long[i] in (long[i - 1], long[i + 1:i + 2]) and long[i] * 4 not in long
 
 
 def pairs(names: Iterable[str]) -> list[tuple[str, str, str]]:
