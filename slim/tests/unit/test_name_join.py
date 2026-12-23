@@ -113,3 +113,11 @@ def test_two_hop_family_never_joins_two_stereo_forms():
     pw = Pathway(name="t", organism="x")
     pw.compounds = [a, b]
     assert remerge_same_ids(pw, {"1": {"2"}, "3": {"2"}}) == 0 and len(pw.compounds) == 2
+
+
+def test_two_spellings_of_one_side_molecule():
+    c = lambda name, chebi=None: Compound(id="c1", name=name, chebi=chebi)  # noqa: E731
+    assert same_molecule(c("NADH", "CHEBI:16908"), c("NADH(2-)", "CHEBI:57945")) == "currency_family"
+    assert same_molecule(c("H+"), c("H(+)")) == "currency_family"
+    for a, b in (("NAD+", "NADP+"), ("NADH", "NAD+"), ("ATP", "ADP"), ("H+", "D-serine"), ("D-serine", "L-serine")):
+        assert same_molecule(c(a), c(b)) is None, (a, b)
