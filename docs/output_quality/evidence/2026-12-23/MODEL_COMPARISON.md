@@ -36,9 +36,12 @@ marks back to the two runs. Known steps are PathBank's, counted by the usual scr
 Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets. A run a safety filter stopped was not retried and is counted in its own column.
 Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscription, so it has no dollar figure: its text volume is given instead.
 Marking stopped by a safety filter, not retried, left unmarked: dev24_114.
+Not sent for marking, because a filter had already stopped the Sonnet run on the same pathway: dev24_120.
 
 | Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev24/120 (failed) | Sonnet | 0/30 (0) | 0 | not marked | | |  | 1 | 0 | 0 | 0 | 1 | 2 | 5k characters in, 0k out |
+| dev24/120 | Gemma | 6/30 (6) | 11 | not marked | | |  | 9 | 7 | 0 | 0 | 0 | 10 | $0.0070 |
 | fresh24/210 | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
 | fresh24/210 | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
 | dev24/114 (failed) | Sonnet | 0/11 (0) | 0 | not marked | | |  | 1 | 0 | 0 | 0 | 1 | 4 | 12k characters in, 0k out |
