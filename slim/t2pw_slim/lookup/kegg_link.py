@@ -18,6 +18,7 @@ from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
 from ..vendor.currency import is_currency
 from .http import FetchError
+from .kegg_cpd import other_mark
 from .kegg_hold import NEVER_SOLID
 from ..checks.shape import HUB
 from .kegg import BATCH, _get, entries, equation, genes, look_up_added, organism_code
@@ -156,12 +157,13 @@ def _bare(name: str) -> str:
 def _loose(pw: Pathway, ours: dict, ids_of: dict) -> dict:
     """ids_of widened, for the decision "does a step of ours already join A and B" only: a compound of ours whose bare name
     is one of A's names counts as A, so a paper step raffinose -> galactose keeps KEGG R01103 (D-galactose + sucrose ->
-    raffinose, drawn backwards in job 25) out. Nothing is merged. A pair whose widened sets overlap (D-serine and
-    L-serine, or the paper's "galactose" and "D-galactose") keeps the strict sets, so a racemase is still joined."""
+    raffinose, drawn backwards in job 25) out. Nothing is merged. A D name never counts as an L one (job 105). A pair whose
+    widened sets overlap (the paper's "galactose" and "D-galactose") keeps the strict sets."""
     out = {}
     for k, c in ours.items():
-        bare = {_bare(n) for n in [c.name, *c.synonyms]}
-        out[k] = ids_of[k] | {d.id for d in pw.compounds if not d.side and _bare(d.name) in bare}
+        mine = [c.name, *c.synonyms]
+        bare = {_bare(n) for n in mine}
+        out[k] = ids_of[k] | {d.id for d in pw.compounds if not d.side and _bare(d.name) in bare and not other_mark(d.name, mine)}
     return out
 
 

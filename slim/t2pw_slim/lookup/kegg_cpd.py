@@ -7,8 +7,9 @@ what lies between them; the caller applies the same organism-gene filter and the
 from __future__ import annotations
 
 import re
-from typing import Any, Iterator
+from typing import Any, Iterable, Iterator
 
+from ..build.merge import GREEK
 from ..inputs.target import target_of
 from ..llm.second_look import _norm
 from ..model import Pathway
@@ -47,6 +48,14 @@ def unmarked(name: str) -> tuple[str, list[str]]:
     """(the name without its D/L marks and its alpha-/beta-, the marks in order)."""
     s = re.sub(r"\b(alpha|beta)-", "", name.casefold())
     return _norm(MARK.sub(" ", s)), MARK.findall(s)
+
+
+def other_mark(name: str, names: Iterable[str]) -> bool:
+    """``names`` write the compound of ``name`` only under another D/L mark ("D-alanine" against "L-alanine"). A name with no mark, or
+    fewer marks, or DL-, is no other isomer, and a list that writes ``name``'s own mark too (a racemase) is not either."""
+    (key, mine), *read = [unmarked(n.translate(str.maketrans(GREEK))) for n in (name, *names)]
+    theirs = [m for k, m in read if k == key and len(m) == len(mine) and "dl" not in m]
+    return bool(mine and theirs) and "dl" not in mine and mine not in theirs
 
 
 def isomers(name: str, found: str) -> tuple[set[str], set[str]]:
