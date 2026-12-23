@@ -32,3 +32,13 @@ Rows 1 and 2 were named by Angad. Rows 3 to 10 are the next eight of all other f
 The solid steps of both runs of a pathway go into one shuffled list with no word on which run, or how many runs, they came from. One reader marks
 each step right or wrong for the species and the pathway from database records, and each search as on or off the pathway. A script then gives the
 marks back to the two runs. Known steps are PathBank's, counted by the usual script, for comparison only.
+## Results, marked pairs only
+Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets. A run a safety filter stopped was not retried and is counted in its own column.
+Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscription, so it has no dollar figure: its text volume is given instead.
+
+| Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fresh24/210 | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
+| fresh24/210 | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
+| All | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
+| All | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
