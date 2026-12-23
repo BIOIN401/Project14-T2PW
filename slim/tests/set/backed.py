@@ -50,6 +50,9 @@ from t2pw_slim.lookup.quote_org import UNREACHED  # noqa: E402
 from t2pw_slim.vendor.currency import is_currency  # noqa: E402
 
 SHUT = "NOT SCORED: KEGG was not reached"
+# how a tree without the end line says it in its notes. Another host's failure and a paper search name no KEGG here
+KEGG_MISSED = re.compile(r"\bKEGG(?: and \w+| modules)? could not be (?:reached|searched)|lookup unavailable for kegg"
+                         r"|(?:lookup failed|lookup unavailable)[^\n]{0,80}?(?:rest\.kegg\.jp|KEGG not asked)")
 GENERIC = set("biosynthesis synthesis metabolism degradation catabolism pathway cycle and of the d l acid from to".split())
 
 
@@ -300,14 +303,16 @@ def row_number(folder: str) -> str:
 
 
 def unscored(run: Path) -> str:
-    """Why a run is not scored: it died mid-loop (the rule of fastscore.py), the model refused it (pbscore.py), or its
-    end line (lookup/quote_org.py) says KEGG was not reached."""
+    """Why a run is not scored: it died mid-loop (the rule of fastscore.py), the model refused it (pbscore.py), or KEGG
+    was not reached, by its end line (lookup/quote_org.py) or, from an older tree, by a note."""
     s = run / "summary.json"
     if not s.exists():
         return "no finished run" if (run / "agent.jsonl").exists() else ""
     summary = json.loads(s.read_text(encoding="utf-8"))
     named = re.search(re.escape(UNREACHED) + r" \(([^)]*)\)", summary.get("message") or "")
-    if named and "KEGG" in named[1].split(", "):
+    p = run / "pathway.json"
+    notes = json.loads(p.read_text(encoding="utf-8")).get("notes", []) if p.exists() else []
+    if named and "KEGG" in named[1].split(", ") or any(KEGG_MISSED.search(n.get("text") or "") for n in notes):
         return SHUT
     return "incomplete run" if summary.get("status") == "incomplete" else ""
 

@@ -93,6 +93,37 @@ def test_another_process_holds_until_the_closed_time(tmp_path):
     assert gate(tmp_path, t).send(HOST, call)[0] == 200 and at == [130.0]
 
 
+def test_a_closed_time_from_before_a_restart_closes_again_on_the_next_refusal(tmp_path):
+    (tmp_path / ("host_" + HOST)).write_bytes(b"900000 900200 240")  # the clock started again at 0
+    t = Time()
+    call, at = answers(t, 403)
+    g = gate(tmp_path, t)
+    assert g.send(HOST, call)[0] == 403 and at == [100.0, 130.0, 190.0, 310.0, 550.0] and BUDGET - g.left == 450.0
+
+
+@pytest.mark.parametrize("saved", [b"0 900000 240", b"0 0 0", b"0 1 1e-9", b"not a state"])
+def test_no_round_after_a_refusal_is_free_whatever_the_state_file_holds(tmp_path, saved):
+    t = Time()
+    g, sent = gate(tmp_path, t), []
+
+    def call():
+        assert len(sent) < 40, "asked again and again"
+        sent.append(t.now)
+        (tmp_path / ("host_" + HOST)).write_bytes(saved.ljust(96))  # the state is lost after every send
+        return 403, {}, b""
+
+    assert g.send(HOST, call)[0] == 403
+    assert len(sent) <= BUDGET / 30 + 1 and all(b - a >= 30 for a, b in zip(sent, sent[1:]))
+
+
+def test_a_slot_from_before_a_restart_costs_no_wait(tmp_path):
+    (tmp_path / ("host_" + HOST)).write_bytes(b"690 0 0")
+    t = Time()
+    call, at = answers(t, 200)
+    gate(tmp_path, t).send(HOST, call)
+    assert at == [100.0]
+
+
 def test_a_run_waits_at_most_its_budget_then_gets_the_403(tmp_path):
     t = Time()
     g = gate(tmp_path, t)
@@ -235,3 +266,15 @@ def test_a_run_whose_kegg_stayed_shut_is_not_scored(tmp_path):
     assert why(f"finished. {UNREACHED} (KEGG, Rhea), so a step") == backed.SHUT == "NOT SCORED: KEGG was not reached"
     assert why(f"finished. {UNREACHED} (Rhea), so a step that KEGG has") == ""
     assert why("x", "incomplete") == "incomplete run"
+
+    def noted(text):  # an older tree writes no end line, only the note
+        (tmp_path / "pathway.json").write_text(json.dumps({"notes": [{"text": text}]}), encoding="utf-8")
+        return why("finished")
+
+    for text in ("KEGG frame: KEGG could not be reached (HTTP 403), so no step was taken from it.",
+                 "KEGG check: KEGG modules could not be searched from the pathway's compounds (x).",
+                 "Quote organism check: a lookup failed (HTTP 403 for https://rest.kegg.jp/find/genome/x), so this quoted step was not checked."):
+        assert noted(text) == backed.SHUT, text
+    for text in ("UniProt could not be reached (not asked in a replay), so those KEGG steps are only possible.",
+                 "Europe PMC could not be reached (x)", "KEGG frame: the search for open papers failed (x), so the steps cite KEGG only."):
+        assert noted(text) == "", text

@@ -18,11 +18,19 @@ KEGG = "rest.kegg.jp"
 GATED = {KEGG: 0.5}  # host -> seconds between two requests of the machine; KEGG allows 3 a second and we stay under it
 FIRST_WAIT, LONGEST_WAIT = 30.0, 240.0  # seconds a refusing host stays closed; each refused probe doubles it
 BUDGET = 480.0  # seconds one Gate (one run) waits for closed hosts in all: 30, 60, 120, 240
-FORGET = 600.0  # a closed time this long past, or a slot this far ahead (left from before a restart), is ignored
+FORGET = 600.0  # a closed time this long past is forgotten
+SLOT_AHEAD = 30.0  # processes book one turn at a time: a slot further ahead is left from before a restart
 POLL = 1.0  # how often a process that waits looks again
 LOCK_TRIES = 100  # 10 ms apart, so about 1.5 s at most; then the request goes on without the limit
 
 Reply = tuple  # (status, headers, body)
+
+
+def _shut(s: list, now: float) -> Optional[float]:
+    """The one test of a saved closed time: seconds until it (0 or less: a probe is due), None when there is none to keep.
+    One further ahead than any wait is left from before a restart (the clock starts again)."""
+    ahead = s[1] - now
+    return ahead if s[2] > 0 and -FORGET < ahead <= LONGEST_WAIT + 1 else None  # + 1: rounding
 
 
 class Gate:
@@ -88,7 +96,7 @@ class Gate:
     def turn(self, host: str, gap: float) -> float:
         """Book the machine's next request to ``host`` and return the seconds until it; 0 if the file cannot be had."""
         def book(s: list, now: float) -> float:
-            at = now if s[0] - now > FORGET else max(now, s[0] + gap)
+            at = now if s[0] - now > SLOT_AHEAD else max(now, s[0] + gap)
             s[0] = at
             return at - now
         got = self._state(host, book)
@@ -97,11 +105,7 @@ class Gate:
     def _closed(self, host: str) -> Optional[float]:
         """Seconds the host stays closed (0 or less: a probe is due), None when it is open."""
         got = self._state(host)
-        if not got:
-            return None
-        _, until, length = got[1]
-        ahead = until - self.clock()
-        return ahead if length > 0 and -FORGET < ahead <= LONGEST_WAIT + 1 else None  # + 1: rounding
+        return _shut(got[1], self.clock()) if got else None
 
     def _paced(self, host: str, call: Callable[[], Reply]) -> Optional[Reply]:
         """call() at this process's turn; None, nothing sent, if the host was closed while it waited for the turn."""
@@ -119,6 +123,11 @@ class Gate:
         self.left -= seconds
         return True
 
+    def _charge(self, host: str) -> bool:
+        """After a refusal of its own request a Gate waits FIRST_WAIT of its budget whatever the state file says, so no
+        round after a refusal is free. False: the host stays closed longer than the budget lasts, give up."""
+        return (self._closed(host) or 0) <= self.left and self._wait(FIRST_WAIT)
+
     def send(self, host: str, call: Callable[[], Reply]) -> Reply:
         """What call() answers, asked at the machine's pace. A 403 closes the host for every process: all hold, then one
         request goes through as the probe, and a refused probe doubles the time. The 403 comes back only when this Gate's
@@ -134,9 +143,9 @@ class Gate:
                     return reply
 
                 def close(s: list, now: float) -> None:  # only the first refusal sets the time; the others in flight do not add
-                    if s[2] <= 0 or s[1] - now <= -FORGET:
+                    if _shut(s, now) is None:
                         s[1], s[2] = now + FIRST_WAIT, FIRST_WAIT
-                if not self._state(host, close):
+                if not self._state(host, close) or not self._charge(host):
                     return reply
                 continue
             if ahead > 0:
@@ -160,9 +169,9 @@ class Gate:
                     if reply[0] in (200, 400, 404):  # the host answered
                         s[1], s[2] = 0.0, 0.0
                     else:  # refused: twice as long; no answer at all: the same again
-                        s[2] = min(2 * s[2], LONGEST_WAIT) if reply[0] == 403 else s[2]
+                        s[2] = max(FIRST_WAIT, min(s[2] * (2 if reply[0] == 403 else 1), LONGEST_WAIT))
                         s[1] = now + s[2]
-                if not self._state(host, judge) or reply[0] != 403:
+                if not self._state(host, judge) or reply[0] != 403 or not self._charge(host):
                     return reply
 
     def opener(self, inner: Callable[..., Reply]) -> Callable[..., Reply]:
