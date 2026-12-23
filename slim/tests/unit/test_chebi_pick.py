@@ -123,3 +123,11 @@ def test_a_short_symbol_is_not_guessed():
     assert not chebi_pick.stranger("T4", ["CHEBI:75602", "CHEBI:18332"], ["CHEBI:18332"])
     assert not chebi_pick.stranger("T4", ["PW_C000169"], []) and not chebi_pick.stranger("thyroxine", ["CHEBI:1"], [])
     assert ids("zinc", "30185", "27363") == ["30185", "27363"]  # a word, not a symbol
+
+
+def test_fallback_takes_the_one_hit_whose_label_is_the_name():  # job 137
+    reduced = rec(2, "other form", 0, "AAAAAAAAAAAAAA-UHFFFAOYSA-N")
+    own = rec(1, "thing III", 0, "BBBBBBBBBBBBBB-KQSRLDGLSA-N")
+    records = {"1": own, "2": reduced}.get
+    assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing III", "exact_label")], records)[0]["id"] == "1"
+    assert chebi_pick.fallback("thing III", [hit(2, "other form"), hit(1, "thing 3")], records)[0]["id"] == "2"

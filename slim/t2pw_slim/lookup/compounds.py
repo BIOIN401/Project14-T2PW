@@ -28,7 +28,6 @@ HMDB_SEARCH = "https://hmdb.ca/unearth/q"
 HMDB_ID = re.compile(r"\bHMDB\d{7}\b")
 RNA_WORDS = re.compile(r"\b(m?RNA|miRNA|lncRNA|siRNA|tRNA|rRNA|snoRNA|transcripts?)\b|\bmiR-\d", re.I)
 DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
-STEREO_NAME = re.compile(r"(?:^|[\s(,-])(?:\(\d*[RSEZ](?:,\d*[RSEZ])*\)|[DL]|cis|trans|ent|meso|rac)-")
 FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\d*[+-])?")
 
 
@@ -152,18 +151,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
                 elif real := [x for x in mine if _structured(S.chebi_compound(f, x["id"]))]:
-                    # not provably one molecule: PO rule. Salts and structureless group entries are left out; of the
-                    # rest the one whose label carries no charge, else the first
-                    plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
-                    # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an
-                    # entry without one exists: ChEBI "(R)-lactic acid" is not "lactic acid"
-                    flat = [x for x in (plain or real) if not chebi_pick._stereo(S.chebi_compound(f, x["id"]) or {})]
-                    unstated = not STEREO_NAME.search(name)  # anywhere in the name
-                    pool = flat if flat and unstated and len(flat) < len(plain or real) else (plain or real)
-                    h = pool[0]
-                    why = ("no stereo is stated and this entry has none" if pool is flat else
-                           "label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
-                           else f"first of {len(real)} with a structure")
+                    h, why = chebi_pick.fallback(name, real, lambda n: S.chebi_compound(f, n) or {})
                     c.chebi = "CHEBI:" + h["id"]
                     c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
                                                note=f"{h['match_type']}; one of {len(hits)} exact hits, chosen because: {why}"))

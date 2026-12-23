@@ -24,6 +24,7 @@ MAX_HITS = 8
 IK = re.compile(r"[A-Z]{14}-[A-Z]{10}-[A-Z]")
 NO_STEREO = "UHFFFAOYSA"
 CHARGE = re.compile(r"\s*\(\d*[+-]\)$")
+STEREO_NAME = re.compile(r"(?:^|[\s(,-])(?:\(\d*[RSEZ](?:,\d*[RSEZ])*\)|[DL]|cis|trans|ent|meso|rac)-")
 AMINO = {"alanine", "arginine", "asparagine", "aspartate", "cysteine", "glutamine", "glutamate", "histidine",
          "isoleucine", "leucine", "lysine", "methionine", "phenylalanine", "proline", "serine", "threonine",
          "tryptophan", "tyrosine", "valine", "ornithine", "citrulline", "homoserine", "homocysteine"}
@@ -112,6 +113,22 @@ def pick(hits: list[dict[str, Any]], infos: dict[str, dict[str, Any]],
     if len(cands) != 1:
         return None
     return cands[0]["id"], ", ".join(reasons)
+
+
+def fallback(name: str, real: list[dict[str, Any]], record: Callable[[str], dict[str, Any]]) -> tuple[dict[str, Any], str]:
+    """(hit, why) among structured exact hits that are not provably one molecule (PO rule). The one hit whose own label is
+    the name; else one whose label carries no charge, else the first. ``record``: ChEBI number -> its record."""
+    own = [x for x in real if x["match_type"] == "exact_label"]
+    if len(own) == 1:  # job 137: "coproporphyrin III" is that entry, not the entry that only lists it as a synonym
+        return own[0], "the name is this entry's own label"
+    plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
+    # job 27: a name that states no stereo ("lactic acid") does not get a stereo-specific form while an entry without one
+    # exists: ChEBI "(R)-lactic acid" is not "lactic acid"
+    flat = [x for x in (plain or real) if not _stereo(record(x["id"]))]
+    if flat and not STEREO_NAME.search(name) and len(flat) < len(plain or real):  # a mark anywhere in the name
+        return flat[0], "no stereo is stated and this entry has none"
+    return (plain or real)[0], ("label carries no charge" if plain else "the only hit with a structure" if len(real) == 1
+                                else f"first of {len(real)} with a structure")
 
 
 def pathbank_ids() -> set[str]:
