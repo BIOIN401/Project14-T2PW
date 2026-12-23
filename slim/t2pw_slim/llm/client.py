@@ -5,7 +5,7 @@ HTTP-Referer / X-Title headers (97-120), JSON response format (834-872), and the
 a provider ignore list (993-1240). Everything else there (vLLM, Bedrock routing, per-stage models) is gone.
 
 Retry table (plan, stage 4):
-  HTTP 429, 5xx, timeout, connection error -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 tries
+  HTTP 408, 429, 5xx, timeout, lost connection or cut body -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 retries
   empty content, {}, [], or no required key -> retry; the 2nd retry adds provider.ignore=[last provider]; 2 extra
   JSON that does not parse -> local repair first, then one re-ask with "Return only the JSON object"
 Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
@@ -17,9 +17,9 @@ as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage objec
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import random
-import socket
 import time
 import urllib.error
 import urllib.request
@@ -109,18 +109,28 @@ def read_answer(status: int, text: str) -> Answer:
     except json.JSONDecodeError:
         d = {}
     d = d if isinstance(d, dict) else {}
-    err = d.get("error")
-    meta = (err.get("metadata") or {}) if isinstance(err, dict) else {}
+    choices = d.get("choices")
+    choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    err = d.get("error") or choice.get("error")  # OpenRouter puts a mid-generation error at the top or on the choice
+    if not err and choice.get("finish_reason") == "error":
+        err = {"code": 502, "message": "the provider ended the reply with an error"}
+    meta = err.get("metadata") if isinstance(err, dict) else None
+    meta = meta if isinstance(meta, dict) else {}
     if status == 200 and not err:
-        choice = (d.get("choices") or [{}])[0] or {}
-        return Answer(200, ((choice.get("message") or {}).get("content")) or "", str(d.get("provider") or ""),
-                      str(d.get("model") or ""), choice.get("finish_reason") == "length", d.get("usage"))
+        msg = choice.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        content = content.encode("utf-8", "replace").decode("utf-8") if isinstance(content, str) else ""
+        usage = d.get("usage")
+        return Answer(200, content, str(d.get("provider") or ""), str(d.get("model") or ""),
+                      choice.get("finish_reason") == "length", usage if isinstance(usage, dict) else None)
     what, body = "HTTP", text[:300]
     if status == 200:
-        status = (int(err.get("code") or 0) if isinstance(err, dict) else 0) or 400
+        code = err.get("code") if isinstance(err, dict) else None
+        # documented: the code is the HTTP status. A text code ("server_error") is a failed generation: ask again
+        status = 400 if not code else int(code) if str(code).isdecimal() else 502
         what, body = "provider error", str(err)[:200]
     error = f"{what} {status}: {body}"
-    if status == 429 or status >= 500:  # never the reply body here: it can state the account's standing
+    if status in (408, 429) or status >= 500:  # never the reply body here: it can state the account's standing
         kind = meta.get("error_type")
         error = f"{what} {status}" + (f" ({str(kind)[:60]})" if kind else "")
     return Answer(status, error=error, refused=refusal(status, meta),
@@ -145,6 +155,7 @@ class LLM:
         self.last_provider = ""
         self.last_model = ""
         self.refused = ""
+        self.last_error = ""  # why the last failed call of this run failed; "" while every call has answered
         self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
 
     # ---- cache ----
@@ -189,7 +200,7 @@ class LLM:
         for attempt in range(len(HTTP_WAITS) + 1):
             try:
                 status, hdrs, text = self.transport(BASE_URL, headers, body, TIMEOUT)
-            except (socket.timeout, TimeoutError, urllib.error.URLError, ConnectionError, OSError) as e:
+            except (OSError, http.client.HTTPException) as e:  # timeout, URLError, reset; IncompleteRead is a cut body
                 status, hdrs, text = 0, {}, ""
                 last_err = f"{e.__class__.__name__}: {e}"
             if status:
@@ -200,7 +211,7 @@ class LLM:
                 if a.refused and not (a.busy and attempt < len(HTTP_WAITS)):
                     self.refused = a.refused
                     raise LLMError(a.refused)
-                if not (a.busy or a.status == 429 or a.status >= 500):
+                if not (a.busy or a.status in (408, 429) or a.status >= 500):
                     raise LLMError(f"OpenRouter answered {a.error}")
             if attempt >= len(HTTP_WAITS):
                 break
@@ -226,7 +237,11 @@ class LLM:
         reasked = False
         empty_retries = 0
         while True:
-            a = self._post(messages, ignore)
+            try:
+                a = self._post(messages, ignore)
+            except LLMError as e:
+                self.last_error = str(e)
+                raise
             content, provider, model, cut = a.content, a.provider, a.model or self.settings.model, a.cut
             self.calls.append((kind, False, cut, a.usage))
             if cut:
@@ -235,6 +250,8 @@ class LLM:
             rep.raw, rep.provider, rep.model = content, provider, model
             self.last_provider, self.last_model = provider, model
             data = json_fix.parse(content) if content.strip() else None
+            if data is not None:  # half of a surrogate pair cannot be written to the cache or to pathway.json
+                data = json.loads(json.dumps(data, ensure_ascii=False).encode("utf-8", "replace"))
             if cut and content.strip() and _is_empty(data, require):
                 return rep  # asking again would cut again
             if data is None and content.strip():
@@ -244,11 +261,13 @@ class LLM:
                     messages = messages[:2] + [{"role": "assistant", "content": content[:4000]},
                                                {"role": "user", "content": REASK.strip()}]
                     continue
-                rep.problems.append("reply was still not JSON after one re-ask")
+                self.last_error = "reply was still not JSON after one re-ask"
+                rep.problems.append(self.last_error)
                 return rep
             if _is_empty(data, require):
                 if empty_retries >= EMPTY_EXTRA_TRIES:
-                    rep.problems.append(f"empty reply after {empty_retries} extra tries (provider {provider or '?'})")
+                    self.last_error = f"empty reply after {empty_retries} extra tries (provider {provider or '?'})"
+                    rep.problems.append(self.last_error)
                     rep.data = None
                     return rep
                 empty_retries += 1

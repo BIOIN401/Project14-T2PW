@@ -302,6 +302,16 @@ def _fold(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", name.strip().casefold()))
 
 
+DOWN_NOTE = "Rhea could not be reached for at least one query; what needed it says unknown or was not added"
+
+
+def not_reached(pw: Pathway, e: Exception) -> None:
+    """One warning per run, however many queries fail."""
+    pw.run.setdefault("databases", {})["rhea"] = f"not reached: {e}"
+    if not any(n.text.startswith(DOWN_NOTE) for n in pw.notes):
+        pw.note("pathway", "warn", f"{DOWN_NOTE}. First failure: {e}")
+
+
 def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
@@ -318,10 +328,10 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
                 for h in S.rhea_all(f, q) or []:
                     if h.get("left") and h.get("right"):
                         found.setdefault(h["rhea_id"], (h, q))
-            db["rhea"] = "answered"
+            db.setdefault("rhea", "answered")  # a later cached answer must not hide an earlier failure
             pw.run.setdefault("rhea_tried", []).append(r.id)
         except FetchError as e:
-            db["rhea"] = f"not reached: {e}"
+            not_reached(pw, e)
             pw.add_check("rhea_lookup", r.id, "unknown", "rhea", "Rhea could not be reached")
             continue
         fits, why_not = [], []

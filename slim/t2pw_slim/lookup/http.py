@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import collections
 import http.client
 import json
 import time
@@ -14,10 +15,14 @@ from typing import Any, Callable, Dict, Optional, Protocol, Tuple
 
 USER_AGENT = "t2pw-slim/0.1 (research tool)"
 MIN_INTERVAL = 0.34  # seconds: at most 3 requests per second per host (UniProt, EBI, NCBI eutils without a key, Rhea)
-RETRY_STATUS = (429, 500, 502, 503, 504)
+RETRY_STATUS = (429, 500, 502, 503, 504, 520, 521, 522, 523, 524)  # 520-524: Cloudflare could not reach the server
 MAX_WAIT = 60.0  # seconds: the longest pause between two tries
 # job 51: a host that keeps answering 429 (OpenAlex, 95 of 100 plant rows) is skipped for the rest of the run; KEGG, NCBI and Europe PMC are needed, so never
 GIVE_UP_HOSTS = frozenset({"api.openalex.org"})
+# job 96: Rhea is asked once or more per step. Other lookups already stop at their first failure.
+DOWN_HOSTS = frozenset({"www.rhea-db.org"})
+DOWN_AFTER = 2  # requests in a row that failed every try; one slow or failed answer changes nothing
+DOWN_TIMEOUT = 60.0  # Rhea can take 40 s for every answer: slow is not down
 
 
 HIDDEN_PARAMS = {"email", "api_key", "apikey", "key", "token", "password"}
@@ -90,10 +95,11 @@ class UrllibFetcher:
 
     def __init__(self, throttle: Optional[Throttle] = None, retries: int = 3, backoff: float = 1.0,
                  timeout: float = 30.0, opener: Callable[..., Tuple[int, Dict[str, str], bytes]] = _urlopen,
-                 sleep: Callable[[float], None] = time.sleep) -> None:
+                 sleep: Callable[[float], None] = time.sleep, down_hosts: frozenset = DOWN_HOSTS) -> None:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
         self.timeout, self._open, self._sleep = timeout, opener, sleep
-        self.given_up: set[str] = set()  # per fetcher (run.py builds one per run)
+        self.down_hosts, self.failed = down_hosts, collections.Counter()
+        self.given_up: Dict[str, Tuple[str, int]] = {}  # host -> (why, status); per fetcher (run.py builds one per run)
 
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
              extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
@@ -101,15 +107,18 @@ class UrllibFetcher:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         host = urllib.parse.urlsplit(url).netloc
         if host in self.given_up:  # raised, so CachedFetcher never stores it
-            raise FetchError(f"{host} is skipped for the rest of this run (it kept answering HTTP 429)", 429)
+            raise FetchError(*self.given_up[host])
         headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}  # extra: e.g. Authorization (never in the URL)
         status = 0
+        timeout = max(self.timeout, DOWN_TIMEOUT) if host in self.down_hosts else self.timeout
         for attempt in range(self.retries + 1):
             self.throttle.wait(host)
             try:
-                status, hdrs, body = self._open(url, headers, self.timeout)
+                status, hdrs, body = self._open(url, headers, timeout)
             except (urllib.error.URLError, OSError, TimeoutError, ValueError, http.client.HTTPException) as e:  # bad URL, IncompleteRead
                 status, hdrs, body = -1, {}, str(e).encode()
+            if status != -1 and status < 500:  # the server answered
+                self.failed.pop(host, None)
             if status == 200:
                 return body
             if status == 404:
@@ -125,8 +134,12 @@ class UrllibFetcher:
                     break  # asked to wait longer than we ever do: give up now instead of sleeping and asking again
                 self._sleep(min(wait, MAX_WAIT))
         if status == 429 and host in GIVE_UP_HOSTS:
-            self.given_up.add(host)
+            self.given_up[host] = (f"{host} is skipped for the rest of this run (it kept answering HTTP 429)", 429)
             raise FetchError(f"{host} is rate-limited (HTTP 429) and is skipped for the rest of this run", 429)
+        if host in self.down_hosts and (status == -1 or status >= 500):
+            self.failed[host] += 1
+            if self.failed[host] >= DOWN_AFTER:
+                self.given_up[host] = (f"{host} is skipped for the rest of this run ({DOWN_AFTER} requests in a row failed)", status)
         raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}", status)
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:

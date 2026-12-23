@@ -247,7 +247,7 @@ def stage_extract(pw: Pathway, papers, settings: Settings, llm: Any, run_dir: Pa
             _soft(pw, "search loop", lambda: run_agent(pw, f, llm, settings, run_dir, papers, fresh))
         dead = any("LLM call failed" in n.text for n in pw.notes) and not (pw.run.get("agent") or {}).get("steps_proposed")  # the model gave no step and a call failed
         if rescue and stop and not getattr(llm, "refused", "") and (not (pw.reactions or pw.transports) or (dead and not blocked and all(x.status == "possible" for x in pw.reactions + pw.transports))):
-            raise Stop("The LLM failed (its calls returned errors) and gave no step; what is left is only database copies." if dead else stop)  # job 49: only possible steps from the model are kept
+            raise Stop("The LLM failed (its calls returned errors) and gave no step" + ("; what is left is only database copies." if pw.reactions or pw.transports else ".") if dead else stop)  # job 49: only possible steps from the model are kept
 
 
 def write_outputs(pw: Pathway, run_dir: Path) -> list[str]:
@@ -278,7 +278,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         fetcher: Any = None, llm: Any = None) -> RunResult:
     """``fetcher`` and ``llm`` let tests run the whole thing with no network."""
     from .lookup.net import fetcher as make_fetcher
-    from .out.report import llm_notes, summary, write_all
+    from .out.report import NOMODEL, cause, llm_notes, summary, write_all
     from .llm.client import LLM
 
     run_dir = Path(out_dir) if out_dir else new_run_dir(settings, req)
@@ -368,11 +368,10 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                 ver(pw, llm, texts)
             timer.run("verify", lambda: _soft(pw, "verify", verify))
         from .build.scope import mark; timer.run("scope", lambda: _soft(pw, "scope rule", lambda: mark(pw)))  # noqa: E702  job 88: after every stage that adds or raises a step
-        for p in pw.check():
-            pw.note("pathway", "warn", f"Model problem: {p}")
+        for p in pw.check(): pw.note("pathway", "warn", f"Model problem: {p}")  # noqa: E701
         if (pw.reactions or pw.transports) and all(x.status == "possible" for x in pw.reactions + pw.transports): pw.note("pathway", "warn", NOSTEP)
     except Stop as e:
-        status, message = "failed", str(e)
+        status, message = "failed", str(e) + cause(llm)
     except Exception as e:  # noqa: BLE001 - last resort, so summary.json always exists
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
@@ -392,6 +391,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         message = "abstract only, needs PDF: " + "; ".join(
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
     if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += ". " + NOSTEP  # job 49
+    if status != "failed": message = "".join(n.text + "; " for n in pw.notes if n.text.startswith(NOMODEL)) + message  # noqa: E701  job 96
     stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,

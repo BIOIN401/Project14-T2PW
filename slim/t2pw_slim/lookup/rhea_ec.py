@@ -11,7 +11,7 @@ from typing import Any, Optional
 from ..model import Evidence, Participant, Pathway, Protein, Reaction
 from . import sources as S
 from .http import FetchError
-from .rhea import _compound_for, _ids, _side_ids
+from .rhea import _compound_for, _ids, _side_ids, not_reached
 from ..vendor.currency import is_currency
 
 
@@ -51,7 +51,8 @@ def fill_enzymes(pw: Pathway, f: Any) -> None:
             try:
                 got = S.rhea_all(f, f"ec:{ec}")
             except FetchError as e:
-                pw.note(p.id, "warn", f'Rhea could not be reached for EC {ec} of "{p.name}", which has no step: {e}')
+                not_reached(pw, e)
+                pw.note(p.id, "info", f'Rhea could not be reached for EC {ec} of "{p.name}", which has no step.')
                 continue
             if got is None:
                 pw.note(p.id, "info", f'"{p.name}" (EC {ec}) has no step; Rhea gave no answer, so no step was added.')

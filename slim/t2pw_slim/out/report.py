@@ -35,6 +35,15 @@ def use_line(use: dict[str, Any]) -> str:
             f"tokens in {part('prompt_tokens')}, out {part('completion_tokens')}; cost in credits {part('cost_credits')}")
 
 
+NOMODEL = "No step comes from the model, and a model call failed."
+
+
+def cause(llm: Any) -> str:
+    """The last model error, for a failed run's message. "" when there is none or the run says why it was refused."""
+    err = getattr(llm, "last_error", "")
+    return f" Last model error: {err}" if err and not getattr(llm, "refused", "") else ""
+
+
 def llm_notes(pw: Pathway, llm: Any) -> str:
     """Before the files are written: the run's use goes into pw.run, cut and refused calls into notes.
     Returns why the model refused the run, or ""."""
@@ -48,6 +57,9 @@ def llm_notes(pw: Pathway, llm: Any) -> str:
     refused = getattr(llm, "refused", "")
     if refused:
         pw.note("pathway", "warn", f"The run is incomplete: {refused}. No further model call was made.")
+    elif cause(llm) and not ((pw.run.get("agent") or {}).get("steps_proposed")
+                             or any(e.kind == "paper" for s in pw.reactions + pw.transports for e in s.evidence)):
+        pw.note("pathway", "warn", NOMODEL + cause(llm))
     return refused
 
 
