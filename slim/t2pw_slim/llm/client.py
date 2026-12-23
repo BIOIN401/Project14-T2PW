@@ -5,14 +5,15 @@ HTTP-Referer / X-Title headers (97-120), JSON response format (834-872), and the
 a provider ignore list (993-1240). Everything else there (vLLM, Bedrock routing, per-stage models) is gone.
 
 Retry table (plan, stage 4):
-  HTTP 408, 429, 5xx, timeout, lost connection or cut body -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 retries
+  HTTP 408, 429, 5xx, timeout (silent, or not complete in TOTAL_READS timeouts), lost connection or cut body -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 retries
   empty content, {}, [], or no required key -> retry; the 2nd retry adds provider.ignore=[last provider]; 2 extra
   JSON that does not parse -> local repair first, then one re-ask with "Return only the JSON object"
 Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
 
 Job 95. HTTP 401, 402 or 403 (the key or the money) sets ``refused``: that call and every later live one fail at once,
 cached replies still answer. Job 96: so do two timeouts in a row on one call. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
-as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage object) for out/report.py.
+as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage object) for out/report.py, also one for
+each failed try that may be billed (job 106).
 """
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from ..lookup.http import TOTAL_READS, within
 from . import json_fix
 
 BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
@@ -62,15 +64,17 @@ class Reply:
 
 def urllib_transport(url: str, headers: dict, body: dict, timeout: float) -> tuple[int, dict, str]:
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, dict(resp.headers), resp.read().decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as e:
+    def send() -> tuple[int, dict, str]:
         try:
-            text = e.read().decode("utf-8", errors="replace")
-        except Exception:
-            text = ""
-        return e.code, dict(e.headers or {}), text
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, dict(resp.headers), resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as e:
+            try:
+                text = e.read().decode("utf-8", errors="replace")
+            except Exception:
+                text = ""
+            return e.code, dict(e.headers or {}), text
+    return within(TOTAL_READS * timeout, send)
 
 
 def _is_empty(data: Any, require: Optional[str]) -> bool:
@@ -131,7 +135,8 @@ def read_answer(status: int, text: str) -> Answer:
     if status in (408, 429) or status >= 500:  # never the reply body here: it can state the account's standing
         kind = meta.get("error_type")
         error = f"{what} {status}" + (f" ({str(kind)[:60]})" if kind else "")
-    return Answer(status, error=error, refused=refusal(status, meta),
+    usage = d.get("usage") if isinstance(d.get("usage"), dict) else None
+    return Answer(status, usage=usage, error=error, refused=refusal(status, meta),
                   busy=status == 402 and meta.get("limit_source") == "openrouter_in_flight_budget")
 
 
@@ -155,6 +160,7 @@ class LLM:
         self.refused = ""
         self.last_error = ""  # why the last failed call of this run failed; "" while every call has answered
         self.failed_calls = 0
+        self.kind = ""  # the prompt kind of the call in hand
         self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
 
     def _failed(self, why: str) -> None:
@@ -206,14 +212,18 @@ class LLM:
             except (OSError, http.client.HTTPException) as e:  # timeout, URLError, reset; IncompleteRead is a cut body
                 status, hdrs, text = 0, {}, ""
                 last_err = f"{e.__class__.__name__}: {e}"
+                if not isinstance(e, urllib.error.URLError):  # URLError: the request never got out. Else it may be billed
+                    self.calls.append((self.kind, False, False, None))
                 if timed_out and isinstance(e, TimeoutError):  # each try may be billed for the whole reply
-                    self.refused = f"the model gave no answer within {TIMEOUT} s, twice in a row"
+                    self.refused = f"the model timed out twice in a row ({e})"
                     raise LLMError(self.refused)
                 timed_out = isinstance(e, TimeoutError)
             if status:
                 a = read_answer(status, text)
                 if a.status == 200:
                     return a
+                if status == 200:  # an error inside a reply that began: the tokens can be billed
+                    self.calls.append((self.kind, False, False, a.usage))
                 last_err = a.error
                 if a.refused and not (a.busy and attempt < len(HTTP_WAITS)):
                     self.refused = a.refused
@@ -238,7 +248,7 @@ class LLM:
                 self.calls.append((kind, True, bool(hit.get("cut")), None))
                 return Reply(data=hit.get("data"), raw=hit.get("raw", ""), provider=hit.get("provider", ""),
                              model=hit.get("model", ""), cached=True, problems=[CUT] if hit.get("cut") else [])
-        rep = Reply()
+        rep, self.kind = Reply(), kind
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         ignore: Optional[list[str]] = None
         reasked = False

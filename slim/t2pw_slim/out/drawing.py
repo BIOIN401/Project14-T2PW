@@ -323,6 +323,8 @@ def draw(pw: Pathway, out_dir: Path) -> list[str]:
             + (f", enzyme {', '.join(_n(pw, e) for e in r.enzymes)})" if r.enzymes else ")") for r in idle)
         cap = f"{cap} {line}.".strip()
         problems.append(line)  # after the cap line: problems[0] gets the style
+    if not steps and not pw.transports:  # job 106: the renderer raises on an empty drawing
+        return problems + ["There is no step to draw, so no pathway.svg or pathway.html was written."]
     need = ", ".join(f"PMID {k}" for k in pw.run.get("needs_pdf") or {})
     try:
         if n > DRAW_MAX:
