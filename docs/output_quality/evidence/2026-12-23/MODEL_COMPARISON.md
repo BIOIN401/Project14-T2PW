@@ -48,6 +48,8 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 | fresh24/210 | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
 | dev24/114 (failed) | Sonnet | 0/11 (0) | 0 | not marked | | |  | 1 | 0 | 0 | 0 | 1 | 4 | 12k characters in, 0k out |
 | dev24/114 | Gemma | 4/11 (4) | 4 | not marked | | |  | 9 | 8 | 0 | 0 | 0 | 12 | $0.0043 |
+| dev24/112 | Sonnet | 10/14 (11) | 29 | 23 | 1 | 5 | 0 | 15 | 14 | 0 | 0 | 1 | 50 | 284k characters in, 19k out |
+| dev24/112 | Gemma | 8/14 (9) | 38 | 18 | 18 | 2 | 0 | 12 | 10 | 3 | 0 | 0 | 49 | $0.0169 |
 | dev24/113 | Sonnet | 5/16 (6) | 9 | 5 | 4 | 0 | 0 | 7 | 6 | 0 | 0 | 0 | 7 | 64k characters in, 4k out |
 | dev24/113 | Gemma | 3/16 (3) | 5 | 4 | 1 | 0 | 1 | 11 | 9 | 0 | 0 | 0 | 11 | $0.0044 |
 | dev24/115 | Sonnet | 6/8 (6) | 12 | 7 | 5 | 0 | 1 | 11 | 10 | 0 | 0 | 0 | 42 | 227k characters in, 15k out |
@@ -56,7 +58,7 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 | dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
 | dev24/124 (abstract_only) | Sonnet | 14/16 (15) | 23 | 23 | 0 | 0 | 2 | 12 | 11 | 0 | 0 | 0 | 48 | 273k characters in, 30k out |
 | dev24/124 (abstract_only) | Gemma | 13/16 (14) | 21 | 19 | 2 | 0 | 2 | 10 | 7 | 2 | 1 | 0 | 46 | $0.0169 |
-| All, without pairs where a filter ended a run | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
-| All, without pairs where a filter ended a run | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
+| All, without pairs where a filter ended a run | Sonnet | 47/83 (53) | 107 | 84 | 14 | 9 | 5 | 83 | 76 | 0 | 0 | 1 | 233 | 1528k characters in, 114k out |
+| All, without pairs where a filter ended a run | Gemma | 32/83 (39) | 88 | 54 | 32 | 2 | 3 | 76 | 59 | 12 | 1 | 0 | 233 | $0.0751 |
 | All, without pairs where a filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
 | All, without pairs where a filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
