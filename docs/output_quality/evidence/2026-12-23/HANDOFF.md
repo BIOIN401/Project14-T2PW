@@ -6,8 +6,8 @@ Read this first, then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND
 
 - `slim/loop` is pushed. Last code commit: `e093d124`, frozen in `C:/t/frz-e093`. 519 unit tests pass.
 - All 113 saved runs were replayed on it: 0 crashes, and pathway.json, SBML and drawing agree in all 103 open rows.
-- No live model run was made. OpenRouter credit is $0.22. Weekly usage 53%, stop at 80%, resets Dec 24 at 12 pm.
-- Not merged: job 100 (native tool calls), branch `slim/fetch-j100` at `6bc8f775`. It reads all recorded replies and waits for one live turn.
+- One live model request was made (job 100, $0.001). OpenRouter credit is about $0.22. Weekly usage 53%, stop at 80%, resets Dec 24 at 12 pm.
+- Not merged: job 100 (native tool calls), branch `slim/fetch-j100` at `6bc8f775`. It reads all recorded replies, but its one live turn did not pass: a valid tool call, with no steps and a search for autophagy on a carotenoid pathway (`OVERNIGHT_TESTS.md` section 8).
 - `C:/t/slimfetch/wt84` holds job 89's uncommitted work. Leave it alone.
 
 ## Scores on `e093d124`
@@ -25,7 +25,7 @@ Read this first, then `OVERNIGHT_TESTS.md` (every job, round and test) and `HAND
 
 ## Next step, after the credit is topped up
 
-1. Job 100 live check, under $0.01: `bash C:/t/slimfetch/j100/w.sh live C:/t/slimfetch/j100/live_check.py`. Merge job 100 if it passes.
+1. Job 100: ask about 10 recorded turns in both forms (about $0.02) and compare steps and searches. Merge it only if the tool form is as good.
 2. First paid run: Pterine Biosynthesis, human (204) and Lipopolysaccharide Biosynthesis III, E. coli (120):
    `bash C:/t/fast/par2.sh C:/t/slimfetch/j92/live.txt C:/t/fast/<out> C:/t/frz-e093 2`
 3. Then the causes that need the model: a gene for the EC number taken as proof of the exact reaction, steps of another pathway, and organisms the paper names only in ordinary words.

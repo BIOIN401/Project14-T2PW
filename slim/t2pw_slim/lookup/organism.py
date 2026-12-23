@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 from typing import Any, Optional
+from urllib.parse import quote
 
 from ..model import Pathway
 from . import sources, sources_more
 from .http import FetchError
 from .kegg import organism_code
+
+
+DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon/"
 
 
 def the_one(infos: dict[str, dict]) -> Optional[str]:
@@ -16,6 +20,14 @@ def the_one(infos: dict[str, dict]) -> Optional[str]:
     return fit[0] if len(fit) == 1 else None
 
 
+def renamed(d: Any) -> list[str]:
+    """The one taxon of an NCBI Datasets taxonomy answer. Datasets knows an old binomial that E-utilities lists only with its
+    authority ("Genus species Author 2007"); a name NCBI does not know comes back as an error entry with no taxonomy."""
+    nodes = (d or {}).get("taxonomy_nodes") or []
+    tax = (nodes[0].get("taxonomy") or {}).get("tax_id") if len(nodes) == 1 else None
+    return [str(tax)] if tax else []
+
+
 def resolve(pw: Pathway, f: Any) -> None:
     """Sets pw.taxon and pw.lineage, and pw.organism to the name the databases know: NCBI's own, or for a strain KEGG does not
     list the nearest ancestor up to the species that it does. The typed name is kept in run["organism_typed"] and a note."""
@@ -23,6 +35,8 @@ def resolve(pw: Pathway, f: Any) -> None:
     try:
         sci = sources.ncbi_taxids(f, typed)
         ids = sci or sources.ncbi_taxids(f, typed, "All Names")  # a common name, a synonym
+        if not ids and len(typed.split()) > 1:  # an old name; Datasets reads one bare number (a strain's) as a taxon id
+            ids = renamed(f.get_json(DATASETS + quote(typed, safe="")))
         db["ncbi_taxonomy"] = "answered"
     except Exception as e:  # noqa: BLE001
         db["ncbi_taxonomy"] = f"not reached: {e}"

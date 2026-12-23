@@ -193,13 +193,14 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
         if s.status != "possible" and not getattr(s, "rhea", None) and not any(e.kind == "db" for e in s.evidence):
             s.status, s.unconfirmed = "possible", True
             dashed.append(s.id)
-            pw.note(s.id, "info", "No database record or Rhea match confirms this step, so it is possible and left out of the SBML.")
+            missed = "KEGG could not be reached, so it could not be checked there. " if s.id in pw.run.get("kegg_unchecked", []) else ""
+            pw.note(s.id, "info", missed + "This step carries no database record and no Rhea match, so it is possible and left out of the SBML.")
     for r in pw.reactions:
         if r.status != "possible" and (gone := [i for i in r.summary_of if i in dashed]):
             r.summary_of = []
             pw.run["summary_steps"] = [i for i in pw.run.get("summary_steps", []) if i != r.id]
             pw.notes = [n for n in pw.notes if not (n.about == r.id and n.text.startswith("Summary step:"))
                         and not n.text.startswith(f"This regulation points at the summary step {r.id},")]
-            pw.note(r.id, "info", f"A database confirms this summary step and none confirms {', '.join(gone)}, which it sums up, "
+            pw.note(r.id, "info", f"This summary step carries a database record and there is none on {', '.join(gone)}, which it sums up, "
                                   "so it is shown as a step of its own again.")
     return dashed
