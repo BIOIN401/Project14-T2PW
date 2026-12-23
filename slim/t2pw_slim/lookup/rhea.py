@@ -28,7 +28,6 @@ from ..llm.client import LLMError
 from ..llm.schema import fill as fill_prompt
 from ..llm.schema import load_prompt
 from ..model import Compound, Evidence, Participant, Pathway, Reaction
-from ..build.merge import solvent
 from ..vendor import currency as CUR
 from ..vendor.currency import is_currency
 from . import sources as S
@@ -209,17 +208,20 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
     if not add_side:
         pw.note(r.id, "info", f'{hit["rhea_id"]} read this way makes a nucleoside triphosphate and no kinase, ligase or '
                               "synthetase is named, so its side molecules were not added.")
+    idle = {p.ref for p in r.inputs} == {p.ref for p in r.outputs}  # changes nothing: an added H+ or water must not hide that
+    sides = (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"]))
+    # job 125: a database step and the one Rhea record of its enzyme each have a molecule the other lacks (NAD or NADP): the step takes the record's
+    seen, solvent = {(s, i) for (s, _), i in matched.items()}, ("h+", "h2o")
+    own = [(ps, p, c) for s, ps, _ in sides for p in ps if (s, p.ref) not in matched and (c := pw.compound(p.ref))]
+    new = [n for s, _, rec in sides for i, (x, n) in enumerate(zip(rec, _side_ids(rec))) if (s, i) not in seen and CUR.family(x.get("name"), n) not in solvent]
+    if (sure and add_side and not idle and new and all(new) and all(e.kind == "db" for e in r.evidence)
+            and any(CUR.family(c.name, c.chebi) not in solvent for _, _, c in own) and all(_ids(c, families) or CUR.family(c.name, c.chebi) for _, _, c in own)):
+        for ps, p, c in own:
+            ps.remove(p)
+            pw.note(r.id, "info", f'"{c.name}" was taken off: {hit["rhea_id"]}, the record of this enzyme, runs the step without it.')
     have = {CUR.family(c.name, c.chebi) for p in r.inputs + r.outputs if (c := pw.compound(p.ref))} - {None}
     stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
-    idle = {p.ref for p in r.inputs} == {p.ref for p in r.outputs}  # changes nothing: an added H+ or water must not hide that
-    # job 125, the rule of build/merge.rivals: a database step and a record that each have a molecule the other lacks. Only H+ is added.
-    used_at = {(s, i) for (s, _), i in matched.items()}
-    rival = (all(e.kind == "db" for e in r.evidence)
-             and any((s, p.ref) not in matched and (c := pw.compound(p.ref)) and not solvent(c.name, c.chebi, c.kegg)
-                     for s, ps in (("in", r.inputs), ("out", r.outputs)) for p in ps)
-             and any((s, i) not in used_at and not solvent(x.get("name"), n)
-                     for s, rec in (("in", best["in_side"]), ("out", best["out_side"])) for i, (x, n) in enumerate(zip(rec, _side_ids(rec)))))
-    for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
+    for side_name, parts, rec in sides:
         used = {i for (s, _), i in matched.items() if s == side_name}
         # a stated molecule that Rhea could not match and that has no id or family may be the very one the record
         # names ("4-HPAA" for "(4-hydroxyphenyl)acetaldehyde"), so nothing new is added beside it
@@ -249,12 +251,7 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
                     pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}" on this side; '
                                           f"it was not added: {why}.")
                     continue
-            fam = CUR.family(part.get("name"), _side_ids([part])[0])
-            if not add_side or fam in have:
-                continue
-            if rival and fam != "h+":
-                pw.note(r.id, "info", f'{hit["rhea_id"]} also has "{part.get("name")}"; not added: it runs this step with other '
-                                      "molecules than its database record.")
+            if not add_side or CUR.family(part.get("name"), (_side_ids([part]) or [None])[0]) in have:
                 continue
             c = _compound_for(pw, part, families, hit["rhea_id"] if sure else "")
             if any(p.ref == c.id for p in r.inputs + r.outputs):

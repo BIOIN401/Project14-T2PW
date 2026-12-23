@@ -305,23 +305,12 @@ def merge(pw: Pathway, ex: Extraction) -> Pathway:
     return pw
 
 
-def solvent(name: Optional[str], chebi: Optional[str] = None, kegg: Optional[str] = None) -> bool:
-    """Water or H+: one record writes them and another does not, which says nothing about how the step runs."""
-    return family(name, chebi, kegg) in ("h+", "h2o")
-
-
 def rivals(pw: Pathway, old: Reaction, new: Reaction) -> bool:
-    """Two database records of one step, each with a molecule the other lacks (ATP or GTP, NADH or NADPH): two ways to run it, so
-    their molecules are never added together. A step with any other evidence is never a rival."""
-    if any(e.kind != "db" for e in old.evidence + new.evidence):
-        return False
+    """Two database records of one step, each with a molecule the other lacks (ATP or GTP, NADH or NADPH; water and H+ do not count):
+    two ways to run it, so their molecules are never added together."""
     a, b = ({(s, p.ref) for s, ps in (("in", r.inputs), ("out", r.outputs)) for p in ps
-             if (c := pw.compound(p.ref)) and not solvent(c.name, c.chebi, c.kegg)} for r in (old, new))
-    if not (a - b and b - a):
-        return False
-    pw.note(old.id, "info", f"{', '.join(e.accession or e.db or '?' for e in new.evidence)} runs this step with other molecules "
-                            f"({', '.join(sorted(pw.compound(x).name for _, x in b - a))}); they are not added to it.")
-    return True
+             if (c := pw.compound(p.ref)) and family(c.name, c.chebi, c.kegg) not in ("h+", "h2o")} for r in (old, new))
+    return all(e.kind == "db" for e in old.evidence + new.evidence) and bool(a - b and b - a)
 
 
 def _uniq(ids: list[str]) -> list[str]:

@@ -3,7 +3,7 @@ from t2pw_slim.build.merge import Merger
 from t2pw_slim.build.rejoin import merge_steps
 from t2pw_slim.llm.schema import Enzyme, Part, Step
 from t2pw_slim.lookup import rhea
-from t2pw_slim.model import Evidence, Pathway
+from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
 
 def _add(m, ins, outs, acc, kind="db"):
@@ -41,13 +41,13 @@ def test_the_later_join_keeps_the_first_records_molecules():
     assert len(merge_steps(pw)) == 1 and _sides(pw, pw.reactions[0]) == [["a", "NADH"], ["b", "NAD+"]]
 
 
-def test_a_rhea_record_adds_only_its_proton_beside_another_records_cofactors():
-    for kind, want in (("db", [["a", "ATP"], ["b", "ADP", "H+"]]), ("paper", [["a", "ATP", "GTP"], ["b", "ADP", "GDP", "H+"]])):
-        pw = Pathway(name="x", organism="y")
-        r = _add(Merger(pw, []), ["a", "ATP"], ["b", "ADP"], "one", kind)
-        ins = [{"name": "a"}, {"name": "GTP"}]
-        outs = [{"name": "b"}, {"name": "GDP"}, {"name": "H+"}]
+def test_the_steps_own_rhea_record_replaces_the_rival_cofactors():
+    for kind, want in (("db", [["a", "GTP"], ["b", "GDP", "H+"]]), ("paper", [["a", "ATP", "GTP"], ["b", "ADP", "GDP", "H+"]])):
+        pw = Pathway(name="x", organism="y", compounds=[Compound(id=i, name=n) for i, n in (("c1", "a"), ("c2", "ATP"), ("c3", "b"), ("c4", "ADP"))])
+        r = Reaction(id="r1", inputs=[Participant("c1"), Participant("c2")], outputs=[Participant("c3"), Participant("c4")], evidence=[Evidence(kind=kind)])
+        ins = [{"name": "a", "molid": "chebi:1"}, {"name": "GTP", "molid": "chebi:37565"}]
+        outs = [{"name": "b", "molid": "chebi:2"}, {"name": "GDP", "molid": "chebi:58189"}, {"name": "H+", "molid": "chebi:15378"}]
         best = {"hit": {"rhea_id": "RHEA:1", "equation": ""}, "orientation": "forward", "in_side": ins, "out_side": outs,
-                "matched": {("in", r.inputs[0].ref): 0, ("out", r.outputs[0].ref): 0}}
+                "matched": {("in", "c1"): 0, ("out", "c3"): 0}}
         rhea.apply(pw, r, best, {}, "ec:1.1.1.1", sure=True)
-        assert _sides(pw, r) == want and r.rhea == "RHEA:1"
+        assert [[pw.compound(p.ref).name for p in ps] for ps in (r.inputs, r.outputs)] == want
