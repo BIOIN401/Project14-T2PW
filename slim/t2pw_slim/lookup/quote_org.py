@@ -20,7 +20,7 @@ called a neighbour gets none: scope.py and off_route.py would read the line as a
 from __future__ import annotations
 
 import dataclasses
-from typing import Any
+from typing import Any, Optional
 
 from ..model import Evidence, Pathway
 from .http import FetchError
@@ -59,23 +59,31 @@ def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     return out
 
 
-def kegg_lines(pw: Pathway, f: Any, code: str) -> list[dict]:
-    """Give each solid paper step that one KEGG reaction confirms that record as `db` evidence. Returns what was added."""
+def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
+    """Give each solid paper step that one KEGG reaction confirms that record as `db` evidence. Returns what was added. A step whose
+    lookup failed (``code`` None: KEGG did not even give the organism) goes to run["kegg_unchecked"], so the dashing says so."""
     added = []
+    unchecked = pw.run["kegg_unchecked"] = []
     for r in pw.reactions:
         kinds = {e.kind for e in r.evidence}
         if r.status == "possible" or r.summary_of or r.rhea or r.scope == "neighbour" or "db" in kinds or "paper" not in kinds:
             continue
+        if code is None:
+            unchecked.append(r.id)
+            continue
         try:
-            rid, why = one_reaction(pw, f, code, r)
+            rid, why, against = one_reaction(pw, f, code, r)
         except FetchError as e:
-            pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so no KEGG record was looked for.")
+            unchecked.append(r.id)
+            pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so the check against KEGG could not be made.")
             continue
         if rid:
-            text = f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. It does not show the direction."
+            text = f"KEGG reaction {rid} has this paper step's main compounds on its two sides, and {why}. " + (
+                "KEGG writes it the other way round from this step: the record can only be read against its written direction." if against
+                else "KEGG writes it this way round, which does not show the direction.")
             r.evidence = r.evidence + [Evidence(kind="db", db="KEGG", accession=rid, note=text)]  # a new list: evidence is shared
             pw.note(r.id, "info", "Confirmed by a database: " + text)
-            added.append({"step": r.id, "reaction": rid, "why": why})
+            added.append({"step": r.id, "reaction": rid, "why": why, "against": against})
     return added
 
 
@@ -94,6 +102,7 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
     except FetchError as e:
         pw.note("pathway", "warn", f"Quote organism check: KEGG could not be reached ({e}), so no quoted step was checked.")
         rec["error"] = str(e)
+        pw.run["kegg_lines"] = kegg_lines(pw, f, None)
         return rec
     rec["organism_code"] = code
     memo: dict = {}

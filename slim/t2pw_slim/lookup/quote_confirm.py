@@ -23,7 +23,7 @@ import re
 from typing import Any, Optional
 
 from ..model import Pathway, Reaction
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, is_currency, pair_group
 from .kegg import MAX_GENES, _get, entries, genes
 from .kegg_hold import NEVER_SOLID, unchemical
 from .kegg_link import PAIR, links
@@ -72,12 +72,12 @@ def _reactions(pw: Pathway, f: Any, r: Reaction) -> dict[str, dict]:
     return {rid: e for rid, e in keep.items() if _paired(e, ins, outs)}
 
 
-def _genes_of(f: Any, code: str, rn: dict) -> tuple[str, str]:
-    """(the reaction, what a gene of the organism for its EC or an ortholog) for the first reaction of ``rn`` ({id: entry}) that has one."""
+def _genes_of(f: Any, code: str, rn: dict, order: Optional[list] = None) -> tuple[str, str]:
+    """(the reaction, what a gene of the organism for its EC or an ortholog) for the first reaction of ``rn`` ({id: entry}; ``order``: these of them, in this order) that has one."""
     by_ec = {rid: [x for ln in e.get("ENZYME", []) for x in ln.split() if FULL_EC.fullmatch(x)] for rid, e in rn.items()}
     gene = genes(f, code, sorted({x for v in by_ec.values() for x in v})) if any(by_ec.values()) else {}
     ko, has = ko_genes(f, code, sorted(rn))
-    for rid in rn:
+    for rid in rn if order is None else order:
         hit = [(x, gene[x]) for x in by_ec[rid] if gene.get(x)]
         if hit:
             return rid, f"{code} has genes for EC {hit[0][0]}: {', '.join(hit[0][1])}"
@@ -163,19 +163,33 @@ def _chain(pw: Pathway, f: Any, code: str, r: Reaction) -> str:
 def _backwards(e: dict, outs: set) -> bool:
     """The step's products are on the side the enzyme class consumes: KEGG's side that holds them, currency and all, has water and the
     reaction is a hydrolase's, or oxygen and it is an oxidase's or oxygenase's (kegg_hold.unchemical, job 56)."""
-    sides = [{c for c, _ in s} for s in equation(" ".join(e.get("EQUATION", [])))]
-    return unchemical(next(s for s in sides if outs <= s), set(" ".join(e.get("ENZYME", [])).split()))
+    return unchemical(next(s for s in _sides(e) if outs <= s), set(" ".join(e.get("ENZYME", [])).split()))
 
 
-def one_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str]:
-    """(KEGG reaction, its genes in the organism) when ONE reaction is the step (job 129), else ("", ""). Every main compound has a KEGG
-    id of its own, so none is left out of the comparison and no two are read as one. Not a held reaction, nor one the step runs against
-    its enzyme class. That is all the direction test there is: KEGG's equation marks none one-way."""
+def _sides(e: dict) -> list[set]:
+    return [{c for c, _ in s} for s in equation(" ".join(e.get("EQUATION", [])))]
+
+
+def _contradicts(pw: Pathway, r: Reaction, e: dict) -> bool:
+    """The step writes a cofactor pair (NAD, adenylate ...; vendor.currency, as build/rejoin.py reads it) that the record does not have.
+    A cofactor the step leaves out says nothing."""
+    mine = {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) is not None and (g := pair_group(family(c.name, kegg=c.kegg)))}
+    return not mine <= {pair_group(family(kegg=k)) for s in _sides(e) for k in s}
+
+
+def one_reaction(pw: Pathway, f: Any, code: str, r: Reaction) -> tuple[str, str, bool]:
+    """(KEGG reaction, its genes in the organism, KEGG writes it the other way round) when ONE reaction is the step (job 129), else
+    ("", "", False). Every main compound has a KEGG id of its own, so none is left out of the comparison and no two are read as one. Not
+    a held reaction, one with other cofactor pairs than the step's, or one the step runs against its enzyme class. A record KEGG writes
+    the step's way goes first; KEGG's equation marks none one-way, so one written the other way still counts, and the line says so."""
     sides = [_kegg_ids(pw, r.inputs), _kegg_ids(pw, r.outputs)]
     if any(len(ours) != len(ids) for ours, ids in sides) or sides[0][1] & sides[1][1]:
-        return "", ""
+        return "", "", False
     rxn = _reactions(pw, f, r)
-    return _genes_of(f, code, {k: e for k, e in rxn.items() if k not in NEVER_SOLID and not _backwards(e, sides[1][1])})
+    against = {k: not sides[0][1] <= _sides(e)[0] for k, e in rxn.items()}
+    ok = [k for k, e in rxn.items() if k not in NEVER_SOLID and not _backwards(e, sides[1][1]) and not _contradicts(pw, r, e)]
+    rid, why = _genes_of(f, code, rxn, sorted(ok, key=against.get))  # one lookup for all, then the step's own direction first
+    return rid, why, against.get(rid, False)
 
 
 def confirm(pw: Pathway, f: Any, code: Optional[str], r: Reaction) -> tuple[bool, str]:
