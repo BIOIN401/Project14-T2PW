@@ -12,11 +12,19 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
+Before them (job 115, ERRORS.md A97) one compound join: a name that writes no D/L or open-chain form is the one compound
+of the file that writes the same name with one ("1,3-bisphosphoglycerate", "3-Phospho-D-glyceroyl phosphate").
 Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
 """
 from __future__ import annotations
 
+import re
+
+from ..lookup.compounds import _rewrite_refs, long_short
+from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
+from ..vendor.currency import is_currency
+from .merge import GREEK, name_key
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -149,9 +157,52 @@ def merge_steps(pw: Pathway) -> list[dict]:
     return done
 
 
+# ---------------------------------------------------------------- compounds
+
+ANOMER = re.compile(r"\b(?:alpha|beta|aldehydo|keto)-(?=(?:dl|d|l)-)|\b(?:aldehydo|keto)-")  # never "beta-alanine"
+FIXED = re.compile(r"\([rsez]\)-|\b(?:cis|trans)-")
+
+
+def _read(name: str) -> tuple[str, set[str]]:
+    """(the key of the name without its D/L and open-chain marks, the D/L marks it writes)."""
+    s = ANOMER.sub("", name.casefold().translate(str.maketrans(GREEK)))
+    return name_key(MARK.sub("", s)), set(MARK.findall(s))
+
+
+def join_unmarked(pw: Pathway) -> list[dict]:
+    """An unmarked name joins the ONE compound that writes it with a mark. Not when its synonyms write the other mark (cysteine
+    is no D-cysteine), the other name fixes a configuration it does not ((R)-nicotine), or a step holds both (it converts them)."""
+    done: list[dict] = []
+    used = {p.ref for r in pw.reactions for p in r.inputs + r.outputs}
+    for a in list(pw.compounds):
+        own = (long_short(a.name) or (a.name,))[0]
+        key, marks = _read(own)
+        if marks or not key or a.id not in used or is_currency(a.name, kegg=a.kegg):
+            continue
+        hits = [(b, m) for b in pw.compounds if b is not a and b.id in used
+                and (m := next((m for k, m in map(_read, [b.name, *b.synonyms]) if k == key and m), None))]
+        if len(hits) != 1:
+            continue
+        b, want = hits[0]
+        mine = set().union(*(_read(n)[1] for n in a.synonyms))
+        if (mine and not mine & want) or set(FIXED.findall(b.name.casefold())) - set(FIXED.findall(own.casefold())) \
+                or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
+            continue
+        b.synonyms += [s for s in dict.fromkeys([a.name, *a.synonyms]) if s != b.name and s not in b.synonyms]
+        b.evidence += a.evidence
+        b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
+        b.side = b.side and a.side
+        pw.compounds.remove(a)
+        _rewrite_refs(pw, {a.id: b.id})
+        pw.note(b.id, "info", f'"{a.name}" states no D/L or open-chain form and "{b.name}" is the one compound here that writes '
+                              "this name with one; they were joined.")
+        done.append({"kind": "compound", "kept": b.id, "joined": a.id})
+    return done
+
+
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
-    pw.run["rejoined"] = done = merge_steps(pw)
+    pw.run["rejoined"] = done = join_unmarked(pw) + merge_steps(pw)
     return done
 
 
