@@ -48,3 +48,26 @@ def test_what_never_joins():
                       ("Nicotine", "(R)-Nicotine", {"(R)-Nicotine": ["D-Nicotine"]})):
         assert len(_names(_pw([a, b, "x"], [(a, "x"), (b, "x")], syn))) == 3, (a, b)
     assert len(_names(_pw(["glucose", "alpha-D-glucose"], [("glucose", "alpha-D-glucose")]))) == 2  # a step converts them
+    # the review's seven: one side's mark sits in a tagged or database synonym, or in the anomer
+    for a, mine, b, theirs in (
+            ("\u03b1-D-glucose-1-P", [], "beta-D-Glucose 1-phosphate", []),
+            ("glucose-1-phosphate", ["alpha-D-Glucose 1-phosphate"], "beta-D-Glucose 1-phosphate", []),
+            ("galactose", ["alpha-D-Galactose"], "beta-D-Galactose", []),
+            ("glutamate", ["<small>L</small>-glutamate"], "D-Glutamate", []),
+            ("cysteine", ["<small>L</small>-cysteine"], "D-Cysteine", []),
+            ("2-hydroxyglutarate", ["(S)-2-Hydroxyglutarate"], "D-2-hydroxyglutarate", ["(R)-2-Hydroxyglutarate"]),
+            ("3-hydroxybutyrate", ["(S)-3-Hydroxybutyrate"], "D-3-hydroxybutyrate", ["(R)-3-Hydroxybutyrate"])):
+        assert len(_names(_pw([a, b, "x"], [(a, "x"), (b, "x")], {a: mine, b: theirs}))) == 3, (a, b)
+    a, b = "glucose-6-phosphate", "D-Glucose 6-phosphate"
+    assert len(_names(_pw([a, b, "x"], [(a, "x"), (b, "x")], {a: ["<small>D</small>-glucose 6-phosphate"]}))) == 2
+
+
+def test_an_nad_step_and_an_nadp_step_stay_two():
+    pw = _pw(["malate", "oxaloacetate", "NAD+", "NADH", "NADP+", "NADPH"], [("malate", "oxaloacetate"), ("malate", "oxaloacetate")])
+    for r, (ox, red) in zip(pw.reactions, (("c2", "c3"), ("c4", "c5"))):
+        r.inputs.append(Participant(ref=ox))
+        r.outputs.append(Participant(ref=red))
+    for c in pw.compounds[2:]:
+        c.side = True
+    rejoin(pw)
+    assert len(pw.reactions) == 2

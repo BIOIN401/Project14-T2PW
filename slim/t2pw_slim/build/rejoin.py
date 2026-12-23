@@ -12,11 +12,7 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
-Before them (job 115, ERRORS.md A97) one compound join: a name that writes no D/L or open-chain form is the one compound
-of the file that writes the same name with one ("1,3-bisphosphoglycerate", "3-Phospho-D-glyceroyl phosphate"), and a name
-that ends in a locant and "-P" is the one that spells "phosphate". Late on purpose: joined at merge time, a database step
-would disappear into the paper's hedged copy of it.
-Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
+Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: ``join_unmarked``.
 """
 from __future__ import annotations
 
@@ -25,7 +21,7 @@ import re
 from ..lookup.compounds import _rewrite_refs, long_short
 from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, pair_group
 from .merge import GREEK, name_key
 
 
@@ -109,7 +105,10 @@ def _joins(pw: Pathway) -> list[tuple]:
     that would make the hedge a statement."""
     rx = pw.reactions
     key = {r.id: (_main(pw, r.inputs), _main(pw, r.outputs)) for r in rx}
-    same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
+    nad = {r.id: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))
+                  and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")} for r in rx}
+    same = lambda a, b: ((a.status == "possible") == (b.status == "possible")  # noqa: E731
+                         and (not nad[a.id] or not nad[b.id] or nad[a.id] == nad[b.id]))
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
             if key[a.id] == key[b.id] and a.place == b.place and same(a, b):
@@ -159,55 +158,52 @@ def merge_steps(pw: Pathway) -> list[dict]:
     return done
 
 
-# ---------------------------------------------------------------- compounds
-
-ANOMER = re.compile(r"\b(?:alpha|beta|aldehydo|keto)-(?=(?:dl|d|l)-)|\b(?:aldehydo|keto)-")  # never "beta-alanine"
-FIXED = re.compile(r"\([rsez]\)-|\b(?:cis|trans)-")
+ANOMER = re.compile(r"\b(?:alpha|beta)-(?=(?:dl|d|l)-)")  # never "beta-alanine"
+MARKS = (re.compile(r"(?<![a-z0-9])(d|l)-(?=\w)"), re.compile(r"\b(alpha|beta)-(?=[dl]-)"), re.compile(r"\(([rs])\)-"))
 SHORT_P = re.compile(r"(?<=\d)[\s-]*p$", re.I)  # "ribulose 5-P"
 
 
-def _read(name: str) -> tuple[str, set[str]]:
-    """(the key of the name without its D/L and open-chain marks and with "-P" spelled out, the D/L marks it writes)."""
+def _read(name: str) -> tuple[str, set[str]]:  # (key without D/L marks, "-P" spelled out; the marks)
     s = ANOMER.sub("", name.casefold().translate(str.maketrans(GREEK)))
     return name_key(SHORT_P.sub("phosphate", MARK.sub("", s))), set(MARK.findall(s))
 
 
-def join_unmarked(pw: Pathway) -> list[dict]:
-    """An unmarked name joins the ONE compound that writes it with a mark. Not when its synonyms write the other mark (cysteine
-    is no D-cysteine), the other name fixes a configuration it does not ((R)-nicotine), or a step holds both (it converts them)."""
-    done: list[dict] = []
-    used = {p.ref for r in pw.reactions for p in r.inputs + r.outputs}
+def _clash(a, b) -> bool:
+    """Both write a D/L, anomer or (R)/(S) mark and share none. The other name decides, its synonyms where it is silent,
+    but never on the anomer (databases list every anomer there). ChEBI's names carry HTML tags."""
+    said = lambda names, mark: {m for n in names for m in  # noqa: E731
+                                mark.findall(re.sub(r"<[^>]+>", "", n).casefold().translate(str.maketrans(GREEK)))}
+    return any((x := said([a.name, *a.synonyms], m)) and (y := said([b.name], m) or m is not MARKS[1] and said(b.synonyms, m))
+               and not x & y for m in MARKS)
+
+
+def join_unmarked(pw: Pathway) -> None:
+    """A97: an unmarked name joins the ONE compound that writes it with a mark, unless they clash, the other fixes an
+    (R)/(S) it does not, or a step converts them. Late: earlier, a database step vanishes into the paper's hedged copy."""
     for a in list(pw.compounds):
         own = (long_short(a.name) or (a.name,))[0]
         key, marks = _read(own)
         short = SHORT_P.search(own)
-        if (marks and not short) or not key or a.id not in used or is_currency(a.name, kegg=a.kegg):
+        if (marks and not short) or not key:
             continue
-        hits = [(b, m) for b in pw.compounds if b is not a and b.id in used
-                and (m := next((m for k, m in map(_read, [b.name, *b.synonyms])
-                                if k == key and (m == marks if marks else m or short)), None)) is not None]
-        if len(hits) != 1:
-            continue
-        b, want = hits[0]
-        mine = set().union(*(_read(n)[1] for n in a.synonyms))
-        if (mine and want and not mine & want) or set(FIXED.findall(b.name.casefold())) - set(FIXED.findall(own.casefold())) \
+        hits = [b for b in pw.compounds if b is not a
+                and any(k == key and (m == marks if marks else m or short) for k, m in map(_read, [b.name, *b.synonyms]))]
+        if len(hits) != 1 or _clash(a, b := hits[0]) or set(MARKS[2].findall(b.name.casefold())) - set(MARKS[2].findall(own.casefold())) \
                 or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
             continue
-        b.synonyms += [s for s in dict.fromkeys([a.name, *a.synonyms]) if s != b.name and s not in b.synonyms]
+        b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
         b.evidence += a.evidence
         b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
         b.side = b.side and a.side
         pw.compounds.remove(a)
         _rewrite_refs(pw, {a.id: b.id})
-        pw.note(b.id, "info", f'"{a.name}" states no D/L or open-chain form and "{b.name}" is the one compound here that writes '
-                              "this name with one; they were joined.")
-        done.append({"kind": "compound", "kept": b.id, "joined": a.id})
-    return done
+        pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
 
 
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
-    pw.run["rejoined"] = done = join_unmarked(pw) + merge_steps(pw)
+    join_unmarked(pw)
+    pw.run["rejoined"] = done = merge_steps(pw)
     return done
 
 
