@@ -27,7 +27,7 @@ from ..vendor.currency import is_currency
 from .http import FetchError
 from .kegg import _get, _q, entries, equation, genes, look_up_added, organism_code
 from .kegg_link import CPD, PAIR, links
-from .kegg_look import ec_of
+from .kegg_look import ec_of, keep_ecs, unlabelled
 from .kegg_parse import ko_genes
 
 CAP = 12       # steps with no single KEGG reaction examined per run (each costs a few KEGG calls, MAX_RN / 10 reaction reads at most), whether or not they split; 5 * CAP pairs are asked
@@ -210,7 +210,7 @@ def _plan(pw: Pathway, f: Any, code: Any) -> list[dict]:
                     ecs_r = [e for ln in rn[rid].get("ENZYME", []) for e in ln.split()]
                     lf, rt = equation(" ".join(rn[rid].get("EQUATION", [])))
                     steps.append({"rid": rid, "from": x, "to": y, "lf": lf, "rt": rt, "ecs": ecs_r,
-                                  "genes": {e: gene[e] for e in ecs_r if gene.get(e)}, "ko": kog.get(rid, [])})
+                                  "genes": {e: gene[e] for e in ecs_r if gene.get(e)}, "ko": kog.get(rid, []), "hide": unlabelled(pw, f, ecs_r, gene)})
                 side = sorted({k for s in steps for k, _ in s["lf"] + s["rt"]} - set(nodes))
                 for pre, grp in (("cpd", [k for k in side if k[0] == "C"]), ("gl", [k for k in side if k[0] == "G"])):
                     for cid, e in entries(f, pre, grp).items():
@@ -248,6 +248,8 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
         named = pl["share"] or all(counted(pw, known(k)) or any(re.search(r"(?<!\w)" + re.escape(n.casefold()) + r"(?!\w)", blob)
                                                               for n in names.get(k, [])[:4] if len(n) > 4) for k in pl["nodes"][1:-1])
         sure = all(t["genes"] or t["ko"] for t in pl["steps"])  # PO 2026-12-20: a chain with a gene for every part is solid, whether or not its middle compound is named
+        lump = pw.by_id()[pl["broad"]].enzymes  # job 133: a label of the lump, or of an enzyme a paper names, is never left out
+        kept = {x for q in pw.proteins if q.id in lump or any(e.kind == "paper" for e in q.evidence) for x in q.ec}
         for s in pl["steps"]:
             gl = ", ".join(f"{code}:{g}" for g in [g for x in s["ecs"] for g in s["genes"].get(x, [])] + s["ko"])
             why = (f"KEGG {s['rid']} (EC {' '.join(s['ecs']) or 'none'}) is one of {len(pl['steps'])} reactions that KEGG lists for "
@@ -259,14 +261,17 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
             have = lambda x: next((q for q in pw.proteins if x in q.ec), None)  # noqa: E731
             one = lambda x: s["genes"][x][0] if len(s["genes"].get(x, [])) == 1 and not s["genes"][x][0].isdigit() else None  # noqa: E731
             kogene = s["ko"][0] if len(s["ko"]) == 1 and not s["ko"][0].isdigit() else None  # the gene the KO gave, for a part with no EC
-            enz = [Enzyme(q.name, q.gene, x) if (q := have(x)) else Enzyme(f"EC {x}", one(x), x) for x in ([x for x in s["ecs"] if "-" not in x] or pl["via"] or s["ecs"])]
+            ecs = [x for x in s["ecs"] if "-" not in x] or pl["via"] or s["ecs"]
+            shown = [x for x in ecs if x not in s.get("hide", ()) or x in kept] or ecs  # job 133
+            enz = [Enzyme(q.name, q.gene, x) if (q := have(x)) else Enzyme(f"EC {x}", one(x), x) for x in shown]
             enz = [Enzyme(e.name, e.gene or kogene, e.ec) for e in enz]
             main = {s["from"], s["to"]}
             lf = sorted(s["lf"], key=lambda t: t[0] not in main)
             rt = sorted(s["rt"], key=lambda t: t[0] not in main)
             was = {c.id for c in pw.compounds}
-            r = m.add_step(Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
-                                to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope=scope), ev)
+            step = Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
+                        to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope=scope)
+            r = m.add_step(step, ev)
             for cid, _ in lf + rt:
                 if (k := known(cid)) is not None and (k.id not in was or k.kegg == cid):  # a compound matched by name only gets no KEGG id from here
                     k.kegg = k.kegg or cid
@@ -276,6 +281,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
             if r is None:
                 continue
             new = r.id not in old
+            keep_ecs(m, r, step, ev, ecs, s.get("hide", set()), new)
             # a step joined from before is promoted only when its own EC is one of this sub-step's with an organism gene
             if new or (r.status == "possible" and not any(e.kind == "paper" for e in r.evidence) and set(r.ec) & set(s["genes"])):
                 r.status = "filled" if sure else "possible"
