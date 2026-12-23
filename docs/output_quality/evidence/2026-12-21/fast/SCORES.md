@@ -268,3 +268,9 @@ Report: `job93_result.md`. No separate review: nothing was changed.
 - Solid steps against 7c5f89a6: 15 lost (by the coder's reading 6 should have stayed, 8 rightly lost, 1 disputed), 1 gained (wrong).
 - BACKED 195/299 (65%) to 191/285 (67%); COVERED 131/223 to 134/223. The replies were recorded under older prompts, so this shows no crash, not quality.
 - Faults found go to job 96 (cut replies, odd error codes, outages, false "ok") and job 97 (drawing time).
+
+## Job 96, a paid run does not crash, hang or call itself finished when the model or Rhea fails (merged on slim/loop; replays, no model run)
+Reports: `job96_result.md`, `job96_review.md` (the review is of 6dd4e55e; its four conditions are in c7412d19, checked by the main session).
+- Nine replayed rows on 6dd4e55e (three by the coder, seven by the reviewer, one of them the same) and two on the final code: 0 solid steps lost, 0 gained.
+- Rhea took about 39 s per answer on this day: limit per answer now 60 s, 900 s in all per run. Row time limit 5400 s.
+- Failed model tries can be billed and are not in the run's cost record: read the balance before and after.
