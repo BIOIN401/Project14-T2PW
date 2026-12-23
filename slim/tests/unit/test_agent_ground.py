@@ -180,3 +180,10 @@ def test_term_ids_sets_no_id_for_a_name_read_with_two_c_numbers():
     for cid in ("C00146", "C15584", "C00146"):
         term_ids(f"DEFINITION  Phenol <=> Catechol\nEQUATION    {cid} <=> C00090", seen)
     assert seen == {"Phenol": "", "Catechol": "C00090"}
+
+
+def test_two_molecules_written_as_one_name_are_two_participants():
+    s, _ = step_from({"inputs": ["Fe2+ + O2", "NAD+", "(+)-limonene"], "outputs": [{"name": "H+ + 2 H2O", "coef": 3}]})
+    split_amounts(s, ["R1 | x | A <=> H+ + 2 H2O"])
+    assert [p.name for p in s.inputs] == ["Fe2+", "O2", "NAD+", "(+)-limonene"]
+    assert [(p.name, p.coef) for p in s.outputs] == [("H+", None), ("H2O", 2.0)]
