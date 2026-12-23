@@ -143,8 +143,19 @@ All 68 changed lines since the baseline: 21 only changed a name or charge form; 
 BACKED says 53 to 81% on the same rows, so it is not far off; the hand check is stricter on what belongs.
 
 ## 8. Job 100, native tool calls
-All 530 recorded replies were read through the new code: 2174 steps, 0 refused. Untested live. One live turn (under $0.01) decides it:
-`bash C:/t/slimfetch/j100/w.sh live C:/t/slimfetch/j100/live_check.py`, then merge `slim/fetch-j100`.
+All 530 recorded replies were read through the new code: 2174 steps, 0 refused. **Live check, Dec 23: not passed, branch left unmerged.** One request, $0.00098, never repeated (the script was capped at one HTTP request first, because the client retries by itself).
+
+| Point | Live reply |
+|---|---|
+| The provider takes the tools | yes: HTTP 200 from Inworld, model gemma-4-31b-it, 8855 tokens in, 24 out |
+| It comes as a tool call | yes: one call, no text beside it, finish reason `tool_calls` |
+| `steps` is a list | yes, but empty |
+| Steps as full as before | **no**: 0 steps. The recorded reply at the same turn had 1 |
+| The search is about the pathway | **no**: `go` with GO:0006914, which QuickGO names autophagy. The pathway is carotenoid biosynthesis. The recorded reply looked up KEGG R06948, a step of the route |
+| `done` too early, or the text "null" | no |
+
+So the format works and the content of this reply was worse. It is one reply, so it does not prove that tool calls make the model worse. The body is in `C:/t/slimfetch/j100/live_response_1.json`.
+To settle it: the same recorded turns asked in both forms, about 10 turns each, about $0.02. That is a paid run, so it waits.
 
 ## 9. Not tested
 - Any live model call. How the model reads a misspelled name, and native tools live.
