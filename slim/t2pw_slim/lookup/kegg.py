@@ -171,7 +171,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     mod = None
     # job 23: the skipped-step check, when the name finds no usable module, tries the modules that hold two of our compounds
     for cand in [given] if given else named:
-        if other_isomer(f, pw.name, "get/" + cand[0]):
+        if not between and other_isomer(f, pw.name, "get/" + cand[0]):  # job 102: gaps between our own steps cannot be another isomer's
             pw.note("pathway", "info", f"KEGG frame: module {cand[0]} ({cand[1]}) was skipped: it is about another stereoisomer than the name writes.")
             continue
         if code and (ecs := module_ecs(f, cand[0])) and not genes(f, code, ecs):  # job 18: no gene in the organism: skipped
@@ -190,7 +190,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     else:
         # job 69: under another name only the pathway's own map, never a title that merely holds it
         maps = [m for _, t in other for m in search(f, "pathway", t) if not loose and own_alias(other, m[1])] if other else pick_map(pw, search(f, "pathway", target), target)
-        links = lambda m: "" if other_isomer(f, pw.name, f"link/cpd/{m}") else _get(f, f"link/rn/{m}")  # noqa: E731
+        no = "KEGG frame: map {} was skipped: it is about another stereoisomer than the name writes."
+        links = lambda m: pw.note("pathway", "info", no.format(m)) or "" if other_isomer(f, pw.name, f"link/cpd/{m}") else _get(f, f"link/rn/{m}")  # noqa: E731
         mod, ids = read_map(maps, links)
         own = bool(mod and other)
         if not mod and not use_map and not other:  # job 67: the words in another order ("glycine and serine": "Glycine, serine and threonine metabolism")
@@ -203,7 +204,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
     if not mod or not route:  # job 67: the last try, KEGG's other names for the target compound
         if not (other or use_map or between) and (alt := other_names(_get(f, "find/compound/" + _q(target)), pw.name, target)):
             return _frame(pw, f, target, other=alt)
-        pw.note("pathway", "info", f'KEGG frame: KEGG has no module or map with reactions for "{target}".')
+        pw.note("pathway", "info", f'KEGG frame: took no module or map with reactions from KEGG for "{target}".')
         return {}
     mid, mname = mod
     if other and not use_map:
@@ -252,7 +253,7 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
             (a <= {p.ref for p in r.inputs} and b <= {p.ref for p in r.outputs}) or
             (not is_module and a <= {p.ref for p in r.outputs} and b <= {p.ref for p in r.inputs} and back_ok(r, rns)))), None)
     # job 23, between check: a step whose orthologs the organism has no gene for (by KO, not EC) cannot anchor or be added
-    og = ortho_steps(f, code, mid) if between and is_module and code else {}
+    og = ortho_steps(f, code, mid) if is_module and code else {}
     nogene = lambda rns: bool(og) and all(og.get(r) is False for r in rns)  # noqa: E731
     hit, lumps = locate(pw, [(None, None) if nogene(r) else find(x, y)[:2] for r, x, y in route]) if between else (set(), {})
     anchors = hit | {i for span in lumps.values() for i in span}
@@ -301,7 +302,8 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         old = find(frm, to, rns)[2]
         ec = list(dict.fromkeys(x for y in [rid, *rns] if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
         # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
-        orth = [og[x] for x in rns if x in og]  # the module's orthologs decide when it lists any for the step (job 23)
+        # the module's orthologs decide when it lists any for the step (job 23); outside the between check, only for a step with no EC (job 102)
+        orth = [og[x] for x in rns if x in og] if between or not ec else []
         sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
         sure = sure and (not loose or any(gene.get(x) for x in ec))  # job 71: under a model's name, no EC or no gene is possible
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")

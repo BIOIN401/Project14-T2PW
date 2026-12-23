@@ -21,3 +21,8 @@ def test_the_compound_the_name_writes_and_the_other_one():
 def test_a_name_with_no_mark_asks_nothing():
     for name in ("Galactose degradation", "Vitamin D biosynthesis", "DL-Lactate metabolism"):
         assert other_isomer(None, name, "get/M00001") is False
+
+
+def test_fewer_marks_than_kegg_writes_is_not_the_other_isomer():
+    heptose = "cpd:C06398\tADP-L-glycero-D-manno-heptose\ncpd:C06397\tADP-D-glycero-D-manno-heptose\n"
+    assert isomers("adp-glycero-d-manno-heptose", heptose) == (set(), set())
