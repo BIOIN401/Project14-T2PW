@@ -18,8 +18,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SLIM = HERE.parents[1]
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(SLIM)]
 from score import score  # noqa: E402
+from t2pw_slim.out.report import unfinished  # noqa: E402
 
 
 def rows() -> list[dict]:
@@ -50,9 +51,10 @@ def main(argv: list[str]) -> int:
             subprocess.run(cmd, cwd=SLIM, check=False)
         run = newest(runs, key)
         gold_file = SLIM / "tests" / "gold" / f"{row['pathbank']}.json" if row["pathbank"] else None
-        found = "no run" if run is None else "no gold file"
+        why = unfinished(run) if run else ""  # a killed or refused run is named, never scored
+        found = "no run" if run is None else why or "no gold file"
         ok = pct = extra = ""
-        if run is not None and gold_file is not None and gold_file.exists():
+        if run is not None and not why and gold_file is not None and gold_file.exists():
             res = score(json.loads((run / "pathway.json").read_text(encoding="utf-8")),
                         json.loads(gold_file.read_text(encoding="utf-8")))
             found, ok = f"{res['found']}/{res['of']}", "yes" if res["passed"] else "no"

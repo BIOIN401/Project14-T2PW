@@ -24,6 +24,7 @@ import json
 import re
 from typing import Any, Optional
 
+from ..llm.client import LLMError
 from ..llm.schema import fill as fill_prompt
 from ..llm.schema import load_prompt
 from ..model import Compound, Evidence, Participant, Pathway, Reaction
@@ -159,7 +160,11 @@ def choose(pw: Pathway, r: Reaction, tied: list[dict], llm: Any) -> Optional[dic
     quote = next((e.quote for e in r.evidence if e.kind == "paper" and e.quote), "")
     prompt = fill_prompt(template, pathway=pw.name, organism=pw.organism, step=_describe(pw, r), quote=quote or "",
                          candidates=cands)
-    rep = llm.ask_json(prompt, "Pick one.", version, require="pick")
+    try:
+        rep = llm.ask_json(prompt, "Pick one.", version, require="pick")
+    except LLMError as e:  # this step only: the later steps still get their turn
+        pw.note(r.id, "info", f"The Rhea choice could not be asked ({e}).")
+        return None
     pick = str((rep.data or {}).get("pick") or "none").strip().upper()
     for t in tied:
         if t["hit"]["rhea_id"].upper() == pick:

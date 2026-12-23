@@ -28,12 +28,19 @@ def gold_for(pw: str, q_box: list) -> dict:
     return json.loads(f.read_text(encoding="utf-8"))
 
 
+def incomplete(run: Path) -> bool:
+    """The model refused the key or the credit during this run, so it is not a finished one and is never scored."""
+    s = run / "summary.json"
+    return s.exists() and json.loads(s.read_text(encoding="utf-8")).get("status") == "incomplete"
+
+
 def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     runs, mp = Path(args[0]), Path(args[1] if len(args) > 1 else "C:/t/fast/pb36_map.csv")
     hold = "--hold" in sys.argv
     q_box: list = []
     tot = {"found": 0, "of": 0, "extra": 0, "passed": 0, "rows": 0}
+    apart: list = []
     print("| n | PW | set | found | extra | pass |\n|---|---|---|---|---|---|")
     for row in csv.DictReader(mp.open(encoding="utf-8")):
         if not row["pw"] or (row["set"] == "hold") != hold:
@@ -42,6 +49,10 @@ def main() -> None:
         died = pj.with_name("agent.jsonl").exists() and not pj.with_name("summary.json").exists()  # the loop wrote pathway.json
         if died or not pj.exists():
             print(f"| {row['n']} | {row['pw']} | {row['set']} | no run | | |")
+            continue
+        if incomplete(pj.parent):
+            apart.append(row["n"])
+            print(f"| {row['n']} | {row['pw']} | {row['set']} | incomplete run | | |")
             continue
         try:
             res = score(json.loads(pj.read_text(encoding="utf-8")), gold_for(row["pw"], q_box))
@@ -52,6 +63,8 @@ def main() -> None:
         tot["passed"] += bool(res["passed"]); tot["rows"] += 1
         print(f"| {row['n']} | {row['pw']} | {row['set']} | {res['found']}/{res['of']} | {res['extra_steps']} | {'yes' if res['passed'] else 'no'} |")
     print(f"| all | | {'hold' if hold else 'tune'} | {tot['found']}/{tot['of']} | {tot['extra']} | {tot['passed']}/{tot['rows']} |")
+    if apart:
+        print(f"\nincomplete runs, not in the total: {', '.join(apart)}")
 
 
 if __name__ == "__main__":

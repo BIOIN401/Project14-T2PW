@@ -15,6 +15,7 @@ from pathlib import Path
 
 from ..lookup.pathbank_local import data_file
 from ..model import Pathway
+from ..out.report import unfinished
 from .ctx import Ctx, StopProfile
 from .rules import RULES
 
@@ -80,6 +81,9 @@ def run_profile(run_dir: Path, write_pwml: bool = True) -> str:
     src = run_dir / "pathway.json"
     if not src.exists():
         return f"stopped: no pathway.json in {run_dir}"
+    why = unfinished(run_dir)
+    if why == "no finished run":
+        return f"stopped: {run_dir} is not a finished run (agent.jsonl but no summary.json)"
     raw = src.read_bytes()
     for stale in ("pwml_stopped.txt", "pwml_problems.txt", "pathway.pwml"):
         (run_dir / stale).unlink(missing_ok=True)
@@ -93,7 +97,7 @@ def run_profile(run_dir: Path, write_pwml: bool = True) -> str:
     (run_dir / "pwml_ready.json").write_text(json.dumps(ready, indent=2, ensure_ascii=False), encoding="utf-8")
     (run_dir / "changes.json").write_text(json.dumps(ctx.changes, indent=2, ensure_ascii=False), encoding="utf-8")
     (run_dir / "changes.md").write_text(changes_md(ctx.pw, ctx), encoding="utf-8")
-    msg = f"profile: {len(ctx.changes)} changes, {len(ctx.removed)} elements left out"
+    msg = (f"{why}; " if why else "") + f"profile: {len(ctx.changes)} changes, {len(ctx.removed)} elements left out"
     if write_pwml:
         from .validate import validate
         from .writer_xml import write_pwml

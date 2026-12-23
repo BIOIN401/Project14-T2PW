@@ -18,6 +18,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from ..llm.client import LLMError
 from ..llm.schema import fill, load_prompt
 from ..lookup.http import FetchError
 from ..vendor.currency import is_currency
@@ -269,8 +270,10 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
     if frame:  # the judged 30 start with up to REVIEWS_JUDGED reviews; the rest keep their order, so papers are not crowded out
         first = [c for c in cands if c.review][:REVIEWS_JUDGED]
         cands = first + [c for c in cands if c not in first]
-    problems = judge(llm, cands, name, organism) if cands else []
-    reasons += problems
+    try:  # one failed call ends the judging, not the search: the papers already answered are kept
+        reasons += judge(llm, cands, name, organism) if cands else []
+    except LLMError as e:
+        reasons.append(f"the relevance check stopped ({e}); only the papers answered before that are used")
     passed = [c for c in cands if c.states_steps and c.organism_score > 0.0]
     passed.sort(key=lambda c: rank_key(c, REVIEW_BONUS if frame else 0))
     keep = [c.pmid for c in passed[:max(1, int(getattr(settings, "search_papers", 3)))]]
