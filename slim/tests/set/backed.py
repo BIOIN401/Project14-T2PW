@@ -51,7 +51,7 @@ from t2pw_slim.vendor.currency import is_currency  # noqa: E402
 
 SHUT = "NOT SCORED: KEGG was not reached"
 # how a tree without the end line says it in its notes. Another host's failure and a paper search name no KEGG here
-KEGG_MISSED = re.compile(r"\bKEGG(?: and \w+| modules)? could not be (?:reached|searched)|lookup unavailable for kegg"
+KEGG_MISSED = re.compile(r"\bKEGG(?: and \w+| modules)? could not be (?:reached|searched)"
                          r"|(?:lookup failed|lookup unavailable)[^\n]{0,80}?(?:rest\.kegg\.jp|KEGG not asked)")
 GENERIC = set("biosynthesis synthesis metabolism degradation catabolism pathway cycle and of the d l acid from to".split())
 
