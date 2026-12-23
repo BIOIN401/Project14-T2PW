@@ -248,3 +248,16 @@ Reports: `job95_result.md`, `job95_review.md` (the review is of fdbd9553; its fi
 - No step changes: three replayed rows gave the same output as base. No backed or covered change to report.
 - By name with no key: s_shikimate 0 to 7 steps and a drawing, s_pterin keeps 3 papers where it kept none.
 - Cost and token fields follow OpenRouter's documentation. No live reply has been read yet, so the first paid run is the first real test.
+
+## Job 91, the two scores BACKED and COVERED (merged on slim/loop; saved live runs scored, no model run)
+Reports: `job91_result.md`, `job91_review.md` (the review is of e398c6be; its four conditions are in 333d6781, checked by the main session).
+Script: `slim/tests/set/backed.py`. Baseline to compare every later run with (ck72; dev24 ck69):
+| set | BACKED | COVERED solid | COVERED with dashed |
+|---|---|---|---|
+| set32 | 362/506 (72%) | 215/289 | 239 |
+| pb36 tune | 666/826 (81%) | 448/672 | 518 |
+| fresh24 | 159/314 (51%) | 96/277 | 115 |
+| dev24 | 260/369 (70%) | 110/300 | 127 |
+| pb36 hold, totals only | 85/126 (67%) | 50/135 | 91 |
+- Smallest change worth trusting: 2 points on set32 and pb36, 3 on fresh24 and dev24, 1 on all four. Give the counts: dashing steps raises the percent.
+- BACKED reads about 3.5 points low. Without the PathBank gold as proof of belonging it is 1271 of 2015, not 1447.
