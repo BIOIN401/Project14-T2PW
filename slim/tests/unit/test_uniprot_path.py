@@ -1,6 +1,6 @@
 """Job 98: UniProt's pathway line, pure functions on literal inputs."""
 from t2pw_slim.build import scope
-from t2pw_slim.lookup.uniprot_path import names, pick, subjects
+from t2pw_slim.lookup.uniprot_path import directions, names, pick, subjects
 from t2pw_slim.lookup.uniprot_go import reactions
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
@@ -10,7 +10,7 @@ def test_a_step_line_whose_heading_is_a_subject_of_the_name_and_does_not_run_the
     assert names("Omega Biosynthesis", line) and names("Omega Metabolism", line) and names("Sigma and Omega Metabolism", line)
     assert not names("Omega Degradation", line) and not names("Omega Alcohol Metabolism", line)
     assert names("Omega Degradation III", "Carbohydrate degradation; (S)-omega degradation via x pathway; y from omega: step 1/1")
-    assert subjects("1,6-Anhydro-omegic Acid Degradation and Sigmas Catabolism") == {"1,6-anhydro-omegate", "sigma"}
+    assert subjects("1,6-Anhydro-omegic Acid Degradation and Sigmas Catabolism") == {"1,6-anhydro-omegic acid", "sigmas"}
 
 
 def test_a_line_with_no_step_and_a_class_heading_are_not_taken():
@@ -28,11 +28,23 @@ def test_the_activity_of_the_route_is_taken_and_turned_to_run_from_substrate_to_
     line = "c; omega degradation; sigma from omega: step 1/1"
     general, own = _rx("RHEA:1", "x", "y"), _rx("RHEA:2", "sigma + H2O", "omega")
     assert pick([general, own], line) == (own, True)
-    assert pick([general, _rx("RHEA:4", "a", "b")], line) == (general, False)
+    assert pick([general, _rx("RHEA:4", "a", "b")], line) == (general, None)  # no route end: no direction
     both = _rx("RHEA:3", "sigma", "omega", ("left-to-right", "right-to-left"))
     assert pick([_rx("RHEA:3", "sigma", "omega", ("left-to-right",))], line)[1] is False  # UniProt's direction wins
     assert pick([_rx("RHEA:3", "omega", "sigma", ("right-to-left",))], line)[1] is True
     assert both["turned"] is None
+    wide, own_step = _rx("RHEA:5", "an x", "a y"), _rx("RHEA:6", "p", "q")
+    assert pick([wide, own_step], line, ({"p"}, {"q"}))[0] == own_step and pick([wide, own_step], line, (set(), set()))[0] == wide
+
+
+def test_an_undecided_step_takes_its_direction_from_the_step_before_or_after_in_the_route():
+    line = lambda n, route="x": f"c; {route} biosynthesis; e from a: step {n}/4"
+    steps = {1: (line(1), ["a", "ATP"], ["b", "ADP"], False), 2: (line(2), ["c", "ADP"], ["b", "ATP"], None),
+             3: (line(3), ["d"], ["c"], None), 4: (line(4), ["d"], ["e"], False), 5: (line(2, "y"), ["b"], ["f"], None)}
+    assert directions(steps) == {1: False, 2: True, 3: True, 4: False, 5: None}  # 5: another route, nothing decides it
+    after = {1: (line(1), ["b"], ["a"], None), 2: (line(2), ["b"], ["c"], False)}
+    assert directions(after)[1] is True  # from the next step alone
+    assert directions({1: (line(1), ["a"], ["b"], False), 2: (line(2), ["b"], ["c"], None), 3: (line(3), ["b"], ["d"], False)})[2] is None
 
 
 def test_a_step_only_a_pathway_line_backs_is_held_to_the_link_rule_even_with_no_subject():
