@@ -8,7 +8,8 @@ Rules (plan, stage 5):
 3. A name used as both a compound and a protein stays two elements, with an info note.
    (Replaces pwml/prefreeze_resolution.py:804-880, which stopped the catecholamine run.)
 4. Two reactions with the same main inputs, main outputs and place are one step; enzymes, side molecules
-   and evidence join. Steps that differ in any main compound stay separate.
+   and evidence join, but not the molecules of two rival database records (``rivals``). Steps that differ in
+   any main compound stay separate.
 5. Places go through build/places.py.
 """
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Optional
 
 from ..llm.schema import Extraction, Step
 from ..model import Compound, Evidence, Participant, Pathway, Place, Protein, Reaction, Regulation, Transport
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, is_currency
 from . import places as P
 
 GREEK = {"α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "ζ": "zeta", "η": "eta",
@@ -179,7 +180,7 @@ class Merger:
             return r
         _join_list(dup.enzymes, r.enzymes)
         _join_list(dup.ec, r.ec)
-        for side_new, side_old in ((r.inputs, dup.inputs), (r.outputs, dup.outputs)):
+        for side_new, side_old in () if rivals(self.pw, dup, r) else ((r.inputs, dup.inputs), (r.outputs, dup.outputs)):
             have = {p.ref: p for p in side_old}
             for p in side_new:
                 if p.ref not in have:
@@ -302,6 +303,14 @@ def merge(pw: Pathway, ex: Extraction) -> Pathway:
         pw.note("pathway", "info", f'The paper names the organism as "{ex.organism_in_text}"; '
                                    f'the run uses "{pw.organism}".')
     return pw
+
+
+def rivals(pw: Pathway, old: Reaction, new: Reaction) -> bool:
+    """Two database records of one step, each with a molecule the other lacks (ATP or GTP, NADH or NADPH; water and H+ do not count):
+    two ways to run it, so their molecules are never added together."""
+    a, b = ({(s, p.ref) for s, ps in (("in", r.inputs), ("out", r.outputs)) for p in ps
+             if (c := pw.compound(p.ref)) and family(c.name, c.chebi, c.kegg) not in ("h+", "h2o")} for r in (old, new))
+    return all(e.kind == "db" for e in old.evidence + new.evidence) and bool(a - b and b - a)
 
 
 def _uniq(ids: list[str]) -> list[str]:
