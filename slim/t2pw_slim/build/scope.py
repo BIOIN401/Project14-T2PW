@@ -195,7 +195,7 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
             s.status, s.unconfirmed = "possible", True
             dashed.append(s.id)
             names, missed = step_missed(pw, s.id)
-            none = "" if "Rhea" in names else " and no Rhea match"  # Rhea was not asked, so no answer of its is claimed
+            none = "" if set(names) - {"KEGG"} else " and no Rhea match"  # Rhea was not asked, so no answer of its is claimed
             pw.note(s.id, "info", f"{missed}This step carries no database record{none}, so it is possible and left out of the SBML.")
     for r in pw.reactions:
         if r.status != "possible" and (gone := [i for i in r.summary_of if i in dashed]):

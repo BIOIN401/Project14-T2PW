@@ -49,3 +49,13 @@ def test_the_end_line_names_the_databases_and_is_empty_when_all_answered():
     assert unreached(pw, None) == ""
     pw.run["databases"]["rhea"] = "not reached: x"
     assert unreached(pw, None).startswith("Not every database was reached (Rhea), ")
+
+
+def test_a_step_with_no_id_because_of_an_outage_claims_no_rhea_answer():
+    pw = two_steps()
+    pw.add_check("chebi_lookup", "c1", "unknown", "chebi", "the database could not be reached")
+    pw.run["rhea_tried"] = ["r2"]
+    dash_unconfirmed(pw)
+    said = {n.about: n.text for n in pw.notes}
+    assert said["r1"].startswith("ChEBI could not be reached, so it could not be asked of Rhea. This step carries no database record, so")
+    assert "no Rhea match" in said["r2"]

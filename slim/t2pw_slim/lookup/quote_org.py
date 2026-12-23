@@ -44,11 +44,21 @@ def not_checked(pw: Pathway, database: str, what: str, why: Any) -> None:
 
 
 def step_missed(pw: Pathway, sid: str) -> tuple[list[str], str]:
-    """(the databases step ``sid`` was not checked in, the sentence that says so). Rhea leaves an unknown check (lookup/rhea.py)."""
+    """(the databases not reached for step ``sid``, the sentences that say so). Rhea leaves an unknown check (lookup/rhea.py); a step
+    Rhea was never asked about may lack an id because ChEBI or UniProt left one (lookup/compounds.py, proteins.py)."""
     lost = [("KEGG", sid in pw.run.get("kegg_unchecked", [])),
             ("Rhea", any(c.about == sid and c.name == "rhea_lookup" and c.verdict == "unknown" for c in pw.checks))]
     names = [n for n, missed in lost if missed]
-    return names, f"{' and '.join(names)} could not be reached, so it could not be checked there. " if names else ""
+    text = f"{' and '.join(names)} could not be reached, so it could not be checked there. " if names else ""
+    r = next((r for r in pw.reactions if r.id == sid), None)
+    if r is None or sid in pw.run.get("rhea_tried", []):
+        return names, text
+    mine = {("chebi_lookup", p.ref) for p in r.inputs + r.outputs} | {("uniprot_lookup", e) for e in r.enzymes}
+    hit = {c.name for c in pw.checks if (c.name, c.about) in mine and c.verdict == "unknown" and c.detail.endswith("could not be reached")}
+    ids = [n for n, check in (("ChEBI", "chebi_lookup"), ("UniProt", "uniprot_lookup")) if check in hit]
+    if ids:
+        text += f"{' and '.join(ids)} could not be reached, so it could not be asked of Rhea. "
+    return names + ids, text
 
 
 def unreached(pw: Pathway, f: Any) -> str:
