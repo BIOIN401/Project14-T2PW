@@ -102,8 +102,8 @@ def _queries(a: str, b: str, enzyme: str, organism: str) -> tuple[str, str]:
     """Europe PMC and PubMed queries: the gap compound, and its neighbour or the enzyme, and the organism."""
     rest = [n.replace('"', "") for n in (b, enzyme) if n]
     a = a.replace('"', "")
-    epmc = f"{epmc_query(a, '')} AND {epmc_query_any(rest, '')}" + (f' AND "{organism}"' if organism else "")
-    ncbi = f"{ncbi_term(a, '')} AND {ncbi_term_any(rest, '')}" + (f" AND {organism}[Organism]" if organism else "")
+    epmc = f"{epmc_query(a, '')} AND {epmc_query_any(rest, organism)}"
+    ncbi = f"{ncbi_term(a, '')} AND {ncbi_term_any(rest, organism)}"
     return epmc, ncbi
 
 
@@ -131,11 +131,11 @@ def _find(pw: Pathway, f: Any, llm: Any, settings: Any, g: Gap, known: set[str],
             pw.note("pathway", "info", f"Gap search: the cap of {MAX_BATCHES} searches was reached before {a}.")
             return []
         st["batches"] += 1
-        epmc, ncbi = _queries(a, b, g.enzyme, pw.organism if same_run else "")
+        epmc, ncbi = _queries(a, b, g.enzyme, pw.organism_names() if same_run else "")
         st["queries"].append({"gap": a, "europepmc": epmc, "pubmed": ncbi})
         try:
             passed, reasons = search_free(f, llm, settings, f"{pw.name} (the step between {a} and {b})",
-                                          pw.organism if same_run else "", epmc, ncbi, known, JUDGED_PER_SEARCH)
+                                          pw.organism_names() if same_run else "", epmc, ncbi, known, JUDGED_PER_SEARCH)
         except LLMError as e:  # ends the search for this gap only
             pw.note("pathway", "warn", f"Gap search for {a}: a relevance call failed, so this gap was not searched ({e}).")
             return []
@@ -159,7 +159,7 @@ def _find(pw: Pathway, f: Any, llm: Any, settings: Any, g: Gap, known: set[str],
                     pw.note("pathway", "info", f"Gap search: PMID {c.pmid} was refused because only its abstract "
                             f"could be read ({got.fetch_reason or 'no full text'}).")
                     continue
-                same = same_run or organism_score(pw.organism, c.organism) == 1.0
+                same = same_run or organism_score(pw.organism_names(), c.organism) == 1.0
                 d = pool[c.pmid] = Doc(f"PMID:{c.pmid}", got, c.organism or "species not stated", same)
             kept.append(d)
         if kept:

@@ -95,17 +95,19 @@ def test_a_solid_step_whose_direction_only_came_from_keggs_writing_turns_against
         url = "https://rest.kegg.jp/" + path
         cache.put(request_key("text", url, None), url, None, text, "2026-12-22")
 
-    def run(weak: list) -> str:
+    def run(weak: list, after: tuple = ()) -> str:
         pw = heme()
         r = pw.reactions[0]
         r.status, r.inputs, r.outputs = "filled", [Participant("c1")], [Participant("c2")]  # bilirubin -> biliverdin, against R02391's arrow
-        r.evidence, pw.reactions = r.evidence[:1], [r]
+        r.evidence, pw.reactions = r.evidence[:1], [r, *after]
         pw.run["weak_direction"] = weak
         orient(pw, CachedFetcher(None, cache, "2026-12-22"))
         return r.inputs[0].ref
 
     assert run(["r1"]) == "c2"  # turned
     assert run([]) == "c1"  # a solid step the paper's steps do not ask to turn stays
+    uses = Reaction(id="r3", inputs=[Participant("c2")], outputs=[Participant("c3")], status="filled")  # the route fits bilirubin -> biliverdin
+    assert run(["r1"], (uses,)) == "c2"  # job 119: it holds no direction that only KEGG's writing gave
 
 
 def test_a_side_of_currency_alone_is_judged_with_all_its_compounds():

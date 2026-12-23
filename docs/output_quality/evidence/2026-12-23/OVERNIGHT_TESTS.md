@@ -28,6 +28,7 @@ Base commit `6a05e6de` (slim/loop). No OpenRouter call. Times are local. This fi
 | 2 | 112: KEGG's modules settle a hydrolysis with one product | 2 solid steps backwards | 0 backwards; covered 59 to 58 of 65 on pb36/5, where PathBank writes the step backwards | kept `acc1ede7` | +7 -1 / +14 | 45% |
 | 2 | 113: two oxidation states are not one compound with a typo | 12 wrong joins in saved runs | 1 | kept `fc9a3450` (A95) | +7 -5 / +11 | 46% |
 | 3 | 116: a step the model marked as another pathway's | backed 90/159 on the 8 rows it changes | 90/147: 10 wrong and 1 unclear step dashed, 0 right lost; covered unchanged | kept `8dcd6afe` | +15 -1 / +17 | 46% |
+| 3 | 115: one compound under two names | 14 rows: backed 205/331, covered 104/188 | 206/332, 105/188; 3 doubled solid steps gone, 0 right lost; one step now split right into its NAD and NADP forms | kept `77509247` (A97) | +56 -4 / +76 | 48% |
 
 ## 3. Baseline: every saved run replayed on `6a05e6de`
 113 rows (103 open, 10 hold), 0 crashes. Not replayable, no cached replies: set32 s_urea, pb36 11 and 16.
@@ -78,7 +79,7 @@ The two covered steps lost on pb36: one where PathBank is backwards (job 112), a
 Solid steps on the open rows: 1984 to 1996.
 
 FAULT found by comparing directions: four solid steps ran backwards against KEGG's own arrow, two of them since job 98
-(dev24/107 r33, pb36/9 r10), two older (dev24/111 r25, pb36/23 r9). One cause. Job 119.
+(dev24/107 r33, pb36/9 r10), two older (dev24/111 r25, pb36/23 r9). One cause. Job 119 turns all four, and a fifth dashed one (pb36/3 r24); in review.
 
 ## 6. Frozen commit: output checks on the 103 open rows
 | Check | Result |
@@ -102,3 +103,46 @@ commit (set32 choline and Kdo, fresh24/218, dev24/118, pb36/9, 30 and 34). No br
 | Number and place badges overlap | several, small |
 
 The same compound is drawn once per place, so one pathway can show it twice.
+
+## 7. Hand check of solid steps (frozen commit)
+60 random solid steps, 30 of them from the open pb36 rows 21 to 35 that were never hand checked, read against KEGG, Rhea, UniProt and
+Reactome records by an agent that wrote none of the code. One row per step: `HAND_CHECK.md`.
+
+| Set | Right | Wrong | Unclear |
+|---|---|---|---|
+| pb36 rows 21 to 35 | 18 | 11 | 1 |
+| All other open rows | 22 | 7 | 1 |
+| All 60 | 40 (67%, range about 54 to 77%) | 18 | 2 |
+
+By source: database only 34 of 41 right, paper and database 3 of 4, **paper only 3 of 15**. Paper-only steps are 386 of the 1893 solid ones.
+All 68 changed lines since the baseline: 21 only changed a name or charge form; 30 new steps, 25 right, 4 wrong, 1 unclear (none of the
+4 from the new UniProt pathway lines); 17 gone, 15 of them wrong or doubled, 1 right (pb36/9 r10, job 119), 1 for Angad to judge.
+
+| Cause of the wrong steps | Steps | What now |
+|---|---|---|
+| The parts of another pathway's step come in as this pathway's | 3 | job 120 |
+| The organism has a gene for the EC number, but it does something close and different | 2, and 2 new ones | open: KEGG's own gene link has the same gap |
+| An inner stage of one enzyme kept as a step | 2 | open |
+| Products of an engineered yeast given to yeast | 2 | open |
+| A passage about bacteria given to human, no Latin name in it | 2 | open |
+| A generic Reactome compound became a specific one | 2 | job 123 |
+| Many steps drawn as one, with an enzyme that does one part | 2 | Angad's call |
+| Same compound on both sides | 1, and 4 more rows | job 121 |
+| "Pi" read as phenyl isocyanate | 1 | job 122 |
+| Sharing glycine was enough to belong (tRNA charging) | 1 | Angad's call |
+
+BACKED says 53 to 81% on the same rows, so it is not far off; the hand check is stricter on what belongs.
+
+## 8. Job 100, native tool calls
+All 530 recorded replies were read through the new code: 2174 steps, 0 refused. Untested live. One live turn (under $0.01) decides it:
+`bash C:/t/slimfetch/j100/w.sh live C:/t/slimfetch/j100/live_check.py`, then merge `slim/fetch-j100`.
+
+## 9. Not tested
+- Any live model call. How the model reads a misspelled name, and native tools live.
+- set32 s_urea, pb36 11 and 16: no recorded replies. dev24 107 and 124, fresh24 203 and 224 have no recorded search replies.
+- The ten hold rows by hand: totals only, by rule.
+- A database that is down for part of a run was tested for GO, Rhea and NCBI, not for each of the others.
+
+## 10. First paid run
+Two pathways, after the live turn of job 100: Pterine Biosynthesis, human (fresh24/204) and Lipopolysaccharide Biosynthesis III, E. coli
+(dev24/120). Command: `bash C:/t/fast/par2.sh C:/t/slimfetch/j92/live.txt C:/t/fast/<out> <frozen tree> 2`.

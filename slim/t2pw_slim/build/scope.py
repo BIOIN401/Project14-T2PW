@@ -16,7 +16,10 @@ Job 116: a step the model called a neighbour, with no record but the paper's or 
 it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
 neighbour. A database step tied only through a step dashed this way falls with it.
 
-Job 121: judged last, a reaction with the same compounds in and out changes nothing and is `possible` (out/sbml.py never shows it).
+Job 120: a part marked neighbour of such a step (its ``summary_of``) is judged as that step. A shared compound ties it only
+when the part or the step supplies one; with no reason it is dashed, ids or not. A part with a reason of its own keeps it.
+
+Job 121: a reaction with the same compounds in and out changes nothing: it is `possible` and ties no other step.
 """
 from __future__ import annotations
 
@@ -78,27 +81,24 @@ def restore(pw: Pathway) -> None:
     pw.notes = [n for n in pw.notes if not n.text.startswith("Scope: ")]
 
 
-def _unchanged(pw: Pathway) -> list[str]:
-    """Dash every solid reaction that changes nothing. Returns their ids."""
-    idle = [r for r in pw.reactions if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}]
-    for r in idle:
-        r.scoped, r.status = r.status, "possible"
-        pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible (dashed).")
-    return [r.id for r in idle]
-
-
 def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
+    for r in pw.reactions:  # job 121: out/sbml.py never shows such a step
+        if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}:
+            r.scoped, r.status = r.status, "possible"
+            pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible (dashed).")
     goal, said = _goal(pw), _said(pw)
     claims = {r.id: said.get(r.id, []) for r in pw.reactions  # the steps the link rule covers
               if _listed_only(r) and (r.id in said or any(LINE in (e.note or "") for e in r.evidence))}
     if not goal and not said and not claims:
         for s in pw.reactions + pw.transports:
             s.why = "not judged: no compound of the pathway is its subject"
-        return _unchanged(pw)
+        return []
     link = {c: "the subject" for c in goal}  # compound -> what ties it here
     summed = {i for r in pw.reactions for i in r.summary_of}
+    whole = {i: s for s in sorted(pw.reactions, key=_borrowed, reverse=True) for i in s.summary_of}  # one not borrowed wins
+    judged = lambda r: s if r.scope == "neighbour" and (s := whole.get(r.id)) and _borrowed(s) else r  # noqa: E731  job 120
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
     uses: dict[str, int] = {}
     for p in (p for r in solid for p in r.inputs + r.outputs):
@@ -142,13 +142,15 @@ def mark(pw: Pathway) -> list[str]:
                 continue
             if r.id in claims:
                 r.why = joined(r)
-            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(r) or supplies(r)):
+            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(judged(r)) or supplies(r) or supplies(judged(r))):
                 r.why = f"it shares {pw.compound(shared[0]).name} with {link[shared[0]]}"
             if r.why:
                 if r.id in steps:
                     found = True
                     for c in mains[r.id]:
                         link.setdefault(c, f"step {r.id}")
+    off = {r.id for r in pw.reactions if (s := judged(r)) is not r and not s.why}  # the parts of a step with no reason to be here
+    summed -= off
     dashed = []
     for r in (r for r in pw.reactions if not r.why):
         if r.id in claims and mains[r.id]:
@@ -159,10 +161,10 @@ def mark(pw: Pathway) -> list[str]:
         elif not mains[r.id]:
             r.why = "not judged: it has only side, currency and shared compounds"
             continue
-        elif unresolved(pw, r.inputs + r.outputs):
+        elif r.id not in off and unresolved(pw, r.inputs + r.outputs):
             r.why = "not judged: a main compound has no KEGG id"
             continue
-        elif _borrowed(r) and mains[r.id] & set(link):
+        elif _borrowed(judged(r)) and mains[r.id] & set(link):
             r.why = "no link: marked as another pathway's, and it supplies no step of this one"
         else:
             r.why = "no link: no chain of its main compounds reaches the subject or a step that belongs"
@@ -177,4 +179,4 @@ def mark(pw: Pathway) -> list[str]:
     for t in pw.transports:
         t.why = next((f"it carries {pw.compound(c).name}, which ties to {link[c]}" for c in t.cargo if c in link),
                      "no link found; a transport is not dashed")
-    return dashed + _unchanged(pw)
+    return dashed

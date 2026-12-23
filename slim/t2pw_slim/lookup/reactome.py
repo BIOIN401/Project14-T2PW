@@ -62,13 +62,6 @@ def _entity(f: Any, base: str, x: Any) -> dict:
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 
-def own_names(e: dict, ents: list[dict]) -> list[str]:
-    """The entity's other names, without one that is the name of an entity with another ChEBI id (job 121: a Reactome record lists its
-    own product's name, and joining it made one compound of the two)."""
-    named = {name_key(x["name"]): x["chebi"] for x in ents}
-    return [s for s in e["syns"][1:6] if named.get(name_key(s)) in (None, e["chebi"])]
-
-
 def frame(pw: Pathway, f: Any) -> dict:
     """Add the Reactome or Plant Reactome steps. Returns {} when there are none (a note says why)."""
     site = site_for(pw)
@@ -97,7 +90,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef))
     ents = [e for _, _, i, o, _ in rows for e in list(i.values()) + list(o.values())]
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
-    joins += [(e["name"], s) for e in ents for s in own_names(e, ents)]
+    joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)
     for c in pw.compounds:
         for s in c.synonyms:
@@ -151,7 +144,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
                     x.status, x.reversible = "filled", None
         for e in list(ins.values()) + list(outs.values()):
             if (c := m.comp_by_key.get(m.keys.find(name_key(e["name"])))) is not None:
-                c.synonyms += [s for s in own_names(e, ents)[:4] if s != c.name and s not in c.synonyms]
+                c.synonyms += [s for s in e["syns"][1:5] if s != c.name and s not in c.synonyms]
     added = len({x.id for x in pw.reactions + pw.transports} - before)
     out = {"id": node["stId"], "name": node["name"], "site": site, "reactions": len(rows), "added": added,
            "joined": len(rows) - added - skipped, "skipped": skipped}
