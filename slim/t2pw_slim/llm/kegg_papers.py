@@ -58,10 +58,10 @@ def add_open_evidence(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Pat
     # the pathway name, and the names of the KEGG enzymes: the bare target ("histidine") alone finds kinases and probes
     enz = [p.name for r in steps for e in r.enzymes if (p := pw.protein(e)) and not p.name.startswith("EC ")]
     names = [pw.name] + list(dict.fromkeys(enz))[:MAX_ENZYME_NAMES]
-    epmc, ncbi = epmc_query_any(names, pw.organism), ncbi_term_any(names, pw.organism)
+    epmc, ncbi = epmc_query_any(names, pw.organism_names()), ncbi_term_any(names, pw.organism_names())
     known = {p.id.removeprefix("PMID:") for p in pw.papers}
     try:
-        passed, reasons = search_free(f, llm, settings, pw.name, pw.organism, epmc, ncbi, known, JUDGED)
+        passed, reasons = search_free(f, llm, settings, pw.name, pw.organism_names(), epmc, ncbi, known, JUDGED)
     except (LLMError, FetchError) as e:
         pw.note("pathway", "warn", f"KEGG frame: the search for open papers failed ({e}), so the steps cite KEGG only.")
         return 0
