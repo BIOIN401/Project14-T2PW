@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ..inputs import pubmed
-from ..inputs.search import _either, epmc_query, epmc_query_any, ncbi_term, ncbi_term_any, organism_score, search_free
+from ..inputs.search import epmc_query, epmc_query_any, ncbi_term, ncbi_term_any, organism_score, search_free
 from ..inputs.target import names_in, target_names
 from ..lookup.http import FetchError
 from ..model import Paper, Pathway
@@ -102,8 +102,8 @@ def _queries(a: str, b: str, enzyme: str, organism: str) -> tuple[str, str]:
     """Europe PMC and PubMed queries: the gap compound, and its neighbour or the enzyme, and the organism."""
     rest = [n.replace('"', "") for n in (b, enzyme) if n]
     a = a.replace('"', "")
-    epmc = f"{epmc_query(a, '')} AND {epmc_query_any(rest, '')}" + (_either(organism, '"{}"') if organism else "")
-    ncbi = f"{ncbi_term(a, '')} AND {ncbi_term_any(rest, '')}" + (_either(organism, "{}[Organism]") if organism else "")
+    epmc = f"{epmc_query(a, '')} AND {epmc_query_any(rest, organism)}"
+    ncbi = f"{ncbi_term(a, '')} AND {ncbi_term_any(rest, organism)}"
     return epmc, ncbi
 
 

@@ -10,15 +10,10 @@ from .kegg import organism_code
 
 
 def the_one(infos: dict[str, dict]) -> Optional[str]:
-    """Of the taxa one name points to ({id: efetch record}): the only one, else the only species ("mouse" is also the genus
-    Mus), else None: two species under one name are not guessed between."""
-    fit = list(infos) if len(infos) == 1 else [i for i, x in infos.items() if x.get("rank") == "species"]
+    """Of the taxa one name points to ({id: efetch record}): the only species ("mouse" is also the genus Mus), else the only one
+    below a species ("up"); never a genus or a kingdom, and never a choice between two."""
+    fit = [i for i, x in infos.items() if x.get("rank") == "species"] or [i for i, x in infos.items() if x.get("up")]
     return fit[0] if len(fit) == 1 else None
-
-
-def first_listed(chain: list, listed: Any) -> Any:
-    """``chain``: [(taxon, NCBI name)] from the taxon itself up to its species. The first whose name KEGG lists, else the taxon."""
-    return next((x for x in chain if listed(x[1])), chain[0])
 
 
 def resolve(pw: Pathway, f: Any) -> None:
@@ -35,18 +30,19 @@ def resolve(pw: Pathway, f: Any) -> None:
     if not ids:
         pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{typed}".')
         return
-    pw.taxon = int(ids[0]) if len(ids) == 1 else None  # kept even if the record below cannot be read
     found = {i: sources_more.ncbi_taxon_lineage(f, i) or {} for i in ids[:10]}
     one = the_one(found)
     if not one:
-        pw.note("pathway", "warn", f'"{typed}" is the name of more than one organism ({", ".join(x.get("name") or i for i, x in found.items())}), '
-                "so none was chosen; give the scientific name.")
+        many = ", ".join(x.get("name") or i for i, x in found.items() if x.get("rank") == "species" or x.get("up"))
+        ranks = " or ".join(dict.fromkeys(x.get("rank") or "unranked name" for x in found.values()))
+        pw.note("pathway", "warn", f'"{typed}" is the name of more than one organism ({many}), so none was chosen; give the scientific name.'
+                if many else f'NCBI ranks "{typed}" as a {ranks}, not a species, so no organism was chosen; give a species.')
         return
     pw.taxon, lin = int(one), found[one]
     pw.lineage = lin["lineage"]
     chain = [(one, lin["name"]), *lin["up"]]
     try:
-        taxon, name = first_listed(chain, lambda n: organism_code(f, n))
+        taxon, name = next((x for x in chain if organism_code(f, x[1])), chain[0])  # the taxon itself first, then up to its species
     except FetchError:  # KEGG is down: the stages that need it say so
         taxon, name = chain[0]
     if name.casefold() != typed.casefold():

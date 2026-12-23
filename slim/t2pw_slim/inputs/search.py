@@ -88,11 +88,12 @@ def ncbi_term_any(names: list[str], organism: str) -> str:
 
 def organism_score(want: str, got: Optional[str]) -> float:
     """1.0 same or contained, 0.5 unknown, 0.0 known mismatch (select.py _organism_score)."""
+    first, *typed = (want or "").strip().lower().split("|")  # "A|B": B is the typed name (Pathway.organism_names)
     b = (got or "").strip().lower()
-    names = [a for a in (want or "").strip().lower().split("|") if a]
-    if not names or not b:
+    if not first or not b:
         return 0.5
-    return 1.0 if any(a == b or a in b or b in a or set(a.split()) & set(b.split()) for a in names) else 0.0
+    same = first in b or b in first or set(first.split()) & set(b.split())
+    return 1.0 if same or any(re.search(rf"(?<![a-z]){re.escape(t)}s?(?![a-z])", b) for t in typed) else 0.0  # typed: whole words only
 
 
 def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> list[Candidate]:

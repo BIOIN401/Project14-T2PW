@@ -34,8 +34,8 @@ def target_terms(organism: str) -> re.Pattern | None:
         if not w:
             continue
         terms |= {n, *COMMON.get(n, ())}
-        if i == 0 or re.fullmatch(r"[A-Z][a-z]+ [a-z]+", name):  # a typed common name is only its own words ("sweet potato")
-            terms |= ({w[0]} - NO_GENUS) | ({f"{w[0][0]}. {w[1]}"} if len(w) > 1 else set())
+        terms |= ({w[0]} - NO_GENUS if i == 0 else set())  # the genus of the resolved name only: "Sweet potato" is no genus "sweet"
+        terms |= {f"{w[0][0]}. {w[1]}"} if len(w) > 1 else set()
     if not terms:
         return None
     return re.compile(r"(?<![a-z])(" + "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True)) + r")(?![a-z])", re.I)
