@@ -90,6 +90,15 @@ FAULT found by comparing directions: four solid steps ran backwards against KEGG
 | Dashed steps whose record names the species or a missing gene | 453, on 74 rows |
 | Scope check dashed a step | 24 steps on 12 rows |
 
-Drawings opened as pictures: 12 rows (7 on the baseline, 5 on the frozen commit). All readable, no broken arrow, no cut name.
-Small faults: a wide oval or enzyme box can cover a side molecule or an arrow tip next to it (pb36/34), some number and place badges
-overlap, one side arrow partly hidden (set32 Kdo). The same compound is drawn once per place, so one pathway can show it twice.
+Drawings opened as pictures: 12 rows, 5 from the baseline (dev24/101, fresh24/203 and 221, pb36/5 and 23) and 7 from the frozen
+commit (set32 choline and Kdo, fresh24/218, dev24/118, pb36/9, 30 and 34). No broken arrow, no cut name.
+| Seen | Where |
+|---|---|
+| One reaction drawn up to three times, its compound under two names | set32 Kdo (R1, R7, R10); job 115 |
+| A solid step drawn backwards | pb36/9 R10; job 119 |
+| A place "Cells" drawn inside the cytosol, as the target of an export | pb36/30 T4, open |
+| About 100 steps, readable only zoomed in | pb36/5 |
+| A wide oval or enzyme box covers a side molecule or an arrow tip | pb36/34 R6, R8, open |
+| Number and place badges overlap | several, small |
+
+The same compound is drawn once per place, so one pathway can show it twice.
