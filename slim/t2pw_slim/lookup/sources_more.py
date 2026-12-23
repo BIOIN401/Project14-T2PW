@@ -87,8 +87,8 @@ def rnacentral_ids(f: Any, name: str, taxon: Any) -> List[str]:
 
 
 def ncbi_taxon_lineage(f: Any, taxon: Any) -> Optional[Dict[str, Any]]:
-    """Scientific name, rank, lineage, a Prokaryote/Eukaryote class and, below species rank, the species (id, name) for one
-    taxon id (efetch taxonomy XML)."""
+    """Scientific name, rank, lineage, a Prokaryote/Eukaryote class and, below species rank, "up": [(id, name)] of the ancestors
+    up to the species, nearest first, for one taxon id (efetch taxonomy XML)."""
     if not re.match(r"^\d+$", str(taxon or "")):
         return None
     t = f.get_text(EUTILS + "efetch.fcgi", {"db": "taxonomy", "id": str(taxon), "retmode": "xml"})
@@ -101,5 +101,6 @@ def ncbi_taxon_lineage(f: Any, taxon: Any) -> Optional[Dict[str, Any]]:
 
     lineage = first("Lineage")
     cls = "Eukaryote" if "Eukaryota" in lineage else ("Prokaryote" if re.search(r"Bacteria|Archaea", lineage) else "")
-    up = re.search(r"<TaxId>(\d+)</TaxId>\s*<ScientificName>([^<]*)</ScientificName>\s*<Rank>species</Rank>", t)  # an ancestor's
-    return {"name": first("ScientificName"), "rank": first("Rank"), "lineage": lineage, "classification": cls, "species": up and up.groups()}
+    up = re.findall(r"<TaxId>(\d+)</TaxId>\s*<ScientificName>([^<]*)</ScientificName>\s*<Rank>([^<]*)</Rank>", t)  # the ancestors, root first
+    at = next((n for n, x in enumerate(up) if x[2] == "species"), len(up))
+    return {"name": first("ScientificName"), "rank": first("Rank"), "lineage": lineage, "classification": cls, "up": [x[:2] for x in up[at:][::-1]]}

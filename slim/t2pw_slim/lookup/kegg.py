@@ -110,7 +110,7 @@ def organism_code(f: Any, organism: str) -> Optional[str]:
         code, _, nm = line.partition("\t")[2].partition("; ")
         if code and nm.split(" (")[0].casefold() == want:
             return code
-        if code and first is None and nm.casefold().startswith(want + " "):
+        if code and first is None and nm.casefold().startswith(want + " ") and "phytoplasma" not in nm:  # named after its host ("Onion yellows")
             first = code
     return first
 

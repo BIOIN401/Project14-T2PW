@@ -1,11 +1,11 @@
 """The organism a person typed (job 118): read once through NCBI Taxonomy, before anything else asks a database about it."""
 from __future__ import annotations
 
-import re
 from typing import Any, Optional
 
 from ..model import Pathway
 from . import sources, sources_more
+from .http import FetchError
 from .kegg import organism_code
 
 
@@ -16,38 +16,42 @@ def the_one(infos: dict[str, dict]) -> Optional[str]:
     return fit[0] if len(fit) == 1 else None
 
 
+def first_listed(chain: list, listed: Any) -> Any:
+    """``chain``: [(taxon, NCBI name)] from the taxon itself up to its species. The first whose name KEGG lists, else the taxon."""
+    return next((x for x in chain if listed(x[1])), chain[0])
+
+
 def resolve(pw: Pathway, f: Any) -> None:
-    """Sets pw.taxon and pw.lineage. When KEGG lists no organism under the typed name, pw.organism becomes NCBI's scientific name,
-    a strain's becomes its species (name and taxon), and the typed one is kept in run["organism_typed"] for the outputs."""
+    """Sets pw.taxon and pw.lineage, and pw.organism to the name the databases know: NCBI's own, or for a strain KEGG does not
+    list the nearest ancestor up to the species that it does. The typed name is kept in run["organism_typed"] and a note."""
     db, typed = pw.run.setdefault("databases", {}), pw.organism
     try:
-        ids = sources.ncbi_taxids(f, typed)
-        if not ids:  # a common name, a synonym, another spelling NCBI lists
-            every = sources.ncbi_taxids(f, typed, "All Names")
-            infos = {i: (sources_more.ncbi_taxon_lineage(f, i) or {}) if len(every) > 1 else {} for i in every[:10]}
-            ids = [x for x in [the_one(infos)] if x]
-            if every and not ids:
-                pw.note("pathway", "warn", f'"{typed}" is the name of more than one organism ({", ".join(x.get("name") or i for i, x in infos.items())}), '
-                        "so none was chosen; give the scientific name.")
-                return
+        ids = sources.ncbi_taxids(f, typed) or sources.ncbi_taxids(f, typed, "All Names")  # the second: a common name, a synonym
         db["ncbi_taxonomy"] = "answered"
     except Exception as e:  # noqa: BLE001
         db["ncbi_taxonomy"] = f"not reached: {e}"
         pw.note("pathway", "warn", "NCBI Taxonomy could not be reached, so the organism has no taxon id.")
         return
     if not ids:
-        meant = re.search(r"<CorrectedQuery>([^<]+)<", f.get_text(sources.EUTILS + "espell.fcgi", {"db": "taxonomy", "term": typed}) or "")
-        pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{typed}".' + (f' Did you mean "{meant[1]}"?' if meant else ""))
+        pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{typed}".')
         return
-    pw.taxon = int(ids[0])
-    if len(ids) > 1:
-        pw.note("pathway", "info", f"NCBI Taxonomy gave {len(ids)} ids for the organism; the first ({ids[0]}) is used.")
-    lin = sources_more.ncbi_taxon_lineage(f, pw.taxon)
+    if len(ids) == 1:
+        pw.taxon = int(ids[0])  # kept even if the record below cannot be read
+    found = {i: sources_more.ncbi_taxon_lineage(f, i) or {} for i in ids[:10]}
+    one = the_one(found)
+    if not one:
+        pw.note("pathway", "warn", f'"{typed}" is the name of more than one organism ({", ".join(x.get("name") or i for i, x in found.items())}), '
+                "so none was chosen; give the scientific name.")
+        return
+    pw.taxon, lin = int(one), found[one]
     if not lin:
         return
-    pw.lineage = lin.get("lineage")
-    if organism_code(f, typed) is None:  # KEGG reads the typed name itself: nothing to translate
-        taxon, name = lin.get("species") or (pw.taxon, lin["name"])
-        if name and name.casefold() != typed.casefold():
-            pw.taxon, pw.organism, pw.run["organism_typed"] = int(taxon), name, typed
-            pw.note("pathway", "info", f'The organism "{typed}" was read as {name} (NCBI taxon {taxon}).')
+    pw.lineage = lin["lineage"]
+    chain = [(one, lin["name"]), *lin["up"]]
+    try:
+        taxon, name = first_listed(chain, lambda n: organism_code(f, n))
+    except FetchError:  # KEGG is down: the stages that need it say so
+        taxon, name = chain[0]
+    if name and name.casefold() != typed.casefold():
+        pw.taxon, pw.organism, pw.run["organism_typed"] = int(taxon), name, typed
+        pw.note("pathway", "info", f'The organism "{typed}" was read as {name} (NCBI taxon {taxon}).')

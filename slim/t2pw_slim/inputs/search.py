@@ -60,34 +60,39 @@ class SearchResult:
     queries: dict[str, str]
 
 
+def _either(organism: str, form: str) -> str:
+    """The organism clause of a query. ``organism`` may hold two names, "A|B" (Pathway.organism_names): a paper under either counts."""
+    parts = [form.format(o) for o in organism.split("|")]
+    return " AND " + (f"({' OR '.join(parts)})" if len(parts) > 1 else parts[0])
+
+
 def epmc_query(name: str, organism: str) -> str:
     q = f'TITLE_ABS:"{name}"'
-    return f'{q} AND "{organism}"' if organism else q
+    return q + _either(organism, '"{}"') if organism else q
 
 
 def ncbi_term(name: str, organism: str) -> str:
     q = f'"{name}"[tiab]'
-    return f"{q} AND {organism}[Organism]" if organism else q
+    return q + _either(organism, "{}[Organism]") if organism else q
 
 
 def epmc_query_any(names: list[str], organism: str) -> str:
     q = "(" + " OR ".join(f'TITLE_ABS:"{n}"' for n in names) + ")"
-    return f'{q} AND "{organism}"' if organism else q
+    return q + _either(organism, '"{}"') if organism else q
 
 
 def ncbi_term_any(names: list[str], organism: str) -> str:
     q = "(" + " OR ".join(f'"{n}"[tiab]' for n in names) + ")"
-    return f"{q} AND {organism}[Organism]" if organism else q
+    return q + _either(organism, "{}[Organism]") if organism else q
 
 
 def organism_score(want: str, got: Optional[str]) -> float:
     """1.0 same or contained, 0.5 unknown, 0.0 known mismatch (select.py _organism_score)."""
-    a, b = (want or "").strip().lower(), (got or "").strip().lower()
-    if not a or not b:
+    b = (got or "").strip().lower()
+    names = [a for a in (want or "").strip().lower().split("|") if a]
+    if not names or not b:
         return 0.5
-    if a == b or a in b or b in a or set(a.split()) & set(b.split()):
-        return 1.0
-    return 0.0
+    return 1.0 if any(a == b or a in b or b in a or set(a.split()) & set(b.split()) for a in names) else 0.0
 
 
 def europepmc(f: Any, name: str, organism: str, query: Optional[str] = None) -> list[Candidate]:
@@ -115,7 +120,7 @@ def openalex(f: Any, names: list[str], organism: str) -> list[Candidate]:
     params = {"filter": f"title_and_abstract.search:({terms}),open_access.is_oa:true,has_pmid:true",
               "per-page": PER_SOURCE, "select": "ids,title,publication_year,abstract_inverted_index,type"}
     if organism:
-        params["search"] = organism
+        params["search"] = organism.split("|")[0]
     return openalex_candidates((f.get_json(OPENALEX_WORKS, params) or {}).get("results") or [])
 
 
@@ -175,7 +180,7 @@ def dedupe(groups: list[list[Candidate]]) -> list[Candidate]:
 
 def judge(llm: Any, cands: list[Candidate], name: str, organism: str) -> list[str]:
     version, template = load_prompt("relevance")
-    system = fill(template, pathway=name, organism=organism or "any organism")
+    system = fill(template, pathway=name, organism=organism.replace("|", " or ") or "any organism")
     problems = []
     for c in cands[:MAX_JUDGED]:
         if not c.abstract:
