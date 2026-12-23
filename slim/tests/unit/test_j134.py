@@ -5,7 +5,8 @@ import os
 import pytest
 
 from t2pw_slim.lookup.cache import Cache, CachedFetcher
-from t2pw_slim.lookup.http import LOCK_TRIES, FetchError, Throttle, UrllibFetcher
+from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher
+from t2pw_slim.lookup.limit import LOCK_TRIES
 
 
 def refusing():
@@ -18,7 +19,7 @@ def test_a_database_403_ends_requests_to_that_host_and_caches_nothing(tmp_path):
     f = CachedFetcher(inner, Cache(str(tmp_path)), "2026-12-23")
     for path in ("a", "b"):
         with pytest.raises(FetchError, match="refused this machine") as e:
-            f.get_text("https://rest.kegg.jp/get/" + path)
+            f.get_text("https://rest.uniprot.org/uniprotkb/" + path)
         assert e.value.status == 403
     assert len(sent) == 1 and not list(tmp_path.rglob("*.json"))
 
@@ -26,7 +27,7 @@ def test_a_database_403_ends_requests_to_that_host_and_caches_nothing(tmp_path):
 @pytest.mark.parametrize("url,kind", [("https://publisher.example/x", "get_text"),
                                       ("https://api.core.ac.uk/v3/search/works", "get_json"),
                                       ("https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1/fullTextXML", "get_text"),
-                                      ("https://rest.kegg.jp/1.pdf", "get_bytes")])
+                                      ("https://rest.uniprot.org/1.pdf", "get_bytes")])
 def test_other_403s_keep_their_meaning(url, kind):
     sent, f = refusing()
     for _ in range(2):

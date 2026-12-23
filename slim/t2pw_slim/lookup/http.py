@@ -7,8 +7,6 @@ from __future__ import annotations
 import collections
 import http.client
 import json
-import os
-import re
 import threading
 import time
 import urllib.error
@@ -16,10 +14,8 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable, Dict, Optional, Protocol, Tuple
 
-try:
-    import msvcrt  # Windows file locks; the OS frees them when a process dies
-except ImportError:
-    msvcrt = None
+from ..config import SHARED_DIR
+from .limit import KEGG, Gate
 
 USER_AGENT = "t2pw-slim/0.1 (research tool)"
 MIN_INTERVAL = 0.34  # seconds: at most 3 requests per second per host (UniProt, EBI, NCBI eutils without a key, Rhea)
@@ -34,8 +30,9 @@ DOWN_TIMEOUT = 60.0  # Rhea can take 40 s for every answer: slow is not down
 TOTAL_READS = 3  # job 106: a whole request may take this many read timeouts
 # job 134: a 403 from one of these databases, asked without a key, refuses this machine, so the run stops asking. Not here:
 # publishers, and the paper services, where a 403 may be about one paper or about a key. A PDF request (get_bytes) never counts.
+# KEGG is not here (job 138): lookup/limit.py waits its refusal out for the whole machine.
 REFUSE_HOSTS = frozenset({
-    "rest.kegg.jp", "rest.uniprot.org", "www.rhea-db.org", "reactome.org", "plantreactome.gramene.org",
+    "rest.uniprot.org", "www.rhea-db.org", "reactome.org", "plantreactome.gramene.org",
     "hmdb.ca", "pubchem.ncbi.nlm.nih.gov", "eutils.ncbi.nlm.nih.gov", "api.ncbi.nlm.nih.gov", "api.cellosaurus.org"})
 RETRY_AFTER = 600.0  # job 136: seconds after such a refusal until the one later try; a second 403 ends it for the run
 # job 136: the databases that find or confirm steps, by the start of the url; one that does not answer is named at the run's end
@@ -44,8 +41,6 @@ STEP_SOURCES = (
     ("plantreactome.gramene.org/", "Plant Reactome"), ("eutils.ncbi.nlm.nih.gov/", "NCBI"), ("api.ncbi.nlm.nih.gov/", "NCBI"),
     ("www.ebi.ac.uk/chebi/", "ChEBI"), ("www.ebi.ac.uk/ols4/api/search", "ChEBI"),
     ("www.ebi.ac.uk/europepmc/webservices/rest/search", "Europe PMC search"))
-LOCK_TRIES = 100  # 10 ms apart, so about 1.5 s at most on Windows; then the request goes without the shared spacing
-MAX_AHEAD = 60.0  # seconds: a saved time further ahead than this is left from before a restart and is ignored
 
 
 HIDDEN_PARAMS = {"email", "api_key", "apikey", "key", "token", "password"}
@@ -75,6 +70,14 @@ class FetchError(Exception):
         self.status = status
 
 
+class Meanwhile(Exception):
+    """The answer came to the cache while this request waited for its turn; ``hit`` is the entry."""
+
+    def __init__(self, hit: Dict[str, Any]) -> None:
+        super().__init__("cached meanwhile")
+        self.hit = hit
+
+
 class Fetcher(Protocol):
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None,
                  headers: Optional[Dict[str, str]] = None) -> Any: ...
@@ -84,11 +87,13 @@ class Fetcher(Protocol):
 
 class Throttle:
     """Keeps ``interval`` seconds between requests to the same host. Clock and sleep are injectable. With a ``folder``,
-    all processes that share it also keep min(interval, MIN_INTERVAL) between them (monotonic is one clock for them all)."""
+    all processes that share it also keep min(interval, MIN_INTERVAL) between them, and ``gate`` holds the machine's
+    limit for KEGG (lookup/limit.py)."""
 
     def __init__(self, interval: float = MIN_INTERVAL, clock: Callable[[], float] = time.monotonic,
                  sleep: Callable[[float], None] = time.sleep, folder: Optional[str] = None) -> None:
-        self.interval, self.clock, self.sleep, self.folder = interval, clock, sleep, folder
+        self.interval, self.clock, self.sleep = interval, clock, sleep
+        self.gate = Gate(folder, clock=clock, sleep=sleep) if folder else None
         self._last: Dict[str, float] = {}
 
     def wait(self, host: str) -> float:
@@ -97,45 +102,12 @@ class Throttle:
         delay = 0.0 if last is None else max(0.0, last + self.interval - now)
         if delay:
             self.sleep(delay)
-        more = self._turn(host) if self.folder and self.interval and msvcrt else 0.0
+        shared = self.gate and self.interval and host not in self.gate.hosts  # a gated host is paced by Gate.send
+        more = self.gate.turn(host, min(self.interval, MIN_INTERVAL)) if shared else 0.0
         if more:
             self.sleep(more)
         self._last[host] = now + delay + more
         return delay + more
-
-    def _turn(self, host: str) -> float:
-        """Book the next request to ``host`` in the shared file and return the seconds until it. 0 if the file or its
-        lock cannot be had."""
-        path = os.path.join(self.folder, "host_" + re.sub(r"[^a-z0-9.-]", "_", host.lower())[:100])
-        try:
-            os.makedirs(self.folder, exist_ok=True)
-            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_BINARY)
-            try:
-                for left in reversed(range(LOCK_TRIES)):
-                    try:
-                        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)  # locks byte 0; nothing has moved the position yet
-                        break
-                    except OSError:
-                        if not left:
-                            return 0.0
-                        self.sleep(0.01)
-                try:
-                    try:
-                        last = float(os.read(fd, 32))
-                    except ValueError:  # a new or damaged file
-                        last = float("-inf")
-                    now = self.clock()
-                    at = now if last - now > MAX_AHEAD else max(now, last + min(self.interval, MIN_INTERVAL))
-                    os.lseek(fd, 0, os.SEEK_SET)
-                    os.write(fd, b"%-32.6f" % at)
-                    return at - now
-                finally:
-                    os.lseek(fd, 0, os.SEEK_SET)
-                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
-            finally:
-                os.close(fd)
-        except OSError:
-            return 0.0
 
 
 def within(seconds: float, fn: Callable[[], Any]) -> Any:
@@ -182,11 +154,14 @@ class UrllibFetcher:
                  sleep: Callable[[float], None] = time.sleep, down_hosts: frozenset = DOWN_HOSTS,
                  clock: Callable[[], float] = time.monotonic) -> None:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
+        if opener is _urlopen and not self.throttle.gate:  # a live fetcher is behind the machine's limit, whoever builds it
+            self.throttle.gate = Gate(str(SHARED_DIR / "limit"), clock=self.throttle.clock, sleep=self.throttle.sleep)
         self.timeout, self._open, self._sleep = timeout, opener, sleep
         self.down_hosts, self.waited = down_hosts, collections.Counter()
         self.given_up: Dict[str, Tuple[str, int]] = {}  # host -> (why, status); per fetcher (run.py builds one per run)
         self.clock, self.retry_at = clock, {}  # host that refused -> when it may be tried once more
         self.missed: set = set()  # STEP_SOURCES names that did not answer at least once
+        self.meanwhile: Optional[Callable[[], Any]] = None  # CachedFetcher's second look, after the wait for a turn
 
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
              extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
@@ -194,7 +169,7 @@ class UrllibFetcher:
             return self._ask(url, params, accept, extra)
         except FetchError as e:  # a 400 or a PDF says nothing about the database
             if not accept.startswith("application/pdf") and (
-                    e.status == -1 or e.status in RETRY_STATUS or urllib.parse.urlsplit(url).netloc in self.given_up):
+                    e.status in (-1, 403) or e.status in RETRY_STATUS or urllib.parse.urlsplit(url).netloc in self.given_up):
                 self.missed.update(n for start, n in STEP_SOURCES if url.split("://", 1)[-1].startswith(start))
             raise
 
@@ -212,10 +187,17 @@ class UrllibFetcher:
         status = 0
         timeout = max(self.timeout, DOWN_TIMEOUT) if host in self.down_hosts else self.timeout
         t = time.monotonic()
+        gate = self.throttle.gate
+
+        def call() -> Tuple[int, Dict[str, str], bytes]:
+            if self.meanwhile and (hit := self.meanwhile()) is not None:
+                raise Meanwhile(hit)
+            return self._open(url, headers, timeout)
+
         for attempt in range(self.retries + 1):
             t += self.throttle.wait(host)  # our own spacing is not the host's time (DOWN_SECONDS)
             try:
-                status, hdrs, body = self._open(url, headers, timeout)
+                status, hdrs, body = gate.send(host, call) if gate and host in gate.hosts else call()
             except (urllib.error.URLError, OSError, TimeoutError, ValueError, http.client.HTTPException) as e:  # bad URL, IncompleteRead
                 status, hdrs, body = -1, {}, str(e).encode()
             self.waited[host] += time.monotonic() - t
@@ -231,6 +213,8 @@ class UrllibFetcher:
                 self.retry_at.setdefault(host, self.clock() + RETRY_AFTER)
                 self.given_up[host] = (f"{host} refused this machine (HTTP 403) and is skipped {until}", 403)
                 raise FetchError(*self.given_up[host])
+            if status == 403 and host == KEGG and not accept.startswith("application/pdf"):  # the gate's waiting is used up
+                raise FetchError(f"{host} refused this machine (HTTP 403) and was not reached", 403)
             if status != -1 and status not in RETRY_STATUS:
                 raise FetchError(f"HTTP {status} for {safe_url(url)}", status)
             if attempt < self.retries:

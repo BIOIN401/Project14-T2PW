@@ -30,7 +30,7 @@ def test_one_later_try_after_a_refusal_and_a_second_refusal_ends_it():
 
     def ask():
         with pytest.raises(FetchError, match="refused this machine"):
-            f.get_text("https://rest.kegg.jp/get/a")
+            f.get_text("https://rest.uniprot.org/uniprotkb/a")
         return len(sent)
 
     assert ask() == 1
@@ -40,7 +40,7 @@ def test_one_later_try_after_a_refusal_and_a_second_refusal_ends_it():
     assert ask() == 2
     now[0] = 10 * RETRY_AFTER
     assert ask() == 2
-    assert f.missed == {"KEGG"}
+    assert f.missed == {"UniProt"}
 
 
 def test_the_end_line_names_the_databases_and_is_empty_when_all_answered():
