@@ -33,7 +33,7 @@ def test_f2_one_location_gives_the_place_marked_from_uniprot():
     assert db_place.fill(pw, f) == ["r1"]
     r = pw.reactions[0]
     assert r.place == "cytosol" and r.place_inferred and r.place_from == "UniProt Q16613"
-    assert any(e.kind == "db" and e.db == "UniProt" and e.note == "place from UniProt Q16613" for e in r.evidence)
+    assert not r.evidence  # a place source is not a step source (job 94): checks/off_route.py reads database evidence as one
     pl = pw.place("cytosol")
     assert pl is not None and pl.go == "GO:0005829" and pl.evidence[0].db == "UniProt"
     assert any("Place from UniProt Q16613" in n.text for n in pw.notes)

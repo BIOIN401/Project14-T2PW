@@ -233,3 +233,12 @@ Reports: `job88_result.md`, `job88_review.md` (the review is of bd14869e; its fi
 - 2042 solid steps of 106 saved rows: 16 dashed, by the coder's reading 13 neighbours, 1 real (ergosterol), 2 borderline. 0 PathBank steps lost. 42 rows have no subject compound and are not judged.
 - go lists: 23 of 63 off-pathway lines caught, 3 of 60 good ones lost (3 of 26 dashed, over the 1 in 10 limit; two come from the hub limit).
 - Known loss: a real step stays dashed when the next step of the route is missing from the file.
+
+## Job 94, a location source or a bare Rhea record is no proof that a step belongs (merged on slim/loop; saved rows recomputed, three rows replayed)
+Reports: `job94_result.md`, `job94_review.md` (the review is of d42358f6; its two conditions are in 74feb96d).
+- 106 saved rows: 6 solid steps turn dashed, all neighbouring pathways, checked online by the reviewer (five of them; the sixth, s_omega3 r1, by both readers). Known steps found unchanged; extras down 6.
+
+## Job 92, a step from a `go` list must hang on the working file (merged on slim/loop; recorded replies and go lists, no model run)
+Reports: `job92_result.md`, `job92_review.md` (the review is of acacc995; its findings are fixed in da65170b, and f529e258 limits the rule to steps only a go list backs, decided by the main session).
+- go lists with hand-made links: 45 of 63 off-pathway lines caught (job 88 alone 23), 6 of 38 good ones lost.
+- 44 rows of recorded replies: no step changes against job 88. No recorded reply used the go tool, so the first live run is the first real test.

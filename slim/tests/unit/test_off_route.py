@@ -40,3 +40,9 @@ def test_empty_route_changes_nothing():
     for r in pw.reactions[:2]:
         r.status = "possible"  # no solid core step and no solid step at the target: the route is empty
     assert off_route(pw) == {}
+
+
+def test_a_rhea_record_does_not_keep_a_step():
+    pw = _pw(Reaction(id="r5", inputs=[Participant("c1")], outputs=[Participant("c3")], evidence=P))
+    pw.reactions[2].evidence = P + [Evidence(kind="db", db="Rhea", accession="RHEA:1")]
+    assert set(off_route(pw)) == {"r3", "r4"}
