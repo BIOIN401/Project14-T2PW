@@ -108,3 +108,17 @@ def test_fill_compounds_sets_one_id_and_keeps_the_rest():
     assert {"CHEBI:18237", "CHEBI:14321", "CHEBI:29987"} <= set(c.suggestions) and "CHEBI:16015" not in c.suggestions
     fam = pw.run["chebi_families"]["16015"]  # Rhea's charged forms still match the chosen id
     assert {"29985", "14321", "29987"} <= set(fam)
+
+
+def test_a_short_symbol_is_not_guessed():
+    hits = lambda *ids: [{"id": i} for i in ids]  # noqa: E731
+    ids = lambda name, *h: [x["id"] for x in chebi_pick.unguessed(name, hits(*h))]  # noqa: E731
+    assert ids("Pi", "53806", "35780") == [] and ids("pi", "53806", "35780") == []  # five molecules, none the currency one
+    assert ids("CL", "23116") == []  # a single hit that only looks like chloride
+    assert ids("CDP", "3611", "17239") == ["17239"] and ids("ADP", "16761", "1") == ["16761"]
+    assert ids("T4", "75602", "18332") == [] and ids("GM4", "27499") == ["27499"]
+    assert chebi_pick.stranger("CL", ["CHEBI:23116"], ["CHEBI:29310"]) and chebi_pick.stranger("T2", ["CHEBI:29298"], [])
+    assert chebi_pick.stranger("CL", ["CHEBI:23116"], ["CHEBI:29310", "CHEBI:23116"])
+    assert not chebi_pick.stranger("T4", ["CHEBI:75602", "CHEBI:18332"], ["CHEBI:18332"])
+    assert not chebi_pick.stranger("T4", ["PW_C000169"], []) and not chebi_pick.stranger("thyroxine", ["CHEBI:1"], [])
+    assert ids("zinc", "30185", "27363") == ["30185", "27363"]  # a word, not a symbol
