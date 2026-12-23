@@ -180,6 +180,7 @@ def fill_proteins(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) -
         except FetchError as e:
             status["uniprot"] = f"not reached: {e}"
             pw.add_check("uniprot_lookup", p.id, "unknown", "uniprot", "UniProt could not be reached")
+            continue  # not asked, so no "no entry was found" note
         if not p.uniprot and not p.suggestions and pw.taxon:
             pw.note(p.id, "info", f'No UniProt entry was found for "{p.name}" in taxon {pw.taxon}. It is kept by name.')
         elif not p.uniprot and not pw.taxon and not status.get("uniprot", "").startswith("not reached"):

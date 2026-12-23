@@ -245,10 +245,10 @@ def find_papers(f: Any, llm: Any, settings: Any, name: str, organism: str, run_d
         except FetchError as e:
             reasons.append(f"{label} could not be reached ({e})")
     # also search by the target molecule and its ChEBI names (A6); the name search stays first, so it is judged first
-    try:
-        target, names = target_names(f, name)
-    except FetchError:
-        target, names = "", []
+    missed: list = []
+    target, names = target_names(f, name, missed=missed)
+    if missed:  # first, so a short list of reasons shows it
+        reasons.insert(0, f"The target's other names could not be checked, ChEBI was not reached: {missed[0]}")
     names = search_names(target, names, MAX_SEARCH_NAMES)
     queries = {"europepmc": epmc_query(name, organism), "pubmed": ncbi_term(name, organism)}
     if names and names != [target]:  # the target alone is the name search again

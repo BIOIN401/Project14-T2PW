@@ -6,11 +6,15 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from typing import Any, Dict, Optional
+import re
+from typing import Any, Dict, Optional, Tuple
 
-from .http import safe_params
+from .http import Meanwhile, safe_params
+from .kegg_parse import BASE, batch, by_id
 
 DEFAULT_DIR: Optional[str] = None  # callers pass Settings.cache_dir / "http"
+INDEX = "kegg_entries.tsv"  # job 138: "op <tab> id <tab> cache key" for every id of every cached KEGG batch
+FIRST_URL = re.compile(rb'\{"url": "([^"]+)"')
 
 
 def request_key(kind: str, url: str, params: Optional[Dict[str, Any]]) -> str:
@@ -24,6 +28,8 @@ class Cache:
     def __init__(self, folder: Optional[str] = DEFAULT_DIR) -> None:
         self.folder = folder
         self._mem: Dict[str, Dict[str, Any]] = {}
+        self._ids: Dict[Tuple[str, str], str] = {}  # (op, id) -> the key of an answer that was asked about it
+        self._read = 0  # bytes of the index file already read
 
     def _path(self, key: str) -> Optional[str]:
         return os.path.join(self.folder, key[:2], key + ".json") if self.folder else None
@@ -54,8 +60,69 @@ class Cache:
         p = self._path(key)
         if p:
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, "w", encoding="utf-8") as fh:
+            tmp = f"{p}.{os.getpid()}.tmp"  # replaced whole, so another process never reads half an entry
+            with open(tmp, "w", encoding="utf-8") as fh:
                 json.dump(entry, fh, ensure_ascii=False)
+            try:
+                os.replace(tmp, p)
+            except OSError:  # Windows: a reader holds the old file, which answers the same question
+                os.remove(tmp)
+        if not params and (asked := batch(url)):
+            self._ids.update({(asked[0], x): key for x in asked[1]})
+            if self.folder and os.path.exists(os.path.join(self.folder, INDEX)):  # no index yet: the build finds this file
+                with open(os.path.join(self.folder, INDEX), "a", encoding="utf-8") as fh:
+                    fh.write("".join(f"{asked[0]}\t{x}\t{key}\n" for x in asked[1]))
+
+    def part(self, op: str, ident: str) -> Optional[Tuple[str, str]]:
+        """(what KEGG answered for one id of a batch, when it was asked), from any cached batch that held it."""
+        if (op, ident) not in self._ids and self.folder:
+            self._load()
+        hit = self.get(self._ids[op, ident]) if (op, ident) in self._ids else None
+        asked = hit and batch(hit["url"])  # the index is only a pointer: the entry itself says what was asked
+        if not asked or asked[0] != op or ident not in asked[1]:
+            return None
+        parts = by_id(op, asked[1], hit["value"])
+        return None if parts is None else (parts[ident], hit.get("retrieved") or "")
+
+    def _load(self) -> None:
+        path = os.path.join(self.folder, INDEX)
+        if not os.path.exists(path):
+            build_index(self.folder)
+        if not os.path.exists(path):
+            return
+        with open(path, "rb") as fh:
+            fh.seek(self._read)
+            new = fh.read()
+        new = new[:new.rfind(b"\n") + 1]  # a line another process is still writing is read next time
+        self._read += len(new)
+        for line in new.decode("utf-8", "replace").splitlines():
+            if len(cols := line.split("\t")) == 3:
+                self._ids[cols[0], cols[1]] = cols[2]
+
+
+def build_index(folder: str) -> None:
+    """Once per cache folder: read the first bytes of every entry, where its url is, and list the KEGG batches' ids."""
+    if not os.path.isdir(folder):
+        return
+    lines, start = [], b'{"url": "' + BASE.encode()
+    for sub in os.scandir(folder):
+        for f in os.scandir(sub.path) if sub.is_dir() else ():
+            if not f.name.endswith(".json"):
+                continue
+            try:
+                with open(f.path, "rb") as fh:
+                    head = fh.read(1000)
+            except OSError:
+                continue
+            if head.startswith(start) and (m := FIRST_URL.match(head)) and (asked := batch(m[1].decode())):
+                lines += [f"{asked[0]}\t{x}\t{f.name[:-5]}\n" for x in asked[1]]
+    tmp = os.path.join(folder, f"{INDEX}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write("".join(lines))
+        os.replace(tmp, os.path.join(folder, INDEX))
+    except OSError:  # no index: an old batch is asked again, nothing else changes
+        pass
 
 
 class CachedFetcher:
@@ -74,12 +141,38 @@ class CachedFetcher:
             self.hits += 1
             self.dates.append(hit.get("retrieved") or self.today)  # the entry's own date, not today's
             return hit["value"]
+        if kind == "text" and not params and (asked := batch(url)) and (value := self._from_parts(url, *asked)) is not None:
+            return value
         self.requests += 1
-        # headers (a key) are neither part of the cache key nor stored; only a call that has some passes them on
-        value = getattr(self.inner, "get_" + kind)(url, params, **({"headers": headers} if headers else {}))
+        self.inner.meanwhile = lambda: self.cache.get(key)
+        try:  # headers (a key) are neither part of the cache key nor stored; only a call that has some passes them on
+            value = getattr(self.inner, "get_" + kind)(url, params, **({"headers": headers} if headers else {}))
+        except Meanwhile as m:  # another process fetched it while this one waited
+            self.requests, self.hits = self.requests - 1, self.hits + 1
+            self.dates.append(m.hit.get("retrieved") or self.today)
+            return m.hit["value"]
+        finally:
+            self.inner.meanwhile = None
         self.cache.put(key, url, params, value, self.today)
         self.dates.append(self.today)
         return value
+
+    def _from_parts(self, url: str, op: str, ids: list) -> Optional[str]:
+        """A new combination of KEGG ids: the cached answers of each, and one request for the ids not held. None when
+        nothing is held, so the url is asked as it stands."""
+        have = {x: got for x in ids if (got := self.cache.part(op, x))}
+        if not have:
+            return None
+        parts = {x: got[0] for x, got in have.items()}
+        if rest := [x for x in ids if x not in have]:
+            fresh = by_id(op, rest, self._go("text", f"{BASE}{op}/" + "+".join(rest), None))
+            if fresh is None:
+                return None
+            parts.update(fresh)
+        else:
+            self.hits += 1
+        self.dates.append(min(got[1] for got in have.values()) or self.today)
+        return "".join(parts[x] for x in ids)
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:
         return self._go("json", url, params, headers)

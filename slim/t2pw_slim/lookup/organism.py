@@ -8,6 +8,7 @@ from ..model import Pathway
 from . import sources, sources_more
 from .http import FetchError
 from .kegg import organism_code
+from .quote_org import not_checked
 
 
 DATASETS = "https://api.ncbi.nlm.nih.gov/datasets/v2/taxonomy/taxon/"
@@ -47,8 +48,8 @@ def resolve(pw: Pathway, f: Any) -> None:
         return
     try:
         found = {i: sources_more.ncbi_taxon_lineage(f, i) for i in ids[:10]}
-    except FetchError:
-        found = {}
+    except FetchError as e:
+        found, db["ncbi_taxonomy"] = {}, f"not reached: {e}"
     if not found or not all(found.values()):  # a record missing: no choosing among the rest
         if len(sci) == 1:  # the typed name is NCBI's own name of one taxon, so the id stands without the record
             pw.taxon = int(sci[0])
@@ -67,8 +68,9 @@ def resolve(pw: Pathway, f: Any) -> None:
     chain = [(one, lin["name"]), *lin["up"]]
     try:
         taxon, name = next((x for x in chain if organism_code(f, x[1])), chain[0])  # the taxon itself first, then up to its species
-    except FetchError:  # KEGG is down: the stages that need it say so
+    except FetchError as e:  # KEGG is down, so no walk up to a parent it lists
         taxon, name = chain[0]
+        not_checked(pw, "KEGG", f"Whether KEGG lists {name} or a species above it", e)
     if name.casefold() != typed.casefold():
         pw.taxon, pw.organism, pw.run["organism_typed"] = int(taxon), name, typed
         pw.note("pathway", "info", f'The organism "{typed}" was read as {name} (NCBI taxon {taxon}).')

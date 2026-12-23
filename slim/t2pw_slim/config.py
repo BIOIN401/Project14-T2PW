@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 SLIM_DIR = Path(__file__).resolve().parent.parent  # the slim/ folder
+SHARED_DIR = Path.home() / ".t2pw-slim"  # job 138: one folder per user for every tree, shell and cache (lookup/limit.py)
 
 # name -> (default, help). Order is the order `config` prints.
 SPEC: dict[str, tuple[str, str]] = {

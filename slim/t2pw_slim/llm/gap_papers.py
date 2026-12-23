@@ -17,7 +17,7 @@ from typing import Any
 from ..inputs import pubmed
 from ..inputs.search import epmc_query, epmc_query_any, ncbi_term, ncbi_term_any, organism_score, search_free
 from ..inputs.target import names_in, target_names
-from ..lookup.http import FetchError
+from ..lookup.quote_org import not_checked
 from ..model import Paper, Pathway
 from ..rag.chunk import windows
 from ..rag.embed import RagError, embed
@@ -171,15 +171,15 @@ def fill_gaps(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
               post: Any = None) -> int:
     """Add steps for the route gaps from other papers. Returns how many steps were added. New paper texts are appended
     to ``papers`` (the run's list), so the checks later read them too."""
-    try:  # the target's names from ChEBI (the name search uses them too), so "palmitic acid" is found for hexadecanoic acid
-        syn = target_names(f, pw.name)[1]
-    except FetchError:
-        syn = []
+    missed: list = []  # the target's names from ChEBI (the name search uses them too), so "palmitic acid" is found for hexadecanoic acid
+    syn = target_names(f, pw.name, missed=missed)[1]
+    if missed:
+        not_checked(pw, "ChEBI", "Gap search: the target's other names", missed[0])
     todo = route_gaps(pw, syn)[:MAX_GAPS_SEARCHED]
     st: dict = {"gaps": [], "queries": [], "papers": {}, "batches": 0, "fetches": 0, "asks": 0, "added": 0}
     pw.run["gap_search"] = st
     if not todo:
-        why = ("no compound is named like the target" if not target_ids(pw, syn) else
+        why = ("no compound is named like the target" + (" as typed" if missed else "") if not target_ids(pw, syn) else
                "the route to the target is complete or has no gap")
         pw.note("pathway", "info", f"Gap search: no gap lies on the route to the target ({why}), so no other paper "
                                    "was searched.")

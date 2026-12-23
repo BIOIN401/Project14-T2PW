@@ -28,6 +28,45 @@ from .kegg import organism_code
 from .quote_confirm import confirm, one_reaction
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
+# job 136: a database that was not reached never reads as "nothing found". pw.run["databases"] keys of those that find or confirm steps
+STEP_KEYS = {"kegg": "KEGG", "rhea": "Rhea", "uniprot": "UniProt", "chebi": "ChEBI", "reactome": "Reactome", "ncbi_taxonomy": "NCBI"}
+UNREACHED = "Not every database was reached"
+
+
+def down(pw: Pathway, database: str, why: Any) -> None:
+    pw.run.setdefault("databases", {})[database.casefold()] = f"not reached: {why}"
+
+
+def not_checked(pw: Pathway, database: str, what: str, why: Any) -> None:
+    """One warning for a stage that a database did not answer."""
+    down(pw, database, why)
+    pw.note("pathway", "warn", f"{what} could not be checked, {database} was not reached: {why}")
+
+
+def step_missed(pw: Pathway, sid: str) -> tuple[list[str], str]:
+    """(the databases not reached for step ``sid``, the sentences that say so). Rhea leaves an unknown check (lookup/rhea.py); a step
+    Rhea was never asked about may lack an id because ChEBI or UniProt left one (lookup/compounds.py, proteins.py)."""
+    lost = [("KEGG", sid in pw.run.get("kegg_unchecked", [])),
+            ("Rhea", any(c.about == sid and c.name == "rhea_lookup" and c.verdict == "unknown" for c in pw.checks))]
+    names = [n for n, missed in lost if missed]
+    text = f"{' and '.join(names)} could not be reached, so it could not be checked there. " if names else ""
+    r = next((r for r in pw.reactions if r.id == sid), None)
+    if r is None or sid in pw.run.get("rhea_tried", []):
+        return names, text
+    mine = {("chebi_lookup", p.ref) for p in r.inputs + r.outputs} | {("uniprot_lookup", e) for e in r.enzymes}
+    hit = {c.name for c in pw.checks if (c.name, c.about) in mine and c.verdict == "unknown" and c.detail.endswith("could not be reached")}
+    ids = [n for n, check in (("ChEBI", "chebi_lookup"), ("UniProt", "uniprot_lookup")) if check in hit]
+    if ids:
+        text += f"{' and '.join(ids)} could not be reached, so it could not be asked of Rhea. "
+    return names + ids, text
+
+
+def unreached(pw: Pathway, f: Any) -> str:
+    """The run's end line, "" when every database answered. ``f``: the run's fetcher, or None."""
+    names = {STEP_KEYS[k] for k, v in (pw.run.get("databases") or {}).items() if k in STEP_KEYS and str(v).startswith("not reached")}
+    names |= getattr(getattr(f, "inner", f), "missed", set())
+    return f"{UNREACHED} ({', '.join(sorted(names))}), so a step that is missing or dashed is not a finding that no database has it" if names else ""
+
 
 def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     """What a demotion changes elsewhere: (a) a summary step whose chain holds a possible step no longer sums up a drawn chain, so it is
@@ -75,6 +114,7 @@ def kegg_lines(pw: Pathway, f: Any, code: Optional[str]) -> list[dict]:
             rid, why, against = one_reaction(pw, f, code, r)
         except FetchError as e:
             unchecked.append(r.id)
+            down(pw, "KEGG", e)
             pw.note(r.id, "warn", f"KEGG confirmation: a lookup failed ({e}), so the check against KEGG could not be made.")
             continue
         if rid:
@@ -102,6 +142,7 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
     except FetchError as e:
         pw.note("pathway", "warn", f"Quote organism check: KEGG could not be reached ({e}), so no quoted step was checked.")
         rec["error"] = str(e)
+        down(pw, "KEGG", e)
         pw.run["kegg_lines"] = kegg_lines(pw, f, None)
         return rec
     rec["organism_code"] = code
