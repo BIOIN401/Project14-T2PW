@@ -74,3 +74,10 @@ def test_a_neighbour_step_is_tied_only_when_it_supplies_a_step_of_the_pathway():
     assert pw.reactions[2].why == "no link: marked as another pathway's, and it supplies no step of this one"
     pw.reactions[2].evidence.append(Evidence("db", db="KEGG", accession="R00002", note="reaction R00002"))
     assert scope.mark(pw) == ["r4"]  # a record that has pathways is for the database gates
+
+
+def test_a_neighbour_step_that_supplies_a_hub_compound_stays():
+    pw = _pw(("x", "omega"), ("x", "a"), ("a", "b"), ("a", "c"), ("a", "d"), ("a", "e"))  # five steps use a: a hub
+    pw.reactions[1].scope = "neighbour"
+    pw.reactions[2].evidence = [Evidence("paper", paper="PMID:1", quote="a gives b")]  # the core step that uses a
+    assert "r2" not in scope.mark(pw) and pw.reactions[1].why == "it shares x with step r1"

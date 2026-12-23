@@ -13,7 +13,8 @@ be a first step of an empty file. When the file has nothing to join, or the step
 Every other step is judged as above. The model's reason is shown for every step of the loop.
 
 Job 116: a step the model called a neighbour, with no record but the paper's or Rhea's, is not tied by a shared compound unless
-it supplies one: a main product of it is used by a step that belongs and is not itself called a neighbour.
+it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
+neighbour. A database step tied only through a step dashed this way falls with it.
 """
 from __future__ import annotations
 
@@ -120,7 +121,7 @@ def mark(pw: Pathway) -> list[str]:
     if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
         claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
     def supplies(r: Reaction) -> bool:
-        out = mains[r.id] & {p.ref for p in r.outputs}
+        out = main_compounds(pw, r, goal, {}) & {p.ref for p in r.outputs}  # no hub limit: it stops chains, not a supplier
         return any(t.why and t.scope != "neighbour" and out & {p.ref for p in t.inputs} for t in solid)
     found = True
     while found:  # walk out from what belongs, through solid steps only
