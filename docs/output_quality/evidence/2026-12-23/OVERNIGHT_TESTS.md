@@ -37,6 +37,7 @@ Base commit `6a05e6de` (slim/loop). No OpenRouter call. Times are local. This fi
 | 6 | 123: a generic Reactome compound became a specific one (hand check) | pb36/17 85 solid, ceramide steps doubled; human heme: 2 wrong steps | pb36/17 79 solid, the ceramide steps joined; both heme steps right; 0 right lost on 19 rows | kept `395ccada` (A105). A smaller version left the 2 heme steps wrong | +20 -0 / +40 | 51% |
 | 7 | 124: a step drawn twice, because the last join ran before the places and Rhea ids were known | 12 rows: 251 solid, backed 179, covered 87/147 | 243 solid, backed 172, covered 87/147; 9 second copies joined, all 9 right, 0 steps lost | kept `b7807a08` (A106) | +28 -8 / +18 | 51% |
 | 8 | A paper step linked to nothing passes no link on (xylitol row) | 103 rows, scratch only | 3 wrong steps dashed, but 7 right ones too | dropped (A107) | 0 | 51% |
+| 9 | 125: the cofactors of two database records added into one step (second hand check) | 11 solid steps list both ATP and GTP, or NAD and NADP, or the like; 23 rows backed 544/657 | each is one whole reaction; backed 549/657, covered 387/501 both, 0 solid steps lost | kept `e093d124` (A108). The coder's first version left 4 steps on the wrong record, caught in review | +26 -7 / +53 | 53% |
 
 ## 3. Baseline: every saved run replayed on `6a05e6de`
 113 rows (103 open, 10 hold), 0 crashes. Not replayable, no cached replies: set32 s_urea, pb36 11 and 16.
@@ -183,7 +184,7 @@ The 5 lost steps are still in the output, but dashed. Their three organisms have
 
 | Cause | Open rows | State |
 |---|---|---|
-| The cofactors of two database records added into one step (ATP and GTP, NAD and NADP) | 13 steps in 11 rows | job 125 |
+| The cofactors of two database records added into one step (ATP and GTP, NAD and NADP) | 13 steps in 11 rows | 11 solid steps fixed, job 125 |
 | A gene for the EC number taken as proof of the exact reaction | at most 39 steps in 23 rows, many of them right | needs the live model |
 | Another pathway's step stays | not countable by a scan | needs the live model |
 | Several reactions drawn as one paper step | 13 steps in 12 rows name no enzyme | a trial lost 4 to 5 right steps; decision 1 below |
@@ -191,6 +192,18 @@ The 5 lost steps are still in the output, but dashed. Their three organisms have
 | One compound under two names inside a step | 3 steps in 2 rows | open, small |
 
 Every step: `HAND_CHECK_2.md`.
+
+**Last commit `e093d124`.** All 113 rows replayed once more: 0 crashes, outputs agree in all 103 open rows, and the only solid steps that changed are the 11 of job 125.
+
+| Set | Backed | Covered |
+|---|---|---|
+| set32 | 329/455 (72%) | 207/280 (74%) |
+| fresh24 | 149/276 (54%) | 103/277 (37%) |
+| dev24 | 264/369 (72%) | 123/300 (41%) |
+| pb36 | 614/746 (82%) | 396/593 (67%) |
+| hold, totals only | 85/116 (73%) | 49/135 (36%) |
+
+**Why the loop stopped.** Not usage (53% of the 80% limit). Round 8 brought nothing and round 9 corrected 0.6% of the solid steps. The second hand check found nothing else that is cheap: what is left needs the live model or one of the decisions below. That is one round with no gain and one small one, not strictly two with none.
 
 ## 12. For Angad to decide
 
