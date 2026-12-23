@@ -27,7 +27,6 @@ from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
 from ..build.scope import GO, LOOP, mark, restore
 from ..inputs.target import target_of
-from ..lookup.metacyc_member import members
 from ..model import Evidence, Pathway
 from ..run import _scrub
 from .agent_ground import Verdict, copy_of_solid, ground, split_amounts
@@ -267,7 +266,7 @@ def _merge(pw: Pathway, base: Pathway, items: list, tools: Tools, papers: list, 
     _apply(work, items, tools, got, run_dir, st)
     if "links" in work.run:
         pw.run["links"] = work.run["links"]
-    mark(work, members(work, tools.f))  # job 88, over all of ``work``: a step a later one connects is judged again at the next merge
+    mark(work)  # job 88, over all of ``work``: a step a later one connects is judged again at the next merge
     for k in ("papers", "places", "compounds", "proteins", "reactions", "transports", "notes"):
         setattr(pw, k, getattr(work, k))
     papers.extend(x for x in got if x[0] not in {p[0] for p in papers})

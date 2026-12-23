@@ -11,8 +11,6 @@ Job 92: a step of the search loop (``run["links"]``) whose id its go tool listed
 (which has no pathway), is held to more, ids or not: it must share a main compound, by element or KEGG id, with a solid step that belongs (the step the model named is tried first), or
 be a first step of an empty file. When the file has nothing to join, or the step has no main compound, the rule above judges.
 Every other step is judged as above. The model's reason is shown for every step of the loop.
-
-Job 101: a step with no reason gets one when a MetaCyc pathway of this name lists its Rhea or KEGG id (lookup/metacyc_member.py).
 """
 from __future__ import annotations
 
@@ -36,12 +34,6 @@ def _curated(pw: Pathway, r: Reaction, asked: bool) -> str:
                 e.db == "KEGG" and ("KEGG module M" in note or ((m := MAP.search(note)) and own_map(pw, m[1])))):
             return f"the {e.db} record of this pathway lists it ({e.accession})"
     return ""
-
-
-def _member(r: Reaction, listed: dict) -> str:
-    """The MetaCyc pathway of this name that lists a Rhea or KEGG reaction the step cites."""
-    return next((f"the MetaCyc pathway {m[1]} ({m[0]}) lists it ({e.accession})" for e in r.evidence
-                 if e.db in ("Rhea", "KEGG") and (m := listed.get(e.accession))), "")
 
 
 def _go_only(r: Reaction) -> bool:
@@ -73,9 +65,8 @@ def restore(pw: Pathway) -> None:
     pw.notes = [n for n in pw.notes if not n.text.startswith("Scope: ")]
 
 
-def mark(pw: Pathway, listed: dict | None = None) -> list[str]:
-    """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids.
-    ``listed``: what metacyc_member.members() returned."""
+def mark(pw: Pathway) -> list[str]:
+    """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
     goal, said = _goal(pw), _said(pw)
     claims = {r.id: said[r.id] for r in pw.reactions if r.id in said and _go_only(r)}  # the steps the link rule covers
@@ -117,11 +108,6 @@ def mark(pw: Pathway, listed: dict | None = None) -> list[str]:
         return ""
     if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
         claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
-    for r in pw.reactions:  # job 101, only now: a MetaCyc reason must not change which steps the link rule covers, so it only adds
-        if not r.why and (why := _member(r, listed or {})):
-            r.why = why
-            for c in mains[r.id] if r.id in steps else ():
-                link.setdefault(c, f"step {r.id}")
     found = True
     while found:  # walk out from what belongs, through solid steps only
         found = False
