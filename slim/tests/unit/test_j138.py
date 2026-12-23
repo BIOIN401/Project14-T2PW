@@ -163,7 +163,7 @@ class Kegg:
         op, ids = batch(url)
         ids = [x for x in ids if not x.endswith("9")]
         if op == "get":
-            return "".join(entry(x.split(":")[1]) for x in ids) or None
+            return "\n".join(entry(x.split(":")[1]) for x in ids) or None  # KEGG's blank line between entries
         return "".join(f"{x}\tto:{x}\n" for x in ids) or "\n"
 
 
@@ -181,7 +181,8 @@ def test_only_the_missing_ids_are_asked(tmp_path, folder, op):
         f = CachedFetcher(inner, Cache(str(tmp_path)), "2026-12-24")
     got = f.get_text(url("2", "3", "9", "1"))
     assert inner.asked == [url("1", "2", "9"), url("3")]
-    assert got == CachedFetcher(Kegg(), Cache(None), "d").get_text(url("2", "3", "9", "1"))
+    direct = CachedFetcher(Kegg(), Cache(None), "d").get_text(url("2", "3", "9", "1"))
+    assert got.split() == direct.split()  # the same lines in the same order; only the blank lines move
     assert f.get_text(url("3", "1")) and len(inner.asked) == 2 and f.dates[-1] == "2026-12-23"
     if folder:  # a later batch is added to the index that now exists
         f.get_text(url("4"))

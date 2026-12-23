@@ -42,10 +42,10 @@ def by_id(op: str, ids: list[str], text: Optional[str]) -> Optional[dict[str, st
         for blob in re.split(r"(?m)^///[ \t]*\r?\n?", text or ""):
             if not blob.strip():
                 continue
-            m = re.match(r"ENTRY +(?:EC )?(\S+)", blob)
+            m = re.match(r"\s*ENTRY +(?:EC )?(\S+)", blob)  # KEGG puts a blank line between entries
             if not (m and m[1] in bare):
                 return None
-            got[bare[m[1]]] += blob + "///\n"
+            got[bare[m[1]]] = blob + "///\n"  # an id asked twice is answered twice: keep one
     else:
         for line in (text or "").splitlines():
             first, tab, _ = line.partition("\t")
