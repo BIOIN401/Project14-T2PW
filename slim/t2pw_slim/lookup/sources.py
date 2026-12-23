@@ -125,9 +125,9 @@ def respelled(name: str) -> str:
     """The name as ChEBI spells it (job 137): subscripts as digits, Greek letters as words, a space before a locant of
     "phosphate", "amino"/"hydroxy" written onto the rest. No letter or number is dropped, so a stereo mark stays."""
     s = unicodedata.normalize("NFKC", name)
+    s = re.sub(r"(amino|hydroxy)[ -](?=(?!acid)[a-z]{4})", r"\1", s)
     s = re.sub(r"[\u0391-\u03c9]", lambda m: unicodedata.name(m[0]).split()[-1].lower(), s)
-    s = re.sub(r"-(?=\d+-(?:(?:bis|tris)?phosphate)\b)", " ", s)
-    return re.sub(r"(amino|hydroxy)[ -](?=(?!acid)[a-z]{4})", r"\1", s)
+    return re.sub(r"-(?=\d+-(?:(?:bis|tris)?phosphate)\b)", " ", s)
 
 
 def chebi_by_name(f: Any, name: str) -> List[Dict[str, Any]]:

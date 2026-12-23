@@ -139,9 +139,10 @@ def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
     for name, want in (("N₂", "N2"), ("γ-butyrobetaine", "gamma-butyrobetaine"), ("Δ12-x", "delta12-x"),
                        ("D-arabinose-5-phosphate", "D-arabinose 5-phosphate"), ("para-amino benzoic acid", "para-aminobenzoic acid"),
                        ("4-hydroxy-phenylpyruvate", "4-hydroxyphenylpyruvate"), ("D-amino acid", "D-amino acid"),
-                       ("glucose 6-phosphate", "glucose 6-phosphate")):
+                       ("3-hydroxy-β-ionone", "3-hydroxy-beta-ionone"), ("glucose 6-phosphate", "glucose 6-phosphate")):
         assert respelled(name) == want, name
     assert not compounds.guarded("SO4(2-)") and compounds.guarded("Pi(x)")
+    assert all(compounds.guarded(n, True) for n in ("P4", "B2", "D2")) and not any(compounds.guarded(n, True) for n in ("SO4(2-)", "NH3", "CO2"))
 
 
 def test_joined_names_that_could_not_be_checked_say_so():  # job 137

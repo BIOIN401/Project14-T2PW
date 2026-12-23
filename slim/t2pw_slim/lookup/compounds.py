@@ -31,12 +31,13 @@ DNA_WORDS = re.compile(r"\b(DNA|gene|promoter|locus|cDNA)\b", re.I)
 FORMULA = re.compile(r"(?:[A-Z][a-z]?\d*)+(?:\(\d*[+-]\)|\d*[+-])?")  # "SO4(2-)" too
 
 
-def guarded(name: str) -> bool:
+def guarded(name: str, respelled: bool = False) -> bool:
     """A short name that must not take an id from a database alias alone (ASA is not aspirin, FAs is not ferrous
-    ammonium sulfate). Currency molecules (ATP, CoA, Pi) and formulas with a digit or charge (H2O2, NO3-) are exempt."""
+    ammonium sulfate). Currency molecules (ATP, CoA, Pi) and formulas with a digit or charge (H2O2, NO3-) are exempt.
+    ``respelled``: a digit that was a subscript proves no formula (P4 may be progesterone); only a charge does."""
     if not abbrev.looks_abbrev(name) or is_currency(name):
         return False
-    return not (FORMULA.fullmatch(name) and re.search(r"[\d+-]", name))
+    return not (FORMULA.fullmatch(name) and re.search(r"[+-]" if respelled else r"[\d+-]", name))
 
 
 LONG_SHORT = re.compile(r"(.{3,}?)\s+\(([^\s()]{2,8})\)")
@@ -123,7 +124,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
         names = ([long] if long else []) + [c.name] + c.synonyms
         for name in dict.fromkeys([S.respelled(x) for x in names if S.respelled(x) != x] if respell else names):
             hits = S.chebi_by_name(f, name)
-            if hits and guarded(name):
+            if hits and guarded(name, respell):
                 labels = [h for h in hits if h["match_type"] == "exact_label"]
                 if len(labels) != 1:  # only an alias matched the short name: a suggestion, never the id
                     c.suggestions = list(dict.fromkeys(c.suggestions + ["CHEBI:" + h["id"] for h in hits]))
