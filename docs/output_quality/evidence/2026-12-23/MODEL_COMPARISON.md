@@ -48,7 +48,9 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 | dev24/114 | Gemma | 4/11 (4) | 4 | not marked | | |  | 9 | 8 | 0 | 0 | 0 | 12 | $0.0043 |
 | dev24/113 | Sonnet | 5/16 (6) | 9 | 5 | 4 | 0 | 0 | 7 | 6 | 0 | 0 | 0 | 7 | 64k characters in, 4k out |
 | dev24/113 | Gemma | 3/16 (3) | 5 | 4 | 1 | 0 | 1 | 11 | 9 | 0 | 0 | 0 | 11 | $0.0044 |
+| dev24/115 | Sonnet | 6/8 (6) | 12 | 7 | 5 | 0 | 1 | 11 | 10 | 0 | 0 | 0 | 42 | 227k characters in, 15k out |
+| dev24/115 (abstract_only) | Gemma | 1/8 (5) | 11 | 2 | 9 | 0 | 0 | 9 | 8 | 6 | 0 | 0 | 45 | $0.0120 |
 | dev24/104 | Sonnet | 2/9 (3) | 7 | 7 | 0 | 0 | 1 | 10 | 9 | 0 | 0 | 0 | 12 | 85k characters in, 5k out |
 | dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
-| All, without pairs where a run was stopped | Sonnet | 8/30 (10) | 18 | 14 | 4 | 0 | 1 | 25 | 22 | 0 | 0 | 0 | 28 | 210k characters in, 11k out |
-| All, without pairs where a run was stopped | Gemma | 5/30 (5) | 7 | 6 | 1 | 0 | 1 | 37 | 28 | 0 | 0 | 0 | 38 | $0.0155 |
+| All, without pairs where a run was stopped | Sonnet | 14/38 (16) | 30 | 21 | 9 | 0 | 2 | 36 | 32 | 0 | 0 | 0 | 70 | 438k characters in, 27k out |
+| All, without pairs where a run was stopped | Gemma | 6/38 (10) | 18 | 8 | 10 | 0 | 1 | 46 | 36 | 6 | 0 | 0 | 83 | $0.0275 |
