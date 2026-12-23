@@ -35,6 +35,7 @@ Base commit `6a05e6de` (slim/loop). No OpenRouter call. Times are local. This fi
 | 5 | 122: a short symbol took a stranger's id (hand check) | 8 wrong ids | 0; 0 right ids lost, no step changed | kept `951f9a34` (A104) | +32 -12 / +15 | 50% |
 | 5 | 121: the same compounds in and out (hand check) | 5 empty solid steps | 0; no other status changed on 103 rows | kept `90a25ef9` (A103) | +6 -0 / +17 | 51% |
 | 6 | 123: a generic Reactome compound became a specific one (hand check) | pb36/17 85 solid, ceramide steps doubled; human heme: 2 wrong steps | pb36/17 79 solid, the ceramide steps joined; both heme steps right; 0 right lost on 19 rows | kept `395ccada` (A105). A smaller version left the 2 heme steps wrong | +20 -0 / +40 | 51% |
+| 7 | 124: a step drawn twice, because the last join ran before the places and Rhea ids were known | 12 rows: 251 solid, backed 179, covered 87/147 | 243 solid, backed 172, covered 87/147; 9 second copies joined, all 9 right, 0 steps lost | kept `b7807a08` (A106) | +28 -8 / +18 | 51% |
 
 ## 3. Baseline: every saved run replayed on `6a05e6de`
 113 rows (103 open, 10 hold), 0 crashes. Not replayable, no cached replies: set32 s_urea, pb36 11 and 16.
@@ -152,3 +153,37 @@ All 530 recorded replies were read through the new code: 2174 steps, 0 refused. 
 ## 10. First paid run
 Two pathways, after the live turn of job 100: Pterine Biosynthesis, human (fresh24/204) and Lipopolysaccharide Biosynthesis III, E. coli
 (dev24/120). Command: `bash C:/t/fast/par2.sh C:/t/slimfetch/j92/live.txt C:/t/fast/<out> <frozen tree> 2`.
+
+## 11. Last good commit `b7807a08`: replay and unused names
+
+All 113 saved runs again: 0 crashes, 0 processes left. In all 103 open rows pathway.json, SBML and drawing hold the same solid steps. No model call.
+
+| Set (rows) | Backed `a2240fe7` | Backed `b7807a08` | Covered before | Covered now |
+|---|---|---|---|---|
+| set32 (31) | 334/466 (72%) | 328/455 (72%) | 207/280 | 207/280 (74%) |
+| fresh24 (24) | 147/276 (53%) | 148/276 (54%) | 103/277 | 103/277 (37%) |
+| dev24 (24) | 265/370 (72%) | 264/369 (72%) | 121/300 | 123/300 (41%) |
+| pb36 (24) | 610/756 (81%) | 611/746 (82%) | 396/593 | 396/593 (67%) |
+| hold (10, totals only) | 85/118 (72%) | 85/116 (73%) | 49/135 | 49/135 (36%) |
+
+- Backed counts fall in set32 because second copies of a step no longer count twice.
+- pb36/4 covered 17/18 to 16/18: the ribulose/xylulose 5-phosphate epimerase now stands in the paper's direction (job 115). KEGG writes it both ways, so it is not a wrong step. pb36/9 gains one.
+- fresh24/221 (xylitol) goes from 12 to 15 scored solid steps, and the 3 extra ones do not hold up. Cause not traced.
+
+**Unused names.** 48 names never used before, databases only, run once, `6a05e6de` against `b7807a08`. Listed steps found solid: 16 to 22 of 338 (11 gained, 5 lost). Unlisted solid steps: 5 added, 7 gone. 9 of the 48 names changed.
+The 5 lost steps are still in the output, but dashed. Their three organisms have no KEGG genome, so nothing backs the steps for that species. Open: "Prevotella copri" gets no NCBI match, although another renamed species does.
+
+## 12. For Angad to decide
+
+1. Does a step count as right when its enzyme does only one part of it? The hand check goes from 40 to 42 of 60 if yes.
+2. Paper-only solid steps: 3 of 15 were right in the hand check. Keep them solid, or dash those no database confirms?
+3. Does a step belong when it supplies or uses the pathway's compound but sits on another KEGG map (tRNA charging; glutathione r16 and r17)?
+4. Does a real reaction by a side enzyme count as a step of the named pathway (job 109)?
+5. May the ten hold rows be opened for a hand check?
+6. Should a run end as "incomplete" when no model call answered but KEGG gave solid steps (A32)?
+7. May a file made only of UniProt lines stay solid when nothing was judged?
+8. Job 100: is an 80% bigger request fine for at most 6 of 1021 turns?
+9. PathBank as proof in backed; and pb36/5, where PathBank itself is backwards.
+10. A class name with more than 8 ChEBI matches gets no id: keep? And may "Pi" be read as phosphate?
+11. Delete the `SLIM_EXTEND` and `SLIM_VERIFY` settings?
+12. Housekeeping: a credit limit on the key, `UNPAYWALL_EMAIL`, where the 14 hand-played runs are, and clearing old worktrees (`C:/t/frz-*`, `C:/t/slimfetch/wt*` except wt82, wt83 and wt84).
