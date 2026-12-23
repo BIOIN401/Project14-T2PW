@@ -338,6 +338,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
                 ext(pw, f, llm)
             timer.run("extend", lambda: _soft(pw, "extend", extend))
 
+        from .build.rejoin import rejoin_late; timer.run("late joins", lambda: _soft(pw, "late joins", lambda: rejoin_late(pw)))  # noqa: E702  job 124
         def checks() -> None:
             from .checks.run import run_checks
             run_checks(pw, f, texts)

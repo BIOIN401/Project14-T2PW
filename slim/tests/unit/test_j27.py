@@ -163,3 +163,21 @@ def test_rejoin_never_joins_a_hedged_step_with_a_sure_one_and_as_a_c3_candidate(
     pw = _pw()
     pw.reactions[1] = Reaction(id="r2", inputs=[P("c1"), P("c3")], outputs=[P("c2")], enzymes=["p1"], place=None, status="possible")
     assert rejoin(pw) == [] and len(pw.reactions) == 2  # C3 candidate, but one is possible
+
+
+def test_the_late_join_folds_only_one_step_drawn_twice():
+    from t2pw_slim.build.rejoin import rejoin_late
+    from t2pw_slim.model import Compound, Participant as P, Pathway, Reaction
+    pw = Pathway(name="T", organism="x", run={"rejoined": ["first"]})
+    pw.compounds += [Compound(id=f"c{i}", name=n) for i, n in enumerate(("a", "b", "water"), 1)]
+    step = lambda i, out=("c2",), **k: Reaction(id=i, inputs=[P("c1")], outputs=[P(c) for c in out], **k)  # noqa: E731
+    pw.reactions += [step("r1", place="cytosol", place_inferred=True, rhea="RHEA:1", status="filled"),
+                     step("r2", place="cytosol", rhea="RHEA:2"),  # another Rhea record
+                     step("r3", place="cytosol", out=("c2", "c3")),  # a molecule the others lack
+                     step("r4", place="cytosol", summary_of=["r5", "r6"]),  # hidden, the others are shown
+                     step("r7", place="cytosol", rhea="RHEA:1")]
+    rejoin_late(pw)
+    assert [r.id for r in pw.reactions] == ["r1", "r2", "r3", "r4"]
+    kept = pw.reactions[0]
+    assert (kept.status, kept.place, kept.place_inferred) == ("stated", "cytosol", False)
+    assert [d if d == "first" else d["joined"] for d in pw.run["rejoined"]] == ["first", "r7"]
