@@ -358,6 +358,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
     refused, stopped_at = llm_notes(pw, llm), timer.stage
+    from .build.scope import dash_unconfirmed; _soft(pw, "database confirmation rule", lambda: dash_unconfirmed(pw))  # noqa: E702  job 135: a crash skips the call above
     _scrub(pw, settings, "")
     if status == "ok" or refused:  # a refused run writes every output from what it has, whatever else happened
         if failed := timer.run("write", lambda: write_outputs(pw, run_dir)):

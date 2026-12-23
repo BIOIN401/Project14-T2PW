@@ -20,7 +20,7 @@ from ..lookup.kegg_cpd import other_mark
 from ..lookup.kegg_parse import equation
 from ..model import Evidence, Pathway, Reaction
 from ..vendor.currency import family, is_currency, pair_group
-from .schema import Step
+from .schema import Part, Step
 from .second_look import MIN_QUOTE, _norm, _says
 
 ID_DB = ((re.compile(r"R\d{5}"), "KEGG"), (re.compile(r"RHEA:\d+"), "Rhea"), (re.compile(r"R-[A-Z]{3}-\d+"), "Reactome"))
@@ -31,12 +31,17 @@ WORDS = {"the", "of", "is", "are", "was", "were", "by", "to", "in", "a", "an", "
 
 
 AMOUNT = re.compile(r"([2-9]|[1-9]\d+)\s+(\S.*)")
+JOINED = re.compile(r"\s+\+\s+")
 TERM = re.compile(r"\s+(?:\+|<?=>?)\s+|\s+\|\s+")  # what stands between the molecules of a shown result line
 
 
 def split_amounts(st: Step, lines: Iterable[str]) -> None:
     """Job 74 (A55): the model copies an equation a tool showed, amount and all ("3 L-Serine"). Only a whole term of a shown
-    line is read as amount plus name, so the database decides; a name that merely starts with a number stays. A coef the model gave stays."""
+    line is read as amount plus name, so the database decides; a name that merely starts with a number stays. A coef the model gave stays.
+    Job 135: "A + B" written as one name is two participants. Only a plus with a space on both sides splits ("NAD+", "(+)-limonene" stay).
+    A coef on such a name belongs to neither molecule."""
+    for side in (st.inputs, st.outputs):
+        side[:] = [q for p in side for q in ([Part(n) for n in JOINED.split(p.name)] if JOINED.search(p.name) else [p])]
     terms = {t for ln in lines for t in TERM.split(ln)}
     for p in st.inputs + st.outputs:
         if p.name in terms and (m := AMOUNT.fullmatch(p.name)):
