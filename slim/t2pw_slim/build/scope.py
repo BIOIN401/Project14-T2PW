@@ -15,6 +15,8 @@ Every other step is judged as above. The model's reason is shown for every step 
 Job 116: a step the model called a neighbour, with no record but the paper's or Rhea's, is not tied by a shared compound unless
 it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
 neighbour. A database step tied only through a step dashed this way falls with it.
+
+Job 121: judged last, a reaction with the same compounds in and out changes nothing and is `possible` (out/sbml.py never shows it).
 """
 from __future__ import annotations
 
@@ -76,6 +78,15 @@ def restore(pw: Pathway) -> None:
     pw.notes = [n for n in pw.notes if not n.text.startswith("Scope: ")]
 
 
+def _unchanged(pw: Pathway) -> list[str]:
+    """Dash every solid reaction that changes nothing. Returns their ids."""
+    idle = [r for r in pw.reactions if r.status != "possible" and r.inputs and {p.ref for p in r.inputs} == {p.ref for p in r.outputs}]
+    for r in idle:
+        r.scoped, r.status = r.status, "possible"
+        pw.note(r.id, "info", "Scope: the same compounds stand on both sides, so the step changes nothing: possible (dashed).")
+    return [r.id for r in idle]
+
+
 def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
@@ -85,7 +96,7 @@ def mark(pw: Pathway) -> list[str]:
     if not goal and not said and not claims:
         for s in pw.reactions + pw.transports:
             s.why = "not judged: no compound of the pathway is its subject"
-        return []
+        return _unchanged(pw)
     link = {c: "the subject" for c in goal}  # compound -> what ties it here
     summed = {i for r in pw.reactions for i in r.summary_of}
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
@@ -166,4 +177,4 @@ def mark(pw: Pathway) -> list[str]:
     for t in pw.transports:
         t.why = next((f"it carries {pw.compound(c).name}, which ties to {link[c]}" for c in t.cargo if c in link),
                      "no link found; a transport is not dashed")
-    return dashed
+    return dashed + _unchanged(pw)
