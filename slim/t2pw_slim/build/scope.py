@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from ..checks.off_route import _goal, main_compounds
 from ..lookup.kegg_solid import MAP, own_map, unresolved
+from ..lookup.quote_org import step_missed
 from ..lookup.uniprot_path import NOTE as LINE
 from ..model import Pathway, Reaction
 
@@ -193,8 +194,9 @@ def dash_unconfirmed(pw: Pathway) -> list[str]:
         if s.status != "possible" and not getattr(s, "rhea", None) and not any(e.kind == "db" for e in s.evidence):
             s.status, s.unconfirmed = "possible", True
             dashed.append(s.id)
-            missed = "KEGG could not be reached, so it could not be checked there. " if s.id in pw.run.get("kegg_unchecked", []) else ""
-            pw.note(s.id, "info", missed + "This step carries no database record and no Rhea match, so it is possible and left out of the SBML.")
+            names, missed = step_missed(pw, s.id)
+            none = "" if "Rhea" in names else " and no Rhea match"  # Rhea was not asked, so no answer of its is claimed
+            pw.note(s.id, "info", f"{missed}This step carries no database record{none}, so it is possible and left out of the SBML.")
     for r in pw.reactions:
         if r.status != "possible" and (gone := [i for i in r.summary_of if i in dashed]):
             r.summary_of = []

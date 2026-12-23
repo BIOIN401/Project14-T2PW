@@ -39,6 +39,14 @@ def not_checked(pw: Pathway, database: str, what: str, why: Any) -> None:
     pw.note("pathway", "warn", f"{what} could not be checked, {database} was not reached: {why}")
 
 
+def step_missed(pw: Pathway, sid: str) -> tuple[list[str], str]:
+    """(the databases step ``sid`` was not checked in, the sentence that says so). Rhea leaves an unknown check (lookup/rhea.py)."""
+    lost = [("KEGG", sid in pw.run.get("kegg_unchecked", [])),
+            ("Rhea", any(c.about == sid and c.name == "rhea_lookup" and c.verdict == "unknown" for c in pw.checks))]
+    names = [n for n, missed in lost if missed]
+    return names, f"{' and '.join(names)} could not be reached, so it could not be checked there. " if names else ""
+
+
 def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:
     """What a demotion changes elsewhere: (a) a summary step whose chain holds a possible step no longer sums up a drawn chain, so it is
     shown again, and ``check`` (the stage's own judge and confirm) runs on it first, as it was never looked at; (b) a filled step that KEGG connect or promote added, whose every main compound is otherwise touched only by demoted steps,
