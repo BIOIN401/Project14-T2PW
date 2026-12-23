@@ -104,3 +104,13 @@ def test_the_parts_of_a_neighbour_step_are_judged_as_it_is():  # job 120
     assert scope.mark(pw) == []  # the whole step supplies the pathway, so neither part is dashed
     broad.scope = "core"
     assert scope.mark(pw) == []
+    scope.restore(pw)
+    broad.scope, pw.reactions[2].scope = "neighbour", "core"  # a summed step the model called core is not this rule's
+    pw.reactions.pop()
+    assert scope.mark(pw) == ["r4"]
+    scope.restore(pw)
+    pw.reactions[2].scope = "neighbour"
+    mid = pw.reactions[2].outputs[0].ref  # a core step uses the middle compound: the part that makes it stays
+    pw.reactions.append(Reaction("r5", [Participant(mid)], [Participant("c2")], status="stated",
+                                 evidence=[Evidence("paper", paper="PMID:1", quote="m gives omega")]))
+    assert scope.mark(pw) == ["r4"]
