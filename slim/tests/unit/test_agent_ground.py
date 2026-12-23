@@ -1,5 +1,5 @@
 """The grounding check of the search loop: pure functions on literal strings (no network, no model, no fakes)."""
-from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, split_amounts, term_ids
+from t2pw_slim.llm.agent_ground import Seen, canon_id, ground, is_table, rhea_query, split_amounts, term_ids
 from t2pw_slim.llm.schema import step_from
 
 QUOTE = "Hypotaurine is oxidised to taurine by flavin-containing monooxygenase 1 in the liver."
@@ -180,3 +180,16 @@ def test_term_ids_sets_no_id_for_a_name_read_with_two_c_numbers():
     for cid in ("C00146", "C15584", "C00146"):
         term_ids(f"DEFINITION  Phenol <=> Catechol\nEQUATION    {cid} <=> C00090", seen)
     assert seen == {"Phenol": "", "Catechol": "C00090"}
+
+
+def test_species_query_reads_the_rhea_link_and_folds_the_four_directions():
+    entry = "ENTRY       R00001\nDBLINKS     RHEA: 10229 10231\nORTHOLOGY   K00001"
+    assert rhea_query("R00001", entry, 9606) == "(rhea:10228) AND taxonomy_id:9606 AND reviewed:true"
+    assert rhea_query("RHEA:36175", "", 9606) == "(rhea:36172) AND taxonomy_id:9606 AND reviewed:true"
+    assert rhea_query("R00001", "ENTRY       R00001", 9606) == "" and rhea_query("RHEA:36175", "", None) == ""
+
+
+def test_a_species_test_passed_by_an_enzyme_is_named_on_the_step():
+    seen = Seen(lines=LINES, parts=PARTS, species={"R12959": "reviewed UniProt entry P1"})
+    v = ground(step(["Hypotaurine"], ["Taurine"]), {"id": "R12959"}, seen)
+    assert v.status == "filled" and v.evidence[0].note.endswith("; species test: reviewed UniProt entry P1")

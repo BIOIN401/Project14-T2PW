@@ -52,6 +52,7 @@ class Seen:
     sides: dict[str, tuple[list[str], list[str]]] = field(default_factory=dict)  # id -> (left names, right names) as the tool wrote them
     organism: Callable[[str], str] = lambda ident: ""            # id -> "" when the run's organism can have it, else why not
     cids: dict[str, str] = field(default_factory=dict)          # compound name a KEGG reaction showed -> its C number
+    species: dict[str, str] = field(default_factory=dict)       # id -> the enzyme that passed the organism check, when its EC could not
 
 
 @dataclass
@@ -74,6 +75,15 @@ def term_ids(entry: str, into: dict[str, str]) -> dict[str, str]:
                 if c.startswith("C"):
                     into[n] = c if into.get(n, c) == c else ""
     return into
+
+
+def rhea_query(ident: str, entry: str, taxon: object) -> str:
+    """Job 109: the UniProt query for a reviewed enzyme of the taxon (strains included) that catalyses this reaction, "" when it cannot be asked.
+    ``entry`` is the KEGG record of an R id (its DBLINKS name the Rhea reaction). Rhea numbers a reaction in fours (undirected, left, right,
+    both); UniProt files it under the first."""
+    nums = [ident[5:]] if ident.startswith("RHEA:") else " ".join(re.findall(r"\bRHEA:((?:[ \t]+\d+)+)", entry)).split()
+    ors = " OR ".join(f"rhea:{m}" for m in sorted({int(n) - int(n) % 4 for n in nums}))
+    return f"({ors}) AND taxonomy_id:{taxon} AND reviewed:true" if ors and taxon else ""
 
 
 def canon_id(raw: object) -> str:
@@ -176,7 +186,8 @@ def ground(st: Step, source: object, seen: Seen, strict: bool = True) -> Verdict
                                      note=f"{db} reaction {ident}, {LOOP}, held: {bad}: {seen.lines[ident][:200]}"))
         else:
             filled = True
-            ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {seen.lines[ident][:200]}"))
+            by = f"; species test: {seen.species[ident]}" if ident in seen.species else ""
+            ev.append(Evidence(kind="db", db=db, accession=ident, note=f"{db} reaction {ident}, {LOOP}: {seen.lines[ident][:200]}{by}"))
     if not (src.get("quote") or ident):
         why.append("the step names no source")
     if not filled and (st.certainty == "possible" or not stated):  # job 40: an id a tool returned and every check passed outweighs the model's "possible"

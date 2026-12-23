@@ -23,9 +23,10 @@ from typing import Any
 from ..inputs import pubmed, search as S
 from ..lookup import kegg as K, reactome as R, sources, uniprot_go as U
 from ..lookup.http import FetchError
+from ..lookup.sources_more import uniprot_search
 from ..model import Pathway
 from ..rag.chunk import windows
-from .agent_ground import Seen, term_ids
+from .agent_ground import Seen, rhea_query, term_ids
 from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
@@ -87,7 +88,8 @@ class Tools:
 
     def organism_reason(self, ident: str) -> str:
         """'' when the run's organism can have this reaction, else why not (the step stays possible). As the KEGG frame
-        (lookup/kegg.py): the organism's KEGG code, and a gene for one of the reaction's EC numbers (link/<code>/ec:...)."""
+        (lookup/kegg.py): the organism's KEGG code, and a gene for one of the reaction's EC numbers (link/<code>/ec:...).
+        Job 109: when that cannot be asked or finds no gene, a reviewed enzyme of the organism that catalyses the reaction passes it."""
         if ident in self.proven:
             return ""
         if ident in self._org:
@@ -109,10 +111,22 @@ class Tools:
                         why = "no EC number is known for it, so the organism's genes cannot be checked"
                     elif not any(K.genes(self.f, self._code[0], ecs).values()):
                         why = f"{self._code[0]} has no gene for EC {' '.join(ecs)}"
+            if why and (by := self._catalyst(ident)):
+                why, self.seen.species[ident] = "", by
         except FetchError as e:
-            why = f"the organism check could not be made ({e})"
+            why = why or f"the organism check could not be made ({e})"  # a failed second test leaves the first one's answer
         self._org[ident] = why
         return why
+
+    def _catalyst(self, ident: str) -> str:
+        entry = "" if ident.startswith("RHEA:") else K._get(self.f, "get/rn:" + ident)
+        query = rhea_query(ident, entry, self.pw.taxon)
+        hit = uniprot_search(self.f, query, 1) if query else []
+        if not hit:
+            return ""
+        h = hit[0]
+        return (f"reviewed UniProt entry {h['accession']} ({', '.join(h['gene_names'][:1] + [h['protein_name'] or ''])}) "
+                f"of {h['organism']} catalyses this Rhea reaction")
 
     def _ecs(self, ident: str) -> list[str]:
         if ident.startswith("RHEA:"):  # the Rhea record's own EC column
