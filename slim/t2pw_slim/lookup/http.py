@@ -38,6 +38,12 @@ REFUSE_HOSTS = frozenset({
     "rest.kegg.jp", "rest.uniprot.org", "www.rhea-db.org", "reactome.org", "plantreactome.gramene.org",
     "hmdb.ca", "pubchem.ncbi.nlm.nih.gov", "eutils.ncbi.nlm.nih.gov", "api.ncbi.nlm.nih.gov", "api.cellosaurus.org"})
 RETRY_AFTER = 600.0  # job 136: seconds after such a refusal until the one later try; a second 403 ends it for the run
+# job 136: the databases that find or confirm steps, by the start of the url; one that does not answer is named at the run's end
+STEP_SOURCES = (
+    ("rest.kegg.jp/", "KEGG"), ("www.rhea-db.org/", "Rhea"), ("rest.uniprot.org/", "UniProt"), ("reactome.org/", "Reactome"),
+    ("plantreactome.gramene.org/", "Plant Reactome"), ("eutils.ncbi.nlm.nih.gov/", "NCBI"), ("api.ncbi.nlm.nih.gov/", "NCBI"),
+    ("www.ebi.ac.uk/chebi/", "ChEBI"), ("www.ebi.ac.uk/ols4/api/search", "ChEBI"),
+    ("www.ebi.ac.uk/europepmc/webservices/rest/search", "Europe PMC search"))
 LOCK_TRIES = 100  # 10 ms apart, so about 1.5 s at most on Windows; then the request goes without the shared spacing
 MAX_AHEAD = 60.0  # seconds: a saved time further ahead than this is left from before a restart and is ignored
 
@@ -180,8 +186,20 @@ class UrllibFetcher:
         self.down_hosts, self.waited = down_hosts, collections.Counter()
         self.given_up: Dict[str, Tuple[str, int]] = {}  # host -> (why, status); per fetcher (run.py builds one per run)
         self.clock, self.retry_at = clock, {}  # host that refused -> when it may be tried once more
+        self.missed: set = set()  # STEP_SOURCES names that did not answer at least once
+
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
              extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
+        try:
+            return self._ask(url, params, accept, extra)
+        except FetchError as e:  # a 400 or a PDF says nothing about the database
+            if not accept.startswith("application/pdf") and (
+                    e.status == -1 or e.status in RETRY_STATUS or urllib.parse.urlsplit(url).netloc in self.given_up):
+                self.missed.update(n for start, n in STEP_SOURCES if url.split("://", 1)[-1].startswith(start))
+            raise
+
+    def _ask(self, url: str, params: Optional[Dict[str, Any]], accept: str,
+             extra: Optional[Dict[str, str]]) -> Optional[bytes]:
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         host = urllib.parse.urlsplit(url).netloc

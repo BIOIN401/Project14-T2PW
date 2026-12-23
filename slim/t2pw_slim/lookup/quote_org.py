@@ -28,7 +28,11 @@ from .kegg import organism_code
 from .quote_confirm import confirm, one_reaction
 from .quote_judge import census, judge, target_terms, passage, species  # noqa: F401  (the tests and ERRORS.md name these here)
 
-# job 136: a database that was not reached never reads as "nothing found"
+# job 136: a database that was not reached never reads as "nothing found". pw.run["databases"] keys of those that find or confirm steps
+STEP_KEYS = {"kegg": "KEGG", "rhea": "Rhea", "uniprot": "UniProt", "chebi": "ChEBI", "reactome": "Reactome", "ncbi_taxonomy": "NCBI"}
+UNREACHED = "Not every database was reached"
+
+
 def down(pw: Pathway, database: str, why: Any) -> None:
     pw.run.setdefault("databases", {})[database.casefold()] = f"not reached: {why}"
 
@@ -45,6 +49,13 @@ def step_missed(pw: Pathway, sid: str) -> tuple[list[str], str]:
             ("Rhea", any(c.about == sid and c.name == "rhea_lookup" and c.verdict == "unknown" for c in pw.checks))]
     names = [n for n, missed in lost if missed]
     return names, f"{' and '.join(names)} could not be reached, so it could not be checked there. " if names else ""
+
+
+def unreached(pw: Pathway, f: Any) -> str:
+    """The run's end line, "" when every database answered. ``f``: the run's fetcher, or None."""
+    names = {STEP_KEYS[k] for k, v in (pw.run.get("databases") or {}).items() if k in STEP_KEYS and str(v).startswith("not reached")}
+    names |= getattr(getattr(f, "inner", f), "missed", set())
+    return f"{UNREACHED} ({', '.join(sorted(names))}), so a step that is missing or dashed is not a finding that no database has it" if names else ""
 
 
 def follow(pw: Pathway, demoted: set[str], check: Any) -> dict:

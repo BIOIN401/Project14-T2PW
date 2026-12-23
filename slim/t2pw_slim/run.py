@@ -268,7 +268,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
     pw.run.update({"started": _dt.datetime.now().isoformat(timespec="seconds"), "model": settings.model,
                    "settings": settings.public(), "request": {"pmids": req.pmids, "pdfs": [Path(p).name for p in
                    req.pdf_paths], "texts": len(req.texts), "pathway": req.pathway_name}})
-    status, message = "ok", "finished"
+    status, message, f = "ok", "finished", fetcher
     try:
         if not settings.openrouter_api_key and llm is None:
             raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
@@ -359,6 +359,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         pw.run["crash"] = traceback.format_exc(limit=8)
     refused, stopped_at = llm_notes(pw, llm), timer.stage
     from .build.scope import dash_unconfirmed; _soft(pw, "database confirmation rule", lambda: dash_unconfirmed(pw))  # noqa: E702  job 135: a crash skips the call above
+    from .lookup.quote_org import unreached; missed = unreached(pw, f); missed and pw.note("pathway", "warn", missed)  # noqa: E702  job 136
     _scrub(pw, settings, "")
     if status == "ok" or refused:  # a refused run writes every output from what it has, whatever else happened
         if failed := timer.run("write", lambda: write_outputs(pw, run_dir)):
@@ -375,6 +376,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
     if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += ". " + NOSTEP  # job 49
     if status != "failed": message = "".join(n.text + "; " for n in pw.notes if n.text.startswith(MISSED)) + message  # noqa: E701  job 96
+    if missed: message = message.rstrip(".") + ". " + missed  # noqa: E701  a failed run says it too
     stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,
