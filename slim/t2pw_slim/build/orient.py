@@ -5,7 +5,8 @@ A KEGG map is undirected: the frame writes each reaction in the order of KEGG's 
 reaction (substrate -> product, ``irreversible``), which is the physiological direction. Order of evidence:
 1. the paper wins: a step with any paper or common_sense evidence is never turned;
 2. the route: a step whose substrate a solid step makes, or whose product a solid step uses, keeps its direction (the chain was built on it);
-   one that only fits the chain turned round is turned;
+   one that only fits the chain turned round is turned. Not a step whose direction only KEGG's writing gave (run["weak_direction"]): the
+   route never keeps it against 3 or 4;
 3. KEGG's map arrow (every irreversible arrow of the reactions that share the step's EC says the other way, none says the same way);
 4. KEGG's modules of the step's map, where every module that lists the reaction runs it one way: they speak where no irreversible arrow
    does (job 68: fatty acid elongation) and outrank arrows that say the opposite (job 78: sulfite reductase).
@@ -136,8 +137,7 @@ def _plain(e: Any) -> bool:
 
 
 def _keep(status: str, left: set, right: set, made: set, eaten: set, s_made: set, s_eaten: set) -> tuple[bool, bool]:
-    """(keep the direction, the route asks for the turn). A possible step keeps it when the route fits it as it is and not turned; so does a
-    solid step whose direction only came from KEGG's writing (run["weak_direction"], passed as possible). Any other solid step
+    """(keep the direction, the route asks for the turn). A possible step keeps it when the route fits it as it is and not turned. A solid step
     is turned only when the paper's own (stated) steps ask for it and nothing fits it as it is."""
     fits_now, fits_turned = bool(left & made or right & eaten), bool(right & made or left & eaten)
     if status != "possible":
@@ -202,7 +202,7 @@ def orient(pw: Any, f: Any) -> dict:
             out["kept_by_chemistry"].append(r.id)
             continue
         keep, fits_turned = _keep("possible" if r.id in weak else r.status, left, right, made, eaten, s_made, s_eaten)
-        if keep:
+        if keep and r.id not in weak:  # job 119: the route vouches for no direction that only KEGG's writing gave
             out["kept_by_route"].append(r.id)  # the route outranks the map arrow; a solid step is turned only when a stated step asks for it alone
             continue
         names = lambda parts: " + ".join(c.name for p in parts if (c := pw.compound(p.ref)))  # noqa: E731
