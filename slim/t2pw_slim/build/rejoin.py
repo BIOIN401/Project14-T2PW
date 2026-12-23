@@ -107,23 +107,23 @@ def _joins(pw: Pathway) -> list[tuple]:
     key = {r.id: (_main(pw, r.inputs), _main(pw, r.outputs)) for r in rx}
     nad = {r.id: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))
                   and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")} for r in rx}
-    same = lambda a, b: ((a.status == "possible") == (b.status == "possible")  # noqa: E731
-                         and (not nad[a.id] or not nad[b.id] or nad[a.id] == nad[b.id]))
+    same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
+    apart = lambda a, b: nad[a.id] and nad[b.id] and nad[a.id] != nad[b.id]  # noqa: E731. Checked last: it only ever blocks
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
-            if key[a.id] == key[b.id] and a.place == b.place and same(a, b):
+            if key[a.id] == key[b.id] and a.place == b.place and same(a, b) and not apart(a, b):
                 return [(a, b, "the same main molecules and place")]
     for a in rx:  # C3: no place on one, and exactly one candidate
         if a.place is None:
             alike = [b for b in rx if b is not a and key[b.id] == key[a.id] and same(a, b)]
-            if len(alike) == 1 and alike[0].place is not None:
+            if len(alike) == 1 and alike[0].place is not None and not apart(alike[0], a):
                 return [(alike[0], a, "the same main molecules; this copy gave no place and only one step could match")]
     for a in rx:  # C1: the short copy of exactly one fuller step
         ai, ao = {p.ref for p in a.inputs}, {p.ref for p in a.outputs}
         fuller = [b for b in rx if b is not a and same(a, b) and ai <= {p.ref for p in b.inputs}
                   and ao <= {p.ref for p in b.outputs} and (ai, ao) != ({p.ref for p in b.inputs}, {p.ref for p in b.outputs})
                   and _place_ok(a.place, b.place) and set(a.enzymes) <= set(b.enzymes)]
-        if len(fuller) == 1:
+        if len(fuller) == 1 and not apart(fuller[0], a):
             return [(fuller[0], a, "its molecules are all in the fuller step and it names no enzyme of its own")]
     return []
 

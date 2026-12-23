@@ -69,5 +69,8 @@ def test_an_nad_step_and_an_nadp_step_stay_two():
         r.outputs.append(Participant(ref=red))
     for c in pw.compounds[2:]:
         c.side = True
-    rejoin(pw)
-    assert len(pw.reactions) == 2
+    pw.reactions.append(Reaction(id="r9", inputs=[Participant(ref="c2")], outputs=[Participant(ref="c3")], status="stated"))
+    pw.reactions[1].inputs.append(Participant(ref="c2"))  # one step with both pairs: still two reactions
+    pw.reactions[1].outputs.append(Participant(ref="c3"))
+    rejoin(pw)  # and a cofactor-only step still sees two fuller candidates, so it does not move onto either
+    assert len(pw.reactions) == 3
