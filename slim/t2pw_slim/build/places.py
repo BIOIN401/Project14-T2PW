@@ -42,7 +42,7 @@ KNOWN: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "endoplasmic_reticulum": ("Endoplasmic reticulum", "GO:0005783",
                               ("endoplasmic reticulum", "er", "er lumen", "endoplasmic reticulum lumen")),
     "er_membrane": ("Endoplasmic reticulum membrane", "GO:0005789",
-                    ("er membrane", "endoplasmic reticulum membrane", "microsomes", "microsomal", "microsome membrane")),
+                    ("er membrane", "endoplasmic reticulum membrane", "microsome", "microsomes", "microsomal", "microsome membrane")),
     "golgi": ("Golgi apparatus", "GO:0005794", ("golgi", "golgi apparatus", "golgi complex", "golgi apparatus membrane")),
     "peroxisome": ("Peroxisome", "GO:0005777", ("peroxisome", "peroxisomes", "peroxisomal", "glyoxysome", "peroxisome matrix", "peroxisomal matrix",
                                   "peroxisome membrane", "peroxisomal membrane")),
