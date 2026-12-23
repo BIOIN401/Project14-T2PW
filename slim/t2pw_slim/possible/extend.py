@@ -14,6 +14,7 @@ from typing import Any, Optional
 
 from ..lookup.compounds import chebi_num
 from ..lookup.http import FetchError
+from ..lookup.quote_org import not_checked
 from ..model import Compound, Evidence, Participant, Pathway, Protein, Reaction
 
 BASE = "https://reactome.org/ContentService"
@@ -110,7 +111,7 @@ def extend(pw: Pathway, f: Any, llm: Any = None) -> int:
         rp, overlap = best
         events = f.get_json(f"{BASE}/data/pathway/{rp['stId']}/containedEvents") or []
     except FetchError as e:
-        pw.note("pathway", "warn", f"Extend: Reactome could not be reached ({e}).")
+        not_checked(pw, "Reactome", "Extend: possible steps from Reactome", e)
         return 0
     ours = {chebi_num(pw.compound(x.ref).chebi) for r in pw.reactions for x in r.inputs + r.outputs
             if pw.compound(x.ref) and pw.compound(x.ref).chebi and not pw.compound(x.ref).side}
@@ -124,7 +125,8 @@ def extend(pw: Pathway, f: Any, llm: Any = None) -> int:
             continue
         try:
             step = read_step(f, ev["stId"])
-        except FetchError:
+        except FetchError as e:
+            not_checked(pw, "Reactome", "Extend: the Reactome events left", e)
             break
         if step is None:
             skipped += 1

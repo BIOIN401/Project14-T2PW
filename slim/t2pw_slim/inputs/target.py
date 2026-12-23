@@ -7,7 +7,7 @@ pathway, metabolism, degradation, cycle). Synonyms come from the ChEBI lookup th
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Optional
 
 from ..llm.second_look import _norm
 from ..lookup import sources as S
@@ -26,8 +26,8 @@ def _ate(n: str) -> list[str]:
     return [n[:-7] + "ate"] if n.lower().endswith("ic acid") else []  # papers write palmitate, not palmitic acid
 
 
-def target_names(f: Any, pathway_name: str, cap: int = 30) -> tuple[str, list[str]]:
-    """(target, [target and its ChEBI names]). A failed lookup leaves just the target."""
+def target_names(f: Any, pathway_name: str, cap: int = 30, missed: Optional[list] = None) -> tuple[str, list[str]]:
+    """(target, [target and its ChEBI names]). A failed lookup leaves just the target and adds its error to ``missed``."""
     target = target_of(pathway_name)
     head, rest = [target] if target else [], []  # head: the target, the ChEBI labels, their -ate forms
     try:
@@ -41,8 +41,9 @@ def target_names(f: Any, pathway_name: str, cap: int = 30) -> tuple[str, list[st
             info = S.chebi_compound(f, h["id"]) or {}
             head.append(info.get("name") or "")
             rest += info.get("synonyms") or []
-    except FetchError:
-        pass
+    except FetchError as e:
+        if missed is not None:
+            missed.append(str(e))
     head = [re.sub(r"<[^>]+>", "", n) for n in head]
     rest = [re.sub(r"<[^>]+>", "", n) for n in rest]
     # traditional names ("palmitic acid") before the rest, each followed by its -ate form; ChEBI lists them alphabetically
