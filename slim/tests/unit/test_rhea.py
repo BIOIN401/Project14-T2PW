@@ -252,7 +252,23 @@ def test_nothing_is_added_to_a_step_that_changes_nothing():
     r = pw.reactions[0]
     r.outputs = [Participant("c1")]  # the same compound on both sides
     water = [{"molid": "chebi:16630", "name": "3-dehydroshikimate"}, {"molid": "chebi:15377", "name": "H2O"}]
-    best = {"hit": {"rhea_id": "RHEA:1", "equation": "eq"}, "matched": {"c1": ("in", 0)}, "orientation": "forward",
+    best = {"hit": {"rhea_id": "RHEA:1", "equation": "eq"}, "matched": {("in", "c1"): 0}, "orientation": "forward",
             "in_side": water, "out_side": water}
     apply(pw, r, best, {}, "ec:1.1.1.25", sure=True)
     assert [p.ref for p in r.inputs] == ["c1"] == [p.ref for p in r.outputs]
+
+
+def test_a_compound_on_both_sides_is_read_against_each_side_of_the_record():
+    from t2pw_slim.lookup.rhea import apply, orient
+
+    pw = pathway()
+    pw.compounds.append(Compound(id="c3", name="H(+)", chebi="CHEBI:15378", side=True))
+    r = pw.reactions[0]
+    r.inputs, r.outputs = [Participant("c2"), Participant("c3")], [Participant("c1"), Participant("c3")]
+    hydron = {"molid": "chebi:15378", "name": "H(+)", "coef": "2"}
+    left = [{"molid": "chebi:36208", "name": "shikimate"}, hydron]  # the hydron is second here and third on the right
+    right = [{"molid": "chebi:16630", "name": "3-dehydroshikimate"}, {"molid": "chebi:57783", "name": "NADPH"}, hydron]
+    best = {**orient(pw, r, left, right, pw.run["chebi_families"]), "hit": {"rhea_id": "RHEA:1", "equation": "eq"}}
+    assert best["matched"][("in", "c3")] == 1 and best["matched"][("out", "c3")] == 2 and best["score"] == 4
+    apply(pw, r, best, pw.run["chebi_families"], "ec:1.1.1.25")
+    assert r.inputs[1].coef == r.outputs[1].coef == 2.0
