@@ -35,14 +35,17 @@ marks back to the two runs. Known steps are PathBank's, counted by the usual scr
 ## Results, marked pairs only
 Backed is Right out of Solid. Covered is Known steps found, with dashed steps in brackets. A run a safety filter stopped was not retried and is counted in its own column.
 Gemma's cost is what OpenRouter billed. Sonnet ran as subagents on the subscription, so it has no dollar figure: its text volume is given instead.
+Marking stopped by a safety filter, not retried, left unmarked: dev24_114.
 
 | Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | fresh24/210 | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
 | fresh24/210 | Gemma | 1/5 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 9 | 0 | 0 | 0 | 14 | $0.0048 |
+| dev24/114 (failed) | Sonnet | 0/11 (0) | 0 | not marked | | |  | 1 | 0 | 0 | 0 | 1 | 4 | 12k characters in, 0k out |
+| dev24/114 | Gemma | 4/11 (4) | 4 | not marked | | |  | 9 | 8 | 0 | 0 | 0 | 12 | $0.0043 |
 | dev24/113 | Sonnet | 5/16 (6) | 9 | 5 | 4 | 0 | 0 | 7 | 6 | 0 | 0 | 0 | 7 | 64k characters in, 4k out |
 | dev24/113 | Gemma | 3/16 (3) | 5 | 4 | 1 | 0 | 1 | 11 | 9 | 0 | 0 | 0 | 11 | $0.0044 |
 | dev24/104 | Sonnet | 2/9 (3) | 7 | 7 | 0 | 0 | 1 | 10 | 9 | 0 | 0 | 0 | 12 | 85k characters in, 5k out |
 | dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
-| All | Sonnet | 8/30 (10) | 18 | 14 | 4 | 0 | 1 | 25 | 22 | 0 | 0 | 0 | 28 | 210k characters in, 11k out |
-| All | Gemma | 5/30 (5) | 7 | 6 | 1 | 0 | 1 | 37 | 28 | 0 | 0 | 0 | 38 | $0.0155 |
+| All, without pairs where a run was stopped | Sonnet | 8/30 (10) | 18 | 14 | 4 | 0 | 1 | 25 | 22 | 0 | 0 | 0 | 28 | 210k characters in, 11k out |
+| All, without pairs where a run was stopped | Gemma | 5/30 (5) | 7 | 6 | 1 | 0 | 1 | 37 | 28 | 0 | 0 | 0 | 38 | $0.0155 |
