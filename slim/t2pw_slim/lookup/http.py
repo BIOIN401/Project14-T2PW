@@ -35,7 +35,7 @@ TOTAL_READS = 3  # job 106: a whole request may take this many read timeouts
 # job 134: a 403 from one of these databases, asked without a key, refuses this machine, so the run stops asking. Not here:
 # publishers, and the paper services, where a 403 may be about one paper or about a key. A PDF request (get_bytes) never counts.
 REFUSE_HOSTS = frozenset({
-    "rest.kegg.jp", "rest.uniprot.org", "www.rhea-db.org", "www.ebi.ac.uk", "reactome.org", "plantreactome.gramene.org",
+    "rest.kegg.jp", "rest.uniprot.org", "www.rhea-db.org", "reactome.org", "plantreactome.gramene.org",
     "hmdb.ca", "pubchem.ncbi.nlm.nih.gov", "eutils.ncbi.nlm.nih.gov", "api.ncbi.nlm.nih.gov", "api.cellosaurus.org"})
 LOCK_TRIES = 100  # 10 ms apart, so about 1.5 s at most on Windows; then the request goes without the shared spacing
 MAX_AHEAD = 60.0  # seconds: a saved time further ahead than this is left from before a restart and is ignored

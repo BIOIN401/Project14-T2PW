@@ -25,7 +25,8 @@ def test_a_database_403_ends_requests_to_that_host_and_caches_nothing(tmp_path):
 
 @pytest.mark.parametrize("url,kind", [("https://publisher.example/x", "get_text"),
                                       ("https://api.core.ac.uk/v3/search/works", "get_json"),
-                                      ("https://www.ebi.ac.uk/1.pdf", "get_bytes")])
+                                      ("https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1/fullTextXML", "get_text"),
+                                      ("https://rest.kegg.jp/1.pdf", "get_bytes")])
 def test_other_403s_keep_their_meaning(url, kind):
     sent, f = refusing()
     for _ in range(2):
