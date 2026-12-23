@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps, other
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, locate, one_equation, reverse_of  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, locate, one_equation, reverse_of, taxon_backs  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -301,14 +301,15 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         left, right = (sorted(x, key=lambda t: t[0] not in frm + to) for x in (left, right))  # the chain's molecule first
         old = find(frm, to, rns)[2]
         ec = list(dict.fromkeys(x for y in [rid, *rns] if y in rn for ln in rn[y].get("ENZYME", []) for x in ln.split()))
-        # a module step the organism has no gene for stays possible (job 18); no code or no EC: nothing to check
+        # a module step the organism has no gene for stays possible (job 18); no EC: nothing to check; no code: job 117, UniProt
         # the module's orthologs decide when it lists any for the step (job 23); outside the between check, only for a step with no EC (job 102)
         orth = [og[x] for x in rns if x in og] if between or not ec else []
-        sure = (is_module and (any(orth) if orth else not code or not ec or any(gene.get(x) for x in ec))) or (not is_module and rid in ok and own_map(pw, mname))
+        backed, unbacked = taxon_backs(pw, f, ec) if is_module and not code else (False, f"; {code} has no gene for it, so it is only possible")
+        sure = (is_module and ((any(orth) if orth else not ec or any(gene.get(x) for x in ec)) if code else backed)) or (not is_module and rid in ok and own_map(pw, mname))
         sure = sure and (not loose or any(gene.get(x) for x in ec))  # job 71: under a model's name, no EC or no gene is possible
         why = f"KEGG {'module' if is_module else 'map'} {mid} ({mname}), reaction {rid}" + (f", EC {' '.join(ec)}" if ec else "")
-        if is_module and not sure:
-            why += f"; {code} has no gene for it, so it is only possible"
+        if is_module and (not sure or not code):
+            why += unbacked
         if len(rns) > 1:
             why += f"; the {'module' if is_module else 'map'} also lists {', '.join(y for y in rns if y != rid)} for this step"
         if sure and not is_module:
