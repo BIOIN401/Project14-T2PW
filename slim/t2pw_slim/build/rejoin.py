@@ -23,7 +23,7 @@ from ..lookup.compounds import _rewrite_refs, long_short
 from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
 from ..vendor.currency import family, pair_group
-from .merge import GREEK, name_key, rivals
+from .merge import GREEK, followed, name_key, rivals
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -70,15 +70,16 @@ def _main(pw: Pathway, parts) -> frozenset[str]:
 
 def _absorb(pw: Pathway, keep, drop) -> None:
     """``drop`` joins ``keep``: molecules, enzymes, ECs, evidence, status and scope, and everything that pointed at it."""
-    for mine, theirs in () if rivals(pw, keep, drop) else ((keep.inputs, drop.inputs), (keep.outputs, drop.outputs)):
+    other = rivals(pw, keep, drop)
+    for mine, theirs in () if other else ((keep.inputs, drop.inputs), (keep.outputs, drop.outputs)):
         have = {p.ref: p for p in mine}
         for p in theirs:
             if p.ref not in have:
                 mine.append(p)
             elif have[p.ref].coef is None and p.coef is not None:
                 have[p.ref].coef = p.coef
-    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + drop.enzymes))
-    keep.ec[:] = list(dict.fromkeys(keep.ec + drop.ec))
+    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + (followed(pw, keep, drop) if other else drop.enzymes)))
+    keep.ec[:] = list(dict.fromkeys(keep.ec + ([] if other else drop.ec)))
     _fold_ev(keep.evidence, drop.evidence)
     if keep.reversible is None:
         keep.reversible = drop.reversible
