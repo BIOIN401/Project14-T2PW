@@ -111,15 +111,17 @@ def _details(pw: Pathway, c: Compound, info: dict[str, Any], families: dict[str,
         r["id"] for r in info.get("relations") or [] if r.get("type") in S.CHEBI_FAMILY_RELATIONS)
 
 
-def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str]) -> None:
+def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], table: dict[str, str],
+           respell: bool = False) -> None:
+    """``respell``: the second pass, after PubChem, which asks only for ChEBI's spelling of the names (job 137)."""
     if not c.chebi:
         long = (abbrev.expand(c.name, table) or abbrev.COMMON.get(c.name)) if guarded(c.name) else None
-        if long:
+        if long and not respell:
             if long not in c.synonyms:
                 c.synonyms.insert(0, long)
             pw.note(c.id, "info", f'The paper defines "{c.name}" as "{long}"; the long name is looked up first.')
         names = ([long] if long else []) + [c.name] + c.synonyms
-        for name in dict.fromkeys(names + [S.respelled(x) for x in names]):  # job 137: ChEBI's spelling only after all as written
+        for name in dict.fromkeys([S.respelled(x) for x in names if S.respelled(x) != x] if respell else names):
             hits = S.chebi_by_name(f, name)
             if hits and guarded(name):
                 labels = [h for h in hits if h["match_type"] == "exact_label"]
@@ -355,6 +357,7 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
     for c in pw.compounds:
         for db, fn in (("chebi", lambda: _chebi(pw, c, f, families, table)),
                        ("pubchem", lambda: None if c.chebi else _pubchem(pw, c, f, families)),
+                       ("chebi", lambda: None if c.chebi else _chebi(pw, c, f, families, table, respell=True)),
                        ("ncbi_gene", lambda: _nucleic(pw, c, f))):
             if status.get(db, "").startswith("not reached"):
                 pw.add_check(f"{db}_lookup", c.id, "unknown", db, "the database could not be reached")
