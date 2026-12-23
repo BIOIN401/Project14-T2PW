@@ -76,8 +76,8 @@ A compound's name finds the right ChEBI entry, and an outage in the join check i
 | all other reasons | 33 | | both compounds there, never proposed | 29 |
 
 - Adding every reaction with a gene on the maps we read finds 57 known steps and 1814 others. Completing modules finds 10 and adds 281. Both rejected.
-- Open for the product owner: make an other-map step solid when both main compounds are already in solid steps. 23 known steps gained, 10 others added
-  (3 fail the scorer). 15 of the 23 come from one KEGG map, and it loosens the ruling of 2026-12-20. Not built.
+- Closed, not built: make an other-map step solid when both main compounds are already in solid steps. 23 known steps gained, 10 others added
+  (3 fail the scorer). 15 of the 23 come from one KEGG map, and it loosens the ruling of 2026-12-20. See ERRORS A133.
 - What is left mostly needs the model to search better.
 
 ## Round 3: job 140, measured and not built
@@ -86,3 +86,15 @@ UniProt's direction for solid steps: it agrees with 317 of 1302, opposes 10, and
 2 wrong and 3 unclear, with no change in covered. UniProt's direction field is itself reversed in at least 3 entries.
 
 Of the 48 known steps we hold solid the other way round, UniProt settles 16: 14 are faults of the known list and 2 are ours. So covered is a little understated.
+
+## Why the search loop ends (103 open rows, saved replies, `8593f46e`)
+
+| End | Loops | Calls left of 40, median | Loops with loose ends in the finished file |
+|---|---|---|---|
+| the model says done | 72 | 34 | 70 |
+| 6 searches in a row add nothing | 13 | 32 | 11 |
+| 4 repeated calls in a row | 11 | 36 | 11 |
+| no saved reply left (replay only, the same 6 rows in every replay) | 6 | 40 | 6 |
+| bad replies | 1 | 32 | 1 |
+
+The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the first "done" when loose ends and calls are left.

@@ -6,7 +6,7 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 
 - `slim/loop` is pushed. Last code commit: `8593f46e` (job 137). The last frozen tree is `C:/t/frz-e988`, one job older. 590 unit tests pass.
 - All 113 saved runs were replayed on it: 0 crashes, and pathway.json, SBML and drawing agree in all 103 open rows.
-- One live model request was made (job 100, $0.001). OpenRouter credit is about $0.22. Weekly usage 61%, stop at 90% (product owner, 2026-12-23), resets Dec 24 at 12 pm.
+- One live model request was made (job 100, $0.001). OpenRouter credit was topped up on 2026-12-23 ($49.79 before the model comparison, which cost $0.11, as reported by the comparison session). Paid runs: one or two pathways at a time, gemma-4-31b-it. Weekly usage 61%, stop at 90% (product owner, 2026-12-23), resets Dec 24 at 12 pm.
 - Not merged: job 100 (native tool calls), branch `slim/fetch-j100` at `6bc8f775`. It reads all recorded replies, but its one live turn did not pass: a valid tool call, with no steps and a search for autophagy on a carotenoid pathway (`OVERNIGHT_TESTS.md` section 8).
 - `C:/t/slimfetch/wt84` holds job 89's uncommitted work. Leave it alone.
 
@@ -23,7 +23,7 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 - By hand: 40 of 60 random solid steps right on `a2240fe7`, 36 of 50 on `b7807a08`. Too few to call it a gain.
 - 48 unused names, databases only: 16 to 22 of 338 listed steps found solid. That name set (Z) is now used up.
 
-## Next step, after the credit is topped up
+## Next step (the credit is topped up; the search loop comes first, see `ROUNDS.md`)
 
 1. Job 100: ask about 10 recorded turns in both forms (about $0.02) and compare steps and searches. Merge it only if the tool form is as good.
 2. First paid run: Pterine Biosynthesis, human (204) and Lipopolysaccharide Biosynthesis III, E. coli (120):
