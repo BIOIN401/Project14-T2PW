@@ -1,6 +1,6 @@
 """Job 98: UniProt's pathway line, pure functions on literal inputs."""
 from t2pw_slim.build import scope
-from t2pw_slim.lookup.uniprot_path import directions, names, pick, subjects
+from t2pw_slim.lookup.uniprot_path import as_file, directions, names, pick, subjects
 from t2pw_slim.lookup.uniprot_go import reactions
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction
 
@@ -57,3 +57,8 @@ def test_a_step_only_a_pathway_line_backs_is_held_to_the_link_rule_even_with_no_
     assert scope.mark(pw) == ["r3"] and pw.reactions[1].why.startswith("it joins step r1 through b")
     pw.reactions[2].evidence.append(Evidence("paper", paper="p", quote="q"))
     assert scope.mark(pw) == []
+
+
+def test_side_molecules_are_written_as_the_file_writes_them():
+    side = ["2-oxobutanoate", "NH4(+)", "H(+)", "NADP(+)"]
+    assert as_file(side, ["L-threonine", "Ammonia", "H+"]) == ["2-oxobutanoate", "Ammonia", "H+", "NADP+"]

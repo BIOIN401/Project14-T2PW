@@ -15,7 +15,7 @@ from ..build.name_join import pairs
 from ..inputs.target import target_of
 from ..llm.schema import Enzyme, Part, Step
 from ..model import Evidence, Pathway
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, is_currency
 from .http import FetchError
 from .kegg_solid import _way
 from .plantcyc import pathway_key
@@ -94,6 +94,13 @@ def directions(steps: dict) -> dict:
         out.update(found)
 
 
+def as_file(side: list[str], mine: list[str]) -> list[str]:
+    """Rhea's names, a side molecule as the file writes it, else its charge as KEGG does: "H(+)" joins "H+" and "NH4(+)" the
+    file's "Ammonia", so a joined step holds no molecule twice."""
+    said = {f: n for n in mine if (f := family(n))}
+    return [said.get(family(n)) or re.sub(r"\((\d?[+-]+)\)", r"\1", n) for n in side]
+
+
 def lines(entry: dict) -> list[str]:
     return [v for c in entry.get("comments") or [] if c.get("commentType") == "PATHWAY" for t in c.get("texts") or []
             if "[regulation]" not in (v := t["value"].strip().rstrip("."))]
@@ -126,7 +133,8 @@ def frame(pw: Pathway, f: Any) -> None:
     way = directions({k: (line, r["left"], r["right"], turned) for k, (r, _, line, turned) in take.items()})
     steps = []  # (Rhea id, record, genes, line, inputs, outputs)
     for rhea, (r, genes, line, _) in take.items():
-        left, right = ([re.sub(r"^(?:a|an) ", "", x) for x in r[k]] for k in ("left", "right"))
+        left, right = (as_file([re.sub(r"^(?:a|an) ", "", x) for x in r[k]], [c.name for c in pw.compounds])
+                       for k in ("left", "right"))
         steps.append((rhea, r, genes, line, right if way[rhea] else left, left if way[rhea] else right))
     every = [n for *_, i, o in steps for n in i + o] + [c.name for c in pw.compounds]
     m = Merger(pw, [(a, b) for a, b, _ in pairs(every)])
