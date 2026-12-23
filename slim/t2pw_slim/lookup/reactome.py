@@ -62,6 +62,25 @@ def _entity(f: Any, base: str, x: Any) -> dict:
             "chebi": f"CHEBI:{ref['identifier']}" if ref.get("databaseName") == "ChEBI" and ref.get("identifier") else None}
 
 
+def own_names(ents: list[dict], compounds: list[tuple[str, list[str]]]) -> None:
+    """A105: cut from each entry the listed names that would make it another molecule. ``compounds`` are (name, synonyms) of the
+    pathway. The full name of an entry with another ChEBI id is that entry's. So is a compound whose name another entry lists and
+    this one does not: this one reaches it by its own full name only."""
+    of: dict[str, set] = {}
+    full: dict[str, set] = {}
+    for e in ents:
+        mine = e["chebi"] or e["id"]
+        full.setdefault(name_key(e["name"]), set()).add(mine)
+        for n in [e["name"], *e["syns"]]:
+            of.setdefault(name_key(n), set()).add(mine)
+    for e in ents:
+        mine = e["chebi"] or e["id"]
+        theirs = ({name_key(n) for name, syns in compounds if mine not in of.get(name_key(name), {mine}) for n in [name, *syns]}
+                  - {name_key(name) for name, _ in compounds})  # a compound's own name is never lost to another's wrong synonym
+        e["syns"] = [s if mine in full.get(name_key(s), {mine}) and name_key(s) not in theirs else e["name"]  # its place is kept:
+                     for s in e["syns"]]  # the join below takes the first few, and a later name must not move up into them
+
+
 def frame(pw: Pathway, f: Any) -> dict:
     """Add the Reactome or Plant Reactome steps. Returns {} when there are none (a note says why)."""
     site = site_for(pw)
@@ -89,6 +108,7 @@ def _frame(pw: Pathway, f: Any, site: str) -> dict:
         coef = {k: Counter(e["id"] for e in es) for k, es in (("in", ins), ("out", outs))}
         rows.append((rid, r, {e["id"]: e for e in ins}, {e["id"]: e for e in outs}, coef))
     ents = [e for _, _, i, o, _ in rows for e in list(i.values()) + list(o.values())]
+    own_names(ents, [(c.name, c.synonyms) for c in pw.compounds])
     joins = [(a, b) for a, b, _ in pairs([e["name"] for e in ents] + [c.name for c in pw.compounds])]
     joins += [(e["name"], s) for e in ents for s in e["syns"][1:6]]
     m = Merger(pw, joins)
