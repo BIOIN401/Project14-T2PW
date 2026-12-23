@@ -55,26 +55,34 @@ def rows_for(q: Query, name: str) -> list[dict]:
             if name_parts(r.get("short_name"))[1] == key or any(name_parts(s)[1] == key for s in _synonyms(r.get("synonyms")))]
 
 
+def _unreached(pw: Pathway, e: Exception) -> dict[str, str]:
+    """Never show the login: the error's type only."""
+    reason = type(e).__name__
+    for c in pw.compounds:
+        if not c.pathbank:
+            pw.add_check("pathbank_db", c.id, "unknown", "pathbank_db", f"PathBank database not reached ({reason})")
+    return {"pathbank_db": f"not reached: {reason}"}
+
+
 def fill(pw: Pathway, settings: Any, query: Optional[Query] = None) -> dict[str, str]:
     """Look up compounds the local files left without a PathBank id."""
     try:
         q = query or connect(settings)
-    except Exception as e:  # noqa: BLE001 - never show the login; the type and a short reason only
-        reason = type(e).__name__
-        for c in pw.compounds:
-            if not c.pathbank:
-                pw.add_check("pathbank_db", c.id, "unknown", "pathbank_db", f"PathBank database not reached ({reason})")
-        return {"pathbank_db": f"not reached: {reason}"}
+    except Exception as e:  # noqa: BLE001
+        return _unreached(pw, e)
     if q is None:
         return {"pathbank_db": "no login set"}
     for c in pw.compounds:
         if c.pathbank:
             continue
         rows: list[dict] = []
-        for n in [c.name] + c.synonyms[:5]:
-            rows = rows_for(q, n)
-            if rows:
-                break
+        try:
+            for n in [c.name] + c.synonyms[:5]:
+                rows = rows_for(q, n)
+                if rows:
+                    break
+        except Exception as e:  # noqa: BLE001 - a connection dropped after connect; ids already set stay
+            return _unreached(pw, e)
         ids = list(dict.fromkeys(int(r["id"]) for r in rows))
         if len(ids) == 1:
             r = rows[0]

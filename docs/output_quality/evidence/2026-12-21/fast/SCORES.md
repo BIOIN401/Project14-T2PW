@@ -261,3 +261,16 @@ Script: `slim/tests/set/backed.py`. Baseline to compare every later run with (ck
 | pb36 hold, totals only | 85/126 (67%) | 50/135 | 91 |
 - Smallest change worth trusting: 2 points on set32 and pb36, 3 on fresh24 and dev24, 1 on all four. Give the counts: dashing steps raises the percent.
 - BACKED reads about 3.5 points low. Without the PathBank gold as proof of belonging it is 1271 of 2015, not 1447.
+
+## Job 93, the new loop end to end on cached data (no code; recorded replies, no model run)
+Report: `job93_result.md`. No separate review: nothing was changed.
+- 14 of 14 rows end cleanly on 561b400f; pathway.json, SBML and drawing agree on each.
+- Solid steps against 7c5f89a6: 15 lost (by the coder's reading 6 should have stayed, 8 rightly lost, 1 disputed), 1 gained (wrong).
+- BACKED 195/299 (65%) to 191/285 (67%); COVERED 131/223 to 134/223. The replies were recorded under older prompts, so this shows no crash, not quality.
+- Faults found go to job 96 (cut replies, odd error codes, outages, false "ok") and job 97 (drawing time).
+
+## Job 96, a paid run does not crash, hang or call itself finished when the model or Rhea fails (merged on slim/loop; replays, no model run)
+Reports: `job96_result.md`, `job96_review.md` (the review is of 6dd4e55e; its four conditions are in c7412d19, checked by the main session).
+- Nine replayed rows on 6dd4e55e (three by the coder, seven by the reviewer, one of them the same) and two on the final code: 0 solid steps lost, 0 gained.
+- Rhea took about 39 s per answer on this day: limit per answer now 60 s, 900 s in all per run. Row time limit 5400 s.
+- Failed model tries can be billed and are not in the run's cost record: read the balance before and after.

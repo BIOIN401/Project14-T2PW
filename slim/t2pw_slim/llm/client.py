@@ -5,21 +5,21 @@ HTTP-Referer / X-Title headers (97-120), JSON response format (834-872), and the
 a provider ignore list (993-1240). Everything else there (vLLM, Bedrock routing, per-stage models) is gone.
 
 Retry table (plan, stage 4):
-  HTTP 429, 5xx, timeout, connection error -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 tries
+  HTTP 408, 429, 5xx, timeout, lost connection or cut body -> wait 2, 4, 8, 16 s plus jitter, honour Retry-After; 4 retries
   empty content, {}, [], or no required key -> retry; the 2nd retry adds provider.ignore=[last provider]; 2 extra
   JSON that does not parse -> local repair first, then one re-ask with "Return only the JSON object"
 Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
 
 Job 95. HTTP 401, 402 or 403 (the key or the money) sets ``refused``: that call and every later live one fail at once,
-cached replies still answer. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
+cached replies still answer. Job 96: so do two timeouts in a row on one call. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
 as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage object) for out/report.py.
 """
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import random
-import socket
 import time
 import urllib.error
 import urllib.request
@@ -109,18 +109,26 @@ def read_answer(status: int, text: str) -> Answer:
     except json.JSONDecodeError:
         d = {}
     d = d if isinstance(d, dict) else {}
-    err = d.get("error")
-    meta = (err.get("metadata") or {}) if isinstance(err, dict) else {}
+    choices = d.get("choices")
+    choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    err = d.get("error") or choice.get("error")  # OpenRouter puts a mid-generation error at the top or on the choice
+    meta = err.get("metadata") if isinstance(err, dict) else None
+    meta = meta if isinstance(meta, dict) else {}
     if status == 200 and not err:
-        choice = (d.get("choices") or [{}])[0] or {}
-        return Answer(200, ((choice.get("message") or {}).get("content")) or "", str(d.get("provider") or ""),
-                      str(d.get("model") or ""), choice.get("finish_reason") == "length", d.get("usage"))
+        msg = choice.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        content = content.encode("utf-8", "replace").decode("utf-8") if isinstance(content, str) else ""
+        usage = d.get("usage")
+        return Answer(200, content, str(d.get("provider") or ""), str(d.get("model") or ""),
+                      choice.get("finish_reason") == "length", usage if isinstance(usage, dict) else None)
     what, body = "HTTP", text[:300]
     if status == 200:
-        status = (int(err.get("code") or 0) if isinstance(err, dict) else 0) or 400
+        code = err.get("code") if isinstance(err, dict) else None
+        # documented: the code is the HTTP status. A text code ("server_error") is a failed generation: ask again
+        status = 400 if not code else int(code) if str(code).isdecimal() else 502
         what, body = "provider error", str(err)[:200]
     error = f"{what} {status}: {body}"
-    if status == 429 or status >= 500:  # never the reply body here: it can state the account's standing
+    if status in (408, 429) or status >= 500:  # never the reply body here: it can state the account's standing
         kind = meta.get("error_type")
         error = f"{what} {status}" + (f" ({str(kind)[:60]})" if kind else "")
     return Answer(status, error=error, refused=refusal(status, meta),
@@ -145,7 +153,12 @@ class LLM:
         self.last_provider = ""
         self.last_model = ""
         self.refused = ""
+        self.last_error = ""  # why the last failed call of this run failed; "" while every call has answered
+        self.failed_calls = 0
         self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
+
+    def _failed(self, why: str) -> None:
+        self.last_error, self.failed_calls = why, self.failed_calls + 1
 
     # ---- cache ----
     def _key(self, prompt_version: str, text: str) -> str:
@@ -185,13 +198,18 @@ class LLM:
                       "messages": messages, "response_format": {"type": "json_object"}}
         if ignore:
             body["provider"] = {"ignore": ignore}  # extra_body in the OpenAI SDK; plain JSON here
-        last_err = ""
+        last_err, timed_out = "", False
         for attempt in range(len(HTTP_WAITS) + 1):
             try:
                 status, hdrs, text = self.transport(BASE_URL, headers, body, TIMEOUT)
-            except (socket.timeout, TimeoutError, urllib.error.URLError, ConnectionError, OSError) as e:
+                timed_out = False
+            except (OSError, http.client.HTTPException) as e:  # timeout, URLError, reset; IncompleteRead is a cut body
                 status, hdrs, text = 0, {}, ""
                 last_err = f"{e.__class__.__name__}: {e}"
+                if timed_out and isinstance(e, TimeoutError):  # each try may be billed for the whole reply
+                    self.refused = f"the model gave no answer within {TIMEOUT} s, twice in a row"
+                    raise LLMError(self.refused)
+                timed_out = isinstance(e, TimeoutError)
             if status:
                 a = read_answer(status, text)
                 if a.status == 200:
@@ -200,7 +218,7 @@ class LLM:
                 if a.refused and not (a.busy and attempt < len(HTTP_WAITS)):
                     self.refused = a.refused
                     raise LLMError(a.refused)
-                if not (a.busy or a.status == 429 or a.status >= 500):
+                if not (a.busy or a.status in (408, 429) or a.status >= 500):
                     raise LLMError(f"OpenRouter answered {a.error}")
             if attempt >= len(HTTP_WAITS):
                 break
@@ -226,7 +244,11 @@ class LLM:
         reasked = False
         empty_retries = 0
         while True:
-            a = self._post(messages, ignore)
+            try:
+                a = self._post(messages, ignore)
+            except LLMError as e:
+                self._failed(str(e))
+                raise
             content, provider, model, cut = a.content, a.provider, a.model or self.settings.model, a.cut
             self.calls.append((kind, False, cut, a.usage))
             if cut:
@@ -235,7 +257,10 @@ class LLM:
             rep.raw, rep.provider, rep.model = content, provider, model
             self.last_provider, self.last_model = provider, model
             data = json_fix.parse(content) if content.strip() else None
+            if data is not None:  # half of a surrogate pair cannot be written to the cache or to pathway.json
+                data = json.loads(json.dumps(data, ensure_ascii=False).encode("utf-8", "replace"))
             if cut and content.strip() and _is_empty(data, require):
+                self._failed(CUT)
                 return rep  # asking again would cut again
             if data is None and content.strip():
                 if not reasked:  # JSON does not parse: one re-ask
@@ -244,11 +269,13 @@ class LLM:
                     messages = messages[:2] + [{"role": "assistant", "content": content[:4000]},
                                                {"role": "user", "content": REASK.strip()}]
                     continue
-                rep.problems.append("reply was still not JSON after one re-ask")
+                self._failed("reply was still not JSON after one re-ask")
+                rep.problems.append(self.last_error)
                 return rep
             if _is_empty(data, require):
                 if empty_retries >= EMPTY_EXTRA_TRIES:
-                    rep.problems.append(f"empty reply after {empty_retries} extra tries (provider {provider or '?'})")
+                    self._failed(f"empty reply after {empty_retries} extra tries (provider {provider or '?'})")
+                    rep.problems.append(self.last_error)
                     rep.data = None
                     return rep
                 empty_retries += 1

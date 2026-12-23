@@ -11,7 +11,7 @@ from typing import Any, Optional
 from ..model import Evidence, Participant, Pathway, Protein, Reaction
 from . import sources as S
 from .http import FetchError
-from .rhea import _compound_for, _ids, _side_ids
+from .rhea import _compound_for, _ids, _side_ids, not_reached
 from ..vendor.currency import is_currency
 
 
@@ -38,6 +38,7 @@ def fill_enzymes(pw: Pathway, f: Any) -> None:
     made = {p.ref for r in pw.reactions for p in r.outputs}
     eaten = {p.ref for r in pw.reactions for p in r.inputs}
     role = lambda c: (c in made and c not in eaten) - (c in eaten and c not in made)  # noqa: E731  +1: a step makes it
+    missed, err = [], ""
     for p in [x for x in pw.proteins if x.id not in used]:
         ecs = [e for e in p.ec if re.fullmatch(r"\d+\.\d+\.\d+\.\d+", e)]
         src = ec_source(p)
@@ -51,7 +52,8 @@ def fill_enzymes(pw: Pathway, f: Any) -> None:
             try:
                 got = S.rhea_all(f, f"ec:{ec}")
             except FetchError as e:
-                pw.note(p.id, "warn", f'Rhea could not be reached for EC {ec} of "{p.name}", which has no step: {e}')
+                missed.append(f"{p.name} (EC {ec})")
+                err = str(e)
                 continue
             if got is None:
                 pw.note(p.id, "info", f'"{p.name}" (EC {ec}) has no step; Rhea gave no answer, so no step was added.')
@@ -90,3 +92,4 @@ def fill_enzymes(pw: Pathway, f: Any) -> None:
                     f"none of its {len(hits)} Rhea records shares a main compound with the pathway")
             pw.note(p.id, "info", f'"{p.name}" (EC {ec}) has no step; no Rhea step was added: {why}'
                     + (": " + ", ".join(f"{h['rhea_id']} ({h['equation']})" for h, *_ in shared[:6]) if shared else "") + ".")
+    not_reached(pw, "enzyme(s) with no step, so none was added", missed, err)
