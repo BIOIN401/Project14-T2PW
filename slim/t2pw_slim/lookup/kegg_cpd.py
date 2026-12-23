@@ -117,7 +117,8 @@ def also_named(pw: Pathway, f: Any, target: str, out: dict) -> list[tuple[str, s
     got: dict[str, tuple[str, str, list[str]]] = {}
     for name, t in (out.get("search") or [(pw.name, target)]) if code else []:
         for mid, mname in modules(search(f, "module", t), name):
-            if mid != out["id"] and mid not in got and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
+            # job 102: filtered here too, since a ``given`` module that _frame refused would send _frame on to the maps
+            if mid != out["id"] and mid not in got and not other_isomer(f, pw.name, "get/" + mid) and whole(_get(f, "get/" + mid), ortho_steps(f, code, mid)):
                 got[mid] = (mid, mname, [])
     return list(got.values())
 
