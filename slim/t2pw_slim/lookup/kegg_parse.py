@@ -22,6 +22,40 @@ def _q(s: str) -> str:
     return quote(" ".join(w for w in words if any(c.isalnum() for c in w))).replace("%20", "+")
 
 
+BATCH_URL = re.compile(re.escape(BASE) + r"(get|link/[a-z]+)/([A-Za-z0-9.:+\-]+)$")
+
+
+def batch(url: str) -> Optional[tuple[str, list[str]]]:
+    """(the operation, the asked ids) of a get/ or link/ url whose answer can be cut up by id, else None."""
+    m = BATCH_URL.match(url)
+    if not m:
+        return None
+    ids = ["md:" + x if m[1] == "get" and re.fullmatch(r"M\d{5}", x) else x for x in m[2].split("+")]
+    return (m[1], ids) if all(":" in x for x in ids) else None
+
+
+def by_id(op: str, ids: list[str], text: Optional[str]) -> Optional[dict[str, str]]:
+    """{asked id: its part of the answer, "" when KEGG answered nothing for it}; None if a line or entry fits no asked id."""
+    got = dict.fromkeys(ids, "")
+    if op == "get":
+        bare = {x.split(":", 1)[1]: x for x in ids}
+        for blob in re.split(r"(?m)^///[ \t]*\r?\n?", text or ""):
+            if not blob.strip():
+                continue
+            m = re.match(r"ENTRY +(?:EC )?(\S+)", blob)
+            if not (m and m[1] in bare):
+                return None
+            got[bare[m[1]]] += blob + "///\n"
+    else:
+        for line in (text or "").splitlines():
+            first, tab, _ = line.partition("\t")
+            if line and not (tab and first in got):
+                return None
+            if line:
+                got[first] += line + "\n"
+    return got
+
+
 def _get(f: Any, path: str) -> str:
     return f.get_text(BASE + path) or ""
 
