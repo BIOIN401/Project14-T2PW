@@ -18,7 +18,7 @@ def possible_steps(ctx: Ctx) -> None:
     # slim rule: dashed "possible" steps are drawn on our page and in no export
     for st in list(ctx.pw.reactions) + list(ctx.pw.transports):
         if st.status == "possible":
-            ctx.leave_out(st.id, "a possible step, not stated or filled from a database")
+            ctx.leave_out(st.id, "a possible step: unclear or unconfirmed (see its note)")
         elif getattr(st, "summary_of", None):
             ctx.leave_out(st.id, "a summary of " + ", ".join(st.summary_of) + ", which are exported instead")
 

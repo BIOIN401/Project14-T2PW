@@ -20,6 +20,8 @@ Job 120: a part marked neighbour of such a step (its ``summary_of``) is judged a
 when the part or the step supplies one; with no reason it is dashed, ids or not. A part with a reason of its own keeps it.
 
 Job 121: a reaction with the same compounds in and out changes nothing: it is `possible` and ties no other step.
+
+Job 126: dash_unconfirmed() is a separate rule, run after this one: a solid step no database confirms is `possible`.
 """
 from __future__ import annotations
 
@@ -179,4 +181,25 @@ def mark(pw: Pathway) -> list[str]:
     for t in pw.transports:
         t.why = next((f"it carries {pw.compound(c).name}, which ties to {link[c]}" for c in t.cargo if c in link),
                      "no link found; a transport is not dashed")
+    return dashed
+
+
+def dash_unconfirmed(pw: Pathway) -> list[str]:
+    """Product owner, 2026-12-23: a solid step with no database record and no Rhea match is `possible`. Run once, after the last
+    mark(): inside it the search loop's turns would see these steps dashed, and a database step they link would fall with them.
+    A summary step a database backs is shown again when a step it sums up is dashed here. Returns the dashed ids."""
+    dashed = []
+    for s in pw.reactions + pw.transports:
+        if s.status != "possible" and not getattr(s, "rhea", None) and not any(e.kind == "db" for e in s.evidence):
+            s.status, s.unconfirmed = "possible", True
+            dashed.append(s.id)
+            pw.note(s.id, "info", "No database record or Rhea match confirms this step, so it is possible and left out of the SBML.")
+    for r in pw.reactions:
+        if r.status != "possible" and (gone := [i for i in r.summary_of if i in dashed]):
+            r.summary_of = []
+            pw.run["summary_steps"] = [i for i in pw.run.get("summary_steps", []) if i != r.id]
+            pw.notes = [n for n in pw.notes if not (n.about == r.id and n.text.startswith("Summary step:"))
+                        and not n.text.startswith(f"This regulation points at the summary step {r.id},")]
+            pw.note(r.id, "info", f"A database confirms this summary step and none confirms {', '.join(gone)}, which it sums up, "
+                                  "so it is shown as a step of its own again.")
     return dashed

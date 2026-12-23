@@ -142,6 +142,7 @@ class Reaction:
     place_from: Optional[str] = None  # a database gave the place, e.g. "UniProt P12345" (lookup/db_place.py)
     why: str = ""  # why it belongs to the named pathway, or why it was not judged (build/scope.py)
     scoped: str = ""  # set: the status it had before the scope rule made it possible
+    unconfirmed: bool = False  # possible only because no database confirms it (build/scope.py): the drawing always keeps it
 
 
 @dataclass
@@ -156,6 +157,7 @@ class Transport:
     scope: str = "core"
     inferred_side: Optional[str] = None  # "from" or "to": that side is the other side of a named membrane (build/place_infer.py)
     why: str = ""  # build/scope.py, as on a Reaction
+    unconfirmed: bool = False  # as on a Reaction
 
 
 @dataclass

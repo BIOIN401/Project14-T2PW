@@ -323,7 +323,7 @@ def check_marks(ir, view, label, issues, merged, tmerged, jn, root):
     for text, used in (("added from Rhea", anyatt("data-add")),
                        ("actor the paper does not state", any(n.get("data-prov") for n in nodes)),
                        ("no database id", any(n.get("data-noid") for n in nodes)),
-                       ("inferred: no transport stated", any("transport" in _cls(g) and g.get("data-prov") for g in jns)),
+                       ("possible transport:", any("transport" in _cls(g) and g.get("data-prov") for g in jns)),
                        ("not completed", any(g.get("data-nc") for g in jns)),
                        ("reversible step", any(g.get("data-dir") == "<>" and not g.get("data-dq") for g in jns)),
                        ("both ways, not stated", any(g.get("data-dq") for g in jns)),
