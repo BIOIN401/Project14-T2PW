@@ -194,7 +194,7 @@ def join_unmarked(pw: Pathway) -> None:
         b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
         b.evidence += a.evidence
         b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
-        b.side = b.side and a.side
+        b.side = b.side or a.side
         pw.compounds.remove(a)
         _rewrite_refs(pw, {a.id: b.id})
         pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
