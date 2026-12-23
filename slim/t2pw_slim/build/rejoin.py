@@ -12,11 +12,17 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
-Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
+Every step join is written to ``pw.run["rejoined"]`` and as a note on the kept element. Compounds: ``join_unmarked``.
 """
 from __future__ import annotations
 
+import re
+
+from ..lookup.compounds import _rewrite_refs, long_short
+from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
+from ..vendor.currency import family, pair_group
+from .merge import GREEK, name_key
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -99,22 +105,25 @@ def _joins(pw: Pathway) -> list[tuple]:
     that would make the hedge a statement."""
     rx = pw.reactions
     key = {r.id: (_main(pw, r.inputs), _main(pw, r.outputs)) for r in rx}
+    nad = {r.id: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))
+                  and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")} for r in rx}
     same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
+    apart = lambda a, b: nad[a.id] and nad[b.id] and nad[a.id] != nad[b.id]  # noqa: E731. Checked last: it only ever blocks
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
-            if key[a.id] == key[b.id] and a.place == b.place and same(a, b):
+            if key[a.id] == key[b.id] and a.place == b.place and same(a, b) and not apart(a, b):
                 return [(a, b, "the same main molecules and place")]
     for a in rx:  # C3: no place on one, and exactly one candidate
         if a.place is None:
             alike = [b for b in rx if b is not a and key[b.id] == key[a.id] and same(a, b)]
-            if len(alike) == 1 and alike[0].place is not None:
+            if len(alike) == 1 and alike[0].place is not None and not apart(alike[0], a):
                 return [(alike[0], a, "the same main molecules; this copy gave no place and only one step could match")]
     for a in rx:  # C1: the short copy of exactly one fuller step
         ai, ao = {p.ref for p in a.inputs}, {p.ref for p in a.outputs}
         fuller = [b for b in rx if b is not a and same(a, b) and ai <= {p.ref for p in b.inputs}
                   and ao <= {p.ref for p in b.outputs} and (ai, ao) != ({p.ref for p in b.inputs}, {p.ref for p in b.outputs})
                   and _place_ok(a.place, b.place) and set(a.enzymes) <= set(b.enzymes)]
-        if len(fuller) == 1:
+        if len(fuller) == 1 and not apart(fuller[0], a):
             return [(fuller[0], a, "its molecules are all in the fuller step and it names no enzyme of its own")]
     return []
 
@@ -149,8 +158,51 @@ def merge_steps(pw: Pathway) -> list[dict]:
     return done
 
 
+ANOMER = re.compile(r"\b(?:alpha|beta)-(?=(?:dl|d|l)-)")  # never "beta-alanine"
+MARKS = (re.compile(r"(?<![a-z0-9])(d|l)-(?=\w)"), re.compile(r"\b(alpha|beta)-(?=[dl]-)"), re.compile(r"\(([rs])\)-"))
+SHORT_P = re.compile(r"(?<=\d)[\s-]*p$", re.I)  # "ribulose 5-P"
+
+
+def _read(name: str) -> tuple[str, set[str]]:  # (key without D/L marks, "-P" spelled out; the marks)
+    s = ANOMER.sub("", name.casefold().translate(str.maketrans(GREEK)))
+    return name_key(SHORT_P.sub("phosphate", MARK.sub("", s))), set(MARK.findall(s))
+
+
+def _clash(a, b) -> bool:
+    """Both write a D/L, anomer or (R)/(S) mark and share none. The other name decides, its synonyms where it is silent,
+    but never on the anomer (databases list every anomer there). ChEBI's names carry HTML tags."""
+    said = lambda names, mark: {m for n in names for m in  # noqa: E731
+                                mark.findall(re.sub(r"<[^>]+>", "", n).casefold().translate(str.maketrans(GREEK)))}
+    return any((x := said([a.name, *a.synonyms], m)) and (y := said([b.name], m) or m is not MARKS[1] and said(b.synonyms, m))
+               and not x & y for m in MARKS)
+
+
+def join_unmarked(pw: Pathway) -> None:
+    """A97: an unmarked name joins the ONE compound that writes it with a mark, unless they clash, the other fixes an
+    (R)/(S) it does not, or a step converts them. Late: earlier, a database step vanishes into the paper's hedged copy."""
+    for a in list(pw.compounds):
+        own = (long_short(a.name) or (a.name,))[0]
+        key, marks = _read(own)
+        short = SHORT_P.search(own)
+        if (marks and not short) or not key:
+            continue
+        hits = [b for b in pw.compounds if b is not a
+                and any(k == key and (m == marks if marks else m or short) for k, m in map(_read, [b.name, *b.synonyms]))]
+        if len(hits) != 1 or _clash(a, b := hits[0]) or set(MARKS[2].findall(b.name.casefold())) - set(MARKS[2].findall(own.casefold())) \
+                or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
+            continue
+        b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
+        b.evidence += a.evidence
+        b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
+        b.side = b.side or a.side
+        pw.compounds.remove(a)
+        _rewrite_refs(pw, {a.id: b.id})
+        pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
+
+
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
+    join_unmarked(pw)
     pw.run["rejoined"] = done = merge_steps(pw)
     return done
 
