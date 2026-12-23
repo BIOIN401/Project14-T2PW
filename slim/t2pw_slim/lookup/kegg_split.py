@@ -231,6 +231,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
     blob = " ".join(texts).casefold()
     for pl in plans:
         old = {x.id for x in pw.reactions}
+        scope = pw.by_id()[pl["broad"]].scope  # job 120: a part of a neighbour step is a neighbour step
         names = pl["names"]
         joins = [(x, y) for x, y, _ in pairs([n[0] for n in names.values() if n] + [c.name for c in pw.compounds])]
         joins += [(n[0], x) for n in names.values() for x in n[1:4]]
@@ -265,7 +266,7 @@ def _add(pw: Pathway, plans: list[dict], code: Any, texts: Any) -> dict:
             rt = sorted(s["rt"], key=lambda t: t[0] not in main)
             was = {c.id for c in pw.compounds}
             r = m.add_step(Step(kind="reaction", inputs=part(lf), outputs=part(rt), enzymes=enz, place=None, from_place=None,
-                                to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope="core"), ev)
+                                to_place=None, cargo=[], reversible=None, certainty="possible", quote="", scope=scope), ev)
             for cid, _ in lf + rt:
                 if (k := known(cid)) is not None and (k.id not in was or k.kegg == cid):  # a compound matched by name only gets no KEGG id from here
                     k.kegg = k.kegg or cid

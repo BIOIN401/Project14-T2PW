@@ -1,5 +1,6 @@
 """Job 88: why a step belongs, and which step is dashed. Literal pathways; no network."""
 from t2pw_slim.build import scope
+from t2pw_slim.lookup.kegg_split import _add
 from t2pw_slim.model import Compound, Evidence, Participant, Pathway, Reaction, Transport
 
 
@@ -81,3 +82,25 @@ def test_a_neighbour_step_that_supplies_a_hub_compound_stays():
     pw.reactions[1].scope = "neighbour"
     pw.reactions[2].evidence = [Evidence("paper", paper="PMID:1", quote="a gives b")]  # the core step that uses a
     assert "r2" not in scope.mark(pw) and pw.reactions[1].why == "it shares x with step r1"
+
+
+def test_the_parts_of_a_neighbour_step_are_judged_as_it_is():  # job 120
+    pw = _pw(("a", "omega"), ("a", "p"))
+    broad = pw.reactions[1]
+    broad.scope, broad.summary_of = "neighbour", ["r3", "r4"]
+    part = lambda x, y: (x, y, [(x, 1.0)], [(y, 1.0)])  # noqa: E731
+    steps = [{"rid": f"R0000{i}", "from": x, "to": y, "lf": lf, "rt": rt, "ecs": ["1.1.1.1"], "genes": {"1.1.1.1": ["G"]}, "ko": []}
+             for i, (x, y, lf, rt) in enumerate((part("C00100", "C00200"), part("C00200", "C00115")), 1)]
+    steps[0]["lf"].append(("C00300", 1.0))  # a co-substrate, then left with no KEGG id below
+    names = {"C00100": ["a"], "C00200": ["m"], "C00115": ["p"], "C00300": ["n"]}
+    _add(pw, [{"broad": "r2", "a": "C00100", "c": "C00115", "nodes": ["C00100", "C00200", "C00115"], "steps": steps,
+               "names": names, "share": True, "via": []}], "hsa", [])
+    assert [r.scope for r in pw.reactions[2:]] == ["neighbour", "neighbour"]
+    next(c for c in pw.compounds if c.name == "n").kegg, next(c for c in pw.compounds if c.name == "n").side = None, False
+    assert scope.mark(pw) == ["r3", "r4"]
+    scope.restore(pw)
+    pw.reactions.append(Reaction("r5", [Participant(pw.reactions[1].outputs[0].ref)], [Participant("c2")], status="stated",
+                                 evidence=[Evidence("paper", paper="PMID:1", quote="p gives omega")]))
+    assert scope.mark(pw) == []  # the whole step supplies the pathway, so neither part is dashed
+    broad.scope = "core"
+    assert scope.mark(pw) == []

@@ -15,6 +15,10 @@ Every other step is judged as above. The model's reason is shown for every step 
 Job 116: a step the model called a neighbour, with no record but the paper's or Rhea's, is not tied by a shared compound unless
 it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
 neighbour. A database step tied only through a step dashed this way falls with it.
+
+Job 120: the parts of such a step (its ``summary_of``) are judged as it is. They are tied by a shared compound only when it
+supplies one, and they are dashed like any step when it does not, also a part with a compound that has no KEGG id when the
+whole step's compounds all have one. A part with a reason of its own keeps it.
 """
 from __future__ import annotations
 
@@ -88,6 +92,8 @@ def mark(pw: Pathway) -> list[str]:
         return []
     link = {c: "the subject" for c in goal}  # compound -> what ties it here
     summed = {i for r in pw.reactions for i in r.summary_of}
+    whole = {i: s for s in sorted(pw.reactions, key=_borrowed, reverse=True) for i in s.summary_of}  # one not borrowed wins
+    judged = lambda r: s if (s := whole.get(r.id)) and _borrowed(s) else r  # noqa: E731  job 120
     solid = [r for r in pw.reactions if r.status != "possible" and not r.summary_of]
     uses: dict[str, int] = {}
     for p in (p for r in solid for p in r.inputs + r.outputs):
@@ -131,13 +137,15 @@ def mark(pw: Pathway) -> list[str]:
                 continue
             if r.id in claims:
                 r.why = joined(r)
-            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(r) or supplies(r)):
+            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(judged(r)) or supplies(judged(r))):
                 r.why = f"it shares {pw.compound(shared[0]).name} with {link[shared[0]]}"
             if r.why:
                 if r.id in steps:
                     found = True
                     for c in mains[r.id]:
                         link.setdefault(c, f"step {r.id}")
+    off = {i: s for i, s in whole.items() if _borrowed(s) and not s.why}  # the parts of a step with no reason to be here
+    summed -= off.keys()
     dashed = []
     for r in (r for r in pw.reactions if not r.why):
         if r.id in claims and mains[r.id]:
@@ -148,10 +156,10 @@ def mark(pw: Pathway) -> list[str]:
         elif not mains[r.id]:
             r.why = "not judged: it has only side, currency and shared compounds"
             continue
-        elif unresolved(pw, r.inputs + r.outputs):
+        elif unresolved(pw, r.inputs + r.outputs) and not (r.id in off and dashable(off[r.id])):
             r.why = "not judged: a main compound has no KEGG id"
             continue
-        elif _borrowed(r) and mains[r.id] & set(link):
+        elif _borrowed(judged(r)) and mains[r.id] & set(link):
             r.why = "no link: marked as another pathway's, and it supplies no step of this one"
         else:
             r.why = "no link: no chain of its main compounds reaches the subject or a step that belongs"
