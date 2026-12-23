@@ -103,7 +103,7 @@ def orient(pw: Pathway, r: Reaction, left: list[dict], right: list[dict], famili
 
 
 def _fit(pw: Pathway, r: Reaction, ins: list[dict], outs: list[dict], families: dict) -> Optional[dict]:
-    matched: dict[str, tuple[str, int]] = {}
+    matched: dict[tuple[str, str], int] = {}  # (side, compound): one compound may stand on both sides
     mains_with_id = {"in": 0, "out": 0}
     missing = extra = 0
     for side_name, parts, rec in (("in", r.inputs, ins), ("out", r.outputs, outs)):
@@ -124,7 +124,7 @@ def _fit(pw: Pathway, r: Reaction, ins: list[dict], outs: list[dict], families: 
                 missing += 1
                 continue
             used.add(hit)
-            matched[p.ref] = (side_name, hit)
+            matched[side_name, p.ref] = hit
             if main:
                 mains_with_id[side_name] += 1
         extra += sum(1 for i in range(len(rec)) if i not in used and not rec_fams[i])
@@ -212,14 +212,14 @@ def apply(pw: Pathway, r: Reaction, best: dict, families: dict, how: str, sure: 
     stated = {_fold(n) for p in r.inputs + r.outputs if (c := pw.compound(p.ref)) for n in [c.name] + c.synonyms}
     idle = {p.ref for p in r.inputs} == {p.ref for p in r.outputs}  # changes nothing: an added H+ or water must not hide that
     for side_name, parts, rec in (("in", r.inputs, best["in_side"]), ("out", r.outputs, best["out_side"])):
-        used = {i for ref, (s, i) in matched.items() if s == side_name}
+        used = {i for (s, _), i in matched.items() if s == side_name}
         # a stated molecule that Rhea could not match and that has no id or family may be the very one the record
         # names ("4-HPAA" for "(4-hydroxyphenyl)acetaldehyde"), so nothing new is added beside it
-        unsure_side = any(p.ref not in matched and (c := pw.compound(p.ref)) is not None
+        unsure_side = any((side_name, p.ref) not in matched and (c := pw.compound(p.ref)) is not None
                           and not _ids(c, families) and not CUR.family(c.name, c.chebi) for p in parts)
         for p in parts:
-            if p.ref in matched and p.coef is None:
-                coef = rec[matched[p.ref][1]].get("coef")
+            if (side_name, p.ref) in matched and p.coef is None:
+                coef = rec[matched[side_name, p.ref]].get("coef")
                 if coef:
                     p.coef = float(coef)
                     c = pw.compound(p.ref)
