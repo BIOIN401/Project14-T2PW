@@ -191,7 +191,7 @@ def test_go_components_are_the_non_electronic_places_of_an_entry():
     def x(term, ev):
         return {"database": "GO", "properties": [{"key": "GoTerm", "value": term}, {"key": "GoEvidenceType", "value": ev}]}
     entry = {"uniProtKBCrossReferences": [
-        x("C:cytosol", "IDA:UniProtKB"), x("C:nucleus", "IEA:Ensembl"), x("F:kinase activity", "IDA:UniProtKB"),
+        x("C:cytosol", "IDA:UniProtKB"), x("C:nucleus", "IEA:Ensembl"), x("C:chloroplast", "ISM:TAIR"), x("F:kinase activity", "IDA:UniProtKB"),
         x("C:fatty acid synthase complex", "IDA:UniProtKB"), x("C:extracellular exosome", "HDA:UniProtKB"),
         {"database": "KEGG", "id": "hsa:1"}]}
     assert go_components(entry) == ["cytosol"] and go_components(None) == []
