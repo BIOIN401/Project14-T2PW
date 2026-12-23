@@ -98,3 +98,20 @@ Of the 48 known steps we hold solid the other way round, UniProt settles 16: 14 
 | bad replies | 1 | 32 | 1 |
 
 The loop uses about 6 of its 40 calls. Job 141 tries one more turn after the first "done" when loose ends and calls are left.
+
+## Job 142: which check drops the 91 known steps whose record was fetched (measured on `e988a64c`, no code change)
+
+| Check | Known steps dropped | If lifted, steps with a gene: known / others (others backed) |
+|---|---|---|
+| The search loop's KEGG map listing shows 20 reactions, in R number order (`agent_tools.py:182`) | 45 | 46 / 1295 (207) |
+| Pick-up needs compounds on both sides (`agent_pick.py:52`) | 19 | 12 / 605 (116) |
+| Frame map cap (`kegg.py:223`) | 11 | none |
+| Connect: the main pair is not ours | 8 | 10 / 838 (382) |
+| Connect: no gene | 4 | none |
+| Module between check | 3 | 2 / 24 (3) |
+| Already joined | 1 | not measured |
+
+- These are upper bounds: every step let through counts as solid. No check can simply be removed.
+- The map listing differs from the rest: it does not add steps, it hides them from the model, which then picks. All 45 were cut before the model saw them.
+- A better listing (reactions with a gene and a shared compound first) is part 2 of job 128. A safety filter stopped that job, so it stays parked until the
+  product owner decides. It was not tried again under another name.
