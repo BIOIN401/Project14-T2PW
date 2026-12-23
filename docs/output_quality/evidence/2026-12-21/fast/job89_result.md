@@ -86,13 +86,14 @@ on a real batch on the Windows machine before the route is trusted.
 - No end-to-end pipeline run: it needs OpenRouter, which this job was told not to call.
 - The hold rows (`fast/hold10.txt`) were not read or touched. They are human, *E. coli* and yeast rows; the saved runs
   used here are plant rows, so there is no overlap.
-- **13 unit tests already fail on a clean checkout of `slim/loop` in this container** (test_gap_papers, test_kegg,
-  test_pdf_tie, test_run), before any change. They look environmental, the project being Windows-only by RULES.md
-  rule 7. The change adds no failure: 393 passed before, 401 passed after, the same 13 failing.
+- Nothing in the unit suite was left failing. 13 tests did fail on a clean checkout at first (test_gap_papers,
+  test_kegg, test_pdf_tie, test_run); the cause was libsbml missing from this container, not the code, and installing
+  `python-libsbml` cleared all 13. Measured again afterwards: 412 passed at the parent commit 53459393, 420 passed
+  with this change, nothing failing either side, the 8 new tests being the difference.
 
 ## Numbers
 
-Unit tests after the change: 401 passed, 13 failed (the same 13 as before), 2 skipped.
+Unit tests: 412 passed at 53459393, 420 passed with this change, none failing either side.
 SBML and drawing checked end to end on a built pathway: both carry the conservation line, the source species and our
 accession.
 
