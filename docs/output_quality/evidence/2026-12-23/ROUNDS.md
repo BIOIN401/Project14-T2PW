@@ -40,3 +40,25 @@ One section per round. Every score is from the same scorer (`e988a64c`), on repl
 
 - Job 132 (KEGG ids from PathBank rows): 53 lines and a PathBank login for 5 more solid steps, none of them known, scores unchanged.
 - Job 128 (KEGG map tool): stopped by a safety filter before any edit. Nothing was built.
+
+### Hand check of round 1
+
+60 random solid steps on `e988a64c`, each read against its database record: 51 right, 8 wrong, 1 unclear (85%, 95% range 74% to 92%).
+The check before gave 72% (58% to 83%). The ranges overlap, so a gain is likely but not proved. Details in `HAND_CHECK_3.md`.
+
+## Round 2: job 137, `8593f46e`
+
+A compound's name finds the right ChEBI entry, and an outage in the join check is reported.
+
+| | Before (`e988a64c`) | After |
+|---|---|---|
+| Backed, open sets | 1308/1506 (87%) | 1306/1508 (87%) |
+| Covered, open sets | 803/1450 (55%) | 803/1450 (55%) |
+| Hold, totals only | 80/95 backed, 47/135 covered | the same |
+
+- The scores do not show the gain. Checked by hand: 18 compounds gain an id, all right, and none changes to a wrong one.
+- Solid steps: 2 wrong heme steps replaced by the right ones, 4 real steps added, 2 duplicates folded. The scorer counts 3 of the 4 as outside
+  the row's pathway (the two fucose steps in dev24/108, the glutamate step in set32 ketone) and cannot tell on the fourth (pb36/26).
+  Fucose to GDP-fucose does fit dev24/108, Nucleotide Sugars Metabolism, so the scorer looks too strict there. Not checked further.
+- The replay ran before the review's last fix. The one saved row that fix can touch (fresh24/214) was replayed again on the final code.
+- 113 rows, no crash, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.

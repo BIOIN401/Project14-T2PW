@@ -4,7 +4,7 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 
 ## State
 
-- `slim/loop` is pushed. Last code commit: `e988a64c`, frozen in `C:/t/frz-e988`. 587 unit tests pass.
+- `slim/loop` is pushed. Last code commit: `8593f46e` (job 137). The last frozen tree is `C:/t/frz-e988`, one job older. 590 unit tests pass.
 - All 113 saved runs were replayed on it: 0 crashes, and pathway.json, SBML and drawing agree in all 103 open rows.
 - One live model request was made (job 100, $0.001). OpenRouter credit is about $0.22. Weekly usage 61%, stop at 90% (product owner, 2026-12-23), resets Dec 24 at 12 pm.
 - Not merged: job 100 (native tool calls), branch `slim/fetch-j100` at `6bc8f775`. It reads all recorded replies, but its one live turn did not pass: a valid tool call, with no steps and a search for autophagy on a carotenoid pathway (`OVERNIGHT_TESTS.md` section 8).
@@ -34,7 +34,6 @@ Read this first, then `ROUNDS.md` (newest scores and jobs), then `OVERNIGHT_TEST
 
 - "BHB" beside "(R)-3-Hydroxybutanoate" in set32 ketone, so R7 repeats R23.
 - set32 ketone draws the enzyme OXCT1 as a molecule.
-- set32 heme r27 and r35 join coproporphyrin III with coproporphyrinogen III (job 137, in review).
 
 ## Already tried and dropped, do not repeat
 
@@ -46,4 +45,4 @@ The 12 questions are in section 12 of `OVERNIGHT_TESTS.md`. The three that move 
 
 ## Tools
 
-Replay harness in `C:/t/slimfetch/on/`: `part.sh <label> <tree> <part> 3` replays all rows (about 30 minutes in three parts), `score.sh <label> <set>` scores, `check.py` compares the three outputs, `../j109/cmpfull.py <a> <b> <rows>` lists every changed solid step. The newest label is `r2`.
+Replay harness in `C:/t/slimfetch/on/`: `part.sh <label> <tree> <part> 3` replays all rows (about 30 minutes in three parts), `score.sh <label> <set>` scores, `check.py` compares the three outputs, `../j109/cmpfull.py <a> <b> <rows>` lists every changed solid step. The newest label is `r3`.
