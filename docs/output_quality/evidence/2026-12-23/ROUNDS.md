@@ -62,3 +62,27 @@ A compound's name finds the right ChEBI entry, and an outage in the join check i
   Fucose to GDP-fucose does fit dev24/108, Nucleotide Sugars Metabolism, so the scorer looks too strict there. Not checked further.
 - The replay ran before the review's last fix. The one saved row that fix can touch (fresh24/214) was replayed again on the final code.
 - 113 rows, no crash, no missed KEGG answer. pathway.json, SBML and drawing agree in all 103 open rows.
+
+## Why known steps are missed (measured on `e988a64c`, no code change)
+
+803 of 1450 known steps are solid, 143 are only dashed and 504 are absent.
+
+| Dashed because | Steps | | Absent because | Steps |
+|---|---|---|---|---|
+| the KEGG map is not the pathway's own, gene present | 53 | | only one side's compounds are in the file | 172 |
+| own map, no gene or no EC | 31 | | nothing in the run touched it | 137 |
+| no database record (job 126) | 14 | | record fetched, then dropped | 91 |
+| a KEGG join between two steps | 12 | | in the file, reversed or another identity | 75 |
+| all other reasons | 33 | | both compounds there, never proposed | 29 |
+
+- Adding every reaction with a gene on the maps we read finds 57 known steps and 1814 others. Completing modules finds 10 and adds 281. Both rejected.
+- Open for the product owner: make an other-map step solid when both main compounds are already in solid steps. 23 known steps gained, 10 others added
+  (3 fail the scorer). 15 of the 23 come from one KEGG map, and it loosens the ruling of 2026-12-20. Not built.
+- What is left mostly needs the model to search better.
+
+## Round 3: job 140, measured and not built
+
+UniProt's direction for solid steps: it agrees with 317 of 1302, opposes 10, and is silent, two-way or unmatched for the rest. Turning the 10 would be 5 right,
+2 wrong and 3 unclear, with no change in covered. UniProt's direction field is itself reversed in at least 3 entries.
+
+Of the 48 known steps we hold solid the other way round, UniProt settles 16: 14 are faults of the known list and 2 are ours. So covered is a little understated.
