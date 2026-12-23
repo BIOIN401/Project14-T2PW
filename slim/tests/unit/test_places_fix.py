@@ -103,6 +103,9 @@ def test_one_place_from_uniprot_values():
     assert one_place([["Mitochondrion", "Mitochondrion inner membrane"]]) == "mitochondrion"
     assert one_place([["Cytoplasm", "Mitochondrion"]]) is None is one_place([["Membrane"]])
     assert one_place([["Cytoplasm", "Nucleus"], ["Nucleus"]]) is None
+    assert one_place([["Membrane", "Plastid, chloroplast"]]) == "plastid"
+    assert one_place([["Membrane"], ["Plastid, chloroplast"]]) is None  # another enzyme's "Membrane" still counts
+    assert one_place([["Endoplasmic reticulum membrane", "Microsome"]]) == "er_membrane"
     assert one_place([["Cytoplasmic vesicle, secretory vesicle lumen"]]) is None
 
 
