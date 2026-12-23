@@ -3,7 +3,8 @@
 The pairs go to the merger as synonym pairs, so the two names become one element and every reference joins.
 Rules, each over the names of this run only:
 1. A trailing "(ABBR)" that abbreviates words of the same name: "malonyl-acyl carrier protein (ACP)" is
-   "malonyl-ACP", and the long form is read as the short one in every other name ("acyl carrier protein").
+   "malonyl-ACP", and the long form is read as the short one in every other name ("acyl carrier protein"). The bracket
+   stands alone, after a space: "glutaminyl-tRNA(Gln)" defines nothing.
 2. A three-letter amino acid code is the amino acid: "Lys" is "lysine".
 3. An L- or trans- prefix joins the bare name only when the run uses no other prefix for it: "L-proline" and
    "proline" join; "lysine" never joins when "D-lysine" is also named; D-, cis-, (R)/(S) and (E)/(Z) never join.
@@ -11,8 +12,8 @@ Rules, each over the names of this run only:
    "glutamic semialdehyde" and "glutamic-5-semialdehyde". A leading locant (2-hydroxybenzoate), a trailing
    number (GA3, NO3-) or a locant list (1,6-) never counts.
 5. A one-letter typo in a name over 12 characters: two swapped letters, or a doubled letter added or dropped;
-   never a changed letter, a digit or the first letter ("carboxlyate" and "carboxylate" join; "hexadecanoate"
-   and "hexadecenoate", "sulfide" and "sulfite" never).
+   never a changed letter, a digit, a Roman numeral or the first letter ("carboxlyate" and "carboxylate" join;
+   "hexadecanoate" and "hexadecenoate", "sulfide" and "sulfite", "Fe(II)" and "Fe(III)" never).
 Currency molecules are left to their own rules. Ids are not known yet; after the ChEBI lookup a joined pair
 whose names map to different molecules gets a warn note (lookup/compounds.py check_joins).
 # New code; the old code had a fixed alias list instead (src/t2pw/pipeline/name_keys.py:147).
@@ -26,13 +27,14 @@ from ..lookup import abbrev
 from ..vendor.currency import is_currency
 from .merge import name_key
 
-TRAIL = re.compile(r"^(.*\S)\s*\(([^()]+)\)$")
+TRAIL = re.compile(r"^(.*\S)\s+\(([^()]+)\)$")
 STEREO = re.compile(r"^(l|d|trans|cis|\([rsez]\))-(?=\w)", re.I)
 JOINABLE = {"l", "trans"}  # the other prefixes only block a join (D-serine, cis-zeatin, (R)-lactate)
 AMINO = {k: v for k, v in abbrev.COMMON.items() if len(k) == 3 and k[0].isupper() and k[1:].islower()
          and v.startswith("L-")} | {"Gly": "glycine"}
 LOCANT = re.compile(r"(?<=[A-Za-z\s-])(\d+)-(?=[A-Za-z])")
 MIN_TYPO = 13
+ROMAN = re.compile(r"(?<![a-z])[ivx]+(?![a-z])", re.I)  # a numeral standing alone: Fe(II) is no misspelt Fe(III)
 
 
 def _long_part(short: str, outer: str) -> Optional[str]:
@@ -119,6 +121,6 @@ def pairs(names: Iterable[str]) -> list[tuple[str, str, str]]:
             out.append((n, located[0], "locant"))
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
-            if min(len(a), len(b)) >= MIN_TYPO and _one_edit(a, b):
+            if min(len(a), len(b)) >= MIN_TYPO and _one_edit(a, b) and ROMAN.findall(by_canon[a]) == ROMAN.findall(by_canon[b]):
                 out.append((by_canon[a], by_canon[b], "one-letter difference"))
     return out

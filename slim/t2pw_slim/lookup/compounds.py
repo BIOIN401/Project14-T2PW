@@ -17,7 +17,7 @@ from typing import Any, Optional
 
 from ..build.merge import name_key
 from ..model import Compound, Evidence, Pathway
-from ..vendor.currency import is_currency
+from ..vendor.currency import family, is_currency
 from . import abbrev, chebi_pick
 from . import sources as S
 from . import sources_more as M
@@ -72,9 +72,8 @@ def family_near(families: dict[str, Any], n: str) -> set[str]:
 def same_molecule(a: Compound, b: Compound, families: Optional[dict[str, set[str]]] = None) -> Optional[str]:
     """Why a and b are one molecule, or None. families: ChEBI number -> numbers of its conjugate acids,
     bases and tautomers (read from the ChEBI records already fetched)."""
-    ca, cb = (is_currency(x.name) for x in (a, b))
-    if ca or cb:
-        return "currency_family" if ca and cb and name_key(a.name) == name_key(b.name) else None
+    if is_currency(a.name) or is_currency(b.name):  # NADH and NADH(2-) are one; NAD+ and NADH are two
+        return "currency_family" if family(a.name, a.chebi, a.kegg) == family(b.name, b.chebi, b.kegg) else None
     ia, ib = chebi_num(a.chebi), chebi_num(b.chebi)
     if ia and ia == ib:
         return "chebi_id"
@@ -289,7 +288,7 @@ def remerge_same_ids(pw: Pathway, families: dict[str, set[str]]) -> int:
     and every reference moves; nothing is lost. A class name never merges (checks flag the shared id instead)."""
     by: dict[str, Compound] = {}
     gone: dict[str, str] = {}
-    for c in list(pw.compounds):
+    for c in sorted(pw.compounds, key=lambda c: (not family(None, None, c.kegg), not is_currency(c.name))):  # the plain side molecule is kept
         n = chebi_num(c.chebi)
         if not n or c.is_class:
             continue

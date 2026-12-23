@@ -113,3 +113,30 @@ def test_two_hop_family_never_joins_two_stereo_forms():
     pw = Pathway(name="t", organism="x")
     pw.compounds = [a, b]
     assert remerge_same_ids(pw, {"1": {"2"}, "3": {"2"}}) == 0 and len(pw.compounds) == 2
+
+
+def test_two_spellings_of_one_side_molecule():
+    c = lambda name, chebi=None: Compound(id="c1", name=name, chebi=chebi)  # noqa: E731
+    assert same_molecule(c("NADH", "CHEBI:16908"), c("NADH(2-)", "CHEBI:57945")) == "currency_family"
+    assert same_molecule(c("H+"), c("H(+)")) == "currency_family"
+    for a, b in (("NAD+", "NADP+"), ("NADH", "NAD+"), ("ATP", "ADP"), ("H+", "D-serine"), ("D-serine", "L-serine")):
+        assert same_molecule(c(a), c(b)) is None, (a, b)
+
+
+def test_the_plain_side_molecule_is_the_one_kept():
+    pw = Pathway(name="t", organism="x")
+    pw.compounds = [Compound(id="c1", name="ammonium", chebi="CHEBI:28938", kegg="C01342"),
+                    Compound(id="c2", name="Ammonia", chebi="CHEBI:16134", kegg="C00014")]
+    assert remerge_same_ids(pw, {"16134": {"28938"}}) == 1
+    assert [(c.name, c.kegg) for c in pw.compounds] == [("Ammonia", "C00014")]
+
+
+def test_a_number_written_in_letters_and_a_trna_bracket_are_not_spelling():
+    for a, b in (("Fe(II)-cytochrome b5", "Fe(III)-cytochrome b5"), ("Cob(I)yrinate diamide", "Cob(II)yrinate diamide"),
+                 ("chromium(IV) picolinate", "chromium(VI) picolinate"),
+                 ("glutaminyl-tRNA(Gln)", "L-glutamine")):
+        assert J.pairs([a, b]) == [], (a, b)
+    assert J.pairs(["glutaminyl-tRNA(Gln)", "glutaminyl-tRNA", "L-Glutamine", "Gln"]) == [("L-Glutamine", "Gln", "abbreviation")]
+    for a, b in (("nitrogen monoxide", "nitrogen monooxide"), ("N(6)-acetyllysine", "N(6)-Acetyl-L-lysine"), ("adenosylhomocysteine", "Adenosyl-L-homocysteine"),
+                 ("triiodothyronine", "triodothyronine")):
+        assert [r for *_, r in J.pairs([a, b])] == ["one-letter difference"], (a, b)
