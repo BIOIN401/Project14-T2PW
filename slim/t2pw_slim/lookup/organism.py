@@ -35,8 +35,7 @@ def resolve(pw: Pathway, f: Any) -> None:
     if not ids:
         pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{typed}".')
         return
-    if len(ids) == 1:
-        pw.taxon = int(ids[0])  # kept even if the record below cannot be read
+    pw.taxon = int(ids[0]) if len(ids) == 1 else None  # kept even if the record below cannot be read
     found = {i: sources_more.ncbi_taxon_lineage(f, i) or {} for i in ids[:10]}
     one = the_one(found)
     if not one:
@@ -44,14 +43,12 @@ def resolve(pw: Pathway, f: Any) -> None:
                 "so none was chosen; give the scientific name.")
         return
     pw.taxon, lin = int(one), found[one]
-    if not lin:
-        return
     pw.lineage = lin["lineage"]
     chain = [(one, lin["name"]), *lin["up"]]
     try:
         taxon, name = first_listed(chain, lambda n: organism_code(f, n))
     except FetchError:  # KEGG is down: the stages that need it say so
         taxon, name = chain[0]
-    if name and name.casefold() != typed.casefold():
+    if name.casefold() != typed.casefold():
         pw.taxon, pw.organism, pw.run["organism_typed"] = int(taxon), name, typed
         pw.note("pathway", "info", f'The organism "{typed}" was read as {name} (NCBI taxon {taxon}).')

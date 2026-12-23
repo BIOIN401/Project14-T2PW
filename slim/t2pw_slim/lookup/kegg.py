@@ -103,14 +103,15 @@ def module_ecs(f: Any, mid: str) -> list[str]:
 
 
 def organism_code(f: Any, organism: str) -> Optional[str]:
-    """KEGG organism code through find/genome (list/organism answers HTTP 400 today): the exact species name, else the
-    first strain listed (Escherichia coli gives eco, the K-12 reference)."""
+    """KEGG organism code through find/genome (list/organism answers HTTP 400 today): the exact species name, else for a name
+    of two or more words the first strain listed (Escherichia coli gives eco, the K-12 reference). A single word never matches
+    by its start: "Onion yellows phytoplasma" is no onion."""
     want, first = organism.casefold().strip(), None
     for line in _get(f, "find/genome/" + _q(organism)).splitlines():
         code, _, nm = line.partition("\t")[2].partition("; ")
         if code and nm.split(" (")[0].casefold() == want:
             return code
-        if code and first is None and nm.casefold().startswith(want + " ") and "phytoplasma" not in nm:  # named after its host ("Onion yellows")
+        if code and first is None and " " in want and nm.casefold().startswith(want + " "):
             first = code
     return first
 
