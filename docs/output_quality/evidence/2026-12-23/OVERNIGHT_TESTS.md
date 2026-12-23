@@ -36,6 +36,7 @@ Base commit `6a05e6de` (slim/loop). No OpenRouter call. Times are local. This fi
 | 5 | 121: the same compounds in and out (hand check) | 5 empty solid steps | 0; no other status changed on 103 rows | kept `90a25ef9` (A103) | +6 -0 / +17 | 51% |
 | 6 | 123: a generic Reactome compound became a specific one (hand check) | pb36/17 85 solid, ceramide steps doubled; human heme: 2 wrong steps | pb36/17 79 solid, the ceramide steps joined; both heme steps right; 0 right lost on 19 rows | kept `395ccada` (A105). A smaller version left the 2 heme steps wrong | +20 -0 / +40 | 51% |
 | 7 | 124: a step drawn twice, because the last join ran before the places and Rhea ids were known | 12 rows: 251 solid, backed 179, covered 87/147 | 243 solid, backed 172, covered 87/147; 9 second copies joined, all 9 right, 0 steps lost | kept `b7807a08` (A106) | +28 -8 / +18 | 51% |
+| 8 | A paper step linked to nothing passes no link on (xylitol row) | 103 rows, scratch only | 3 wrong steps dashed, but 7 right ones too | dropped (A107) | 0 | 51% |
 
 ## 3. Baseline: every saved run replayed on `6a05e6de`
 113 rows (103 open, 10 hold), 0 crashes. Not replayable, no cached replies: set32 s_urea, pb36 11 and 16.
@@ -168,7 +169,7 @@ All 113 saved runs again: 0 crashes, 0 processes left. In all 103 open rows path
 
 - Backed counts fall in set32 because second copies of a step no longer count twice.
 - pb36/4 covered 17/18 to 16/18: the ribulose/xylulose 5-phosphate epimerase now stands in the paper's direction (job 115). KEGG writes it both ways, so it is not a wrong step. pb36/9 gains one.
-- fresh24/221 (xylitol) goes from 12 to 15 scored solid steps, and the 3 extra ones do not hold up. Cause not traced.
+- fresh24/221 (xylitol) goes from 12 to 15 scored solid steps, and the 3 extra ones do not hold up. Two are database steps tied to a paper step that is itself linked to nothing (A107); the third came with them when glucose 6-phosphate became one compound.
 
 **Unused names.** 48 names never used before, databases only, run once, `6a05e6de` against `b7807a08`. Listed steps found solid: 16 to 22 of 338 (11 gained, 5 lost). Unlisted solid steps: 5 added, 7 gone. 9 of the 48 names changed.
 The 5 lost steps are still in the output, but dashed. Their three organisms have no KEGG genome, so nothing backs the steps for that species. Open: "Prevotella copri" gets no NCBI match, although another renamed species does.
