@@ -240,15 +240,16 @@ def join_unmarked(pw: Pathway) -> None:
 
 def rejoin(pw: Pathway) -> list[dict]:
     """Run the step joins; the list of what was joined is written to ``pw.run["rejoined"]``."""
-    join_side_names(pw)
     join_unmarked(pw)
     pw.run["rejoined"] = done = merge_steps(pw)
     return done
 
 
 def rejoin_late(pw: Pathway) -> None:
-    """Job 124: the run's last join, after the stages that give places and Rhea records."""
+    """Job 124: the run's last join, after the stages that give places and Rhea records. Job 130: the second names come from those
+    stages and from the joins themselves, so they are joined after it."""
     pw.run["rejoined"] = pw.run.get("rejoined", []) + merge_steps(pw, late=True)
+    join_side_names(pw)
 
 
 def rejoin_and_mark(pw: Pathway) -> None:
