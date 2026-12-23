@@ -123,8 +123,8 @@ def _unchemical(pw: Any, r: Any) -> bool:
 
 
 def _blocked(pw: Any, r: Any, ecs: dict[str, set[str]], lines: dict) -> bool:
-    """The chemistry guard. It yields to KEGG's own modules for a hydrolysis with one product (job 112, A94): that is a ring opening, and the
-    cell closes the ring with the same enzyme (R01127, R01993). One that splits a molecule in two keeps the guard: M00135 also lists a deacetylation backwards."""
+    """The chemistry guard. It yields to KEGG's own modules for a hydrolysis with one listed product (job 112, A94): mostly a ring opening, and the
+    cell closes the ring with the same enzyme (R01127, R01993). One with two listed products keeps the guard: M00135 also lists a deacetylation backwards."""
     return _unchemical(pw, r) and not (len(r.outputs) == 1 and _verdict(pw, r, {}, ecs, lines)[0] == "opposite")
 
 
