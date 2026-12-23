@@ -3082,8 +3082,6 @@ def draw_view(m, lay, vcls):
                 e.pts = pts
                 if raw is not None:
                     e.raw = raw
-            nfail = old[1]
-    m.route_fail = nfail
     # OQ-13: the role label of a modifier stated on a step sits on its line, where the least of any node (or earlier label) is covered
     taken = [(e.pts[-1][0] - 16, e.pts[-1][1] - 12, e.pts[-1][0] + 16, e.pts[-1][1] + 12) for e in order if e.pts]  # no label on an arrowhead
     for e in order:
@@ -3502,25 +3500,6 @@ def node_overlaps(m):
     return ov
 
 
-def checks(m):
-    ns = list(m.nodes.values())
-    thru = 0
-    for e in m.edges:
-        if not e.pts:
-            continue
-        for k in range(len(e.pts) - 1):
-            (x0, y0), (x1, y1) = e.pts[k], e.pts[k + 1]
-            for n in ns:
-                if n is e.a or n is e.b:
-                    continue
-                r = n.rect(-1)
-                if max(x0, x1) > r[0] and min(x0, x1) < r[2] and max(y0, y1) > r[1] and min(y0, y1) < r[3]:
-                    thru += 1
-                    break
-    return dict(node_overlaps=node_overlaps(m), edge_through_node=thru, route_fail=m.route_fail,
-                truncated=sum(1 for n in ns if getattr(n, "truncated", False)))
-
-
 def metrics(ir):
     """Numbers used by the auto-pick rule, from the data alone."""
     P = ir["processes"]
@@ -3843,13 +3822,13 @@ def legend_svg(m, lay):
     return "".join(out)
 
 
-def render(ir, style, ident, hide_reg=True, tiers=1, order="flow", lazy=False):
+def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
     """Returns (svg, model of the default view, layout of the default view).
     With regulation links present (and some reaction or transport to show) the SVG holds two views and a toggle: ``view-core`` is the
     one shown first, ``view-full`` the other. D-OQ3: with REG_DEFAULT_MAX links or fewer the first view draws them (data-reg-default
     "shown") and the button hides them; with more, the first view hides them (data-reg-default "hidden") and the button shows them.
-    model.full / model.lay_full hold the other view.
-    lazy: the other view is placed but not routed and the SVG holds the first view only; model.whole() gives the SVG of both."""
+    model.full / model.lay_full hold the other view. It is placed but not routed, and the SVG returned holds the first view only;
+    model.whole() routes it and gives the SVG with both views."""
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -3904,10 +3883,8 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow", lazy=False):
     def whole():
         return page(core) if mf is None else page(core, draw_view(mf, layf, "view-full"))
 
-    if lazy:
-        mc.whole = whole
-        return page(core), mc, layc
-    return whole(), mc, layc
+    mc.whole = whole
+    return page(core), mc, layc
 
 
 def geometry(m, lay):

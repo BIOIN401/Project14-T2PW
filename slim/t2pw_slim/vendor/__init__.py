@@ -7,4 +7,5 @@ Edits inside slim are allowed, each noted here (slim/RULES.md):
 - diagram/render.py, a step's hover text says who gave its place (the record's place_from), else "from the pathway" (job 94).
 - diagram/render.py, Router and hops_svg: same routes and same SVG, faster: the search numbers grid cells instead of using tuples and
   dicts, and arrowhead distances are measured only where two lines cross (job 97).
-- diagram/: the toggle's view is routed only for the drawing that is kept (render's lazy, model.whole), not for every candidate (job 97)."""
+- diagram/: render returns the first view; the toggle's view is routed (model.whole) only for a candidate that would win on the rest of
+  its score, and for the ring gate, because the score counts the texts of both views (job 97)."""
