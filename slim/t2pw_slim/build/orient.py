@@ -122,6 +122,12 @@ def _unchemical(pw: Any, r: Any) -> bool:
     return unchemical(new, ecs)
 
 
+def _blocked(pw: Any, r: Any, ecs: dict[str, set[str]], lines: dict) -> bool:
+    """The chemistry guard. It yields to KEGG's own modules for a hydrolysis with one listed product (job 112, A94): mostly a ring opening, and the
+    cell closes the ring with the same enzyme (R01127, R01993). One with two listed products keeps the guard: M00135 also lists a deacetylation backwards."""
+    return _unchemical(pw, r) and not (len(r.outputs) == 1 and _verdict(pw, r, {}, ecs, lines)[0] == "opposite")
+
+
 def _plain(e: Any) -> bool:
     """A KEGG reaction the frame (map or module) or the search loop cited, with no doubt written on it. The steps `connect` and
     `split` added possible on purpose (direction against the pathway's, no gene, middle compound unnamed) say "only possible"."""
@@ -192,7 +198,7 @@ def orient(pw: Any, f: Any) -> dict:
         made, eaten = chain([x for x in base if x.id != r.id])  # the step itself is no support for itself
         s_made, s_eaten = chain([x for x in base if x.id != r.id and x.status == "stated"])  # only the paper's own steps ask a solid step to turn
         left, right = _ends(pw, r.inputs) & drawn - skip, _ends(pw, r.outputs) & drawn - skip
-        if _unchemical(pw, r):
+        if _blocked(pw, r, cand[r.id], lines):
             out["kept_by_chemistry"].append(r.id)
             continue
         keep, fits_turned = _keep("possible" if r.id in weak else r.status, left, right, made, eaten, s_made, s_eaten)

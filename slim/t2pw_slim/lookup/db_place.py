@@ -15,8 +15,10 @@ Job 85: when no enzyme of the step has an accession but the step's EC numbers ar
 enzyme's from a source rhea_ec.ec_source trusts), the reviewed UniProt entries of those ECs in the organism (strains
 included) are asked. The place is set only when every one of them states a location and one_place() reads one
 compartment from all of them; an entry with no location may be the isoform that sits elsewhere.
-Every location read for a step is also kept in run["uniprot_places"], so no neighbour's place is spread against it
-(build/place_infer.py).
+Job 110: an entry that states no location is read by its GO component terms (go_places, ec_go), and place_from says so.
+A GO request that fails leaves a note on the step and nothing else.
+Every stated location read for a step (not a GO term) is also kept in run["uniprot_places"], so no neighbour's place is
+spread against it (build/place_infer.py).
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ from ..build import places as P
 from ..build.rejoin import INSIDE
 from ..model import Evidence, Pathway, Place
 from . import sources as S
+from .http import FetchError
 from .quote_confirm import FULL_EC
 from .rhea_ec import ec_source
 
@@ -44,12 +47,31 @@ def locations(f: Any, accession: str) -> list[str]:
     return _values(f.get_json(f"{S.UNIPROT}/{accession}.json", {"fields": "cc_subcellular_location"}))
 
 
-def ec_entries(f: Any, ec: str, taxon: int) -> dict[str, list[str]] | None:
+def go_components(d: Any) -> list[str]:
+    """An entry's GO cellular component terms that are neither electronic (IEA) nor a sequence model's prediction (ISM).
+    A complex is no compartment, and "extracellular exosome" is a by-catch of proteomics."""
+    xs = [{q["key"]: q["value"] for q in x.get("properties") or []} for x in (d or {}).get("uniProtKBCrossReferences") or []]
+    return [t[2:] for x in xs if (t := x.get("GoTerm", "")).startswith("C:") and not x.get("GoEvidenceType", "IEA").startswith(("IEA", "ISM"))
+            and "complex" not in t and t != "C:extracellular exosome"]
+
+
+def go_places(f: Any, accession: str) -> list[str]:
+    """For an entry that states no location (job 110). The full entry is sources.uniprot_entry's request, often cached."""
+    return go_components(f.get_json(f"{S.UNIPROT}/{accession}.json"))
+
+
+def ec_entries(f: Any, ec: str, taxon: int, field: str = "cc_subcellular_location",
+               read: Any = _values) -> dict[str, list[str]] | None:
     """{accession: location values} of the reviewed entries with this EC in the organism, or None for a cut answer."""
     d = f.get_json(f"{S.UNIPROT}/search", {"query": f"ec:{ec} AND taxonomy_id:{taxon} AND reviewed:true",
-                                           "fields": "accession,cc_subcellular_location", "format": "json", "size": CUT})
+                                           "fields": f"accession,{field}", "format": "json", "size": CUT})
     rows = (d or {}).get("results") or []
-    return None if len(rows) >= CUT else {r["primaryAccession"]: _values(r) for r in rows}
+    return None if len(rows) >= CUT else {r["primaryAccession"]: read(r) for r in rows}
+
+
+def ec_go(f: Any, ec: str, taxon: int) -> dict[str, list[str]]:
+    """{accession: GO component terms} of the same entries, in one request."""
+    return ec_entries(f, ec, taxon, "go_c", go_components) or {}
 
 
 def joined(answers: list[dict[str, list[str]] | None]) -> dict[str, list[str]]:
@@ -102,6 +124,19 @@ def fill(pw: Pathway, f: Any) -> list[str]:
     seen: dict[str, list[str]] = {}
     by_ec: dict[str, dict[str, list[str]] | None] = {}
     done: list[str] = []
+    asked: dict[str, Any] = {}  # job 110: GO answers by what was asked; a failure is kept too, so it is asked once
+
+    def go(r: Any, what: str, call: Any, *args: Any) -> Any:
+        if what not in asked:
+            try:
+                asked[what] = call(f, *args)
+            except FetchError as e:  # an extra question: no answer costs no stated place
+                asked[what] = e
+        if not isinstance(asked[what], FetchError):
+            return asked[what]
+        pw.note(r.id, "info", f"UniProt did not answer for the GO terms of {what}, so they were not read: {asked[what]}")
+        return None
+
     for r in pw.reactions:
         if r.place or r.summary_of or r.status == "possible":
             continue
@@ -114,15 +149,25 @@ def fill(pw: Pathway, f: Any) -> list[str]:
             _keep(pw, r.id, values)
             src = next((a for a in accs if seen[a]), accs[0])
             who, origin = f"UniProt {_named(accs)}", f"UniProt {src}"
+            if not any(values):  # only when no enzyme states one, so a stated location is never outvoted by a GO term
+                values = [go(r, a, go_places, a) or [] for a in accs]
+                src = next((a for a, v in zip(accs, values) if v), accs[0])
+                who, origin = f"{who} (GO component)", f"UniProt {src} (GO component)"
         elif pw.taxon and (ecs := step_ecs(pw, r)):
             for e in ecs:
                 if e not in by_ec:
                     by_ec[e] = ec_entries(f, e, pw.taxon)
             _keep(pw, r.id, [own for e in ecs for own in (by_ec[e] or {}).values()])
-            if not (entries := joined([by_ec[e] for e in ecs])):
+            answers, how = [by_ec[e] for e in ecs], ""
+            stated = [v for a in answers if a for v in a.values() if v]
+            if not joined(answers) and None not in answers and (not stated or one_place(stated)):  # not already two places
+                how = ", GO component"
+                answers = [{acc: v or (go(r, f"EC {e}", ec_go, e, pw.taxon) or {}).get(acc, []) for acc, v in a.items()}
+                           for e, a in zip(ecs, answers)]
+            if not (entries := joined(answers)):
                 continue
             values, src = list(entries.values()), next(iter(entries))
-            who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))})"
+            who = origin = f"UniProt reviewed entries of EC {', '.join(ecs)} ({_named(list(entries))}{how})"
         else:
             continue
         locs = [v for own in values for v in own]
