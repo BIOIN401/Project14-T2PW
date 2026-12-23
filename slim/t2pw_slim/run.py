@@ -105,27 +105,6 @@ def _scrub(pw: Pathway, settings: Settings, message: str) -> str:
 
 # ---------------------------------------------------------------- stages
 
-def stage_organism(pw: Pathway, f: Any) -> None:
-    from .lookup import sources, sources_more
-    db = pw.run.setdefault("databases", {})
-    try:
-        ids = sources.ncbi_taxids(f, pw.organism)
-        db["ncbi_taxonomy"] = "answered"
-    except Exception as e:  # noqa: BLE001
-        db["ncbi_taxonomy"] = f"not reached: {e}"
-        pw.note("pathway", "warn", "NCBI Taxonomy could not be reached, so the organism has no taxon id.")
-        return
-    if not ids:
-        pw.note("pathway", "warn", f'NCBI Taxonomy has no exact match for "{pw.organism}".')
-        return
-    pw.taxon = int(ids[0])
-    if len(ids) > 1:
-        pw.note("pathway", "info", f"NCBI Taxonomy gave {len(ids)} ids for the organism; the first ({ids[0]}) is used.")
-    lin = sources_more.ncbi_taxon_lineage(f, pw.taxon)
-    if lin:
-        pw.lineage = lin.get("lineage")
-
-
 def stage_papers(pw: Pathway, req: Request, settings: Settings, f: Any, llm: Any, run_dir: Path,
                  ) -> list[tuple[str, str, str]]:
     """Returns (paper_id, title, text) for every paper with text. Saves papers/<id>.txt."""
@@ -295,7 +274,8 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
             raise Stop("OPENROUTER_API_KEY is not set. Put it in slim/.env (see .env.example).")
         f = fetcher or make_fetcher(str(settings.cache_dir), interval=settings.http_interval)
         llm = llm or LLM(settings)
-        timer.run("organism", lambda: _soft(pw, "organism", lambda: stage_organism(pw, f)))
+        from .lookup.organism import resolve  # job 118: from here on pw.organism is the name the databases know
+        timer.run("organism", lambda: _soft(pw, "organism", lambda: resolve(pw, f)))
         papers = timer.run("papers", lambda: stage_papers(pw, req, settings, f, llm, run_dir))
         pw.name = pw.name or papers[0][1][:80] or "unnamed pathway"
         if settings.rag and papers:  # A9: a frame-only run has no paper text to narrow
@@ -376,6 +356,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         status, message = "failed", f"{type(e).__name__}: {e}"
         pw.run["crash"] = traceback.format_exc(limit=8)
     refused, stopped_at = llm_notes(pw, llm), timer.stage
+    pw.organism = pw.run.get("organism_typed", pw.organism)  # job 118: the outputs show what was typed
     _scrub(pw, settings, "")
     if status == "ok" or refused:  # a refused run writes every output from what it has, whatever else happened
         if failed := timer.run("write", lambda: write_outputs(pw, run_dir)):
