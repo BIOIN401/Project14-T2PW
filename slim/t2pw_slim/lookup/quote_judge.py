@@ -28,12 +28,16 @@ ABBREV = re.compile(r"\b([A-Z])\. ([a-z]{3,})\b")
 
 def target_terms(organism: str) -> re.Pattern | None:
     """The names that say a text is about the organism: the species, its genus (not "Homo"), "A. thaliana" and a few common names."""
-    w = organism.casefold().split()
-    if not w:
+    terms: set = set()
+    for i, name in enumerate(organism.split("|")):  # "A|B": the second is the typed name (Pathway.organism_names)
+        n, w = name.casefold(), name.casefold().split()
+        if not w:
+            continue
+        terms |= {n, *COMMON.get(n, ())}
+        terms |= ({w[0]} - NO_GENUS if i == 0 else set())  # the genus of the resolved name only: "Sweet potato" is no genus "sweet"
+        terms |= {f"{w[0][0]}. {w[1]}"} if len(w) > 1 else set()
+    if not terms:
         return None
-    terms = {organism.casefold(), *COMMON.get(organism.casefold(), ())} | ({w[0]} - NO_GENUS)
-    if len(w) > 1:
-        terms.add(f"{w[0][0]}. {w[1]}")
     return re.compile(r"(?<![a-z])(" + "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True)) + r")(?![a-z])", re.I)
 
 

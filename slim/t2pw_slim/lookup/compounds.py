@@ -129,7 +129,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                                           f'({", ".join(h["label"] for h in hits[:3])}); kept as a suggestion.')
                     continue
                 hits = labels
-            if len(hits) == 1:
+            if (mine := chebi_pick.unguessed(name, hits)) and len(hits) == 1:
                 h = hits[0]
                 kid = _structured_child(f, h["id"])
                 if kid:  # job 27: ChEBI's structureless parent entry loses to its one structured child
@@ -140,9 +140,9 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                 c.evidence.append(Evidence(kind="db", db="ChEBI", accession=c.chebi,
                                            note=h["match_type"] + (" (charged form)" if h["charged"] else "")))
                 break
-            if len(hits) > 1:
+            if hits:
                 others = ["CHEBI:" + h["id"] for h in hits]
-                chosen = _choose(f, hits, families)
+                chosen = _choose(f, hits, families) if mine else None
                 if chosen:
                     c.chebi = "CHEBI:" + chosen[0]
                     h = next(x for x in hits if x["id"] == chosen[0])
@@ -151,7 +151,7 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     others.remove(c.chebi)
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} forms of one molecule in ChEBI; {c.chebi} '
                                           f"was chosen as {chosen[1]}, the others are suggestions.")
-                elif real := [x for x in hits if _structured(S.chebi_compound(f, x["id"]))]:
+                elif real := [x for x in mine if _structured(S.chebi_compound(f, x["id"]))]:
                     # not provably one molecule: PO rule. Salts and structureless group entries are left out; of the
                     # rest the one whose label carries no charge, else the first
                     plain = [x for x in real if not x["charged"] and "zwitterion" not in x["label"].lower()]
@@ -171,10 +171,10 @@ def _chebi(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]], tabl
                     pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly; {c.chebi} '
                                           f"({h['label']}) was chosen because: {why}; the others are suggestions.")
                 else:
-                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly, none with a structure '
-                                          "and a single-compound formula; they are kept as suggestions and no id was set.")
+                    pw.note(c.id, "info", f'"{name}" matches {len(hits)} ChEBI entries exactly, none safe to take; kept as suggestions, no id was set.')
                 c.suggestions = list(dict.fromkeys(c.suggestions + others))
-                break
+                if mine:
+                    break  # else a short symbol: another name of the compound may say which molecule
     n = chebi_num(c.chebi)
     if n:
         info = S.chebi_compound(f, n)
@@ -224,16 +224,15 @@ def _pubchem(pw: Pathway, c: Compound, f: Any, families: dict[str, set[str]]) ->
         if not name:
             return
     rows = M.pubchem_by_name(f, name)
-    if len(rows) != 1:
-        if len(rows) > 1:
-            c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
+    chebis = M.pubchem_chebi_ids(f, rows[0]["cid"]) if len(rows) == 1 else []
+    if len(rows) != 1 or chebi_pick.stranger(name, c.suggestions, chebis):
+        c.suggestions = list(dict.fromkeys(c.suggestions + ["PUBCHEM:" + r["cid"] for r in rows[:5]]))
         return
     r = rows[0]
     c.pubchem = r["cid"]
     c.formula = c.formula or r.get("formula")
     c.inchikey = c.inchikey or r.get("inchikey")
     c.evidence.append(Evidence(kind="db", db="PubChem", accession=r["cid"], note="exact name"))
-    chebis = M.pubchem_chebi_ids(f, r["cid"])
     if chebis and not c.chebi:  # PubChem lists ids by popularity: take the first with PubChem's own InChIKey
         ik = r.get("inchikey")
         same = [x for x in chebis if ik and (S.chebi_compound(f, chebi_num(x)) or {}).get("inchikey") == ik]

@@ -144,8 +144,8 @@ def chebi_by_name(f: Any, name: str) -> List[Dict[str, Any]]:
 
 # ---- NCBI ---------------------------------------------------------------------------------------------------------
 
-def ncbi_taxids(f: Any, organism: str) -> List[str]:
-    d = f.get_json(EUTILS + "esearch.fcgi", {"db": "taxonomy", "term": f"{organism}[Scientific Name]", "retmode": "json"})
+def ncbi_taxids(f: Any, organism: str, field: str = "Scientific Name") -> List[str]:
+    d = f.get_json(EUTILS + "esearch.fcgi", {"db": "taxonomy", "term": f"{organism}[{field}]", "retmode": "json"})
     return [str(x) for x in ((d or {}).get("esearchresult") or {}).get("idlist") or []]
 
 
