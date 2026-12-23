@@ -4,10 +4,16 @@ from t2pw_slim.build.rejoin import rejoin
 from t2pw_slim.model import Compound, Participant, Pathway, Reaction
 
 
-def test_a_locant_p_is_phosphate():
-    assert name_key("D-ribulose-5-P") == name_key("D-Ribulose 5-phosphate")
-    assert name_key("sedoheptulose 7 P") == name_key("sedoheptulose-7-phosphate")
-    assert name_key("NADP") == "nadp" and name_key("cytochrome P450") == "cytochromep450"
+def test_a_locant_p_is_phosphate_late_and_never_turns_a_database_step_into_the_hedged_one():
+    assert name_key("D-ribulose-5-P") != name_key("D-Ribulose 5-phosphate")  # the merger keeps them apart
+    names = ["D-ribulose-5-P", "D-Ribulose 5-phosphate", "x"]
+    pw = _pw(names, [(names[0], "x"), (names[1], "x")])
+    pw.reactions[0].status = "possible"
+    assert _names(pw) == {"D-Ribulose 5-phosphate", "x"} and [r.status for r in pw.reactions] == ["possible", "filled"]
+    pw = _pw(["sedoheptulose-7P", "Sedoheptulose 7-phosphate", "x"], [("sedoheptulose-7P", "x"), ("Sedoheptulose 7-phosphate", "x")])
+    assert _names(pw) == {"Sedoheptulose 7-phosphate", "x"} and len(pw.reactions) == 1
+    for a, b in (("L-ribulose-5-P", "D-Ribulose 5-phosphate"), ("ribulose-5-P", "ribose 5-phosphate")):
+        assert len(_names(_pw([a, b, "x"], [(a, "x"), (b, "x")]))) == 3, (a, b)
 
 
 def _pw(names, steps, synonyms={}):

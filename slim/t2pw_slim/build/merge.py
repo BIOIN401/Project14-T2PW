@@ -32,7 +32,6 @@ def name_key(name: str) -> str:
         s = s.replace(g, w)
     s = re.sub(r"^the\s+", "", s)
     s = re.sub(r"\(s\)$", "", s.strip())
-    s = re.sub(r"(?<=\d)[\s\-]*p$", "phosphate", s)  # job 115: "ribulose 5-P" is "ribulose 5-phosphate"
     s = re.sub(r"[\s\-,_]+", "", s)
     return s
 

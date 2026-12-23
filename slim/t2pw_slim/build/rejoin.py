@@ -13,7 +13,9 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    (benzaldehyde R5 and R6).
 A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
 Before them (job 115, ERRORS.md A97) one compound join: a name that writes no D/L or open-chain form is the one compound
-of the file that writes the same name with one ("1,3-bisphosphoglycerate", "3-Phospho-D-glyceroyl phosphate").
+of the file that writes the same name with one ("1,3-bisphosphoglycerate", "3-Phospho-D-glyceroyl phosphate"), and a name
+that ends in a locant and "-P" is the one that spells "phosphate". Late on purpose: joined at merge time, a database step
+would disappear into the paper's hedged copy of it.
 Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
 """
 from __future__ import annotations
@@ -161,12 +163,13 @@ def merge_steps(pw: Pathway) -> list[dict]:
 
 ANOMER = re.compile(r"\b(?:alpha|beta|aldehydo|keto)-(?=(?:dl|d|l)-)|\b(?:aldehydo|keto)-")  # never "beta-alanine"
 FIXED = re.compile(r"\([rsez]\)-|\b(?:cis|trans)-")
+SHORT_P = re.compile(r"(?<=\d)[\s-]*p$", re.I)  # "ribulose 5-P"
 
 
 def _read(name: str) -> tuple[str, set[str]]:
-    """(the key of the name without its D/L and open-chain marks, the D/L marks it writes)."""
+    """(the key of the name without its D/L and open-chain marks and with "-P" spelled out, the D/L marks it writes)."""
     s = ANOMER.sub("", name.casefold().translate(str.maketrans(GREEK)))
-    return name_key(MARK.sub("", s)), set(MARK.findall(s))
+    return name_key(SHORT_P.sub("phosphate", MARK.sub("", s))), set(MARK.findall(s))
 
 
 def join_unmarked(pw: Pathway) -> list[dict]:
@@ -177,15 +180,17 @@ def join_unmarked(pw: Pathway) -> list[dict]:
     for a in list(pw.compounds):
         own = (long_short(a.name) or (a.name,))[0]
         key, marks = _read(own)
-        if marks or not key or a.id not in used or is_currency(a.name, kegg=a.kegg):
+        short = SHORT_P.search(own)
+        if (marks and not short) or not key or a.id not in used or is_currency(a.name, kegg=a.kegg):
             continue
         hits = [(b, m) for b in pw.compounds if b is not a and b.id in used
-                and (m := next((m for k, m in map(_read, [b.name, *b.synonyms]) if k == key and m), None))]
+                and (m := next((m for k, m in map(_read, [b.name, *b.synonyms])
+                                if k == key and (m == marks if marks else m or short)), None)) is not None]
         if len(hits) != 1:
             continue
         b, want = hits[0]
         mine = set().union(*(_read(n)[1] for n in a.synonyms))
-        if (mine and not mine & want) or set(FIXED.findall(b.name.casefold())) - set(FIXED.findall(own.casefold())) \
+        if (mine and want and not mine & want) or set(FIXED.findall(b.name.casefold())) - set(FIXED.findall(own.casefold())) \
                 or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
             continue
         b.synonyms += [s for s in dict.fromkeys([a.name, *a.synonyms]) if s != b.name and s not in b.synonyms]
