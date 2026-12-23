@@ -141,3 +141,17 @@ def test_one_reaction_solid_both_ways_is_one_step():
     quoted = step("r1", ["c1"], ["c2"])
     quoted.evidence = [Evidence(kind="paper", quote="x")]
     assert run(quoted, step("r2", ["c2"], ["c1"], "stated")) == []  # a paper's step is never dashed, filled or not
+
+
+def test_the_chemistry_guard_yields_to_a_module_only_for_a_one_product_hydrolysis():
+    from t2pw_slim.build.orient import _blocked
+    ev = [Evidence(kind="db", db="KEGG", accession="R01993", note="KEGG map map00240 (N), reaction R01993")]
+    cs = [Compound(id="c1", name="dihydroorotate", kegg="C00337"), Compound(id="c2", name="carbamoyl aspartate", kegg="C00438"),
+          Compound(id="c3", name="water", kegg="C00001"), Compound(id="c4", name="acetate", kegg="C00033")]
+    r = Reaction(id="r1", ec=["3.5.2.3"], inputs=[Participant("c1"), Participant("c3")], outputs=[Participant("c2")], evidence=ev)
+    pw = Pathway(name="x", organism="o", compounds=cs, reactions=[r])
+    module = {"00240": [(["R01993"], ["C00438"], ["C00337"])]}
+    assert _blocked(pw, r, _cites(r), {})  # an arrow alone never puts water on the product side of a hydrolase
+    assert not _blocked(pw, r, _cites(r), module)
+    r.outputs.append(Participant("c4"))
+    assert _blocked(pw, r, _cites(r), module)  # it splits the molecule in two

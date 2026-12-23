@@ -1,5 +1,6 @@
 """The database backbone (job 29): the whole pathway for the organism from every database that has one, before the papers'
-second look and gap search. KEGG (module, then map), Reactome (human) or Plant Reactome (plants), AraCyc (Arabidopsis).
+second look and gap search. KEGG (module, then map), Reactome (human) or Plant Reactome (plants), AraCyc (Arabidopsis), then UniProt's
+pathway lines (uniprot_path.py).
 A step the paper already gave is joined, never duplicated, and keeps its status (`stated`, now with both sources); a database
 step the paper contradicts or that has no organism gene stays `possible`. Nothing is deleted. run["backbone"] counts per source."""
 from __future__ import annotations
@@ -9,7 +10,7 @@ from typing import Any, Callable
 from ..inputs.other_names import model_names
 from ..inputs.target import target_of
 from ..model import Pathway
-from . import plantcyc, reactome
+from . import plantcyc, reactome, uniprot_path
 
 SOURCES = ("KEGG", "Reactome", "Plant Reactome", "PlantCyc")
 
@@ -58,5 +59,6 @@ def backbone(pw: Pathway, f: Any, soft: Callable[..., Any], llm: Any = None) -> 
         soft(pw, "Reactome frame", lambda: reactome.frame(pw, f))
     if plantcyc.site_for(pw):
         soft(pw, "PlantCyc frame", lambda: plantcyc.frame(pw, f))
+    soft(pw, "UniProt pathway lines", lambda: uniprot_path.frame(pw, f))
     pw.run["backbone"] = counts(pw)
     return pw.run["backbone"]
