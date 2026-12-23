@@ -11,16 +11,12 @@ Only true duplicates join, and nothing is lost: the joined element keeps every n
    same place or none, and that names no enzyme the fuller step lacks, is the short form of it: it joins the fuller one.
    Two steps that each have an enzyme of their own stay apart (ascorbate R10 and R11), and so do different places
    (benzaldehyde R5 and R6).
-A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step. A step that takes in water and
-moves no nucleotide never joins one that does (job 109: succinyl-CoA hydrolysis is not succinate-CoA ligase).
+A hedged (possible) step never joins a sure one, in any rule, and C1 needs exactly one fuller step.
 Every join is written to ``pw.run["rejoined"]`` and as a note on the kept element.
 """
 from __future__ import annotations
 
 from ..model import Pathway
-from ..vendor.currency import family
-
-NUCLEOTIDES = {b + p for b in "agcu" for p in ("tp", "dp")}  # tri- and diphosphates: a step that moves their phosphate
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -65,11 +61,6 @@ def _main(pw: Pathway, parts) -> frozenset[str]:
     return frozenset(out or {p.ref for p in parts})
 
 
-def _family(pw: Pathway, p) -> str | None:
-    c = pw.compound(p.ref)
-    return family(c.name, kegg=c.kegg) if c is not None else None
-
-
 def _absorb(pw: Pathway, keep, drop) -> None:
     """``drop`` joins ``keep``: molecules, enzymes, ECs, evidence, status and scope, and everything that pointed at it."""
     for mine, theirs in ((keep.inputs, drop.inputs), (keep.outputs, drop.outputs)):
@@ -108,9 +99,7 @@ def _joins(pw: Pathway) -> list[tuple]:
     that would make the hedge a statement."""
     rx = pw.reactions
     key = {r.id: (_main(pw, r.inputs), _main(pw, r.outputs)) for r in rx}
-    fams = {r.id: ({_family(pw, p) for p in r.inputs}, {_family(pw, p) for p in r.inputs + r.outputs} & NUCLEOTIDES) for r in rx}
-    split = lambda a, b: "h2o" in fams[a.id][0] and not fams[a.id][1] and bool(fams[b.id][1])  # noqa: E731  job 109: a hydrolysis is no ATP step
-    same = lambda a, b: (a.status == "possible") == (b.status == "possible") and not split(a, b) and not split(b, a)  # noqa: E731
+    same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
             if key[a.id] == key[b.id] and a.place == b.place and same(a, b):

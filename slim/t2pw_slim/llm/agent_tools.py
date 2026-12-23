@@ -11,9 +11,8 @@ reactome       lookup/reactome.py (human only: Plant Reactome's search is down) 
 Every result is trimmed to a few thousand characters. ``Tools.seen`` remembers only what the model was shown after the trim:
 ``shown`` (PMID -> passages), ``lines`` (id -> the result line) and ``parts`` (id -> the reaction's compound names), which
 llm/agent_ground.py checks a step against, and ``organism`` (a KEGG or Rhea id passes when the run's organism has a gene for the
-reaction's EC, the KEGG frame's check in lookup/kegg.py, or a reviewed UniProt entry of the organism catalyses its Rhea
-reaction (in the compartment the pathway's name says, when it says one), job 109; an id ``go`` listed passes as it is: a
-reviewed entry of the organism carries it; Reactome answers for humans only).
+reaction's EC, the KEGG frame's check in lookup/kegg.py; an id ``go`` listed passes as it is: a reviewed entry of the organism
+carries it; Reactome answers for humans only).
 """
 from __future__ import annotations
 
@@ -23,13 +22,10 @@ from typing import Any
 
 from ..inputs import pubmed, search as S
 from ..lookup import kegg as K, reactome as R, sources, uniprot_go as U
-from ..lookup.db_place import _key, locations
 from ..lookup.http import FetchError
-from ..lookup.sources_more import uniprot_search
-from ..build.rejoin import INSIDE
 from ..model import Pathway
 from ..rag.chunk import windows
-from .agent_ground import Seen, named_places, rhea_query, term_ids
+from .agent_ground import Seen, term_ids
 from .agent_map import find_maps
 
 CAP = 3500        # characters of a list result
@@ -91,8 +87,7 @@ class Tools:
 
     def organism_reason(self, ident: str) -> str:
         """'' when the run's organism can have this reaction, else why not (the step stays possible). As the KEGG frame
-        (lookup/kegg.py): the organism's KEGG code, and a gene for one of the reaction's EC numbers (link/<code>/ec:...).
-        Job 109: when that cannot be asked or finds no gene, a reviewed enzyme of the organism that catalyses the reaction passes it."""
+        (lookup/kegg.py): the organism's KEGG code, and a gene for one of the reaction's EC numbers (link/<code>/ec:...)."""
         if ident in self.proven:
             return ""
         if ident in self._org:
@@ -114,23 +109,10 @@ class Tools:
                         why = "no EC number is known for it, so the organism's genes cannot be checked"
                     elif not any(K.genes(self.f, self._code[0], ecs).values()):
                         why = f"{self._code[0]} has no gene for EC {' '.join(ecs)}"
-            if why and (by := self._catalyst(ident)):
-                why, self.seen.species[ident] = "", by
         except FetchError as e:
-            why = why or f"the organism check could not be made ({e})"  # a failed second test leaves the first one's answer
+            why = f"the organism check could not be made ({e})"
         self._org[ident] = why
         return why
-
-    def _catalyst(self, ident: str) -> str:
-        entry = "" if ident.startswith("RHEA:") else K._get(self.f, "get/rn:" + ident)
-        query = rhea_query(ident, entry, self.pw.taxon)
-        there = named_places(self.pw.name)  # a pathway whose name says a compartment needs an enzyme located in it
-        hits = uniprot_search(self.f, query, 500 if there else 1) if query else []
-        h = next((h for h in hits if not there or there & {x for v in locations(self.f, h["accession"]) for x in (_key(v), INSIDE.get(_key(v)))}), None)
-        if h is None:
-            return ""
-        return (f"reviewed UniProt entry {h['accession']} ({', '.join(h['gene_names'][:1] + [h['protein_name'] or ''])}) "
-                f"of {h['organism']} catalyses this Rhea reaction")
 
     def _ecs(self, ident: str) -> list[str]:
         if ident.startswith("RHEA:"):  # the Rhea record's own EC column
