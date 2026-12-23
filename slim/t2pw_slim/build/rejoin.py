@@ -86,8 +86,10 @@ def _absorb(pw: Pathway, keep, drop) -> None:
                                                          or drop.place == keep.place and keep.place_inferred and not drop.place_inferred)):
         if drop.place is not None:
             keep.place, keep.place_inferred, keep.place_from = drop.place, drop.place_inferred, drop.place_from
-    if keep.rhea is None:
-        keep.rhea = drop.rhea
+    if keep.rhea is None and drop.rhea:
+        keep.rhea, found = drop.rhea, pw.run.get("rhea_matches") or {}
+        if drop.id in found:  # the Rhea checks read the match by step id
+            found[keep.id] = found[drop.id]
     rank = {"stated": 0, "filled": 1, "possible": 2}
     if rank[drop.status] < rank[keep.status]:
         keep.status = drop.status
