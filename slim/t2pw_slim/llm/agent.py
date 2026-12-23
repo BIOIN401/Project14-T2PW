@@ -25,7 +25,7 @@ from typing import Any, Callable
 
 from ..build.merge import Merger, _add_ev, name_key
 from ..build.name_join import pairs
-from ..build.scope import mark, restore
+from ..build.scope import GO, LOOP, mark, restore
 from ..inputs.target import target_of
 from ..model import Evidence, Pathway
 from ..run import _scrub
@@ -115,7 +115,8 @@ def run_agent(pw: Pathway, f: Any, llm: Any, settings: Any, run_dir: Path, paper
                     f"(no tool result backs them: dashed, not in SBML); {st['joined']} already in the pathway and now cite the loop's source; "
                     f"demoted to possible or lower by the table, currency and organism checks: {st['demoted_table']}, "
                     f"{st['demoted_currency']}, {st['demoted_organism']}. {st['repeats']} call(s) repeated an earlier one and were answered from memory, "
-                    f"{st['empty']} live call(s) came back empty, {st['picked']} listed reaction(s) the model never proposed were added as possible.")
+                    f"{st['empty']} live call(s) came back empty, {st['picked']} listed reaction(s) the model never proposed were added as possible."
+                    + ("" if "links" in pw.run or not st["steps_proposed"] else " No reply named a link for a step, so the link rule did not run."))
             _save(pw, base, run_dir, settings)
     return st
 
@@ -159,8 +160,11 @@ def _loop(pw: Pathway, base: Pathway, llm: Any, settings: Any, tools: Tools, pat
         steps = data.get("steps")
         had = _tally(pw)
         if isinstance(steps, list) and steps:
+            empty = all(r.status == "possible" for r in pw.reactions)  # as the prompt showed it
             for raw in steps:
                 _take(base, raw, tools, items, keys, st, path, settings)
+            for j in (j for s, _, _ in items for j in s.joins):  # job 92: the joins not marked yet are this reply's
+                j.setdefault("first", empty and j["to"] == "subject")
             merge()
         if any(new > old for new, old in zip(_tally(pw), had)):
             dry = 0
@@ -228,16 +232,18 @@ def _take(pw: Pathway, raw: Any, tools: Tools, items: list, keys: dict[str, int]
         old = items[keys[key]]
         better = RANK[v.status] > RANK[old[1].status]
         _log(path, {"turn": st["turns"], "step": text, "repeat": True, "status": v.status, "kept": "this one" if better else "the first",
-                    "source": src, "reasons": v.reasons}, settings)
+                    "source": src, "reasons": v.reasons, "joins": step.joins}, settings)
         if not better:
+            old[0].joins.extend(step.joins)  # job 92: a repeat may be the one that names the link
             return
+        step.joins[:0] = old[0].joins
         st[old[1].status] -= 1
         items[keys[key]] = (step, v, text)
     else:
         keys[key] = len(items)
         items.append((step, v, text))
         st["steps_proposed"] += 1
-        _log(path, {"turn": st["turns"], "step": text, "status": v.status, "source": src, "reasons": v.reasons}, settings)
+        _log(path, {"turn": st["turns"], "step": text, "status": v.status, "source": src, "reasons": v.reasons, "joins": step.joins}, settings)
     st[v.status] += 1
     if v.status != ground(step, src, tools.seen, strict=False).status:  # what the table, currency and organism checks took away
         for t in v.tags:
@@ -258,6 +264,8 @@ def _merge(pw: Pathway, base: Pathway, items: list, tools: Tools, papers: list, 
     work, got = copy.deepcopy(base), []
     st.update(joined=0, skipped=0, papers={})
     _apply(work, items, tools, got, run_dir, st)
+    if "links" in work.run:
+        pw.run["links"] = work.run["links"]
     mark(work)  # job 88, over all of ``work``: a step a later one connects is judged again at the next merge
     for k in ("papers", "places", "compounds", "proteins", "reactions", "transports", "notes"):
         setattr(pw, k, getattr(work, k))
@@ -285,10 +293,13 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
     names = [p.name for s, _, _ in items for p in s.inputs + s.outputs]
     had = len(pw.compounds)
     joins = [(a, b) for a, b, _ in pairs(names + [c.name for c in pw.compounds])]
+    links: dict[str, list] = {}  # job 92: the model's joins, per reaction one of its own steps created (build/scope.py)
     for step, v, text in items:
         known = {p.id for p in pw.papers}
         evs = v.evidence if v.status != "possible" else [e for e in v.evidence if not (e.kind == "paper" and e.paper not in known)] or [
             Evidence(kind="common_sense", note="proposed by the search loop; the paper it names is not one this run keeps")]
+        evs = [dataclasses.replace(e, note=e.note.replace(LOOP, GO)) if e.accession in tools.proven and LOOP in (e.note or "")
+               else e for e in evs]  # job 92: the go tool listed this id (it may be a later call), so the link rule covers the step
         m = Merger(pw, joins)
         for c in pw.compounds:
             for s in c.synonyms:
@@ -324,6 +335,8 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             r_ = r
         else:
             r_ = new
+            if "picked" not in v.tags:
+                links[new.id] = []
             r_.status = v.status
             dup = copy_of_solid(pw, r_) if "k4" in v.tags else ""  # job 43: an id that outweighs the model's "possible" never makes a second copy of a solid step
             if dup:
@@ -337,6 +350,8 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
                     "filled": "a database result the loop got names this step (the id is in a tool result and the organism has a gene for it).",
                     "possible": "the model proposed this step, but no tool result backs it (" + "; ".join(v.reasons or ["it calls it possible"])
                                 + "), so it stays possible: dashed, not in SBML."}[v.status])
+        if r_.id in links:  # a repeated step repeats its join
+            links[r_.id] += [j for j in step.joins if j not in links[r_.id]]
         for e in evs[1:]:
             _add_ev(r_.evidence, e)
         for e in evs if v.status == "stated" else []:
@@ -344,6 +359,8 @@ def _apply(pw: Pathway, items: list, tools: Tools, papers: list, run_dir: Path, 
             if e.kind == "paper" and pid not in known and pid.removeprefix("PMID:") in tools.fetched:
                 _adopt(pw, Doc(pid, tools.fetched[pid.removeprefix("PMID:")], "species not stated", False), papers, run_dir, st,
                        found_by="agent")
+    if any(s.joins for s, _, _ in items):  # job 92: replies of the old form name no link anywhere, and then the rule does not run
+        pw.run["links"] = links
     for c in pw.compounds[had:]:  # job 81: a KEGG reaction the loop read names this very compound, so its KEGG id is read, not guessed
         if not c.kegg and (cid := tools.seen.cids.get(c.name)):
             c.kegg = cid

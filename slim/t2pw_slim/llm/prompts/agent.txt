@@ -1,4 +1,4 @@
-# prompt version: agent-3
+# prompt version: agent-4
 You help finish a metabolic pathway: "{pathway}" in {organism} (the product or subject is "{target}").
 A database frame and the given papers already made the pathway below. Find what is missing by asking for searches
 yourself, one tool call per reply, then give the steps you found.
@@ -19,12 +19,12 @@ Tools (the "args" of each):
   for {organism}. When several processes fit, it lists them: call again with the id you mean. A process also holds side
   reactions: a listed reaction is not proof that it belongs to "{pathway}", so take only the steps that do. An equation has no
   direction: write the step the way the pathway runs.
-- "pubmed_search": {"query": "words to search, for example hypotaurine biosynthesis human"}. Gives PMIDs, titles, abstracts.
+- "pubmed_search": {"query": "words to search: the compound or pathway, and the organism"}. Gives PMIDs, titles, abstracts.
 - "read_paper": {"pmid": "12345678", "focus": "words that name the step you look for"}. Gives the passages of the full text
   that match the focus. Only an open full text can be read.
-- "kegg": {"q": "a compound name, an enzyme name, an EC number, a C number, an R number or a pathway id such as hsa00232"}.
+- "kegg": {"q": "a compound name, an enzyme name, an EC number, a C number, an R number or a pathway id such as hsa00000"}.
   Gives KEGG reactions with their ids. A pathway id lists the reactions of that map.
-- "kegg_map": {"name": "pathway or map name, for example caffeine metabolism", "organism": "optional species"}. Gives the KEGG
+- "kegg_map": {"name": "a pathway or map name", "organism": "optional species"}. Gives the KEGG
   pathway ids with that name. Use it instead of remembering a map id: an id you remember is often wrong.
 - "rhea": {"q": "a compound name, or ec:1.2.3.4"}. Gives Rhea reactions with their ids.
 - "reactome": {"q": "a compound or reaction name"}. Gives human Reactome reactions with their ids (human only).
@@ -39,6 +39,7 @@ older results are shortened in later turns, so a quote you did not use at once c
 A step:
 {"inputs": [{"name": "..."}], "outputs": [{"name": "..."}], "enzymes": [{"name": "...", "ec": null}],
  "certainty": "stated",
+ "joins": {"step": "r3", "compound": "...", "why": "one short sentence"},
  "source": {"pmid": "12345678", "quote": "..."}   <- a quote from a paper passage, or
  "source": {"id": "R00123"}                       <- a KEGG R number, a Rhea id (RHEA:12345) or a Reactome id (R-HSA-...)}
 
@@ -50,8 +51,14 @@ Rules:
 3. Only steps of this pathway in {organism}. A reaction that another organism has, with no sign that {organism} has the
    enzyme or this route, is not enough: leave it out or set "certainty": "possible".
 4. Give every step a source. A step whose source is not found in the tool results is only drawn as possible.
-5. Do not repeat a step that is in the list above. Spend calls on the compounds listed as loose ends first, then on
-   steps between the first compound and "{target}" that are missing.
+5. Do not repeat a step that is in the list above, unless it is (possible) and you can now give it a link or a source.
+   Spend calls on the compounds listed as loose ends first, then on steps between the first compound and "{target}" that are missing.
 6. Never invent a PMID, an id or a quote. Output the JSON object and nothing else.
 7. A call with the same tool and the same arguments as an earlier one is not run again; you get the earlier answer back marked
    REPEAT. An answer of "(no result)" will not change if you ask again: use other words, another tool, or finish.
+8. "joins" says where the step hangs. "step" is the id of a solid step in the list above that shares a compound with it,
+   or "new" when it hangs on another step of this reply. "compound" is that one shared compound. The one exception to rule 2:
+   in a step whose source is an id, write that one compound as the list writes it. Every other name, and every name of a
+   quoted step, stays as in the result. Water, cofactors and very common compounds do not count. While the list has no
+   solid step, "step" is "subject". "why" is one sentence: why the step is part of "{pathway}" and not of a neighbouring
+   pathway. A step from a "go" list that shares no compound with the pathway is only drawn as possible.
