@@ -174,6 +174,24 @@ All 113 saved runs again: 0 crashes, 0 processes left. In all 103 open rows path
 **Unused names.** 48 names never used before, databases only, run once, `6a05e6de` against `b7807a08`. Listed steps found solid: 16 to 22 of 338 (11 gained, 5 lost). Unlisted solid steps: 5 added, 7 gone. 9 of the 48 names changed.
 The 5 lost steps are still in the output, but dashed. Their three organisms have no KEGG genome, so nothing backs the steps for that species. Open: "Prevotella copri" gets no NCBI match, although another renamed species does.
 
+**Second hand check.** 50 new random solid steps of `b7807a08`, records read one by one: 36 right (72%), 12 wrong, 2 unclear. The first check had 40 of 60 (67%), so this is not proof of a gain.
+
+| Steps resting on | Right | Wrong | Unclear |
+|---|---|---|---|
+| A database | 31 of 40 | 8 | 1 |
+| Papers alone | 5 of 10 | 4 | 1 |
+
+| Cause | Open rows | State |
+|---|---|---|
+| The cofactors of two database records added into one step (ATP and GTP, NAD and NADP) | 13 steps in 11 rows | job 125 |
+| A gene for the EC number taken as proof of the exact reaction | at most 39 steps in 23 rows, many of them right | needs the live model |
+| Another pathway's step stays | not countable by a scan | needs the live model |
+| Several reactions drawn as one paper step | 13 steps in 12 rows name no enzyme | a trial lost 4 to 5 right steps; decision 1 below |
+| The organism is given in ordinary words | not countable by a scan | needs the live model |
+| One compound under two names inside a step | 3 steps in 2 rows | open, small |
+
+Every step: `HAND_CHECK_2.md`.
+
 ## 12. For Angad to decide
 
 1. Does a step count as right when its enzyme does only one part of it? The hand check goes from 40 to 42 of 60 if yes.
