@@ -3,7 +3,8 @@
 Order of sources for a step's place: the paper, then the stated steps on either side (build/place_infer.py), then this.
 Only a step with no place is touched, so a paper place (or a neighbour place) is never overwritten. The enzymes'
 UniProt "SUBCELLULAR LOCATION" values go through build/places.py; the place is set only when one_place() reads one known
-compartment from them. Two or more places, or a value places.py does not know, give a note and no place.
+compartment from them. Two or more places, or a value places.py does not know, give a note and no place; an entry's bare
+"Membrane" beside a known compartment is not counted.
 The step is marked place_inferred (so the drawing shows its "place" badge and the checks flag it as not stated by
 the paper) and place_from = "UniProt <accession>".
 
@@ -84,6 +85,8 @@ def one_place(enzymes: list[list[str]]) -> str | None:
     keys: set[str] = set()
     for values in enzymes:
         own = {_key(v) for v in values}
+        if own & set(P.KNOWN):
+            own.discard("membrane")  # job 108: a bare "Membrane" beside a compartment does not say which membrane
         keys |= own - {"nucleus"} if "cytosol" in own else own
     keys = {k for k in keys if INSIDE.get(k) not in keys}
     return next(iter(keys)) if len(keys) == 1 and keys <= set(P.KNOWN) else None
