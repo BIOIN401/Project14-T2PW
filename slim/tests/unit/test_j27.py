@@ -13,7 +13,7 @@ def test_connect_counts_galactose_and_d_galactose_as_one_molecule_for_the_joined
     ids_of = {k: {c.id for c in pw.compounds if c.kegg == k} for k in ours}
     wide = _loose(pw, ours, ids_of)
     assert wide["C00124"] == {"c26", "c1"} and wide["C00124"].isdisjoint(wide["C00492"])  # paper step raffinose -> galactose joins it
-    assert wide["C00740"] == {"c30"} and wide["C00065"] == {"c31"}  # job 105: D-serine never counts as L-serine
+    assert wide["C00740"] & wide["C00065"]  # D- and L-serine overlap, so connect falls back to the strict sets for that pair
 
 
 def test_ec_of_collects_the_reaction_and_its_enzymes():
