@@ -35,6 +35,31 @@ def taxon_backs(pw: Pathway, f: Any, ecs: list[str]) -> tuple[bool, str]:
     return False, lead + " and UniProt names no such enzyme, so it is only possible"
 
 
+def unlabelled(pw: Pathway, f: Any, ecs: list[str], gene: dict) -> set[str]:
+    """Job 133: the ECs of one reaction that get no enzyme label: another of its ECs has a KEGG gene in the organism, and this one has
+    neither a gene nor any UniProt entry of the taxon (KEGG's gene link misses enzymes with several activities). A partial EC, no
+    taxon or no answer from UniProt: the label stays."""
+    out: set[str] = set()
+    if not pw.taxon or not any(gene.get(x) for x in ecs):
+        return out
+    for x in ecs:
+        if gene.get(x) or not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", x) or getattr(f, "uniprot_down", ""):
+            continue
+        try:
+            if not uniprot_search(f, f"(ec:{x}) AND taxonomy_id:{pw.taxon}", 1):
+                out.add(x)
+        except FetchError as e:
+            f.uniprot_down = str(e)
+            pw.note("pathway", "warn", f"UniProt could not be reached ({e}), so no further enzyme label was left out.")
+    return out
+
+
+def keep_ecs(r: Any, ecs: list[str], hide: set[str], new: bool) -> None:
+    """The step keeps every EC number, a new step in KEGG's order: the Merger takes a step's ECs from its labels only."""
+    if hide:
+        r.ec = [x for x in ecs if x in r.ec or x in hide] if new else r.ec + [x for x in ecs if x in hide and x not in r.ec]
+
+
 def ec_of(pw: Pathway, r: Any) -> set[str]:
     """Every EC number of a reaction of ours: its own and those of its enzymes."""
     by = pw.by_id()

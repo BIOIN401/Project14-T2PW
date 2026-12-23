@@ -26,7 +26,7 @@ from .kegg_cpd import also_named, between as between_modules, ortho_steps, other
 from .kegg_hold import NEVER_SOLID, REVERSED, unchemical
 from .kegg_solid import own_map, same_kind, same_way
 from .kegg_parse import BASE, BATCH, _get, _q, entries, equation, parse_flat, parse_module, search  # noqa: F401
-from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, locate, one_equation, reverse_of, taxon_backs  # noqa: F401  (moved out to keep this file under 400 lines)
+from .kegg_look import acceptor_dropped, already_made, ec_of, main_ones, look_up_added, keep_ecs, locate, one_equation, reverse_of, taxon_backs, unlabelled  # noqa: F401  (moved out to keep this file under 400 lines)
 
 MAX_STEPS = 40  # reactions of one module
 MAP_CAP = 25    # reactions taken from a map (they are only possible steps)
@@ -331,7 +331,9 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
                 why += f"; {code} genes for EC {x}: {', '.join(gene[x])}"
         ev = Evidence(kind="db", db="KEGG", accession=rid, note=why)
         one = lambda x: gene[x][0] if len(gene.get(x, [])) == 1 and not gene[x][0].isdigit() else None  # noqa: E731  one locus only
-        enz = [Enzyme(enz_names.get(rid) if i == 0 and enz_names.get(rid) else f"EC {x}", one(x), x) for i, x in enumerate(ec)] \
+        hide = unlabelled(pw, f, ec, gene)  # job 133: no label for an EC the organism does not have, beside one it has
+        enz = [Enzyme(enz_names.get(rid) if i == 0 and enz_names.get(rid) else f"EC {x}", one(x), x) for i, x in enumerate(ec)
+               if x not in hide or (i == 0 and enz_names.get(rid))] \
             or ([Enzyme(enz_names[rid])] if enz_names.get(rid) else [])
         if old is not None:  # the abstract has it: its place, enzyme and status stay
             _add_ev(old.evidence, ev)
@@ -346,9 +348,10 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         part = lambda xs: [Part(known(c).name if known(c) else (names.get(c) or [f"KEGG {c}"])[0], k) for c, k in xs]  # noqa: E731
         was = {c.id for c in pw.compounds}
         statuses = {r.id: r.status for r in pw.reactions}
-        m.add_step(Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
-                        from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
-                        certainty="stated" if sure else "possible", quote="", scope="core"), ev)
+        got = m.add_step(Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
+                              from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
+                              certainty="stated" if sure else "possible", quote="", scope="core"), ev)
+        keep_ecs(got, ec, hide, got.id not in statuses)
         for r in pw.reactions:
             r.status = statuses.get(r.id, "filled" if sure else "possible")
             if r.id not in statuses and (sure and not is_module):
