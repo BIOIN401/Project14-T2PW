@@ -37,6 +37,7 @@ TOTAL_READS = 3  # job 106: a whole request may take this many read timeouts
 REFUSE_HOSTS = frozenset({
     "rest.kegg.jp", "rest.uniprot.org", "www.rhea-db.org", "reactome.org", "plantreactome.gramene.org",
     "hmdb.ca", "pubchem.ncbi.nlm.nih.gov", "eutils.ncbi.nlm.nih.gov", "api.ncbi.nlm.nih.gov", "api.cellosaurus.org"})
+RETRY_AFTER = 600.0  # job 136: seconds after such a refusal until the one later try; a second 403 ends it for the run
 LOCK_TRIES = 100  # 10 ms apart, so about 1.5 s at most on Windows; then the request goes without the shared spacing
 MAX_AHEAD = 60.0  # seconds: a saved time further ahead than this is left from before a restart and is ignored
 
@@ -172,19 +173,23 @@ class UrllibFetcher:
 
     def __init__(self, throttle: Optional[Throttle] = None, retries: int = 3, backoff: float = 1.0,
                  timeout: float = 30.0, opener: Callable[..., Tuple[int, Dict[str, str], bytes]] = _urlopen,
-                 sleep: Callable[[float], None] = time.sleep, down_hosts: frozenset = DOWN_HOSTS) -> None:
+                 sleep: Callable[[float], None] = time.sleep, down_hosts: frozenset = DOWN_HOSTS,
+                 clock: Callable[[], float] = time.monotonic) -> None:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
         self.timeout, self._open, self._sleep = timeout, opener, sleep
         self.down_hosts, self.waited = down_hosts, collections.Counter()
         self.given_up: Dict[str, Tuple[str, int]] = {}  # host -> (why, status); per fetcher (run.py builds one per run)
-
+        self.clock, self.retry_at = clock, {}  # host that refused -> when it may be tried once more
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
              extra: Optional[Dict[str, str]] = None) -> Optional[bytes]:
         if params:
             url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
         host = urllib.parse.urlsplit(url).netloc
         if host in self.given_up:  # raised, so CachedFetcher never stores it
-            raise FetchError(*self.given_up[host])
+            if self.clock() < self.retry_at.get(host, float("inf")):
+                raise FetchError(*self.given_up[host])
+            del self.given_up[host]
+            self.retry_at[host] = float("inf")  # this is the one later try
         headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}  # extra: e.g. Authorization (never in the URL)
         status = 0
         timeout = max(self.timeout, DOWN_TIMEOUT) if host in self.down_hosts else self.timeout
@@ -204,7 +209,9 @@ class UrllibFetcher:
             if status == 404:
                 return None
             if status == 403 and host in REFUSE_HOSTS and not accept.startswith("application/pdf"):
-                self.given_up[host] = (f"{host} refused this machine (HTTP 403) and is skipped for the rest of this run", 403)
+                until = "for the rest of this run" if host in self.retry_at else f"for {RETRY_AFTER / 60:g} minutes"
+                self.retry_at.setdefault(host, self.clock() + RETRY_AFTER)
+                self.given_up[host] = (f"{host} refused this machine (HTTP 403) and is skipped {until}", 403)
                 raise FetchError(*self.given_up[host])
             if status != -1 and status not in RETRY_STATUS:
                 raise FetchError(f"HTTP {status} for {safe_url(url)}", status)
