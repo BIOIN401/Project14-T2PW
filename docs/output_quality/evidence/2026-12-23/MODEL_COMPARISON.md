@@ -40,6 +40,8 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 
 | Pathway | Model | Known steps found (with dashed) | Solid | Right | Wrong | Unclear | Repeats | Turns | Searches | Off pathway | Unusable replies | Stopped by filter | Prompts | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| fresh24/204 (abstract_only) | Sonnet | 9/15 (11) | 25 | 17 | 4 | 4 | 1 | 20 | 19 | 0 | 0 | 0 | 65 | 532k characters in, 37k out |
+| fresh24/204 (abstract_only) | Gemma | 5/15 (6) | 11 | 9 | 2 | 0 | 0 | 8 | 6 | 1 | 0 | 0 | 55 | $0.0138 |
 | dev24/120 (failed) | Sonnet | 0/30 (0) | 0 | not marked | | |  | 1 | 0 | 0 | 0 | 1 | 2 | 5k characters in, 0k out |
 | dev24/120 | Gemma | 6/30 (6) | 11 | not marked | | |  | 9 | 7 | 0 | 0 | 0 | 10 | $0.0070 |
 | fresh24/210 | Sonnet | 1/5 (1) | 2 | 2 | 0 | 0 | 0 | 8 | 7 | 0 | 0 | 0 | 9 | 59k characters in, 2k out |
@@ -52,5 +54,9 @@ Not sent for marking, because a filter had already stopped the Sonnet run on the
 | dev24/115 (abstract_only) | Gemma | 1/8 (5) | 11 | 2 | 9 | 0 | 0 | 9 | 8 | 6 | 0 | 0 | 45 | $0.0120 |
 | dev24/104 | Sonnet | 2/9 (3) | 7 | 7 | 0 | 0 | 1 | 10 | 9 | 0 | 0 | 0 | 12 | 85k characters in, 5k out |
 | dev24/104 | Gemma | 1/9 (1) | 1 | 1 | 0 | 0 | 0 | 13 | 10 | 0 | 0 | 0 | 13 | $0.0063 |
-| All, without pairs where a run was stopped | Sonnet | 14/38 (16) | 30 | 21 | 9 | 0 | 2 | 36 | 32 | 0 | 0 | 0 | 70 | 438k characters in, 27k out |
-| All, without pairs where a run was stopped | Gemma | 6/38 (10) | 18 | 8 | 10 | 0 | 1 | 46 | 36 | 6 | 0 | 0 | 83 | $0.0275 |
+| dev24/124 (abstract_only) | Sonnet | 14/16 (15) | 23 | 23 | 0 | 0 | 2 | 12 | 11 | 0 | 0 | 0 | 48 | 273k characters in, 30k out |
+| dev24/124 (abstract_only) | Gemma | 13/16 (14) | 21 | 19 | 2 | 0 | 2 | 10 | 7 | 2 | 1 | 0 | 46 | $0.0169 |
+| All, without pairs where a filter ended a run | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
+| All, without pairs where a filter ended a run | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
+| All, without pairs where a filter stopped any reply | Sonnet | 37/69 (42) | 78 | 61 | 13 | 4 | 5 | 68 | 62 | 0 | 0 | 0 | 183 | 1244k characters in, 95k out |
+| All, without pairs where a filter stopped any reply | Gemma | 24/69 (30) | 50 | 36 | 14 | 0 | 3 | 64 | 49 | 9 | 1 | 0 | 184 | $0.0582 |
