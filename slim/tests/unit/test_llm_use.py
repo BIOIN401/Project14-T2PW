@@ -5,7 +5,7 @@ documentation (usage accounting, errors, limits), since no saved reply body hold
 OpenRouter sent for a made-up key on 2026-12-22."""
 import json
 
-from t2pw_slim.llm.client import read_answer, refusal
+from t2pw_slim.llm.client import read_answer, refusal, retry_wait
 from t2pw_slim.out.report import llm_use, unfinished, use_line
 
 USAGE = {"completion_tokens": 2, "cost": 0.95, "prompt_tokens": 194, "total_tokens": 196}
@@ -27,11 +27,12 @@ def test_missing_fields_are_not_zero():
 
 
 def test_which_answers_end_the_model_calls():
-    assert "credit is out" in refusal(402, {"limit_source": "openrouter_credits"})
+    assert "does not cover this call" in refusal(402, {"limit_source": "openrouter_credits"})
     assert "refused the API key" in refusal(401, {})
     assert "spending limit" in refusal(403, {"limit_source": "openrouter_key_limit"})
-    assert refusal(403, {"error_type": "content_policy_violation"}) == ""  # this one text, not the key
-    assert refusal(403, {"flagged_input": "x", "reasons": ["y"]}) == ""
+    assert refusal(403, {"patterns": ["x"]}) == ""  # a guardrail on this one text: no limit_source
+    assert refusal(403, {"error_type": "content_policy_violation"}) == ""
+    assert refusal(401, {"provider_name": "x"}) == "" and refusal(402, {"provider_code": "y"}) == ""  # that provider's
     assert refusal(429, {}) == "" and refusal(500, {}) == ""
 
 
@@ -47,6 +48,18 @@ def test_read_answer():
     assert a.status == 402 and a.refused and not a.busy
     a = read_answer(200, json.dumps({"error": {"message": "odd"}}))
     assert a.status == 400 and not a.refused and "odd" in a.error
+
+
+def test_busy_provider_replies_keep_no_body():
+    body = json.dumps({"error": {"code": 429, "message": "account words", "metadata": {"error_type": "rate_limit_exceeded"}}})
+    assert read_answer(429, body).error == "HTTP 429 (rate_limit_exceeded)"
+    assert read_answer(200, body).error == "provider error 429 (rate_limit_exceeded)"
+    assert read_answer(503, "account words").error == "HTTP 503"
+
+
+def test_retry_after_is_bounded():
+    assert retry_wait(2.5, "30") == 30 and retry_wait(2.5, "3600") == 60 and retry_wait(2.5, "inf") == 60
+    assert retry_wait(2.5, None) == 2.5 and retry_wait(2.5, "Wed, 21 Oct") == 2.5 and retry_wait(2.5, "nan") == 2.5
 
 
 def test_unfinished_run_folders(tmp_path):

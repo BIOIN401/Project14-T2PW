@@ -31,14 +31,15 @@ from . import json_fix
 
 BASE_URL = "https://openrouter.ai/api/v1/chat/completions"
 HTTP_WAITS = (2, 4, 8, 16)
+MAX_RETRY_AFTER = 60.0  # the most a Retry-After header can make one wait last
 EMPTY_EXTRA_TRIES = 2
 REASK = "\n\nReturn only the JSON object, with no other text."
 TIMEOUT = 300
 CUT = "the reply was cut by the provider at its length limit"
 # fixed words: the provider's own text can hold balance or key figures, so none of it is written
 REFUSED = {401: "OpenRouter refused the API key (HTTP 401)",
-           402: "the OpenRouter credit is out (HTTP 402)",
-           403: "OpenRouter refused the call (HTTP 403): the key is not allowed to make it, or its spending limit is used up"}
+           402: "OpenRouter says the credit does not cover this call (HTTP 402)",
+           403: "OpenRouter refused the call (HTTP 403): a spending limit of the key or its workspace is used up"}
 
 # (url, headers, body) -> (status, headers, text). Tests pass a fake.
 Transport = Callable[[str, dict, dict, float], "tuple[int, dict, str]"]
@@ -81,8 +82,9 @@ def _is_empty(data: Any, require: Optional[str]) -> bool:
 
 
 def refusal(status: int, meta: dict) -> str:
-    """Why no later call can work, or "". A 403 for this one text (moderation, a model refusal) is not that."""
-    if status == 403 and (meta.get("error_type") in ("content_policy_violation", "refusal") or "flagged_input" in meta):
+    """Why no later call can work, or "". An answer that names a provider is about that provider, and a 403 without
+    limit_source can be about this one text (a guardrail, moderation)."""
+    if "provider_name" in meta or "provider_code" in meta or (status == 403 and "limit_source" not in meta):
         return ""
     return REFUSED.get(status, "")
 
@@ -113,12 +115,24 @@ def read_answer(status: int, text: str) -> Answer:
         choice = (d.get("choices") or [{}])[0] or {}
         return Answer(200, ((choice.get("message") or {}).get("content")) or "", str(d.get("provider") or ""),
                       str(d.get("model") or ""), choice.get("finish_reason") == "length", d.get("usage"))
-    error = f"HTTP {status}: {text[:300]}"
+    what, body = "HTTP", text[:300]
     if status == 200:
         status = (int(err.get("code") or 0) if isinstance(err, dict) else 0) or 400
-        error = f"provider error {status}: {str(err)[:200]}"
+        what, body = "provider error", str(err)[:200]
+    error = f"{what} {status}: {body}"
+    if status == 429 or status >= 500:  # never the reply body here: it can state the account's standing
+        kind = meta.get("error_type")
+        error = f"{what} {status}" + (f" ({str(kind)[:60]})" if kind else "")
     return Answer(status, error=error, refused=refusal(status, meta),
                   busy=status == 402 and meta.get("limit_source") == "openrouter_in_flight_budget")
+
+
+def retry_wait(wait: float, after: Any) -> float:
+    """The planned wait, or longer when Retry-After asks for it, up to MAX_RETRY_AFTER."""
+    try:
+        return max(wait, min(float(after or 0), MAX_RETRY_AFTER))
+    except ValueError:  # an HTTP date
+        return wait
 
 
 class LLM:
@@ -192,12 +206,7 @@ class LLM:
                 break
             wait = HTTP_WAITS[attempt] + random.uniform(0, 1)
             ra = (hdrs or {}).get("Retry-After") or (hdrs or {}).get("retry-after")
-            try:
-                if ra:
-                    wait = max(wait, float(ra))
-            except ValueError:
-                pass
-            self.sleep(wait)
+            self.sleep(retry_wait(wait, ra))
         raise LLMError(f"OpenRouter did not answer after {len(HTTP_WAITS)} retries ({last_err})")
 
     # ---- the public call ----
