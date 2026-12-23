@@ -274,3 +274,10 @@ Reports: `job96_result.md`, `job96_review.md` (the review is of 6dd4e55e; its fo
 - Nine replayed rows on 6dd4e55e (three by the coder, seven by the reviewer, one of them the same) and two on the final code: 0 solid steps lost, 0 gained.
 - Rhea took about 39 s per answer on this day: limit per answer now 60 s, 900 s in all per run. Row time limit 5400 s.
 - Failed model tries can be billed and are not in the run's cost record: read the balance before and after.
+
+## Job 97, faster drawing (merged on slim/loop; saved pathways drawn again, no model run)
+Reports: `job97_result.md`, `job97_review.md` (the review is of 9f7ed9fb; its four conditions are in d66a9a28, checked by the main session).
+- Same files as base on every compared pathway; 1.4 to 3.1 times faster on the six final files. pb36/5 296 s to 95 s.
+
+## End-to-end check on the final code (4b12485a, frozen in C:/t/frz-loop1; recorded replies, no model run)
+- 14 of 14 rows end cleanly, pathway.json, SBML and drawing agree, 0 solid steps lost or gained against job 93's run. 474 unit tests pass.
