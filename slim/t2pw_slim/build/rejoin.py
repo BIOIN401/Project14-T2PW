@@ -23,7 +23,7 @@ from ..lookup.compounds import _rewrite_refs, long_short
 from ..lookup.kegg_cpd import MARK
 from ..model import Pathway
 from ..vendor.currency import family, pair_group
-from .merge import GREEK, name_key, rivals
+from .merge import GREEK, followed, name_key, rivals
 
 
 # C2: a place inside another one is compatible with it (only the short-copy rule C1 uses this; two steps in the two
@@ -70,15 +70,16 @@ def _main(pw: Pathway, parts) -> frozenset[str]:
 
 def _absorb(pw: Pathway, keep, drop) -> None:
     """``drop`` joins ``keep``: molecules, enzymes, ECs, evidence, status and scope, and everything that pointed at it."""
-    for mine, theirs in () if rivals(pw, keep, drop) else ((keep.inputs, drop.inputs), (keep.outputs, drop.outputs)):
+    other = rivals(pw, keep, drop)
+    for mine, theirs in () if other else ((keep.inputs, drop.inputs), (keep.outputs, drop.outputs)):
         have = {p.ref: p for p in mine}
         for p in theirs:
             if p.ref not in have:
                 mine.append(p)
             elif have[p.ref].coef is None and p.coef is not None:
                 have[p.ref].coef = p.coef
-    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + drop.enzymes))
-    keep.ec[:] = list(dict.fromkeys(keep.ec + drop.ec))
+    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + (followed(pw, keep, drop) if other == "cofactor" else drop.enzymes)))
+    keep.ec[:] = list(dict.fromkeys(keep.ec + ([] if other == "cofactor" else drop.ec)))
     _fold_ev(keep.evidence, drop.evidence)
     if keep.reversible is None:
         keep.reversible = drop.reversible
@@ -191,6 +192,40 @@ def _clash(a, b) -> bool:
                and not x & y for m in MARKS)
 
 
+def _one_compound(pw: Pathway, a, b) -> None:
+    """``a`` joins ``b``: names, evidence, suggestions and every reference move."""
+    b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
+    b.evidence += a.evidence
+    b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
+    b.side = b.side or a.side
+    pw.compounds.remove(a)
+    _rewrite_refs(pw, {a.id: b.id})
+    pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
+
+
+def join_side_names(pw: Pathway) -> None:
+    """Job 130: one side of a step names one side molecule twice ("ferrous iron" and "Fe2+", "free ammonia" and "ammonia"): one
+    compound, the one whose database id is that molecule's. "nad(p)" covers two molecules, so it never joins."""
+    for r in pw.reactions:
+        for side in (r.inputs, r.outputs):
+            seen: dict[str, str] = {}
+            for p in list(side):
+                c = pw.compound(p.ref)
+                f = c and family(re.sub(r"^free[\s-]+", "", c.name, flags=re.I))
+                if not f or f == "nad(p)":
+                    continue
+                first = pw.compound(seen.setdefault(f, c.id))
+                if first.id != c.id:
+                    a, b = sorted((first, c), key=lambda x: family(None, x.chebi, x.kegg) == f)
+                    for ps in (ps for x in pw.reactions for ps in (x.inputs, x.outputs)):
+                        both = [q for q in ps if q.ref in (a.id, b.id)]
+                        if len(both) == 2:  # a second name is not a second molecule: one participant, the larger given number
+                            both[0].coef = max(both[0].coef or 0, both[1].coef or 0) or None
+                            ps.remove(both[1])
+                    _one_compound(pw, a, b)
+                    seen[f] = b.id
+
+
 def join_unmarked(pw: Pathway) -> None:
     """A97: an unmarked name joins the ONE compound that writes it with a mark, unless they clash, the other fixes an
     (R)/(S) it does not, or a step converts them. Late: earlier, a database step vanishes into the paper's hedged copy."""
@@ -205,13 +240,7 @@ def join_unmarked(pw: Pathway) -> None:
         if len(hits) != 1 or _clash(a, b := hits[0]) or set(MARKS[2].findall(b.name.casefold())) - set(MARKS[2].findall(own.casefold())) \
                 or any({a.id, b.id} <= {p.ref for p in r.inputs + r.outputs} for r in pw.reactions):
             continue
-        b.synonyms = [s for s in dict.fromkeys([*b.synonyms, a.name, *a.synonyms]) if s != b.name]
-        b.evidence += a.evidence
-        b.suggestions = list(dict.fromkeys(b.suggestions + a.suggestions + ([a.chebi] if a.chebi and a.chebi != b.chebi else [])))
-        b.side = b.side or a.side
-        pw.compounds.remove(a)
-        _rewrite_refs(pw, {a.id: b.id})
-        pw.note(b.id, "info", f'"{a.name}" was joined to "{b.name}": one compound under two names.')
+        _one_compound(pw, a, b)
 
 
 def rejoin(pw: Pathway) -> list[dict]:
@@ -222,8 +251,10 @@ def rejoin(pw: Pathway) -> list[dict]:
 
 
 def rejoin_late(pw: Pathway) -> None:
-    """Job 124: the run's last join, after the stages that give places and Rhea records."""
+    """Job 124: the run's last join, after the stages that give places and Rhea records. Job 130: the second names come from those
+    stages and from the joins themselves, so they are joined after it."""
     pw.run["rejoined"] = pw.run.get("rejoined", []) + merge_steps(pw, late=True)
+    join_side_names(pw)
 
 
 def rejoin_and_mark(pw: Pathway) -> None:

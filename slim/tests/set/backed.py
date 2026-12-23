@@ -46,8 +46,13 @@ from t2pw_slim.lookup.kegg import genes, organism_code  # noqa: E402
 from t2pw_slim.lookup.kegg_link import links  # noqa: E402
 from t2pw_slim.lookup.net import fetcher  # noqa: E402
 from t2pw_slim.lookup.quote_judge import ABBREV, EPITHETS, target_terms  # noqa: E402
+from t2pw_slim.lookup.quote_org import UNREACHED  # noqa: E402
 from t2pw_slim.vendor.currency import is_currency  # noqa: E402
 
+SHUT = "NOT SCORED: KEGG was not reached"
+# how a tree without the end line says it in its notes. Another host's failure and a paper search name no KEGG here
+KEGG_MISSED = re.compile(r"\bKEGG(?: and \w+| modules)? could not be (?:reached|searched)"
+                         r"|(?:lookup failed|lookup unavailable)[^\n]{0,80}?(?:rest\.kegg\.jp|KEGG not asked)")
 GENERIC = set("biosynthesis synthesis metabolism degradation catabolism pathway cycle and of the d l acid from to".split())
 
 
@@ -298,11 +303,18 @@ def row_number(folder: str) -> str:
 
 
 def unscored(run: Path) -> str:
-    """Why a run is not scored: it died mid-loop (the rule of fastscore.py), or the model refused it (pbscore.py)."""
+    """Why a run is not scored: it died mid-loop (the rule of fastscore.py), the model refused it (pbscore.py), or KEGG
+    was not reached, by its end line (lookup/quote_org.py) or, from an older tree, by a note."""
     s = run / "summary.json"
     if not s.exists():
         return "no finished run" if (run / "agent.jsonl").exists() else ""
-    return "incomplete run" if json.loads(s.read_text(encoding="utf-8")).get("status") == "incomplete" else ""
+    summary = json.loads(s.read_text(encoding="utf-8"))
+    named = re.search(re.escape(UNREACHED) + r" \(([^)]*)\)", summary.get("message") or "")
+    p = run / "pathway.json"
+    notes = json.loads(p.read_text(encoding="utf-8")).get("notes", []) if p.exists() else []
+    if named and "KEGG" in named[1].split(", ") or any(KEGG_MISSED.search(n.get("text") or "") for n in notes):
+        return SHUT
+    return "incomplete run" if summary.get("status") == "incomplete" else ""
 
 
 def main(argv=None) -> int:
@@ -321,13 +333,18 @@ def main(argv=None) -> int:
     rec = Records(fetcher(os.environ.get("SLIM_CACHE_DIR") or SLIM / ".cache", UrllibFetcher(Throttle(), timeout=90)))  # Rhea can take 40 s
     detail = []
     for batch in map(Path, a.batch):
-        total, rows, apart = Counter(), 0, []
+        total, rows, apart, shut = Counter(), 0, [], 0
         for d in sorted((batch / "runs").iterdir(), key=lambda p: (len(p.name), p.name)):
             n = row_number(d.name)
             if (n in held) != a.hold or not (d / "pathway.json").exists():
                 continue
             if why := unscored(d):
-                apart.append(f"{d.name} ({why})")
+                if why == SHUT:
+                    shut += 1
+                    if not a.hold:
+                        print(f"{d.name}: {SHUT}")
+                else:
+                    apart.append(f"{d.name} ({why})")
                 continue
             mine = sets.get(d.name[2:], {}).get("pathbank") if d.name.startswith("s_") else None
             gf = HERE.parent / "gold" / f"{mine}.json" if mine else None
@@ -344,7 +361,8 @@ def main(argv=None) -> int:
             if not a.hold:
                 print(f"{d.name}: {line(t)}")
                 detail += [{"batch": str(batch), "row": d.name, "pathway": pw.get("name"), "organism": pw.get("organism"), **s} for s in steps]
-        print(f"ALL {batch} ({'hold, ' if a.hold else ''}{rows} rows): {line(total)}")
+        left = f", {shut} not scored: KEGG was not reached" if shut else ""
+        print(f"ALL {batch} ({'hold, ' if a.hold else ''}{rows} rows{left}): {line(total)}")
         if apart:  # a hold run names no row
             print(f"not scored, listed apart: {len(apart) if a.hold else ', '.join(apart)}")
     if a.detail and not a.hold:
