@@ -1,4 +1,5 @@
-"""Joins that need what the lookups learned (job 27): ERRORS.md C4 (the step half), C1 and C3. Runs once, after the database lookups.
+"""Joins that need what the lookups learned (job 27): ERRORS.md C4 (the step half), C1 and C3. Runs after the database lookups, and
+again before the checks (job 124) for the steps that only the places and the Rhea fill made equal.
 
 Only true duplicates join, and nothing is lost: the joined element keeps every name, id, quote, enzyme and note of both.
 1. C4: the compounds that share a ChEBI id were already joined by lookup/compounds.py ``remerge_same_ids`` (not for a class
@@ -81,11 +82,14 @@ def _absorb(pw: Pathway, keep, drop) -> None:
     _fold_ev(keep.evidence, drop.evidence)
     if keep.reversible is None:
         keep.reversible = drop.reversible
-    if keep.place is None or (drop.place is not None and INSIDE.get(drop.place) == keep.place):  # the inner place is the more exact one
+    if keep.place is None or (drop.place is not None and (INSIDE.get(drop.place) == keep.place  # the inner place is the more exact one
+                                                         or drop.place == keep.place and keep.place_inferred and not drop.place_inferred)):
         if drop.place is not None:
             keep.place, keep.place_inferred, keep.place_from = drop.place, drop.place_inferred, drop.place_from
-    if keep.rhea is None:
-        keep.rhea = drop.rhea
+    if keep.rhea is None and drop.rhea:
+        keep.rhea, found = drop.rhea, pw.run.get("rhea_matches") or {}
+        if drop.id in found:  # the Rhea checks read the match by step id
+            found[keep.id] = found[drop.id]
     rank = {"stated": 0, "filled": 1, "possible": 2}
     if rank[drop.status] < rank[keep.status]:
         keep.status = drop.status
@@ -100,7 +104,15 @@ def _absorb(pw: Pathway, keep, drop) -> None:
     pw.reactions.remove(drop)
 
 
-def _joins(pw: Pathway) -> list[tuple]:
+def _copy(a, b) -> bool:
+    """Job 124: the late pass folds only one step drawn twice: the same molecules on each side (so the kept step's chemistry does not
+    change), no two Rhea records, and not a hidden summary step with a shown one."""
+    same = lambda xs, ys: {p.ref for p in xs} == {p.ref for p in ys}  # noqa: E731
+    return (same(a.inputs, b.inputs) and same(a.outputs, b.outputs) and bool(a.summary_of) == bool(b.summary_of)
+            and (not (a.rhea and b.rhea) or a.rhea == b.rhea))
+
+
+def _joins(pw: Pathway, late: bool = False) -> list[tuple]:
     """(keep, drop, why) for the first join the rules find, else []. A hedged (possible) step and a sure one never join:
     that would make the hedge a statement."""
     rx = pw.reactions
@@ -108,7 +120,7 @@ def _joins(pw: Pathway) -> list[tuple]:
     nad = {r.id: {g for p in r.inputs + r.outputs if (c := pw.compound(p.ref))
                   and (g := pair_group(family(c.name, kegg=c.kegg))) in ("nad", "nadp")} for r in rx}
     same = lambda a, b: (a.status == "possible") == (b.status == "possible")  # noqa: E731
-    apart = lambda a, b: nad[a.id] and nad[b.id] and nad[a.id] != nad[b.id]  # noqa: E731. Checked last: it only ever blocks
+    apart = lambda a, b: late and not _copy(a, b) or nad[a.id] and nad[b.id] and nad[a.id] != nad[b.id]  # noqa: E731. Only ever blocks
     for i, a in enumerate(rx):
         for b in rx[i + 1:]:
             if key[a.id] == key[b.id] and a.place == b.place and same(a, b) and not apart(a, b):
@@ -128,13 +140,15 @@ def _joins(pw: Pathway) -> list[tuple]:
     return []
 
 
-def merge_steps(pw: Pathway) -> list[dict]:
+def merge_steps(pw: Pathway, late: bool = False) -> list[dict]:
     done: list[dict] = []
-    while (j := _joins(pw)):
+    while (j := _joins(pw, late)):
         keep, drop, why = j[0]
         done.append({"kind": "reaction", "kept": keep.id, "joined": drop.id, "why": why})
         pw.note(keep.id, "info", f"{drop.id} was joined into this step after the database lookup: {why}.")
         _absorb(pw, keep, drop)
+    if late:  # reactions only: the transport rule below has no guard for a hedged copy
+        return done
     seen: list = []
     for t in list(pw.transports):
         dup = next((o for o in seen if set(o.cargo) == set(t.cargo) and o.from_place == t.from_place
@@ -205,6 +219,11 @@ def rejoin(pw: Pathway) -> list[dict]:
     join_unmarked(pw)
     pw.run["rejoined"] = done = merge_steps(pw)
     return done
+
+
+def rejoin_late(pw: Pathway) -> None:
+    """Job 124: the run's last join, after the stages that give places and Rhea records."""
+    pw.run["rejoined"] = pw.run.get("rejoined", []) + merge_steps(pw, late=True)
 
 
 def rejoin_and_mark(pw: Pathway) -> None:
