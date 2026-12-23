@@ -375,11 +375,14 @@ def fill_compounds(pw: Pathway, f: Any, table: Optional[dict[str, str]] = None) 
             except FetchError as e:
                 status["hmdb"] = f"not reached: {e}"
                 pw.add_check("hmdb_lookup", c.id, "unknown", "hmdb", "HMDB could not be reached")
-    if not status.get("chebi", "").startswith("not reached"):
+    if pw.run.get("name_joins"):
         try:
+            if status.get("chebi", "").startswith("not reached"):  # not asked again in this run
+                raise FetchError(status["chebi"])
             check_joins(pw, f, families)
-        except FetchError:
-            pass
+        except FetchError:  # job 137 (A124): an outage is not "the two names agree"
+            pw.add_check("name_join_lookup", "pathway", "unknown", "chebi",
+                         "ChEBI could not be reached, so compounds joined from two names were not checked")
     joined = remerge_same_ids(pw, families)
     pw.run["chebi_families"] = {k: sorted(v) for k, v in families.items() if v}
     if joined:

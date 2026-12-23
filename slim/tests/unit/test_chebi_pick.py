@@ -2,6 +2,7 @@
 from sample import FakeFetcher
 
 from t2pw_slim.lookup import chebi_pick, compounds
+from t2pw_slim.lookup.http import FetchError
 from t2pw_slim.model import Compound, Pathway
 
 
@@ -141,3 +142,11 @@ def test_respelled_is_chebis_spelling_and_keeps_every_mark():  # job 137
                        ("glucose 6-phosphate", "glucose 6-phosphate")):
         assert respelled(name) == want, name
     assert not compounds.guarded("SO4(2-)") and compounds.guarded("Pi(x)")
+
+
+def test_joined_names_that_could_not_be_checked_say_so():  # job 137
+    pw = Pathway(name="x", organism="y", run={"name_joins": [["a", "b", "r"]], "compounds": {}})
+    fetch = FakeFetcher({"ebi.ac.uk": FetchError("timeout")})
+    pw.compounds.append(Compound(id="c1", name="a", synonyms=["b"]))
+    compounds.fill_compounds(pw, fetch)
+    assert [(c.about, c.verdict) for c in pw.checks if c.name == "name_join_lookup"] == [("pathway", "unknown")]
