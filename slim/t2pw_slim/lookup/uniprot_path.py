@@ -98,7 +98,7 @@ def as_file(side: list[str], mine: list[str]) -> list[str]:
     """Rhea's names, a side molecule as the file writes it, else its charge as KEGG does: "H(+)" joins "H+" and "NH4(+)" the
     file's "Ammonia", so a joined step holds no molecule twice."""
     said = {f: n for n in mine if (f := family(n))}
-    return [said.get(family(n)) or re.sub(r"\((\d?[+-]+)\)", r"\1", n) for n in side]
+    return [said.get(family(n)) or re.sub(r"\((\d?[+-]+)\)$", r"\1", n) for n in side]
 
 
 def lines(entry: dict) -> list[str]:

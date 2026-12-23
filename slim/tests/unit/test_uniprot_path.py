@@ -60,5 +60,5 @@ def test_a_step_only_a_pathway_line_backs_is_held_to_the_link_rule_even_with_no_
 
 
 def test_side_molecules_are_written_as_the_file_writes_them():
-    side = ["2-oxobutanoate", "NH4(+)", "H(+)", "NADP(+)"]
-    assert as_file(side, ["L-threonine", "Ammonia", "H+"]) == ["2-oxobutanoate", "Ammonia", "H+", "NADP+"]
+    side = ["(+)-aristolochene", "NH4(+)", "H(+)", "NADP(+)"]
+    assert as_file(side, ["L-threonine", "Ammonia", "H+"]) == ["(+)-aristolochene", "Ammonia", "H+", "NADP+"]
