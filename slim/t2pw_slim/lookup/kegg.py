@@ -348,10 +348,11 @@ def _frame(pw: Pathway, f: Any, target: str, between: bool = False, given: Any =
         part = lambda xs: [Part(known(c).name if known(c) else (names.get(c) or [f"KEGG {c}"])[0], k) for c, k in xs]  # noqa: E731
         was = {c.id for c in pw.compounds}
         statuses = {r.id: r.status for r in pw.reactions}
-        got = m.add_step(Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
-                              from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
-                              certainty="stated" if sure else "possible", quote="", scope="core"), ev)
-        keep_ecs(got, ec, hide, got.id not in statuses)
+        step = Step(kind="reaction", inputs=part(left), outputs=part(right), enzymes=enz, place=None,
+                    from_place=None, to_place=None, cargo=[], reversible=None if is_module or sure else True,
+                    certainty="stated" if sure else "possible", quote="", scope="core")
+        got = m.add_step(step, ev)
+        keep_ecs(m, got, step, ev, ec, hide, got.id not in statuses)
         for r in pw.reactions:
             r.status = statuses.get(r.id, "filled" if sure else "possible")
             if r.id not in statuses and (sure and not is_module):

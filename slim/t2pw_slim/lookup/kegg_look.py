@@ -4,8 +4,9 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
+from ..build.merge import rivals
 from ..build.summary import _chain
-from ..model import Pathway
+from ..model import Participant, Pathway, Reaction
 from .http import FetchError
 from .sources_more import uniprot_search
 
@@ -54,10 +55,15 @@ def unlabelled(pw: Pathway, f: Any, ecs: list[str], gene: dict) -> set[str]:
     return out
 
 
-def keep_ecs(r: Any, ecs: list[str], hide: set[str], new: bool) -> None:
-    """The step keeps every EC number, a new step in KEGG's order: the Merger takes a step's ECs from its labels only."""
+def keep_ecs(m: Any, r: Any, step: Any, ev: Any, ecs: list[str], hide: set[str], new: bool) -> None:
+    """The step keeps every EC number of the record ``step`` it was made from, a new step in KEGG's order: the Merger takes a step's
+    ECs from its labels only. A joined step that the Merger gave none of the record's ECs (job 130, other cofactors) gets none."""
     if hide:
-        r.ec = [x for x in ecs if x in r.ec or x in hide] if new else r.ec + [x for x in ecs if x in hide and x not in r.ec]
+        side = lambda ps: [Participant(ref=m.compound(p.name, ev).id) for p in ps]  # noqa: E731
+        if new:
+            r.ec = [x for x in ecs if x in r.ec or x in hide]
+        elif rivals(m.pw, r, Reaction(id="", inputs=side(step.inputs), outputs=side(step.outputs), evidence=[ev])) != "cofactor":
+            r.ec += [x for x in ecs if x in hide and x not in r.ec]
 
 
 def ec_of(pw: Pathway, r: Any) -> set[str]:
