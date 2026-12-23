@@ -21,7 +21,7 @@ MAX_WAIT = 60.0  # seconds: the longest pause between two tries
 GIVE_UP_HOSTS = frozenset({"api.openalex.org"})
 # job 96: Rhea is asked once or more per step. Other lookups already stop at their first failure.
 DOWN_HOSTS = frozenset({"www.rhea-db.org"})
-DOWN_AFTER = 2  # requests in a row that failed every try; one slow or failed answer changes nothing
+DOWN_SECONDS = 900.0  # all of a run's waiting for such a host, answered or not; then it is skipped
 DOWN_TIMEOUT = 60.0  # Rhea can take 40 s for every answer: slow is not down
 
 
@@ -98,7 +98,7 @@ class UrllibFetcher:
                  sleep: Callable[[float], None] = time.sleep, down_hosts: frozenset = DOWN_HOSTS) -> None:
         self.throttle, self.retries, self.backoff = throttle or Throttle(), retries, backoff
         self.timeout, self._open, self._sleep = timeout, opener, sleep
-        self.down_hosts, self.failed = down_hosts, collections.Counter()
+        self.down_hosts, self.waited = down_hosts, collections.Counter()
         self.given_up: Dict[str, Tuple[str, int]] = {}  # host -> (why, status); per fetcher (run.py builds one per run)
 
     def _get(self, url: str, params: Optional[Dict[str, Any]], accept: str,
@@ -111,14 +111,17 @@ class UrllibFetcher:
         headers = {"User-Agent": USER_AGENT, "Accept": accept, **(extra or {})}  # extra: e.g. Authorization (never in the URL)
         status = 0
         timeout = max(self.timeout, DOWN_TIMEOUT) if host in self.down_hosts else self.timeout
+        t = time.monotonic()
         for attempt in range(self.retries + 1):
             self.throttle.wait(host)
             try:
                 status, hdrs, body = self._open(url, headers, timeout)
             except (urllib.error.URLError, OSError, TimeoutError, ValueError, http.client.HTTPException) as e:  # bad URL, IncompleteRead
                 status, hdrs, body = -1, {}, str(e).encode()
-            if status != -1 and status < 500:  # the server answered
-                self.failed.pop(host, None)
+            self.waited[host] += time.monotonic() - t
+            t = time.monotonic()
+            if host in self.down_hosts and self.waited[host] > DOWN_SECONDS:
+                self.given_up[host] = (f"{host} is skipped for the rest of this run (it took over {int(DOWN_SECONDS)} s in all)", -1)
             if status == 200:
                 return body
             if status == 404:
@@ -136,10 +139,6 @@ class UrllibFetcher:
         if status == 429 and host in GIVE_UP_HOSTS:
             self.given_up[host] = (f"{host} is skipped for the rest of this run (it kept answering HTTP 429)", 429)
             raise FetchError(f"{host} is rate-limited (HTTP 429) and is skipped for the rest of this run", 429)
-        if host in self.down_hosts and (status == -1 or status >= 500):
-            self.failed[host] += 1
-            if self.failed[host] >= DOWN_AFTER:
-                self.given_up[host] = (f"{host} is skipped for the rest of this run ({DOWN_AFTER} requests in a row failed)", status)
         raise FetchError(f"HTTP {status} after {self.retries + 1} tries for {safe_url(url)}", status)
 
     def get_json(self, url: str, params: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None) -> Any:

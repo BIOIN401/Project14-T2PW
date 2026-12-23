@@ -302,19 +302,17 @@ def _fold(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", re.sub(r"^(?:\([rs]\)-|[ld]-)", "", name.strip().casefold()))
 
 
-DOWN_NOTE = "Rhea could not be reached for at least one query; what needed it says unknown or was not added"
-
-
-def not_reached(pw: Pathway, e: Exception) -> None:
-    """One warning per run, however many queries fail."""
-    pw.run.setdefault("databases", {})["rhea"] = f"not reached: {e}"
-    if not any(n.text.startswith(DOWN_NOTE) for n in pw.notes):
-        pw.note("pathway", "warn", f"{DOWN_NOTE}. First failure: {e}")
+def not_reached(pw: Pathway, what: str, missed: list[str], e: str) -> None:
+    """One warning for a stage, naming all that Rhea gave no answer for."""
+    if missed:
+        pw.run.setdefault("databases", {})["rhea"] = f"not reached: {e}"
+        pw.note("pathway", "warn", f"Rhea gave no answer for {len(missed)} {what}: {', '.join(missed)}. Last failure: {e}")
 
 
 def fill(pw: Pathway, f: Any, llm: Any) -> None:
     families = pw.run.get("chebi_families") or {}
     db = pw.run.setdefault("databases", {})
+    missed, err = [], ""
     for r in pw.reactions:
         if r.status == "possible" or r.rhea or r.summary_of:
             continue
@@ -328,10 +326,11 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
                 for h in S.rhea_all(f, q) or []:
                     if h.get("left") and h.get("right"):
                         found.setdefault(h["rhea_id"], (h, q))
-            db.setdefault("rhea", "answered")  # a later cached answer must not hide an earlier failure
+            db["rhea"] = "answered"
             pw.run.setdefault("rhea_tried", []).append(r.id)
         except FetchError as e:
-            not_reached(pw, e)
+            missed.append(r.id)
+            err = str(e)
             pw.add_check("rhea_lookup", r.id, "unknown", "rhea", "Rhea could not be reached")
             continue
         fits, why_not = [], []
@@ -359,5 +358,6 @@ def fill(pw: Pathway, f: Any, llm: Any) -> None:
             pw.note(r.id, "info", f"{best['hit']['rhea_id']} was picked from {len(tied)} equal Rhea records; the others: "
                                   + ", ".join(t["hit"]["rhea_id"] for t in tied if t is not best)[:300])
         apply(pw, r, best, families, best["query"], sure=len(tied) == 1 and not by_pair)
+    not_reached(pw, "step(s), which say unknown", missed, err)
     pw.run["rhea_added"] = {k: v for k, v in (pw.run.get("rhea_added") or {}).items() if v}
     json.dumps(pw.run.get("rhea_matches", {}))  # must stay JSON-safe for pathway.json

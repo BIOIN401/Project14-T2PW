@@ -11,7 +11,7 @@ Retry table (plan, stage 4):
 Cache key: sha1(model + temperature + prompt version + text). Only accepted answers are cached.
 
 Job 95. HTTP 401, 402 or 403 (the key or the money) sets ``refused``: that call and every later live one fail at once,
-cached replies still answer. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
+cached replies still answer. Job 96: so do two timeouts in a row on one call. finish_reason "length" is a cut reply: what can be read is kept and it is not asked again
 as bad JSON. ``calls`` holds (prompt kind, cached, cut, OpenRouter's usage object) for out/report.py.
 """
 from __future__ import annotations
@@ -112,8 +112,6 @@ def read_answer(status: int, text: str) -> Answer:
     choices = d.get("choices")
     choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
     err = d.get("error") or choice.get("error")  # OpenRouter puts a mid-generation error at the top or on the choice
-    if not err and choice.get("finish_reason") == "error":
-        err = {"code": 502, "message": "the provider ended the reply with an error"}
     meta = err.get("metadata") if isinstance(err, dict) else None
     meta = meta if isinstance(meta, dict) else {}
     if status == 200 and not err:
@@ -156,7 +154,11 @@ class LLM:
         self.last_model = ""
         self.refused = ""
         self.last_error = ""  # why the last failed call of this run failed; "" while every call has answered
+        self.failed_calls = 0
         self.calls: list[tuple[str, bool, bool, Optional[dict]]] = []
+
+    def _failed(self, why: str) -> None:
+        self.last_error, self.failed_calls = why, self.failed_calls + 1
 
     # ---- cache ----
     def _key(self, prompt_version: str, text: str) -> str:
@@ -196,13 +198,18 @@ class LLM:
                       "messages": messages, "response_format": {"type": "json_object"}}
         if ignore:
             body["provider"] = {"ignore": ignore}  # extra_body in the OpenAI SDK; plain JSON here
-        last_err = ""
+        last_err, timed_out = "", False
         for attempt in range(len(HTTP_WAITS) + 1):
             try:
                 status, hdrs, text = self.transport(BASE_URL, headers, body, TIMEOUT)
+                timed_out = False
             except (OSError, http.client.HTTPException) as e:  # timeout, URLError, reset; IncompleteRead is a cut body
                 status, hdrs, text = 0, {}, ""
                 last_err = f"{e.__class__.__name__}: {e}"
+                if timed_out and isinstance(e, TimeoutError):  # each try may be billed for the whole reply
+                    self.refused = f"the model gave no answer within {TIMEOUT} s, twice in a row"
+                    raise LLMError(self.refused)
+                timed_out = isinstance(e, TimeoutError)
             if status:
                 a = read_answer(status, text)
                 if a.status == 200:
@@ -240,7 +247,7 @@ class LLM:
             try:
                 a = self._post(messages, ignore)
             except LLMError as e:
-                self.last_error = str(e)
+                self._failed(str(e))
                 raise
             content, provider, model, cut = a.content, a.provider, a.model or self.settings.model, a.cut
             self.calls.append((kind, False, cut, a.usage))
@@ -253,6 +260,7 @@ class LLM:
             if data is not None:  # half of a surrogate pair cannot be written to the cache or to pathway.json
                 data = json.loads(json.dumps(data, ensure_ascii=False).encode("utf-8", "replace"))
             if cut and content.strip() and _is_empty(data, require):
+                self._failed(CUT)
                 return rep  # asking again would cut again
             if data is None and content.strip():
                 if not reasked:  # JSON does not parse: one re-ask
@@ -261,12 +269,12 @@ class LLM:
                     messages = messages[:2] + [{"role": "assistant", "content": content[:4000]},
                                                {"role": "user", "content": REASK.strip()}]
                     continue
-                self.last_error = "reply was still not JSON after one re-ask"
+                self._failed("reply was still not JSON after one re-ask")
                 rep.problems.append(self.last_error)
                 return rep
             if _is_empty(data, require):
                 if empty_retries >= EMPTY_EXTRA_TRIES:
-                    self.last_error = f"empty reply after {empty_retries} extra tries (provider {provider or '?'})"
+                    self._failed(f"empty reply after {empty_retries} extra tries (provider {provider or '?'})")
                     rep.problems.append(self.last_error)
                     rep.data = None
                     return rep

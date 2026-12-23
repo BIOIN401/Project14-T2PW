@@ -278,7 +278,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         fetcher: Any = None, llm: Any = None) -> RunResult:
     """``fetcher`` and ``llm`` let tests run the whole thing with no network."""
     from .lookup.net import fetcher as make_fetcher
-    from .out.report import NOMODEL, cause, llm_notes, summary, write_all
+    from .out.report import MISSED, cause, llm_notes, summary, write_all
     from .llm.client import LLM
 
     run_dir = Path(out_dir) if out_dir else new_run_dir(settings, req)
@@ -391,7 +391,7 @@ def run(req: Request, settings: Settings, out_dir: Optional[Path] = None, fresh:
         message = "abstract only, needs PDF: " + "; ".join(
             f"PMID {k} ({REASON_TEXT.get(v, v)})" for k, v in need.items())
     if status != "failed" and NOSTEP in [n.text for n in pw.notes]: message += ". " + NOSTEP  # job 49
-    if status != "failed": message = "".join(n.text + "; " for n in pw.notes if n.text.startswith(NOMODEL)) + message  # noqa: E701  job 96
+    if status != "failed": message = "".join(n.text + "; " for n in pw.notes if n.text.startswith(MISSED)) + message  # noqa: E701  job 96
     stage = "done" if status in ("ok", "abstract_only") else stopped_at
     message = _scrub(pw, settings, message)
     summ = summary(pw, status, stage, message, timer.times,

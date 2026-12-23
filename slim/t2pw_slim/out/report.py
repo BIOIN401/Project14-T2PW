@@ -35,7 +35,7 @@ def use_line(use: dict[str, Any]) -> str:
             f"tokens in {part('prompt_tokens')}, out {part('completion_tokens')}; cost in credits {part('cost_credits')}")
 
 
-NOMODEL = "No step comes from the model, and a model call failed."
+MISSED = "Steps may be missing, model calls failed:"
 
 
 def cause(llm: Any) -> str:
@@ -57,9 +57,8 @@ def llm_notes(pw: Pathway, llm: Any) -> str:
     refused = getattr(llm, "refused", "")
     if refused:
         pw.note("pathway", "warn", f"The run is incomplete: {refused}. No further model call was made.")
-    elif cause(llm) and not ((pw.run.get("agent") or {}).get("steps_proposed")
-                             or any(e.kind == "paper" for s in pw.reactions + pw.transports for e in s.evidence)):
-        pw.note("pathway", "warn", NOMODEL + cause(llm))
+    elif cause(llm):
+        pw.note("pathway", "warn", f"{MISSED} {llm.failed_calls}.{cause(llm)}")
     return refused
 
 
