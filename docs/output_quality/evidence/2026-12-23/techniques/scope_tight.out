@@ -1,0 +1,70 @@
+label, has ModelSEED pathway rows, name matches -> count
+  ('belongs', False, False) 26
+  ('belongs', True, False) 25
+  ('belongs', True, True) 28
+  ('neighbour', False, False) 10
+  ('neighbour', True, False) 14
+  ('neighbour', True, True) 5
+
+belongs 79: covered by dump 53, name match 28
+neighbour 29: covered by dump 19, name match 5
+
+neighbours that the rule would keep (false positives):
+   220 Allantoin Degradation (Anaerobic) RHEA:11304 ['Allantoin-degradation (Allantoin Degradation)']
+   120 Lipopolysaccharide Biosynthesis III RHEA:24702 ['Lipopolysaccharide-Biosynthesis (Lipopolysaccharide Biosynthesis)']
+   120 Lipopolysaccharide Biosynthesis III RHEA:27734 ['Lipopolysaccharide-Biosynthesis (Lipopolysaccharide Biosynthesis)']
+   120 Lipopolysaccharide Biosynthesis III RHEA:24710 ['Lipopolysaccharide-Biosynthesis (Lipopolysaccharide Biosynthesis)']
+   120 Lipopolysaccharide Biosynthesis III RHEA:27722 ['Lipopolysaccharide-Biosynthesis (Lipopolysaccharide Biosynthesis)']
+
+belongs the rule would dash (false negatives), with dump coverage:
+   202 Betaine Metabolism RHEA:22336 rows: 16
+   202 Betaine Metabolism RHEA:52856 rows: 0
+   207 Phospholipid Biosynthesis RHEA:27429 rows: 0
+   207 Phospholipid Biosynthesis RHEA:19709 rows: 0
+   207 Phospholipid Biosynthesis RHEA:16229 rows: 0
+   207 Phospholipid Biosynthesis RHEA:15801 rows: 0
+   207 Phospholipid Biosynthesis RHEA:27606 rows: 0
+   207 Phospholipid Biosynthesis RHEA:12593 rows: 0
+   207 Phospholipid Biosynthesis RHEA:15325 rows: 0
+   207 Phospholipid Biosynthesis RHEA:32939 rows: 0
+   207 Phospholipid Biosynthesis RHEA:33751 rows: 1
+   207 Phospholipid Biosynthesis RHEA:32943 rows: 0
+   207 Phospholipid Biosynthesis RHEA:20828 rows: 0
+   214 Nitrogen Metabolism RHEA:13089 rows: 0
+   216 1,6-Anhydro-N-acetylmuramic Acid Recycling RHEA:26410 rows: 1
+   216 1,6-Anhydro-N-acetylmuramic Acid Recycling RHEA:24952 rows: 0
+   218 N-Acetylneuraminate, N-Acetylmannosamine, and N-Acetylglucosamine Degradation RHEA:23296 rows: 0
+   218 N-Acetylneuraminate, N-Acetylmannosamine, and N-Acetylglucosamine Degradation RHEA:23932 rows: 0
+   218 N-Acetylneuraminate, N-Acetylmannosamine, and N-Acetylglucosamine Degradation RHEA:25253 rows: 0
+   219 Fucose and Rhamnose Degradation RHEA:12933 rows: 8
+   219 Fucose and Rhamnose Degradation RHEA:25580 rows: 5
+   219 Fucose and Rhamnose Degradation RHEA:12376 rows: 6
+   219 Fucose and Rhamnose Degradation RHEA:17233 rows: 6
+   220 Allantoin Degradation (Anaerobic) RHEA:10152 rows: 0
+   222 Ubiquinone Biosynthesis RHEA:50908 rows: 0
+   107 Arginine and Proline Metabolism RHEA:10932 rows: 26
+   107 Arginine and Proline Metabolism RHEA:24020 rows: 26
+   108 Nucleotide Sugars Metabolism RHEA:11140 rows: 20
+   108 Nucleotide Sugars Metabolism RHEA:13237 rows: 3
+   108 Nucleotide Sugars Metabolism RHEA:23804 rows: 20
+   108 Nucleotide Sugars Metabolism RHEA:12356 rows: 0
+   108 Nucleotide Sugars Metabolism RHEA:23916 rows: 11
+   108 Nucleotide Sugars Metabolism RHEA:10292 rows: 14
+   110 Thyroid Hormone Synthesis RHEA:23336 rows: 0
+   111 Glycerolipid Metabolism RHEA:32731 rows: 0
+   111 Glycerolipid Metabolism RHEA:19293 rows: 0
+   113 Glycerol Metabolism II RHEA:21644 rows: 7
+   113 Glycerol Metabolism II RHEA:18977 rows: 0
+   113 Glycerol Metabolism II RHEA:13769 rows: 14
+   113 Glycerol Metabolism II RHEA:18381 rows: 4
+   114 O-Antigen Building Blocks Biosynthesis RHEA:15225 rows: 41
+   114 O-Antigen Building Blocks Biosynthesis RHEA:16969 rows: 19
+   114 O-Antigen Building Blocks Biosynthesis RHEA:17221 rows: 42
+   114 O-Antigen Building Blocks Biosynthesis RHEA:21796 rows: 14
+   115 L-Alanine Metabolism RHEA:20249 rows: 15
+   115 L-Alanine Metabolism RHEA:18125 rows: 0
+   115 L-Alanine Metabolism RHEA:19453 rows: 32
+   117 Sulfur Metabolism RHEA:11724 rows: 0
+   118 D-Glucarate and D-Galactarate Degradation RHEA:14573 rows: 1
+   120 Lipopolysaccharide Biosynthesis III RHEA:28438 rows: 1
+   120 Lipopolysaccharide Biosynthesis III RHEA:44012 rows: 0
