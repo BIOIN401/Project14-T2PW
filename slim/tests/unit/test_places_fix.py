@@ -184,3 +184,14 @@ def test_an_organelle_spreads_only_to_an_enzyme_uniprot_puts_there_and_a_guess_s
     pw = build([step(["A"], ["B"], "E1", "cytosol"), step(["B"], ["C"], "E2")])
     pw.by_id()["r1"].place_from = "the one step next to it (a guess)"
     assert spread(pw) == []
+
+
+def test_go_components_are_the_non_electronic_places_of_an_entry():
+    from t2pw_slim.lookup.db_place import go_components
+    def x(term, ev):
+        return {"database": "GO", "properties": [{"key": "GoTerm", "value": term}, {"key": "GoEvidenceType", "value": ev}]}
+    entry = {"uniProtKBCrossReferences": [
+        x("C:cytosol", "IDA:UniProtKB"), x("C:nucleus", "IEA:Ensembl"), x("C:chloroplast", "ISM:TAIR"), x("F:kinase activity", "IDA:UniProtKB"),
+        x("C:fatty acid synthase complex", "IDA:UniProtKB"), x("C:extracellular exosome", "HDA:UniProtKB"),
+        {"database": "KEGG", "id": "hsa:1"}]}
+    assert go_components(entry) == ["cytosol"] and go_components(None) == []

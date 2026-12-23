@@ -7,15 +7,20 @@ every main compound has a KEGG id; without ids two names for one compound look l
 each time: a step it dashed (``scoped`` keeps the status it had) comes back once a later step links it. It never raises any
 other possible step. A transport gets a reason and is never dashed.
 
-Job 92: a step of the search loop (``run["links"]``) whose id its go tool listed, with no paper quote and no record but Rhea's
-(which has no pathway), is held to more, ids or not: it must share a main compound, by element or KEGG id, with a solid step that belongs (the step the model named is tried first), or
+Job 92: a step of the search loop (``run["links"]``) whose id its go tool listed, or (job 98) a step of UniProt's pathway lines,
+with no paper quote and no record but Rhea's (which has no pathway), is held to more, ids or not: it must share a main compound, by element or KEGG id, with a solid step that belongs (the step the model named is tried first), or
 be a first step of an empty file. When the file has nothing to join, or the step has no main compound, the rule above judges.
 Every other step is judged as above. The model's reason is shown for every step of the loop.
+
+Job 116: a step the model called a neighbour, with no record but the paper's or Rhea's, is not tied by a shared compound unless
+it supplies one: a main product of it (a hub counts here) is used by a step that belongs and is not itself called a
+neighbour. A database step tied only through a step dashed this way falls with it.
 """
 from __future__ import annotations
 
 from ..checks.off_route import _goal, main_compounds
 from ..lookup.kegg_solid import MAP, own_map, unresolved
+from ..lookup.uniprot_path import NOTE as LINE
 from ..model import Pathway, Reaction
 
 
@@ -36,16 +41,22 @@ def _curated(pw: Pathway, r: Reaction, asked: bool) -> str:
     return ""
 
 
-def _go_only(r: Reaction) -> bool:
-    """A go list is all that backs the step."""
-    return any(GO in (e.note or "") for e in r.evidence) and not any(
-        e.kind == "paper" or (e.kind == "db" and e.db != "Rhea" and GO not in (e.note or "")) for e in r.evidence)
+def _listed_only(r: Reaction) -> bool:
+    """A list of one gene set's reactions, the loop's go list or UniProt's pathway lines, is all that backs the step."""
+    listed = lambda e: GO in (e.note or "") or LINE in (e.note or "")  # noqa: E731
+    return any(map(listed, r.evidence)) and not any(
+        e.kind == "paper" or (e.kind == "db" and e.db != "Rhea" and not listed(e)) for e in r.evidence)
 
 
 def _said(pw: Pathway) -> dict[str, list[dict]]:
     """{step id: the model's joins} for the steps of the search loop."""
     loop = {r.id for r in pw.reactions if any(LOOP in (e.note or "") for e in r.evidence)}  # an id can be used again
     return {i: ls for i, ls in (pw.run.get("links") or {}).items() if i in loop}
+
+
+def _borrowed(r: Reaction) -> bool:
+    """The model called it a neighbour, and no record with a pathway says otherwise (off_route's test, job 94)."""
+    return r.scope == "neighbour" and all(e.kind == "paper" or e.db == "Rhea" for e in r.evidence)
 
 
 def _shared(pw: Pathway, a: set[str], b: set[str]):
@@ -69,8 +80,9 @@ def mark(pw: Pathway) -> list[str]:
     """Set every step's ``why`` and dash the solid reactions with no reason. Returns their ids."""
     restore(pw)
     goal, said = _goal(pw), _said(pw)
-    claims = {r.id: said[r.id] for r in pw.reactions if r.id in said and _go_only(r)}  # the steps the link rule covers
-    if not goal and not said:
+    claims = {r.id: said.get(r.id, []) for r in pw.reactions  # the steps the link rule covers
+              if _listed_only(r) and (r.id in said or any(LINE in (e.note or "") for e in r.evidence))}
+    if not goal and not said and not claims:
         for s in pw.reactions + pw.transports:
             s.why = "not judged: no compound of the pathway is its subject"
         return []
@@ -108,6 +120,9 @@ def mark(pw: Pathway) -> list[str]:
         return ""
     if not any(map(ties, solid)) and not any(x.get("first") for i, ls in claims.items() if i in steps for x in ls):
         claims = {}  # nothing in the file to hang on: judged as in job 88, so this rule never empties a pathway
+    def supplies(r: Reaction) -> bool:
+        out = main_compounds(pw, r, goal, {}) & {p.ref for p in r.outputs}  # no hub limit: it stops chains, not a supplier
+        return any(t.why and t.scope != "neighbour" and out & {p.ref for p in t.inputs} for t in solid)
     found = True
     while found:  # walk out from what belongs, through solid steps only
         found = False
@@ -116,7 +131,7 @@ def mark(pw: Pathway) -> list[str]:
                 continue
             if r.id in claims:
                 r.why = joined(r)
-            elif shared := sorted(mains[r.id] & set(link)):
+            elif (shared := sorted(mains[r.id] & set(link))) and (not _borrowed(r) or supplies(r)):
                 r.why = f"it shares {pw.compound(shared[0]).name} with {link[shared[0]]}"
             if r.why:
                 if r.id in steps:
@@ -136,6 +151,8 @@ def mark(pw: Pathway) -> list[str]:
         elif unresolved(pw, r.inputs + r.outputs):
             r.why = "not judged: a main compound has no KEGG id"
             continue
+        elif _borrowed(r) and mains[r.id] & set(link):
+            r.why = "no link: marked as another pathway's, and it supplies no step of this one"
         else:
             r.why = "no link: no chain of its main compounds reaches the subject or a step that belongs"
         if r in solid and r.id not in summed:

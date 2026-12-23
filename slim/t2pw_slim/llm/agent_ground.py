@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable, Iterable
 
+from ..lookup.kegg_cpd import other_mark
 from ..lookup.kegg_parse import equation
 from ..model import Evidence, Pathway, Reaction
 from ..vendor.currency import family, is_currency, pair_group
@@ -137,6 +138,8 @@ def check_id(st: Step, ident: str, seen: Seen) -> tuple[str, str]:
     equation = _norm(" + ".join(seen.parts.get(ident, [])).translate(GREEK))
     if not any(_bare(p.name) and f" {_bare(p.name)} " in f" {equation} " for p in st.inputs + st.outputs if not is_currency(p.name)):
         return f"the equation of {ident} names none of the step's compounds", ""
+    if wrong := next((p.name for p in st.inputs + st.outputs if other_mark(p.name, seen.parts[ident])), ""):  # job 105: D- is never L-
+        return f"{ident} writes the other D or L form of {wrong}", ""
     if side := no_main_side([p.name for p in st.inputs], [p.name for p in st.outputs]):  # job 52: row 14 r2 was only water -> ACP + acid
         return f"the step has no main {side}: its {side}s are only water, ions, cofactors or their partners, so an id cannot make it solid", "currency"
     why = seen.organism(ident)

@@ -56,8 +56,17 @@ def entries(f: Any, go_id: str, taxon: Any) -> list[dict]:
     return (d or {}).get("results") or []
 
 
+def on_pathway(f: Any, subjects: list[str], taxon: Any) -> list[dict]:
+    """The reviewed UniProt entries of the taxon and its strains whose pathway line holds one of the subjects (job 98)."""
+    q = " OR ".join('cc_pathway:"%s"' % s.replace('"', "") for s in subjects)
+    d = f.get_json(f"{S.UNIPROT}/search", {"query": f"({q}) AND taxonomy_id:{taxon} AND reviewed:true",
+                                             "fields": "accession,gene_names,protein_name,cc_pathway,cc_catalytic_activity",
+                                             "format": "json", "size": SIZE})
+    return (d or {}).get("results") or []
+
+
 def reactions(found: list[dict]) -> tuple[list[dict], list[str], int]:
-    """(one record per Rhea id: {id, genes, protein, ec, equation, left, right}, the genes whose entry gives no Rhea
+    """(one record per Rhea id: {id, genes, protein, ec, equation, left, right, turned}, the genes whose entry gives no Rhea
     reaction, the number of genes). Entries of several strains count once. Each enzyme's first reaction comes before any enzyme's second, so a cut list keeps the most enzymes; changes
     to a protein come last. A transport ("(in)", "(out)") is left out: the loop writes reactions, so it would read as a conversion.
     The equation keeps Rhea's written order, which is no direction."""
@@ -79,9 +88,11 @@ def reactions(found: list[dict]) -> tuple[list[dict], list[str], int]:
                     out[rhea]["genes"].append(gene)
                 continue
             left, _, right = rx["name"].partition(" = ")
+            ways = {x.get("directionType") for x in c.get("physiologicalReactions") or []}
             sides = [[COEF.sub("", x.strip()) for x in half.split(" + ") if x.strip()] for half in (left, right)]
             out[rhea] = {"id": rhea, "genes": [gene], "protein": protein, "ec": rx.get("ecNumber") or "-",
-                         "equation": rx["name"], "left": sides[0], "right": sides[1]}
+                         "equation": rx["name"], "left": sides[0], "right": sides[1],
+                         "turned": ways == {"right-to-left"} if len(ways) == 1 else None}
         if not had:
             bare.append(gene)
     nth: dict[str, int] = {}

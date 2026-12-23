@@ -129,3 +129,14 @@ def test_the_plain_side_molecule_is_the_one_kept():
                     Compound(id="c2", name="Ammonia", chebi="CHEBI:16134", kegg="C00014")]
     assert remerge_same_ids(pw, {"16134": {"28938"}}) == 1
     assert [(c.name, c.kegg) for c in pw.compounds] == [("Ammonia", "C00014")]
+
+
+def test_a_number_written_in_letters_and_a_trna_bracket_are_not_spelling():
+    for a, b in (("Fe(II)-cytochrome b5", "Fe(III)-cytochrome b5"), ("Cob(I)yrinate diamide", "Cob(II)yrinate diamide"),
+                 ("chromium(IV) picolinate", "chromium(VI) picolinate"),
+                 ("glutaminyl-tRNA(Gln)", "L-glutamine")):
+        assert J.pairs([a, b]) == [], (a, b)
+    assert J.pairs(["glutaminyl-tRNA(Gln)", "glutaminyl-tRNA", "L-Glutamine", "Gln"]) == [("L-Glutamine", "Gln", "abbreviation")]
+    for a, b in (("nitrogen monoxide", "nitrogen monooxide"), ("N(6)-acetyllysine", "N(6)-Acetyl-L-lysine"), ("adenosylhomocysteine", "Adenosyl-L-homocysteine"),
+                 ("triiodothyronine", "triodothyronine")):
+        assert [r for *_, r in J.pairs([a, b])] == ["one-letter difference"], (a, b)
