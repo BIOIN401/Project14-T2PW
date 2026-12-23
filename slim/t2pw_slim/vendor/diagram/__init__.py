@@ -37,6 +37,11 @@ def _score(q, m, lay, other):
     return layout_score(q) + SCORE_W["node_overlaps"] * other + WIDE_COST * max(0.0, lay["W"] - WIDE) + model_cost(m)[0]
 
 
+def _whole(svg, m):
+    """The SVG with both views: an ordinary candidate is scored on its first view, the toggle's is routed only when asked for."""
+    return m.whole() if hasattr(m, "whole") else svg
+
+
 def _ring_rows(ir, ident, best):
     """OQ-61: the pathway's closed loop drawn as a ring (render.layout_ring), in each shape, when it has a loop the ring can take (render.ring_pick).
     Given the best ordinary drawing, only a ring that is no worse than it on crossings and on backward product arrows, and whose selfcheck
@@ -52,9 +57,9 @@ def _ring_rows(ir, ident, best):
         try:  # the drawing, its numbers, the gate and the score: whatever raises, this ring is simply not a candidate
             svg, m, lay = _R.render(ir, "ring", ident, order=shape)
             q = svg_layout_metrics(svg)
-            other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
+            other = _R.node_overlaps(m.full) if getattr(m, "full", None) is not None else 0
             if best is not None:
-                fails, fails_best = len(check_svg(ir, svg)), len(check_svg(ir, best[3]))
+                fails, fails_best = len(check_svg(ir, svg)), len(check_svg(ir, _whole(best[3], best[4])))
                 if (q["crossings"] > best[6]["crossings"] or q["backward_products"] > best[6]["backward_products"]
                         or fails and fails >= fails_best):  # a ring with a selfcheck failure must have strictly fewer than the best drawing
                     continue
@@ -65,7 +70,7 @@ def _ring_rows(ir, ident, best):
 
 
 def candidates(ir, style=None, ident="b"):
-    """Every drawing _draw ranks: (style, order, tiers, svg, model, layout, svg metrics, score). For each style and band
+    """Every drawing _draw ranks: (style, order, tiers, svg (see _whole), model, layout, svg metrics, score). For each style and band
     order the UNWRAPPED drawing (tiers=1) is always a candidate; wrapped ones (2..6 tiers, bands and spine only) are
     added next to it when it is wider than 2.5:1. A wrap never replaces the unwrapped drawing, it competes with it.
     OQ-61: a pathway with a closed loop the ring layout can take (render.ring_pick) gets its ring drawings last (see _ring_rows)."""
@@ -86,12 +91,12 @@ def candidates(ir, style=None, ident="b"):
         tiers = [1]
         while tiers:
             t = tiers.pop(0)
-            svg, m, lay = _R.render(ir, s, ident, tiers=t, order=order)
+            svg, m, lay = _R.render(ir, s, ident, tiers=t, order=order, lazy=True)
             if order == "flow" and s == "bands" and not big and any(b["role"] == "membrane" for b in m.bands):
                 break  # a cell envelope is read outside to inside: with membrane bands only the anatomical order competes
             q = svg_layout_metrics(svg)
             # OQ-60: svg_layout_metrics reads the first view only; a node overlap in the toggle's other view counts the same
-            other = _R.checks(m.full)["node_overlaps"] if getattr(m, "full", None) is not None else 0
+            other = _R.node_overlaps(m.full) if getattr(m, "full", None) is not None else 0
             row = (s, order, t, svg, m, lay, q, _score(q, m, lay, other))
             if best is None or row[7] < best[7]:
                 best = row
@@ -111,7 +116,8 @@ def _draw(ir, style=None, ident="b"):
     for s, order, t, svg, m, lay, q, sc in candidates(ir, style, ident):
         if best is None or sc < best[0]:
             best = (sc, s, svg, m, lay)
-    return best[1:]
+    _, s, svg, m, lay = best
+    return s, _whole(svg, m), m, lay
 
 
 def render_svg(ir: dict, *, style: str | None = None, ident: str = "b") -> str:

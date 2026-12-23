@@ -8,6 +8,7 @@ import heapq
 import math
 import re
 from collections import defaultdict, Counter
+from functools import cache
 from xml.sax.saxutils import escape
 
 from PIL import ImageFont
@@ -918,84 +919,93 @@ XCOST = 12
 
 
 class Router:
+    """Cells are numbered x * rows + y on a grid with two spare cells on every side, blocked, so the search needs no edge test."""
+
     def __init__(self, W, H):
         self.gw, self.gh = int(W // CELL) + 2, int(H // CELL) + 2
-        self.block = bytearray(self.gw * self.gh)
-        self.uh = defaultdict(int)
-        self.uv = defaultdict(int)
-        self.own_h, self.own_v = defaultdict(set), defaultdict(set)  # ids of the molecules whose edges use a cell
+        self.rows = self.gh + 4
+        n = (self.gw + 4) * self.rows
+        self.block = bytearray(b"\x01") * n
+        for gx in range(self.gw):
+            i = (gx + 2) * self.rows + 2
+            self.block[i:i + self.gh] = bytes(self.gh)
+        self.own_h, self.own_v = [None] * n, [None] * n  # per used cell: the ids of the molecules whose edges run along it
 
     def add_rect(self, r, val=1):
         x0, y0, x1, y1 = r
         for gx in range(max(0, int(x0 // CELL)), min(self.gw, int(x1 // CELL) + 1)):
             for gy in range(max(0, int(y0 // CELL)), min(self.gh, int(y1 // CELL) + 1)):
-                self.block[gy * self.gw + gx] += val
+                self.block[(gx + 2) * self.rows + gy + 2] += val
 
     def route(self, a, b, own, sp=None, tp=None, limit=60000, mine=None, step=None):
         """a, b nodes; own = rects (cell ranges) allowed to be crossed. sp / tp = (x, y, dir) of a port cell just outside
         a / b (sp: dir leaves the node, tp: dir enters it); without them the route runs centre to centre."""
-        gw, gh = self.gw, self.gh
+        gw, gh, rows = self.gw, self.gh, self.rows
         sx, sy = int((sp or (a.x, a.y))[0] // CELL), int((sp or (a.x, a.y))[1] // CELL)
         tx, ty = int((tp or (b.x, b.y))[0] // CELL), int((tp or (b.x, b.y))[1] // CELL)
-        allowed = {(sx, sy), (tx, ty)}
+        d0, into = sp[2] if sp else -1, tp[2] if tp else None
+        if not (-1 <= sx <= gw and -1 <= sy <= gh):  # no neighbour of the start is on the grid
+            return [(sx * CELL + CELL / 2, sy * CELL + CELL / 2)] if (sx, sy, d0) == (tx, ty, d0 if into is None else into) else None
+        blk = bytearray(self.block)  # this route's grid: its own two nodes are open
         for n in (a, b):
             x0, y0, x1, y1 = n.rect(7)
-            for gx in range(int(x0 // CELL), int(x1 // CELL) + 1):
-                for gy in range(int(y0 // CELL), int(y1 // CELL) + 1):
-                    allowed.add((gx, gy))
-        blk = self.block
+            for gx in range(max(0, int(x0 // CELL)), min(gw, int(x1 // CELL) + 1)):
+                for gy in range(max(0, int(y0 // CELL)), min(gh, int(y1 // CELL) + 1)):
+                    blk[(gx + 2) * rows + gy + 2] = 0
+        for gx, gy in ((sx, sy), (tx, ty)):
+            if 0 <= gx < gw and 0 <= gy < gh:
+                blk[(gx + 2) * rows + gy + 2] = 0
         mine = mine or {a.id, b.id}
-        start = (sx, sy, sp[2] if sp else -1)
+        first = (sx + 2) * rows + sy + 2
+        goal_cell = (tx + 2) * rows + ty + 2 if (0 <= tx < gw and 0 <= ty < gh) or (tx, ty) == (sx, sy) else -1
+        TX, TY = tx + 2, ty + 2
+        start = first * 5 + d0 + 1  # a state: cell * 5 + the direction it was entered by (+1, 0 = none); it sorts as (x, y, dir)
         pq = [(0, 0, start)]
-        best = {start: 0}
+        best = {start: 0}  # by state; only what the search reaches, however large the canvas
         prev = {}
-        dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        moves = ((0, rows, self.own_h, self.own_v), (1, -rows, self.own_h, self.own_v),
+                 (2, 1, self.own_v, self.own_h), (3, -1, self.own_v, self.own_h))
+        push, pop = heapq.heappush, heapq.heappop
         goal = None
         n_exp = 0
         while pq:
-            f, g, s = heapq.heappop(pq)
-            if g > best.get(s, 1e18):
+            f, g, s = pop(pq)
+            if g > best[s]:
                 continue
-            x, y, d = s
-            if (x, y) == (tx, ty) and (tp is None or d == tp[2]):
+            i, d = divmod(s, 5)
+            d -= 1
+            if i == goal_cell and (into is None or d == into):
                 goal = s
                 break
             n_exp += 1
             if n_exp > limit:
                 break
-            for nd, (dx, dy) in enumerate(dirs):
-                nx, ny = x + dx, y + dy
-                if nx < 0 or ny < 0 or nx >= gw or ny >= gh:
+            x, y = divmod(i, rows)
+            h = abs(x - TX) + abs(y - TY)
+            hs = (h + 1 if x >= TX else h - 1, h + 1 if x <= TX else h - 1,
+                  h + 1 if y >= TY else h - 1, h + 1 if y <= TY else h - 1)
+            for nd, di, along, across in moves:
+                j = i + di
+                if blk[j]:
                     continue
-                if blk[ny * gw + nx] and (nx, ny) not in allowed:
-                    continue
-                c = 1
-                if d != -1 and d != nd:
-                    c += 5
-                if dy == 0 and self.uh.get((nx, ny)):
-                    o = self.own_h[(nx, ny)]  # a line laid over another edge's looks like a shared path: 40; over the lines of
+                c = g + 1 if d == nd or d == -1 else g + 6
+                o = along[j]
+                if o is not None:  # a line laid over another edge's looks like a shared path: 40; over the lines of
                     c += 3 if o & mine else 7 if step in o else 40  # the step it catalyses (a catalysis line, spine): 7
-                if dx == 0 and self.uv.get((nx, ny)):
-                    o = self.own_v[(nx, ny)]
-                    c += 3 if o & mine else 7 if step in o else 40
-                if dy == 0 and self.uv.get((nx, ny)) and not self.uh.get((nx, ny)):  # crossing a line: dearer than a detour
+                elif across[j] is not None:  # crossing a line: dearer than a detour
                     c += XCOST
-                if dx == 0 and self.uh.get((nx, ny)) and not self.uv.get((nx, ny)):
-                    c += XCOST
-                ng = g + c
-                ns = (nx, ny, nd)
-                if ng < best.get(ns, 1e18):
-                    best[ns] = ng
+                ns = j * 5 + nd + 1
+                if c < best.get(ns, 1e18):
+                    best[ns] = c
                     prev[ns] = s
-                    h = abs(nx - tx) + abs(ny - ty)
-                    heapq.heappush(pq, (ng + h, ng, ns))
+                    push(pq, (c + hs[nd], c, ns))
         if goal is None:
             return None
         path = [goal]
         while path[-1] in prev:
             path.append(prev[path[-1]])
         path.reverse()
-        cells = [(p[0], p[1]) for p in path]
+        cells = [(x - 2, y - 2) for x, y in (divmod(p // 5, rows) for p in path)]
         self.mark(cells, mine)
         pts = [(c[0] * CELL + CELL / 2, c[1] * CELL + CELL / 2) for c in cells]
         return simplify(pts)
@@ -1004,16 +1014,13 @@ class Router:
         """Record a routed line (consecutive grid cells) as used, owned by the molecule ids ``mine``."""
         for i in range(1, len(cells)):
             (x0, y0), (x1, y1) = cells[i - 1], cells[i]
-            if y0 == y1:
-                self.uh[(x1, y1)] += 1
-                self.uh[(x0, y0)] += 1
-                self.own_h[(x1, y1)] |= mine
-                self.own_h[(x0, y0)] |= mine
-            else:
-                self.uv[(x1, y1)] += 1
-                self.uv[(x0, y0)] += 1
-                self.own_v[(x1, y1)] |= mine
-                self.own_v[(x0, y0)] |= mine
+            own = self.own_h if y0 == y1 else self.own_v
+            for x, y in ((x1, y1), (x0, y0)):
+                k = (x + 2) * self.rows + y + 2
+                if own[k] is None:
+                    own[k] = set(mine)
+                else:
+                    own[k] |= mine
 
     def mark_pts(self, pts, mine):
         """``mark`` for a line given by its corner points (cell centres, as ``route`` returns it)."""
@@ -2988,9 +2995,8 @@ def clear_stub_slots(nodes):
 
 
 
-def draw_view(m, lay, vcls):
-    """Route and draw one model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
-    W, H = lay["W"], lay["H"]
+def place_view(m, lay):
+    """The final node positions of a laid-out model (routing moves no node). Once per model, before draw_view."""
     style = lay["kind"]
     nodes = list(m.nodes.values())
     for j in nodes:  # side stubs of one step: side by side under (or over) it, what goes in first along the flow
@@ -3013,6 +3019,13 @@ def draw_view(m, lay, vcls):
     for n in nodes:
         if style == "spine" and n.kind == "junction" and n.jkind == "transport":
             n.cross = cross_caption(m, n)
+
+
+def draw_view(m, lay, vcls):
+    """Route and draw one placed model. Returns an SVG <g class=vcls> string (canvas, regions, edges, nodes, legend)."""
+    W, H = lay["W"], lay["H"]
+    style = lay["kind"]
+    nodes = list(m.nodes.values())
     rects = [n.rect(4) for n in nodes] + text_boxes(m, lay, style, nodes)
     # route short edges first
     order = sorted(m.edges, key=lambda e: abs(e.a.x - e.b.x) + abs(e.a.y - e.b.y))
@@ -3309,9 +3322,7 @@ def hops_svg(m, lay):
     for hx0, hx1, hy, he in H:
         for vy0, vy1, vx, ve in V:
             # VIS-38: no bridge within 22 px of any arrowhead (it would sit on the arrow): a plain crossing there
-            if any(math.dist((vx, hy), t) < 22 for t in heads):
-                continue
-            if he is not ve and hx0 + HOP + 1 < vx < hx1 - HOP - 1 and vy0 + HOP < hy < vy1 - HOP:
+            if he is not ve and hx0 + HOP + 1 < vx < hx1 - HOP - 1 and vy0 + HOP < hy < vy1 - HOP and not any(math.dist((vx, hy), t) < 22 for t in heads):
                 bg = _bg_at(m, lay, vx, hy)
                 out.append(f'<path class="hopgap {bg}" d="M{vx - HOP - 1:.1f},{hy:.1f} L{vx + HOP + 1:.1f},{hy:.1f}"/>'
                            f'<path class="hopv k-{ve.kind}" d="M{vx:.1f},{hy - 4:.1f} L{vx:.1f},{hy + 4:.1f}"/>'
@@ -3479,7 +3490,7 @@ DEFS = """<defs>
 
 
 # --------------------------------------------------------------------------- checks + stats
-def checks(m):
+def node_overlaps(m):
     ns = list(m.nodes.values())
     ov = 0
     for i in range(len(ns)):
@@ -3488,6 +3499,11 @@ def checks(m):
             b = ns[j].rect()
             if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
                 ov += 1
+    return ov
+
+
+def checks(m):
+    ns = list(m.nodes.values())
     thru = 0
     for e in m.edges:
         if not e.pts:
@@ -3501,7 +3517,7 @@ def checks(m):
                 if max(x0, x1) > r[0] and min(x0, x1) < r[2] and max(y0, y1) > r[1] and min(y0, y1) < r[3]:
                     thru += 1
                     break
-    return dict(node_overlaps=ov, edge_through_node=thru, route_fail=m.route_fail,
+    return dict(node_overlaps=node_overlaps(m), edge_through_node=thru, route_fail=m.route_fail,
                 truncated=sum(1 for n in ns if getattr(n, "truncated", False)))
 
 
@@ -3827,12 +3843,13 @@ def legend_svg(m, lay):
     return "".join(out)
 
 
-def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
+def render(ir, style, ident, hide_reg=True, tiers=1, order="flow", lazy=False):
     """Returns (svg, model of the default view, layout of the default view).
     With regulation links present (and some reaction or transport to show) the SVG holds two views and a toggle: ``view-core`` is the
     one shown first, ``view-full`` the other. D-OQ3: with REG_DEFAULT_MAX links or fewer the first view draws them (data-reg-default
     "shown") and the button hides them; with more, the first view hides them (data-reg-default "hidden") and the button shows them.
-    model.full / model.lay_full hold the other view."""
+    model.full / model.lay_full hold the other view.
+    lazy: the other view is placed but not routed and the SVG holds the first view only; model.whole() gives the SVG of both."""
     ent = {}
     for t, k in ENT_KEYS.items():
         for e in ir["entities"].get(k, []):
@@ -3863,12 +3880,13 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
         mc.view = "plain"
     layc = layout(mc, style, tiers, order)
     legend_plan(mc, layc)
-    views = [draw_view(mc, layc, "view-core")]
+    place_view(mc, layc)
+    core = draw_view(mc, layc, "view-core")
     layf = None
     if mf is not None:
         layf = layout(mf, style, tiers, order)
         legend_plan(mf, layf)
-        views.append(draw_view(mf, layf, "view-full"))
+        place_view(mf, layf)
     mc.full, mc.lay_full, mc.reg_default = mf, layf, reg_default
     W, H = layc["W"], layc["H"]
     attrs = f'data-style="{style}" data-tiers="{layc.get("tiers", 1)}" data-order="{layc.get("order", "")}" data-core="{W:.0f} {H:.0f}"'
@@ -3876,10 +3894,20 @@ def render(ir, style, ident, hide_reg=True, tiers=1, order="flow"):
         # data-hidden = the keys the HIDING view leaves out, whichever view is shown first (data-reg-default says which that is);
         # it does not mean "hidden by default". The selfcheck reads it; a consumer must read data-reg-default too.
         attrs += f' data-full="{layf["W"]:.0f} {layf["H"]:.0f}" data-hidden="{" ".join(hid["keys"])}" data-reg-default="{reg_default}"'
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" '
-           f'role="img" aria-labelledby="{ident}-t" {attrs} onmouseover="{HOVER_JS}" onmouseleave="this.classList.remove(\'hl\')">\n'
-           f'<title id="{ident}-t">{escape(ident)}</title>\n{DEFS}\n' + "\n".join(views) + "\n</svg>")
-    return svg, mc, layc
+
+    def page(*views):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" class="dg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}" '
+                f'role="img" aria-labelledby="{ident}-t" {attrs} onmouseover="{HOVER_JS}" onmouseleave="this.classList.remove(\'hl\')">\n'
+                f'<title id="{ident}-t">{escape(ident)}</title>\n{DEFS}\n' + "\n".join(views) + "\n</svg>")
+
+    @cache
+    def whole():
+        return page(core) if mf is None else page(core, draw_view(mf, layf, "view-full"))
+
+    if lazy:
+        mc.whole = whole
+        return page(core), mc, layc
+    return whole(), mc, layc
 
 
 def geometry(m, lay):
