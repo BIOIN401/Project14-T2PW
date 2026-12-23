@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import http.client
 import json
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -23,6 +24,7 @@ GIVE_UP_HOSTS = frozenset({"api.openalex.org"})
 DOWN_HOSTS = frozenset({"www.rhea-db.org"})
 DOWN_SECONDS = 900.0  # all of a run's waiting for such a host, answered or not; then it is skipped
 DOWN_TIMEOUT = 60.0  # Rhea can take 40 s for every answer: slow is not down
+TOTAL_READS = 3  # job 106: a whole request may take this many read timeouts
 
 
 HIDDEN_PARAMS = {"email", "api_key", "apikey", "key", "token", "password"}
@@ -77,17 +79,40 @@ class Throttle:
         return delay
 
 
+def within(seconds: float, fn: Callable[[], Any]) -> Any:
+    """What fn() returns or raises, or TimeoutError after ``seconds`` in all. urllib's timeout is per read, so a reply
+    that trickles in never ends by itself."""
+    done: list = []
+
+    def go() -> None:
+        try:
+            done.append((fn(), None))
+        except BaseException as e:  # noqa: BLE001 - raised again by the caller
+            done.append((None, e))
+    t = threading.Thread(target=go, daemon=True)  # ponytail: a late request is left to run until the process ends
+    t.start()
+    t.join(seconds)
+    if not done:
+        raise TimeoutError(f"no complete reply within {seconds:g} s")
+    value, error = done[0]
+    if error:
+        raise error
+    return value
+
+
 def _urlopen(url: str, headers: Dict[str, str], timeout: float) -> Tuple[int, Dict[str, str], bytes]:
     # Authorization is added unredirected, so a redirect to another host never carries a key
     req = urllib.request.Request(url, headers={k: v for k, v in headers.items() if k.lower() != "authorization"})
     for k, v in headers.items():
         if k.lower() == "authorization":
             req.add_unredirected_header(k, v)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (https URLs only, built by sources.py)
-            return r.status, dict(r.headers), r.read()
-    except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers or {}), e.read() or b""
+    def send() -> Tuple[int, Dict[str, str], bytes]:
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310 (https URLs only, built by sources.py)
+                return r.status, dict(r.headers), r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers or {}), e.read() or b""
+    return within(TOTAL_READS * timeout, send)
 
 
 class UrllibFetcher:
