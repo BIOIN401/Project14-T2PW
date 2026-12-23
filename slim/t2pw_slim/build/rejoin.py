@@ -78,8 +78,8 @@ def _absorb(pw: Pathway, keep, drop) -> None:
                 mine.append(p)
             elif have[p.ref].coef is None and p.coef is not None:
                 have[p.ref].coef = p.coef
-    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + (followed(pw, keep, drop) if other else drop.enzymes)))
-    keep.ec[:] = list(dict.fromkeys(keep.ec + ([] if other else drop.ec)))
+    keep.enzymes[:] = list(dict.fromkeys(keep.enzymes + (followed(pw, keep, drop) if other == "cofactor" else drop.enzymes)))
+    keep.ec[:] = list(dict.fromkeys(keep.ec + ([] if other == "cofactor" else drop.ec)))
     _fold_ev(keep.evidence, drop.evidence)
     if keep.reversible is None:
         keep.reversible = drop.reversible
@@ -217,6 +217,11 @@ def join_side_names(pw: Pathway) -> None:
                 first = pw.compound(seen.setdefault(f, c.id))
                 if first.id != c.id:
                     a, b = sorted((first, c), key=lambda x: family(None, x.chebi, x.kegg) == f)
+                    for ps in (ps for x in pw.reactions for ps in (x.inputs, x.outputs)):
+                        both = [q for q in ps if q.ref in (a.id, b.id)]
+                        if len(both) == 2:  # a second name is not a second molecule: one participant, the larger given number
+                            both[0].coef = max(both[0].coef or 0, both[1].coef or 0) or None
+                            ps.remove(both[1])
                     _one_compound(pw, a, b)
                     seen[f] = b.id
 

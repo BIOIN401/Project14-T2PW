@@ -42,3 +42,26 @@ def test_the_enzyme_follows_the_record_the_molecules_follow():
     merge_steps(pw)
     assert [r.enzymes for r in pw.reactions] == [["p1", "p3"]] and pw.reactions[0].ec == ["2.7.1.1"]
     assert any("B" in n.text and n.about == "r1" for n in pw.notes)
+
+
+def test_a_second_name_is_not_a_second_molecule():
+    two = (Compound(id="c1", name="ammonia", kegg="C00014"), Compound(id="c2", name="free ammonia"))
+    for coefs, want in (((1.0, None), 1.0), ((None, 1.0), 1.0), ((2.0, 1.0), 2.0), ((None, None), None)):
+        for order in (two, two[::-1]):
+            pw = Pathway(name="x", organism="y", compounds=list(order))
+            pw.reactions = [Reaction(id="r1", inputs=[Participant(c.id, n) for c, n in zip(order, coefs)], outputs=[])]
+            join_side_names(pw)
+            assert [(p.ref, p.coef) for p in pw.reactions[0].inputs] == [("c1", want)]
+
+
+def test_one_electron_source_written_two_ways_keeps_both_enzymes():
+    pw = Pathway(name="x", organism="y")
+    names = ("sterol", "NADPH", "demethylated sterol", "NADP+", "reduced reductase", "oxidised reductase")
+    pw.compounds = [Compound(id=f"c{i}", name=n, side="NADP" in n) for i, n in enumerate(names, 1)]
+    db = Evidence(kind="db", db="KEGG")
+    pw.proteins = [Protein(id="p1", name="A", evidence=[db]), Protein(id="p2", name="B", evidence=[db])]
+    pw.reactions = [Reaction(id=i, inputs=[Participant("c1"), Participant(a)], outputs=[Participant("c3"), Participant(b)],
+                             enzymes=[e], evidence=[db]) for i, a, b, e in (("r1", "c5", "c6", "p1"), ("r2", "c2", "c4", "p2"))]
+    pw.compounds[4].side = pw.compounds[5].side = True
+    merge_steps(pw)
+    assert [(r.enzymes, [p.ref for p in r.inputs]) for r in pw.reactions] == [(["p1", "p2"], ["c1", "c5"])]

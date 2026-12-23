@@ -179,8 +179,8 @@ class Merger:
             self.pw.reactions.append(r)
             return r
         other = rivals(self.pw, dup, r)
-        _join_list(dup.enzymes, followed(self.pw, dup, r) if other else r.enzymes)
-        _join_list(dup.ec, [] if other else r.ec)
+        _join_list(dup.enzymes, followed(self.pw, dup, r) if other == "cofactor" else r.enzymes)
+        _join_list(dup.ec, [] if other == "cofactor" else r.ec)
         for side_new, side_old in () if other else ((r.inputs, dup.inputs), (r.outputs, dup.outputs)):
             have = {p.ref: p for p in side_old}
             for p in side_new:
@@ -306,16 +306,19 @@ def merge(pw: Pathway, ex: Extraction) -> Pathway:
     return pw
 
 
-def rivals(pw: Pathway, old: Reaction, new: Reaction) -> bool:
+def rivals(pw: Pathway, old: Reaction, new: Reaction) -> str:
     """Two database records of one step, each with a molecule the other lacks (ATP or GTP, NADH or NADPH; water and H+ do not count):
-    two ways to run it, so their molecules are never added together."""
-    a, b = ({(s, p.ref) for s, ps in (("in", r.inputs), ("out", r.outputs)) for p in ps
-             if (c := pw.compound(p.ref)) and family(c.name, c.chebi, c.kegg) not in ("h+", "h2o")} for r in (old, new))
-    return all(e.kind == "db" for e in old.evidence + new.evidence) and bool(a - b and b - a)
+    two ways to run it, so their molecules are never added together. "" when they are not two such records; "cofactor" when each has a
+    side molecule the other lacks (the enzyme then differs too); else "other" (one electron source written two ways)."""
+    a, b = ({(s, p.ref): f for s, ps in (("in", r.inputs), ("out", r.outputs)) for p in ps
+             if (c := pw.compound(p.ref)) and (f := family(c.name, c.chebi, c.kegg)) not in ("h+", "h2o")} for r in (old, new))
+    if not (all(e.kind == "db" for e in old.evidence + new.evidence) and a.keys() - b.keys() and b.keys() - a.keys()):
+        return ""
+    return "cofactor" if all(any(m[k] for k in m.keys() - o.keys()) for m, o in ((a, b), (b, a))) else "other"
 
 
 def followed(pw: Pathway, keep: Reaction, drop: Reaction) -> list[str]:
-    """Job 130: the enzymes of a rival record (``rivals``) that the step still takes: those a paper names. Its own enzymes and EC
+    """Job 130: the enzymes of a record with other side molecules (``rivals``: "cofactor") that the step still takes: those a paper names. Its own enzymes and EC
     numbers belong to the molecules that were left out; a note names them."""
     named = [e for e in drop.enzymes if (p := pw.protein(e)) and any(v.kind == "paper" for v in p.evidence)]
     left = [p.name for e in drop.enzymes if e not in keep.enzymes + named and (p := pw.protein(e))]
