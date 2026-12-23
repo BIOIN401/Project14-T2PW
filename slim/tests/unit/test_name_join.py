@@ -117,9 +117,10 @@ def test_two_hop_family_never_joins_two_stereo_forms():
 
 def test_a_number_written_in_letters_and_a_trna_bracket_are_not_spelling():
     for a, b in (("Fe(II)-cytochrome b5", "Fe(III)-cytochrome b5"), ("Cob(I)yrinate diamide", "Cob(II)yrinate diamide"),
-                 ("chromium(IV) picolinate", "chromium(VI) picolinate"), ("O3SSSO3 polythionate", "O3SSSSO3 polythionate"),
+                 ("chromium(IV) picolinate", "chromium(VI) picolinate"),
                  ("glutaminyl-tRNA(Gln)", "L-glutamine")):
         assert J.pairs([a, b]) == [], (a, b)
     assert J.pairs(["glutaminyl-tRNA(Gln)", "glutaminyl-tRNA", "L-Glutamine", "Gln"]) == [("L-Glutamine", "Gln", "abbreviation")]
-    for a, b in (("nitrogen monoxide", "nitrogen monooxide"), ("N(6)-acetyllysine", "N(6)-Acetyl-L-lysine"), ("adenosylhomocysteine", "Adenosyl-L-homocysteine")):
+    for a, b in (("nitrogen monoxide", "nitrogen monooxide"), ("N(6)-acetyllysine", "N(6)-Acetyl-L-lysine"), ("adenosylhomocysteine", "Adenosyl-L-homocysteine"),
+                 ("triiodothyronine", "triodothyronine")):
         assert [r for *_, r in J.pairs([a, b])] == ["one-letter difference"], (a, b)

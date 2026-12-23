@@ -12,8 +12,8 @@ Rules, each over the names of this run only:
    "glutamic semialdehyde" and "glutamic-5-semialdehyde". A leading locant (2-hydroxybenzoate), a trailing
    number (GA3, NO3-) or a locant list (1,6-) never counts.
 5. A one-letter typo in a name over 12 characters: two swapped letters, or a doubled letter added or dropped;
-   never a changed letter, a digit, a Roman numeral, a chain of four or the first letter ("carboxlyate" and
-   "carboxylate" join; "hexadecanoate" and "hexadecenoate", "sulfide" and "sulfite", "Fe(II)" and "Fe(III)" never).
+   never a changed letter, a digit, a Roman numeral or the first letter ("carboxlyate" and "carboxylate" join;
+   "hexadecanoate" and "hexadecenoate", "sulfide" and "sulfite", "Fe(II)" and "Fe(III)" never).
 Currency molecules are left to their own rules. Ids are not known yet; after the ChEBI lookup a joined pair
 whose names map to different molecules gets a warn note (lookup/compounds.py check_joins).
 # New code; the old code had a fixed alias list instead (src/t2pw/pipeline/name_keys.py:147).
@@ -34,6 +34,7 @@ AMINO = {k: v for k, v in abbrev.COMMON.items() if len(k) == 3 and k[0].isupper(
          and v.startswith("L-")} | {"Gly": "glycine"}
 LOCANT = re.compile(r"(?<=[A-Za-z\s-])(\d+)-(?=[A-Za-z])")
 MIN_TYPO = 13
+ROMAN = re.compile(r"(?<![a-z])[ivx]+(?![a-z])", re.I)  # a numeral standing alone: Fe(II) is no misspelt Fe(III)
 
 
 def _long_part(short: str, outer: str) -> Optional[str]:
@@ -72,8 +73,7 @@ def _canon(name: str, defs: dict[str, str]) -> str:
 
 def _one_edit(a: str, b: str) -> bool:
     """Two swapped letters, or a doubled letter added or dropped; never at the start and no digit. A changed
-    letter is chemistry, not a typo: sulfide and sulfite, amine and amide, (R)- and (S)-. So are letters that
-    count: a Roman numeral (Fe(II), Fe(III)) and four in a row (a chain, SSS and SSSS; "acetyllysine" has three)."""
+    letter is chemistry, not a typo: sulfide and sulfite, amine and amide, (R)- and (S)-."""
     if a == b or abs(len(a) - len(b)) > 1 or re.sub(r"\D", "", a) != re.sub(r"\D", "", b):
         return False
     i = 0
@@ -81,13 +81,10 @@ def _one_edit(a: str, b: str) -> bool:
         i += 1
     if i == 0:
         return False
-    long, short = (a, b) if len(a) > len(b) else (b, a)
-    changed = a[i:i + 2] if len(a) == len(b) else long[i]
-    if not changed.isalpha() or set(changed) <= set("ivx"):
-        return False
     if len(a) == len(b):
-        return a[i:i + 2] == b[i + 1:i - 1:-1] and a[i + 2:] == b[i + 2:]
-    return long[i + 1:] == short[i:] and long[i] in (long[i - 1], long[i + 1:i + 2]) and long[i] * 4 not in long
+        return a[i:i + 2] == b[i + 1:i - 1:-1] and a[i + 2:] == b[i + 2:] and a[i:i + 2].isalpha()
+    long, short = (a, b) if len(a) > len(b) else (b, a)
+    return long[i].isalpha() and long[i + 1:] == short[i:] and long[i] in (long[i - 1], long[i + 1:i + 2])
 
 
 def pairs(names: Iterable[str]) -> list[tuple[str, str, str]]:
@@ -124,6 +121,6 @@ def pairs(names: Iterable[str]) -> list[tuple[str, str, str]]:
             out.append((n, located[0], "locant"))
     for i, a in enumerate(keys):
         for b in keys[i + 1:]:
-            if min(len(a), len(b)) >= MIN_TYPO and _one_edit(a, b):
+            if min(len(a), len(b)) >= MIN_TYPO and _one_edit(a, b) and ROMAN.findall(by_canon[a]) == ROMAN.findall(by_canon[b]):
                 out.append((by_canon[a], by_canon[b], "one-letter difference"))
     return out
