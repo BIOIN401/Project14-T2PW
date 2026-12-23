@@ -1,5 +1,9 @@
 """Job 138: one KEGG limit for the machine, a refusal is waited out, and one id of a cached batch is never asked twice.
 Nothing is sent: every opener and call here is made up, and every state folder is the test's own."""
+import json
+import sys
+from pathlib import Path
+
 import pytest
 
 from t2pw_slim.config import SHARED_DIR
@@ -7,6 +11,7 @@ from t2pw_slim.lookup.cache import Cache, CachedFetcher
 from t2pw_slim.lookup.http import FetchError, Throttle, UrllibFetcher
 from t2pw_slim.lookup.kegg_parse import batch, by_id
 from t2pw_slim.lookup.limit import BUDGET, Gate
+from t2pw_slim.lookup.quote_org import UNREACHED
 
 HOST = "made-up.invalid"
 
@@ -217,3 +222,16 @@ def test_the_second_look_takes_what_another_process_fetched(tmp_path):
     inner = UrllibFetcher(Late(0), opener=lambda u, h, t: sent.append(u) or (200, {}, b"mine"))
     f = CachedFetcher(inner, Cache(str(tmp_path)), "2026-12-23")
     assert f.get_text(url) == "theirs" and not sent and (f.requests, f.hits) == (0, 1)
+
+
+def test_a_run_whose_kegg_stayed_shut_is_not_scored(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "set"))
+    import backed
+
+    def why(message, status="ok"):
+        (tmp_path / "summary.json").write_text(json.dumps({"status": status, "message": message}), encoding="utf-8")
+        return backed.unscored(tmp_path)
+
+    assert why(f"finished. {UNREACHED} (KEGG, Rhea), so a step") == backed.SHUT == "NOT SCORED: KEGG was not reached"
+    assert why(f"finished. {UNREACHED} (Rhea), so a step that KEGG has") == ""
+    assert why("x", "incomplete") == "incomplete run"
