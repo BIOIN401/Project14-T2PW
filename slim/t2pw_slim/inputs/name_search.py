@@ -19,7 +19,7 @@ def search_by_name(pw: Pathway, f: Any, llm: Any, settings: Any, name: str, run_
     from ..run import Stop, _soft
     frame = scout(pw, f, _soft)
     names = frame_names(frame) if frame else None
-    res = find_papers(f, llm, settings, name, pw.organism, run_dir, names)
+    res = find_papers(f, llm, settings, name, pw.organism_names(), run_dir, names)
     if not frame:
         if not res.pmids and settings.agent_calls <= 0:
             raise Stop("The paper search found no paper that describes this pathway. " + "; ".join(res.reasons[:5]))

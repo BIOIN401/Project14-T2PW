@@ -190,6 +190,10 @@ class Pathway:
     run: dict = field(default_factory=dict)
 
     # ---- small helpers (no rules) ----
+    def organism_names(self) -> str:
+        """The organism, then after a "|" the name typed for it when that differs (job 118): a paper may use either."""
+        return "|".join(x for x in (self.organism, self.run.get("organism_typed")) if x)
+
     def note(self, about: str, level: str, text: str) -> None:
         """Add a note once. The same (about, text) pair is never written twice."""
         for n in self.notes:

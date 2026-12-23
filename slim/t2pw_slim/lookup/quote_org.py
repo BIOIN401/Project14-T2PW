@@ -59,7 +59,7 @@ def quote_organism(pw: Pathway, f: Any, texts: dict[str, str]) -> dict:
     """Judge every quoted step, confirm or demote the ones about another organism; always record run["quote_organism"]."""
     rec: dict = {"organism": pw.organism, "counts": {}, "steps": []}
     pw.run["quote_organism"] = rec
-    pat = target_terms(pw.organism or "")
+    pat = target_terms(pw.organism_names())
     if pat is None:
         pw.note("pathway", "info", "Quote organism check: the run has no organism, so no quoted step was checked.")
         return rec
